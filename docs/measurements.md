@@ -499,6 +499,25 @@ mics and read on max. Mic 1's level was A-weighted from its third-octave bands.
 - The DCX2496's latency and the rig's crossover, which need the DCX2496 in the chain.
 - A meter with C or Z weighting and a slow RMS reading would pin the SPL offset more tightly.
 
+## Field measurement 2026-11-27 and 28
+
+Sepp measured a set-up end-fire sub array and two SdWa5 Tecnare tops on 2026-11-27 and 28, at the place where the
+subs' owner lives. The subs are bass reflex cabinets of a third party, neither SdWa5's nor Sepp's. Known from his
+messages of 2026-12-01 and one photo:
+
+- **Chain.** REW in its free version with its FFT analyser, a measurement mic and a Behringer UMC; Codex adjusted
+  the tops to the subs. Whether it drove the DCX2496 over RS-232 is not known yet
+- **Subs.** Two rows of three front-loaded bass reflex cabinets in end-fire, driven through a dbx processor whose
+  settings stayed unchanged
+- **Tops.** The two Tecnare behind the DCX2496, starting from the preset stored on it, crossed to the subs at
+  100 Hz. Left and right probably carry different MF and HF compression drivers, and the photo suggests the newly
+  built clone lacks its HF horns
+- **Delay.** The tops ended at ca. 6.5 to 7 ms against the subs, ca. 2.2 to 2.4 m at 343 m/s, which fits the
+  depth of the two sub rows in the photo
+
+The raw data is the zip `Tecnare_REW_Messdaten_2026-11-27_bis_28.zip`, not filed yet; its evaluation is TODO
+item 10 under Event 2026-12-19.
+
 ## Auto EQ and gain rider on the device
 
 Taken on 2026-09-29 after the speaker tests, with Tecnare L on Out1 and Out2 at -20 dB and every other speaker
