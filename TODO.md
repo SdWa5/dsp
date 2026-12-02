@@ -5,9 +5,9 @@
 Set by the owner on 2026-11-18. The system tuning under Automation, all seven steps, is to measure and tune the
 whole rig at the event on 2026-12-19, and it goes before the simulation baseline. The rig is one 8x8, up to 12
 Flexy, up to 6 Achenbach 18, the SKRAM, up to 3 Tecnare M2122, up to 2 Eighteensound 2-ways and the UMC1820. The
-DCX2496 stays out of the wizard, so the tops behind it are tuned as one group per 8x8 output. Manual DCX steps or
-a DCX remote control follow only if time remains before the event. The items are in working order and add up to
-ca. 26 hours.
+DCX2496 stays out of the wizard, so the tops behind it are tuned as one group per 8x8 output. Its remote control
+over RS-232 joins the editor before the event (item 9), set by the owner on 2026-12-02. The items are in working
+order and add up to ca. 29 hours 45 minutes.
 
 The owner's next step, set on 2026-11-18, is to fetch the audio interface, the matrix DSP, the measurement
 mic(s), the cables and the Tulun TIP-10000Q from the van, bringing the new car battery there on the same
@@ -28,6 +28,14 @@ the owner prepares the stereo speakers for channel separation.
    while tuning. Repair OUT8 before the event and borrow OUT7 from the video mapping as the reference while
    tuning (ca. 30 minutes plus the repair).
 8. A dry run of the whole wizard on the home testbed or the bench before the event (Automation, ca. 1 hour).
+9. DCX2496 remote control over RS-232 in the editor (Protocol and Rewrite, ca. 3 hours). Covers the parameters the
+   tuning touches per output: gain, mute, delay, polarity, crossover type, frequency and slope, PEQ, and preset
+   recall. Check first whether Sepp's measurement of 2026-11-27 drove the DCX over RS-232 and which tool or
+   protocol notes he used (see docs/measurements.md, Field measurement), and look for an existing FOSS DCX2496
+   protocol implementation before writing one. The same pass decides the USB-to-RS-232 adapter on the bridge
+10. Import and evaluate Sepp's REW field measurement of 2026-11-27 and 28 (Automation, ca. 45 minutes), once the
+    zip `Tecnare_REW_Messdaten_2026-11-27_bis_28.zip` is filed. Compare the left and right Tecnare per band, find
+    the top delay against the end-fire subs, and keep the raw `.mdat` files next to the evaluation
 
 ## Simulation baseline
 
