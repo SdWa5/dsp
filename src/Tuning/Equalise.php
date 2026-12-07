@@ -18,7 +18,8 @@ use App\Protocol\Scale;
  *
  * The measurement includes what those bands do now, so their current response is taken out first, the fit runs
  * on that base, and the prediction is the base plus the new bands. Bands of the range that hold a pass or an
- * allpass filter (types 3 to 6) are left alone and named in a warning.
+ * allpass filter (types 3 to 6) on any of the outputs are left alone on all of them and named in a warning. The
+ * base is that of the first output, and outputs whose bands differ from it get a warning.
  */
 final class Equalise
 {
@@ -34,17 +35,29 @@ final class Equalise
         $warnings = [];
         $owned = [];
         foreach ($bands as $n) {
-            $band = $state['outputs'][$outputs[0] - 8]['peq'][$n];
-            if (AutoEq::kept($band)) {
-                $warnings[] = AutoEq::keptWarning($outputs[0], $n, $band['type']);
-                continue;
+            $free = true;
+            foreach ($outputs as $channel) {
+                $band = $state['outputs'][$channel - 8]['peq'][$n];
+                if (AutoEq::kept($band)) {
+                    $warnings[] = AutoEq::keptWarning($channel, $n, $band['type']);
+                    $free = false;
+                }
             }
-            $owned[] = $n;
+            if ($free) {
+                $owned[] = $n;
+            }
         }
         if ([] === $owned) {
             throw new \RuntimeException('No PEQ band of the range is free for the EQ.');
         }
-        $current = self::chain($state['outputs'][$outputs[0] - 8], $owned);
+        // The outputs are written alike, but the measurement holds each one's bands as they are
+        $first = $state['outputs'][$outputs[0] - 8];
+        foreach (\array_slice($outputs, 1) as $channel) {
+            if (self::ownedSettings($state['outputs'][$channel - 8], $owned) !== self::ownedSettings($first, $owned)) {
+                $warnings[] = \sprintf('The group EQ bands of %s differ from %s, so the fit starts from those of %s.', Channel::label($channel), Channel::label($outputs[0]), Channel::label($outputs[0]));
+            }
+        }
+        $current = self::bands($first, $owned);
         $base = new Response($measured->freqs, array_map(static fn (float $f, float $db): float => $db - $current->db($f), $measured->freqs, $measured->db));
         $fit = (new PeqFitter())->fit($base, $target, new FitSettings(\count($owned), $low, $high));
         $after = [];
@@ -90,12 +103,12 @@ final class Equalise
     }
 
     /**
-     * The given PEQ bands of an output as they act now.
+     * The given PEQ bands of an output as they act now, EQ Bypass included.
      *
      * @param array<string, mixed> $output
      * @param list<int>            $bands
      */
-    private static function chain(array $output, array $bands): Chain
+    public static function bands(array $output, array $bands): Chain
     {
         $only = ['peq' => array_map(
             static fn (int|string $n): array => ['bypass' => true] + $output['peq'][$n],
@@ -106,5 +119,24 @@ final class Equalise
         }
 
         return Chain::output($only);
+    }
+
+    /**
+     * What the owned bands of an output and its EQ Bypass are set to, for comparing outputs.
+     *
+     * @param array<string, mixed> $output
+     * @param list<int>            $owned
+     *
+     * @return array{bool, list<list<mixed>>}
+     */
+    private static function ownedSettings(array $output, array $owned): array
+    {
+        $settings = [];
+        foreach ($owned as $n) {
+            $band = $output['peq'][$n];
+            $settings[] = [$band['type'], $band['freq'], $band['q'], $band['gain'], $band['bypass']];
+        }
+
+        return [(bool) ($output['eq_bypass'] ?? false), $settings];
     }
 }

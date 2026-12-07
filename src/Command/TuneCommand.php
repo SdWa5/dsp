@@ -409,11 +409,6 @@ final class TuneCommand extends Command implements SignalableCommandInterface
             return $named;
         };
         if ('device' === self::optional($input, 'rig')) {
-            $trim = self::number($input, 'trim');
-            if ($trim > 0) {
-                throw new \InvalidArgumentException('--trim must not be positive.');
-            }
-
             return [
                 'rig' => 'device',
                 'capture' => (string) self::optional($input, 'device'),
@@ -421,7 +416,7 @@ final class TuneCommand extends Command implements SignalableCommandInterface
                 'mic_map' => null === ($value = self::optional($input, 'mic-map')) ? [] : $names(self::map($value, '--mic-map', 64)),
                 'reference_input' => self::integer($input, 'reference-input'),
                 'reference_output' => Channel::name(Channel::parse((string) self::optional($input, 'reference-output'))),
-                'trim' => $trim,
+                'trim' => self::number($input, 'trim'),
             ];
         }
 

@@ -119,4 +119,21 @@ final class TuningTest extends TestCase
         self::assertSame(3, $this->state()['outputs'][1]['delay']);
         self::assertSame([], $this->tuning->session()?->touched);
     }
+
+    public function testApplyRefusesASecondApply(): void
+    {
+        $this->tuning->start(['rig' => 'laptop'], ['low' => [8], 'high' => [9]]);
+        $this->set(['outputs.1.delay' => 12]);
+        $this->tuning->align('low', 'high');
+        $this->tuning->apply('align');
+
+        try {
+            $this->tuning->apply('align');
+            self::fail('Expected a conflict.');
+        } catch (BridgeException $e) {
+            self::assertSame(409, $e->getCode());
+            self::assertStringContainsString('applied already', $e->getMessage());
+        }
+        self::assertSame(0, $this->state()['outputs'][1]['delay']);
+    }
 }

@@ -220,6 +220,10 @@ final class Tuning
         [$rangeA, $rangeB] = [Equalise::range($set->transfers[0]), Equalise::range($set->transfers[1])];
         $state = $this->state();
         $level = Level::propose($ra->smoothed(1 / 6), $rb->smoothed(1 / 6), $rangeA, $rangeB, $offsetDb, $state, $b);
+        // With a trim, Solo measures at 1:1.1 and every gain is exact
+        if ('device' === ($session->rig['rig'] ?? null) && 0.0 === (float) ($session->rig['trim'] ?? -20.0)) {
+            $level['warnings'] = [...$level['warnings'], ...Level::exaggerated($state, [...$a, ...$b])];
+        }
 
         return $this->store($session, 'level', $state, $level['after'], [$b], [
             'summary' => \sprintf('Change the gain of %s by %+.1f dB, so that its passband sits %+.1f dB against %s.', $groupB, $level['change'], $offsetDb, $groupA),
@@ -248,12 +252,6 @@ final class Tuning
         [$ra, $rb] = [ComplexResponse::fromTransfer($set->transfers[0]), ComplexResponse::fromTransfer($set->transfers[1])];
         $state = $this->state();
         $match = PhaseMatch::propose($ra, $rb, $state, $a, $b, $bands[0]);
-        $allpass = PhaseMatch::allpass($match['type'], $match['freq'], $match['q']);
-        $predicted = match ($match['side']) {
-            'a' => $ra->times($allpass)->plus($rb),
-            'b' => $ra->plus($rb->times($allpass)),
-            null => $ra->plus($rb),
-        };
 
         return $this->store($session, 'phase', $state, $match['after'], [$a, $b, [...$a, ...$b]], [
             'summary' => null === $match['side']
@@ -269,13 +267,13 @@ final class Tuning
             'loss_before' => round($match['lossBefore'], 2),
             'loss_after' => round($match['lossAfter'], 2),
             'warnings' => $match['warnings'],
-            'curves' => ['before' => self::curve($ra->plus($rb)), 'predicted' => self::curve($predicted)],
+            'curves' => ['before' => self::curve($ra->plus($rb)), 'predicted' => self::curve($match['predicted'])],
         ]);
     }
 
     /**
-     * Step 7: one more mic position with every group playing, and the system EQ fitted to the average of all
-     * positions so far, on the system bands of every output.
+     * Step 7: one more mic position with every group playing, and the system EQ fitted to the average of the
+     * positions since the last apply or revert, on the system bands of every output.
      *
      * @return array<string, mixed> the proposal
      */
@@ -327,7 +325,9 @@ final class Tuning
     }
 
     /**
-     * Writes the proposal of $step, reads the device back and returns the values now at the changed paths.
+     * Writes the proposal of $step, reads the device back and returns the values now at the changed paths. A step
+     * that is applied is refused until it is proposed again or reverted. A write starts the positions of step 7
+     * anew, see restartPositions().
      *
      * @return array<string, mixed>
      */
@@ -335,6 +335,9 @@ final class Tuning
     {
         $session = $this->require();
         $proposal = $session->step($step)['proposal'] ?? throw new \RuntimeException(\sprintf('Step %s has no proposal.', $step));
+        if (null !== $session->step($step)['applied']) {
+            throw new BridgeException(\sprintf('Step %s is applied already. Propose it again, or revert.', $step), 409);
+        }
         $changes = (array) ($proposal['changes'] ?? []);
         if ([] === $changes) {
             throw new \RuntimeException('The proposal changes nothing.');
@@ -350,6 +353,7 @@ final class Tuning
         }
         $paths = array_values(array_map(static fn (array $change): string => (string) $change['path'], array_filter($changes, 'is_array')));
         $session->touched = array_values(array_unique([...$session->touched, ...$paths]));
+        self::restartPositions($session);
         $this->save($session);
         Settle::wait($this->bridge);
         $this->bridge->request('refresh');
@@ -436,6 +440,7 @@ final class Tuning
         if ([] !== $changes) {
             $this->bridge->request('history', ['changes' => $changes]);
             Settle::wait($this->bridge);
+            self::restartPositions($session);
         }
         $session->touched = [];
         foreach (array_keys($session->steps) as $name) {
@@ -447,12 +452,28 @@ final class Tuning
     }
 
     /**
+     * Forgets the positions of step 7, which were measured with the settings before a write. Their files stay,
+     * and take() numbers the next takes past them.
+     */
+    private static function restartPositions(Session $session): void
+    {
+        if (isset($session->steps['system'])) {
+            $session->steps['system']['takes'] = [];
+        }
+    }
+
+    /**
      * @param non-empty-list<Shot> $shots
      */
     private function take(Session $session, string $step, array $shots, ?\Closure $progress): TakeSet
     {
         $rig = $this->rigs->create($session->rig, $this->bridge, $this->directory);
-        $name = \sprintf('%s-%s-%d', $session->id, $step, \count($session->step($step)['takes']) + 1);
+        // A failed take leaves no JSON, so its retry gets the same name; takes dropped by restartPositions() keep theirs
+        $number = \count($session->step($step)['takes']) + 1;
+        while (is_file($this->path(\sprintf('%s-%s-%d.json', $session->id, $step, $number)))) {
+            ++$number;
+        }
+        $name = \sprintf('%s-%s-%d', $session->id, $step, $number);
         $live = new Live(self::livePath($this->directory));
         $live->begin($step, \count($shots));
         try {

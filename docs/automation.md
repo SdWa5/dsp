@@ -443,6 +443,8 @@ not emulated and gets a warning. A headset mic only shows differences at one pos
 Every take writes `<name>.json` with the rig, the settings of the played outputs, the transfer summary of every
 shot and its response on 1/48-octave points. The laptop rig also keeps `<name>.play.wav` and `<name>.wav`, the
 device rig one recording per shot. Takes share the measurement lock with `sdwa5-dsp:measure` and the auto EQ.
+A take counts as done once its JSON exists, so a take that failed is retried under the same name and its WAV
+files are overwritten.
 
 ### Writes
 
@@ -467,7 +469,9 @@ While a take records, the measuring request blocks and the page polls `GET /api/
 samples in 1/12-octave bands, averaged exponentially (`LiveSpectrum`, the reference input as well on the device
 rig), a `shot` event with the analysed magnitude and coherence after each shot, and `done` or `error`. The numbers
 keep counting across takes, so a page that polls with the last number it saw never repeats an event. A take
-started on the command line shows on an open page too.
+started on the command line shows on an open page too. The `start` event is written with a take's first measured
+event, so a take that fails before it measured, such as one refused by the measurement lock while another tab
+measures, writes no event and leaves the running take's events alone; its answer carries the error.
 
 | Route | Body | Does |
 |---|---|---|
@@ -486,26 +490,32 @@ A take answers 409 while another measurement or an Auto EQ recording runs on the
 
 `start` saves the whole state as a preset file (`var/tuning/backup-<id>.json`, the format of `/api/download`,
 restorable with the editor's upload) and the session in `var/tuning/session.json`. `apply` waits for the
-writes, refreshes the device, reads the changed paths back and lists every path it changed as touched. `revert`
-writes the backup value of every touched path. `discard` refuses while something is touched.
+writes, refreshes the device, reads the changed paths back and lists every path it changed as touched. A step
+that is applied already is refused with a 409 until it is proposed again or reverted. `revert` writes the backup
+value of every touched path. `discard` refuses while something is touched.
 
 | Step | Action | Measures | Proposal |
 |---|---|---|---|
 | 1 | `check [--expect=out1:low,…]` | every output of every group alone | none; flags dead, inverted, polarity unclear, late (2 ms after the median), swapped ways |
 | 2 | `gains` | nothing | none; lists the output gains every later step starts from |
 | 3 | `eq <group>` | the group alone | peaking bands on the group bands of its outputs, fitted to `--target` inside its coherent range |
-| 4 | `level <A> <B> [--offset=0]` | group A alone, group B alone | the gain of the louder group so that its passband mean sits `--offset` dB above the other's |
+| 4 | `level <A> <B> [--offset=0]` | group A alone, group B alone | the gain of group B so that its passband mean sits `--offset` dB above A's |
 | 5 | `align <A> <B>` | group A alone, group B alone | delay and polarity of B (or A's delay when B would go negative) for the best sum an octave each side of the crossing |
 | 6 | `phase <A> <B>` | group A alone, group B alone | an Allpass1 or Allpass2 band on one group that lowers the sum loss across the crossing |
-| 7 | `system` | all groups together, once per call | peaking bands on the system bands of every tuned output, fitted to the average of all `system` takes from 40 Hz to 16 kHz |
+| 7 | `system` | all groups together, once per call | peaking bands on the system bands of every tuned output, fitted to the average of the `system` takes since the last apply or revert, from 40 Hz to 16 kHz |
 
 `start --bands=3,2,2` splits the seven PEQ bands of every tuned output into group EQ (bands 1 to 3), allpass
-(bands 4 and 5) and system EQ (bands 6 and 7). Steps 3 and 7 leave an active pass or allpass band in their range
-alone and name it. Step 4 clamps the gain to -60..+12 dB and moves an output at compressor 1:1.0 to 1:1.1 from
-+20 dB (`Solo::EXACT_RATIO`), as a solo measurement does. Step 6 first warns when the crossover types of both
-groups differ, since matching them sets most of the phase, then searches the allpass frequency (and Q for
-Allpass2) on either group. Step 7 takes several positions by calling `system` once per mic position; each call
-adds a take and proposes from the average.
+(bands 4 and 5) and system EQ (bands 6 and 7). Steps 3 and 7 leave a band of their range alone on every output
+of the group when it holds an active pass or allpass filter on any of them, and name it. They fit from the bands
+of the group's first output and warn when another output's bands differ. Step 4 clamps the gain to -59.5..+12 dB,
+since raw 0 (-60 dB) mutes, and moves an output at compressor 1:1.0 to 1:1.1 from +20 dB (`Solo::EXACT_RATIO`), as
+a solo measurement does. On the device rig with `--trim=0` it also names every output at 1:1.0 with a gain off
+0 dB, which that measurement hears exaggerated. Step 6 first warns when the crossover types of both groups differ,
+since matching them sets most of the phase, then searches the allpass frequency (and Q for Allpass2) on either
+group. The allpass takes the place of what its band holds, so the search and the prediction take that band out of
+the measurement; a peak or shelf there gets a warning, and a low or high pass refuses the step. Step 7 takes
+several positions by calling `system` once per mic position; each call adds a take and proposes from the average
+of the takes since the last apply or revert, because every write makes the earlier positions stale.
 
 `align` finds the crossing of the 1/6-octave smoothed magnitudes and minimises the coherence-weighted sum loss
 20·log10((|A| + |B|) / |A + B|) over one period of the crossing frequency around the arrival difference, for both

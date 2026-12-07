@@ -70,6 +70,37 @@ final class LaptopRigTest extends TestCase
         self::assertFileExists($this->directory.'/pair.wav');
     }
 
+    public function testRetriesAfterAFailedTake(): void
+    {
+        $duplex = new class(new RecorderFactory()) extends FakeDuplex {
+            public int $calls = 0;
+
+            public function run(string $playPath, float $playSeconds, string $playbackDevice, string $captureDevice, int $channels, string $recordPath, ?\Closure $tick = null): string
+            {
+                if (1 === ++$this->calls) {
+                    throw new \RuntimeException('arecord: device busy');
+                }
+
+                return parent::run($playPath, $playSeconds, $playbackDevice, $captureDevice, $channels, $recordPath, $tick);
+            }
+        };
+        $rig = new LaptopRig($this->demo(), $duplex, $this->directory, 'default', 'default');
+        try {
+            $rig->take([Shot::parse('out1')], 'retry');
+            self::fail('Expected the first take to fail.');
+        } catch (\RuntimeException $e) {
+            self::assertSame('arecord: device busy', $e->getMessage());
+        }
+
+        $set = $rig->take([Shot::parse('out1')], 'retry');
+        self::assertCount(1, $set->transfers);
+        self::assertFileExists($this->directory.'/retry.json');
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('exists already');
+        $rig->take([Shot::parse('out1')], 'retry');
+    }
+
     public function testRefusesAnUnmappedOutput(): void
     {
         $this->expectException(\InvalidArgumentException::class);

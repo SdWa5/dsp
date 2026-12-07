@@ -14,6 +14,11 @@ use App\Measurement\WavTail;
  *
  * Events: start {step, shots}; record {shot, k, elapsed, total, rms, spectrum: {freqs, mic, ref}} about every
  * $interval seconds; shot {shot, k, response: {freqs, db, coherence}} after each analysis; done; error {message}.
+ *
+ * A take's events start with its first measured event: begin() only notes the start event, and the first event
+ * after it drops the events of the previous take. A take that fails before it measured, e.g. refused by the
+ * measurement lock of a running one in another tab, writes nothing and leaves the running take's events alone; its
+ * HTTP answer or the CLI reports the error.
  */
 final class Live
 {
@@ -22,6 +27,8 @@ final class Live
     private string $wav = '';
     private ?LiveSpectrum $mic = null;
     private ?LiveSpectrum $reference = null;
+    /** @var array{phase: 'start', step: string, shots: int}|null the start event until the take's first event */
+    private ?array $pending = null;
 
     public function __construct(
         private readonly string $path,
@@ -31,17 +38,12 @@ final class Live
     }
 
     /**
-     * Starts the events of a new take; the events of the previous one are dropped.
+     * Notes the start of a new take, written with its first event.
      */
     public function begin(string $step, int $shots): void
     {
-        $dir = \dirname($this->path);
-        if (!is_dir($dir) && !@mkdir($dir, 0o775, true) && !is_dir($dir)) {
-            throw new \RuntimeException(\sprintf('Cannot create "%s".', $dir));
-        }
-        file_put_contents($this->path, '', \LOCK_EX);
+        $this->pending = ['phase' => 'start', 'step' => $step, 'shots' => $shots];
         $this->wav = '';
-        $this->emit(['phase' => 'start', 'step' => $step, 'shots' => $shots]);
     }
 
     /**
@@ -86,8 +88,16 @@ final class Live
         ]]);
     }
 
+    /**
+     * Ends the take with done or error. A take that wrote no event yet never measured and writes nothing.
+     */
     public function end(?string $error = null): void
     {
+        if (null !== $this->pending) {
+            $this->pending = null;
+
+            return;
+        }
         $this->emit(null === $error ? ['phase' => 'done'] : ['phase' => 'error', 'message' => $error]);
     }
 
@@ -120,7 +130,24 @@ final class Live
      */
     private function emit(array $event): void
     {
-        $line = json_encode(['seq' => ++$this->seq, 'time' => round(microtime(true), 3)] + $event, \JSON_THROW_ON_ERROR);
-        file_put_contents($this->path, $line."\n", \FILE_APPEND | \LOCK_EX);
+        if (null !== $this->pending) {
+            $dir = \dirname($this->path);
+            if (!is_dir($dir) && !@mkdir($dir, 0o775, true) && !is_dir($dir)) {
+                throw new \RuntimeException(\sprintf('Cannot create "%s".', $dir));
+            }
+            // Count on from the newest event, which another take may have written since this instance was made
+            $this->seq = self::read($this->path, 0)['seq'];
+            file_put_contents($this->path, $this->line($this->pending), \LOCK_EX);
+            $this->pending = null;
+        }
+        file_put_contents($this->path, $this->line($event), \FILE_APPEND | \LOCK_EX);
+    }
+
+    /**
+     * @param array<string, mixed> $event
+     */
+    private function line(array $event): string
+    {
+        return json_encode(['seq' => ++$this->seq, 'time' => round(microtime(true), 3)] + $event, \JSON_THROW_ON_ERROR)."\n";
     }
 }

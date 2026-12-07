@@ -2,7 +2,10 @@
 
 namespace App\Tuning;
 
+use App\AutoEq\AutoEq;
 use App\Filter\Biquad;
+use App\Filter\Section;
+use App\Protocol\Channel;
 use App\Protocol\Labels;
 use App\Protocol\Scale;
 
@@ -14,6 +17,9 @@ use App\Protocol\Scale;
  * ones get a warning. The search tries an Allpass1 (frequency) and an Allpass2 (frequency and Q) on either group,
  * two octaves around the crossing on a coarse grid, then refines the best in single device steps. The loss is the
  * sum loss of Align. An allpass that gains less than MIN_GAIN_DB is not proposed.
+ *
+ * The allpass replaces whatever its band holds, so the search and the prediction run on the measurement with that
+ * band taken out. A peak or shelf there gets a warning, a pass filter refuses the step.
  */
 final class PhaseMatch
 {
@@ -29,18 +35,32 @@ final class PhaseMatch
      * @param non-empty-list<int>  $groupB
      * @param int                  $band   PEQ band index 0..6 for the allpass
      *
-     * @return array{side: 'a'|'b'|null, type: int, freq: int, q: int, fx: float, from: float, to: float, lossBefore: float, lossAfter: float, after: array<string, mixed>, warnings: list<string>}
+     * @return array{side: 'a'|'b'|null, type: int, freq: int, q: int, fx: float, from: float, to: float, lossBefore: float, lossAfter: float, after: array<string, mixed>, warnings: list<string>, predicted: ComplexResponse}
      */
     public static function propose(ComplexResponse $a, ComplexResponse $b, array $state, array $groupA, array $groupB, int $band, int $rate = 48000): array
     {
+        foreach ([...$groupA, ...$groupB] as $channel) {
+            $current = $state['outputs'][$channel - 8]['peq'][$band];
+            if (AutoEq::kept($current) && \in_array($current['type'], [3, 4], true)) {
+                throw new \RuntimeException(\sprintf('Band %d of %s holds a %s. Choose a band split whose allpass band holds no pass filter.', $band + 1, Channel::label($channel), AutoEq::KEPT_TYPES[$current['type']]));
+            }
+        }
         $warnings = self::crossoverWarnings($state, $groupA, $groupB);
+        // The measurement holds what the band does now, and the allpass takes its place
+        $current = [
+            'a' => Equalise::bands($state['outputs'][$groupA[0] - 8], [$band]),
+            'b' => Equalise::bands($state['outputs'][$groupB[0] - 8], [$band]),
+        ];
         ['fx' => $fx, 'from' => $from, 'to' => $to, 'points' => $points] = Align::region($a, $b, $rate);
-        $coarse = array_values(array_filter($points, static fn (int $i): bool => 0 === $i % max(1, intdiv(\count($points), self::SEARCH_POINTS)), \ARRAY_FILTER_USE_KEY));
         $before = Align::loss($points, 1, 0.0);
         $centre = Scale::hzToIndex($fx);
+        $every = max(1, intdiv(\count($points), self::SEARCH_POINTS));
 
         $best = null;
+        $free = [];
         foreach (['a', 'b'] as $side) {
+            $free[$side] = self::without($points, $side, $current[$side], $rate);
+            $coarse = array_values(array_filter($free[$side], static fn (int $i): bool => 0 === $i % $every, \ARRAY_FILTER_USE_KEY));
             foreach ([self::ALLPASS1, self::ALLPASS2] as $type) {
                 for ($freq = max(0, $centre - 60); $freq <= min(Scale::FREQ_STEPS, $centre + 60); $freq += 4) {
                     foreach (self::ALLPASS1 === $type ? [0] : range(0, Scale::Q_STEPS, 10) as $q) {
@@ -55,7 +75,7 @@ final class PhaseMatch
         \assert(null !== $best);
         [, $side, $type, $freq, $q] = $best;
         // Refine on every point in single steps
-        $after = self::loss($points, $side, $type, $freq, $q, $rate);
+        $after = self::loss($free[$side], $side, $type, $freq, $q, $rate);
         do {
             $moved = false;
             foreach ([[1, 0], [-1, 0], [0, 1], [0, -1]] as [$df, $dq]) {
@@ -66,7 +86,7 @@ final class PhaseMatch
                 if ($f < 0 || $f > Scale::FREQ_STEPS || $g < 0 || $g > Scale::Q_STEPS) {
                     continue;
                 }
-                $loss = self::loss($points, $side, $type, $f, $g, $rate);
+                $loss = self::loss($free[$side], $side, $type, $f, $g, $rate);
                 if ($loss < $after - 1e-4) {
                     [$after, $freq, $q, $moved] = [$loss, $f, $g, true];
                 }
@@ -74,12 +94,24 @@ final class PhaseMatch
         } while ($moved);
 
         $changes = [];
+        $predicted = $a->plus($b);
         if ($before - $after >= self::MIN_GAIN_DB) {
-            foreach ('a' === $side ? $groupA : $groupB as $channel) {
+            $outputs = 'a' === $side ? $groupA : $groupB;
+            foreach ($outputs as $channel) {
                 $prefix = 'outputs.'.($channel - 8).'.peq.'.$band;
                 $changes += [$prefix.'.type' => $type, $prefix.'.freq' => $freq, $prefix.'.q' => $q, $prefix.'.gain' => Scale::PEQ_GAIN_UNITY, $prefix.'.bypass' => false];
                 $changes['outputs.'.($channel - 8).'.eq_bypass'] = false;
             }
+            // An allpass in the band is the one of an earlier run and goes without a word
+            $output = $state['outputs'][$outputs[0] - 8];
+            $old = $output['peq'][$band];
+            if (!$old['bypass'] && !($output['eq_bypass'] ?? false) && $old['type'] <= 2 && Scale::PEQ_GAIN_UNITY !== $old['gain']) {
+                $warnings[] = \sprintf('Band %d of %s holds a %s of %+.1f dB, which the allpass replaces.', $band + 1, Channel::label($outputs[0]), Labels::PEQ_TYPES[$old['type']], Scale::peqGainToDb($old['gain']));
+            }
+            $allpass = self::allpass($type, $freq, $q);
+            $predicted = 'a' === $side
+                ? $a->over($current['a'])->times($allpass)->plus($b)
+                : $a->plus($b->over($current['b'])->times($allpass));
         }
 
         return [
@@ -94,6 +126,7 @@ final class PhaseMatch
             'lossAfter' => [] === $changes ? $before : $after,
             'after' => $changes,
             'warnings' => $warnings,
+            'predicted' => $predicted,
         ];
     }
 
@@ -103,6 +136,30 @@ final class PhaseMatch
     public static function allpass(int $type, int $freq, int $q): Biquad
     {
         return Biquad::peq($type, Scale::indexToHz($freq), 0.0, Scale::indexToQ($q));
+    }
+
+    /**
+     * The region points with one side's current band taken out, so the search puts the allpass in its place.
+     *
+     * @param list<array{float, float, float, float, float, float, float}> $points
+     *
+     * @return list<array{float, float, float, float, float, float, float}>
+     */
+    private static function without(array $points, string $side, Section $current, int $rate): array
+    {
+        $result = [];
+        foreach ($points as [$omega, $ar, $ai, $br, $bi, $weight]) {
+            [$cr, $ci] = $current->at($omega * $rate / (2 * M_PI));
+            $norm = max($cr * $cr + $ci * $ci, 1e-24);
+            if ('a' === $side) {
+                [$ar, $ai] = [($ar * $cr + $ai * $ci) / $norm, ($ai * $cr - $ar * $ci) / $norm];
+            } else {
+                [$br, $bi] = [($br * $cr + $bi * $ci) / $norm, ($bi * $cr - $br * $ci) / $norm];
+            }
+            $result[] = [$omega, $ar, $ai, $br, $bi, $weight, hypot($ar, $ai) + hypot($br, $bi)];
+        }
+
+        return $result;
     }
 
     /**

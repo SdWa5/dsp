@@ -14,6 +14,10 @@ use App\Protocol\Scale;
  */
 final class Level
 {
+    /** The quietest gain that still plays, raw 1; raw 0 reads -60 dB but mutes (Scale::GAIN_MUTED) */
+    private const LOWEST_DB = -59.5;
+    private const HIGHEST_DB = 12.0;
+
     /**
      * @param array{float, float}  $rangeA  passband of A in Hz
      * @param array{float, float}  $rangeB  passband of B in Hz
@@ -30,9 +34,9 @@ final class Level
         foreach ($outputs as $channel) {
             $output = $state['outputs'][$channel - 8];
             $db = Scale::gainToDb((int) $output['gain']) + $change;
-            if ($db > 12.0 || $db < -60.0) {
+            if ($db > self::HIGHEST_DB || $db < self::LOWEST_DB) {
                 $warnings[] = \sprintf('Output %d would need %+.1f dB and stops at the end of the gain range.', $channel - 7, $db);
-                $db = max(-60.0, min(12.0, $db));
+                $db = max(self::LOWEST_DB, min(self::HIGHEST_DB, $db));
             }
             $after['outputs.'.($channel - 8).'.gain'] = Scale::dbToGain($db);
             if (0 === (int) ($output['comp']['ratio'] ?? 0)) {
@@ -42,5 +46,27 @@ final class Level
         }
 
         return ['change' => $change, 'after' => $after, 'warnings' => $warnings];
+    }
+
+    /**
+     * The warnings for outputs at compressor ratio 1:1.0 with a gain off 0 dB, which a measurement without trim
+     * hears exaggerated while the proposal moves them to 1:1.1, see Solo::exaggeratedGain().
+     *
+     * @param array<string, mixed> $state
+     * @param list<int>            $outputs output channel indices
+     *
+     * @return list<string>
+     */
+    public static function exaggerated(array $state, array $outputs): array
+    {
+        $warnings = [];
+        foreach ($outputs as $channel) {
+            $warning = Solo::exaggeratedGain($channel, $state['outputs'][$channel - 8]);
+            if (null !== $warning) {
+                $warnings[] = $warning;
+            }
+        }
+
+        return $warnings;
     }
 }
