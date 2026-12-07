@@ -326,6 +326,8 @@ bin/console sdwa5-dsp:measure out3 -c 1,6 --reference=6            # plus delay,
 bin/console sdwa5-dsp:measure -c 1,6 --wav=var/measure/<name>.wav   # analyse a recording again, no bridge needed
 bin/console sdwa5-dsp:measure --restore                             # put the device back after a crashed measurement
 bin/console sdwa5-dsp:filter-shapes out7 -i 5 -r 6                 # measure the PEQ, HPF and LPF shapes against the model
+bin/console sdwa5-dsp:tune take out1 out2 --rig=laptop --playback=plughw:CARD=PCH,DEV=0   # home rig, simulated device
+bin/console sdwa5-dsp:tune start --group=low:out1 --group=high:out2  # then check, align low high, apply align, verify align, revert
 ```
 
 The gain riders run inside the bridge and come back after a restart. The auto EQ plays the device's pink noise,
@@ -336,7 +338,8 @@ output keeps playing for the loopback, records the interface and prints levels a
 `--reference` it adds the transfer function of every channel against the loopback, with delay, polarity,
 coherence and the phase per band. It keeps
 the recording and a JSON file of the results in `var/measure/` and puts the tone, the gains and the mutes back
-afterwards, also after Ctrl+C or a device that drops off. What a crash leaves behind, `--restore` replays. Every option, the fitting rules and the solo rules are in [docs/automation.md](docs/automation.md).
+afterwards, also after Ctrl+C or a device that drops off. What a crash leaves behind, `--restore` replays. `sdwa5-dsp:tune` measures groups of outputs on a rig, proposes
+delay and polarity changes with their predicted sum, writes them after confirmation and reverts them. Every option, the fitting rules and the solo rules are in [docs/automation.md](docs/automation.md).
 The first measurements of the chain and of the 8x8 itself, with their commands and results, are in
 [docs/measurements.md](docs/measurements.md).
 
@@ -363,7 +366,8 @@ file_put_contents('preset.json', $device->toJson());    // same file format as t
 | `App\Bridge` | the bridge loop, write queue, command allow-list and the socket client |
 | `App\Discovery` | device search on USB and on the local networks |
 | `App\Automation` | the gain rider |
-| `App\Measurement` | FFT, WAV reader, spectrum and third-octave analysis, transfer function, levels, responses, calibration files, `arecord` recorder, the test tone, the solo plan and the playback that puts the device back |
+| `App\Measurement` | FFT, WAV reader, spectrum and third-octave analysis, transfer function, levels, responses, calibration files, `arecord` recorder, `aplay` duplex, WAV writer, periodic excitation, software outputs, the test tone, the solo plan and the playback that puts the device back |
+| `App\Tuning` | tuning sessions: rigs (laptop with software outputs, device with loopback), take sets, complex responses, step 1 check, step 5 alignment |
 | `App\AutoEq` | target curves, the PEQ fitter, and the measure, backup, apply and revert steps shared by the command and the browser session |
 | `App\Command` | the `sdwa5-dsp:*` console commands |
 | `App\Controller` | the browser editor, the JSON API, the auto EQ API and the event stream |

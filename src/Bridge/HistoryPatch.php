@@ -89,6 +89,31 @@ final class HistoryPatch
     }
 
     /**
+     * The changes that take the state to $after, as frames() takes them, with the current values as "before".
+     * Paths already at their value are left out. Validation stays with frames().
+     *
+     * @param array<array-key, mixed> $state
+     * @param array<string, mixed>    $after path => value
+     *
+     * @return list<array{path: string, before: mixed, after: mixed}>
+     */
+    public static function changes(array $state, array $after): array
+    {
+        $changes = [];
+        foreach ($after as $path => $value) {
+            $before = self::get($state, $path);
+            if (null === $before) {
+                throw new \InvalidArgumentException(\sprintf('Unknown setting "%s".', $path));
+            }
+            if ($before !== $value) {
+                $changes[] = ['path' => $path, 'before' => $before, 'after' => $value];
+            }
+        }
+
+        return $changes;
+    }
+
+    /**
      * Checks every precondition and validates every frame before the caller enqueues anything.
      * Guards are link fields; changes are editable scalar fields. Masks compare and replace only selected bits.
      *

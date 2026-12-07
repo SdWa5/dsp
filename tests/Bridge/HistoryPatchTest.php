@@ -145,4 +145,27 @@ final class HistoryPatchTest extends TestCase
             }
         }
     }
+
+    public function testChangesReadTheCurrentValuesAndSkipUnchangedPaths(): void
+    {
+        $s = $this->state();
+        $s['outputs'][1]['phase'] = false;
+        $s['outputs'][1]['delay'] = 0;
+        $changes = HistoryPatch::changes($s, ['outputs.1.phase' => true, 'outputs.1.delay' => 12, 'outputs.1.gain' => $s['outputs'][1]['gain']]);
+        self::assertSame([
+            ['path' => 'outputs.1.phase', 'before' => false, 'after' => true],
+            ['path' => 'outputs.1.delay', 'before' => 0, 'after' => 12],
+        ], $changes);
+
+        $frames = array_map(static fn ($frame): string => $frame->encode(), HistoryPatch::frames($s, $changes));
+        self::assertContains(Commands::phase(9, true)->encode(), $frames);
+        self::assertContains(Commands::delay(9, 12)->encode(), $frames);
+    }
+
+    public function testChangesRejectAnUnknownPath(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('outputs.1.nothing');
+        HistoryPatch::changes($this->state(), ['outputs.1.nothing' => 1]);
+    }
 }

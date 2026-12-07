@@ -453,4 +453,25 @@ final class PlaybackTest extends TestCase
         self::assertSame('/run/x/bridge.measure.lock', Playback::lockPath('/run/x/bridge.sock'));
         self::assertSame('/run/x/bridge.measure.restore.json', Playback::restoreFile('/run/x/bridge.sock'));
     }
+
+    public function testExclusiveReturnsTheResultAndSharesTheLock(): void
+    {
+        $bridge = $this->scripted([[]]);
+        $playback = new Playback($bridge->client());
+        $value = random_int(1, 99);
+        self::assertSame($value, $playback->exclusive(static fn (): int => $value));
+
+        $lock = fopen(Playback::lockPath($bridge->socket), 'c');
+        self::assertNotFalse($lock);
+        flock($lock, \LOCK_EX);
+        try {
+            $playback->exclusive(static fn (): int => 1);
+            self::fail('Expected a conflict.');
+        } catch (BridgeException $e) {
+            self::assertSame(409, $e->getCode());
+        } finally {
+            flock($lock, \LOCK_UN);
+            fclose($lock);
+        }
+    }
 }

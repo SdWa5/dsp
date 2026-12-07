@@ -30,14 +30,33 @@ class Recorder
      */
     public function record(int $seconds, string $path): string
     {
+        $process = $this->start($seconds, $path);
+        $process->wait();
+        $this->check($process);
+
+        return $path;
+    }
+
+    /**
+     * Starts recording $seconds into $path and returns at once, for a recording that runs during a playback.
+     */
+    public function start(int $seconds, string $path): Process
+    {
         $process = new Process($this->command($seconds, $path));
         $process->setTimeout($seconds + 30);
-        $process->run();
+        $process->start();
+
+        return $process;
+    }
+
+    /**
+     * Throws when a finished arecord process failed, with its error output.
+     */
+    public function check(Process $process): void
+    {
         if (!$process->isSuccessful()) {
             throw new \RuntimeException(\sprintf('arecord failed on "%s": %s', $this->device, trim($process->getErrorOutput()) ?: 'exit code '.$process->getExitCode()));
         }
-
-        return $path;
     }
 
     /**

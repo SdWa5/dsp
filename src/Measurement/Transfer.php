@@ -113,6 +113,27 @@ final readonly class Transfer
     }
 
     /**
+     * The bin nearest to every 1/$perOctave octave from 20 Hz to 20 kHz, as [Hz, dB, degrees, γ²]: the bins
+     * thinned out for fixtures and plots.
+     *
+     * @return list<array{float, float, float, float}>
+     */
+    public function points(int $perOctave = 48): array
+    {
+        $points = [];
+        $last = -1;
+        foreach (Response::grid(20.0, 20000.0, $perOctave) as $hz) {
+            $k = max(1, min(\count($this->freqs) - 1, (int) round($hz / ($this->freqs[1] - $this->freqs[0]))));
+            if ($k !== $last) {
+                $points[] = [$this->freqs[$k], $this->magnitude[$k], $this->phase[$k], $this->coherence[$k]];
+                $last = $k;
+            }
+        }
+
+        return $points;
+    }
+
+    /**
      * Everything except the bins, rounded for JSON.
      *
      * @return array<string, mixed>
