@@ -501,22 +501,65 @@ mics and read on max. Mic 1's level was A-weighted from its third-octave bands.
 
 ## Field measurement 2026-11-27 and 28
 
-Sepp measured a set-up end-fire sub array and two SdWa5 Tecnare tops on 2026-11-27 and 28, at the place where the
-subs' owner lives. The subs are bass reflex cabinets of a third party, neither SdWa5's nor Sepp's. Known from his
-messages of 2026-12-01 and one photo:
+Sepp measured two partially active SdWa5 Tecnare tops and six of Vite's bass-reflex subs at Fortnox.
+The subs were already arranged in two end-fire rows of three. Their dbx processor settings stayed
+unchanged. The tops started from the preset stored on the Behringer DCX2496. The readback shows
+100 Hz high-pass and 2510 Hz low-pass on OUT1/3, and 2510 Hz high-pass on OUT2/4, all Butterworth 24 dB/octave.
+The setup photo suggests the left cabinet is the newly built clone and lacks horn flares.
+The identity and equivalence of the left and right MF/HF compression drivers remain unverified.
 
-- **Chain.** REW in its free version with its FFT analyser, a measurement mic and a Behringer UMC; Codex adjusted
-  the tops to the subs. Whether it drove the DCX2496 over RS-232 is not known yet
-- **Subs.** Two rows of three front-loaded bass reflex cabinets in end-fire, driven through a dbx processor whose
-  settings stayed unchanged
-- **Tops.** The two Tecnare behind the DCX2496, starting from the preset stored on it, crossed to the subs at
-  100 Hz. Left and right probably carry different MF and HF compression drivers, and the photo suggests the newly
-  built clone lacks its HF horns
-- **Delay.** The tops ended at ca. 6.5 to 7 ms against the subs, ca. 2.2 to 2.4 m at 343 m/s, which fits the
-  depth of the two sub rows in the photo
+### Measurement conditions and results
 
-The raw data is the zip `Tecnare_REW_Messdaten_2026-11-27_bis_28.zip`, not filed yet; its evaluation is TODO
-item 10 under Event 2026-12-19.
+- Sepp used free REW 5.31.3, a Behringer UMC204HD and a Superlux ECM999. The comparison sweeps used
+  48 kHz, 256k, −30 dBFS and an electrical timing loopback. Codex guided the REW UI. The session did
+  not commission automated REW API sweeps.
+- The room measured 15 × 4 × 2.5 m. The microphone was about 5 m in front of the tops at a height of
+  1.25 m. P30 and M30 mark positions 30 cm right and left of centre when facing the speakers.
+  Use SPL for relative comparisons.
+- With 6.5 ms applied to top outputs OUT1–4, the energetic band average of the combined system from
+  70 to 115 Hz increased by 2.1 dB left, 2.2 dB at centre and 1.8 dB right versus 0 ms. Each A/B pair
+  kept its EQ fixed. The centre pair preceded the two final EQ filters and both side pairs used final EQ.
+  The delay corresponds to about 2.23 m of propagation at 343 m/s. Cabinet response, filters and geometry
+  contribute to the acoustic alignment.
+- The final state kept OUT2 PEQ slot 2 at 12 kHz, −2 dB, Q 1, and OUT4 PEQ slot 1 at 3850 Hz, −3 dB, Q 1.
+  The session returned to 6.5 ms, restored the input routing A/A/B/B/A/A and left all six outputs muted.
+  Measurement 46 is the final centre response.
+- Octave-band medians from the unweighted REW exports show that the left and right isolated woofers
+  (measurements 04 and 02) differed by at most about 2 dB across 125 Hz–4 kHz. The left isolated
+  mid/high (05) measured about 4.7 dB higher from 1–2 kHz, 2.9 dB higher from 2–4 kHz and 8.5 dB lower
+  from 8–16 kHz than the right (03). The final EQ top measurements (45 and 44) still show the left
+  about 3.8 dB lower from 8–16 kHz. These in-room comparisons establish an asymmetry. Identifying its
+  cause requires checking the cabinet hardware, gain, placement and response under matched conditions.
+
+### DCX2496 serial control
+
+- Windows used a USB-to-RS-232 adapter on `COM3`, at 38,400 baud, 8N1, without flow control, DTR or RTS.
+  The adapter model is unknown. DCX device ID 0 was verified. The port initially returned access
+  denied while multiple DCX Remote instances were running. Direct access worked after those instances
+  closed.
+- The session used PowerShell with .NET `System.IO.Ports.SerialPort`. The `dcx-readonly.ps1` snapshot
+  read two SysEx frames of 1015 and 911 bytes, checked repeated reads for byte equality, and wrote
+  `part0.syx`, `part1.syx` and `snapshot.json` with SHA-256 hashes. The decoder checked those hashes.
+- Separate scripts used narrowly scoped writes for mutes, polarity, input routing, delay and EQ. They
+  checked expected state before changes and verified readback afterwards. The OUT2 HF EQ trial was
+  confirmed live and the restore for that trial was tested offline. The session later read back both
+  added EQ filters and the final delay. It left OUT5/6 protected during top-only testing.
+- For the editor, start with connection and read-only state snapshots. Use the share's script diffs
+  and [DuinoDCX protocol definitions](https://github.com/lasselukkari/DuinoDCX/blob/master/DuinoDCX/Ultradrive.cpp)
+  as implementation references. Verify parameter writes, readback and restoration on the bench before
+  use at the event. The field evidence does not establish support for arbitrary gain, crossover and
+  preset operations. The original scripts, SysEx files and write journals were absent from the REW ZIP.
+  The [shared Codex transcript](https://chatgpt.com/s/cx_6b0dc78d3c3881918465284124ecdde0) records
+  script diffs and the session's results.
+
+### Data and provenance
+
+The local project dataset lives at `files/measurements/2026-11-27-tecnare-rew/`, under the project's
+Git-ignored `files/` directory. It contains the original ZIP, setup photo, and the complete extracted
+package. The 53 REW files comprise 50 numbered measurements and three earlier baseline files.
+The package also contains `00_LESEN.txt`, frequency and phase exports, impulse response exports, and
+the original analyses. The local `metadata.json` records source links, archive and photo hashes, and
+the locations of the final centre measurement and three-position delay analysis.
 
 ## Auto EQ and gain rider on the device
 
