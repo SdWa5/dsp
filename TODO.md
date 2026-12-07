@@ -117,6 +117,10 @@ The speaker side, meaning the cabinet models and their inputs, is SPEC-22 in sdw
 - Localization of messages returned by the bridge and API, including Auto EQ warnings and recording names.
   Return message codes and parameters so the browser can translate them without changing CLI output
 - Remove `legacy/python/` once the rewrite has reached parity
+- (proposal) The `history` op (`HistoryPatch::frames()`) and `sdwa5-dsp:tune set` accept an output delay up to
+  65535 samples, the range of the protocol field, while the device holds at most `Tuning::MAX_DELAY` = 32640
+  (680 ms). Only `Tuning::edit()` and the proposals refuse more, found on 2026-12-08 when `frames()` took 40000.
+  Move the bound into `frames()` with a test, so every write path refuses it with 400 (ca. 15 Minuten)
 - The meters light their red top at 0 dB, which on the calibrated scale lies 12.5 to 14.8 dB below the output
   ceiling. For programme with a crest factor of 12 to 15 dB that is about where its peaks reach the ceiling,
   while a sine or a limited signal lights it that much too early. Decide where the red top belongs. The

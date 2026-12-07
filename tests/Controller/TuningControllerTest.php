@@ -113,6 +113,24 @@ final class TuningControllerTest extends WebTestCase
         self::assertNull($this->call('GET', '/api/tuning')['session']);
     }
 
+    public function testEditsAProposal(): void
+    {
+        $this->start();
+        $proposal = $this->call('POST', '/api/tuning/propose/align', ['a' => 'low', 'b' => 'high'])['proposal'];
+        $delays = array_values(array_filter($proposal['changes'], static fn (array $change): bool => \is_int($change['after'])));
+        self::assertNotSame([], $delays);
+        ['path' => $path, 'before' => $before, 'after' => $after] = $delays[0];
+
+        $edited = $this->call('POST', '/api/tuning/edit', ['step' => 'align', 'values' => [$path => $after + 1]])['proposal'];
+        self::assertContains(['path' => $path, 'before' => $before, 'after' => $after + 1], $edited['changes']);
+        self::assertSame([$path], $edited['edited']);
+        $this->call('POST', '/api/tuning/edit', ['step' => 'align', 'values' => [$path => 'x']], 400);
+
+        $this->call('POST', '/api/tuning/apply', ['step' => 'align']);
+        self::assertStringContainsString('applied already', $this->call('POST', '/api/tuning/edit', ['step' => 'align', 'values' => new \stdClass()], 409)['error']);
+        $this->call('POST', '/api/tuning/revert');
+    }
+
     public function testATakeWhileAnotherMeasurementRunsIs409(): void
     {
         $bridge = self::$bridge;

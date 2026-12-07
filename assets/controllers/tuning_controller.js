@@ -2,7 +2,8 @@ import { t } from '../lib/i18n.js';
 import { Controller } from '@hotwired/stimulus';
 import { api, getLabels, history } from '../lib/device.js';
 import { drawGrid, Plot, prepare } from '../lib/eq.js';
-import { centred, changeRows, emptyLive, foldLive, groupText, liveText, plotSeries, proposeBody, PROPOSE_STEPS } from '../lib/tuning.js';
+import { describeSetting } from '../lib/history.js';
+import { centred, changeRows, editor, emptyLive, foldLive, groupText, liveText, plotSeries, proposeBody, PROPOSE_STEPS, shownChanges } from '../lib/tuning.js';
 
 const POLL_MS = 500;
 const SPECTRUM = [['mic', '#ffee58'], ['ref', '#9e9e9e']];
@@ -18,7 +19,7 @@ const legend = (key) => ({
 export default class extends Controller {
     static targets = ['status', 'warnings', 'setup', 'devices', 'laptopOnly', 'deviceOnly', 'session', 'summary', 'stepForm',
         'groupField', 'groupSelect', 'busyOff', 'live', 'plot', 'legend', 'table', 'tableHead', 'tableBody', 'proposalCard',
-        'proposalStep', 'proposalSummary', 'changes', 'verifyStats', 'apply', 'verify'];
+        'proposalStep', 'proposalSummary', 'changes', 'verifyStats', 'apply', 'verify', 'reset'];
 
     connect() {
         this.session = null;
@@ -119,6 +120,41 @@ export default class extends Controller {
             const data = await history.run(`Apply tuning ${step}`, () => api('tuning/apply', { step }), { paths });
             this.show((data ?? await api('tuning', undefined, 'GET')).session);
         });
+    }
+
+    /**
+     * Posts every To value that differs from the proposal. A field whose text is untouched keeps its current
+     * value, so rounding in the shown text never turns into an edit.
+     */
+    async edit() {
+        const step = this.proposalStep;
+        const proposal = this.session?.steps?.[step]?.proposal;
+        if (!proposal) {
+            return;
+        }
+        const proposed = Object.fromEntries((proposal.proposed?.changes ?? proposal.changes).map((c) => [c.path, c.after]));
+        const values = {};
+        for (const field of this.changesTarget.querySelectorAll('[data-path]')) {
+            const path = field.dataset.path;
+            let value = JSON.parse(field.dataset.current);
+            if ('SELECT' === field.tagName) {
+                value = JSON.parse(field.value);
+            } else if (field.value !== field.dataset.text) {
+                value = editor(path, getLabels()).parse(field.value);
+            }
+            if (null === value) {
+                this.say(t("%value% is no valid value for %setting%.", { value: field.value, setting: describeSetting(path) }), true);
+                return;
+            }
+            if (JSON.stringify(value) !== JSON.stringify(proposed[path])) {
+                values[path] = value;
+            }
+        }
+        await this.call(t("Predicting anew…"), 'tuning/edit', { step, values });
+    }
+
+    async resetEdit() {
+        await this.call(t("Predicting anew…"), 'tuning/edit', { step: this.proposalStep, values: {} });
     }
 
     async verify() {
@@ -262,11 +298,23 @@ export default class extends Controller {
         this.proposalStepTarget.textContent = this.proposalStep;
         this.proposalSummaryTarget.textContent = proposal.summary ?? '';
         this.warningsTarget.replaceChildren(...(proposal.warnings ?? []).map((text) => Object.assign(document.createElement('li'), { textContent: text })));
-        const rows = changeRows(proposal.changes, getLabels(), step.applied ?? null);
+        const shown = shownChanges(proposal, Boolean(step.applied));
+        const rows = changeRows(shown, getLabels(), step.applied ?? null, proposal.edited ?? []);
+        // Before apply the To column takes corrections, which predict anew
+        const editable = !this.busy && !step.applied;
         this.changesTarget.replaceChildren(...(0 === rows.length
             ? [this.row([t("Nothing to change."), '', '', ''])]
-            : rows.map((r) => this.row([r.setting, r.from, r.to, null === r.read ? '' : `${r.read}${r.differs ? ' ⚠' : ''}`]))));
-        this.applyTarget.disabled = this.busy || 0 === rows.length || Boolean(step.applied);
+            : rows.map((r, i) => {
+                const row = this.row([r.setting, r.from, editable ? '' : r.to, null === r.read ? '' : `${r.read}${r.differs ? ' ⚠' : ''}`]);
+                if (editable) {
+                    row.cells[2].replaceChildren(this.field(shown[i], r.setting));
+                }
+                row.cells[2].classList.toggle('is-edited', r.edited);
+                return row;
+            })));
+        this.applyTarget.disabled = this.busy || 0 === proposal.changes.length || Boolean(step.applied);
+        this.resetTarget.hidden = 0 === (proposal.edited ?? []).length || Boolean(step.applied);
+        this.resetTarget.disabled = this.busy;
         this.verifyTarget.disabled = this.busy;
         const verify = step.verify;
         this.verifyStatsTarget.textContent = verify
@@ -287,6 +335,21 @@ export default class extends Controller {
         this.tableTarget.hidden = false;
         this.tableHeadTarget.replaceChildren(...head.map((text) => Object.assign(document.createElement('th'), { textContent: text })));
         this.tableBodyTarget.replaceChildren(...rows.map((cells) => this.row(cells)));
+    }
+
+    /** The To cell of a change before apply: a choice or a text field, which edit() reads back. */
+    field(change, setting) {
+        const how = editor(change.path, getLabels());
+        let field;
+        if (how.options) {
+            field = document.createElement('select');
+            field.append(...how.options.map(([raw, label]) => new Option(label, JSON.stringify(raw), false, JSON.stringify(raw) === JSON.stringify(change.after))));
+        } else {
+            field = Object.assign(document.createElement('input'), { type: 'text', value: how.text(change.after) });
+        }
+        Object.assign(field.dataset, { path: change.path, current: JSON.stringify(change.after), text: field.value, action: 'change->tuning#edit' });
+        field.setAttribute('aria-label', setting);
+        return field;
     }
 
     row(cells) {

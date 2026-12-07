@@ -1,6 +1,6 @@
 import { t } from './i18n.js';
 import { describeSetting } from './history.js';
-import { format } from './scale.js';
+import { format, parse } from './scale.js';
 
 /**
  * Data preparation of the tuning wizard, without the DOM: change tables, live events, plot series. The page
@@ -73,12 +73,14 @@ export function formatChange(path, value, labels = {}) {
 }
 
 /**
- * Rows of the change table: setting, from, to; the values read back after apply when given.
+ * Rows of the change table: setting, from, to; the values read back after apply when given, and whether the user
+ * edited the value.
  *
  * @param {Array<{path: string, before: *, after: *}>} changes
  * @param {object|null} applied path => value read back
+ * @param {string[]}    edited  paths the user changed from the proposal
  */
-export function changeRows(changes, labels = {}, applied = null) {
+export function changeRows(changes, labels = {}, applied = null, edited = []) {
     return (changes ?? []).map(({ path, before, after }) => ({
         path,
         setting: describeSetting(path),
@@ -86,7 +88,67 @@ export function changeRows(changes, labels = {}, applied = null) {
         to: formatChange(path, after, labels),
         read: null === applied ? null : formatChange(path, applied[path], labels),
         differs: null !== applied && JSON.stringify(applied[path]) !== JSON.stringify(after),
+        edited: (edited ?? []).includes(path),
     }));
+}
+
+/**
+ * How the "To" cell of a change edits its value: {options: [[raw, label], …]} for settings with named values,
+ * {text: (raw) => text, parse: (text) => raw | null} for the rest. A delay shows and takes samples, or
+ * milliseconds when the text holds "ms".
+ *
+ * @param {string} path   such as outputs.1.peq.3.freq
+ * @param {object} labels Labels constants of the page (SLOPES, PEQ_TYPES, COMP_RATIOS)
+ */
+export function editor(path, labels = {}) {
+    const parts = path.split('.');
+    const last = parts.at(-1);
+    const parent = parts.at(-2);
+    const listed = (names) => ({ options: Object.entries(names ?? {}).map(([raw, label]) => [Number(raw), label]) });
+    if ('phase' === last) {
+        return { options: [[false, t("Normal")], [true, t("Inverted")]] };
+    }
+    if (['bypass', 'eq_bypass', 'mute'].includes(last)) {
+        return { options: [[true, t("On")], [false, t("Off")]] };
+    }
+    if ('type' === last && 'peq' === parts.at(-3)) {
+        return listed(labels.PEQ_TYPES);
+    }
+    if ('slope' === last && ['hpf', 'lpf'].includes(parent)) {
+        return listed(labels.SLOPES);
+    }
+    if ('ratio' === last && 'comp' === parent) {
+        return listed(labels.COMP_RATIOS);
+    }
+    if ('delay' === last) {
+        return {
+            text: (raw) => String(raw),
+            parse: (text) => {
+                const value = parseFloat(String(text).trim().replace(',', '.'));
+                if (!Number.isFinite(value)) {
+                    return null;
+                }
+                return Math.round(/ms/i.test(text) ? value * 48 : value);
+            },
+        };
+    }
+    const name = { freq: 'hz', q: 'q', threshold: 'threshold', gain: 'peq' === parts.at(-3) ? 'peq' : 'gain' }[last] ?? 'raw';
+    return { text: (raw) => formatChange(path, raw, labels), parse: (text) => parse(name, text) };
+}
+
+/**
+ * The rows the change table shows before apply: every path the step proposed, at its current value, so a change
+ * edited back to its value before stays in the table. After apply only the changes written.
+ *
+ * @param {object}  proposal a proposal with changes, and proposed.changes once edited
+ * @param {boolean} applied
+ */
+export function shownChanges(proposal, applied) {
+    if (applied || !proposal.proposed) {
+        return proposal.changes ?? [];
+    }
+    const current = Object.fromEntries((proposal.changes ?? []).map((c) => [c.path, c.after]));
+    return proposal.proposed.changes.map((c) => ({ ...c, after: c.path in current ? current[c.path] : c.before }));
 }
 
 /** The empty view of the live panel. */

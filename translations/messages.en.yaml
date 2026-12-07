@@ -125,6 +125,8 @@ editor:
         setting: Setting
         read_back: Read back
         verify: Measure again
+        back_to_proposal: Back to the proposal
+        edit_hint: "Change a value in the To column before applying; the curve shows the new prediction."
     tip:
         name: "Names stored on the device and saved with presets. Use up to 8 characters. Editing a name writes it to the connected device without renaming linked members."
         eq_labels: "Show labels for every PEQ band and the high-pass and low-pass filters. This changes plot labels only; filter settings and bypass remain unchanged."

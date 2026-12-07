@@ -120,6 +120,83 @@ final class TuningTest extends TestCase
         self::assertSame([], $this->tuning->session()?->touched);
     }
 
+    /**
+     * @param \Closure(): mixed $call
+     */
+    private static function refused(\Closure $call, string $message, ?int $code = null): void
+    {
+        try {
+            $call();
+            self::fail('Expected a refusal: '.$message);
+        } catch (\InvalidArgumentException|BridgeException $e) {
+            self::assertStringContainsString($message, $e->getMessage());
+            if (null !== $code) {
+                self::assertInstanceOf(BridgeException::class, $e);
+                self::assertSame($code, $e->getCode());
+            }
+        }
+    }
+
+    public function testEditsAProposalBeforeApply(): void
+    {
+        $this->tuning->start(['rig' => 'laptop'], ['low' => [8], 'high' => [9]]);
+        $this->set(['outputs.1.phase' => true, 'outputs.1.delay' => 12]);
+        $proposal = $this->tuning->align('low', 'high');
+
+        $edited = $this->tuning->edit('align', ['outputs.1.delay' => 6]);
+        self::assertSame([
+            ['path' => 'outputs.1.delay', 'before' => 12, 'after' => 6],
+            ['path' => 'outputs.1.phase', 'before' => true, 'after' => false],
+        ], $edited['changes']);
+        self::assertSame(['outputs.1.delay'], $edited['edited']);
+        self::assertStringContainsString('Edited by hand: 1 setting;', $edited['summary']);
+        $apart = 0.0;
+        foreach ($proposal['curves']['predicted']['freqs'] as $i => $hz) {
+            if ($hz >= $proposal['from'] && $hz <= $proposal['to']) {
+                $apart = max($apart, abs($edited['curves']['predicted']['db'][$i] - $proposal['curves']['predicted']['db'][$i]));
+            }
+        }
+        // 6 samples are 45 degrees at the 1 kHz crossing, 0.88 dB off the proposed sum at most
+        self::assertGreaterThan(0.5, $apart);
+
+        self::assertSame(['outputs.1.delay' => 6, 'outputs.1.phase' => false], $this->tuning->apply('align'));
+        // The room matches the edited prediction
+        self::assertLessThan(0.5, $this->tuning->verify('align')['max']);
+
+        $this->tuning->revert();
+        $state = $this->state();
+        self::assertSame(0, $state['outputs'][1]['delay']);
+        self::assertFalse($state['outputs'][1]['phase']);
+    }
+
+    public function testEditRefusals(): void
+    {
+        $this->tuning->start(['rig' => 'laptop'], ['low' => [8], 'high' => [9]]);
+        $this->set(['outputs.1.delay' => 12]);
+        $this->tuning->align('low', 'high');
+        // As the session file holds it, where 20.0 Hz reads back as 20
+        $proposal = $this->tuning->session()?->step('align')['proposal'] ?? [];
+
+        self::refused(fn () => $this->tuning->edit('align', ['outputs.0.gain' => 200]), 'is not part of the proposal of step align');
+        self::refused(fn () => $this->tuning->edit('align', ['outputs.1.delay' => true]), 'outputs.1.delay takes a int, got bool');
+        self::refused(fn () => $this->tuning->edit('align', ['outputs.1.delay' => 40000]), 'takes at most 32640 samples');
+        self::refused(fn () => $this->tuning->edit('align', ['outputs.1.delay' => -1]), '0..65535', 400);
+
+        // No values restore the proposal exactly
+        $this->tuning->edit('align', ['outputs.1.delay' => 6]);
+        $restored = $this->tuning->edit('align', []);
+        self::assertSame($proposal['changes'], $restored['changes']);
+        self::assertSame($proposal['curves'], $restored['curves']);
+        self::assertSame($proposal['summary'], $restored['summary']);
+        self::assertArrayNotHasKey('edited', $restored);
+
+        $this->set(['outputs.1.delay' => 3]);
+        self::refused(fn () => $this->tuning->edit('align', ['outputs.1.delay' => 6]), 'changed since the proposal', 409);
+        $this->set(['outputs.1.delay' => 12]);
+        $this->tuning->apply('align');
+        self::refused(fn () => $this->tuning->edit('align', ['outputs.1.delay' => 6]), 'applied already', 409);
+    }
+
     public function testApplyRefusesASecondApply(): void
     {
         $this->tuning->start(['rig' => 'laptop'], ['low' => [8], 'high' => [9]]);

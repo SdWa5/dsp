@@ -671,6 +671,8 @@ details.card[open] > summary { border-bottom: 1px solid var(--panel-edge); }
 .link-cell.is-on[data-group]:not([data-group='']) { background: var(--group); border-color: var(--group); color: #111; }
 .table { border-collapse: collapse; width: 100%; }
 .table th, .table td { border: 1px solid var(--panel-edge); padding: 3px 6px; text-align: left; }
+.table td.is-edited { box-shadow: inset 4px 0 0 var(--changed); }
+.table td :is(input, select) { width: 100%; }
 
 @media (max-width: 900px) {
     .chtabs { grid-template-columns: repeat(var(--chtab-columns, 16), 72px); }

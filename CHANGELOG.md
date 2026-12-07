@@ -36,6 +36,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - gitleaks 8.30.1 is verified against its committed SHA-256 before extraction or installation.
 - The README describes CI dependency maintenance.
 
+## [1.4.0] - 2026-12-08
+
+### Added
+
+- Tuning: the values of a proposal can be edited before apply, with `sdwa5-dsp:tune edit <step> <path>=<value>`,
+  `POST /api/tuning/edit` and the To column of the Tuning page, and the prediction follows the edit through one
+  model of the output chains (`OutputChange`). Without values the proposal is restored. Only proposed settings
+  are editable, and apply still refuses a setting changed since the proposal.
+
 ## [1.3.3] - 2026-12-08
 
 ### Fixed
