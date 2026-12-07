@@ -220,7 +220,11 @@ fails with "Another measurement is running on this bridge".
 Only the shape counts. The measurement is shifted to the target's mean level first, and the output gain is
 not touched. Every new band goes to the largest remaining deviation, with its width taken from where the
 deviation falls to half. After each band all bands are refined in raw device steps (1/30 octave, 0.1 dB, one
-Q step), so nothing is lost when they are written.
+Q step), so nothing is lost when they are written. Frequency and Q, and gain and Q, also move together, so a cut
+can narrow and deepen in one step. When every band is placed, each band in turn is taken out, the rest refined
+and a new band placed on the largest remaining deviation; the exchange stays when it lowers the deviation. Then a
+band whose removal raises the RMS deviation by less than 0.05 dB goes, so no band is spent on the flank of
+another or stacked on one that does the same.
 
 Peaks are cut as measured. A dip counts only as far as it survives 1-octave smoothing. Narrow dips are
 usually room cancellations that more power cannot fill, so boosting them wastes headroom. The filter model

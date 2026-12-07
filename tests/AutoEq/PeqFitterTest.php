@@ -50,10 +50,12 @@ final class PeqFitterTest extends TestCase
 
         foreach ($result->bands as $band) {
             if ($band->db() > 0) {
-                self::assertLessThanOrEqual(2.0, $band->db(), 'Only the 1-octave share of the dip may be boosted');
                 self::assertLessThanOrEqual(2.0 + 1e-9, $band->qValue());
             }
         }
+        // The 1-octave share of the dip is about 4 dB, so the bands together stop at the 3 dB boost limit
+        $net = array_map(static fn (float $f): float => array_sum(array_map(static fn (FittedBand $b): float => $b->responseAt($f), $result->bands)), Response::grid());
+        self::assertLessThanOrEqual(3.1, max([0.0, ...$net]));
         // The null itself stays in the predicted result
         self::assertGreaterThan(8.0, $result->after->at(300));
     }
@@ -98,6 +100,51 @@ final class PeqFitterTest extends TestCase
             self::assertLessThanOrEqual(Scale::dbToPeqGain(3.0), $band->gain);
             self::assertGreaterThanOrEqual(Scale::dbToPeqGain(-9.0), $band->gain);
         }
+    }
+
+    /**
+     * Pairs of bands within 1/3 octave whose gains have opposite signs, i.e. one correcting the flank of the other.
+     *
+     * @param list<FittedBand> $bands
+     */
+    private static function opposite(array $bands): int
+    {
+        $pairs = 0;
+        foreach ($bands as $i => $a) {
+            foreach (\array_slice($bands, $i + 1) as $b) {
+                if (abs(log($a->hz() / $b->hz(), 2)) <= 1 / 3 && $a->db() * $b->db() < 0) {
+                    ++$pairs;
+                }
+            }
+        }
+
+        return $pairs;
+    }
+
+    /**
+     * A boost, a broad cut and two treble dips, where the greedy fit used to spend bands on each other's flanks.
+     */
+    private static function crowded(): Response
+    {
+        return self::measured(0.0, self::band(477, 8.0, 3.0), self::band(2500, -8.5, 1.4), self::band(5000, -4.0, 2.0), self::band(8000, -4.0, 2.0));
+    }
+
+    public function testSpendsNoBandOnTheFlankOfAnother(): void
+    {
+        $result = (new PeqFitter())->fit(self::crowded(), new TargetCurve(), new FitSettings(7, 200.0, 16000.0));
+
+        self::assertSame(0, self::opposite($result->bands));
+        foreach ($result->bands as $band) {
+            self::assertGreaterThanOrEqual(0.5, abs($band->db()), 'A band under 0.5 dB does nothing worth a band');
+        }
+        self::assertLessThanOrEqual(1.55, FitResult::rms($result->after));
+    }
+
+    public function testJointMovesHelpFewBands(): void
+    {
+        $result = (new PeqFitter())->fit(self::crowded(), new TargetCurve(), new FitSettings(3, 200.0, 16000.0));
+
+        self::assertLessThanOrEqual(1.68, FitResult::rms($result->after));
     }
 
     public function testTargetSpecs(): void
