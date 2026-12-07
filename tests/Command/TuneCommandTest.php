@@ -80,6 +80,25 @@ final class TuneCommandTest extends KernelTestCase
         self::assertStringContainsString('Unknown setting', $tester->getDisplay());
     }
 
+    public function testEditChangesAProposal(): void
+    {
+        FakeDuplex::$delays = [1 => 140.0, 2 => 140.0];
+        self::assertSame(Command::SUCCESS, $this->tune(['action' => 'start', '--group' => ['low:out1', 'high:out2']])->getStatusCode());
+        $this->tune(['action' => 'set', 'args' => ['outputs.0.lpf.freq=170', 'outputs.0.lpf.slope=10', 'outputs.1.hpf.freq=170', 'outputs.1.hpf.slope=10', 'outputs.1.delay=12']]);
+        self::assertSame(Command::SUCCESS, $this->tune(['action' => 'align', 'args' => ['low', 'high']])->getStatusCode());
+
+        $edit = $this->tune(['action' => 'edit', 'args' => ['align', 'outputs.1.delay=6']]);
+        self::assertSame(Command::SUCCESS, $edit->getStatusCode(), $edit->getDisplay());
+        self::assertMatchesRegularExpression('/outputs\.1\.delay\s+12\s+6/', $edit->getDisplay());
+        self::assertStringContainsString('Edited by hand', $edit->getDisplay());
+
+        $wrong = $this->tune(['action' => 'edit', 'args' => ['align', 'outputs.9.delay=1']]);
+        self::assertSame(Command::FAILURE, $wrong->getStatusCode());
+        self::assertStringContainsString('not part of the proposal', $wrong->getDisplay());
+
+        self::assertMatchesRegularExpression('/outputs\.1\.delay\s+12\s+0/', $this->tune(['action' => 'edit', 'args' => ['align']])->getDisplay());
+    }
+
     public function testSessionActionsAlignApplyAndRevert(): void
     {
         FakeDuplex::$delays = [1 => 140.0, 2 => 140.0];

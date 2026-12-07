@@ -157,6 +157,19 @@ final class TuningStepsTest extends TestCase
         ] + $more);
     }
 
+    public function testLevelEditMovesThePrediction(): void
+    {
+        $this->set(['outputs.1.gain' => Scale::dbToGain(-6.0)]);
+        $proposed = $this->tuning->level('low', 'high');
+        $edited = $this->tuning->edit('level', ['outputs.1.gain' => Scale::dbToGain(-3.0)]);
+
+        // The session file reads 20.0 back as 20
+        self::assertEquals($proposed['curves']['predicted']['freqs'], $edited['curves']['predicted']['freqs']);
+        foreach ($proposed['curves']['predicted']['db'] as $i => $db) {
+            self::assertEqualsWithDelta(3.0, $db - $edited['curves']['predicted']['db'][$i], 0.05);
+        }
+    }
+
     public function testPhaseProposesAnAllpassForMismatchedCrossovers(): void
     {
         $this->mismatchedCrossover();

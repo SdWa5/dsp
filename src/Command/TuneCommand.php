@@ -40,10 +40,11 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  *
  * "start" opens a tuning session with a rig and groups of outputs and backs up the whole state. "check" runs step 1
  * on every output, "gains" shows step 2, "eq <group>" proposes step 3, "level <A> <B>" step 4, "align <A> <B>"
- * step 5, "phase <A> <B>" step 6 and "system" step 7, one mic position per call. "apply <step>" writes the
- * proposal after a confirmation,
- * "verify <step>" measures the result against the prediction, "revert" puts every changed setting back, "status"
- * shows the session and "discard" drops it (see Tuning).
+ * step 5, "phase <A> <B>" step 6 and "system" step 7, one mic position per call. "edit <step> <path>=<value>…"
+ * changes values of a proposal before apply and predicts anew, without values it restores the proposal.
+ * "apply <step>" writes the proposal after a confirmation, "verify <step>" measures the result against the
+ * prediction, "revert" puts every changed setting back, "status" shows the session and "discard" drops it (see
+ * Tuning).
  */
 #[AsCommand('sdwa5-dsp:tune', 'System tuning: measure shots on a rig and write settings (needs a running bridge)')]
 final class TuneCommand extends Command implements SignalableCommandInterface
@@ -65,8 +66,8 @@ final class TuneCommand extends Command implements SignalableCommandInterface
     protected function configure(): void
     {
         $this
-            ->addArgument('action', InputArgument::REQUIRED, 'take, set, start, check, gains, eq, level, align, phase, system, apply, verify, revert, status or discard')
-            ->addArgument('args', InputArgument::IS_ARRAY, 'take: shots, each a comma list of outputs such as out1,out2. set: <path>=<value> pairs such as outputs.1.phase=true. eq: a group. level, align, phase: two groups. apply, verify: the step, e.g. align')
+            ->addArgument('action', InputArgument::REQUIRED, 'take, set, start, check, gains, eq, level, align, phase, system, edit, apply, verify, revert, status or discard')
+            ->addArgument('args', InputArgument::IS_ARRAY, 'take: shots, each a comma list of outputs such as out1,out2. set: <path>=<value> pairs such as outputs.1.phase=true. eq: a group. level, align, phase: two groups. edit: the step and <path>=<value> pairs of its proposal, none to restore it. apply, verify: the step, e.g. align')
             ->addOption('bands', null, InputOption::VALUE_REQUIRED, 'start: PEQ bands per output for the group EQ, the allpass and the system EQ', '3,2,2')
             ->addOption('target', null, InputOption::VALUE_REQUIRED, 'start: target curve, flat, tilt:<dB per octave> or file:<path>', 'flat')
             ->addOption('offset', null, InputOption::VALUE_REQUIRED, 'level: dB of the second group against the first', '0')
@@ -111,6 +112,7 @@ final class TuneCommand extends Command implements SignalableCommandInterface
                 'align' => self::proposal($tuning->align(...self::pair($args), progress: $progress), 'align', $io),
                 'phase' => self::proposal($tuning->phase(...self::pair($args), progress: $progress), 'phase', $io),
                 'system' => self::proposal($tuning->system($progress), 'system', $io),
+                'edit' => self::edit($tuning, $args, $io),
                 'apply' => self::apply($tuning, $args, $input, $io),
                 'verify' => self::verify($tuning, $args, $io, $progress),
                 'revert' => self::revert($tuning, $io),
@@ -169,19 +171,7 @@ final class TuneCommand extends Command implements SignalableCommandInterface
         if ([] === $args) {
             throw new \InvalidArgumentException('Name at least one <path>=<value>, e.g. outputs.1.phase=true.');
         }
-        $after = [];
-        foreach ($args as $arg) {
-            if (!preg_match('/^([a-z_]+(?:\.[a-z0-9_]+)+)=(.*)$/', $arg, $m)) {
-                throw new \InvalidArgumentException(\sprintf('"%s" is no <path>=<value>.', $arg));
-            }
-            // A repeated path keeps its last value
-            $after[$m[1]] = match (true) {
-                'true' === $m[2] => true,
-                'false' === $m[2] => false,
-                1 === preg_match('/^-?\d+$/', $m[2]) => (int) $m[2],
-                default => $m[2],
-            };
-        }
+        $after = self::values($args);
         $state = $bridge->request('state');
         if (!\is_array($state)) {
             throw new BridgeException('The bridge sent no device state.', 409);
@@ -310,6 +300,44 @@ final class TuneCommand extends Command implements SignalableCommandInterface
         $io->writeln(\sprintf('Apply with sdwa5-dsp:tune apply %s.', $step));
 
         return Command::SUCCESS;
+    }
+
+    /**
+     * Raw state values of <path>=<value> arguments: true and false, integers, else the string. A repeated path keeps
+     * its last value.
+     *
+     * @param list<string> $args
+     *
+     * @return array<string, bool|int|string>
+     */
+    private static function values(array $args): array
+    {
+        $values = [];
+        foreach ($args as $arg) {
+            if (!preg_match('/^([a-z_]+(?:\.[a-z0-9_]+)+)=(.*)$/', $arg, $m)) {
+                throw new \InvalidArgumentException(\sprintf('"%s" is no <path>=<value>.', $arg));
+            }
+            $values[$m[1]] = match (true) {
+                'true' === $m[2] => true,
+                'false' === $m[2] => false,
+                1 === preg_match('/^-?\d+$/', $m[2]) => (int) $m[2],
+                default => $m[2],
+            };
+        }
+
+        return $values;
+    }
+
+    /**
+     * Sets values of a step's proposal before apply, or restores the proposal without values.
+     *
+     * @param list<string> $args
+     */
+    private static function edit(Tuning $tuning, array $args, SymfonyStyle $io): int
+    {
+        $step = array_shift($args) ?? throw new \InvalidArgumentException('edit takes a step and <path>=<value> pairs of its proposal, e.g. edit align outputs.1.delay=6.');
+
+        return self::proposal($tuning->edit($step, self::values($args)), $step, $io);
     }
 
     /**

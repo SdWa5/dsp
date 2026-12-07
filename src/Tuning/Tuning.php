@@ -370,6 +370,134 @@ final class Tuning
     }
 
     /**
+     * Sets the target values of changes of a step's proposal before apply and predicts anew with OutputChange.
+     * Only the paths the proposal changes are editable, and their before values stay, so apply still refuses a
+     * setting changed since the proposal. No values, or only the proposed ones, restore the proposal as it was made.
+     *
+     * @param array<string, mixed> $values path => raw value
+     *
+     * @return array<string, mixed> the proposal
+     */
+    public function edit(string $step, array $values): array
+    {
+        $session = $this->require();
+        $proposal = $session->step($step)['proposal'] ?? throw new \RuntimeException(\sprintf('Step %s has no proposal.', $step));
+        if (null !== $session->step($step)['applied']) {
+            throw new BridgeException(\sprintf('Step %s is applied already. Revert first, then propose again.', $step), 409);
+        }
+        /** @var array{changes: list<array{path: string, before: mixed, after: mixed}>, curves: array<string, array{freqs: list<float>, db: list<float>}>, summary?: string, loss_after?: float|null} $proposed */
+        $proposed = $proposal['proposed'] ?? array_intersect_key($proposal, array_flip(['changes', 'curves', 'summary', 'loss_after']));
+        $proposedAfter = array_column($proposed['changes'], 'after', 'path');
+        foreach ($values as $path => $value) {
+            if (!\array_key_exists($path, $proposedAfter)) {
+                throw new \InvalidArgumentException(\sprintf('%s is not part of the proposal of step %s.', $path, $step));
+            }
+            // The protocol carries delays up to 65535, the device holds 680 ms
+            if (str_ends_with($path, '.delay') && \is_int($value) && $value > self::MAX_DELAY) {
+                throw new \InvalidArgumentException(\sprintf('%s takes at most %d samples, got %d.', $path, self::MAX_DELAY, $value));
+            }
+            if (get_debug_type($value) !== get_debug_type($proposedAfter[$path])) {
+                throw new \InvalidArgumentException(\sprintf('%s takes a %s, got %s.', $path, get_debug_type($proposedAfter[$path]), get_debug_type($value)));
+            }
+        }
+        $edited = array_keys(array_filter($values, static fn (mixed $value, string $path): bool => $value !== $proposedAfter[$path], \ARRAY_FILTER_USE_BOTH));
+        if ([] === $edited) {
+            $proposal = $proposed + $proposal;
+            unset($proposal['proposed'], $proposal['edited']);
+
+            return $this->storeEdit($session, $step, $proposal);
+        }
+
+        $changes = [];
+        foreach ($proposed['changes'] as $change) {
+            $after = \array_key_exists($change['path'], $values) ? $values[$change['path']] : $change['after'];
+            if ($after !== $change['before']) {
+                $changes[] = ['path' => $change['path'], 'before' => $change['before'], 'after' => $after];
+            }
+        }
+        // Validates only: frames() refuses an invalid value with 400 and a setting changed since the proposal with 409
+        $state = $this->state();
+        try {
+            HistoryPatch::frames($state, $changes);
+        } catch (BridgeException $e) {
+            if (409 === $e->getCode()) {
+                throw new BridgeException(\sprintf('The settings changed since the proposal, run %s again. (%s)', $step, $e->getMessage()), 409, $e);
+            }
+            throw $e;
+        }
+
+        $verify = array_map(static fn (mixed $outputs): array => array_values(array_filter((array) $outputs, 'is_int')), array_values((array) ($proposal['verify'] ?? [])));
+        $predicted = match ($step) {
+            'eq', 'level', 'system' => self::changed($proposed['curves']['before'], OutputChange::of($state, $verify[0], $changes)),
+            'align', 'phase' => $this->sumChanged($session, $step, $state, $verify, $changes),
+            default => throw new \InvalidArgumentException(\sprintf('Step %s takes no edits.', $step)),
+        };
+        $proposal = [
+            'proposed' => $proposed,
+            'changes' => $changes,
+            'curves' => ['predicted' => $predicted] + $proposed['curves'],
+            'edited' => $edited,
+            'summary' => \sprintf('%s Edited by hand: %d setting%s; the curve shows the new prediction.', $proposed['summary'] ?? '', \count($edited), 1 === \count($edited) ? '' : 's'),
+        ] + $proposal;
+        if (\in_array($step, ['align', 'phase'], true)) {
+            $proposal['loss_after'] = null;
+        }
+
+        return $this->storeEdit($session, $step, $proposal);
+    }
+
+    /**
+     * @param array<string, mixed> $proposal
+     *
+     * @return array<string, mixed>
+     */
+    private function storeEdit(Session $session, string $step, array $proposal): array
+    {
+        $session->steps[$step] = ['proposal' => $proposal, 'verify' => null] + $session->step($step);
+        $this->save($session);
+
+        return $proposal;
+    }
+
+    /**
+     * A stored magnitude curve with the change added.
+     *
+     * @param array{freqs: list<float>, db: list<float>} $curve
+     *
+     * @return array{freqs: list<float>, db: list<float>}
+     */
+    private static function changed(array $curve, OutputChange $change): array
+    {
+        return ['freqs' => $curve['freqs'], 'db' => array_map(
+            static fn (float|int $hz, float|int $db): float => round($db + $change->db((float) $hz), 2),
+            $curve['freqs'], $curve['db'],
+        )];
+    }
+
+    /**
+     * The sum of both groups of the step's last take, each through its change. The take JSON holds 1/48-octave
+     * points, so even an unchanged sum differs slightly from the curve stored with the proposal.
+     *
+     * @param array<string, mixed>                                   $state
+     * @param list<list<int>>                                        $verify
+     * @param list<array{path: string, before: mixed, after: mixed}> $changes
+     *
+     * @return array{freqs: list<float>, db: list<float>}
+     */
+    private function sumChanged(Session $session, string $step, array $state, array $verify, array $changes): array
+    {
+        $takes = $session->step($step)['takes'];
+        $file = end($takes);
+        if (false === $file) {
+            throw new \RuntimeException(\sprintf('Step %s has no take.', $step));
+        }
+        $set = TakeSet::read($file);
+        [$ra, $rb] = [ComplexResponse::fromTransfer($set->transfers[0]), ComplexResponse::fromTransfer($set->transfers[1])];
+
+        return self::curve($ra->times(OutputChange::of($state, $verify[0], $changes))->plus($rb->times(OutputChange::of($state, $verify[1], $changes))));
+    }
+
+    /**
      * Measures the shots the proposal names after apply and compares the last one with the prediction inside the
      * proposal's range.
      *

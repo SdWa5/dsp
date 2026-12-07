@@ -149,6 +149,26 @@ final class TuningController
     }
 
     /**
+     * {"step": "align", "values": {"outputs.1.delay": 6}}: changes values of the proposal before apply and predicts
+     * anew; {} restores the proposal. Values are raw integers or booleans.
+     */
+    #[Route('/edit', methods: ['POST'])]
+    public function edit(Request $request): JsonResponse
+    {
+        return $this->call(function () use ($request): array {
+            $body = self::body($request);
+            $values = $body['values'] ?? null;
+            if (!\is_array($values) || ([] !== $values && array_is_list($values)) || [] !== array_filter($values, static fn (mixed $value): bool => !\is_int($value) && !\is_bool($value))) {
+                throw new \InvalidArgumentException('"values" must be an object of settings and raw integer or boolean values, such as {"outputs.1.delay": 6}.');
+            }
+            /** @var array<string, bool|int> $values */
+            $proposal = $this->tuning->edit(self::string($body, 'step', ''), $values);
+
+            return ['proposal' => $proposal, 'session' => $this->tuning->session()?->toArray()];
+        });
+    }
+
+    /**
      * {"step": "align"}: writes the proposal and returns the values read back.
      */
     #[Route('/apply', methods: ['POST'])]

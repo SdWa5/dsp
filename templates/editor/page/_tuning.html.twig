@@ -70,10 +70,12 @@
                 <thead><tr><th>{{ 'editor.tuning.setting'|trans }}</th><th>{{ "From"|trans }}</th><th>{{ "To"|trans }}</th><th>{{ 'editor.tuning.read_back'|trans }}</th></tr></thead>
                 <tbody data-tuning-target="changes"></tbody>
             </table>
+            <p class="dialog__note">{{ 'editor.tuning.edit_hint'|trans }}</p>
             <p class="autoeq__stats" data-tuning-target="verifyStats"></p>
             <div class="dialog__buttons dialog__buttons--start">
                 <button type="button" class="big" data-tuning-target="apply" data-action="tuning#apply">{{ "Apply"|trans }}</button>
                 <button type="button" class="big" data-tuning-target="verify" data-action="tuning#verify">{{ 'editor.tuning.verify'|trans }}</button>
+                <button type="button" class="toggle" data-tuning-target="reset" data-action="tuning#resetEdit" hidden>{{ 'editor.tuning.back_to_proposal'|trans }}</button>
             </div>
         </div>
     </section>

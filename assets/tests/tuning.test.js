@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
+import * as S from '../lib/scale.js';
 import * as T from '../lib/tuning.js';
 
 const LABELS = { SLOPES: ['Bypass', 'BW -6'], PEQ_TYPES: ['Peak', 'Low Shelf', 'High Shelf', 'Low Pass', 'High Pass', 'Allpass1', 'Allpass2'], COMP_RATIOS: ['1:1.0', '1:1.1'] };
@@ -25,6 +26,38 @@ test('change rows name the setting and flag a read-back that differs', () => {
         ['Out2 Phase', 'Inverted', 'Normal', true],
     ]);
     assert.equal(T.changeRows(changes)[0].read, null);
+});
+
+test('change rows mark the edited settings', () => {
+    const changes = [{ path: 'outputs.1.delay', before: 12, after: 6 }, { path: 'outputs.1.phase', before: true, after: false }];
+    assert.deepEqual(T.changeRows(changes, LABELS, null, ['outputs.1.delay']).map((r) => r.edited), [true, false]);
+    assert.deepEqual(T.changeRows(changes).map((r) => r.edited), [false, false]);
+});
+
+test('a change edits as the editor types it', () => {
+    const delay = T.editor('outputs.1.delay', LABELS);
+    assert.equal(delay.text(12), '12');
+    assert.equal(delay.parse('10'), 10);
+    assert.equal(delay.parse('0.5 ms'), 24);
+    assert.equal(delay.parse('x'), null);
+    assert.equal(T.editor('outputs.1.peq.3.freq', LABELS).parse('1k'), S.hzToIndex(1000));
+    assert.equal(T.editor('outputs.1.peq.3.gain', LABELS).parse('-3'), S.dbToPeqGain(-3));
+    assert.equal(T.editor('outputs.1.gain', LABELS).parse('-6'), S.dbToGain(-6));
+    assert.equal(T.editor('outputs.1.peq.3.q', LABELS).parse('x'), null);
+    assert.deepEqual(T.editor('outputs.1.phase', LABELS).options, [[false, 'Normal'], [true, 'Inverted']]);
+    assert.deepEqual(T.editor('outputs.1.peq.3.bypass', LABELS).options, [[true, 'On'], [false, 'Off']]);
+    assert.deepEqual(T.editor('outputs.1.peq.3.type', LABELS).options.at(-1), [6, 'Allpass2']);
+    assert.deepEqual(T.editor('outputs.1.comp.ratio', LABELS).options, [[0, '1:1.0'], [1, '1:1.1']]);
+    const gain = T.editor('outputs.1.peq.3.gain', LABELS);
+    assert.equal(gain.parse(gain.text(60)), 60);
+});
+
+test('the table keeps a change edited back to its value before', () => {
+    const proposed = [{ path: 'outputs.1.delay', before: 12, after: 0 }, { path: 'outputs.1.phase', before: true, after: false }];
+    const proposal = { proposed: { changes: proposed }, changes: [{ path: 'outputs.1.phase', before: true, after: false }] };
+    assert.deepEqual(T.shownChanges(proposal, false).map((c) => c.after), [12, false]);
+    assert.equal(T.shownChanges(proposal, true), proposal.changes);
+    assert.equal(T.shownChanges({ changes: proposed }, false), proposed);
 });
 
 test('live events fold into one view, a start begins a new take', () => {

@@ -416,6 +416,7 @@ bin/console sdwa5-dsp:tune set outputs.1.phase=true outputs.1.delay=12
 bin/console sdwa5-dsp:tune start --rig=laptop --group=low:out1 --group=high:out2
 bin/console sdwa5-dsp:tune check --expect=out1:low,out2:high
 bin/console sdwa5-dsp:tune align low high
+bin/console sdwa5-dsp:tune edit align outputs.1.delay=6
 bin/console sdwa5-dsp:tune apply align
 bin/console sdwa5-dsp:tune verify align
 bin/console sdwa5-dsp:tune gains
@@ -464,7 +465,9 @@ one continues on the other. Setup takes the rig options of `start`; the groups a
 Step 1 shows the check table and step 2 the gains. One form chooses steps 3 to 7 and their groups, and
 "Measure and propose" shows the proposal: its summary, the warnings, a change table (setting, from, to, and after
 apply the value read back, marked when it differs) and the plot of the curves before and predicted, each shifted
-to a 0 dB mean, since a take knows no absolute level. "Apply" writes after a confirmation as one undo step of the
+to a 0 dB mean, since a take knows no absolute level. Until the step is applied, the To column takes
+corrections as the editor shows its values (a delay in samples, or in ms with "ms"); each change predicts anew,
+marks the edited rows, and "Back to the proposal" restores it. "Apply" writes after a confirmation as one undo step of the
 editor's history, "Measure again" overlays the verify take, and "Revert all changes" writes the backup values.
 
 While a take records, the measuring request blocks and the page polls `GET /api/tuning/live?since=<n>` every
@@ -484,6 +487,7 @@ measures, writes no event and leaves the running take's events alone; its answer
 | `POST /api/tuning/check` | `{expect: {Out1: "low"}}` | step 1 |
 | `GET /api/tuning/gains` | – | step 2 |
 | `POST /api/tuning/propose/<eq\|level\|align\|phase\|system>` | `{group}`, `{a, b, offset}`, `{a, b}` or `{}` | steps 3 to 7 |
+| `POST /api/tuning/edit` | `{step, values: {"outputs.1.delay": 6}}` | correct the proposal before apply, `{}` restores it |
 | `POST /api/tuning/apply`, `/verify` | `{step}` | write, measure again |
 | `POST /api/tuning/revert`, `/discard` | – | revert, end the session (409 while changes are not reverted) |
 | `GET /api/tuning/live?since=<n>` | – | live events after number n |
@@ -525,3 +529,16 @@ of the takes since the last apply or revert, because every write makes the earli
 20·log10((|A| + |B|) / |A + B|) over one period of the crossing frequency around the arrival difference, for both
 polarities. `verify <step>` measures the shots of the step again and reports the deviation of the last one from
 the predicted curve inside the step's range, after removing their mean offset, so only the shape counts. An inverted high pass often reads "polarity unclear" in `check`; `align` settles it.
+
+#### Correcting a proposal
+
+`edit <step> <path>=<value>…` (`POST /api/tuning/edit`, the To column of the Tuning page) changes the target
+value of changes the proposal already makes, before apply. A setting the step did not propose stays a job for a
+new proposal or the editor. The edited changes keep the proposal's values before, so apply still refuses a
+setting changed since the proposal with a 409, and a value is validated as the write would validate it; a
+delay above 32640 samples (680 ms) is refused. The
+prediction follows the edit through one model for every step (`OutputChange`): the mean over the step's outputs
+of their chain after the change divided by their chain before, with delay, polarity, gain, PEQ bands, EQ Bypass,
+HPF and LPF as the laptop rig plays them and the compressor left out. Steps 3, 4 and 7 add its magnitude to the
+measured curve; steps 5 and 6 rebuild the sum of both groups from the step's last take. `edit <step>` without
+values restores the proposal as it was made. Apply, verify and revert work on the edited proposal as on any other.

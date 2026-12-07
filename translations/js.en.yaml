@@ -350,3 +350,5 @@
 "Writing…": "Writing…"
 "shot %k% of %shots% (%shot%)": "shot %k% of %shots% (%shot%)"
 "Tuning page": "Tuning page"
+"%value% is no valid value for %setting%.": "%value% is no valid value for %setting%."
+"Predicting anew…": "Predicting anew…"
