@@ -13,6 +13,11 @@ use App\Protocol\Scale;
  * new band all bands are refined by coordinate descent in raw device steps (1/30 octave, 0.1 dB, one Q
  * step), so nothing is lost by rounding when the bands are written.
  *
+ * When every band is placed, each band in turn is taken out, the rest refined and a new band placed on the largest
+ * remaining deviation; the exchange stays when it lowers the deviation. Then a band whose removal raises the RMS
+ * deviation by less than DROP_DB goes. Frequency and Q, and gain and Q, also move together, so a cut can narrow
+ * and deepen in one step.
+ *
  * Only the shape counts: the measurement is shifted to the target's mean level over the range first.
  */
 final class PeqFitter
@@ -20,7 +25,15 @@ final class PeqFitter
     private const MAX_PASSES = 20;
     private const MOVES = [1, 3];
     private const BOOST_PENALTY = 100.0;
+    /** Exchange rounds per band */
+    private const EXCHANGE_ROUNDS = 3;
+    /** The least cost an exchange must save, in squared dB summed over the points */
+    private const EXCHANGE_GAIN = 1e-6;
+    /** A band goes when its removal raises the RMS deviation by less than this, in dB */
+    private const DROP_DB = 0.05;
 
+    /** @var array<string, list<float>> curve per "freq:gain:q" */
+    private array $cache = [];
     /** @var list<float> */
     private array $freqs = [];
     /** @var list<float> */
@@ -32,6 +45,7 @@ final class PeqFitter
     public function fit(Response $measured, TargetCurve $target, FitSettings $settings): FitResult
     {
         $this->settings = $settings;
+        $this->cache = [];
         $freqs = array_values(array_filter($measured->freqs, static fn (float $f): bool => $f >= $settings->low && $f <= $settings->high));
         if (\count($freqs) < 3) {
             throw new \InvalidArgumentException('The measurement has too few points inside the correction range.');
@@ -54,6 +68,8 @@ final class PeqFitter
             $curves[] = $this->curve($band);
             [$bands, $curves] = $this->refine($bands, $curves);
         }
+        [$bands, $curves] = $this->exchange($bands, $curves);
+        [$bands, $curves] = $this->prune($bands, $curves);
 
         return new FitResult($bands, $before, new Response($freqs, $this->remaining($curves)));
     }
@@ -124,6 +140,68 @@ final class PeqFitter
     }
 
     /**
+     * Takes each band out in turn, refines the rest and places a new band on the largest remaining deviation. An
+     * exchange that lowers the cost by EXCHANGE_GAIN stays, and the search starts over, at most EXCHANGE_ROUNDS
+     * times per band.
+     *
+     * @param list<FittedBand>  $bands
+     * @param list<list<float>> $curves
+     *
+     * @return array{list<FittedBand>, list<list<float>>}
+     */
+    private function exchange(array $bands, array $curves): array
+    {
+        $cost = $this->cost($this->sum($curves));
+        for ($round = 0; $round < self::EXCHANGE_ROUNDS * max(1, \count($bands)); ++$round) {
+            $improved = false;
+            foreach (array_keys($bands) as $j) {
+                [$rest, $restCurves] = $this->refine(array_values(array_diff_key($bands, [$j => true])), array_values(array_diff_key($curves, [$j => true])));
+                $new = $this->nextBand($restCurves);
+                if (null === $new) {
+                    continue;
+                }
+                [$tryBands, $tryCurves] = $this->refine([...$rest, $new], [...$restCurves, $this->curve($new)]);
+                $tryCost = $this->cost($this->sum($tryCurves));
+                if ($tryCost < $cost - self::EXCHANGE_GAIN) {
+                    [$bands, $curves, $cost, $improved] = [$tryBands, $tryCurves, $tryCost, true];
+                    break;
+                }
+            }
+            if (!$improved) {
+                break;
+            }
+        }
+
+        return [$bands, $curves];
+    }
+
+    /**
+     * Drops one band at a time, with the rest refined, while that raises the RMS deviation by less than DROP_DB.
+     *
+     * @param list<FittedBand>  $bands
+     * @param list<list<float>> $curves
+     *
+     * @return array{list<FittedBand>, list<list<float>>}
+     */
+    private function prune(array $bands, array $curves): array
+    {
+        $count = \count($this->freqs);
+        do {
+            $dropped = false;
+            $rms = sqrt($this->cost($this->sum($curves)) / $count);
+            foreach (array_keys($bands) as $j) {
+                [$rest, $restCurves] = $this->refine(array_values(array_diff_key($bands, [$j => true])), array_values(array_diff_key($curves, [$j => true])));
+                if (sqrt($this->cost($this->sum($restCurves)) / $count) - $rms < self::DROP_DB) {
+                    [$bands, $curves, $dropped] = [$rest, $restCurves, true];
+                    break;
+                }
+            }
+        } while ($dropped && [] !== $bands);
+
+        return [$bands, $curves];
+    }
+
+    /**
      * @return list<FittedBand>
      */
     private function neighbours(FittedBand $band): array
@@ -134,6 +212,10 @@ final class PeqFitter
                 $candidates[] = $band->with(freq: $band->freq + $d);
                 $candidates[] = $band->with(gain: $band->gain + $d);
                 $candidates[] = $band->with(q: $band->q + $d);
+                foreach ([-$step, $step] as $e) {
+                    $candidates[] = $band->with(freq: $band->freq + $d, q: $band->q + $e);
+                    $candidates[] = $band->with(gain: $band->gain + $d, q: $band->q + $e);
+                }
             }
         }
 
@@ -180,11 +262,23 @@ final class PeqFitter
     }
 
     /**
+     * The band's response in dB on the fit's points, cached per band setting for one fit.
+     *
      * @return list<float>
      */
     private function curve(FittedBand $band): array
     {
-        return array_map($band->responseAt(...), $this->freqs);
+        $key = $band->freq.':'.$band->gain.':'.$band->q;
+        if (!isset($this->cache[$key])) {
+            if (Scale::PEQ_GAIN_UNITY === $band->gain) {
+                $this->cache[$key] = array_fill(0, \count($this->freqs), 0.0);
+            } else {
+                $biquad = $band->biquad();
+                $this->cache[$key] = array_map($biquad->db(...), $this->freqs);
+            }
+        }
+
+        return $this->cache[$key];
     }
 
     /**

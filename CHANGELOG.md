@@ -36,6 +36,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - gitleaks 8.30.1 is verified against its committed SHA-256 before extraction or installation.
 - The README describes CI dependency maintenance.
 
+## [1.3.3] - 2026-12-08
+
+### Fixed
+
+- PEQ fitter: once every band is placed, it exchanges a band for a new one on the largest remaining deviation
+  when that lowers the deviation, and drops a band whose removal raises the RMS deviation by less than 0.05 dB,
+  so no band is spent on the flank of another or stacked on one that does the same. Frequency and Q, and gain
+  and Q, also move together. Band responses are cached during a fit.
+
+### Changed
+
+- `TODO.md`: the PEQ fitter overlap item is done, and the event list is renumbered.
+
 ## [1.3.2] - 2026-12-08
 
 ### Fixed

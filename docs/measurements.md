@@ -620,7 +620,8 @@ ddev exec bin/console sdwa5-dsp:autoeq out1,out2 -n --low=200 --high=16000
 - The largest deviation is the hollow at 2.5 kHz between the two ways, 8.5 dB deep. The boost limit of 3 dB
   leaves most of it, and the crossover rather than the EQ has to close it.
 - The fitter spent three of its seven bands at 388 to 397 Hz on boosts that lift the flank of its own 9 dB cut
-  at 477 Hz, so the dips at 5 and 8 kHz stayed uncorrected (TODO.md).
+  at 477 Hz, so the dips at 5 and 8 kHz stayed uncorrected (fixed in 1.3.3, which exchanges and drops such
+  bands).
 - The Auto EQ page gave the same result through its own API, 2.7 against 1.78 dB RMS, and showed the session,
   the plot and the band table correctly.
 - `--revert` put the backup back, and the bands of both outputs read flat afterwards.
