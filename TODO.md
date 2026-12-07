@@ -28,14 +28,15 @@ the owner prepares the stereo speakers for channel separation.
    while tuning. Repair OUT8 before the event and borrow OUT7 from the video mapping as the reference while
    tuning (ca. 30 minutes plus the repair).
 8. A dry run of the whole wizard on the home testbed or the bench before the event (Automation, ca. 1 hour).
-9. DCX2496 remote control over RS-232 in the editor (Protocol and Rewrite, ca. 3 hours). Covers the parameters the
-   tuning touches per output: gain, mute, delay, polarity, crossover type, frequency and slope, PEQ, and preset
-   recall. Check first whether Sepp's measurement of 2026-11-27 drove the DCX over RS-232 and which tool or
-   protocol notes he used (see docs/measurements.md, Field measurement), and look for an existing FOSS DCX2496
-   protocol implementation before writing one. The same pass decides the USB-to-RS-232 adapter on the bridge
-10. Import and evaluate Sepp's REW field measurement of 2026-11-27 and 28 (Automation, ca. 45 minutes), once the
-    zip `Tecnare_REW_Messdaten_2026-11-27_bis_28.zip` is filed. Compare the left and right Tecnare per band, find
-    the top delay against the end-fire subs, and keep the raw `.mdat` files next to the evaluation
+9. DCX2496 remote control over RS-232 in the editor (Protocol and Rewrite, ca. 3 hours). Implement and
+   bench-test connection, state readback, gain, mute, delay, polarity, crossover, PEQ and preset recall.
+   Start from the verified connection and readback described in [the field measurement](docs/measurements.md#field-measurement-2026-11-27-and-28).
+   Use the PowerShell diffs and DuinoDCX definitions to verify parameter mappings and restoration.
+   Confirm the USB-to-RS-232 adapter for the bridge and obtain Sepp's original scripts, SysEx snapshots
+   and write journals if available.
+10. ~~Import and evaluate Sepp's REW field measurement of 2026-11-27 and 28~~. Filed the package and
+    documented the left/right asymmetry and three-position delay comparison in
+    [the field measurement](docs/measurements.md#field-measurement-2026-11-27-and-28).
 
 ## Simulation baseline
 
@@ -272,6 +273,13 @@ also postponed. Any additional form proven to need a connection belongs here.
   and mutes the other outputs meanwhile, the way the auto EQ bypasses its bands today. Every step backs up the
   device, shows its result against the target curve, writes only after a confirmation and ends with a verify
   measurement.
+
+  In the browser wizard, show the current measurement or analysis and visualize its data as it becomes available.
+  For example, during FFT analysis, update a plot of the measured magnitude in dB versus frequency as FFT results
+  arrive. For each optimization, show the proposed setting changes and their predicted effect alongside the
+  original measurement before confirmation. After applying the settings, show what changed and overlay the
+  verification measurement on the same plot where applicable.
+
   1. Check every output alone at a low level, so that a dead driver, a swapped cable or an inverted polarity
      shows up before anything is aligned.
   2. Start from the output gains of the rig import, or from the current ones.

@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `TODO.md`: DCX2496 remote control over RS-232 before the event, and the evaluation of Sepp's REW field measurement.
-- `docs/measurements.md`: the field measurement of 2026-11-27 and 28, data pending.
+- Documented the Tecnare field measurement, verified DCX2496 serial control, and indexed the local REW dataset.
 - `TODO.md`: page navigation with browser history now, Turbo once pages without live device state arrive.
 - `TODO.md`: simulation baseline, simulating every speaker type before measuring and reconciling both.
 - `TODO.md`: network access and login for the editor, API, event stream and uploads.
