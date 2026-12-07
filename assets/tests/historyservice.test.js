@@ -58,3 +58,10 @@ test('reset invalidates an in-flight confirmation from the previous target',asyn
  store.set('outputs.0.gain',300);await queue.push({command:'gain',args:{channel:8,raw:300}});
  while(!release)await new Promise(r=>setTimeout(r,0));h.reset('new target');release({outputs:[{gain:300}]});await wait(h);assert.equal(h.history.undo.length,0);assert.equal(h.history.message,'new target');h.disconnect();
 });
+
+test('run answers what its work returns', async () => {
+    const { h, remote } = setup();
+    const answer = await h.run('copy', async () => { remote.outputs[0].gain = 300; return { session: 'kept' }; }, { paths: ['outputs.0.gain'] });
+    assert.deepEqual(answer, { session: 'kept' });
+    h.disconnect();
+});

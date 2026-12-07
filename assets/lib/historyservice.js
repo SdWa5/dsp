@@ -81,6 +81,7 @@ export class HistoryService {
         catch { this.history.clear('History could not establish the resulting state.'); }
     }
     /** Bulk changes serialize behind ordinary writes and diff only the caller's declared live-setting footprint. */
+    /** Runs work() as one history step and returns its result, undefined when the history was reset meanwhile. */
     async run(label, work, { paths = this.history.paths } = {}) {
         if (this.pump) await this.pump;
         if (this.history.busy || this.suspended || this.holds.size) throw new Error('History is waiting for device writes.');
@@ -92,7 +93,7 @@ export class HistoryService {
             if (epoch !== this.epoch) return;
             this.store.edits.clear(); this.store.replace(before);
             this.begin(label);
-            await work();
+            const result = await work();
             await this.settled(epoch);
             const after = await this.api('state', undefined, 'GET');
             if (epoch !== this.epoch) return;
@@ -103,6 +104,7 @@ export class HistoryService {
             if (entry) entry.changes = entry.changes.filter(c => paths.includes(c.path));
             this.store.edits.clear(); this.store.replace(after);
             this.history.confirm(after);
+            return result;
         } catch (error) { if (epoch === this.epoch) await this.recover(error); throw error; }
         finally { this.explicit = 0; this.locked = false; this.history.busy = false; this.history.notify(); }
     }

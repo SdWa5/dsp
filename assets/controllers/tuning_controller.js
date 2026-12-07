@@ -117,7 +117,7 @@ export default class extends Controller {
         const paths = proposal.changes.map((c) => c.path);
         await this.run(t("Writing…"), async () => {
             const data = await history.run(`Apply tuning ${step}`, () => api('tuning/apply', { step }), { paths });
-            this.show(data.session);
+            this.show((data ?? await api('tuning', undefined, 'GET')).session);
         });
     }
 
@@ -134,7 +134,7 @@ export default class extends Controller {
         if (window.confirm(t("Write the backup values of %count% setting(s) back?", { count: touched.length }))) {
             await this.run(t("Reverting…"), async () => {
                 const data = await history.run('Revert tuning', () => api('tuning/revert'), { paths: touched });
-                this.show(data.session);
+                this.show((data ?? await api('tuning', undefined, 'GET')).session);
             });
         }
     }
@@ -148,10 +148,10 @@ export default class extends Controller {
     // --- calls ----------------------------------------------------------------------------------
 
     /** A call that answers with the session. Returns the answer, or null when it failed. */
-    async call(message, path, body = {}, method = 'POST') {
+    async call(message, path, body = undefined, method = 'POST') {
         let data = null;
         await this.run(message, async () => {
-            data = await api(path, body, method);
+            data = await api(path, 'GET' === method ? undefined : body ?? {}, method);
             if (undefined !== data.session) {
                 this.show(data.session);
             }
@@ -210,6 +210,7 @@ export default class extends Controller {
             this.busy = false;
             this.element.classList.remove('is-busy');
             this.render();
+            this.draw();
         }
     }
 
@@ -334,7 +335,7 @@ export default class extends Controller {
         this.legendTarget.replaceChildren(...series.map((s) => {
             const item = document.createElement('li');
             item.textContent = legend(s.key);
-            item.style.borderColor = s.color;
+            item.style.setProperty('--c', s.color);
             return item;
         }));
     }

@@ -95,16 +95,16 @@ editor:
     tuning:
         setup: Einrichtung
         rig: Rig
-        rig_laptop: Laptop (simuliertes Gerät auf einer Soundkarte)
-        rig_device: Gerät (Testton, Referenzschleife)
-        groups: "Gruppen, z. B. low:out1 high:out2,out3"
+        rig_laptop: Laptop
+        rig_device: Gerät
+        groups: Gruppen
         playback: Wiedergabegerät
-        map: "Ausgänge auf Laptop-Kanälen"
+        map: Laptop-Kanäle
         reference_output: Referenzausgang
         reference_input: Referenz auf Eingang
         trim: Absenkung
-        bands: "PEQ-Bänder: Gruppen-EQ, Allpass, System-EQ"
-        setup_note: "Der Start sichert das ganze Gerät. Jeder Schritt spielt rosa Rauschen auf den Ausgängen, die er misst. Den Pegel sicher halten."
+        bands: PEQ-Aufteilung
+        setup_note: "Gruppen benennen Ausgänge, etwa low:out1 high:out2,out3. Die PEQ-Aufteilung gibt die PEQ-Bänder jedes Ausgangs an Gruppen-EQ, Allpass und System-EQ, etwa 3,2,2. Das Laptop-Rig spielt das simulierte Gerät auf einer Soundkarte, das Geräte-Rig seinen Testton gegen eine Referenzschleife. Der Start sichert das ganze Gerät. Jeder Schritt spielt rosa Rauschen auf den Ausgängen, die er misst. Den Pegel sicher halten."
         steps: Schritte
         step: Schritt
         step_eq: 3 Gruppen-EQ
