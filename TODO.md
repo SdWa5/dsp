@@ -6,27 +6,34 @@ Set by the owner on 2026-11-18. The system tuning (`sdwa5-dsp:tune` and the edit
 [docs/automation.md](docs/automation.md)) is to measure and tune the whole rig at the event on 2026-12-19, and
 it goes before the simulation baseline. The rig is one 8x8, up to 12 Flexy, up to 6 Achenbach 18, the SKRAM, up
 to 3 Tecnare M2122, up to 2 Eighteensound 2-ways and the UMC1820. The DCX2496 stays out of the wizard, so the tops behind it are tuned as one group per 8x8 output. Its remote control
-over RS-232 joins the editor before the event (item 7), set by the owner on 2026-12-02. The items are in working
-order and add up to ca. 11 hours 35 minutes.
+over RS-232 joins the editor before the event (item 9), set by the owner on 2026-12-02. The items are in working
+order and add up to ca. 12 hours 50 minutes.
 
 There is no van trip before the departure on 2026-12-10 (owner, 2026-12-07). Until then the home rig is the
 intact Bose 301 Series II pair on the Rotel RA-820AX, driven by the notebook's sound card with a headset mic
 (`sdwa5-dsp:tune --rig=laptop`). The 8x8, the UMC1820 and the measurement mic join on the bench from 2026-12-10.
 
-1. Measure the 8x8's PEQ, allpass, HPF and LPF shapes on the bench with `sdwa5-dsp:filter-shapes` (Automation,
+1. Update the vulnerable dependencies, because the editor runs on the event WiFi. The push of 2026-12-07
+   reported 5 Dependabot alerts on `SdWa5/dsp` (1 high, 1 moderate, 3 low), and `composer update --lock` listed
+   32 advisories in 9 packages. Run `composer audit`, update within the constraints, and check the editor and
+   the bridge (ca. 1 hour).
+2. `config/reference.php` changes whenever the cache is built in another environment, for example `composer
+   install` in ddev drops its `when@dev` blocks. Generate it in one environment or stop tracking it (ca. 15
+   minutes).
+3. Measure the 8x8's PEQ, allpass, HPF and LPF shapes on the bench with `sdwa5-dsp:filter-shapes` (Automation,
    ca. 45 minutes).
-2. The PEQ fitter's overlapping bands (Automation, ca. 1 hour 20 minutes).
-3. Auto EQ with two mics (Automation, ca. 1 hour).
-4. Network access and login, because the editor runs on the event WiFi (Rewrite, ca. 4 hours).
-5. (proposal) Output plan. With the patch of MARK Salzburg in sdwa5-3d's `docs/signal-chain.md`, the Achenbach
+4. The PEQ fitter's overlapping bands (Automation, ca. 1 hour 20 minutes).
+5. Auto EQ with two mics (Automation, ca. 1 hour).
+6. Network access and login, because the editor runs on the event WiFi (Rewrite, ca. 4 hours).
+7. (proposal) Output plan. With the patch of MARK Salzburg in sdwa5-3d's `docs/signal-chain.md`, the Achenbach
    needs OUT8, whose panel connection is broken, and OUT6 feeds the DCX, so it cannot be the reference loopback
    while tuning. Repair OUT8 before the event and borrow OUT7 from the video mapping as the reference while
    tuning (ca. 30 minutes plus the repair).
-6. A dry run of the whole wizard before the event (Automation, ca. 1 hour). Steps 1 and 5 run first on the home
+8. A dry run of the whole wizard before the event (Automation, ca. 1 hour). Steps 1 and 5 run first on the home
    laptop rig with planted polarity and delay errors, then the bench on 2026-12-10 checks writes, filters,
    routing and restore on the 8x8 over loopbacks, and the PA follows at the setup of 2026-12-12 if time allows,
    with the browser wizard's live view timed on the laptop and on the VIM3 over the crew WiFi.
-7. DCX2496 remote control over RS-232 in the editor (Protocol and Rewrite, ca. 3 hours). Implement and
+9. DCX2496 remote control over RS-232 in the editor (Protocol and Rewrite, ca. 3 hours). Implement and
    bench-test connection, state readback, gain, mute, delay, polarity, crossover, PEQ and preset recall.
    Start from the verified connection and readback described in [the field measurement](docs/measurements.md#field-measurement-2026-11-27-and-28).
    Use the PowerShell diffs and DuinoDCX definitions to verify parameter mappings and restoration.
@@ -272,12 +279,6 @@ also postponed. Any additional form proven to need a connection belongs here.
   until the Protocol item on `3C` is measured. Tecnare L validates the result afterwards in its own chain,
   because a bug in code under development would otherwise risk a compression driver. Horn subs against tops
   stay a PA test (ca. 1 hour 30 minutes)
-- (proposal) Update the vulnerable dependencies. The push of 2026-12-07 reported 5 Dependabot alerts on
-  `SdWa5/dsp` (1 high, 1 moderate, 3 low), and `composer update --lock` listed 32 advisories in 9 packages. Run
-  `composer audit`, update within the constraints, and check the editor and the bridge (ca. 1 hour).
-- (proposal) `config/reference.php` changes whenever the cache is built in another environment, for example
-  `composer install` in ddev drops its `when@dev` blocks. Generate it in one environment or stop tracking it
-  (ca. 15 minutes).
 
 ## Rig import
 

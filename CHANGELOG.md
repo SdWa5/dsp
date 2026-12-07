@@ -26,6 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `TODO.md`: the dependency update and the `config/reference.php` churn are event items 1 and 2.
 - `TODO.md`: the home rig pilot names IN7 or IN8 for the amplifier loopback.
 - `TODO.md`: the simulation baseline follows the event of 2026-12-19.
 - `TODO.md`: the simulation baseline is planned for statistical analysis in both directions, with prediction
