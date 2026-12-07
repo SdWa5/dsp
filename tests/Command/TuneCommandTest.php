@@ -79,4 +79,26 @@ final class TuneCommandTest extends KernelTestCase
         self::assertSame(Command::FAILURE, $tester->getStatusCode());
         self::assertStringContainsString('Unknown setting', $tester->getDisplay());
     }
+
+    public function testSessionActionsAlignApplyAndRevert(): void
+    {
+        FakeDuplex::$delays = [1 => 140.0, 2 => 140.0];
+        self::assertSame(Command::SUCCESS, $this->tune(['action' => 'start', '--group' => ['low:out1', 'high:out2']])->getStatusCode());
+        $this->tune(['action' => 'set', 'args' => ['outputs.0.lpf.freq=170', 'outputs.0.lpf.slope=10', 'outputs.1.hpf.freq=170', 'outputs.1.hpf.slope=10', 'outputs.1.delay=12']]);
+
+        $align = $this->tune(['action' => 'align', 'args' => ['low', 'high']]);
+        self::assertSame(Command::SUCCESS, $align->getStatusCode(), $align->getDisplay());
+        self::assertMatchesRegularExpression('/outputs\.1\.delay\s+12\s+0/', $align->getDisplay());
+
+        $apply = $this->tune(['action' => 'apply', 'args' => ['align'], '--yes' => true]);
+        self::assertSame(Command::SUCCESS, $apply->getStatusCode(), $apply->getDisplay());
+        self::assertStringContainsString('"touched": [', $this->tune(['action' => 'status'])->getDisplay());
+
+        self::assertSame(Command::FAILURE, $this->tune(['action' => 'discard'])->getStatusCode());
+        // The proposal set the delay back to 0, the backup value, so revert has nothing left to write
+        self::assertSame(Command::SUCCESS, $this->tune(['action' => 'revert'])->getStatusCode());
+        self::assertStringContainsString('"touched": []', $this->tune(['action' => 'status'])->getDisplay());
+        self::assertSame(Command::SUCCESS, $this->tune(['action' => 'discard'])->getStatusCode());
+        self::assertStringContainsString('No tuning session', $this->tune(['action' => 'status'])->getDisplay());
+    }
 }

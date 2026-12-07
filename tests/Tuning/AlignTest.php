@@ -1,0 +1,45 @@
+<?php
+
+namespace App\Tests\Tuning;
+
+use App\Filter\Crossover;
+use App\Tuning\Align;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * Align on Linkwitz-Riley 24 dB ways crossing at 1 kHz.
+ */
+final class AlignTest extends TestCase
+{
+    public function testUndoesADelayAndAnInversion(): void
+    {
+        $low = ComplexResponseTest::of(new Crossover(10, 1000.0, false));
+        $high = ComplexResponseTest::of(new Crossover(10, 1000.0, true))->delayed(12.0)->inverted();
+
+        foreach ([-12.0, 0.0, -20.0] as $hint) {
+            $solution = Align::solve($low, $high, $hint);
+            self::assertEqualsWithDelta(-12.0, $solution['delay'], 0.2, 'hint '.$hint);
+            self::assertTrue($solution['invert']);
+            self::assertEqualsWithDelta(1000.0, $solution['fx'], 20.0);
+            self::assertGreaterThan(1.0, $solution['lossBefore']);
+            self::assertLessThan(0.05, $solution['lossAfter']);
+        }
+    }
+
+    public function testLeavesAlignedWaysAlone(): void
+    {
+        $low = ComplexResponseTest::of(new Crossover(10, 1000.0, false));
+        $high = ComplexResponseTest::of(new Crossover(10, 1000.0, true));
+        $solution = Align::solve($low, $high, 15.0);
+        self::assertEqualsWithDelta(0.0, $solution['delay'], 0.2);
+        self::assertFalse($solution['invert']);
+        self::assertLessThan(0.05, $solution['lossBefore']);
+    }
+
+    public function testRefusesWaysThatDoNotCross(): void
+    {
+        $this->expectException(\RuntimeException::class);
+        $flat = ComplexResponseTest::of(new Crossover(0, 1000.0, false));
+        Align::solve($flat, $flat->scaled(-10.0), 0.0);
+    }
+}

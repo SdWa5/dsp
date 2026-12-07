@@ -12,10 +12,11 @@ use App\Measurement\Levels;
 use App\Measurement\RecorderFactory;
 use App\Measurement\Transfer;
 use App\Protocol\Channel;
-use App\Tuning\LaptopRig;
+use App\Tuning\RigFactory;
 use App\Tuning\Settle;
 use App\Tuning\Shot;
 use App\Tuning\TakeSet;
+use App\Tuning\Tuning;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Command\SignalableCommandInterface;
@@ -35,6 +36,11 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  *
  * "set" writes raw state values through the bridge's guarded history op, e.g. outputs.1.phase=true. It refuses
  * when a value changed between its read and the write.
+ *
+ * "start" opens a tuning session with a rig and groups of outputs and backs up the whole state. "check" runs step 1
+ * on every output, "align <A> <B>" proposes step 5, "apply <step>" writes the proposal after a confirmation,
+ * "verify <step>" measures the result against the prediction, "revert" puts every changed setting back, "status"
+ * shows the session and "discard" drops it (see Tuning).
  */
 #[AsCommand('sdwa5-dsp:tune', 'System tuning: measure shots on a rig and write settings (needs a running bridge)')]
 final class TuneCommand extends Command implements SignalableCommandInterface
@@ -56,8 +62,11 @@ final class TuneCommand extends Command implements SignalableCommandInterface
     protected function configure(): void
     {
         $this
-            ->addArgument('action', InputArgument::REQUIRED, 'take or set')
-            ->addArgument('args', InputArgument::IS_ARRAY, 'take: shots, each a comma list of outputs such as out1,out2. set: <path>=<value> pairs such as outputs.1.phase=true')
+            ->addArgument('action', InputArgument::REQUIRED, 'take, set, start, check, align, apply, verify, revert, status or discard')
+            ->addArgument('args', InputArgument::IS_ARRAY, 'take: shots, each a comma list of outputs such as out1,out2. set: <path>=<value> pairs such as outputs.1.phase=true. align: two groups. apply, verify: the step, e.g. align')
+            ->addOption('group', null, InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'start: a group of outputs as <name>:<outputs>, e.g. low:out1 or high:out2,out4 (repeatable)')
+            ->addOption('expect', null, InputOption::VALUE_REQUIRED, 'check: the band each output should play, e.g. out1:low,out2:high')
+            ->addOption('yes', 'y', InputOption::VALUE_NONE, 'apply: write without asking')
             ->addOption('rig', null, InputOption::VALUE_REQUIRED, 'Rig of a take: laptop', 'laptop')
             ->addOption('playback', null, InputOption::VALUE_REQUIRED, 'ALSA playback device of the laptop rig', 'default')
             ->addOption('device', 'd', InputOption::VALUE_REQUIRED, 'ALSA capture device', $this->recorders->defaultDevice())
@@ -78,11 +87,21 @@ final class TuneCommand extends Command implements SignalableCommandInterface
         $bridge = new BridgeClient(self::optional($input, 'socket') ?? $this->defaultSocket);
         /** @var list<string> $args */
         $args = $input->getArgument('args');
+        $tuning = new Tuning($bridge, self::optional($input, 'dir') ?? $this->defaultDirectory, new RigFactory($this->duplex, $this->interrupt));
+        $progress = static fn (string $line) => $io->writeln($line);
         try {
             return match ($input->getArgument('action')) {
                 'take' => $this->take($bridge, $args, $input, $io),
                 'set' => self::set($bridge, $args, $io),
-                default => throw new \InvalidArgumentException(\sprintf('Unknown action "%s", expected take or set.', $input->getArgument('action'))),
+                'start' => self::start($tuning, $input, $io),
+                'check' => self::check($tuning, $input, $io, $progress),
+                'align' => self::align($tuning, $args, $io, $progress),
+                'apply' => self::apply($tuning, $args, $input, $io),
+                'verify' => self::verify($tuning, $args, $io, $progress),
+                'revert' => self::revert($tuning, $io),
+                'status' => self::status($tuning, $io),
+                'discard' => self::discard($tuning, $io),
+                default => throw new \InvalidArgumentException(\sprintf('Unknown action "%s", see --help.', $input->getArgument('action'))),
             };
         } catch (BridgeException|\RuntimeException|\InvalidArgumentException|\LengthException|\JsonException $e) {
             $io->error($e->getMessage());
@@ -114,26 +133,12 @@ final class TuneCommand extends Command implements SignalableCommandInterface
         if ([] === $args) {
             throw new \InvalidArgumentException('Name at least one shot, e.g. out1 out2 out1,out2.');
         }
-        if ('laptop' !== $input->getOption('rig')) {
-            throw new \InvalidArgumentException('--rig takes laptop.');
-        }
         $shots = array_map(Shot::parse(...), $args);
         $name = self::optional($input, 'save') ?? 'take-'.date('Ymd-His');
         if (!preg_match('/^[A-Za-z0-9][A-Za-z0-9._-]*$/', $name)) {
             throw new \InvalidArgumentException('--save takes a file name without a directory, of letters, digits, dot, dash and underscore.');
         }
-        $rig = new LaptopRig(
-            $bridge,
-            $this->duplex->interruptible($this->interrupt),
-            self::optional($input, 'dir') ?? $this->defaultDirectory,
-            (string) self::optional($input, 'playback'),
-            (string) self::optional($input, 'device'),
-            self::integer($input, 'mic-channel'),
-            self::map((string) self::optional($input, 'map')),
-            self::number($input, 'level'),
-            self::integer($input, 'periods'),
-            self::integer($input, 'seed'),
-        );
+        $rig = (new RigFactory($this->duplex, $this->interrupt))->create(self::rig($input), $bridge, self::optional($input, 'dir') ?? $this->defaultDirectory);
         $set = $rig->take($shots, $name, static fn (string $line) => $io->writeln($line));
         self::report($set, $io);
         $io->writeln(\sprintf('Saved %s.', $set->files['json']));
@@ -182,6 +187,180 @@ final class TuneCommand extends Command implements SignalableCommandInterface
         ], $changes));
 
         return Command::SUCCESS;
+    }
+
+    private static function start(Tuning $tuning, InputInterface $input, SymfonyStyle $io): int
+    {
+        $groups = [];
+        foreach ((array) $input->getOption('group') as $value) {
+            if (!\is_string($value) || !preg_match('/^([a-z0-9_-]+):(.+)$/', $value, $m)) {
+                throw new \InvalidArgumentException(\sprintf('--group takes <name>:<outputs>, e.g. low:out1, got "%s".', \is_string($value) ? $value : ''));
+            }
+            $groups[$m[1]] = Shot::parse($m[2])->outputs;
+        }
+        $session = $tuning->start(self::rig($input), $groups);
+        $io->success(\sprintf('Session %s with %s. Backup in %s.', $session->id, implode(', ', array_map(
+            static fn (string $name, array $outputs): string => $name.' = '.implode('+', array_map(Channel::label(...), $outputs)),
+            array_keys($session->groups), $session->groups,
+        )), $session->backup));
+
+        return Command::SUCCESS;
+    }
+
+    /**
+     * @param \Closure(string): void $progress
+     */
+    private static function check(Tuning $tuning, InputInterface $input, SymfonyStyle $io, \Closure $progress): int
+    {
+        $expect = [];
+        if (null !== ($value = self::optional($input, 'expect'))) {
+            foreach (explode(',', $value) as $pair) {
+                if (!preg_match('/^\s*(out[1-8]):(low|high)\s*$/i', $pair, $m)) {
+                    throw new \InvalidArgumentException(\sprintf('--expect takes pairs such as out1:low, got "%s".', $pair));
+                }
+                $expect[Channel::label(Channel::parse($m[1]))] = 'low' === strtolower($m[2]) ? 'low' : 'high';
+            }
+        }
+        $result = $tuning->check($expect, $progress);
+        $io->table(['Output', 'RMS', 'Coherent', 'Polarity', 'Delay', 'Flags'], array_map(static fn (array $row): array => [
+            $row['output'],
+            \sprintf('%.1f dBFS', $row['rms']),
+            $row['coherent'],
+            $row['polarity'],
+            null === $row['delayMs'] ? '–' : \sprintf('%.3f ms', $row['delayMs']),
+            [] === $row['flags'] ? 'ok' : implode(', ', $row['flags']),
+        ], $result['rows']));
+
+        return Command::SUCCESS;
+    }
+
+    /**
+     * @param list<string>           $args
+     * @param \Closure(string): void $progress
+     */
+    private static function align(Tuning $tuning, array $args, SymfonyStyle $io, \Closure $progress): int
+    {
+        if (2 !== \count($args)) {
+            throw new \InvalidArgumentException('align takes two groups, e.g. align low high.');
+        }
+        $proposal = $tuning->align($args[0], $args[1], $progress);
+        $io->writeln(\sprintf(
+            'Crossing at %.0f Hz, region %.0f to %.0f Hz. %s %s by %+.2f samples (%+.3f ms)%s. Sum loss %.2f dB before, %.2f dB predicted.',
+            $proposal['fx'], $proposal['from'], $proposal['to'], 'Shift', $args[1], $proposal['delay'], $proposal['delay'] / 48, $proposal['invert'] ? ' and invert it' : '', $proposal['loss_before'], $proposal['loss_after'],
+        ));
+        self::changes((array) $proposal['changes'], $io);
+        $io->writeln('Apply with sdwa5-dsp:tune apply align.');
+
+        return Command::SUCCESS;
+    }
+
+    /**
+     * @param list<string> $args
+     */
+    private static function apply(Tuning $tuning, array $args, InputInterface $input, SymfonyStyle $io): int
+    {
+        $step = $args[0] ?? throw new \InvalidArgumentException('apply takes a step, e.g. apply align.');
+        $proposal = $tuning->session()?->step($step)['proposal'] ?? throw new \RuntimeException(\sprintf('Step %s has no proposal.', $step));
+        self::changes((array) ($proposal['changes'] ?? []), $io);
+        if (!$input->getOption('yes') && !$io->confirm('Write these settings to the device?', false)) {
+            $io->writeln('Nothing written.');
+
+            return Command::SUCCESS;
+        }
+        $applied = $tuning->apply($step);
+        $io->table(['Setting', 'Read back'], array_map(static fn (string $path, mixed $value): array => [$path, json_encode($value, \JSON_THROW_ON_ERROR)], array_keys($applied), $applied));
+
+        return Command::SUCCESS;
+    }
+
+    /**
+     * @param list<string>           $args
+     * @param \Closure(string): void $progress
+     */
+    private static function verify(Tuning $tuning, array $args, SymfonyStyle $io, \Closure $progress): int
+    {
+        $step = $args[0] ?? throw new \InvalidArgumentException('verify takes a step, e.g. verify align.');
+        $verify = $tuning->verify($step, $progress);
+        $io->writeln(\sprintf('The measured sum deviates from the prediction by at most %.2f dB, %.2f dB RMS, inside the region.', $verify['max'], $verify['rms']));
+
+        return Command::SUCCESS;
+    }
+
+    private static function revert(Tuning $tuning, SymfonyStyle $io): int
+    {
+        $changes = $tuning->revert();
+        if ([] === $changes) {
+            $io->writeln('Nothing to revert, every changed setting holds its backup value.');
+        } else {
+            self::changes($changes, $io);
+            $io->success('Reverted to the backup.');
+        }
+
+        return Command::SUCCESS;
+    }
+
+    private static function status(Tuning $tuning, SymfonyStyle $io): int
+    {
+        $session = $tuning->session();
+        if (null === $session) {
+            $io->writeln('No tuning session.');
+
+            return Command::SUCCESS;
+        }
+        $io->writeln(json_encode(['id' => $session->id, 'rig' => $session->rig, 'groups' => $session->groups, 'backup' => $session->backup, 'touched' => $session->touched, 'steps' => array_map(
+            static fn (array $step): array => ['takes' => \count($step['takes']), 'proposal' => null !== $step['proposal'], 'applied' => $step['applied'], 'verify' => null === $step['verify'] ? null : ['max' => $step['verify']['max'] ?? null, 'rms' => $step['verify']['rms'] ?? null]],
+            $session->steps,
+        )], \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_THROW_ON_ERROR));
+
+        return Command::SUCCESS;
+    }
+
+    private static function discard(Tuning $tuning, SymfonyStyle $io): int
+    {
+        $session = $tuning->session();
+        if (null !== $session && [] !== $session->touched) {
+            throw new \RuntimeException('The session changed settings. Revert it first.');
+        }
+        $tuning->discard();
+        $io->writeln('Session discarded.');
+
+        return Command::SUCCESS;
+    }
+
+    /**
+     * @param array<mixed> $changes
+     */
+    private static function changes(array $changes, SymfonyStyle $io): void
+    {
+        $io->table(['Setting', 'From', 'To'], array_map(static fn (mixed $change): array => [
+            (string) ($change['path'] ?? ''),
+            json_encode($change['before'] ?? null, \JSON_THROW_ON_ERROR),
+            json_encode($change['after'] ?? null, \JSON_THROW_ON_ERROR),
+        ], array_values(array_filter($changes, 'is_array'))));
+    }
+
+    /**
+     * The rig configuration of the options, see RigFactory::create().
+     *
+     * @return array<string, mixed>
+     */
+    private static function rig(InputInterface $input): array
+    {
+        $map = [];
+        foreach (self::map((string) self::optional($input, 'map')) as $channel => $laptop) {
+            $map[Channel::name($channel)] = $laptop;
+        }
+
+        return [
+            'rig' => (string) self::optional($input, 'rig'),
+            'playback' => (string) self::optional($input, 'playback'),
+            'capture' => (string) self::optional($input, 'device'),
+            'mic_channel' => self::integer($input, 'mic-channel'),
+            'map' => $map,
+            'level' => self::number($input, 'level'),
+            'periods' => self::integer($input, 'periods'),
+            'seed' => self::integer($input, 'seed'),
+        ];
     }
 
     private static function report(TakeSet $set, SymfonyStyle $io): void

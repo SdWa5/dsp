@@ -1,0 +1,122 @@
+<?php
+
+namespace App\Tests\Tuning;
+
+use App\Bridge\BridgeClient;
+use App\Bridge\BridgeException;
+use App\Bridge\HistoryPatch;
+use App\Measurement\RecorderFactory;
+use App\Tests\Support\BridgeProcess;
+use App\Tests\Support\FakeDuplex;
+use App\Tests\Support\TuningBase;
+use App\Tuning\RigFactory;
+use App\Tuning\Settle;
+use App\Tuning\Tuning;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\Filesystem\Filesystem;
+
+/**
+ * The tuning session on the simulated device with FakeDuplex as the room, both boxes 140 samples from the mic:
+ * Out1 low pass and Out2 high pass, Linkwitz-Riley 24 dB at 1 kHz, Out2 planted inverted and 12 samples late.
+ */
+final class TuningTest extends TestCase
+{
+    private BridgeProcess $bridge;
+    private BridgeClient $client;
+    private string $directory;
+    private Tuning $tuning;
+
+    protected function setUp(): void
+    {
+        FakeDuplex::reset();
+        FakeDuplex::$delays = [1 => 140.0, 2 => 140.0];
+        $this->directory = sys_get_temp_dir().'/sdwa5-dsp-tuning-'.bin2hex(random_bytes(4));
+        $this->bridge = new BridgeProcess();
+        $this->client = new BridgeClient($this->bridge->socket);
+        TuningBase::apply($this->client);
+        $this->set([
+            'outputs.0.lpf.freq' => 170, 'outputs.0.lpf.slope' => 10,
+            'outputs.1.hpf.freq' => 170, 'outputs.1.hpf.slope' => 10,
+        ]);
+        $this->tuning = new Tuning($this->client, $this->directory, new RigFactory(new FakeDuplex(new RecorderFactory())));
+    }
+
+    protected function tearDown(): void
+    {
+        FakeDuplex::reset();
+        $this->bridge->stop();
+        (new Filesystem())->remove($this->directory);
+    }
+
+    /**
+     * @param array<string, mixed> $after
+     */
+    private function set(array $after): void
+    {
+        $state = $this->state();
+        $this->client->request('history', ['changes' => HistoryPatch::changes($state, $after)]);
+        Settle::wait($this->client);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function state(): array
+    {
+        $state = $this->client->request('state');
+        self::assertIsArray($state);
+
+        return $state;
+    }
+
+    public function testAlignsAppliesVerifiesAndReverts(): void
+    {
+        $this->tuning->start(['rig' => 'laptop'], ['low' => [8], 'high' => [9]]);
+        $this->set(['outputs.1.phase' => true, 'outputs.1.delay' => 12]);
+
+        $rows = array_column($this->tuning->check()['rows'], 'flags', 'output');
+        // An inverted high pass has no clear impulse polarity, align settles it
+        self::assertContains('polarity unclear', $rows['Out2']);
+        self::assertSame([], $rows['Out1']);
+
+        $proposal = $this->tuning->align('low', 'high');
+        self::assertTrue($proposal['invert']);
+        self::assertEqualsWithDelta(-12.0, $proposal['delay'], 0.5);
+        self::assertGreaterThan(1.0, $proposal['loss_before']);
+        self::assertSame([
+            ['path' => 'outputs.1.delay', 'before' => 12, 'after' => 0],
+            ['path' => 'outputs.1.phase', 'before' => true, 'after' => false],
+        ], $proposal['changes']);
+
+        self::assertSame(['outputs.1.delay' => 0, 'outputs.1.phase' => false], $this->tuning->apply('align'));
+        $verify = $this->tuning->verify('align');
+        self::assertLessThan(0.5, $verify['max']);
+
+        // The backup was taken before the plant, so revert also clears it and keeps the crossover
+        $this->set(['outputs.1.delay' => 7]);
+        $this->tuning->revert();
+        $state = $this->state();
+        self::assertSame(0, $state['outputs'][1]['delay']);
+        self::assertFalse($state['outputs'][1]['phase']);
+        self::assertSame(10, $state['outputs'][1]['hpf']['slope']);
+        self::assertSame([], $this->tuning->revert());
+    }
+
+    public function testApplyRefusesAValueChangedSinceTheProposal(): void
+    {
+        $this->tuning->start(['rig' => 'laptop'], ['low' => [8], 'high' => [9]]);
+        $this->set(['outputs.1.delay' => 12]);
+        $this->tuning->align('low', 'high');
+        $this->set(['outputs.1.delay' => 3]);
+
+        try {
+            $this->tuning->apply('align');
+            self::fail('Expected a conflict.');
+        } catch (BridgeException $e) {
+            self::assertSame(409, $e->getCode());
+            self::assertStringContainsString('settings changed since the proposal', $e->getMessage());
+        }
+        self::assertSame(3, $this->state()['outputs'][1]['delay']);
+        self::assertSame([], $this->tuning->session()?->touched);
+    }
+}

@@ -43,6 +43,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   records one mic and measures every shot of a take on one time base: relative delay, polarity, coherence and
   third-octave |H|, saved as JSON.
 - `sdwa5-dsp:tune set <path>=<value>`: raw state writes through the bridge's guarded history op.
+- Tuning sessions: `sdwa5-dsp:tune start`, `check` (step 1: dead, inverted, unclear polarity, late, swapped
+  ways), `align` (step 5: delay and polarity of one group against another around their crossing), `apply` with a
+  confirmation, `verify` against the predicted sum, `revert` to the backup, `status` and `discard`. The session
+  backs up the whole state as a preset file and writes only through the guarded history op.
 - `HistoryPatch::changes()`, `Playback::exclusive()`, `Recorder::start()`, `Transfer::points()`, `WavWriter`,
   periodic pink `Excitation`, `SoftwareOutputs` and `Duplex` playback with recording.
 
