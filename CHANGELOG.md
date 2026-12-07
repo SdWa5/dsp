@@ -47,6 +47,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   ways), `align` (step 5: delay and polarity of one group against another around their crossing), `apply` with a
   confirmation, `verify` against the predicted sum, `revert` to the backup, `status` and `discard`. The session
   backs up the whole state as a preset file and writes only through the guarded history op.
+- `sdwa5-dsp:tune --rig=device`: the DSP's test tone per shot with a reference loopback, `--mic-map` for ways on
+  other inputs.
+- `docs/automation.md`: system tuning section; README usage lines and the `App\Tuning` namespace.
 - `HistoryPatch::changes()`, `Playback::exclusive()`, `Recorder::start()`, `Transfer::points()`, `WavWriter`,
   periodic pink `Excitation`, `SoftwareOutputs` and `Duplex` playback with recording.
 

@@ -4,7 +4,8 @@ Three tools take routine level and EQ work off the operator. Each of them works 
 from the command line. The gain riders run inside the bridge (`sdwa5-dsp:bridge`). The auto EQ writes through
 the bridge, so the browser editor stays usable at the same time. The compressor command talks to the device
 directly. A fourth command, `sdwa5-dsp:measure`, checks outputs one at a time with the test tone and prints
-levels and third-octave bands. It runs on the command line only.
+levels and third-octave bands. It runs on the command line only. `sdwa5-dsp:tune` tunes groups of outputs in
+steps, from a laptop with one mic or on the DSP itself.
 
 ## Gain rider
 
@@ -401,3 +402,64 @@ own magnitude and phase. Each setting is then compared with the filter model in 
 the groups `timing`, `peq`, `hpf` and `lpf`, or single case ids such as `peak-1k,hpf-lk24`. The tone, the gains and
 every changed filter value are put back afterwards, also after Ctrl+C. The JSON in `var/measure/` keeps the points
 of every setting, and `tests/fixtures/filter-shapes.json` was taken from a walk of Out7 on 2026-09-30.
+
+## System tuning: `sdwa5-dsp:tune`
+
+```bash
+bin/console sdwa5-dsp:tune take out1 out2 out1,out2 --rig=laptop --playback=plughw:CARD=PCH,DEV=0 \
+    --device=plughw:CARD=PCH,DEV=0 --mic-channel=1 --save=pair
+bin/console sdwa5-dsp:tune set outputs.1.phase=true outputs.1.delay=12
+bin/console sdwa5-dsp:tune start --rig=laptop --group=low:out1 --group=high:out2
+bin/console sdwa5-dsp:tune check --expect=out1:low,out2:high
+bin/console sdwa5-dsp:tune align low high
+bin/console sdwa5-dsp:tune apply align
+bin/console sdwa5-dsp:tune verify align
+bin/console sdwa5-dsp:tune revert
+```
+
+The command tunes groups of outputs in steps. Every step measures, proposes changes with their predicted effect,
+writes them only after a confirmation (`--yes` skips it), and measures again against the prediction. So far it
+covers step 1 (`check`) and step 5 (`align`).
+
+### Rigs
+
+A take measures shots, each a set of outputs that play together. All shots of one take share one time base, so
+differences of delay and phase between them are meaningful.
+
+| Rig | Plays | Timing reference | Options |
+|---|---|---|---|
+| `laptop` | the outputs of the simulated device, rendered in software (`SoftwareOutputs`) on a sound card | none: one recording holds every shot, and the unknown start offset of `aplay` and `arecord` cancels in every difference | `--playback`, `--device`, `--mic-channel`, `--map=out1:1,out2:2`, `--level=-20`, `--periods=3`, `--seed=1` |
+| `device` | the DSP's pink test tone on the shot's outputs alone (`Solo`) | the reference output's loopback into an input of the interface, per shot | `--device`, `--mic-channel`, `--mic-map=out7:5,out5:7`, `--reference-output=out6`, `--reference-input=6`, `--trim=-20` |
+
+The laptop rig runs on the simulated device only and never writes during a take. Its excitation is periodic pink
+noise of 65536 samples (1.37 s), and every shot plays a guard of 32768 samples before its analysed periods, which
+covers the start offset of up to ±682 ms, the travel to the mic and the decay of the shot before. A compressor is
+not emulated and gets a warning. A headset mic only shows differences at one position, never an absolute response.
+
+Every take writes `<name>.json` with the rig, the settings of the played outputs, the transfer summary of every
+shot and its response on 1/48-octave points. The laptop rig also keeps `<name>.play.wav` and `<name>.wav`, the
+device rig one recording per shot. Takes share the measurement lock with `sdwa5-dsp:measure` and the auto EQ.
+
+### Writes
+
+`set <path>=<value>` and every applied proposal go through the bridge's `history` op (`HistoryPatch`). The op
+checks that every value is still what the proposal was made against and refuses the whole write with a 409
+otherwise, so a setting changed in the editor since the proposal is never overwritten. Values are raw state values:
+`true`/`false`, integers, or strings. A repeated path keeps its last value.
+
+### Session
+
+`start` saves the whole state as a preset file (`var/tuning/backup-<id>.json`, the format of `/api/download`,
+restorable with the editor's upload) and the session in `var/tuning/session.json`. `apply` waits for the
+writes, refreshes the device, reads the changed paths back and lists every path it changed as touched. `revert`
+writes the backup value of every touched path. `discard` refuses while something is touched.
+
+| Step | Action | Measures | Proposal |
+|---|---|---|---|
+| 1 | `check [--expect=out1:low,…]` | every output of every group alone | none; flags dead, inverted, polarity unclear, late (2 ms after the median), swapped ways |
+| 5 | `align <A> <B>` | group A alone, group B alone | delay and polarity of B (or A's delay when B would go negative) for the best sum an octave each side of the crossing |
+
+`align` finds the crossing of the 1/6-octave smoothed magnitudes and minimises the coherence-weighted sum loss
+20·log10((|A| + |B|) / |A + B|) over one period of the crossing frequency around the arrival difference, for both
+polarities. `verify <step>` measures A, B and A+B and reports the deviation of the summed magnitude from the
+prediction inside the region. An inverted high pass often reads "polarity unclear" in `check`; `align` settles it.

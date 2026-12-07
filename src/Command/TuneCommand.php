@@ -32,7 +32,8 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  *
  * "take" measures shots, each a comma list of outputs that play together, in one take set on a rig. The laptop
  * rig plays the outputs of the simulated device in software on a sound card and records one mic, so it measures
- * delays, polarity and response differences between the shots of one take.
+ * delays, polarity and response differences between the shots of one take. The device rig plays the DSP's test
+ * tone per shot and analyses the mic against a reference loopback (see DeviceRig).
  *
  * "set" writes raw state values through the bridge's guarded history op, e.g. outputs.1.phase=true. It refuses
  * when a value changed between its read and the write.
@@ -67,7 +68,7 @@ final class TuneCommand extends Command implements SignalableCommandInterface
             ->addOption('group', null, InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'start: a group of outputs as <name>:<outputs>, e.g. low:out1 or high:out2,out4 (repeatable)')
             ->addOption('expect', null, InputOption::VALUE_REQUIRED, 'check: the band each output should play, e.g. out1:low,out2:high')
             ->addOption('yes', 'y', InputOption::VALUE_NONE, 'apply: write without asking')
-            ->addOption('rig', null, InputOption::VALUE_REQUIRED, 'Rig of a take: laptop', 'laptop')
+            ->addOption('rig', null, InputOption::VALUE_REQUIRED, 'Rig: laptop (software outputs of the simulated device on a sound card) or device (the DSP with a reference loopback)', 'laptop')
             ->addOption('playback', null, InputOption::VALUE_REQUIRED, 'ALSA playback device of the laptop rig', 'default')
             ->addOption('device', 'd', InputOption::VALUE_REQUIRED, 'ALSA capture device', $this->recorders->defaultDevice())
             ->addOption('mic-channel', null, InputOption::VALUE_REQUIRED, 'Captured channel of the mic (1-based)', '1')
@@ -75,6 +76,10 @@ final class TuneCommand extends Command implements SignalableCommandInterface
             ->addOption('level', null, InputOption::VALUE_REQUIRED, 'Laptop rig: excitation level in dBFS RMS', '-20')
             ->addOption('periods', null, InputOption::VALUE_REQUIRED, 'Laptop rig: analysed periods of 1.37 s per shot', '3')
             ->addOption('seed', null, InputOption::VALUE_REQUIRED, 'Laptop rig: seed of the excitation', '1')
+            ->addOption('reference-output', null, InputOption::VALUE_REQUIRED, 'Device rig: output that plays into the loopback', 'out6')
+            ->addOption('reference-input', null, InputOption::VALUE_REQUIRED, 'Device rig: input of the interface that records the loopback', '6')
+            ->addOption('trim', null, InputOption::VALUE_REQUIRED, 'Device rig: dB added to the gain of every played output except the reference', '-20')
+            ->addOption('mic-map', null, InputOption::VALUE_REQUIRED, 'Device rig: inputs per output where they differ from --mic-channel, e.g. out7:5,out5:7')
             ->addOption('save', null, InputOption::VALUE_REQUIRED, 'Base name of the take files in --dir (default: take-<time>)')
             ->addOption('dir', null, InputOption::VALUE_REQUIRED, 'Directory for takes (default: var/tuning)')
             ->addOption('socket', 's', InputOption::VALUE_REQUIRED, 'Bridge socket (default: $SDWA5_DSP_BRIDGE_SOCKET or var/bridge.sock)');
@@ -87,7 +92,7 @@ final class TuneCommand extends Command implements SignalableCommandInterface
         $bridge = new BridgeClient(self::optional($input, 'socket') ?? $this->defaultSocket);
         /** @var list<string> $args */
         $args = $input->getArgument('args');
-        $tuning = new Tuning($bridge, self::optional($input, 'dir') ?? $this->defaultDirectory, new RigFactory($this->duplex, $this->interrupt));
+        $tuning = new Tuning($bridge, self::optional($input, 'dir') ?? $this->defaultDirectory, new RigFactory($this->duplex, $this->interrupt, $this->recorders));
         $progress = static fn (string $line) => $io->writeln($line);
         try {
             return match ($input->getArgument('action')) {
@@ -138,7 +143,7 @@ final class TuneCommand extends Command implements SignalableCommandInterface
         if (!preg_match('/^[A-Za-z0-9][A-Za-z0-9._-]*$/', $name)) {
             throw new \InvalidArgumentException('--save takes a file name without a directory, of letters, digits, dot, dash and underscore.');
         }
-        $rig = (new RigFactory($this->duplex, $this->interrupt))->create(self::rig($input), $bridge, self::optional($input, 'dir') ?? $this->defaultDirectory);
+        $rig = (new RigFactory($this->duplex, $this->interrupt, $this->recorders))->create(self::rig($input), $bridge, self::optional($input, 'dir') ?? $this->defaultDirectory);
         $set = $rig->take($shots, $name, static fn (string $line) => $io->writeln($line));
         self::report($set, $io);
         $io->writeln(\sprintf('Saved %s.', $set->files['json']));
@@ -346,9 +351,29 @@ final class TuneCommand extends Command implements SignalableCommandInterface
      */
     private static function rig(InputInterface $input): array
     {
-        $map = [];
-        foreach (self::map((string) self::optional($input, 'map')) as $channel => $laptop) {
-            $map[Channel::name($channel)] = $laptop;
+        $names = static function (array $map): array {
+            $named = [];
+            foreach ($map as $channel => $number) {
+                $named[Channel::name($channel)] = $number;
+            }
+
+            return $named;
+        };
+        if ('device' === self::optional($input, 'rig')) {
+            $trim = self::number($input, 'trim');
+            if ($trim > 0) {
+                throw new \InvalidArgumentException('--trim must not be positive.');
+            }
+
+            return [
+                'rig' => 'device',
+                'capture' => (string) self::optional($input, 'device'),
+                'mic_channel' => self::integer($input, 'mic-channel'),
+                'mic_map' => null === ($value = self::optional($input, 'mic-map')) ? [] : $names(self::map($value, '--mic-map', 64)),
+                'reference_input' => self::integer($input, 'reference-input'),
+                'reference_output' => Channel::name(Channel::parse((string) self::optional($input, 'reference-output'))),
+                'trim' => $trim,
+            ];
         }
 
         return [
@@ -356,7 +381,7 @@ final class TuneCommand extends Command implements SignalableCommandInterface
             'playback' => (string) self::optional($input, 'playback'),
             'capture' => (string) self::optional($input, 'device'),
             'mic_channel' => self::integer($input, 'mic-channel'),
-            'map' => $map,
+            'map' => $names(self::map((string) self::optional($input, 'map'))),
             'level' => self::number($input, 'level'),
             'periods' => self::integer($input, 'periods'),
             'seed' => self::integer($input, 'seed'),
@@ -389,12 +414,12 @@ final class TuneCommand extends Command implements SignalableCommandInterface
      *
      * @return array<int, int>
      */
-    private static function map(string $value): array
+    private static function map(string $value, string $option = '--map', int $highest = 8): array
     {
         $map = [];
         foreach (explode(',', $value) as $pair) {
-            if (!preg_match('/^\s*(out[1-8]):([1-8])\s*$/i', $pair, $m)) {
-                throw new \InvalidArgumentException(\sprintf('--map takes pairs such as out1:1, got "%s".', $pair));
+            if (!preg_match('/^\s*(out[1-8]):(\d+)\s*$/i', $pair, $m) || (int) $m[2] < 1 || (int) $m[2] > $highest) {
+                throw new \InvalidArgumentException(\sprintf('%s takes pairs such as out1:1, got "%s".', $option, $pair));
             }
             $map[Channel::parse($m[1])] = (int) $m[2];
         }
