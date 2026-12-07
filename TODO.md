@@ -2,34 +2,31 @@
 
 ## Event 2026-12-19
 
-Set by the owner on 2026-11-18. The system tuning under Automation, all seven steps, is to measure and tune the
-whole rig at the event on 2026-12-19, and it goes before the simulation baseline. The rig is one 8x8, up to 12
-Flexy, up to 6 Achenbach 18, the SKRAM, up to 3 Tecnare M2122, up to 2 Eighteensound 2-ways and the UMC1820. The
-DCX2496 stays out of the wizard, so the tops behind it are tuned as one group per 8x8 output. Its remote control
-over RS-232 joins the editor before the event (item 9), set by the owner on 2026-12-02. The items are in working
-order and add up to ca. 19 hours 50 minutes.
+Set by the owner on 2026-11-18. The system tuning (`sdwa5-dsp:tune` and the editor's Tuning page, see
+[docs/automation.md](docs/automation.md)) is to measure and tune the whole rig at the event on 2026-12-19, and
+it goes before the simulation baseline. The rig is one 8x8, up to 12 Flexy, up to 6 Achenbach 18, the SKRAM, up
+to 3 Tecnare M2122, up to 2 Eighteensound 2-ways and the UMC1820. The DCX2496 stays out of the wizard, so the tops behind it are tuned as one group per 8x8 output. Its remote control
+over RS-232 joins the editor before the event (item 7), set by the owner on 2026-12-02. The items are in working
+order and add up to ca. 11 hours 35 minutes.
 
 There is no van trip before the departure on 2026-12-10 (owner, 2026-12-07). Until then the home rig is the
 intact Bose 301 Series II pair on the Rotel RA-820AX, driven by the notebook's sound card with a headset mic
 (`sdwa5-dsp:tune --rig=laptop`). The 8x8, the UMC1820 and the measurement mic join on the bench from 2026-12-10.
 
-1. The Auto EQ leaves pass and allpass bands alone (Automation, ca. 30 minutes).
-2. Measure the 8x8's PEQ, allpass, HPF and LPF shapes on the bench with `sdwa5-dsp:filter-shapes` (Automation,
+1. Measure the 8x8's PEQ, allpass, HPF and LPF shapes on the bench with `sdwa5-dsp:filter-shapes` (Automation,
    ca. 45 minutes).
-3. The PEQ fitter's overlapping bands (Automation, ca. 1 hour 20 minutes).
-4. The system tuning, steps 1 to 7, on the command line and in the browser (Automation). Steps 1 and 5 run on
-   the command line with the laptop and the device rig (`sdwa5-dsp:tune`). Steps 2, 3, 4, 6 and 7, the browser
-   wizard with live FFT and the check of the predictor against Sepp's REW data remain (ca. 7 hours 45 minutes).
-5. Auto EQ with two mics (Automation, ca. 1 hour).
-6. Network access and login, because the editor runs on the event WiFi (Rewrite, ca. 4 hours).
-7. (proposal) Output plan. With the patch of MARK Salzburg in sdwa5-3d's `docs/signal-chain.md`, the Achenbach
+2. The PEQ fitter's overlapping bands (Automation, ca. 1 hour 20 minutes).
+3. Auto EQ with two mics (Automation, ca. 1 hour).
+4. Network access and login, because the editor runs on the event WiFi (Rewrite, ca. 4 hours).
+5. (proposal) Output plan. With the patch of MARK Salzburg in sdwa5-3d's `docs/signal-chain.md`, the Achenbach
    needs OUT8, whose panel connection is broken, and OUT6 feeds the DCX, so it cannot be the reference loopback
    while tuning. Repair OUT8 before the event and borrow OUT7 from the video mapping as the reference while
    tuning (ca. 30 minutes plus the repair).
-8. A dry run of the whole wizard before the event (Automation, ca. 1 hour). Steps 1 and 5 run first on the home
+6. A dry run of the whole wizard before the event (Automation, ca. 1 hour). Steps 1 and 5 run first on the home
    laptop rig with planted polarity and delay errors, then the bench on 2026-12-10 checks writes, filters,
-   routing and restore on the 8x8 over loopbacks, and the PA follows at the setup of 2026-12-12 if time allows.
-9. DCX2496 remote control over RS-232 in the editor (Protocol and Rewrite, ca. 3 hours). Implement and
+   routing and restore on the 8x8 over loopbacks, and the PA follows at the setup of 2026-12-12 if time allows,
+   with the browser wizard's live view timed on the laptop and on the VIM3 over the crew WiFi.
+7. DCX2496 remote control over RS-232 in the editor (Protocol and Rewrite, ca. 3 hours). Implement and
    bench-test connection, state readback, gain, mute, delay, polarity, crossover, PEQ and preset recall.
    Start from the verified connection and readback described in [the field measurement](docs/measurements.md#field-measurement-2026-11-27-and-28).
    Use the PowerShell diffs and DuinoDCX definitions to verify parameter mappings and restoration.
@@ -263,48 +260,6 @@ also postponed. Any additional form proven to need a connection belongs here.
 - Auto EQ with two mics: record both at once (`arecord -c 2`, one channel per mic) and power-average them, or
   give each mic its own outputs (left and right side). Today every recording reads one mic channel, and
   several positions are averaged one after another
-- System tuning in steps, the way a system engineer tunes a PA, in the browser editor and on the command line.
-  Steps 1 and 5 exist on the command line, see `sdwa5-dsp:tune` in [docs/automation.md](docs/automation.md).
-  Today the auto EQ fits one set of bands to everything that plays and writes it to every chosen output. It
-  leaves the output gain alone on purpose and knows no delay, polarity or phase. A tuning session works on speaker
-  groups instead. A group is one or more outputs, by default an output link group of the 8x8 or a group of the
-  rig import. Cabinets that share an output also share its settings. The session plays one group at a time
-  and mutes the other outputs meanwhile, the way the auto EQ bypasses its bands today. Every step backs up the
-  device, shows its result against the target curve, writes only after a confirmation and ends with a verify
-  measurement.
-
-  In the browser wizard, show the current measurement or analysis and visualize its data as it becomes available.
-  For example, during FFT analysis, update a plot of the measured magnitude in dB versus frequency as FFT results
-  arrive. For each optimization, show the proposed setting changes and their predicted effect alongside the
-  original measurement before confirmation. After applying the settings, show what changed and overlay the
-  verification measurement on the same plot where applicable.
-
-  1. Check every output alone at a low level, so that a dead driver, a swapped cable or an inverted polarity
-     shows up before anything is aligned.
-  2. Start from the output gains of the rig import, or from the current ones.
-  3. EQ each group on its own within its passband.
-  4. Set the relative level between the groups. Each group's output gain is set so that its level within its
-     passband meets the target curve, which also decides how loud the subs play against the tops. The output
-     gain comes before the limiter, so the thresholds stay where they are. A tuned output needs its compressor
-     switched off at Limit or 1:1.1 from +20 dB rather than at ratio 1:1.0, where the 8x8 applies the gain more
-     strongly than set ([docs/measurements.md](docs/measurements.md)).
-  5. Align delay and polarity between the groups. The transfer function gives the arrival times, and the delay
-     and polarity of the later group are chosen so that the groups add up in their crossover region.
-  6. Correct the phase between the groups. A delay shifts the phase evenly over frequency, so where the phase
-     curves of two groups differ in shape, it matches them only near one frequency. The phase that still
-     differs across the crossover region is matched with allpass bands (PEQ types Allpass1 and Allpass2) on
-     one of the groups. Matching crossover filters come first, for example Linkwitz-Riley of the same order on
-     both sides, because the HPF and LPF types set a large part of the phase there.
-  7. EQ the whole system with every group playing, averaged over the positions.
-
-  Steps 5 and 6 predict their choice from the solo measurements of the groups and then verify it with the
-  groups playing together. The group EQ comes before the level, the alignment and the phase on purpose. EQ
-  changes the level within its band and the phase near the crossover, so a level, a delay or an allpass set
-  before it would have to be set again. Where the system EQ of step 7 lives is still open. On the outputs, the
-  seven bands of an output have to hold the group EQ, the allpass bands and the system EQ, which gets tight.
-  The input PEQ has to match on every input that feeds the PA, and it also colours every other output those
-  inputs feed, for example a recording or a video feed. So the output bands stay the better place, with the
-  band split set per group.
 - (proposal) Develop the system tuning, crossover linking and multi-way EQ on a home testbed before the PA. One
   Bose 301 Series II gets its woofer and its forward tweeter wired out past the passive crossover, reversibly,
   and plays active from Out1 and Out2 through the two channels of the Rotel RA-820AX. That gives two real ways
@@ -323,11 +278,6 @@ also postponed. Any additional form proven to need a connection belongs here.
 - (proposal) `config/reference.php` changes whenever the cache is built in another environment, for example
   `composer install` in ddev drops its `when@dev` blocks. Generate it in one environment or stop tracking it
   (ca. 15 minutes).
-- (proposal) The Auto EQ owns bands 1 to `--bands` whatever their type (`App\AutoEq\AutoEq::record()`). It
-  bypasses a High Pass, Low Pass or Allpass band there while the pink noise plays and writes a peak or a flat
-  band over it on apply. A high-pass in those bands that protects a tweeter is then off during the recording,
-  and an allpass of the system tuning is lost. Let it leave bands of types 3 to 6 alone, neither bypassing,
-  counting nor writing them, and name them in its warnings (ca. 30 minutes)
 
 ## Rig import
 

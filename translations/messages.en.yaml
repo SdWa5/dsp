@@ -30,6 +30,8 @@ editor:
         riders_hint: On the Gain page, per input
         autoeq: Auto EQ
         autoeq_hint: Measure and correct the outputs
+        tuning: System tuning
+        tuning_hint: Check, level, align and EQ speaker groups
         help: Help
         rs232: RS232 command builder and table
         about: About
@@ -83,6 +85,7 @@ editor:
         matrix: Matrix
         aux: Aux
         autoeq: Auto EQ
+        tuning: Tuning
     foot:
         number: Number
         name: Name
@@ -90,6 +93,38 @@ editor:
         recall: Recall
 
     # Tooltips. A widget looks its own up by its state path without side and index, e.g. comp.ratio
+    tuning:
+        setup: Setup
+        rig: Rig
+        rig_laptop: Laptop (simulated device on a sound card)
+        rig_device: Device (test tone, reference loopback)
+        groups: "Groups, e.g. low:out1 high:out2,out3"
+        playback: Playback device
+        map: "Outputs on laptop channels"
+        reference_output: Reference output
+        reference_input: Reference on input
+        trim: Trim
+        bands: "PEQ bands: group EQ, allpass, system EQ"
+        setup_note: "Starting takes a backup of the whole device. Every step plays pink noise on the outputs it measures. Keep the level safe."
+        steps: Steps
+        step: Step
+        step_eq: 3 Group EQ
+        step_level: 4 Level
+        step_align: 5 Delay and polarity
+        step_phase: 6 Phase (allpass)
+        step_system: 7 System EQ
+        group: Group
+        group_a: Group A
+        group_b: Group B
+        offset: Offset of B
+        check: 1 Check every output
+        gains: 2 Gains
+        propose: Measure and propose
+        revert: Revert all changes
+        proposal: Proposal
+        setting: Setting
+        read_back: Read back
+        verify: Measure again
     tip:
         name: "Names stored on the device and saved with presets. Use up to 8 characters. Editing a name writes it to the connected device without renaming linked members."
         eq_labels: "Show labels for every PEQ band and the high-pass and low-pass filters. This changes plot labels only; filter settings and bypass remain unchanged."
@@ -240,6 +275,9 @@ editor:
             autoeq_fit: "Fits PEQ bands to the measured curve against the target curve."
             autoeq_apply: "Writes the fitted bands to the outputs and measures again to verify them."
             autoeq_backups: "The PEQ bands from before every session, to revert to."
+            tuning_setup: "Which rig measures, which outputs form the speaker groups and which PEQ bands each part of the tuning owns."
+            tuning_steps: "Measure every output alone, then propose one step at a time with its predicted effect."
+            tuning_proposal: "The settings the step would change, written only after a confirmation, then measured again against the prediction."
 
 # Widget labels and explanatory text use their English source as message IDs.
 "1:1.1 compresses levels above the threshold slightly, below it the gain is exact.": "1:1.1 compresses levels above the threshold slightly, below it the gain is exact."

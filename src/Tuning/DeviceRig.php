@@ -45,7 +45,7 @@ final class DeviceRig implements Rig
     ) {
     }
 
-    public function take(array $shots, string $name, ?\Closure $progress = null): TakeSet
+    public function take(array $shots, string $name, ?\Closure $progress = null, ?Live $live = null): TakeSet
     {
         $progress ??= static function (string $line): void {};
         $json = $this->directory.'/'.$name.'.json';
@@ -77,14 +77,25 @@ final class DeviceRig implements Rig
                 $solo->original,
                 $solo->restore,
                 $this->settle,
-                fn (): string => $recorder->record($this->seconds, $wav),
+                function () use ($recorder, $wav, $live, $mic, $shot, $k): string {
+                    $process = $recorder->start($this->seconds, $wav);
+                    $started = microtime(true);
+                    while ($process->isRunning()) {
+                        $live?->tick($wav, $mic, $this->referenceInput, $shot->label, $k, microtime(true) - $started, $this->seconds);
+                        usleep(100_000);
+                    }
+                    $recorder->check($process);
+
+                    return $wav;
+                },
             );
             $recording = WavReader::read($wav, $mic);
             $skip = (int) round($recording['rate'] * self::SKIP);
             $measured = \array_slice($recording['samples'], $skip);
             $reference = \array_slice(WavReader::read($wav, $this->referenceInput)['samples'], $skip);
             $levels[] = Levels::of($measured);
-            $transfers[] = $function->analyse($reference, $measured, $recording['rate']);
+            $transfers[] = $transfer = $function->analyse($reference, $measured, $recording['rate']);
+            $live?->shot($shot->label, $k, $transfer);
         }
         $set = new TakeSet($shots, $transfers, $levels, array_values(array_unique($warnings)), $files);
         file_put_contents($json, json_encode($this->describe() + ['time' => date(\DATE_ATOM)] + $set->toArray(), \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_THROW_ON_ERROR));

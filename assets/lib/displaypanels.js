@@ -8,7 +8,8 @@ const panelTitle = (panel) => panel.querySelector('[data-collapse-target=toggle]
  */
 export function panelOptions(root) {
     const contexts = { gain: 'Gain page', gate: 'Gate page', comp: 'Comp page', matrix: 'Matrix page',
-        display: 'Display Settings', channel: 'Channel pages', aux: 'Aux page', autoeq: 'Auto EQ page' };
+        display: 'Display Settings', channel: 'Channel pages', aux: 'Aux page', autoeq: 'Auto EQ page',
+        tuning: 'Tuning page' };
     const entries = new Map();
     for (const panel of root.querySelectorAll('[data-collapse-key-value]')) {
         const key = panel.dataset.collapseKeyValue;

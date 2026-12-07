@@ -25,18 +25,7 @@ final class Align
      */
     public static function solve(ComplexResponse $a, ComplexResponse $b, float $hintSamples, float $maxMs = 20.0, int $rate = 48000): array
     {
-        $fx = self::crossing($a, $b);
-        [$from, $to] = [$fx / 2, $fx * 2];
-        $region = [];
-        foreach ($a->freqs as $k => $hz) {
-            $weight = min($a->coherence[$k], $b->coherence[$k]);
-            if ($hz >= $from && $hz <= $to && $weight >= self::COHERENCE) {
-                $region[] = [2 * M_PI * $hz / $rate, $a->re[$k], $a->im[$k], $b->re[$k], $b->im[$k], $weight, hypot($a->re[$k], $a->im[$k]) + hypot($b->re[$k], $b->im[$k])];
-            }
-        }
-        if (\count($region) < 8) {
-            throw new \RuntimeException(\sprintf('Too few coherent points around the crossing at %.0f Hz to align. Measure louder or closer.', $fx));
-        }
+        ['fx' => $fx, 'from' => $from, 'to' => $to, 'points' => $region] = self::region($a, $b, $rate);
         $limit = $maxMs * $rate / 1000;
         $period = (int) ceil($rate / $fx);
         $centre = (int) round($hintSamples);
@@ -79,6 +68,29 @@ final class Align
             'lossBefore' => self::loss($region, 1, 0.0),
             'lossAfter' => self::loss($region, $sign, $refined),
         ];
+    }
+
+    /**
+     * The crossing and the coherent bins an octave each side of it, as loss() takes them.
+     *
+     * @return array{fx: float, from: float, to: float, points: list<array{float, float, float, float, float, float, float}>}
+     */
+    public static function region(ComplexResponse $a, ComplexResponse $b, int $rate = 48000): array
+    {
+        $fx = self::crossing($a, $b);
+        [$from, $to] = [$fx / 2, $fx * 2];
+        $points = [];
+        foreach ($a->freqs as $k => $hz) {
+            $weight = min($a->coherence[$k], $b->coherence[$k]);
+            if ($hz >= $from && $hz <= $to && $weight >= self::COHERENCE) {
+                $points[] = [2 * M_PI * $hz / $rate, $a->re[$k], $a->im[$k], $b->re[$k], $b->im[$k], $weight, hypot($a->re[$k], $a->im[$k]) + hypot($b->re[$k], $b->im[$k])];
+            }
+        }
+        if (\count($points) < 8) {
+            throw new \RuntimeException(\sprintf('Too few coherent points around the crossing at %.0f Hz. Measure louder or closer.', $fx));
+        }
+
+        return ['fx' => $fx, 'from' => $from, 'to' => $to, 'points' => $points];
     }
 
     /**

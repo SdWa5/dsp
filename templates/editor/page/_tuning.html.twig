@@ -1,0 +1,80 @@
+{#
+ # The system tuning wizard, the same session as sdwa5-dsp:tune: setup, check, one proposal per step with its
+ # predicted effect, apply, verify, revert. While a take records, the live panel shows the mic spectrum.
+ #}
+<div class="autoeq tuning" data-controller="tuning">
+    <p class="autoeq__status" data-tuning-target="status" role="status" hidden></p>
+    <ul class="autoeq__warnings" data-tuning-target="warnings" role="alert"></ul>
+
+    <section class="card" data-tuning-target="setup" data-controller="collapse" data-collapse-key-value="tuning.setup">
+        <h2 class="card__title"><button type="button" title="{{ 'editor.tip.panel.tuning_setup'|trans }}" class="fold" data-collapse-target="toggle" data-action="collapse#toggle" aria-expanded="true"><span class="step">1</span> {{ 'editor.tuning.setup'|trans }}</button></h2>
+        <form class="card__body" data-action="tuning#start">
+            <div class="form-grid">
+                <label>{{ 'editor.tuning.rig'|trans }} <select name="rig" data-action="tuning#rigChanged">
+                    <option value="laptop">{{ 'editor.tuning.rig_laptop'|trans }}</option>
+                    <option value="device">{{ 'editor.tuning.rig_device'|trans }}</option>
+                </select></label>
+                <label>{{ 'editor.tuning.groups'|trans }} <input type="text" name="groups" value="low:out1 high:out2" required pattern="\s*[a-z0-9_-]+:[a-z0-9,]+(\s+[a-z0-9_-]+:[a-z0-9,]+)*\s*"></label>
+                <label>{{ "Capture device"|trans }} <select name="capture" data-tuning-target="devices"><option value="default">{{ "Default device"|trans }}</option></select></label>
+                <label>{{ "Mic on input"|trans }} <input type="number" name="mic_channel" min="1" max="32" value="1" required></label>
+                <label data-tuning-target="laptopOnly">{{ 'editor.tuning.playback'|trans }} <input type="text" name="playback" value="default" required></label>
+                <label data-tuning-target="laptopOnly">{{ 'editor.tuning.map'|trans }} <input type="text" name="map" value="out1:1,out2:2" required></label>
+                <label data-tuning-target="deviceOnly" hidden>{{ 'editor.tuning.reference_output'|trans }} <input type="text" name="reference_output" value="out7"></label>
+                <label data-tuning-target="deviceOnly" hidden>{{ 'editor.tuning.reference_input'|trans }} <input type="number" name="reference_input" min="1" max="32" value="6"></label>
+                <label data-tuning-target="deviceOnly" hidden>{{ 'editor.tuning.trim'|trans }} <span class="unit-input"><input type="number" name="trim" min="-40" max="0" value="-20">dB</span></label>
+                <label>{{ 'editor.tuning.bands'|trans }} <input type="text" name="bands" value="3,2,2" required pattern="\s*\d\s*,\s*\d\s*,\s*\d\s*"></label>
+                <label>{{ "Target"|trans }} <select name="target">
+                    <option value="flat">{{ "Flat"|trans }}</option>
+                    {% for tilt in ['-0.5', '-1', '-1.5', '-2'] %}<option value="tilt:{{ tilt }}">{{ 'Tilt %tilt% dB per octave'|trans({'%tilt%': tilt}) }}</option>{% endfor %}
+                </select></label>
+            </div>
+            <p class="dialog__note">{{ 'editor.tuning.setup_note'|trans }}</p>
+            <div class="dialog__buttons"><button type="submit" class="big">{{ "Start session"|trans }}</button></div>
+        </form>
+    </section>
+
+    <section class="card" data-tuning-target="session" hidden data-controller="collapse" data-collapse-key-value="tuning.session">
+        <h2 class="card__title"><button type="button" title="{{ 'editor.tip.panel.tuning_steps'|trans }}" class="fold" data-collapse-target="toggle" data-action="collapse#toggle" aria-expanded="true"><span class="step">2</span> {{ 'editor.tuning.steps'|trans }} <small data-tuning-target="summary"></small></button></h2>
+        <div class="card__body">
+            <form class="form-grid" data-tuning-target="stepForm" data-action="tuning#propose">
+                <label>{{ 'editor.tuning.step'|trans }} <select name="step" data-action="tuning#stepChanged">
+                    {% for step in ['eq', 'level', 'align', 'phase', 'system'] %}<option value="{{ step }}"{{ 'align' == step ? ' selected' }}>{{ ('editor.tuning.step_' ~ step)|trans }}</option>{% endfor %}
+                </select></label>
+                <label data-tuning-target="groupField" data-field="group">{{ 'editor.tuning.group'|trans }} <select name="group" data-tuning-target="groupSelect"></select></label>
+                <label data-tuning-target="groupField" data-field="a">{{ 'editor.tuning.group_a'|trans }} <select name="a" data-tuning-target="groupSelect"></select></label>
+                <label data-tuning-target="groupField" data-field="b">{{ 'editor.tuning.group_b'|trans }} <select name="b" data-tuning-target="groupSelect"></select></label>
+                <label data-tuning-target="groupField" data-field="offset">{{ 'editor.tuning.offset'|trans }} <span class="unit-input"><input type="number" name="offset" min="-20" max="20" step="0.5" value="0">dB</span></label>
+            </form>
+            <div class="dialog__buttons dialog__buttons--start">
+                <button type="button" class="big" data-tuning-target="busyOff" data-action="tuning#check">{{ 'editor.tuning.check'|trans }}</button>
+                <button type="button" class="toggle" data-tuning-target="busyOff" data-action="tuning#gains">{{ 'editor.tuning.gains'|trans }}</button>
+                <button type="button" class="big" data-tuning-target="busyOff" data-action="tuning#propose">{{ 'editor.tuning.propose'|trans }}</button>
+                <button type="button" class="toggle" data-tuning-target="busyOff" data-action="tuning#revert">{{ 'editor.tuning.revert'|trans }}</button>
+                <button type="button" class="toggle" data-tuning-target="busyOff" data-action="tuning#discard">{{ "End session"|trans }}</button>
+            </div>
+            <p class="dialog__note" data-tuning-target="live" role="status"></p>
+            <canvas class="autoeq__plot" data-tuning-target="plot"></canvas>
+            <ul class="legend" data-tuning-target="legend"></ul>
+            <table class="table" data-tuning-target="table" hidden>
+                <thead><tr data-tuning-target="tableHead"></tr></thead>
+                <tbody data-tuning-target="tableBody"></tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="card" data-tuning-target="proposalCard" hidden data-controller="collapse" data-collapse-key-value="tuning.proposal">
+        <h2 class="card__title"><button type="button" title="{{ 'editor.tip.panel.tuning_proposal'|trans }}" class="fold" data-collapse-target="toggle" data-action="collapse#toggle" aria-expanded="true"><span class="step">3</span> {{ 'editor.tuning.proposal'|trans }} <small data-tuning-target="proposalStep"></small></button></h2>
+        <div class="card__body">
+            <p data-tuning-target="proposalSummary"></p>
+            <table class="table">
+                <thead><tr><th>{{ 'editor.tuning.setting'|trans }}</th><th>{{ "From"|trans }}</th><th>{{ "To"|trans }}</th><th>{{ 'editor.tuning.read_back'|trans }}</th></tr></thead>
+                <tbody data-tuning-target="changes"></tbody>
+            </table>
+            <p class="autoeq__stats" data-tuning-target="verifyStats"></p>
+            <div class="dialog__buttons dialog__buttons--start">
+                <button type="button" class="big" data-tuning-target="apply" data-action="tuning#apply">{{ "Apply"|trans }}</button>
+                <button type="button" class="big" data-tuning-target="verify" data-action="tuning#verify">{{ 'editor.tuning.verify'|trans }}</button>
+            </div>
+        </div>
+    </section>
+</div>

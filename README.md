@@ -95,7 +95,7 @@ although the device answers ping. Close the vendor editor first.
 
 ### Browser editor
 
-`https://sdwa5-dsp.ddev.site` in ddev. It has the Gain, Gate, Comp, Delay, Matrix, Aux and Auto EQ pages, a tab per
+`https://sdwa5-dsp.ddev.site` in ddev. It has the Gain, Gate, Comp, Delay, Matrix, Aux, Auto EQ and Tuning pages, a tab per
 input and output with the EQ curve, live meters and the File, Edit, Device, Channels, Tools and Help menus. The Comp page
 also holds the Aux compressor, after the outputs, and Sub Control on the Gain page and in its dialog holds the Aux
 gain, mute and separate input/output routing selectors between its input and output strip. An input's tab also carries its gate, and an
@@ -254,7 +254,8 @@ talks to the bridge through the JSON API below. A ddev with another `project_tld
 - The Gain page starts and shows the gain riders. A rider on a linked input rides its link group as one, and
   starting, changing or stopping it on any member does so for the whole group. A user preset stores the running
   riders and brings them back on recall, and the factory default runs with none.
-  The Auto EQ page leads through measure, fit, apply and verify. See [docs/automation.md](docs/automation.md).
+  The Auto EQ page leads through measure, fit, apply and verify, and the Tuning page through the steps of
+  `sdwa5-dsp:tune` with a live spectrum while it records. See [docs/automation.md](docs/automation.md).
 - The matrix and the routing graph each fold under their own title. The matrix includes Aux as both a source
   and a destination, last on both axes. Its corner button swaps rows and columns and keeps the choice in the
   browser. Eight input-to-Aux cells use Aux's input selection; Aux-to-output cells use each output's Aux source
@@ -327,7 +328,7 @@ bin/console sdwa5-dsp:measure -c 1,6 --wav=var/measure/<name>.wav   # analyse a 
 bin/console sdwa5-dsp:measure --restore                             # put the device back after a crashed measurement
 bin/console sdwa5-dsp:filter-shapes out7 -i 5 -r 6                 # measure the PEQ, HPF and LPF shapes against the model
 bin/console sdwa5-dsp:tune take out1 out2 --rig=laptop --playback=plughw:CARD=PCH,DEV=0   # home rig, simulated device
-bin/console sdwa5-dsp:tune start --group=low:out1 --group=high:out2  # then check, align low high, apply align, verify align, revert
+bin/console sdwa5-dsp:tune start --group=low:out1 --group=high:out2  # then check, gains, eq, level, align, phase, system, apply, verify, revert
 ```
 
 The gain riders run inside the bridge and come back after a restart. The auto EQ plays the device's pink noise,
@@ -339,7 +340,8 @@ output keeps playing for the loopback, records the interface and prints levels a
 coherence and the phase per band. It keeps
 the recording and a JSON file of the results in `var/measure/` and puts the tone, the gains and the mutes back
 afterwards, also after Ctrl+C or a device that drops off. What a crash leaves behind, `--restore` replays. `sdwa5-dsp:tune` measures groups of outputs on a rig, proposes
-delay and polarity changes with their predicted sum, writes them after confirmation and reverts them. Every option, the fitting rules and the solo rules are in [docs/automation.md](docs/automation.md).
+group EQ, level, delay and polarity, allpass and system EQ changes with their predicted effect, writes them after
+confirmation and reverts them; the Tuning page of the editor runs the same session. Every option, the fitting rules and the solo rules are in [docs/automation.md](docs/automation.md).
 The first measurements of the chain and of the 8x8 itself, with their commands and results, are in
 [docs/measurements.md](docs/measurements.md).
 
