@@ -61,6 +61,7 @@
                             {{ _self.item('editor.menu.tone'|trans, 'tone') }}
                             <button type="button" data-action="editor#tab" data-editor-page-param="gain">{{ 'editor.menu.riders'|trans }}<small>{{ 'editor.menu.riders_hint'|trans }}</small></button>
                             <button type="button" data-action="editor#tab" data-editor-page-param="autoeq">{{ 'editor.menu.autoeq'|trans }}<small>{{ 'editor.menu.autoeq_hint'|trans }}</small></button>
+                            <button type="button" data-action="editor#tab" data-editor-page-param="tuning">{{ 'editor.menu.tuning'|trans }}<small>{{ 'editor.menu.tuning_hint'|trans }}</small></button>
                         </div>
                     </div>
                     <button type="button" class="menu__title" title="{{ 'editor.tip.panel.display'|trans }}" data-action="editor#tab" data-editor-page-param="display">{{ 'Display Settings'|trans }}</button>
@@ -85,7 +86,7 @@
                 <button type="button" class="online" data-editor-target="online" data-action="editor#open" data-editor-dialog-param="connect" title="{{ 'editor.tip.bar.online'|trans }}">{{ 'editor.bar.offline'|trans }}</button>
             </div>
             <div class="tabs" role="tablist" aria-label="{{ 'editor.tabs.pages'|trans }}">
-                {% for page in ['gain', 'gate', 'comp', 'delay', 'matrix', 'autoeq'] %}
+                {% for page in ['gain', 'gate', 'comp', 'delay', 'matrix', 'autoeq', 'tuning'] %}
                     <button type="button" role="tab" class="tab" data-editor-target="tab" data-page="{{ page }}"
                             data-action="editor#tab" data-editor-page-param="{{ page }}"><span class="tab__mark" aria-hidden="true"></span>{{ ('editor.tabs.' ~ page)|trans }}<span class="tab__count" hidden></span></button>
                 {% endfor %}
@@ -128,6 +129,7 @@
             <section class="page" data-editor-target="page" data-page="matrix" hidden>{{ include('editor/page/_matrix.html.twig') }}</section>
             <section class="page" data-editor-target="page" data-page="aux" hidden>{{ include('editor/page/_aux.html.twig') }}</section>
             <section class="page" data-editor-target="page" data-page="autoeq" hidden>{{ include('editor/page/_autoeq.html.twig') }}</section>
+            <section class="page" data-editor-target="page" data-page="tuning" hidden>{{ include('editor/page/_tuning.html.twig') }}</section>
             <section class="page" data-editor-target="page" data-page="display" hidden>{{ include('editor/page/_display.html.twig') }}</section>
             {% for side in ['inputs', 'outputs'] %}
                 {% for i in 0..7 %}

@@ -451,6 +451,37 @@ checks that every value is still what the proposal was made against and refuses 
 otherwise, so a setting changed in the editor since the proposal is never overwritten. Values are raw state values:
 `true`/`false`, integers, or strings. A repeated path keeps its last value.
 
+### In the browser
+
+The editor's **Tuning** page (`/api/tuning`) runs the same session file as the command, so a session started on
+one continues on the other. Setup takes the rig options of `start`; the groups are typed as `low:out1 high:out2`.
+Step 1 shows the check table and step 2 the gains. One form chooses steps 3 to 7 and their groups, and
+"Measure and propose" shows the proposal: its summary, the warnings, a change table (setting, from, to, and after
+apply the value read back, marked when it differs) and the plot of the curves before and predicted, each shifted
+to a 0 dB mean, since a take knows no absolute level. "Apply" writes after a confirmation as one undo step of the
+editor's history, "Measure again" overlays the verify take, and "Revert all changes" writes the backup values.
+
+While a take records, the measuring request blocks and the page polls `GET /api/tuning/live?since=<n>` every
+0.5 s. The rig appends numbered events to `var/tuning/live.ndjson` (`App\Tuning\Live`): `start`, then about every
+0.5 s a `record` event with the shot, the elapsed time, the mic RMS and an 8192-point Hann FFT of the newest
+samples in 1/12-octave bands, averaged exponentially (`LiveSpectrum`, the reference input as well on the device
+rig), a `shot` event with the analysed magnitude and coherence after each shot, and `done` or `error`. The numbers
+keep counting across takes, so a page that polls with the last number it saw never repeats an event. A take
+started on the command line shows on an open page too.
+
+| Route | Body | Does |
+|---|---|---|
+| `GET /api/tuning` | – | session, rigs, capture devices, last live number |
+| `POST /api/tuning/start` | `{rig: {rig, …RigFactory keys}, groups: {low: "out1"}, bands: [3, 2, 2], target}` | backup and new session |
+| `POST /api/tuning/check` | `{expect: {Out1: "low"}}` | step 1 |
+| `GET /api/tuning/gains` | – | step 2 |
+| `POST /api/tuning/propose/<eq\|level\|align\|phase\|system>` | `{group}`, `{a, b, offset}`, `{a, b}` or `{}` | steps 3 to 7 |
+| `POST /api/tuning/apply`, `/verify` | `{step}` | write, measure again |
+| `POST /api/tuning/revert`, `/discard` | – | revert, end the session (409 while changes are not reverted) |
+| `GET /api/tuning/live?since=<n>` | – | live events after number n |
+
+A take answers 409 while another measurement or an Auto EQ recording runs on the bridge.
+
 ### Session
 
 `start` saves the whole state as a preset file (`var/tuning/backup-<id>.json`, the format of `/api/download`,

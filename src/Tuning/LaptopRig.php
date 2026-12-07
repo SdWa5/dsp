@@ -51,7 +51,7 @@ final class LaptopRig implements Rig
         }
     }
 
-    public function take(array $shots, string $name, ?\Closure $progress = null): TakeSet
+    public function take(array $shots, string $name, ?\Closure $progress = null, ?Live $live = null): TakeSet
     {
         $progress ??= static function (string $line): void {};
         $status = $this->bridge->request('status');
@@ -77,7 +77,7 @@ final class LaptopRig implements Rig
         }
         Settle::wait($this->bridge);
 
-        return (new Playback($this->bridge))->exclusive(fn (): TakeSet => $this->measure($shots, $files, $progress));
+        return (new Playback($this->bridge))->exclusive(fn (): TakeSet => $this->measure($shots, $files, $progress, $live));
     }
 
     public function describe(): array
@@ -99,7 +99,7 @@ final class LaptopRig implements Rig
      * @param array<string, string>  $files
      * @param \Closure(string): void $progress
      */
-    private function measure(array $shots, array $files, \Closure $progress): TakeSet
+    private function measure(array $shots, array $files, \Closure $progress, ?Live $live): TakeSet
     {
         $state = $this->bridge->request('state');
         if (!\is_array($state) || !\is_array($state['outputs'] ?? null)) {
@@ -152,7 +152,12 @@ final class LaptopRig implements Rig
 
         $seconds = $total / Scale::SAMPLE_RATE;
         $progress(\sprintf('Playing %d shot%s, %.1f s, recording %s…', \count($shots), 1 === \count($shots) ? '' : 's', $seconds, $this->captureDevice));
-        $this->duplex->run($files['play'], $seconds, $this->playbackDevice, $this->captureDevice, $this->micChannel, $files['recording']);
+        $tick = null === $live ? null : function (float $elapsed) use ($live, $shots, $files, $seconds, $length): void {
+            // The shot that plays now, from the timeline; the unknown start offset shifts it by under a second
+            $k = max(0, min(\count($shots) - 1, intdiv((int) ($elapsed * Scale::SAMPLE_RATE) - self::LEAD, self::GUARD + $length)));
+            $live->tick($files['recording'], $this->micChannel, null, $shots[$k]->label, $k, $elapsed, $seconds);
+        };
+        $this->duplex->run($files['play'], $seconds, $this->playbackDevice, $this->captureDevice, $this->micChannel, $files['recording'], $tick);
 
         $recording = WavReader::read($files['recording'], $this->micChannel)['samples'];
         $reference = Excitation::tile($period, $length, self::GUARD % Excitation::PERIOD);
@@ -166,6 +171,7 @@ final class LaptopRig implements Rig
             $progress(\sprintf('Analysing %s…', $shot->label));
             $levels[] = Levels::of($measured);
             $transfers[] = $transfer = $function->analyse($reference, $measured, Scale::SAMPLE_RATE);
+            $live?->shot($shot->label, $k, $transfer);
             if (0 === $k && ($transfer->lag < 0 || $transfer->lag > self::GUARD / 2)) {
                 $warnings[] = \sprintf('Shot %s arrives %d samples after its playback, outside 0 to %d. The shots may overlap, check the recording.', $shot->label, $transfer->lag, self::GUARD / 2);
             }

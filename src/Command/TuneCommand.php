@@ -375,10 +375,6 @@ final class TuneCommand extends Command implements SignalableCommandInterface
 
     private static function discard(Tuning $tuning, SymfonyStyle $io): int
     {
-        $session = $tuning->session();
-        if (null !== $session && [] !== $session->touched) {
-            throw new \RuntimeException('The session changed settings. Revert it first.');
-        }
         $tuning->discard();
         $io->writeln('Session discarded.');
 

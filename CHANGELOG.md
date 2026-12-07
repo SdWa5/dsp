@@ -9,11 +9,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- `sdwa5-dsp:tune` steps 2, 3, 4, 6 and 7: `gains`, `eq <group>`, `level <A> <B> --offset`, `phase <A> <B>`
-  (Allpass1 or Allpass2 search across the crossover) and `system` (averaged system EQ), with the band split
-  `start --bands=3,2,2` and `--target`. `verify <step>` checks any step against its prediction.
-- `tests/Tuning/RewValidationTest.php` (group `local-data`): the tuning predictor against Sepp's REW field data,
-  with results in `docs/measurements.md`.
 - `TODO.md`: DCX2496 remote control over RS-232 before the event, and the evaluation of Sepp's REW field measurement.
 - Documented the Tecnare field measurement, verified DCX2496 serial control, and indexed the local REW dataset.
 - `TODO.md`: page navigation with browser history now, Turbo once pages without live device state arrive.
@@ -31,8 +26,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- The Auto EQ leaves active Low Pass, High Pass, Allpass1 and Allpass2 bands among its owned bands alone: it
-  neither bypasses them while measuring nor counts or writes them, and names them in its warnings.
 - `TODO.md`: the home rig pilot names IN7 or IN8 for the amplifier loopback.
 - `TODO.md`: the simulation baseline follows the event of 2026-12-19.
 - `TODO.md`: the simulation baseline is planned for statistical analysis in both directions, with prediction
@@ -41,6 +34,32 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   commits and does not persist checkout credentials.
 - gitleaks 8.30.1 is verified against its committed SHA-256 before extraction or installation.
 - The README describes CI dependency maintenance.
+
+## [1.3.0] - 2026-12-07
+
+### Added
+
+- The editor's Tuning page (`/api/tuning`): the session of `sdwa5-dsp:tune` in the browser, with the check
+  table, one proposal per step with its change table, predicted curve, apply after a confirmation, read-back,
+  verify overlay and revert. While a take records, the page polls `/api/tuning/live` and draws the mic spectrum
+  (and the reference on the device rig) and every analysed shot (`App\Tuning\Live`,
+  `App\Measurement\LiveSpectrum`, `App\Measurement\WavTail`).
+- `sdwa5-dsp:tune` steps 2, 3, 4, 6 and 7: `gains`, `eq <group>`, `level <A> <B> --offset`, `phase <A> <B>`
+  (Allpass1 or Allpass2 search across the crossover) and `system` (averaged system EQ), with the band split
+  `start --bands=3,2,2` and `--target`. `verify <step>` checks any step against its prediction.
+- `tests/Tuning/RewValidationTest.php` (group `local-data`): the tuning predictor against Sepp's REW field data,
+  with results in `docs/measurements.md`.
+
+### Changed
+
+- The Auto EQ leaves active Low Pass, High Pass, Allpass1 and Allpass2 bands among its owned bands alone: it
+  neither bypasses them while measuring nor counts or writes them, and names them in its warnings.
+- `tune discard` and the Tuning page refuse to end a session whose changes are not reverted (409).
+- A missing tuning session is a client error (400 in the API).
+
+### Fixed
+
+- Tuning proposals lost their warnings.
 
 ## [1.2.0] - 2026-12-07
 

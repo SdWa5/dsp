@@ -1,0 +1,146 @@
+<?php
+
+namespace App\Tests\Controller;
+
+use App\Bridge\BridgeClient;
+use App\Measurement\Playback;
+use App\Tests\Support\BridgeProcess;
+use App\Tests\Support\FakeDuplex;
+use App\Tests\Support\TuningBase;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
+use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\Filesystem\Filesystem;
+
+/**
+ * The tuning wizard's API against a bridge process on the simulated device, with FakeDuplex as the room: Out2
+ * arrives 12.5 samples after Out1 and inverted.
+ */
+final class TuningControllerTest extends WebTestCase
+{
+    private static ?BridgeProcess $bridge = null;
+    private KernelBrowser $browser;
+    private string $directory;
+
+    public static function setUpBeforeClass(): void
+    {
+        self::$bridge = new BridgeProcess();
+    }
+
+    public static function tearDownAfterClass(): void
+    {
+        self::$bridge?->stop();
+        self::$bridge = null;
+        unset($_SERVER['SDWA5_DSP_BRIDGE_SOCKET'], $_ENV['SDWA5_DSP_BRIDGE_SOCKET']);
+    }
+
+    protected function setUp(): void
+    {
+        \assert(null !== self::$bridge);
+        $_SERVER['SDWA5_DSP_BRIDGE_SOCKET'] = $_ENV['SDWA5_DSP_BRIDGE_SOCKET'] = self::$bridge->socket;
+        $this->browser = self::createClient();
+        $directory = self::getContainer()->getParameter('sdwa5_dsp.tuning_dir');
+        self::assertIsString($directory);
+        $this->directory = $directory;
+        (new Filesystem())->remove($this->directory);
+        TuningBase::apply(new BridgeClient(self::$bridge->socket));
+        FakeDuplex::reset();
+        FakeDuplex::$signs = [2 => -1];
+    }
+
+    protected function tearDown(): void
+    {
+        FakeDuplex::reset();
+        (new Filesystem())->remove($this->directory);
+        parent::tearDown();
+    }
+
+    /**
+     * @param array<mixed>|null $body
+     *
+     * @return array<mixed>
+     */
+    private function call(string $method, string $uri, ?array $body = null, int $status = 200): array
+    {
+        $this->browser->request($method, $uri, server: ['HTTP_X_SDWA5_DSP' => '1'], content: null === $body ? '' : (string) json_encode($body));
+        $response = $this->browser->getResponse();
+        self::assertSame($status, $response->getStatusCode(), (string) $response->getContent());
+        $data = json_decode((string) $response->getContent(), true);
+        self::assertIsArray($data);
+
+        return $data;
+    }
+
+    private function start(): void
+    {
+        $this->call('POST', '/api/tuning/start', [
+            'rig' => ['rig' => 'laptop', 'map' => ['out1' => 1, 'out2' => 2]],
+            'groups' => ['low' => 'out1', 'high' => 'out2'],
+        ]);
+    }
+
+    public function testChecksAlignsAppliesVerifiesAndReverts(): void
+    {
+        $index = $this->call('GET', '/api/tuning');
+        self::assertNull($index['session']);
+        self::assertSame(['laptop', 'device'], $index['rigs']);
+        $seq = $index['live'];
+        self::assertIsInt($seq);
+
+        $this->start();
+        $rows = $this->call('POST', '/api/tuning/check')['rows'];
+        self::assertSame(['Out1', 'Out2'], array_column($rows, 'output'));
+
+        $live = $this->call('GET', '/api/tuning/live?since='.$seq);
+        self::assertSame(['start', 'record', 'shot', 'shot', 'done'], array_column($live['events'], 'phase'));
+        self::assertSame('check', $live['events'][0]['step']);
+        self::assertSame([], $this->call('GET', '/api/tuning/live?since='.$live['seq'])['events']);
+
+        self::assertEquals(['low' => ['Out1' => 0.0], 'high' => ['Out2' => 0.0]], $this->call('GET', '/api/tuning/gains')['gains']);
+
+        $proposal = $this->call('POST', '/api/tuning/propose/align', ['a' => 'low', 'b' => 'high'])['proposal'];
+        self::assertContains('outputs.1.phase', array_column($proposal['changes'], 'path'));
+        self::assertArrayHasKey('predicted', $proposal['curves']);
+
+        $applied = $this->call('POST', '/api/tuning/apply', ['step' => 'align']);
+        self::assertNotEmpty($applied['session']['touched']);
+        self::assertSame('The session changed settings. Revert it first.', $this->call('POST', '/api/tuning/discard', status: 409)['error']);
+
+        $verify = $this->call('POST', '/api/tuning/verify', ['step' => 'align'])['verify'];
+        self::assertLessThan(1.0, $verify['max']);
+
+        self::assertNotEmpty($this->call('POST', '/api/tuning/revert')['reverted']);
+        self::assertNull($this->call('POST', '/api/tuning/discard')['session']);
+        self::assertNull($this->call('GET', '/api/tuning')['session']);
+    }
+
+    public function testATakeWhileAnotherMeasurementRunsIs409(): void
+    {
+        $bridge = self::$bridge;
+        \assert(null !== $bridge);
+        $this->start();
+        $lock = fopen(Playback::lockPath($bridge->socket), 'c');
+        self::assertNotFalse($lock);
+        flock($lock, \LOCK_EX);
+        try {
+            $this->call('POST', '/api/tuning/propose/align', ['a' => 'low', 'b' => 'high'], 409);
+            self::assertSame('error', $this->call('GET', '/api/tuning/live?since=0')['events'][1]['phase'] ?? null);
+        } finally {
+            flock($lock, \LOCK_UN);
+            fclose($lock);
+        }
+    }
+
+    public function testRejectsBadRequests(): void
+    {
+        $this->call('POST', '/api/tuning/check', status: 400);
+        $this->call('POST', '/api/tuning/start', ['groups' => ['low' => 'out1']], 400);
+        $this->call('POST', '/api/tuning/start', ['rig' => ['rig' => 'laptop'], 'groups' => []], 400);
+        $this->call('POST', '/api/tuning/start', ['rig' => ['rig' => 'van'], 'groups' => ['low' => 'out1']], 400);
+        $this->call('POST', '/api/tuning/start', ['rig' => ['rig' => 'laptop'], 'groups' => ['low' => 'out1'], 'bands' => [4, 4, 4]], 400);
+        $this->start();
+        $this->call('POST', '/api/tuning/propose/dance', status: 400);
+        $this->call('POST', '/api/tuning/propose/align', ['a' => 'low'], 400);
+        $this->call('POST', '/api/tuning/apply', ['step' => 'align'], 500);
+        $this->call('GET', '/api/tuning/live?since=x', status: 400);
+    }
+}

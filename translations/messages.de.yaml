@@ -29,6 +29,8 @@ editor:
         riders_hint: Auf der Gain-Seite, pro Eingang
         autoeq: Auto-EQ
         autoeq_hint: Die Ausgänge messen und korrigieren
+        tuning: Systemeinmessung
+        tuning_hint: Lautsprechergruppen prüfen, pegeln, ausrichten und entzerren
         help: Hilfe
         rs232: RS232-Befehlseditor und Tabelle
         about: Über
@@ -82,6 +84,7 @@ editor:
         matrix: Matrix
         aux: Aux
         autoeq: Auto-EQ
+        tuning: Einmessung
     foot:
         number: Nummer
         name: Name
@@ -89,6 +92,38 @@ editor:
         recall: Laden
 
     # Tooltips. A widget looks its own up by its state path without side and index, e.g. comp.ratio
+    tuning:
+        setup: Einrichtung
+        rig: Rig
+        rig_laptop: Laptop (simuliertes Gerät auf einer Soundkarte)
+        rig_device: Gerät (Testton, Referenzschleife)
+        groups: "Gruppen, z. B. low:out1 high:out2,out3"
+        playback: Wiedergabegerät
+        map: "Ausgänge auf Laptop-Kanälen"
+        reference_output: Referenzausgang
+        reference_input: Referenz auf Eingang
+        trim: Absenkung
+        bands: "PEQ-Bänder: Gruppen-EQ, Allpass, System-EQ"
+        setup_note: "Der Start sichert das ganze Gerät. Jeder Schritt spielt rosa Rauschen auf den Ausgängen, die er misst. Den Pegel sicher halten."
+        steps: Schritte
+        step: Schritt
+        step_eq: 3 Gruppen-EQ
+        step_level: 4 Pegel
+        step_align: 5 Laufzeit und Polarität
+        step_phase: 6 Phase (Allpass)
+        step_system: 7 System-EQ
+        group: Gruppe
+        group_a: Gruppe A
+        group_b: Gruppe B
+        offset: Versatz von B
+        check: 1 Jeden Ausgang prüfen
+        gains: 2 Pegel
+        propose: Messen und vorschlagen
+        revert: Alle Änderungen zurücksetzen
+        proposal: Vorschlag
+        setting: Einstellung
+        read_back: Zurückgelesen
+        verify: Erneut messen
     tip:
         name: "Namen werden auf dem Gerät und mit Presets gespeichert. Bis zu 8 Zeichen sind möglich. Änderungen werden an das verbundene Gerät gesendet, ohne verknüpfte Mitglieder umzubenennen."
         eq_labels: "Beschriftungen für alle PEQ-Bänder sowie Hochpass und Tiefpass anzeigen. Dies ändert nur die Diagrammbeschriftungen; Filtereinstellungen und Bypass bleiben unverändert."
@@ -239,6 +274,9 @@ editor:
             autoeq_fit: "Passt PEQ-Bänder an die gemessene Kurve gegen die Zielkurve an."
             autoeq_apply: "Schreibt die angepassten Bänder auf die Ausgänge und misst zur Kontrolle erneut."
             autoeq_backups: "Die PEQ-Bänder von vor jeder Sitzung, zum Zurücksetzen."
+            tuning_setup: "Welches Rig misst, welche Ausgänge die Lautsprechergruppen bilden und welche PEQ-Bänder jedem Teil der Einmessung gehören."
+            tuning_steps: "Jeden Ausgang einzeln messen, dann einen Schritt nach dem anderen mit seiner vorhergesagten Wirkung vorschlagen."
+            tuning_proposal: "Die Einstellungen, die der Schritt ändern würde, erst nach einer Bestätigung geschrieben und dann gegen die Vorhersage nachgemessen."
 
 # Widget labels and explanatory text use their English source as message IDs.
 "1:1.1 compresses levels above the threshold slightly, below it the gain is exact.": "1:1.1 komprimiert Pegel über der Schwelle leicht, darunter ist der Gain exakt."

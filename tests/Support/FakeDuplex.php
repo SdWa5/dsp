@@ -51,6 +51,9 @@ class FakeDuplex extends Duplex
         mt_srand(7);
         $mix = array_map(static fn (float $x): float => $x + self::$noise * (mt_rand() / mt_getrandmax() * 2 - 1), [...$mix, ...array_fill(0, 48000, 0.0)]);
         file_put_contents($recordPath, Signals::wav(array_fill(0, max(2, $channels), $mix), 24));
+        if (null !== $tick) {
+            $tick($playSeconds);
+        }
 
         return $recordPath;
     }

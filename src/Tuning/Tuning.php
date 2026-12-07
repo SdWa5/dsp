@@ -68,8 +68,15 @@ final class Tuning
         return $session;
     }
 
+    /**
+     * Drops the session file. Refused while an applied proposal is not reverted.
+     */
     public function discard(): void
     {
+        $session = $this->session();
+        if (null !== $session && [] !== $session->touched) {
+            throw new BridgeException('The session changed settings. Revert it first.', 409);
+        }
         @unlink($this->path(self::SESSION));
     }
 
@@ -446,11 +453,28 @@ final class Tuning
     {
         $rig = $this->rigs->create($session->rig, $this->bridge, $this->directory);
         $name = \sprintf('%s-%s-%d', $session->id, $step, \count($session->step($step)['takes']) + 1);
-        $set = $rig->take($shots, $name, $progress);
+        $live = new Live(self::livePath($this->directory));
+        $live->begin($step, \count($shots));
+        try {
+            $set = $rig->take($shots, $name, $progress, $live);
+        } catch (\Throwable $e) {
+            $live->end($e->getMessage());
+
+            throw $e;
+        }
+        $live->end();
         $session->steps[$step] = ['takes' => [...$session->step($step)['takes'], $set->files['json'] ?? $name]] + $session->step($step);
         $this->save($session);
 
         return $set;
+    }
+
+    /**
+     * The live events of the takes of the sessions in $directory, see Live.
+     */
+    public static function livePath(string $directory): string
+    {
+        return $directory.'/live.ndjson';
     }
 
     /**
@@ -494,7 +518,7 @@ final class Tuning
 
     private function require(): Session
     {
-        return $this->session() ?? throw new \RuntimeException('No tuning session. Start one with sdwa5-dsp:tune start.');
+        return $this->session() ?? throw new \InvalidArgumentException('No tuning session. Start one first.');
     }
 
     private function save(Session $session): void

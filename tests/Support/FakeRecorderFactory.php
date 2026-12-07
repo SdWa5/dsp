@@ -6,6 +6,7 @@ use App\AutoEq\FittedBand;
 use App\Measurement\Recorder;
 use App\Measurement\RecorderFactory;
 use App\Protocol\Scale;
+use Symfony\Component\Process\Process;
 
 /**
  * Replaces arecord in the test environment: a recording is 2 s of pink noise through a +6 dB peak at 1 kHz
@@ -60,6 +61,18 @@ final class FakeRecorderFactory extends RecorderFactory
                 file_put_contents($path, Signals::wav($channels, 24));
 
                 return $path;
+            }
+
+            /**
+             * Writes the recording at once and returns a process that has already succeeded.
+             */
+            public function start(int $seconds, string $path): Process
+            {
+                $this->record($seconds, $path);
+                $process = new Process(['true']);
+                $process->run();
+
+                return $process;
             }
         };
     }
