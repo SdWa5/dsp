@@ -211,7 +211,7 @@ fails with "Another measurement is running on this bridge".
 |---|---|---|
 | `--target` | flat | `flat`, `tilt:<dB per octave>` (pivot 1 kHz) or `file:<path>` with "frequency dB" lines |
 | `--low`, `--high` | 60, 16000 | range to correct in Hz |
-| `--bands` | 7 | bands to use, from band 1 up |
+| `--bands` | 7 | bands it owns, from band 1 up. An active Low Pass, High Pass, Allpass1 or Allpass2 band among them stays as it is, is not bypassed while measuring, and is named in the warnings |
 | `--max-boost` | 3 | largest total boost at any frequency in dB |
 | `--max-cut` | 9 | deepest cut of one band in dB |
 | `--max-q` | 5 | narrowest cut. Boosts are never narrower than Q 2 |
@@ -414,12 +414,16 @@ bin/console sdwa5-dsp:tune check --expect=out1:low,out2:high
 bin/console sdwa5-dsp:tune align low high
 bin/console sdwa5-dsp:tune apply align
 bin/console sdwa5-dsp:tune verify align
+bin/console sdwa5-dsp:tune gains
+bin/console sdwa5-dsp:tune eq low
+bin/console sdwa5-dsp:tune level low high --offset=0
+bin/console sdwa5-dsp:tune phase low high
+bin/console sdwa5-dsp:tune system
 bin/console sdwa5-dsp:tune revert
 ```
 
 The command tunes groups of outputs in steps. Every step measures, proposes changes with their predicted effect,
-writes them only after a confirmation (`--yes` skips it), and measures again against the prediction. So far it
-covers step 1 (`check`) and step 5 (`align`).
+writes them only after a confirmation (`--yes` skips it), and measures again against the prediction.
 
 ### Rigs
 
@@ -457,9 +461,22 @@ writes the backup value of every touched path. `discard` refuses while something
 | Step | Action | Measures | Proposal |
 |---|---|---|---|
 | 1 | `check [--expect=out1:low,…]` | every output of every group alone | none; flags dead, inverted, polarity unclear, late (2 ms after the median), swapped ways |
+| 2 | `gains` | nothing | none; lists the output gains every later step starts from |
+| 3 | `eq <group>` | the group alone | peaking bands on the group bands of its outputs, fitted to `--target` inside its coherent range |
+| 4 | `level <A> <B> [--offset=0]` | group A alone, group B alone | the gain of the louder group so that its passband mean sits `--offset` dB above the other's |
 | 5 | `align <A> <B>` | group A alone, group B alone | delay and polarity of B (or A's delay when B would go negative) for the best sum an octave each side of the crossing |
+| 6 | `phase <A> <B>` | group A alone, group B alone | an Allpass1 or Allpass2 band on one group that lowers the sum loss across the crossing |
+| 7 | `system` | all groups together, once per call | peaking bands on the system bands of every tuned output, fitted to the average of all `system` takes from 40 Hz to 16 kHz |
+
+`start --bands=3,2,2` splits the seven PEQ bands of every tuned output into group EQ (bands 1 to 3), allpass
+(bands 4 and 5) and system EQ (bands 6 and 7). Steps 3 and 7 leave an active pass or allpass band in their range
+alone and name it. Step 4 clamps the gain to -60..+12 dB and moves an output at compressor 1:1.0 to 1:1.1 from
++20 dB (`Solo::EXACT_RATIO`), as a solo measurement does. Step 6 first warns when the crossover types of both
+groups differ, since matching them sets most of the phase, then searches the allpass frequency (and Q for
+Allpass2) on either group. Step 7 takes several positions by calling `system` once per mic position; each call
+adds a take and proposes from the average.
 
 `align` finds the crossing of the 1/6-octave smoothed magnitudes and minimises the coherence-weighted sum loss
 20·log10((|A| + |B|) / |A + B|) over one period of the crossing frequency around the arrival difference, for both
-polarities. `verify <step>` measures A, B and A+B and reports the deviation of the summed magnitude from the
-prediction inside the region. An inverted high pass often reads "polarity unclear" in `check`; `align` settles it.
+polarities. `verify <step>` measures the shots of the step again and reports the deviation of the last one from
+the predicted curve inside the step's range, after removing their mean offset, so only the shape counts. An inverted high pass often reads "polarity unclear" in `check`; `align` settles it.

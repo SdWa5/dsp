@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `sdwa5-dsp:tune` steps 2, 3, 4, 6 and 7: `gains`, `eq <group>`, `level <A> <B> --offset`, `phase <A> <B>`
+  (Allpass1 or Allpass2 search across the crossover) and `system` (averaged system EQ), with the band split
+  `start --bands=3,2,2` and `--target`. `verify <step>` checks any step against its prediction.
 - `tests/Tuning/RewValidationTest.php` (group `local-data`): the tuning predictor against Sepp's REW field data,
   with results in `docs/measurements.md`.
 - `TODO.md`: DCX2496 remote control over RS-232 before the event, and the evaluation of Sepp's REW field measurement.
@@ -28,6 +31,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The Auto EQ leaves active Low Pass, High Pass, Allpass1 and Allpass2 bands among its owned bands alone: it
+  neither bypasses them while measuring nor counts or writes them, and names them in its warnings.
 - `TODO.md`: the home rig pilot names IN7 or IN8 for the amplifier loopback.
 - `TODO.md`: the simulation baseline follows the event of 2026-12-19.
 - `TODO.md`: the simulation baseline is planned for statistical analysis in both directions, with prediction

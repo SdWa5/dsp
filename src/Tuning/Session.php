@@ -18,6 +18,7 @@ final class Session
      * @param array<string, non-empty-list<int>>                                                                                                                    $groups  name => output channel indices
      * @param array<string, array{takes: list<string>, proposal: array<string, mixed>|null, applied: array<string, mixed>|null, verify: array<string, mixed>|null}> $steps
      * @param list<string>                                                                                                                                          $touched
+     * @param array{int, int, int}                                                                                                                                  $bands   PEQ bands per output for the group EQ, the allpass and the system EQ, from band 1
      */
     public function __construct(
         public readonly string $id,
@@ -26,7 +27,12 @@ final class Session
         public readonly string $backup,
         public array $steps = [],
         public array $touched = [],
+        public readonly array $bands = [3, 2, 2],
+        public readonly string $target = 'flat',
     ) {
+        if (7 !== array_sum($bands) || min($bands) < 0) {
+            throw new \InvalidArgumentException(\sprintf('The band split must add up to the 7 bands, got %s.', implode(',', $bands)));
+        }
         if ([] === $groups) {
             throw new \InvalidArgumentException('Name at least one group, e.g. --group=low:out1.');
         }
@@ -59,6 +65,25 @@ final class Session
     }
 
     /**
+     * The PEQ band indices of a part of the band split.
+     *
+     * @param 'group'|'allpass'|'system' $part
+     *
+     * @return list<int>
+     */
+    public function bandIndices(string $part): array
+    {
+        [$group, $allpass, $system] = $this->bands;
+        [$from, $count] = match ($part) {
+            'group' => [0, $group],
+            'allpass' => [$group, $allpass],
+            'system' => [$group + $allpass, $system],
+        };
+
+        return 0 === $count ? [] : range($from, $from + $count - 1);
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function toArray(): array
@@ -70,6 +95,8 @@ final class Session
             'backup' => $this->backup,
             'steps' => $this->steps,
             'touched' => $this->touched,
+            'bands' => $this->bands,
+            'target' => $this->target,
         ];
     }
 
@@ -104,6 +131,16 @@ final class Session
             (string) ($data['backup'] ?? ''),
             $steps,
             array_values(array_filter((array) ($data['touched'] ?? []), 'is_string')),
+            self::split($data['bands'] ?? null),
+            \is_string($data['target'] ?? null) ? $data['target'] : 'flat',
         );
+    }
+
+    /**
+     * @return array{int, int, int}
+     */
+    private static function split(mixed $bands): array
+    {
+        return \is_array($bands) && 3 === \count($bands) ? [(int) $bands[0], (int) $bands[1], (int) $bands[2]] : [3, 2, 2];
     }
 }

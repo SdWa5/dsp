@@ -39,7 +39,9 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  * when a value changed between its read and the write.
  *
  * "start" opens a tuning session with a rig and groups of outputs and backs up the whole state. "check" runs step 1
- * on every output, "align <A> <B>" proposes step 5, "apply <step>" writes the proposal after a confirmation,
+ * on every output, "gains" shows step 2, "eq <group>" proposes step 3, "level <A> <B>" step 4, "align <A> <B>"
+ * step 5, "phase <A> <B>" step 6 and "system" step 7, one mic position per call. "apply <step>" writes the
+ * proposal after a confirmation,
  * "verify <step>" measures the result against the prediction, "revert" puts every changed setting back, "status"
  * shows the session and "discard" drops it (see Tuning).
  */
@@ -63,8 +65,11 @@ final class TuneCommand extends Command implements SignalableCommandInterface
     protected function configure(): void
     {
         $this
-            ->addArgument('action', InputArgument::REQUIRED, 'take, set, start, check, align, apply, verify, revert, status or discard')
-            ->addArgument('args', InputArgument::IS_ARRAY, 'take: shots, each a comma list of outputs such as out1,out2. set: <path>=<value> pairs such as outputs.1.phase=true. align: two groups. apply, verify: the step, e.g. align')
+            ->addArgument('action', InputArgument::REQUIRED, 'take, set, start, check, gains, eq, level, align, phase, system, apply, verify, revert, status or discard')
+            ->addArgument('args', InputArgument::IS_ARRAY, 'take: shots, each a comma list of outputs such as out1,out2. set: <path>=<value> pairs such as outputs.1.phase=true. eq: a group. level, align, phase: two groups. apply, verify: the step, e.g. align')
+            ->addOption('bands', null, InputOption::VALUE_REQUIRED, 'start: PEQ bands per output for the group EQ, the allpass and the system EQ', '3,2,2')
+            ->addOption('target', null, InputOption::VALUE_REQUIRED, 'start: target curve, flat, tilt:<dB per octave> or file:<path>', 'flat')
+            ->addOption('offset', null, InputOption::VALUE_REQUIRED, 'level: dB of the second group against the first', '0')
             ->addOption('group', null, InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'start: a group of outputs as <name>:<outputs>, e.g. low:out1 or high:out2,out4 (repeatable)')
             ->addOption('expect', null, InputOption::VALUE_REQUIRED, 'check: the band each output should play, e.g. out1:low,out2:high')
             ->addOption('yes', 'y', InputOption::VALUE_NONE, 'apply: write without asking')
@@ -100,7 +105,12 @@ final class TuneCommand extends Command implements SignalableCommandInterface
                 'set' => self::set($bridge, $args, $io),
                 'start' => self::start($tuning, $input, $io),
                 'check' => self::check($tuning, $input, $io, $progress),
-                'align' => self::align($tuning, $args, $io, $progress),
+                'gains' => self::gains($tuning, $io),
+                'eq' => self::proposal($tuning->equalise(self::group($args), $progress), 'eq', $io),
+                'level' => self::proposal($tuning->level(...self::pair($args), offsetDb: self::number($input, 'offset'), progress: $progress), 'level', $io),
+                'align' => self::proposal($tuning->align(...self::pair($args), progress: $progress), 'align', $io),
+                'phase' => self::proposal($tuning->phase(...self::pair($args), progress: $progress), 'phase', $io),
+                'system' => self::proposal($tuning->system($progress), 'system', $io),
                 'apply' => self::apply($tuning, $args, $input, $io),
                 'verify' => self::verify($tuning, $args, $io, $progress),
                 'revert' => self::revert($tuning, $io),
@@ -203,7 +213,11 @@ final class TuneCommand extends Command implements SignalableCommandInterface
             }
             $groups[$m[1]] = Shot::parse($m[2])->outputs;
         }
-        $session = $tuning->start(self::rig($input), $groups);
+        $split = array_map(trim(...), explode(',', (string) self::optional($input, 'bands')));
+        if (3 !== \count($split) || [] !== array_filter($split, static fn (string $n): bool => !ctype_digit($n))) {
+            throw new \InvalidArgumentException('--bands takes three counts such as 3,2,2.');
+        }
+        $session = $tuning->start(self::rig($input), $groups, [(int) $split[0], (int) $split[1], (int) $split[2]], (string) self::optional($input, 'target'));
         $io->success(\sprintf('Session %s with %s. Backup in %s.', $session->id, implode(', ', array_map(
             static fn (string $name, array $outputs): string => $name.' = '.implode('+', array_map(Channel::label(...), $outputs)),
             array_keys($session->groups), $session->groups,
@@ -240,21 +254,60 @@ final class TuneCommand extends Command implements SignalableCommandInterface
     }
 
     /**
-     * @param list<string>           $args
-     * @param \Closure(string): void $progress
+     * @param list<string> $args
      */
-    private static function align(Tuning $tuning, array $args, SymfonyStyle $io, \Closure $progress): int
+    private static function group(array $args): string
+    {
+        if (1 !== \count($args)) {
+            throw new \InvalidArgumentException('Name one group, e.g. eq low.');
+        }
+
+        return $args[0];
+    }
+
+    /**
+     * @param list<string> $args
+     *
+     * @return array{groupA: string, groupB: string}
+     */
+    private static function pair(array $args): array
     {
         if (2 !== \count($args)) {
-            throw new \InvalidArgumentException('align takes two groups, e.g. align low high.');
+            throw new \InvalidArgumentException('Name two groups, e.g. align low high.');
         }
-        $proposal = $tuning->align($args[0], $args[1], $progress);
-        $io->writeln(\sprintf(
-            'Crossing at %.0f Hz, region %.0f to %.0f Hz. %s %s by %+.2f samples (%+.3f ms)%s. Sum loss %.2f dB before, %.2f dB predicted.',
-            $proposal['fx'], $proposal['from'], $proposal['to'], 'Shift', $args[1], $proposal['delay'], $proposal['delay'] / 48, $proposal['invert'] ? ' and invert it' : '', $proposal['loss_before'], $proposal['loss_after'],
-        ));
+
+        return ['groupA' => $args[0], 'groupB' => $args[1]];
+    }
+
+    private static function gains(Tuning $tuning, SymfonyStyle $io): int
+    {
+        $rows = [];
+        foreach ($tuning->gains() as $group => $outputs) {
+            foreach ($outputs as $label => $db) {
+                $rows[] = [$group, $label, \sprintf('%+.1f dB', $db)];
+            }
+        }
+        $io->table(['Group', 'Output', 'Gain'], $rows);
+
+        return Command::SUCCESS;
+    }
+
+    /**
+     * @param array<string, mixed> $proposal
+     */
+    private static function proposal(array $proposal, string $step, SymfonyStyle $io): int
+    {
+        $io->writeln((string) ($proposal['summary'] ?? ''));
+        if ([] !== ($warnings = array_values(array_map(strval(...), (array) ($proposal['warnings'] ?? []))))) {
+            $io->warning($warnings);
+        }
+        if ([] === (array) ($proposal['changes'] ?? [])) {
+            $io->writeln('Nothing to change.');
+
+            return Command::SUCCESS;
+        }
         self::changes((array) $proposal['changes'], $io);
-        $io->writeln('Apply with sdwa5-dsp:tune apply align.');
+        $io->writeln(\sprintf('Apply with sdwa5-dsp:tune apply %s.', $step));
 
         return Command::SUCCESS;
     }
@@ -286,7 +339,7 @@ final class TuneCommand extends Command implements SignalableCommandInterface
     {
         $step = $args[0] ?? throw new \InvalidArgumentException('verify takes a step, e.g. verify align.');
         $verify = $tuning->verify($step, $progress);
-        $io->writeln(\sprintf('The measured sum deviates from the prediction by at most %.2f dB, %.2f dB RMS, inside the region.', $verify['max'], $verify['rms']));
+        $io->writeln(\sprintf('The measurement deviates from the prediction by at most %.2f dB, %.2f dB RMS, inside the range, after an offset of %+.2f dB.', $verify['max'], $verify['rms'], $verify['offset']));
 
         return Command::SUCCESS;
     }

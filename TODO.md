@@ -6,30 +6,29 @@ Set by the owner on 2026-11-18. The system tuning under Automation, all seven st
 whole rig at the event on 2026-12-19, and it goes before the simulation baseline. The rig is one 8x8, up to 12
 Flexy, up to 6 Achenbach 18, the SKRAM, up to 3 Tecnare M2122, up to 2 Eighteensound 2-ways and the UMC1820. The
 DCX2496 stays out of the wizard, so the tops behind it are tuned as one group per 8x8 output. Its remote control
-over RS-232 joins the editor before the event (item 9), set by the owner on 2026-12-02. The items are in working
-order and add up to ca. 19 hours 50 minutes.
+over RS-232 joins the editor before the event (item 8), set by the owner on 2026-12-02. The items are in working
+order and add up to ca. 15 hours 5 minutes.
 
 There is no van trip before the departure on 2026-12-10 (owner, 2026-12-07). Until then the home rig is the
 intact Bose 301 Series II pair on the Rotel RA-820AX, driven by the notebook's sound card with a headset mic
 (`sdwa5-dsp:tune --rig=laptop`). The 8x8, the UMC1820 and the measurement mic join on the bench from 2026-12-10.
 
-1. The Auto EQ leaves pass and allpass bands alone (Automation, ca. 30 minutes).
-2. Measure the 8x8's PEQ, allpass, HPF and LPF shapes on the bench with `sdwa5-dsp:filter-shapes` (Automation,
+1. Measure the 8x8's PEQ, allpass, HPF and LPF shapes on the bench with `sdwa5-dsp:filter-shapes` (Automation,
    ca. 45 minutes).
-3. The PEQ fitter's overlapping bands (Automation, ca. 1 hour 20 minutes).
-4. The system tuning, steps 1 to 7, on the command line and in the browser (Automation). Steps 1 and 5 run on
-   the command line with the laptop and the device rig (`sdwa5-dsp:tune`). Steps 2, 3, 4, 6 and 7, the browser
-   wizard with live FFT and the check of the predictor against Sepp's REW data remain (ca. 7 hours 45 minutes).
-5. Auto EQ with two mics (Automation, ca. 1 hour).
-6. Network access and login, because the editor runs on the event WiFi (Rewrite, ca. 4 hours).
-7. (proposal) Output plan. With the patch of MARK Salzburg in sdwa5-3d's `docs/signal-chain.md`, the Achenbach
+2. The PEQ fitter's overlapping bands (Automation, ca. 1 hour 20 minutes).
+3. The system tuning, steps 1 to 7, on the command line and in the browser (Automation). All seven steps run on
+   the command line with the laptop and the device rig (`sdwa5-dsp:tune`), and the predictor matches Sepp's REW
+   data. The browser wizard with live FFT remains (ca. 3 hours 30 minutes).
+4. Auto EQ with two mics (Automation, ca. 1 hour).
+5. Network access and login, because the editor runs on the event WiFi (Rewrite, ca. 4 hours).
+6. (proposal) Output plan. With the patch of MARK Salzburg in sdwa5-3d's `docs/signal-chain.md`, the Achenbach
    needs OUT8, whose panel connection is broken, and OUT6 feeds the DCX, so it cannot be the reference loopback
    while tuning. Repair OUT8 before the event and borrow OUT7 from the video mapping as the reference while
    tuning (ca. 30 minutes plus the repair).
-8. A dry run of the whole wizard before the event (Automation, ca. 1 hour). Steps 1 and 5 run first on the home
+7. A dry run of the whole wizard before the event (Automation, ca. 1 hour). Steps 1 and 5 run first on the home
    laptop rig with planted polarity and delay errors, then the bench on 2026-12-10 checks writes, filters,
    routing and restore on the 8x8 over loopbacks, and the PA follows at the setup of 2026-12-12 if time allows.
-9. DCX2496 remote control over RS-232 in the editor (Protocol and Rewrite, ca. 3 hours). Implement and
+8. DCX2496 remote control over RS-232 in the editor (Protocol and Rewrite, ca. 3 hours). Implement and
    bench-test connection, state readback, gain, mute, delay, polarity, crossover, PEQ and preset recall.
    Start from the verified connection and readback described in [the field measurement](docs/measurements.md#field-measurement-2026-11-27-and-28).
    Use the PowerShell diffs and DuinoDCX definitions to verify parameter mappings and restoration.
@@ -264,7 +263,8 @@ also postponed. Any additional form proven to need a connection belongs here.
   give each mic its own outputs (left and right side). Today every recording reads one mic channel, and
   several positions are averaged one after another
 - System tuning in steps, the way a system engineer tunes a PA, in the browser editor and on the command line.
-  Steps 1 and 5 exist on the command line, see `sdwa5-dsp:tune` in [docs/automation.md](docs/automation.md).
+  All seven steps exist on the command line, see `sdwa5-dsp:tune` in [docs/automation.md](docs/automation.md); the
+  browser wizard remains.
   Today the auto EQ fits one set of bands to everything that plays and writes it to every chosen output. It
   leaves the output gain alone on purpose and knows no delay, polarity or phase. A tuning session works on speaker
   groups instead. A group is one or more outputs, by default an output link group of the 8x8 or a group of the
@@ -323,11 +323,6 @@ also postponed. Any additional form proven to need a connection belongs here.
 - (proposal) `config/reference.php` changes whenever the cache is built in another environment, for example
   `composer install` in ddev drops its `when@dev` blocks. Generate it in one environment or stop tracking it
   (ca. 15 minutes).
-- (proposal) The Auto EQ owns bands 1 to `--bands` whatever their type (`App\AutoEq\AutoEq::record()`). It
-  bypasses a High Pass, Low Pass or Allpass band there while the pink noise plays and writes a peak or a flat
-  band over it on apply. A high-pass in those bands that protects a tweeter is then off during the recording,
-  and an allpass of the system tuning is lost. Let it leave bands of types 3 to 6 alone, neither bypassing,
-  counting nor writing them, and name them in its warnings (ca. 30 minutes)
 
 ## Rig import
 

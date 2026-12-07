@@ -119,7 +119,7 @@ final class AutoEqCommand extends Command implements SignalableCommandInterface
             }
             $io->writeln(\sprintf('Analysing %d recording%s…', \count($wavs), 1 === \count($wavs) ? '' : 's'));
             $measured = AutoEq::average(array_map(static fn (string $wav) => AutoEq::spectrum($wav, $micChannel), $wavs), $calibration);
-            $result = (new PeqFitter())->fit($measured, $target, $settings);
+            $result = (new PeqFitter())->fit($measured, $target, $settings->withBands(AutoEq::fitBands($state, $outputs, $settings->bands)));
             $this->report($result, $target, $outputs, $io);
             file_put_contents($autoEq->path('result-'.$stamp.'.json'), json_encode([
                 'outputs' => array_map(Channel::label(...), $outputs),
@@ -177,7 +177,7 @@ final class AutoEqCommand extends Command implements SignalableCommandInterface
         $settle = self::number($input, 'settle');
         $positions = max(1, self::integer($input, 'positions'));
         $device = (string) self::optional($input, 'device');
-        if ([] !== ($warnings = AutoEq::warnings($state, $outputs))) {
+        if ([] !== ($warnings = AutoEq::warnings($state, $outputs, $bands))) {
             $io->warning($warnings);
         }
         $io->warning('Pink noise starts now on every routed output. Keep the level safe.');

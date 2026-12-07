@@ -41,4 +41,9 @@ final readonly class FitSettings
             throw new \InvalidArgumentException('Q limits must be 0.5..20 with the boost limit not above the cut limit, and the tolerance must be positive.');
         }
     }
+
+    public function withBands(int $bands): self
+    {
+        return new self($bands, $this->low, $this->high, $this->maxBoostDb, $this->maxCutDb, $this->maxQ, $this->maxBoostQ, $this->toleranceDb);
+    }
 }

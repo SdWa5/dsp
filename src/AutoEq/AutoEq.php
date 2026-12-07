@@ -28,6 +28,9 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  */
 final class AutoEq
 {
+    /** PEQ types that belong to the system tuning, see kept(). */
+    public const KEPT_TYPES = [3 => 'low pass', 4 => 'high pass', 5 => 'first-order allpass', 6 => 'second-order allpass'];
+
     public const PINK_NOISE = TestTone::PINK;
     private const SESSION = 'session.json';
 
@@ -70,12 +73,14 @@ final class AutoEq
      * What makes a measurement of these outputs misleading: an output at compressor 1:1.0 with a gain other than
      * 0 dB adds the spectrum mirrored at 24 kHz, which the fit would try to correct (Solo::exaggeratedGain()).
      *
+     * With $bands, also names the active pass and allpass bands among the owned ones, which stay as they are.
+     *
      * @param array<mixed> $state
      * @param list<int>    $outputs
      *
      * @return list<string>
      */
-    public static function warnings(array $state, array $outputs): array
+    public static function warnings(array $state, array $outputs, int $bands = 0): array
     {
         $warnings = [];
         foreach ($outputs as $channel) {
@@ -83,9 +88,60 @@ final class AutoEq
             if (\is_array($output) && null !== ($warning = Solo::exaggeratedGain($channel, $output))) {
                 $warnings[] = $warning.' Set Limit, or 1:1.1 from +20 dB, before measuring.';
             }
+            if ($bands > 0 && \is_array($output)) {
+                foreach (\array_slice(self::bands($state, $channel), 0, $bands, true) as $n => $band) {
+                    if (self::kept($band)) {
+                        $warnings[] = self::keptWarning($channel, $n, $band['type']);
+                    }
+                }
+            }
         }
 
         return $warnings;
+    }
+
+    /**
+     * Whether a PEQ band belongs to the system tuning: an active Low Pass, High Pass, Allpass1 or Allpass2. The
+     * auto EQ and the tuning EQ steps neither bypass, count nor write such a band.
+     *
+     * @param array{type: int, bypass: bool} $band
+     */
+    public static function kept(array $band): bool
+    {
+        return isset(self::KEPT_TYPES[$band['type']]) && !$band['bypass'];
+    }
+
+    public static function keptWarning(int $channel, int $n, int $type): string
+    {
+        return \sprintf('Band %d of %s holds a %s and stays as it is.', $n + 1, Channel::label($channel), self::KEPT_TYPES[$type] ?? 'filter');
+    }
+
+    /**
+     * The owned bands 1 to $bands of an output that the auto EQ may use, keyed by band index.
+     *
+     * @param array<mixed> $state
+     *
+     * @return array<int, array{gain: int, freq: int, q: int, type: int, bypass: bool}>
+     */
+    public static function free(array $state, int $channel, int $bands): array
+    {
+        return array_filter(\array_slice(self::bands($state, $channel), 0, $bands, true), static fn (array $band): bool => !self::kept($band));
+    }
+
+    /**
+     * How many bands the fit may use: the fewest free owned bands of the outputs, all $bands without outputs.
+     *
+     * @param array<mixed> $state
+     * @param list<int>    $outputs
+     */
+    public static function fitBands(array $state, array $outputs, int $bands): int
+    {
+        $free = min([$bands, ...array_map(static fn (int $channel): int => \count(self::free($state, $channel, $bands)), $outputs)]);
+        if (0 === $free) {
+            throw new \RuntimeException(\sprintf('Bands 1 to %d hold pass or allpass filters on every output, so none is free for the auto EQ.', $bands));
+        }
+
+        return $free;
     }
 
     /**
@@ -114,7 +170,7 @@ final class AutoEq
         $recorder = $this->recorders->create($device, $micChannel);
         $bypass = [];
         foreach ($outputs as $channel) {
-            foreach (\array_slice(self::bands($state, $channel), 0, $bands) as $n => $band) {
+            foreach (self::free($state, $channel, $bands) as $n => $band) {
                 $bypass[] = Commands::peq($channel, $n, $band['gain'], $band['freq'], $band['q'], $band['type'], true);
             }
         }
@@ -182,7 +238,8 @@ final class AutoEq
     }
 
     /**
-     * Writes the fitted bands from band 1 up. The other owned bands are set flat and bypassed.
+     * Writes the fitted bands into the free owned bands from band 1 up. The other free bands are set flat and
+     * bypassed; pass and allpass bands stay (kept()).
      *
      * @param array<mixed>     $state
      * @param list<int>        $outputs
@@ -192,8 +249,13 @@ final class AutoEq
     {
         $frames = [];
         foreach ($outputs as $channel) {
-            foreach (\array_slice(self::bands($state, $channel), 0, $bands) as $n => $band) {
-                $fit = $fitted[$n] ?? null;
+            $free = self::free($state, $channel, $bands);
+            if (\count($fitted) > \count($free)) {
+                throw new \InvalidArgumentException(\sprintf('%s has %d free bands for %d fitted ones. Its bands changed since the fit, so fit again.', Channel::label($channel), \count($free), \count($fitted)));
+            }
+            $k = 0;
+            foreach ($free as $n => $band) {
+                $fit = $fitted[$k++] ?? null;
                 $frames[] = self::hex(null === $fit
                     ? Commands::peq($channel, $n, 120, $band['freq'], $band['q'], $band['type'], true)
                     : Commands::peq($channel, $n, $fit->gain, $fit->freq, $fit->q, 0, false));
@@ -348,7 +410,7 @@ final class AutoEq
     }
 
     /**
-     * The owned PEQ bands of the outputs as the state holds them.
+     * The free owned PEQ bands of the outputs as the state holds them.
      *
      * @param array<mixed> $state
      * @param list<int>    $outputs
@@ -359,7 +421,7 @@ final class AutoEq
     {
         $frames = [];
         foreach ($outputs as $channel) {
-            foreach (\array_slice(self::bands($state, $channel), 0, $bands) as $n => $band) {
+            foreach (self::free($state, $channel, $bands) as $n => $band) {
                 $frames[] = Commands::peq($channel, $n, $band['gain'], $band['freq'], $band['q'], $band['type'], $band['bypass']);
             }
         }

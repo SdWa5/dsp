@@ -70,7 +70,7 @@ final class AutoEqController
             $this->autoEq->backup($state, $outputs, $stamp);
             $this->autoEq->saveSession($session);
 
-            return ['session' => $session->toPublic(), 'warnings' => AutoEq::warnings($state, $outputs)];
+            return ['session' => $session->toPublic(), 'warnings' => AutoEq::warnings($state, $outputs, $session->bands)];
         });
     }
 
@@ -90,7 +90,7 @@ final class AutoEqController
             $state = $this->autoEq->state();
             $this->autoEq->record($state, $session->outputs, $verify ? 0 : $session->bands, $session->device, $session->micChannel, $session->seconds, $session->settle, $path);
 
-            return [...$this->add($session, $path, ($verify ? 'Verify ' : 'Position ').$n, $verify), 'warnings' => AutoEq::warnings($state, $session->outputs)];
+            return [...$this->add($session, $path, ($verify ? 'Verify ' : 'Position ').$n, $verify), 'warnings' => AutoEq::warnings($state, $session->outputs, $session->bands)];
         });
     }
 
@@ -171,7 +171,7 @@ final class AutoEqController
             $body = self::body($request);
             $maxQ = self::float($body, 'max_q', 5.0);
             $settings = new FitSettings(
-                $session->bands, self::float($body, 'low', 60.0), self::float($body, 'high', 16000.0),
+                AutoEq::fitBands($this->autoEq->state(), $session->outputs, $session->bands), self::float($body, 'low', 60.0), self::float($body, 'high', 16000.0),
                 self::float($body, 'max_boost', 3.0), self::float($body, 'max_cut', 9.0), $maxQ, min(2.0, $maxQ),
                 self::float($body, 'tolerance', 1.0),
             );
