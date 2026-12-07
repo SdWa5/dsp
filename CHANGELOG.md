@@ -35,6 +35,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - gitleaks 8.30.1 is verified against its committed SHA-256 before extraction or installation.
 - The README describes CI dependency maintenance.
 
+## [1.3.1] - 2026-12-07
+
+### Fixed
+
+- Apply and revert on the Tuning and Auto EQ pages failed with "Cannot read properties of undefined", because
+  `HistoryService.run()` did not return the result of its work.
+- The Tuning page's Gains button sent a GET with a body, its groups field had an invalid pattern, its plot kept
+  the live curves after a proposal, and its legend showed no colours.
+
+### Changed
+
+- Shorter Tuning setup labels; the explanations moved into the setup note.
+
 ## [1.3.0] - 2026-12-07
 
 ### Added

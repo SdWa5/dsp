@@ -14,7 +14,7 @@
                     <option value="laptop">{{ 'editor.tuning.rig_laptop'|trans }}</option>
                     <option value="device">{{ 'editor.tuning.rig_device'|trans }}</option>
                 </select></label>
-                <label>{{ 'editor.tuning.groups'|trans }} <input type="text" name="groups" value="low:out1 high:out2" required pattern="\s*[a-z0-9_-]+:[a-z0-9,]+(\s+[a-z0-9_-]+:[a-z0-9,]+)*\s*"></label>
+                <label>{{ 'editor.tuning.groups'|trans }} <input type="text" name="groups" value="low:out1 high:out2" required pattern="\s*[a-z0-9_\-]+:[a-z0-9,]+(\s+[a-z0-9_\-]+:[a-z0-9,]+)*\s*"></label>
                 <label>{{ "Capture device"|trans }} <select name="capture" data-tuning-target="devices"><option value="default">{{ "Default device"|trans }}</option></select></label>
                 <label>{{ "Mic on input"|trans }} <input type="number" name="mic_channel" min="1" max="32" value="1" required></label>
                 <label data-tuning-target="laptopOnly">{{ 'editor.tuning.playback'|trans }} <input type="text" name="playback" value="default" required></label>

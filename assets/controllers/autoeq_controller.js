@@ -183,6 +183,8 @@ export default class extends Controller {
                 const paths = history.history.paths.filter(p => /^outputs\.[0-7]\.peq\./.test(p) && (!outputs || outputs.includes(8 + Number(p.split('.')[1]))));
                 data = bulk ? await history.run(path === 'autoeq/apply' ? 'Apply Auto EQ' : 'Restore Auto EQ bands', write, { paths }) : await write();
             } finally { if (measurement) { history.suspended = false; history.history.notify(); } }
+            // The history was reset during the write, so read the session again
+            data ??= await api('autoeq', undefined, 'GET');
             if (undefined !== data.warnings) {
                 this.warn(data.warnings);
             }

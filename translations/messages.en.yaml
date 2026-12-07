@@ -96,16 +96,16 @@ editor:
     tuning:
         setup: Setup
         rig: Rig
-        rig_laptop: Laptop (simulated device on a sound card)
-        rig_device: Device (test tone, reference loopback)
-        groups: "Groups, e.g. low:out1 high:out2,out3"
+        rig_laptop: Laptop
+        rig_device: Device
+        groups: Groups
         playback: Playback device
-        map: "Outputs on laptop channels"
+        map: Laptop channels
         reference_output: Reference output
         reference_input: Reference on input
         trim: Trim
-        bands: "PEQ bands: group EQ, allpass, system EQ"
-        setup_note: "Starting takes a backup of the whole device. Every step plays pink noise on the outputs it measures. Keep the level safe."
+        bands: PEQ band split
+        setup_note: "Groups name outputs, such as low:out1 high:out2,out3. The band split gives the PEQ bands of every output to the group EQ, the allpass and the system EQ, such as 3,2,2. The laptop rig plays the simulated device on a sound card, the device rig its test tone against a reference loopback. Starting takes a backup of the whole device. Every step plays pink noise on the outputs it measures. Keep the level safe."
         steps: Steps
         step: Step
         step_eq: 3 Group EQ
