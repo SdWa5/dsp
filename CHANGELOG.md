@@ -35,6 +35,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - gitleaks 8.30.1 is verified against its committed SHA-256 before extraction or installation.
 - The README describes CI dependency maintenance.
 
+## [1.2.0] - 2026-12-07
+
+### Added
+
+- `sdwa5-dsp:tune take`: the laptop rig plays the outputs of the simulated device in software on a sound card,
+  records one mic and measures every shot of a take on one time base: relative delay, polarity, coherence and
+  third-octave |H|, saved as JSON.
+- `sdwa5-dsp:tune set <path>=<value>`: raw state writes through the bridge's guarded history op.
+- `HistoryPatch::changes()`, `Playback::exclusive()`, `Recorder::start()`, `Transfer::points()`, `WavWriter`,
+  periodic pink `Excitation`, `SoftwareOutputs` and `Duplex` playback with recording.
+
 ## [1.1.0] - 2026-10-05
 
 ### Added

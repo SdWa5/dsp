@@ -52,8 +52,7 @@ final class Playback
      */
     public function run(array $setup, TestTone $tone, TestTone $original, array $restore, float $settle, \Closure $record): mixed
     {
-        $lock = $this->lock();
-        try {
+        return $this->exclusive(function () use ($setup, $tone, $original, $restore, $settle, $record): mixed {
             $file = $this->restorePath();
             if (file_exists($file)) {
                 throw new BridgeException(\sprintf('A measurement before this one did not put the device back. Run bin/console sdwa5-dsp:measure --restore to replay %s, or delete it to keep the device as it is.', $file), 409);
@@ -81,10 +80,7 @@ final class Playback
                 },
                 fn () => $this->putBack($file, $frames, $riders),
             );
-        } finally {
-            flock($lock, \LOCK_UN);
-            fclose($lock);
-        }
+        });
     }
 
     /**
@@ -109,8 +105,7 @@ final class Playback
      */
     public function recover(): ?array
     {
-        $lock = $this->lock();
-        try {
+        return $this->exclusive(function (): ?array {
             $file = $this->restorePath();
             if (!file_exists($file)) {
                 return null;
@@ -119,6 +114,24 @@ final class Playback
             $this->putBack($file, $saved['frames'], $saved['riders']);
 
             return $saved;
+        });
+    }
+
+    /**
+     * Runs $work under the measurement lock of the bridge, so that no other measurement, auto EQ recording or
+     * tuning take runs at the same time. A held lock throws a BridgeException with code 409.
+     *
+     * @template T
+     *
+     * @param \Closure(): T $work
+     *
+     * @return T
+     */
+    public function exclusive(\Closure $work): mixed
+    {
+        $lock = $this->lock();
+        try {
+            return $work();
         } finally {
             flock($lock, \LOCK_UN);
             fclose($lock);

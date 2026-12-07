@@ -1,0 +1,91 @@
+<?php
+
+namespace App\Tests\Tuning;
+
+use App\Bridge\BridgeClient;
+use App\Bridge\BridgeException;
+use App\Measurement\Polarity;
+use App\Measurement\RecorderFactory;
+use App\Tests\Support\BridgeProcess;
+use App\Tests\Support\FakeDuplex;
+use App\Tests\Support\ScriptedBridge;
+use App\Tests\Support\TuningBase;
+use App\Tuning\LaptopRig;
+use App\Tuning\Shot;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\Filesystem\Filesystem;
+
+/**
+ * The laptop rig on the simulated device, with FakeDuplex as the room: Out1 on the left channel arrives after
+ * 140 samples, Out2 on the right after 152.5.
+ */
+final class LaptopRigTest extends TestCase
+{
+    private ?BridgeProcess $bridge = null;
+    private ?ScriptedBridge $scripted = null;
+    private string $directory;
+
+    protected function setUp(): void
+    {
+        FakeDuplex::reset();
+        $this->directory = sys_get_temp_dir().'/sdwa5-dsp-tuning-'.bin2hex(random_bytes(4));
+    }
+
+    protected function tearDown(): void
+    {
+        FakeDuplex::reset();
+        $this->bridge?->stop();
+        $this->scripted?->stop();
+        (new Filesystem())->remove($this->directory);
+    }
+
+    private function rig(BridgeClient $client): LaptopRig
+    {
+        return new LaptopRig($client, new FakeDuplex(new RecorderFactory()), $this->directory, 'default', 'default');
+    }
+
+    private function demo(): BridgeClient
+    {
+        $this->bridge = new BridgeProcess();
+        $client = new BridgeClient($this->bridge->socket);
+        TuningBase::apply($client);
+
+        return $client;
+    }
+
+    public function testMeasuresTheRelativeDelayAndPolarityOfTheShots(): void
+    {
+        FakeDuplex::$signs[2] = -1;
+        $set = $this->rig($this->demo())->take([Shot::parse('out1'), Shot::parse('out2')], 'pair');
+
+        self::assertEqualsWithDelta(12.5, $set->relativeDelayMs(1) * 48, 0.05);
+        self::assertSame(Polarity::Normal, $set->transfers[0]->polarity);
+        self::assertSame(Polarity::Inverted, $set->transfers[1]->polarity);
+        self::assertSame([], $set->warnings);
+        $json = json_decode((string) file_get_contents($this->directory.'/pair.json'), true);
+        self::assertIsArray($json);
+        self::assertSame('laptop', $json['rig']);
+        self::assertCount(2, $json['shots']);
+        self::assertSame(280, $json['settings']['out1']['gain']);
+        self::assertFileExists($this->directory.'/pair.wav');
+    }
+
+    public function testRefusesAnUnmappedOutput(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('--map');
+        $this->rig($this->demo())->take([Shot::parse('out3')], 'unmapped');
+    }
+
+    public function testRefusesARealDevice(): void
+    {
+        $this->scripted = new ScriptedBridge([['demo' => false]]);
+        try {
+            $this->rig($this->scripted->client())->take([Shot::parse('out1')], 'real');
+            self::fail('Expected a refusal.');
+        } catch (BridgeException $e) {
+            self::assertSame(409, $e->getCode());
+            self::assertStringContainsString('Demo', $e->getMessage());
+        }
+    }
+}

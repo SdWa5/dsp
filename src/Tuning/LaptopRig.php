@@ -1,0 +1,184 @@
+<?php
+
+namespace App\Tuning;
+
+use App\Bridge\BridgeClient;
+use App\Bridge\BridgeException;
+use App\Measurement\Duplex;
+use App\Measurement\Excitation;
+use App\Measurement\Levels;
+use App\Measurement\Playback;
+use App\Measurement\SoftwareOutputs;
+use App\Measurement\TransferFunction;
+use App\Measurement\WavReader;
+use App\Measurement\WavWriter;
+use App\Protocol\Channel;
+use App\Protocol\Scale;
+
+/**
+ * Measures on any sound card with one mic and no loopback: the outputs of the simulated device play in software
+ * (SoftwareOutputs) on the channels of the laptop, and one recording holds every shot of a take.
+ *
+ * aplay and arecord start at an unknown offset, which is the same for every shot of a recording and cancels in
+ * every difference between them. The reference of a shot is the known periodic excitation. A shot plays GUARD
+ * samples before its analysed part, which covers the start offset, the sound's travel and the decay of the shot
+ * before. The rig reads the bridge state and never writes to it, and runs on the simulated device only.
+ */
+final class LaptopRig implements Rig
+{
+    public const LEAD = 24000;
+    public const GUARD = 32768;
+    public const TAIL = 24000;
+    private const PEAK = -1.0;
+
+    /**
+     * @param array<int, int> $map DSP output channel index => laptop playback channel (1-based)
+     */
+    public function __construct(
+        private readonly BridgeClient $bridge,
+        private readonly Duplex $duplex,
+        private readonly string $directory,
+        private readonly string $playbackDevice,
+        private readonly string $captureDevice,
+        private readonly int $micChannel = 1,
+        private readonly array $map = [8 => 1, 9 => 2],
+        private readonly float $levelDb = -20.0,
+        private readonly int $periods = 3,
+        private readonly int $seed = 1,
+    ) {
+        if ($periods < 3) {
+            throw new \InvalidArgumentException('A shot needs 3 periods at least for the transfer function.');
+        }
+    }
+
+    public function take(array $shots, string $name, ?\Closure $progress = null): TakeSet
+    {
+        $progress ??= static function (string $line): void {};
+        $status = $this->bridge->request('status');
+        if (!\is_array($status) || true !== ($status['demo'] ?? null)) {
+            throw new BridgeException('The laptop rig plays the settings of the simulated device. Switch the bridge to Demo first.', 409);
+        }
+        foreach ($shots as $shot) {
+            foreach ($shot->outputs as $channel) {
+                if (!isset($this->map[$channel])) {
+                    throw new \InvalidArgumentException(\sprintf('%s has no laptop channel. Add it to --map, e.g. --map=%s:1.', Channel::label($channel), Channel::name($channel)));
+                }
+            }
+        }
+        $files = [];
+        foreach (['play' => '.play.wav', 'recording' => '.wav', 'json' => '.json'] as $key => $suffix) {
+            $files[$key] = $this->directory.'/'.$name.$suffix;
+            if (file_exists($files[$key])) {
+                throw new \RuntimeException(\sprintf('%s exists already. Choose another name.', $files[$key]));
+            }
+        }
+        if (!is_dir($this->directory) && !@mkdir($this->directory, 0o775, true) && !is_dir($this->directory)) {
+            throw new \RuntimeException(\sprintf('Cannot create "%s".', $this->directory));
+        }
+        Settle::wait($this->bridge);
+
+        return (new Playback($this->bridge))->exclusive(fn (): TakeSet => $this->measure($shots, $files, $progress));
+    }
+
+    public function describe(): array
+    {
+        return [
+            'rig' => 'laptop',
+            'playback' => $this->playbackDevice,
+            'capture' => $this->captureDevice,
+            'mic_channel' => $this->micChannel,
+            'map' => array_combine(array_map(Channel::name(...), array_keys($this->map)), array_values($this->map)),
+            'level' => $this->levelDb,
+            'periods' => $this->periods,
+            'seed' => $this->seed,
+        ];
+    }
+
+    /**
+     * @param non-empty-list<Shot>   $shots
+     * @param array<string, string>  $files
+     * @param \Closure(string): void $progress
+     */
+    private function measure(array $shots, array $files, \Closure $progress): TakeSet
+    {
+        $state = $this->bridge->request('state');
+        if (!\is_array($state) || !\is_array($state['outputs'] ?? null)) {
+            throw new BridgeException('The bridge sent no device state.', 409);
+        }
+        $period = Excitation::pinkPeriod($this->seed, $this->levelDb);
+        $used = array_values(array_unique(array_merge(...array_map(static fn (Shot $shot): array => $shot->outputs, $shots))));
+        $renders = $settings = [];
+        $warnings = [];
+        foreach ($used as $channel) {
+            $output = $state['outputs'][$channel - 8];
+            $settings[Channel::name($channel)] = $output;
+            $renders[$channel] = SoftwareOutputs::render($period, $output);
+            $warnings = [...$warnings, ...SoftwareOutputs::warnings($channel, $output)];
+        }
+
+        // Timeline per laptop channel: lead, per shot the guard and the analysed periods, tail
+        $length = Excitation::PERIOD * $this->periods;
+        $laptopChannels = max(2, ...array_values($this->map));
+        $play = array_fill(1, $laptopChannels, array_fill(0, self::LEAD, 0.0));
+        $starts = [];
+        foreach ($shots as $shot) {
+            $starts[] = \count($play[1]);
+            $mix = array_fill(1, $laptopChannels, null);
+            foreach ($shot->outputs as $channel) {
+                $tiled = Excitation::tile($renders[$channel], self::GUARD + $length);
+                $target = $this->map[$channel];
+                $mix[$target] = null === $mix[$target] ? $tiled : array_map(static fn (float $a, float $b): float => $a + $b, $mix[$target], $tiled);
+            }
+            foreach ($play as $c => $samples) {
+                $play[$c] = [...$samples, ...($mix[$c] ?? array_fill(0, self::GUARD + $length, 0.0))];
+            }
+        }
+        $peak = 0.0;
+        foreach ($play as $c => $samples) {
+            $play[$c] = [...$samples, ...array_fill(0, self::TAIL, 0.0)];
+            $peak = max($peak, max(array_map(abs(...), $play[$c])));
+        }
+        $limit = 10 ** (self::PEAK / 20);
+        if ($peak > $limit) {
+            $scale = $limit / $peak;
+            $warnings[] = \sprintf('The playback peaked at %+.1f dBFS and was lowered by %.1f dB. Lower --level.', Levels::db($peak), -Levels::db($scale));
+            foreach ($play as $c => $samples) {
+                $play[$c] = array_map(static fn (float $x): float => $x * $scale, $samples);
+            }
+        }
+        $total = \count($play[1]);
+        WavWriter::write($files['play'], array_values($play), 24);
+        unset($play, $renders, $mix);
+
+        $seconds = $total / Scale::SAMPLE_RATE;
+        $progress(\sprintf('Playing %d shot%s, %.1f s, recording %s…', \count($shots), 1 === \count($shots) ? '' : 's', $seconds, $this->captureDevice));
+        $this->duplex->run($files['play'], $seconds, $this->playbackDevice, $this->captureDevice, $this->micChannel, $files['recording']);
+
+        $recording = WavReader::read($files['recording'], $this->micChannel)['samples'];
+        $reference = Excitation::tile($period, $length, self::GUARD % Excitation::PERIOD);
+        $function = new TransferFunction();
+        $transfers = $levels = [];
+        foreach ($shots as $k => $shot) {
+            $measured = \array_slice($recording, $starts[$k] + self::GUARD, $length);
+            if (\count($measured) < $length) {
+                throw new \RuntimeException(\sprintf('The recording ends before shot %s. Is the capture device right?', $shot->label));
+            }
+            $progress(\sprintf('Analysing %s…', $shot->label));
+            $levels[] = Levels::of($measured);
+            $transfers[] = $transfer = $function->analyse($reference, $measured, Scale::SAMPLE_RATE);
+            if (0 === $k && ($transfer->lag < 0 || $transfer->lag > self::GUARD / 2)) {
+                $warnings[] = \sprintf('Shot %s arrives %d samples after its playback, outside 0 to %d. The shots may overlap, check the recording.', $shot->label, $transfer->lag, self::GUARD / 2);
+            }
+        }
+        unset($recording);
+        $set = new TakeSet($shots, $transfers, $levels, $warnings, $files);
+        $json = $this->describe() + [
+            'time' => date(\DATE_ATOM),
+            'settings' => $settings,
+            'memory_peak' => memory_get_peak_usage(true),
+        ] + $set->toArray();
+        file_put_contents($files['json'], json_encode($json, \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_THROW_ON_ERROR));
+
+        return $set;
+    }
+}
