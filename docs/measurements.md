@@ -531,6 +531,37 @@ The identity and equivalence of the left and right MF/HF compression drivers rem
   about 3.8 dB lower from 8–16 kHz. These in-room comparisons establish an asymmetry. Identifying its
   cause requires checking the cabinet hardware, gain, placement and response under matched conditions.
 
+### The tuning predictor against the field data
+
+`tests/Tuning/RewValidationTest.php` checks the prediction of `sdwa5-dsp:tune`, the complex sum of solo
+measurements, against the measurements of the ways playing together (2026-12-07). It reads the frequency
+exports from the local dataset and runs only on demand:
+
+```bash
+ddev exec env SDWA5_DSP_REW_DIR=files/measurements/2026-11-27-tecnare-rew/Measurements vendor/bin/phpunit --group local-data
+```
+
+The phase of a frequency export already holds the delay to the loopback. It matches the transform of the
+impulse response, whose time zero is the loopback, within 1° at 200 Hz, 1 kHz, 3 kHz and 8 kHz. So the exports
+of one session share one time base and add up directly. The way exports cover 20 Hz–5 kHz (LF) and
+500 Hz–20 kHz (HF), so the ways are compared between 500 Hz and 5 kHz, 1/6-octave smoothed, at points
+within 30 dB of the peak.
+
+| Case | Prediction | Measured | Largest deviation |
+|---|---|---|---|
+| Right top | 02 + 03 | 06 | 0.09 dB |
+| Left top | 04 + 05 | 07 | 0.53 dB |
+| Left top | 04 + 05 | 11 | 1.09 dB |
+| Left top, HF inverted | 04 − 05 | 12 | 0.93 dB |
+| Normal against HF inverted | 11 | 12 | 6.34 dB, so the inversion shows clearly |
+
+For the subs against the tops, the solo sum 34 + 35 + 36 lies about 4.7 dB below the system measurement 42 over
+40 Hz–10 kHz, so the solos and the system were measured at another level or EQ state. Only changes compare.
+Delaying the tops by 6.5 ms raises the 70–115 Hz band by 1.5 dB in the prediction and by 2.2 dB between 42 and
+43. Step 5 (`Align`) on the measured ways proposes +17.8 samples for the right HF (sum loss 1.86 dB to 1.21 dB
+from 1.3 to 5.1 kHz), and an inverted left HF at −18.3 samples (2.80 dB to 1.16 dB). That repeats the
+left/right asymmetry above at one mic position, which is no basis for a change.
+
 ### DCX2496 serial control
 
 - Windows used a USB-to-RS-232 adapter on `COM3`, at 38,400 baud, 8N1, without flow control, DTR or RTS.

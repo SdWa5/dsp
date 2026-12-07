@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `tests/Tuning/RewValidationTest.php` (group `local-data`): the tuning predictor against Sepp's REW field data,
+  with results in `docs/measurements.md`.
 - `TODO.md`: DCX2496 remote control over RS-232 before the event, and the evaluation of Sepp's REW field measurement.
 - Documented the Tecnare field measurement, verified DCX2496 serial control, and indexed the local REW dataset.
 - `TODO.md`: page navigation with browser history now, Turbo once pages without live device state arrive.
