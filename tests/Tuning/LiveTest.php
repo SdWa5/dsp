@@ -27,6 +27,7 @@ final class LiveTest extends TestCase
         $path = $this->dir.'/live.ndjson';
         $live = new Live($path, 0.0);
         $live->begin('align', 2);
+        (new Filesystem())->mkdir($this->dir);
         $wav = $this->dir.'/take.wav';
         $noise = Signals::pinkNoise(48000, 3);
         file_put_contents($wav, Signals::wav([$noise, $noise], 24));
@@ -44,12 +45,41 @@ final class LiveTest extends TestCase
         // A new take drops the old events and keeps counting, also from a new instance
         $next = new Live($path, 0.0);
         $next->begin('verify', 1);
+        $next->tick($wav, 1, 2, 'Out1', 0, 1.0, 6.0);
         $next->end('arecord failed');
         $second = Live::read($path, 3);
-        self::assertSame([4, 5], array_column($second['events'], 'seq'));
-        self::assertSame('arecord failed', $second['events'][1]['message']);
-        self::assertSame([], Live::read($path, 5)['events']);
+        self::assertSame([4, 5, 6], array_column($second['events'], 'seq'));
+        self::assertSame(['start', 'record', 'error'], array_column($second['events'], 'phase'));
+        self::assertSame('arecord failed', $second['events'][2]['message']);
+        self::assertSame([], Live::read($path, 6)['events']);
+
+        // A take that fails before it measured writes nothing
+        $refused = new Live($path, 0.0);
+        $refused->begin('verify', 1);
+        $refused->end('busy');
+        self::assertSame(Live::read($path, 0), ['seq' => 6, 'events' => $second['events']]);
         self::assertSame(['seq' => 0, 'events' => []], Live::read($this->dir.'/missing.ndjson', 0));
+    }
+
+    public function testARefusedTakeLeavesTheRunningOneAlone(): void
+    {
+        $path = $this->dir.'/live.ndjson';
+        $x = Signals::pinkNoise(3 * 65536, 5);
+        $transfer = (new TransferFunction())->analyse($x, array_map(static fn (float $v): float => $v / 2, $x), 48000);
+
+        $running = new Live($path);
+        $running->begin('align', 2);
+        $running->shot('Out1', 0, $transfer);
+        // A second take, e.g. from another tab, that the measurement lock refuses
+        $refused = new Live($path);
+        $refused->begin('align', 2);
+        $refused->end('busy');
+        $running->shot('Out2', 1, $transfer);
+        $running->end();
+
+        $events = Live::read($path, 0)['events'];
+        self::assertSame(['start', 'shot', 'shot', 'done'], array_column($events, 'phase'));
+        self::assertSame([1, 2, 3, 4], array_column($events, 'seq'));
     }
 
     public function testAShotCarriesItsResponse(): void

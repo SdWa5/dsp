@@ -82,6 +82,22 @@ final readonly class ComplexResponse
     }
 
     /**
+     * This response with a filter taken out, e.g. the band a proposal replaces.
+     */
+    public function over(Section $filter): self
+    {
+        $re = $im = [];
+        foreach ($this->freqs as $k => $hz) {
+            [$cr, $ci] = $filter->at($hz);
+            $norm = max($cr * $cr + $ci * $ci, 1e-24);
+            $re[] = ($this->re[$k] * $cr + $this->im[$k] * $ci) / $norm;
+            $im[] = ($this->im[$k] * $cr - $this->re[$k] * $ci) / $norm;
+        }
+
+        return new self($this->freqs, $re, $im, $this->coherence, $this->rate);
+    }
+
+    /**
      * Delayed by $samples, which may be fractional or negative.
      */
     public function delayed(float $samples): self

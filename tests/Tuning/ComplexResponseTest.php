@@ -2,6 +2,7 @@
 
 namespace App\Tests\Tuning;
 
+use App\Filter\Biquad;
 use App\Filter\Crossover;
 use App\Measurement\Polarity;
 use App\Measurement\Transfer;
@@ -50,6 +51,20 @@ final class ComplexResponseTest extends TestCase
         $smoothed = $r->scaled(-3.0)->smoothed(1 / 6);
         self::assertEqualsWithDelta(-3.0, $smoothed->at(1000.0), 1e-6);
         self::assertGreaterThan(200, \count($smoothed->freqs));
+    }
+
+    public function testOverTakesAFilterOutAgain(): void
+    {
+        $r = self::of(new Crossover(10, 1000.0, false));
+        $peak = Biquad::peq(0, 1000.0, -6.0, 2.0);
+        $back = $r->times($peak)->over($peak);
+
+        $error = 0.0;
+        foreach ($r->freqs as $k => $hz) {
+            $error = max($error, abs($back->re[$k] - $r->re[$k]), abs($back->im[$k] - $r->im[$k]));
+        }
+        self::assertLessThan(1e-9, $error);
+        self::assertSame($r->coherence, $back->coherence);
     }
 
     public function testLinkwitzRileyWaysSumFlat(): void

@@ -23,6 +23,8 @@ use App\Protocol\Scale;
  * every difference between them. The reference of a shot is the known periodic excitation. A shot plays GUARD
  * samples before its analysed part, which covers the start offset, the sound's travel and the decay of the shot
  * before. The rig reads the bridge state and never writes to it, and runs on the simulated device only.
+ *
+ * A take counts as done once its JSON exists. The WAV files of a failed take are overwritten by its retry.
  */
 final class LaptopRig implements Rig
 {
@@ -68,9 +70,9 @@ final class LaptopRig implements Rig
         $files = [];
         foreach (['play' => '.play.wav', 'recording' => '.wav', 'json' => '.json'] as $key => $suffix) {
             $files[$key] = $this->directory.'/'.$name.$suffix;
-            if (file_exists($files[$key])) {
-                throw new \RuntimeException(\sprintf('%s exists already. Choose another name.', $files[$key]));
-            }
+        }
+        if (file_exists($files['json'])) {
+            throw new \RuntimeException(\sprintf('%s exists already. Choose another name.', $files['json']));
         }
         if (!is_dir($this->directory) && !@mkdir($this->directory, 0o775, true) && !is_dir($this->directory)) {
             throw new \RuntimeException(\sprintf('Cannot create "%s".', $this->directory));

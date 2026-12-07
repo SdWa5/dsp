@@ -36,6 +36,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - gitleaks 8.30.1 is verified against its committed SHA-256 before extraction or installation.
 - The README describes CI dependency maintenance.
 
+## [1.3.2] - 2026-12-08
+
+### Fixed
+
+- Tuning: a take that failed, for example with "device busy", no longer blocks its retry with "exists already".
+- Tuning step 6: the allpass search and prediction take out the band the allpass replaces, and a peak or shelf
+  there is named in a warning; a low or high pass in that band refuses the step.
+- Tuning steps 3 and 7: a pass or allpass band on any output of a group stays on all of them, and outputs whose
+  group bands differ from the first output's get a warning.
+- Tuning step 7: the positions count from the last apply or revert, since a write makes earlier positions stale.
+- Live view: a take refused by the measurement lock no longer wipes the events of the running take.
+- Tuning step 4: the gain stops at -59.5 dB instead of muting at -60 dB, and the device rig without trim names
+  outputs at compressor 1:1.0 whose gain it measures exaggerated.
+- Tuning: the API refuses a positive device rig trim as the command does, and a second apply of a step answers
+  "applied already" instead of "settings changed since the proposal".
+- Docs: step 4 changes the gain of group B, not of the louder group.
+
 ## [1.3.1] - 2026-12-07
 
 ### Fixed

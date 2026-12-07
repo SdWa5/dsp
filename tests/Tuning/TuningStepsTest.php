@@ -120,6 +120,20 @@ final class TuningStepsTest extends TestCase
         self::assertLessThan(1.0, $this->tuning->verify('eq')['max']);
     }
 
+    public function testGroupEqKeepsAnAllpassOnAnyOutput(): void
+    {
+        $this->tuning->discard();
+        $this->tuning->start(['rig' => 'laptop'], ['both' => [8, 9]]);
+        // A system band peak gives the group EQ something to cut
+        $this->peak([0, 1], 5, 6.0);
+        $this->set(['outputs.1.peq.0.type' => 5, 'outputs.1.peq.0.freq' => Scale::hzToIndex(1000.0), 'outputs.1.peq.0.bypass' => false]);
+        $proposal = $this->tuning->equalise('both');
+
+        $touched = array_filter(array_keys(self::after($proposal)), static fn (string $path): bool => str_starts_with($path, 'outputs.0.peq.0.') || str_starts_with($path, 'outputs.1.peq.0.'));
+        self::assertSame([], array_values($touched));
+        self::assertStringContainsString('Band 1 of Out2 holds a first-order allpass', implode(' ', $proposal['warnings']));
+    }
+
     public function testLevelMatchesTheQuieterGroup(): void
     {
         $this->set(['outputs.1.gain' => Scale::dbToGain(-6.0)]);
@@ -130,12 +144,22 @@ final class TuningStepsTest extends TestCase
         self::assertArrayNotHasKey('outputs.0.gain', $after);
     }
 
-    public function testPhaseProposesAnAllpassForMismatchedCrossovers(): void
+    /**
+     * Out1 low pass LK-24 and Out2 high pass BW-18 at the same frequency, whose phases differ across the crossing.
+     *
+     * @param array<string, mixed> $more further changes
+     */
+    private function mismatchedCrossover(array $more = []): void
     {
         $this->set([
             'outputs.0.lpf.freq' => 170, 'outputs.0.lpf.slope' => 10,
             'outputs.1.hpf.freq' => 170, 'outputs.1.hpf.slope' => 6,
-        ]);
+        ] + $more);
+    }
+
+    public function testPhaseProposesAnAllpassForMismatchedCrossovers(): void
+    {
+        $this->mismatchedCrossover();
         $proposal = $this->tuning->phase('low', 'high');
 
         self::assertStringContainsString('match them first', implode(' ', $proposal['warnings']));
@@ -143,6 +167,26 @@ final class TuningStepsTest extends TestCase
         $types = array_filter(self::after($proposal), static fn (string $path): bool => str_ends_with($path, '.peq.3.type'), \ARRAY_FILTER_USE_KEY);
         self::assertCount(1, $types);
         self::assertContains(reset($types), [5, 6]);
+    }
+
+    public function testPhaseReplacesTheBandItMeasured(): void
+    {
+        $this->mismatchedCrossover();
+        $this->peak([0, 1], 3, -6.0);
+        $proposal = $this->tuning->phase('low', 'high');
+
+        self::assertStringContainsString('which the allpass replaces', implode(' ', $proposal['warnings']));
+        $this->tuning->apply('phase');
+        self::assertLessThan(0.5, $this->tuning->verify('phase')['max']);
+    }
+
+    public function testPhaseRefusesAPassFilterInItsBand(): void
+    {
+        $this->mismatchedCrossover(['outputs.1.peq.3.type' => 4, 'outputs.1.peq.3.bypass' => false]);
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('holds a high pass');
+        $this->tuning->phase('low', 'high');
     }
 
     public function testSystemEqUsesTheSystemBands(): void
@@ -154,5 +198,22 @@ final class TuningStepsTest extends TestCase
         self::assertSame($after['outputs.0.peq.5.gain'], $after['outputs.1.peq.5.gain']);
         self::assertArrayNotHasKey('outputs.0.peq.0.gain', $after);
         self::assertCount(1, $this->tuning->session()?->step('system')['takes'] ?? []);
+    }
+
+    public function testSystemStartsAnewAfterAWrite(): void
+    {
+        $this->peak([0, 1], 0, 6.0);
+        $this->tuning->system();
+        $this->tuning->apply('system');
+        $proposal = $this->tuning->system();
+
+        self::assertCount(1, $this->tuning->session()?->step('system')['takes'] ?? []);
+        foreach ((array) $proposal['changes'] as $change) {
+            $path = (string) $change['path'];
+            self::assertStringEndsNotWith('.bypass', $path);
+            if (preg_match('/\.(gain|freq|q)$/', $path)) {
+                self::assertLessThanOrEqual(3, abs((int) $change['after'] - (int) $change['before']), $path);
+            }
+        }
     }
 }

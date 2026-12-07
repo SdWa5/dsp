@@ -122,12 +122,19 @@ final class TuningControllerTest extends WebTestCase
         self::assertNotFalse($lock);
         flock($lock, \LOCK_EX);
         try {
+            $seq = $this->call('GET', '/api/tuning/live?since=0')['seq'];
             $this->call('POST', '/api/tuning/propose/align', ['a' => 'low', 'b' => 'high'], 409);
-            self::assertSame('error', $this->call('GET', '/api/tuning/live?since=0')['events'][1]['phase'] ?? null);
+            // The refused take never measured, so the events of the running one stay as they are
+            self::assertSame([], $this->call('GET', '/api/tuning/live?since='.$seq)['events']);
         } finally {
             flock($lock, \LOCK_UN);
             fclose($lock);
         }
+    }
+
+    public function testRefusesAPositiveTrim(): void
+    {
+        $this->call('POST', '/api/tuning/start', ['rig' => ['rig' => 'device', 'trim' => 6], 'groups' => ['low' => 'out1']], 400);
     }
 
     public function testRejectsBadRequests(): void

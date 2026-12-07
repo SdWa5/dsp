@@ -27,6 +27,11 @@ final class RigFactory
      */
     public function create(array $config, BridgeClient $bridge, string $directory): Rig
     {
+        $trim = (float) ($config['trim'] ?? -20.0);
+        if ('device' === ($config['rig'] ?? null) && $trim > 0) {
+            throw new \InvalidArgumentException(\sprintf('The trim must not be positive, got %s dB.', $trim));
+        }
+
         return match ($config['rig'] ?? null) {
             'laptop' => new LaptopRig(
                 $bridge,
@@ -48,7 +53,7 @@ final class RigFactory
                 (int) ($config['mic_channel'] ?? 1),
                 (int) ($config['reference_input'] ?? 6),
                 Channel::parse((string) ($config['reference_output'] ?? 'out6')),
-                (float) ($config['trim'] ?? -20.0),
+                $trim,
                 (int) ($config['seconds'] ?? 6),
                 (float) ($config['settle'] ?? 2.0),
                 self::outputs((array) ($config['mic_map'] ?? [])),
