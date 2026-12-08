@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `docs/home-rig.html`: home rig drawn to scale, top and side view, with the mic zone and missing readings.
+- `docs/home-rig.html`: the mic as set (readings 3 and 4, 105 high, 4.4 off the centre line) beside the planned point.
 - Home rig fixture: couch size and position, bare wall behind the speakers.
 - `TODO.md`: proposal to draw the home rig and sweep the mic zone from the geometry fixture.
 
