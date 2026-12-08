@@ -4,7 +4,8 @@ The signal paths of the rigs this repository measures with, drawn after the
 [diagram conventions of the SdWa5 docs](https://github.com/SdWa5/docs/blob/main/docs/sound-reinforcement/01-signals-and-systems.md#diagram-conventions-in-this-book).
 A box is a device or a function, a solid arrow carries audio and a dotted arrow carries control. Each column holds
 one device type, so a box of the same purpose sits in the same place in every diagram, and the signal goes out
-along the top row and comes back along the bottom row. The page is the source of `routing.html`; after an edit
+along the top row and comes back along the bottom row. A frame holds the boxes of one device: the notebook in the
+home rig and the computer in the bench rig. The page is the source of `routing.html`; after an edit
 run `ddev exec bin/console sdwa5-dsp:render-docs`.
 
 ## Home laptop rig
@@ -17,26 +18,36 @@ channel 2 carries the same capsule. The geometry is on [`home-rig.html`](home-ri
 
 ```mermaid
 block-beta
+    %% Layout: every top-level item is a block group of the same rows, and the tallest box of each group has
+    %% three lines, so the rows line up. A frame covers whole columns; a spanned box inside a group breaks the grid.
     columns 11
-    h1["Computer"] space h2["Processor"] space h3["Converter"] space h4["Amplifier"] space h5["Transducer"] space h6["Acoustics"]
-    bridge["sdwa5-dsp<br>bridge on Demo<br>simulated 8x8"]
+    block:notebook:5
+        columns 5
+        hC["Computer"] space hP["Processor"] space hV["Converter"]
+        bridge["sdwa5-dsp<br>bridge on Demo<br>simulated 8x8"]
+        space
+        rig["LaptopRig<br>Chain::output()<br>no compressor"]
+        space
+        play["Sound card<br>playback"]
+        space:5
+        rec["arecord<br>channel 1"]
+        space:3
+        capture["Sound card<br>capture, Front Mic<br>Boost 30 dB"]
+    end
     space
-    rig["LaptopRig<br>Chain::output()<br>no compressor"]
-    space
-    play["Sound card<br>playback, PCH"]
-    space
-    amp["Rotel<br>RA-820AX"]
-    space
-    spk["Bose 301<br>left and right"]
-    space
-    room["Room"]
-    space:11
-    rec["arecord<br>channel 1"]
-    space:3
-    capture["Sound card<br>capture, PCH<br>Front Mic jack<br>Boost 30 dB"]
-    space:3
-    mic["Headset mic<br>at P1"]
-    space:2
+    block:open:5
+        columns 5
+        hA["Amplifier"] space hT["Transducer"] space hR["Acoustics"]
+        amp["Rotel<br>RA-820AX"]
+        space
+        spk["Bose 301<br>left and right"]
+        space
+        room["Room"]
+        space:5
+        space:2
+        mic["Headset mic<br>at P1<br>one capsule"]
+        space:2
+    end
 
     bridge -. "state" .-> rig
     rig -- "Out1, Out2" --> play
@@ -48,49 +59,65 @@ block-beta
     capture --> rec
 
     classDef header fill:none,stroke:none,font-weight:bold
-    class h1,h2,h3,h4,h5,h6 header
+    classDef open fill:none,stroke:none
+    classDef device fill:none,stroke:#888,stroke-width:2px
+    class hC,hP,hV,hA,hT,hR header
+    class open open
+    class notebook device
 ```
 
 ## Bench rig
 
 The measurements of 2026-09-28 and 29 ([Setup](measurements.md#setup)). Output 8 of the rack's panel has a
 broken connection, so OUT6 is the reference loopback (B1). The amplifiers were on for the speaker tests only.
+The 8x8 converts on its own outputs, so it is one box in the processor column.
 
 ```mermaid
 block-beta
+    %% Layout: every top-level item is a block group of the same rows, and the tallest box of each group has
+    %% three lines, so the rows line up. A frame covers whole columns; a spanned box inside a group breaks the grid.
     columns 11
-    h1["Computer"] space h2["Processor"] space h3["Converter"] space h4["Amplifier"] space h5["Transducer"] space h6["Acoustics"]
-    bridge["sdwa5-dsp<br>bridge in ddev"]
+    block:computer:1
+        columns 1
+        hC["Computer"]
+        bridge["sdwa5-dsp<br>bridge in ddev<br>USB to the 8x8"]
+        space
+        rec["arecord<br>in ddev<br>48 kHz S32_LE"]
+    end
     space
-    dsp["8x8<br>see below"]
-    space
-    outs["8x8 outputs"]
-    space
-    amp["Amplifiers<br>speaker tests"]
-    space
-    spk["Speakers"]
-    space
-    room["Room"]
-    space:11
-    rec["arecord<br>in ddev<br>48 kHz S32_LE"]
-    space:3
-    umc["UMC1820<br>IN5, IN6 line<br>IN1, IN2 mic"]
-    space:3
-    mics["Mic 1 on IN1<br>mic 2 on IN2"]
-    space:2
+    block:open:9
+        columns 9
+        hP["Processor"] space hV["Converter"] space hA["Amplifier"] space hT["Transducer"] space hR["Acoustics"]
+        dsp["8x8<br>processing, outputs<br>see below"]
+        space:3
+        amp["Amplifiers<br>speaker tests"]
+        space
+        spk["Speakers"]
+        space
+        room["Room"]
+        space:9
+        space:2
+        umc["UMC1820<br>IN5, IN6 line<br>IN1, IN2 mic"]
+        space:3
+        mics["Mic 1 on IN1<br>mic 2 on IN2"]
+        space:2
+    end
 
-    bridge -. "USB" .-> dsp
-    dsp --> outs
-    outs -- "OUT7 to IN5<br>OUT6 to IN6" --> umc
-    outs --> amp
-    amp --> spk
+    bridge -.-> dsp
+    dsp --> amp
     spk --> room
+    amp --> spk
     room --> mics
     mics --> umc
+    dsp -- "OUT7 to IN5<br>OUT6 to IN6" --> umc
     umc --> rec
 
     classDef header fill:none,stroke:none,font-weight:bold
-    class h1,h2,h3,h4,h5,h6 header
+    classDef open fill:none,stroke:none
+    classDef device fill:none,stroke:#888,stroke-width:2px
+    class hC,hP,hV,hA,hT,hR header
+    class open open
+    class computer device
 ```
 
 ## Inside the 8x8

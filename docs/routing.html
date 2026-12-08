@@ -15,7 +15,8 @@
 <a href="https://github.com/SdWa5/docs/blob/main/docs/sound-reinforcement/01-signals-and-systems.md#diagram-conventions-in-this-book">diagram conventions of the SdWa5 docs</a>.
 A box is a device or a function, a solid arrow carries audio and a dotted arrow carries control. Each column holds
 one device type, so a box of the same purpose sits in the same place in every diagram, and the signal goes out
-along the top row and comes back along the bottom row. The page is the source of <code>routing.html</code>; after an edit
+along the top row and comes back along the bottom row. A frame holds the boxes of one device: the notebook in the
+home rig and the computer in the bench rig. The page is the source of <code>routing.html</code>; after an edit
 run <code>ddev exec bin/console sdwa5-dsp:render-docs</code>.</p>
 <h2 id="home-laptop-rig">Home laptop rig</h2>
 <p>Home sessions A and B of the tuning plan (take JSON <code>rig laptop</code>, map <code>out1</code> to channel 1 and <code>out2</code> to channel
@@ -24,26 +25,36 @@ run <code>ddev exec bin/console sdwa5-dsp:render-docs</code>.</p>
 <code>plughw:CARD=PCH,DEV=0</code>. <code>arecord</code> captures both channels of the Front Mic jack; channel 1 is analysed, and
 channel 2 carries the same capsule. The geometry is on <a href="home-rig.html"><code>home-rig.html</code></a>.</p>
 <pre><code class="language-mermaid">block-beta
+    %% Layout: every top-level item is a block group of the same rows, and the tallest box of each group has
+    %% three lines, so the rows line up. A frame covers whole columns; a spanned box inside a group breaks the grid.
     columns 11
-    h1[&quot;Computer&quot;] space h2[&quot;Processor&quot;] space h3[&quot;Converter&quot;] space h4[&quot;Amplifier&quot;] space h5[&quot;Transducer&quot;] space h6[&quot;Acoustics&quot;]
-    bridge[&quot;sdwa5-dsp&lt;br&gt;bridge on Demo&lt;br&gt;simulated 8x8&quot;]
+    block:notebook:5
+        columns 5
+        hC[&quot;Computer&quot;] space hP[&quot;Processor&quot;] space hV[&quot;Converter&quot;]
+        bridge[&quot;sdwa5-dsp&lt;br&gt;bridge on Demo&lt;br&gt;simulated 8x8&quot;]
+        space
+        rig[&quot;LaptopRig&lt;br&gt;Chain::output()&lt;br&gt;no compressor&quot;]
+        space
+        play[&quot;Sound card&lt;br&gt;playback&quot;]
+        space:5
+        rec[&quot;arecord&lt;br&gt;channel 1&quot;]
+        space:3
+        capture[&quot;Sound card&lt;br&gt;capture, Front Mic&lt;br&gt;Boost 30 dB&quot;]
+    end
     space
-    rig[&quot;LaptopRig&lt;br&gt;Chain::output()&lt;br&gt;no compressor&quot;]
-    space
-    play[&quot;Sound card&lt;br&gt;playback, PCH&quot;]
-    space
-    amp[&quot;Rotel&lt;br&gt;RA-820AX&quot;]
-    space
-    spk[&quot;Bose 301&lt;br&gt;left and right&quot;]
-    space
-    room[&quot;Room&quot;]
-    space:11
-    rec[&quot;arecord&lt;br&gt;channel 1&quot;]
-    space:3
-    capture[&quot;Sound card&lt;br&gt;capture, PCH&lt;br&gt;Front Mic jack&lt;br&gt;Boost 30 dB&quot;]
-    space:3
-    mic[&quot;Headset mic&lt;br&gt;at P1&quot;]
-    space:2
+    block:open:5
+        columns 5
+        hA[&quot;Amplifier&quot;] space hT[&quot;Transducer&quot;] space hR[&quot;Acoustics&quot;]
+        amp[&quot;Rotel&lt;br&gt;RA-820AX&quot;]
+        space
+        spk[&quot;Bose 301&lt;br&gt;left and right&quot;]
+        space
+        room[&quot;Room&quot;]
+        space:5
+        space:2
+        mic[&quot;Headset mic&lt;br&gt;at P1&lt;br&gt;one capsule&quot;]
+        space:2
+    end
 
     bridge -. &quot;state&quot; .-&gt; rig
     rig -- &quot;Out1, Out2&quot; --&gt; play
@@ -55,45 +66,61 @@ channel 2 carries the same capsule. The geometry is on <a href="home-rig.html"><
     capture --&gt; rec
 
     classDef header fill:none,stroke:none,font-weight:bold
-    class h1,h2,h3,h4,h5,h6 header
+    classDef open fill:none,stroke:none
+    classDef device fill:none,stroke:#888,stroke-width:2px
+    class hC,hP,hV,hA,hT,hR header
+    class open open
+    class notebook device
 </code></pre>
 <h2 id="bench-rig">Bench rig</h2>
 <p>The measurements of 2026-09-28 and 29 (<a href="measurements.html#setup">Setup</a>). Output 8 of the rack's panel has a
-broken connection, so OUT6 is the reference loopback (B1). The amplifiers were on for the speaker tests only.</p>
+broken connection, so OUT6 is the reference loopback (B1). The amplifiers were on for the speaker tests only.
+The 8x8 converts on its own outputs, so it is one box in the processor column.</p>
 <pre><code class="language-mermaid">block-beta
+    %% Layout: every top-level item is a block group of the same rows, and the tallest box of each group has
+    %% three lines, so the rows line up. A frame covers whole columns; a spanned box inside a group breaks the grid.
     columns 11
-    h1[&quot;Computer&quot;] space h2[&quot;Processor&quot;] space h3[&quot;Converter&quot;] space h4[&quot;Amplifier&quot;] space h5[&quot;Transducer&quot;] space h6[&quot;Acoustics&quot;]
-    bridge[&quot;sdwa5-dsp&lt;br&gt;bridge in ddev&quot;]
+    block:computer:1
+        columns 1
+        hC[&quot;Computer&quot;]
+        bridge[&quot;sdwa5-dsp&lt;br&gt;bridge in ddev&lt;br&gt;USB to the 8x8&quot;]
+        space
+        rec[&quot;arecord&lt;br&gt;in ddev&lt;br&gt;48 kHz S32_LE&quot;]
+    end
     space
-    dsp[&quot;8x8&lt;br&gt;see below&quot;]
-    space
-    outs[&quot;8x8 outputs&quot;]
-    space
-    amp[&quot;Amplifiers&lt;br&gt;speaker tests&quot;]
-    space
-    spk[&quot;Speakers&quot;]
-    space
-    room[&quot;Room&quot;]
-    space:11
-    rec[&quot;arecord&lt;br&gt;in ddev&lt;br&gt;48 kHz S32_LE&quot;]
-    space:3
-    umc[&quot;UMC1820&lt;br&gt;IN5, IN6 line&lt;br&gt;IN1, IN2 mic&quot;]
-    space:3
-    mics[&quot;Mic 1 on IN1&lt;br&gt;mic 2 on IN2&quot;]
-    space:2
+    block:open:9
+        columns 9
+        hP[&quot;Processor&quot;] space hV[&quot;Converter&quot;] space hA[&quot;Amplifier&quot;] space hT[&quot;Transducer&quot;] space hR[&quot;Acoustics&quot;]
+        dsp[&quot;8x8&lt;br&gt;processing, outputs&lt;br&gt;see below&quot;]
+        space:3
+        amp[&quot;Amplifiers&lt;br&gt;speaker tests&quot;]
+        space
+        spk[&quot;Speakers&quot;]
+        space
+        room[&quot;Room&quot;]
+        space:9
+        space:2
+        umc[&quot;UMC1820&lt;br&gt;IN5, IN6 line&lt;br&gt;IN1, IN2 mic&quot;]
+        space:3
+        mics[&quot;Mic 1 on IN1&lt;br&gt;mic 2 on IN2&quot;]
+        space:2
+    end
 
-    bridge -. &quot;USB&quot; .-&gt; dsp
-    dsp --&gt; outs
-    outs -- &quot;OUT7 to IN5&lt;br&gt;OUT6 to IN6&quot; --&gt; umc
-    outs --&gt; amp
-    amp --&gt; spk
+    bridge -.-&gt; dsp
+    dsp --&gt; amp
     spk --&gt; room
+    amp --&gt; spk
     room --&gt; mics
     mics --&gt; umc
+    dsp -- &quot;OUT7 to IN5&lt;br&gt;OUT6 to IN6&quot; --&gt; umc
     umc --&gt; rec
 
     classDef header fill:none,stroke:none,font-weight:bold
-    class h1,h2,h3,h4,h5,h6 header
+    classDef open fill:none,stroke:none
+    classDef device fill:none,stroke:#888,stroke-width:2px
+    class hC,hP,hV,hA,hT,hR header
+    class open open
+    class computer device
 </code></pre>
 <h2 id="inside-the-8x8">Inside the 8x8</h2>
 <p>The order of the processing as measured on 2026-09-29; the numbers are in
