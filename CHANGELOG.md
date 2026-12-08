@@ -35,6 +35,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `docs/routing.md`: a frame holds the boxes of one device, named inside it, with the column names above it; the
+  bench 8x8 is one box in the processor column, the bench boxes name the amplifiers and speakers, and the
+  source inside the 8x8 reads "Input signal".
 - `docs/routing.md`: every diagram has one column per device type, the signal out along the top row and back
   along the bottom row, after the diagram conventions of the SdWa5 docs; diagrams may grow wider than the text.
 - Home rig fixture: mic readings 3 and 4 (127 and 142) filled in.
