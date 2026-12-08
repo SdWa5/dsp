@@ -151,8 +151,8 @@ not a measured order of its parts.
 
 ```mermaid
 block-beta
-    columns 11
-    h1["Source"] space h2["Input channel"] space h3["Routing"] space h4["Output channel"] space h5["Dynamics"] space h6["Output"]
+    columns 13
+    h1["Source"] space h2["Input channel"] space h3["Routing"] space h4["Output channel"] space h5["Dynamics"] space h6["Output"] space h7["Destination"]
     tone["Test tone<br>generator"]
     space
     gain["Input gain"]
@@ -164,13 +164,15 @@ block-beta
     comp["Compressor<br>and limiter"]
     space
     output["Output"]
-    space:11
+    space
+    dest["Output<br>signal"]
+    space:13
     input["Input<br>signal"]
     space
     mute["Input mute"]
     space:3
     outgain["Output gain"]
-    space:5
+    space:6
 
     tone --> gain
     input --> gain
@@ -180,9 +182,10 @@ block-beta
     chain --> outgain
     outgain --> comp
     comp --> output
+    output --> dest
 
     classDef header fill:none,stroke:none,font-weight:bold
-    class h1,h2,h3,h4,h5,h6 header
+    class h1,h2,h3,h4,h5,h6,h7 header
 ```
 
 ## Event rig

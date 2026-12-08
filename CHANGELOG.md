@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- `docs/routing.md`: "Inside the 8x8" ends in a Destination column with the output signal.
+
 ### Added
 
 - `TODO.md`: replace the line-break padding of the routing headers.
