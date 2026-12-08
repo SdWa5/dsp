@@ -80,16 +80,16 @@ final class SessionReportTest extends TestCase
         self::assertSame(array_column($points, 0), array_column($averaged, 0));
     }
 
-    public function testMeanAndSigmaLinesPerPoint(): void
+    public function testEnvelopeHoldsLowestHighestAndMeanPerPoint(): void
     {
         $x = [log10(1000), log10(4000)];
-        [$mean, $sigma] = SessionReport::meanAndSigmaLines([
-            [[$x[0], 1.0], [$x[1], 0.0]],
+        $envelope = SessionReport::envelope([
+            [[$x[0], 1.0], [$x[1], -2.0]],
             [[$x[0], 3.0], [$x[1], 0.0]],
+            [[$x[0], 2.0], [$x[1], -1.0]],
         ]);
 
-        self::assertEqualsWithDelta([[$x[0], 2.0], [$x[1], 0.0]], $mean, 1e-9);
-        self::assertEqualsWithDelta([[$x[0], sqrt(2)], [$x[1], 0.0]], $sigma, 1e-9);
+        self::assertEqualsWithDelta([[$x[0], 1.0, 3.0, 2.0], [$x[1], -2.0, 0.0, -1.0]], $envelope, 1e-9);
     }
 
     public function testMeanAndSampleSigma(): void
