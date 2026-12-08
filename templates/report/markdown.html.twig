@@ -9,6 +9,11 @@
 </head>
 <body>
 {{ include('report/_tabs.html.twig', {current: name ~ '.html'}, with_context: false) }}
+{% if lead %}
+<section class="band top"><div class="wrap md">
+{{ lead|raw }}
+</div></section>
+{% endif %}
 <main class="band"><div class="wrap md">
 {{ body|raw }}</div></main>
 {% if mermaid %}

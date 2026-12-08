@@ -9,7 +9,7 @@
 </head>
 <body>
 <nav class="tabs"><a href="home-rig.html">Rig geometry</a><a href="routing.html" aria-current="page">Routing</a><a href="home-sessions.html">Session plots</a><a href="measurements.html">Measurements</a></nav>
-<main class="band"><div class="wrap md">
+<section class="band top"><div class="wrap md">
 <h1 id="routing">Routing</h1>
 <p>The signal paths of the rigs this repository measures with, drawn after the
 <a href="https://github.com/SdWa5/docs/blob/main/docs/sound-reinforcement/01-signals-and-systems.md#diagram-conventions-in-this-book">diagram conventions of the SdWa5 docs</a>.
@@ -18,6 +18,8 @@ one device type, so a box of the same purpose sits in the same place in every di
 along the top row and comes back along the bottom row. A frame holds the boxes of one device, named in italics
 inside it: the notebook in both rigs. The page is the source of <code>routing.html</code>; after an edit
 run <code>ddev exec bin/console sdwa5-dsp:render-docs</code>.</p>
+</div></section>
+<main class="band"><div class="wrap md">
 <h2 id="home-laptop-rig">Home laptop rig</h2>
 <p>Home sessions A and B of the tuning plan (take JSON <code>rig laptop</code>, map <code>out1</code> to channel 1 and <code>out2</code> to channel
 2). The bridge runs on the simulated 8x8. <code>LaptopRig</code> applies each output's filters, polarity, delay and gain by

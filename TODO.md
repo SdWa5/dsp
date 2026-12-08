@@ -261,6 +261,11 @@ also postponed. Any additional form proven to need a connection belongs here.
 
 ## Automation
 
+- (proposal) A Markdown version of every docs tab, so GitHub and agents read the same pages as the browser
+  (owner, 2026-12-08). `routing.md` and `measurements.md` exist; `home-rig.html` is hand-written and
+  `home-sessions.html` comes from `sdwa5-dsp:session-report` without a Markdown twin. Move the two rig SVGs into
+  `docs/img/` and write `home-rig.md` around them for `render-docs`; let `session-report` also write
+  `home-sessions.md` with each chart as an SVG file. Optionally one combined page of all four (ca. 1 Stunde)
 - The rack's output panel has a broken connection on output 8 (found 2026-09-29). Until it is repaired, measure
   with `--reference-output=out6`. Afterwards repeat B1 of `docs/measurements.md` against Out8
 - Measure the 8x8's PEQ shapes against the RBJ filters the fitter assumes. Include the allpass types and the

@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `TODO.md`: proposal for a Markdown version of every docs tab.
 - `docs/home-rig.html`: home rig drawn to scale, top and side view, with the mic zone and missing readings.
 - `docs/home-rig.html`: the mic as set (readings 3 and 4, 105 high, 15 left of the centre line) beside the planned point.
 - Home session A on the laptop rig: 17 take fixtures in `tests/fixtures/home-bose/`, `HomeBoseTest` for drift,
@@ -54,6 +55,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   commits and does not persist checkout credentials.
 - gitleaks 8.30.1 is verified against its committed SHA-256 before extraction or installation.
 - The README describes CI dependency maintenance.
+
+## [1.8.1] - 2026-12-08
+
+### Changed
+
+- `sdwa5-dsp:render-docs`: the title and first paragraph of a page stand in the mint top band, as on the
+  hand-written pages.
+- `docs/docs.css`: the Markdown pages share the left edge and the 860 px text width of the other tabs.
 
 ## [1.8.0] - 2026-12-08
 

@@ -9,13 +9,15 @@
 </head>
 <body>
 <nav class="tabs"><a href="home-rig.html">Rig geometry</a><a href="routing.html">Routing</a><a href="home-sessions.html">Session plots</a><a href="measurements.html" aria-current="page">Measurements</a></nav>
-<main class="band"><div class="wrap md">
+<section class="band top"><div class="wrap md">
 <h1 id="measurements">Measurements</h1>
 <p>The first measurements with a Behringer UMC1820, two measurement mics and the 8x8's own test tone, taken on
 2026-09-28 and 2026-09-29 with <code>sdwa5-dsp:measure</code> (<a href="automation.md#measurements-sdwa5-dspmeasure">automation.md</a>).
 This page lists the setup, the commands and the results. The facts about the 8x8 are also summarised in
 <a href="protocol.md#signal-chain">protocol.md</a>. The recordings and their JSON files stay in <code>var/measure/</code> on the
 measuring machine and are not part of the repository.</p>
+</div></section>
+<main class="band"><div class="wrap md">
 <h2 id="setup">Setup</h2>
 <ul>
 <li>The UMC1820 records at 48 kHz in <code>S32_LE</code> inside ddev, with <code>SDWA5_DSP_CAPTURE_DEVICE=plughw:CARD=UMC1820,DEV=0</code>.

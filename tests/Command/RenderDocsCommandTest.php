@@ -48,6 +48,11 @@ final class RenderDocsCommandTest extends KernelTestCase
         self::assertStringContainsString('integrity="sha384-', $routing);
         self::assertStringContainsString('href="measurements.html#setup"', $routing);
         self::assertStringContainsString('<title>Routing</title>', $routing);
+        self::assertMatchesRegularExpression(
+            '~<section class="band top"><div class="wrap md">\s*<h1 id="routing">Routing</h1>\s*<p>.*?</p>\s*</div></section>\s*<main class="band">~s',
+            $routing,
+        );
+        self::assertSame(1, substr_count($routing, '<h1'));
     }
 
     public function testMissingSourceFails(): void
