@@ -740,7 +740,8 @@ tools/take-fixture.sh tests/fixtures/home-bose var/tuning/a3-cut.json
 The derived JSON of all 17 takes is in `tests/fixtures/home-bose/`, and `HomeBoseTest` checks it.
 [`home-sessions.html`](home-sessions.html) plots them: repeatability, the planted cut, the arrivals by onset and
 by peak, and the align solution per take. Frequency responses are smoothed to 1/12 octave from the 1/48-octave
-points of each shot and drawn from 20 Hz to 20 kHz, faded outside the evaluated band; the pass marks stay on
+points of each shot and drawn from 20 Hz to 20 kHz, faded outside the evaluated band; the shaded bands are the
+mean ± 1 standard deviation, and a smaller chart under each zooms into the evaluated band. The pass marks stay on
 third-octave bands. It is generated, so it is regenerated after new fixtures instead of
 edited, and so is the HTML of this page after an edit of its source:
 

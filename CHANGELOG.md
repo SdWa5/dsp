@@ -61,6 +61,29 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - gitleaks 8.30.1 is verified against its committed SHA-256 before extraction or installation.
 - The README describes CI dependency maintenance.
 
+## [1.11.0] - 2026-12-09
+
+### Added
+
+- `SessionReport::deviation()`: mean ± one sample standard deviation per point over several lines.
+- `SessionReport::windowDeviation()`: mean ± one sample standard deviation within 1/12 octave of a single line.
+- Mic channels fixture: coherence on a 1/48-octave grid beside the third-octave bands.
+
+### Changed
+
+- Session plots: the bands of A2 and A3 are the mean ± 1 standard deviation of the A2 takes at 1/12 octave instead
+  of lowest to highest take; A3 draws its noise band over the full range, faded outside 1 to 8 kHz.
+- Session plots: the lower charts of A2 and A3 zoom into 1 to 8 kHz, and Mic channels gets a zoom of its 1 to 4 kHz
+  gate band; dashed zoom lines link each band in the upper chart to the zoom below it.
+- Session plots: Mic channels is drawn at 1/12 octave with a ± 1 standard deviation band instead of third octaves.
+- Session plots: mean and measured lines are solid over the full range and drawn over translucent band edges.
+- Frequency axis labels above 1 kHz carry one decimal (1.5k, 2.5k).
+
+### Removed
+
+- The spread chart under A2 and the deviation chart under A3, replaced by the zooms.
+- `SessionReport::envelope()` and `SessionReport::spread()`.
+
 ## [1.10.0] - 2026-12-08
 
 ### Added

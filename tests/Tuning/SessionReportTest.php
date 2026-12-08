@@ -54,15 +54,26 @@ final class SessionReportTest extends TestCase
         self::assertSame([log10(1000), -1.0], $smoothed[0]);
     }
 
-    public function testSpreadIsHighestMinusLowestPerPoint(): void
+    public function testDeviationIsMeanPlusMinusSampleStandardDeviation(): void
     {
-        $spread = SessionReport::spread([
-            [[3.0, -1.0], [3.1, 2.0]],
-            [[3.0, 0.5], [3.1, 2.0]],
-            [[3.0, -0.2], [3.1, 1.0]],
+        $band = SessionReport::deviation([
+            [[3.0, 1.0], [3.1, 2.0]],
+            [[3.0, 2.0], [3.1, 2.0]],
+            [[3.0, 3.0], [3.1, 2.0]],
         ]);
 
-        self::assertEqualsWithDelta([[3.0, 1.5], [3.1, 1.0]], $spread, 1e-9);
+        self::assertEqualsWithDelta([[3.0, 1.0, 3.0, 2.0], [3.1, 2.0, 2.0, 2.0]], $band, 1e-9);
+    }
+
+    public function testWindowDeviationUsesTheValuesWithinTheWindow(): void
+    {
+        $step = log10(2) / 48;
+        $points = [[3.0, 1.0], [3.0 + $step, 3.0], [3.0 + 10 * $step, 5.0]];
+
+        $band = SessionReport::windowDeviation($points);
+
+        self::assertEqualsWithDelta([3.0, 2.0 - sqrt(2), 2.0 + sqrt(2), 2.0], $band[0], 1e-9);
+        self::assertEqualsWithDelta([3.0 + 10 * $step, 5.0, 5.0, 5.0], $band[2], 1e-9);
     }
 
     public function testAveragedTakesThePlainMeanOverOneTwelfthOctave(): void
@@ -78,18 +89,6 @@ final class SessionReportTest extends TestCase
         self::assertEqualsWithDelta(1.0, $averaged[8][1], 1e-9);
         self::assertEqualsWithDelta(0.0, $averaged[7][1], 1e-9);
         self::assertSame(array_column($points, 0), array_column($averaged, 0));
-    }
-
-    public function testEnvelopeHoldsLowestHighestAndMeanPerPoint(): void
-    {
-        $x = [log10(1000), log10(4000)];
-        $envelope = SessionReport::envelope([
-            [[$x[0], 1.0], [$x[1], -2.0]],
-            [[$x[0], 3.0], [$x[1], 0.0]],
-            [[$x[0], 2.0], [$x[1], -1.0]],
-        ]);
-
-        self::assertEqualsWithDelta([[$x[0], 1.0, 3.0, 2.0], [$x[1], -2.0, 0.0, -1.0]], $envelope, 1e-9);
     }
 
     public function testMeanAndSampleSigma(): void
