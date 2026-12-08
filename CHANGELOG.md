@@ -35,6 +35,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `docs/home-rig.html`: three text styles in the drawings, captions beside the drawings on wide screens.
+- `docs/docs.css`: the tab bar stays on top while scrolling.
 - `docs/routing.md`: a frame holds the boxes of one device, named inside it, with the column names above it; the
   bench 8x8 is one box in the processor column, the bench boxes name the amplifiers and speakers, and the
   source inside the 8x8 reads "Input signal".

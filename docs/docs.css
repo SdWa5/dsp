@@ -19,6 +19,8 @@ h1{font-size:clamp(30px,4.5vw,46px)}h2{font-size:22px;margin-top:0}
 .views{display:grid;grid-template-columns:minmax(0,860px);gap:24px}
 figure{margin:0}figure svg{width:100%;height:auto;display:block;color:var(--ink)}
 figcaption{color:var(--mute);font-size:14px;margin-top:8px}
+.views svg .t-name{font-size:10px;font-weight:600}.views svg .t-dim{font-size:9px}.views svg .t-note{font-size:7px;opacity:.75}
+@media(min-width:1000px){.views{grid-template-columns:minmax(0,1100px)}.views figure{display:grid;grid-template-columns:minmax(0,600px) minmax(240px,1fr);gap:0 32px;align-items:start}.views figcaption{margin-top:0}}
 svg text{font-family:Inter,sans-serif;fill:currentColor}
 svg .m{fill:var(--miss);font-weight:600}
 table{border-collapse:collapse;width:100%;max-width:860px;font-size:15px}
@@ -29,7 +31,8 @@ th{font-weight:600;color:var(--mute);font-size:14px}
 code{font-size:14px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 /* Tabs between the home rig pages */
-.tabs{display:flex;flex-wrap:wrap;gap:4px;padding:10px max(5vw,16px) 0;background:var(--mint);font:600 15px/1 "Space Grotesk",Inter,sans-serif}
+html{scroll-padding-top:56px}
+.tabs{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:4px;padding:10px max(5vw,16px) 0;background:var(--mint);font:600 15px/1 "Space Grotesk",Inter,sans-serif}
 .tabs a{padding:10px 16px;border-radius:8px 8px 0 0;color:var(--ink);text-decoration:none;opacity:.7}
 .tabs a:hover{opacity:1}
 .tabs a[aria-current=page]{background:var(--bg);opacity:1}
