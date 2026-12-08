@@ -11,75 +11,115 @@
 <nav class="tabs"><a href="home-rig.html">Rig geometry</a><a href="routing.html" aria-current="page">Routing</a><a href="home-sessions.html">Session plots</a><a href="measurements.html">Measurements</a></nav>
 <main class="band"><div class="wrap md">
 <h1 id="routing">Routing</h1>
-<p>The signal paths of the rigs this repository measures with. A box is a device or a function, a solid arrow
-carries audio and a dotted arrow carries control. The page is the source of <code>routing.html</code>; after an edit run
-<code>ddev exec bin/console sdwa5-dsp:render-docs</code>.</p>
+<p>The signal paths of the rigs this repository measures with, drawn after the
+<a href="https://github.com/SdWa5/docs/blob/main/docs/sound-reinforcement/01-signals-and-systems.md#diagram-conventions-in-this-book">diagram conventions of the SdWa5 docs</a>.
+A box is a device or a function, a solid arrow carries audio and a dotted arrow carries control. Each column holds
+one device type, so a box of the same purpose sits in the same place in every diagram, and the signal goes out
+along the top row and comes back along the bottom row. The page is the source of <code>routing.html</code>; after an edit
+run <code>ddev exec bin/console sdwa5-dsp:render-docs</code>.</p>
 <h2 id="home-laptop-rig">Home laptop rig</h2>
 <p>Home sessions A and B of the tuning plan (take JSON <code>rig laptop</code>, map <code>out1</code> to channel 1 and <code>out2</code> to channel
-2). The bridge runs on the simulated 8x8, and <code>LaptopRig</code> plays its outputs through the notebook's sound card.
-The geometry is on <a href="home-rig.html"><code>home-rig.html</code></a>.</p>
-<pre><code class="language-mermaid">flowchart LR
-    bridge[&quot;sdwa5-dsp bridge&lt;br&gt;Demo, simulated 8x8&quot;]
-    rig[&quot;LaptopRig&lt;br&gt;SoftwareOutputs: filters, polarity,&lt;br&gt;delay, gain by Chain::output(), no compressor&quot;]
-    play[&quot;Notebook sound card, playback&lt;br&gt;plughw:CARD=PCH,DEV=0&quot;]
-    capture[&quot;Notebook sound card, capture&lt;br&gt;plughw:CARD=PCH,DEV=0&quot;]
-    amp[&quot;Rotel RA-820AX&quot;]
-    left[&quot;Bose 301 left&quot;]
-    right[&quot;Bose 301 right&quot;]
+2). The bridge runs on the simulated 8x8. <code>LaptopRig</code> applies each output's filters, polarity, delay and gain by
+<code>Chain::output()</code>, without the compressor, and plays and records through the notebook's sound card
+<code>plughw:CARD=PCH,DEV=0</code>. <code>arecord</code> captures both channels of the Front Mic jack; channel 1 is analysed, and
+channel 2 carries the same capsule. The geometry is on <a href="home-rig.html"><code>home-rig.html</code></a>.</p>
+<pre><code class="language-mermaid">block-beta
+    columns 11
+    h1[&quot;Computer&quot;] space h2[&quot;Processor&quot;] space h3[&quot;Converter&quot;] space h4[&quot;Amplifier&quot;] space h5[&quot;Transducer&quot;] space h6[&quot;Acoustics&quot;]
+    bridge[&quot;sdwa5-dsp&lt;br&gt;bridge on Demo&lt;br&gt;simulated 8x8&quot;]
+    space
+    rig[&quot;LaptopRig&lt;br&gt;Chain::output()&lt;br&gt;no compressor&quot;]
+    space
+    play[&quot;Sound card&lt;br&gt;playback, PCH&quot;]
+    space
+    amp[&quot;Rotel&lt;br&gt;RA-820AX&quot;]
+    space
+    spk[&quot;Bose 301&lt;br&gt;left and right&quot;]
+    space
     room[&quot;Room&quot;]
-    mic[&quot;Headset mic at P1&quot;]
-    jack[&quot;Front Mic jack&lt;br&gt;Boost 30 dB&quot;]
-    rec[&quot;arecord&lt;br&gt;channel 1 analysed,&lt;br&gt;channel 2 the same capsule&quot;]
+    space:11
+    rec[&quot;arecord&lt;br&gt;channel 1&quot;]
+    space:3
+    capture[&quot;Sound card&lt;br&gt;capture, PCH&lt;br&gt;Front Mic jack&lt;br&gt;Boost 30 dB&quot;]
+    space:3
+    mic[&quot;Headset mic&lt;br&gt;at P1&quot;]
+    space:2
 
-    bridge -. state .-&gt; rig
-    rig -- Out1 --&gt; play
-    rig -- Out2 --&gt; play
-    play -- &quot;channel 1, left&quot; --&gt; amp
-    play -- &quot;channel 2, right&quot; --&gt; amp
-    amp -- Out1 --&gt; left
-    amp -- Out2 --&gt; right
-    left --&gt; room
-    right --&gt; room
+    bridge -. &quot;state&quot; .-&gt; rig
+    rig -- &quot;Out1, Out2&quot; --&gt; play
+    play -- &quot;ch 1, ch 2&quot; --&gt; amp
+    amp -- &quot;left, right&quot; --&gt; spk
+    spk --&gt; room
     room --&gt; mic
-    mic --&gt; jack
-    jack --&gt; capture
+    mic --&gt; capture
     capture --&gt; rec
+
+    classDef header fill:none,stroke:none,font-weight:bold
+    class h1,h2,h3,h4,h5,h6 header
 </code></pre>
 <h2 id="bench-rig">Bench rig</h2>
 <p>The measurements of 2026-09-28 and 29 (<a href="measurements.html#setup">Setup</a>). Output 8 of the rack's panel has a
-broken connection, so OUT6 is the reference loopback (B1).</p>
-<pre><code class="language-mermaid">flowchart LR
-    bridge[&quot;sdwa5-dsp bridge&lt;br&gt;in ddev&quot;]
-    dsp[&quot;8x8&quot;]
-    umc[&quot;Behringer UMC1820&lt;br&gt;48 kHz S32_LE&quot;]
-    rec[&quot;arecord in ddev&quot;]
-    mics[&quot;Mic 1 on IN1, mic 2 on IN2&lt;br&gt;+48 V&quot;]
-    amps[&quot;Amplifiers&quot;]
-    speakers[&quot;Speakers&quot;]
+broken connection, so OUT6 is the reference loopback (B1). The amplifiers were on for the speaker tests only.</p>
+<pre><code class="language-mermaid">block-beta
+    columns 11
+    h1[&quot;Computer&quot;] space h2[&quot;Processor&quot;] space h3[&quot;Converter&quot;] space h4[&quot;Amplifier&quot;] space h5[&quot;Transducer&quot;] space h6[&quot;Acoustics&quot;]
+    bridge[&quot;sdwa5-dsp&lt;br&gt;bridge in ddev&quot;]
+    space
+    dsp[&quot;8x8&lt;br&gt;see below&quot;]
+    space
+    outs[&quot;8x8 outputs&quot;]
+    space
+    amp[&quot;Amplifiers&lt;br&gt;speaker tests&quot;]
+    space
+    spk[&quot;Speakers&quot;]
+    space
+    room[&quot;Room&quot;]
+    space:11
+    rec[&quot;arecord&lt;br&gt;in ddev&lt;br&gt;48 kHz S32_LE&quot;]
+    space:3
+    umc[&quot;UMC1820&lt;br&gt;IN5, IN6 line&lt;br&gt;IN1, IN2 mic&quot;]
+    space:3
+    mics[&quot;Mic 1 on IN1&lt;br&gt;mic 2 on IN2&quot;]
+    space:2
 
-    bridge -. USB .-&gt; dsp
-    dsp -- &quot;OUT7 to IN5&quot; --&gt; umc
-    dsp -- &quot;OUT6 to IN6, reference&quot; --&gt; umc
+    bridge -. &quot;USB&quot; .-&gt; dsp
+    dsp --&gt; outs
+    outs -- &quot;OUT7 to IN5&lt;br&gt;OUT6 to IN6&quot; --&gt; umc
+    outs --&gt; amp
+    amp --&gt; spk
+    spk --&gt; room
+    room --&gt; mics
     mics --&gt; umc
     umc --&gt; rec
-    dsp -- &quot;speaker tests: an output&quot; --&gt; amps
-    amps --&gt; speakers
-    speakers --&gt; mics
+
+    classDef header fill:none,stroke:none,font-weight:bold
+    class h1,h2,h3,h4,h5,h6 header
 </code></pre>
 <h2 id="inside-the-8x8">Inside the 8x8</h2>
 <p>The order of the processing as measured on 2026-09-29; the numbers are in
-<a href="protocol.md#signal-chain">protocol.md</a>. The output box follows <code>Chain::output()</code>, the model, not a measured
-order of its parts.</p>
-<pre><code class="language-mermaid">flowchart LR
-    tone[&quot;Test tone generator&quot;]
-    input[&quot;Input&quot;]
+<a href="protocol.md#signal-chain">protocol.md</a>. The filters, delay and polarity follow <code>Chain::output()</code>, the model,
+not a measured order of its parts.</p>
+<pre><code class="language-mermaid">block-beta
+    columns 11
+    h1[&quot;Source&quot;] space h2[&quot;Input channel&quot;] space h3[&quot;Routing&quot;] space h4[&quot;Output channel&quot;] space h5[&quot;Dynamics&quot;] space h6[&quot;Output&quot;]
+    tone[&quot;Test tone&lt;br&gt;generator&quot;]
+    space
     gain[&quot;Input gain&quot;]
-    mute[&quot;Input mute&quot;]
-    matrix[&quot;Routing matrix&quot;]
-    chain[&quot;Output filters, delay, polarity&lt;br&gt;Chain::output()&quot;]
-    outgain[&quot;Output gain&quot;]
-    comp[&quot;Compressor and limiter&quot;]
+    space
+    matrix[&quot;Routing&lt;br&gt;matrix&quot;]
+    space
+    chain[&quot;Filters, delay,&lt;br&gt;polarity&quot;]
+    space
+    comp[&quot;Compressor&lt;br&gt;and limiter&quot;]
+    space
     output[&quot;Output&quot;]
+    space:11
+    input[&quot;Input&quot;]
+    space
+    mute[&quot;Input mute&quot;]
+    space:3
+    outgain[&quot;Output gain&quot;]
+    space:5
 
     tone --&gt; gain
     input --&gt; gain
@@ -89,6 +129,9 @@ order of its parts.</p>
     chain --&gt; outgain
     outgain --&gt; comp
     comp --&gt; output
+
+    classDef header fill:none,stroke:none,font-weight:bold
+    class h1,h2,h3,h4,h5,h6 header
 </code></pre>
 <h2 id="event-rig">Event rig</h2>
 <p>The patch of each event is in <a href="https://github.com/SdWa5/3d/blob/main/docs/signal-chain.md"><code>signal-chain.md</code></a>

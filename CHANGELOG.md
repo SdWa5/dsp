@@ -35,6 +35,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `docs/routing.md`: every diagram has one column per device type, the signal out along the top row and back
+  along the bottom row, after the diagram conventions of the SdWa5 docs; diagrams may grow wider than the text.
 - Home rig fixture: mic readings 3 and 4 (127 and 142) filled in.
 - `TODO.md`: the dependency update and the `config/reference.php` churn are event items 1 and 2.
 - `TODO.md`: the home rig pilot names IN7 or IN8 for the amplifier loopback.

@@ -35,5 +35,5 @@ code{font-size:14px}
 .tabs a[aria-current=page]{background:var(--bg);opacity:1}
 .md{max-width:860px}
 .md pre{overflow-x:auto;padding:10px;background:var(--line)}
-.md pre:has(> code.language-mermaid){background:none}
+.md pre:has(> code.language-mermaid){background:none;position:relative;left:50%;transform:translateX(-50%);width:min(1300px,calc(100vw - 60px))}
 .md h2{margin-top:1.6em}
