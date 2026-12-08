@@ -14,11 +14,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Home session A on the laptop rig: 17 take fixtures in `tests/fixtures/home-bose/`, `HomeBoseTest` for drift,
   linearity, noise floor, repeatability and a planted cut, results in `docs/measurements.md`.
 - `tools/take-fixture.sh`: take JSON to test fixture, without audio, paths cut to basenames, points rounded.
-- `TODO.md`: proposal to take the alignment hint from the onset instead of the strongest peak.
-
-### Changed
-
-- Home rig fixture: mic readings 3 and 4 (127 and 142) filled in.
 - Home rig fixture: couch size and position, bare wall behind the speakers.
 - `TODO.md`: proposal to draw the home rig and sweep the mic zone from the geometry fixture.
 
@@ -39,6 +34,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Home rig fixture: mic readings 3 and 4 (127 and 142) filled in.
 - `TODO.md`: the dependency update and the `config/reference.php` churn are event items 1 and 2.
 - `TODO.md`: the home rig pilot names IN7 or IN8 for the amplifier loopback.
 - `TODO.md`: the simulation baseline follows the event of 2026-12-19.
@@ -48,6 +44,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   commits and does not persist checkout credentials.
 - gitleaks 8.30.1 is verified against its committed SHA-256 before extraction or installation.
 - The README describes CI dependency maintenance.
+
+## [1.6.0] - 2026-12-08
+
+### Added
+
+- Transfer functions give the onset, the first arrival within 6 dB of the strongest, in the take JSON as `onset`.
+
+### Changed
+
+- Step 5 (`align`) searches around the difference of the onsets instead of the strongest peaks, which on a box
+  with a strong reflection pointed 7 ms off.
+
+### Fixed
+
+- `RigGeometryCommandTest` expects no missing readings since the mic readings are in.
+- `HomeBoseTest` passes PHPStan.
 
 ## [1.5.0] - 2026-12-08
 

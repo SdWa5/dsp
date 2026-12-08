@@ -755,7 +755,7 @@ The derived JSON of all 17 takes is in `tests/fixtures/home-bose/`, and `HomeBos
 - The impulse response of each Bose box shows up to six arrivals within 2 to 5 dB over 10 ms (direct and
   reflecting drivers, the room). The tool's delay takes the strongest one, which for Out1 is a reflection
   7 ms after the direct sound: Out2 − Out1 reads −323 samples, while the onsets show Out1 13 samples early and
-  the geometry 21 ± 2 samples. A delay proposal on such boxes needs the onset or the crossover phase, not the
-  peak.
+  the geometry 21 ± 2 samples. Since 1.6.0 each transfer also gives the onset, and `align` searches around the
+  difference of the onsets, which reads +19 samples on takes a2-full-1 to 3.
 - Shots of an output behind a 2520 Hz low-pass (c1-xo-3, c3-xo-d12) can lose their arrival, because the headset
   mic hears little below 1 kHz. The crossover cases repeat with the measurement mic.

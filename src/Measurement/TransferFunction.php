@@ -31,6 +31,9 @@ final class TransferFunction
     /** An impulse response peak less than this far above the envelope's median gives no delay */
     private const PEAK_RATIO_DB = 20.0;
     private const GRID = 8;
+    /** The onset is the first envelope maximum this close to the strongest, up to ONSET_MS before it */
+    private const ONSET_DB = 6.0;
+    private const ONSET_MS = 20.0;
     /** A quieter reference gets a warning, the coherence suffers from the interface's noise */
     private const QUIET_DB = -50.0;
 
@@ -84,12 +87,15 @@ final class TransferFunction
             throw new \LengthException(\sprintf('The transfer function needs %d segments of %d samples after the lag of %d samples, the recording gives %d. Record longer.', self::MIN_SEGMENTS, $size, $lag, $spectra['segments']));
         }
         [$z, $h, $coherence] = $this->analytic($spectra, true);
-        [$index, $ratio] = $this->peak($this->fft->inverse($z[0], $z[1]));
+        $impulse = $this->fft->inverse($z[0], $z[1]);
+        [$index, $ratio] = $this->peak($impulse);
 
         $residual = null;
         $peakPhase = null;
+        $onset = null;
         if ($ratio >= self::PEAK_RATIO_DB) {
             [$residual, $peakPhase] = $this->refine($z, $index);
+            $onset = $lag + $this->onset($impulse, $index, $rate);
         }
         $half = $size >> 1;
         $freqs = $magnitude = $phase = [];
@@ -117,6 +123,7 @@ final class TransferFunction
             $coherence,
             $this->bands($rate, $magnitude, $phase, $coherence),
             $warnings,
+            $onset,
         );
     }
 
@@ -220,6 +227,35 @@ final class TransferFunction
         $ratio = $median > 0 ? 10 * log10($peak / $median) : 200.0;
 
         return [$index >= $size >> 1 ? $index - $size : $index, $ratio];
+    }
+
+    /**
+     * The first envelope maximum within ONSET_DB of the strongest, searched up to ONSET_MS before it. A box with
+     * a reflecting driver or a close wall can have its strongest arrival after the direct sound, which this finds.
+     *
+     * @param array{list<float>, list<float>} $impulse analytic impulse response
+     * @param int                             $peak    index of the strongest arrival, negative before 0
+     *
+     * @return int index of the onset, $peak when nothing earlier comes close
+     */
+    private function onset(array $impulse, int $peak, int $rate): int
+    {
+        $size = \count($impulse[0]);
+        $power = static function (int $n) use ($impulse, $size): float {
+            $k = (($n % $size) + $size) % $size;
+
+            return $impulse[0][$k] ** 2 + $impulse[1][$k] ** 2;
+        };
+        $threshold = $power($peak) * 10 ** (-self::ONSET_DB / 10);
+        $reach = min((int) round(self::ONSET_MS * $rate / 1000), ($size >> 1) - 1);
+        for ($n = $peak - $reach; $n < $peak; ++$n) {
+            $p = $power($n);
+            if ($p >= $threshold && $p >= $power($n - 1) && $p >= $power($n + 1)) {
+                return $n;
+            }
+        }
+
+        return $peak;
     }
 
     /**

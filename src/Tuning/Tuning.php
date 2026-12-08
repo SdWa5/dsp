@@ -7,6 +7,7 @@ use App\Bridge\BridgeClient;
 use App\Bridge\BridgeException;
 use App\Bridge\HistoryPatch;
 use App\Measurement\Response;
+use App\Measurement\Transfer;
 use App\Model\Device;
 use App\Protocol\Channel;
 use App\Protocol\Labels;
@@ -113,7 +114,9 @@ final class Tuning
         [$a, $b] = [$session->group($groupA), $session->group($groupB)];
         $set = $this->take($session, 'align', [self::shot($a), self::shot($b)], $progress);
         [$ra, $rb] = [ComplexResponse::fromTransfer($set->transfers[0]), ComplexResponse::fromTransfer($set->transfers[1])];
-        $hint = ($set->transfers[0]->delay ?? $set->transfers[0]->aligned) - ($set->transfers[1]->delay ?? $set->transfers[1]->aligned);
+        // The onsets, because the strongest arrival of a box can be a reflection and the search covers one period
+        $arrival = static fn (Transfer $t): float => (float) ($t->onset ?? $t->delay ?? $t->aligned);
+        $hint = $arrival($set->transfers[0]) - $arrival($set->transfers[1]);
         $solution = Align::solve($ra, $rb, $hint);
         $shift = (int) round($solution['delay']);
 

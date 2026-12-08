@@ -21,7 +21,9 @@ final class RigGeometryCommandTest extends KernelTestCase
         self::assertSame(Command::SUCCESS, $status);
         self::assertStringContainsString('128.6', $tester->getDisplay());
         self::assertStringContainsString('mic.to_woofer.out1', $tester->getDisplay());
-        self::assertStringContainsString('Missing readings', $tester->getDisplay());
+        // every reading is in since the mic readings of 2026-12-08
+        self::assertStringNotContainsString('Missing readings', $tester->getDisplay());
+        self::assertStringContainsString('Out1 arrives later than Out2', $tester->getDisplay());
     }
 
     public function testContradictingReadingFails(): void
