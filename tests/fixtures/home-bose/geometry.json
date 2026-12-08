@@ -7,7 +7,9 @@
         "Boxes stand flush with the table's side edges and front edge (owner: front corners, front panel to table front edge 0).",
         "Boxes stand directly on the table top, without feet.",
         "Woofer centre lies in the plane of the front panel.",
-        "Mic capsule at woofer height."
+        "Mic capsule at woofer height.",
+        "Wall behind the speakers is bare (owner 2026-12-08).",
+        "Couch depth runs along the room's depth axis (owner 2026-12-08); couch stands against the wall behind the mic (owner 2026-12-08)."
     ],
     "measured": {
         "box.width": {"value": 26.6, "uncertainty": 0.1, "basis": "assumed", "how": "tape, upright box, side to side"},
@@ -30,6 +32,10 @@
         "table_side_to_wall.right": {"value": 150, "uncertainty": 5, "basis": "assumed", "how": "owner: about 150, table side to right room wall"},
         "room.depth": {"value": 360, "uncertainty": 5, "basis": "assumed", "how": "owner: about 3.6 m, wall behind speakers to opposite wall"},
         "room.ceiling": {"value": 262, "uncertainty": 3, "basis": "assumed", "how": "owner: about 2.62 m, floor to ceiling"},
+        "couch.seat_height": {"value": 40, "uncertainty": 5, "basis": "stated", "how": "owner: ca. 40, floor to seat"},
+        "couch.backrest_above_seat": {"value": 40, "uncertainty": 5, "basis": "stated", "how": "owner: frame ca. 30 above the seat, back cushions top out at ca. 40"},
+        "couch.depth": {"value": 190, "uncertainty": 5, "basis": "stated", "how": "owner: ca. 190, wall behind mic to couch front edge"},
+        "couch.width": {"value": 250, "uncertainty": 5, "basis": "stated", "how": "owner: ca. 250, along the wall behind the mic"},
         "room.temperature": {"value": 20, "uncertainty": 3, "basis": "assumed", "how": "not measured, in °C"},
         "mic.in_front": {"value": 100, "uncertainty": 1, "basis": "planned", "how": "target: capsule 100 in front of the box fronts on the centre line"},
         "mic.to_woofer.out1": {"value": null, "uncertainty": 0.3, "basis": "assumed", "how": "missing 3: tape, capsule to Out1 woofer centre"},

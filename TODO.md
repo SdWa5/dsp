@@ -275,6 +275,11 @@ also postponed. Any additional form proven to need a connection belongs here.
   until the Protocol item on `3C` is measured. Tecnare L validates the result afterwards in its own chain,
   because a bug in code under development would otherwise risk a compression driver. Horn subs against tops
   stay a PA test (ca. 1 hour 30 minutes)
+- (proposal) Generate the home rig drawing from the geometry fixture. `docs/home-rig.html` is drawn by hand on
+  2026-12-08 and drifts whenever a reading changes. `sdwa5-dsp:rig-geometry --svg` renders the top and side view
+  from `tests/fixtures/home-bose/geometry.json`, and `--sweep` reports the first reflection over a grid of mic
+  positions, so the mic zone of the drawing comes from `App\Tuning\RigGeometry` rather than a one-off script
+  (ca. 1 hour 45 minutes)
 
 ## Rig import
 
