@@ -219,7 +219,7 @@ final class SessionReport
      */
     private function micChannels(): array
     {
-        $section = self::section('mic-channels', 'Mic channels', 'Coherence γ² between the two capture channels per third octave, headset (blue) and notebook mic (orange). Near 1 means both channels carry the same signal.');
+        $section = self::section('mic-channels', 'Mic channels', 'Coherence γ² between the two capture channels per third octave: the headset as used in the takes (a2-full-2, blue) and the notebook mic (orange). Near 1 in every band means one capsule on both channels; falling with frequency means two capsules a few cm apart.');
         if (null === $this->micChannels) {
             return [...$section, 'note' => 'No mic-channels.json in these directories.'];
         }
@@ -227,14 +227,14 @@ final class SessionReport
         foreach (['headset' => self::OUT1, 'internal' => self::OUT2] as $source => $color) {
             $points = [];
             foreach ($this->micChannels[$source] ?? [] as $band) {
-                if ($band['hz'] >= 100 && $band['hz'] <= 16000) {
+                if ($band['hz'] >= 200 && $band['hz'] <= 16000) {
                     $points[] = [log10($band['hz']), $band['coherence']];
                 }
             }
             $lines[] = new Line($points, size: 2, color: $color);
         }
 
-        return [...$section, 'svg' => self::frequencyChart($lines, 'γ²', [], 0.0, 1.0, 2.0, log10(16000))];
+        return [...$section, 'svg' => self::frequencyChart($lines, 'γ²', [], 0.0, 1.0, log10(200), log10(16000))];
     }
 
     /**

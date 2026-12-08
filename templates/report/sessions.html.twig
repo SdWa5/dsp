@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="docs.css">
 </head>
 <body>
-<nav class="tabs"><a href="home-rig.html">Rig geometry</a><a href="home-sessions.html" aria-current="page">Session plots</a><a href="measurements.md">Measurements</a></nav>
+{{ include('report/_tabs.html.twig', {current: 'home-sessions.html'}, with_context: false) }}
 <section class="band top">
   <div class="wrap">
     <h1>Home tuning sessions</h1>
