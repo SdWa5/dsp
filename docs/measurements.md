@@ -709,3 +709,13 @@ independent readings. Checks compare two ways to the same length, such as table 
 box front, and fail beyond twice their combined uncertainty; the command then exits 1. The check caught a table
 depth read 30 cm off on 2026-12-08. Any reading that changes, such as a moved box or the mic readings after
 setup, is updated in the file first, and the derived values are taken from the command, not computed by hand.
+
+[`home-rig.html`](home-rig.html) draws the rig to scale as a top view and a side view, with the couch, the carpet,
+the mic zone and the readings still missing. It is drawn by hand from the fixture, so it is updated together with
+the fixture, and the command's values take precedence when the two disagree. The mic zone comes from a sweep of
+the first reflection over mic positions on the centre line. Between 70 and 110 cm in front of the box fronts and
+80 to 130 cm above the floor, the first reflection arrives 2.5 to 2.8 ms after the direct sound, because the bare
+wall behind the speakers sets the limit at every position. The planned point, 100 cm in front at woofer height,
+gives 2.76 ms. Further back, over the couch, the floor reflection arrives earlier unless the mic is raised to
+about 110 cm. The sideways tolerance of 0.7 cm between the two mic readings serves case A5, which expects a
+proposed delay of 0, and does not come from the acoustics.

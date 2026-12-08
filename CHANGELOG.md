@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `docs/home-rig.html`: home rig drawn to scale, top and side view, with the mic zone and missing readings.
+- Home rig fixture: couch size and position, bare wall behind the speakers.
+- `TODO.md`: proposal to draw the home rig and sweep the mic zone from the geometry fixture.
+
 - `TODO.md`: DCX2496 remote control over RS-232 before the event, and the evaluation of Sepp's REW field measurement.
 - Documented the Tecnare field measurement, verified DCX2496 serial control, and indexed the local REW dataset.
 - `TODO.md`: page navigation with browser history now, Turbo once pages without live device state arrive.
