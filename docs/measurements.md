@@ -689,3 +689,23 @@ ddev exec bin/sdwa5-dsp measure -c 1,2,5 --reference=5 --wav=var/measure/s4-s2-t
   subs by their phase at the crossover rather than by the peak.
 - The table is not an alignment yet. Every delay includes any delay set on the output, and the rig's crossover
   in the DCX2496 was not in the chain.
+
+## Home rig geometry
+
+The home rig of the tuning plan (two Bose 301 Series II on a table, the headset mic on the centre line) is
+measured by tape. Every reading lives in [`tests/fixtures/home-bose/geometry.json`](../tests/fixtures/home-bose/geometry.json)
+with one standard deviation and its basis: `stated` by the owner, `assumed` from the tape, or `planned` and not
+yet measured. A missing reading has the value `null`. The file also lists the assumptions behind the derived
+values, such as boxes flush with the table edges.
+
+```bash
+bin/console sdwa5-dsp:rig-geometry          # measured, derived with uncertainty, checks
+bin/console sdwa5-dsp:rig-geometry --json   # the same for scripts
+```
+
+`App\Tuning\RigGeometry` derives woofer spacing and height, mic distances and angle, the reflection delays of
+floor, ceiling and the four walls, and the first room modes. Uncertainty propagates to first order with
+independent readings. Checks compare two ways to the same length, such as table gap plus table depth against the
+box front, and fail beyond twice their combined uncertainty; the command then exits 1. The check caught a table
+depth read 30 cm off on 2026-12-08. Any reading that changes, such as a moved box or the mic readings after
+setup, is updated in the file first, and the derived values are taken from the command, not computed by hand.
