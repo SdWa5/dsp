@@ -149,7 +149,7 @@ block-beta
     space
     output["Output"]
     space:11
-    input["Input"]
+    input["Input<br>signal"]
     space
     mute["Input mute"]
     space:3
