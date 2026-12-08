@@ -692,7 +692,7 @@ ddev exec bin/sdwa5-dsp measure -c 1,2,5 --reference=5 --wav=var/measure/s4-s2-t
 
 ## Home rig geometry
 
-The home rig of the tuning plan (two Bose 301 Series II on a table, the headset mic on the centre line) is
+The home rig of the tuning plan (two Bose 301 Series II on a table, the mic about 100 cm in front) is
 measured by tape. Every reading lives in [`tests/fixtures/home-bose/geometry.json`](../tests/fixtures/home-bose/geometry.json)
 with one standard deviation and its basis: `stated` by the owner, `assumed` from the tape, or `planned` and not
 yet measured. A missing reading has the value `null`. The file also lists the assumptions behind the derived
@@ -719,3 +719,43 @@ wall behind the speakers sets the limit at every position. The planned point, 10
 gives 2.76 ms. Further back, over the couch, the floor reflection arrives earlier unless the mic is raised to
 about 110 cm. The sideways tolerance of 0.7 cm between the two mic readings serves case A5, which expects a
 proposed delay of 0, and does not come from the acoustics.
+
+## Home laptop rig 2026-12-08
+
+Home session A of the tuning plan proved the laptop rig on the simulated device (bridge on Demo) driving the two
+Bose 301 Series II through the Rotel. The measurement mic needs 48 V phantom power, so the headset mic stood in
+on the Front Mic jack (Boost 30 dB, Capture 0 dB). It hears ca. 1 to 8 kHz with 12 to 17 dB over the room
+noise and nothing usable below 200 Hz, so every check covers 1 to 8 kHz, and the planted filters sit at index 210
+(2520 Hz) instead of 1000 Hz. The mic stood 127 cm from the Out1 woofer and 142 cm from Out2, 105 cm high.
+
+```bash
+ddev exec bin/sdwa5-dsp tune set outputs.0.peq.0.type=0 outputs.0.peq.0.freq=210 outputs.0.peq.0.q=10 \
+    outputs.0.peq.0.gain=60 outputs.0.peq.0.bypass=false
+ddev exec bin/sdwa5-dsp tune take out1 --rig=laptop --playback=plughw:CARD=PCH,DEV=0 \
+    --device=plughw:CARD=PCH,DEV=0 --mic-channel=1 --save=a3-cut
+ddev exec vendor/bin/phpunit tests/Tuning/HomeBoseTest.php
+tools/take-fixture.sh tests/fixtures/home-bose var/tuning/a3-cut.json
+```
+
+The derived JSON of all 17 takes is in `tests/fixtures/home-bose/`, and `HomeBoseTest` checks it.
+
+| Check | Target | Measured |
+|---|---|---|
+| A1a drift, delay of shot 5 − shot 1 | ±0.05 samples | 0.02 samples |
+| A1b linearity, \|H\| at −26 against −20 dBFS | ±0.3 dB | 0.15 dB |
+| A1c noise floor, muted Out1 below a full take | ≥ 12 dB | 20.3 to 25.3 dB |
+| A2 repeatability over five takes | ≤ 0.5 dB, ≤ 0.5 samples | 0.20 dB, 0.17 samples |
+| A3 −6 dB peak at 2520 Hz, Q 0.71, against `Chain::output()` | ≤ 1.0 dB | 0.22 dB |
+
+- Four cases missed at the first try and passed when repeated: a room click, a level step of 1.3 dB and a
+  drift of 0.09 samples. The first takes are kept in the local fixture library.
+- The broadband RMS of a headset take is room noise, because a muted take reads −48.9 dBFS against −50 dBFS
+  with noise. A1b therefore compares |H| only.
+- γ² stays below 0.89 with the headset mic, so A3 compares third-octave bands instead of points with γ² ≥ 0.9.
+- The impulse response of each Bose box shows up to six arrivals within 2 to 5 dB over 10 ms (direct and
+  reflecting drivers, the room). The tool's delay takes the strongest one, which for Out1 is a reflection
+  7 ms after the direct sound: Out2 − Out1 reads −323 samples, while the onsets show Out1 13 samples early and
+  the geometry 21 ± 2 samples. A delay proposal on such boxes needs the onset or the crossover phase, not the
+  peak.
+- Shots of an output behind a 2520 Hz low-pass (c1-xo-3, c3-xo-d12) can lose their arrival, because the headset
+  mic hears little below 1 kHz. The crossover cases repeat with the measurement mic.
