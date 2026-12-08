@@ -7,7 +7,7 @@ use App\Bridge\BridgeClient;
 use App\Bridge\BridgeException;
 use App\Bridge\HistoryPatch;
 use App\Measurement\Response;
-use App\Measurement\Transfer;
+use App\Measurement\TransferFunction;
 use App\Model\Device;
 use App\Protocol\Channel;
 use App\Protocol\Labels;
@@ -104,7 +104,8 @@ final class Tuning
     }
 
     /**
-     * Step 5: group B's delay and polarity against group A, as a proposal.
+     * Step 5: group B's delay and polarity against group A, as a proposal. Refuses, and stores nothing, when
+     * either group has no clear arrival (no onset), because the search then has no reliable hint.
      *
      * @return array<string, mixed> the proposal
      */
@@ -113,10 +114,15 @@ final class Tuning
         $session = $this->require();
         [$a, $b] = [$session->group($groupA), $session->group($groupB)];
         $set = $this->take($session, 'align', [self::shot($a), self::shot($b)], $progress);
+        // Without a clear arrival the hint would be the pass-1 lag, which can be far off at a low signal-to-noise ratio
+        foreach ([$groupA, $groupB] as $k => $name) {
+            if (null === $set->transfers[$k]->onset) {
+                throw new \RuntimeException(\sprintf('Group %s has no clear arrival (peak %.1f dB over the envelope median, %.0f needed), so there is nothing to align. Repeat align; if it stays, raise the level or move the mic closer.', $name, $set->transfers[$k]->peakRatio, TransferFunction::PEAK_RATIO_DB));
+            }
+        }
         [$ra, $rb] = [ComplexResponse::fromTransfer($set->transfers[0]), ComplexResponse::fromTransfer($set->transfers[1])];
         // The onsets, because the strongest arrival of a box can be a reflection and the search covers one period
-        $arrival = static fn (Transfer $t): float => (float) ($t->onset ?? $t->delay ?? $t->aligned);
-        $hint = $arrival($set->transfers[0]) - $arrival($set->transfers[1]);
+        $hint = (float) ($set->transfers[0]->onset - $set->transfers[1]->onset);
         $solution = Align::solve($ra, $rb, $hint);
         $shift = (int) round($solution['delay']);
 

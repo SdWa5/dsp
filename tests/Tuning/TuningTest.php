@@ -102,6 +102,20 @@ final class TuningTest extends TestCase
         self::assertSame([], $this->tuning->revert());
     }
 
+    public function testAlignRefusesAGroupWithoutAClearArrival(): void
+    {
+        $this->tuning->start(['rig' => 'laptop'], ['low' => [8], 'high' => [9]]);
+        FakeDuplex::$gains = [1 => 0.0, 2 => 1.0];
+
+        try {
+            $this->tuning->align('low', 'high');
+            self::fail('align accepted a group without an arrival');
+        } catch (\RuntimeException $e) {
+            self::assertStringContainsString('Group low has no clear arrival', $e->getMessage());
+        }
+        self::assertNull($this->tuning->session()?->step('align')['proposal'] ?? null);
+    }
+
     public function testApplyRefusesAValueChangedSinceTheProposal(): void
     {
         $this->tuning->start(['rig' => 'laptop'], ['low' => [8], 'high' => [9]]);
