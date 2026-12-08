@@ -10,6 +10,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `docs/home-rig.html`: home rig drawn to scale, top and side view, with the mic zone and missing readings.
+- `docs/home-rig.html`: the mic as set (readings 3 and 4, 105 high, 15 left of the centre line) beside the planned point.
+- Home session A on the laptop rig: 17 take fixtures in `tests/fixtures/home-bose/`, `HomeBoseTest` for drift,
+  linearity, noise floor, repeatability and a planted cut, results in `docs/measurements.md`.
+- `tools/take-fixture.sh`: take JSON to test fixture, without audio, paths cut to basenames, points rounded.
+- `TODO.md`: proposal to take the alignment hint from the onset instead of the strongest peak.
+
+### Changed
+
+- Home rig fixture: mic readings 3 and 4 (127 and 142) filled in.
 - Home rig fixture: couch size and position, bare wall behind the speakers.
 - `TODO.md`: proposal to draw the home rig and sweep the mic zone from the geometry fixture.
 

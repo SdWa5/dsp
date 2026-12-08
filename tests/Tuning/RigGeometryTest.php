@@ -59,7 +59,10 @@ final class RigGeometryTest extends TestCase
         self::assertEqualsWithDelta(1.7, $derived['box bottom wall']['value'], 0.05);
         self::assertEqualsWithDelta(2.9, $derived['floor reflection']['value'], 0.05);
         self::assertEqualsWithDelta(2.8, $derived['wall behind speakers reflection']['value'], 0.05);
-        self::assertArrayNotHasKey('mic readings 3 − 4', $derived);
+        // readings 3 and 4 as set on 2026-12-08: 127 and 142
+        self::assertEqualsWithDelta(-15.0, $derived['mic readings 3 − 4']['value'], 1e-6);
+        self::assertEqualsWithDelta(-21.0, $derived['Out1 arrives later than Out2']['value'], 0.5);
+        self::assertEqualsWithDelta(-16.0, $derived['mic off-centre toward Out2']['value'], 0.5);
     }
 
     public function testHomeRigChecksPass(): void

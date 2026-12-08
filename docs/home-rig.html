@@ -41,19 +41,19 @@ code{font-size:14px}
 <body>
 
 <section class="band top"><div class="wrap">
-  <h1>Mic on the centre line, ca. 119 cm from each woofer</h1>
-  <p>Two Bose 301 Series II, upright, in the table's front corners. All values in cm, drawn to scale. Directions as seen from the listening spot, facing the speakers. The two missing measurements, 3 and 4, are in red.</p>
+  <h1>Mic set 117 in front, 105 high, 15 left of the centre line</h1>
+  <p>Two Bose 301 Series II, upright, in the table's front corners. All values in cm, drawn to scale. Directions as seen from the listening spot, facing the speakers. The mic as set on 2026-12-08 is drawn solid, the planned point as a dashed circle.</p>
   <div class="kpis">
     <div class="kpi"><b>128.6 ± 0.5</b><span>woofer centre to woofer centre</span></div>
-    <div class="kpi"><b>90.7 ± 0.3</b><span>woofer and mic height above floor</span></div>
-    <div class="kpi"><b>118.9</b><span>mic to each woofer, planned</span></div>
-    <div class="kpi"><b>≤ 0.7</b><span>allowed difference of readings 3 and 4</span></div>
+    <div class="kpi"><b>90.7 ± 0.3</b><span>woofer height above floor</span></div>
+    <div class="kpi"><b>127 / 142</b><span>mic to Out1 / Out2 woofer (readings 3 / 4), mic 105 high</span></div>
+    <div class="kpi"><b>15.0</b><span>mic left of the centre line, Out1 arrives 21.0 samples earlier</span></div>
   </div>
 </div></section>
 
 <section class="band"><div class="wrap views">
   <figure>
-    <svg viewBox="-36 -180 432 550" role="img" aria-label="Top view to scale, turned to line up with the side view: wall behind speakers on the left, left side wall at the bottom, boxes in the table's front corners, mic 100 cm in front on the centre line, couch 190 deep and 250 wide against the far wall, 18 behind the mic; missing measurements 3 and 4 marked">
+    <svg viewBox="-36 -180 432 550" role="img" aria-label="Top view to scale, turned to line up with the side view: wall behind speakers on the left, left side wall at the bottom, boxes in the table's front corners, mic set ca. 117 cm in front and 15 cm left of the centre line, planned point 100 cm in front dashed, couch 190 deep and 250 wide against the far wall">
       <defs>
         <marker id="a" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L6 3L0 6z" fill="currentColor"/></marker>
         <pattern id="h" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="currentColor" stroke-width=".9" opacity=".5"/></pattern>
@@ -70,8 +70,9 @@ code{font-size:14px}
       <text x="180" y="-165" text-anchor="middle" font-size="9">R side wall</text>
       <text x="180" y="356" text-anchor="middle" font-size="9">L side wall · room width ca. 483</text>
 
-      <!-- carpet in front of the table -->
-      <text x="125" y="205" text-anchor="middle" font-size="8" opacity=".6">carpet</text>
+      <!-- carpet in front of the table up to the couch; sideways extent not measured, drawn over the table width -->
+      <rect x="55.2" y="-2.9" width="114.8" height="158.3" fill="currentColor" fill-opacity=".1" stroke="currentColor" stroke-width=".6" stroke-dasharray="4 3"/>
+      <text x="125" y="168" text-anchor="middle" font-size="8">carpet, width not measured</text>
 
       <!-- couch against the wall behind the mic: 190 deep, 250 wide, drawn centred on the mic line (sideways position not measured); backrest strip thickness drawn, not measured -->
       <rect x="170" y="-48.75" width="190" height="250" rx="6" fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-width="1"/>
@@ -99,24 +100,27 @@ code{font-size:14px}
       <text x="40.5" y="149" text-anchor="middle" font-size="5.5">Out1 L</text>
 
       <!-- woofers, mic, direct paths -->
-      <line x1="52.3" y1="140.55" x2="151.9" y2="76.25" stroke="var(--miss)" stroke-width="1.4"/>
-      <line x1="51.5" y1="11.95" x2="151.9" y2="76.25" stroke="var(--miss)" stroke-width="1.4"/>
+      <line x1="52.3" y1="140.55" x2="168.5" y2="91.2" stroke="var(--acc)" stroke-width="1.4"/>
+      <line x1="51.5" y1="11.95" x2="168.5" y2="91.2" stroke="var(--acc)" stroke-width="1.4"/>
       <circle cx="52.3" cy="140.55" r="3" fill="var(--acc)"/>
       <circle cx="51.5" cy="11.95" r="3" fill="var(--acc)"/>
       <!-- usable mic zone: 70 to 110 in front of the box fronts (couch beyond), on the centre line for the timing test -->
       <rect x="121.9" y="70.25" width="40" height="12" fill="var(--acc)" fill-opacity=".25" stroke="var(--acc)" stroke-width=".6"/>
-      <circle cx="151.9" cy="76.25" r="4" fill="none" stroke="var(--acc)" stroke-width="1.8"/>
-      <text x="151.9" y="64" text-anchor="middle" font-size="10" font-weight="600">mic</text>
-      <text x="108" y="125" font-size="9" class="m">3 ?</text>
-      <text x="108" y="135" font-size="7.5">plan 118.9</text>
-      <text x="108" y="30" font-size="9" class="m">4 ?</text>
-      <text x="108" y="40" font-size="7.5">plan 118.9</text>
+      <circle cx="151.9" cy="76.25" r="4" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2 2" opacity=".6"/>
+      <text x="151.9" y="66" text-anchor="middle" font-size="7" opacity=".7">planned</text>
+      <circle cx="168.5" cy="91.2" r="4" fill="var(--bg)" stroke="var(--acc)" stroke-width="1.8"/>
+      <text x="176" y="106" font-size="10" font-weight="600">mic, as set</text>
+      <text x="108" y="128" font-size="9" font-weight="600">3 = 127</text>
+      <text x="96" y="24" font-size="9" font-weight="600">4 = 142</text>
+      <line x1="180" y1="76.25" x2="180" y2="91.2" stroke="currentColor" stroke-width=".8"/>
+      <text x="183" y="87" font-size="7.5">15.0</text>
 
       <!-- dimensions -->
       <line x1="66" y1="11.95" x2="66" y2="140.55" stroke="currentColor" stroke-width=".8" marker-start="url(#a)" marker-end="url(#a)"/>
       <text x="69" y="70" font-size="9">128.6</text>
-      <line x1="56" y1="76.25" x2="147" y2="76.25" stroke="currentColor" stroke-width=".8" stroke-dasharray="3 3"/>
-      <text x="112" y="88" text-anchor="middle" font-size="8.5">100</text>
+      <line x1="56" y1="76.25" x2="200" y2="76.25" stroke="currentColor" stroke-width=".8" stroke-dasharray="3 3"/>
+      <text x="115" y="88" text-anchor="middle" font-size="8.5">ca. 117</text>
+      <text x="230" y="78" font-size="7" opacity=".7">centre line</text>
       <line x1="0" y1="-22" x2="51.5" y2="-22" stroke="currentColor" stroke-width=".8" marker-start="url(#a)" marker-end="url(#a)"/>
       <text x="26" y="-26" text-anchor="middle" font-size="8.5">51.5</text>
       <line x1="0" y1="174" x2="52.3" y2="174" stroke="currentColor" stroke-width=".8" marker-start="url(#a)" marker-end="url(#a)"/>
@@ -127,16 +131,14 @@ code{font-size:14px}
       <text x="94" y="-75" font-size="9">ca. 150</text>
       <line x1="90" y1="155.4" x2="90" y2="332.5" stroke="currentColor" stroke-width=".8" marker-start="url(#a)" marker-end="url(#a)"/>
       <text x="94" y="245" font-size="9">ca. 180</text>
-      <line x1="156" y1="110" x2="170" y2="110" stroke="currentColor" stroke-width=".8" marker-start="url(#a)" marker-end="url(#a)"/>
-      <text x="168" y="104" text-anchor="end" font-size="8">ca. 18</text>
       <line x1="0" y1="315" x2="360" y2="315" stroke="currentColor" stroke-width=".8" marker-start="url(#a)" marker-end="url(#a)"/>
       <text x="180" y="327" text-anchor="middle" font-size="9">room depth ca. 360</text>
     </svg>
-    <figcaption>Top view to scale, turned so it lines up with the side view below: wall behind the speakers on the left, left side wall at the bottom. The table stands 5.1 to 5.6 from the wall; its top ends flush with the box fronts, with a step of 2.9 around it except at the back. Red lines and numbers are missing. The couch stands against the wall behind the mic, its front edge ca. 18 behind the mic. It is drawn centred on the mic's centre line because its sideways position is not measured, and the backrest strip is drawn, not measured.</figcaption>
+    <figcaption>Top view to scale, turned so it lines up with the side view below: wall behind the speakers on the left, left side wall at the bottom. The table stands 5.1 to 5.6 from the wall; its top ends flush with the box fronts, with a step of 2.9 around it except at the back. The couch stands against the wall behind the mic, its front edge ca. 170 from the wall behind the speakers. The mic as set lies ca. 2 short of that edge, within the edge's uncertainty of ca. ±7. It is drawn centred on the mic's centre line because its sideways position is not measured, and the backrest strip is drawn, not measured.</figcaption>
   </figure>
 
   <figure>
-    <svg viewBox="-36 0 432 300" role="img" aria-label="Side view from the left wall to scale: table 76.4 cm, box standing on the table, woofer 90.7 cm above floor, mic at the same height 100 cm in front, carpet, couch against the far wall with seat 40 cm and back cushions 80 cm above floor, ceiling 262 cm">
+    <svg viewBox="-36 0 432 300" role="img" aria-label="Side view from the left wall to scale: table 76.4 cm, box standing on the table, woofer 90.7 cm above floor, mic set 105 cm high ca. 117 cm in front, planned point at woofer height 100 cm in front dashed, carpet, couch against the far wall with seat 40 cm and back cushions 80 cm above floor, ceiling 262 cm">
       <defs>
         <marker id="b" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L6 3L0 6z" fill="currentColor"/></marker>
         <pattern id="h2" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="currentColor" stroke-width=".9" opacity=".5"/></pattern>
@@ -163,8 +165,8 @@ code{font-size:14px}
       <text x="204" y="264" font-size="8.5">40</text>
       <line x1="330" y1="200" x2="330" y2="280" stroke="currentColor" stroke-width=".8" marker-start="url(#b)" marker-end="url(#b)"/>
       <text x="326" y="222" text-anchor="end" font-size="8.5">80</text>
-      <line x1="340" y1="189.3" x2="360" y2="189.3" stroke="currentColor" stroke-width=".6" stroke-dasharray="2 2"/>
-      <text x="336" y="193" text-anchor="end" font-size="7">mic height, ca. 11 above cushions</text>
+      <line x1="340" y1="175" x2="360" y2="175" stroke="currentColor" stroke-width=".6" stroke-dasharray="2 2"/>
+      <text x="336" y="179" text-anchor="end" font-size="7">mic height, ca. 25 above cushions</text>
 
       <!-- table and box -->
       <rect x="5.35" y="203.6" width="46.55" height="3" fill="currentColor" opacity=".35"/>
@@ -178,56 +180,56 @@ code{font-size:14px}
       <text x="40.15" y="155" text-anchor="middle" font-size="8.5">43.3</text>
 
       <!-- woofer, mic, direct and reflected paths -->
-      <line x1="51.9" y1="189.3" x2="151.9" y2="189.3" stroke="var(--acc)" stroke-width="1.4"/>
-      <polyline points="51.9,189.3 101.9,276 151.9,189.3" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="4 3" opacity=".7"/>
-      <polyline points="51.9,189.3 101.9,18 151.9,189.3" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="4 3" opacity=".45"/>
+      <line x1="51.9" y1="189.3" x2="168.5" y2="175" stroke="var(--acc)" stroke-width="1.4"/>
+      <polyline points="51.9,189.3 105.9,276 168.5,175" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="4 3" opacity=".7"/>
+      <polyline points="51.9,189.3 112.7,18 168.5,175" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="4 3" opacity=".45"/>
       <circle cx="51.9" cy="189.3" r="3" fill="var(--acc)"/>
       <!-- usable mic zone: 70 to 110 in front, 80 to 130 above floor -->
       <rect x="121.9" y="150" width="40" height="50" fill="var(--acc)" fill-opacity=".25" stroke="var(--acc)" stroke-width=".6"/>
-      <circle cx="151.9" cy="189.3" r="4" fill="none" stroke="var(--acc)" stroke-width="1.8"/>
-      <text x="151.9" y="179" text-anchor="middle" font-size="10" font-weight="600">mic</text>
-      <text x="101.9" y="184" text-anchor="middle" font-size="8.5">100</text>
+      <circle cx="151.9" cy="189.3" r="4" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2 2" opacity=".6"/>
+      <circle cx="168.5" cy="175" r="4" fill="var(--bg)" stroke="var(--acc)" stroke-width="1.8"/>
+      <text x="176" y="170" font-size="10" font-weight="600">mic, as set</text>
+      <text x="110" y="176" text-anchor="middle" font-size="8.5">ca. 117</text>
       <text x="108" y="250" font-size="8.5">floor bounce</text>
       <text x="108" y="60" font-size="8.5">ceiling bounce</text>
 
       <!-- dimensions -->
-      <line x1="162" y1="189.3" x2="162" y2="276" stroke="currentColor" stroke-width=".8" marker-start="url(#b)" marker-end="url(#b)"/>
-      <text x="166" y="216" font-size="9">90.7</text>
+      <line x1="163.5" y1="175" x2="163.5" y2="276" stroke="currentColor" stroke-width=".8" marker-start="url(#b)" marker-end="url(#b)"/>
+      <text x="160.5" y="230" text-anchor="end" font-size="9">105</text>
       <line x1="29" y1="206.6" x2="29" y2="280" stroke="currentColor" stroke-width=".8" marker-start="url(#b)" marker-end="url(#b)"/>
       <text x="32" y="246" font-size="8">76.4</text>
       <line x1="60" y1="189.3" x2="60" y2="203.6" stroke="currentColor" stroke-width=".8" marker-start="url(#b)" marker-end="url(#b)"/>
       <text x="63" y="200" font-size="8">14.3</text>
-      <line x1="156" y1="150" x2="360" y2="150" stroke="currentColor" stroke-width=".8" marker-start="url(#b)" marker-end="url(#b)"/>
-      <text x="215" y="145" text-anchor="middle" font-size="9">ca. 208</text>
+      <line x1="173" y1="150" x2="360" y2="150" stroke="currentColor" stroke-width=".8" marker-start="url(#b)" marker-end="url(#b)"/>
+      <text x="266" y="145" text-anchor="middle" font-size="9">ca. 192</text>
     </svg>
-    <figcaption>Side view from the left wall, to scale. Out2 stands directly behind Out1 at the same height and depth, so it is hidden. The box stands directly on the table. The floor reflection lands on the carpet ca. 50 in front of the boxes. The couch stands against the wall behind the mic; the top of its back cushions is ca. 11 below the mic.</figcaption>
+    <figcaption>Side view from the left wall, to scale. Out2 stands directly behind Out1 at the same height and depth, so it is hidden. The box stands directly on the table. The floor reflection lands on the carpet ca. 50 in front of the boxes. The couch stands against the wall behind the mic; the top of its back cushions is ca. 25 below the mic as set.</figcaption>
   </figure>
 </div></section>
 
 <section class="band"><div class="wrap">
   <h2>Mic position</h2>
   <table class="stack">
-    <thead><tr><th>Axis</th><th>Set to</th><th>Measured from</th><th>Fine within</th></tr></thead>
+    <thead><tr><th>Axis</th><th>Planned</th><th>As set</th><th>Measured from</th><th>Fine within</th></tr></thead>
     <tbody>
-      <tr><td>Front to back</td><td>100</td><td>front panels of the boxes, square to them</td><td>70 to 110 in front of the couch; over the couch only if raised to ca. 110</td></tr>
-      <tr><td>Sideways</td><td>centre line, 76.25</td><td>either side edge of the table top; then shift until readings 3 and 4 agree</td><td>readings 3 and 4 within 0.7, for the timing test only</td></tr>
-      <tr><td>Height</td><td>90.7 (14.3 above the table top)</td><td>floor to capsule centre, same as the woofer centres</td><td>80 to 130</td></tr>
-      <tr><td>Aim</td><td>horizontal, at the midpoint between the woofers</td><td>capsule axis</td><td>—</td></tr>
+      <tr><td>Front to back</td><td>100</td><td>ca. 117, from readings 3, 4 and the height</td><td>front panels of the boxes, square to them</td><td>70 to 110 in front of the couch; over the couch only if raised to ca. 110</td></tr>
+      <tr><td>Sideways</td><td>centre line, 76.25</td><td>15.0 toward Out1</td><td>either side edge of the table top; then shift until readings 3 and 4 agree</td><td>readings 3 and 4 within 0.7, for the timing test only</td></tr>
+      <tr><td>Height</td><td>90.7 (14.3 above the table top)</td><td>105</td><td>floor to capsule centre, same as the woofer centres</td><td>80 to 130</td></tr>
+      <tr><td>Aim</td><td>horizontal, at the midpoint between the woofers</td><td>not measured</td><td>capsule axis</td><td>—</td></tr>
     </tbody>
   </table>
-  <p class="note">The green box in both views marks where the mic can go. Anywhere inside it, the first reflection arrives 2.5 to 2.8 ms after the direct sound, so the measurement is free of reflections down to ca. 360 to 400 Hz. That limit comes from the bare wall behind the speakers, whatever the mic position, so a different position gains nothing worth having. Closer than 70, the off-axis angle grows quickly (43° at 70, 52° at 50). Below 80 high, the floor reflection arrives earlier. Over the couch works acoustically too. At 150 in front and 110 high, the first reflection stays at 2.75 ms and the off-axis angle drops to 23°. At woofer height, though, the floor reflection arrives earlier the further back the mic goes (2.35 ms at 150), and a stand on the cushions can shift. Above the cushions only matters right at the backrest. Sideways, the acoustics allow far more than the 0.7. That limit only keeps both woofers equally far from the mic, so case A5 can expect a proposed delay of 0. The planned point (100 in front, 90.7 high) gives 2.76 ms. The couch adds no early reflection, because its front face ends at 40 and its seat lies behind the mic.</p>
+  <p class="note">The green box in both views marks where the mic can go. Anywhere inside it, the first reflection arrives 2.5 to 2.8 ms after the direct sound, so the measurement is free of reflections down to ca. 360 to 400 Hz. That limit comes from the bare wall behind the speakers, whatever the mic position, so a different position gains nothing worth having. Closer than 70, the off-axis angle grows quickly (43° at 70, 52° at 50). Below 80 high, the floor reflection arrives earlier. Over the couch works acoustically too. At 150 in front and 110 high, the first reflection stays at 2.75 ms and the off-axis angle drops to 23°. At woofer height, though, the floor reflection arrives earlier the further back the mic goes (2.35 ms at 150), and a stand on the cushions can shift. Above the cushions only matters right at the backrest. Sideways, the acoustics allow far more than the 0.7. That limit only keeps both woofers equally far from the mic, so case A5 can expect a proposed delay of 0. The planned point (100 in front, 90.7 high) gives 2.76 ms. The mic as set lies just beyond the green box, which ends at the couch front, and 15 to the side of the centre line. It gives 2.69 ms for Out2 and 2.90 ms for Out1, with the box axes 23° (Out1) and 34° (Out2) to the side and 6° below. The couch adds no early reflection, because its front face ends at 40 and its seat lies behind the mic.</p>
   <p class="note"><b>Couch clearance:</b> the capsule stays 18 from the couch front at 100 and 8 at 110. Whatever holds the mic has to fit into that gap as well. On a tripod, put one leg towards the speakers and keep the other two off the couch. On a chair, let the seat reach towards the speakers. A seat up to ca. 50 deep stays short of the point where a reflection off it would reach the mic, ca. 59 in front of the capsule.</p>
 </div></section>
 
 <section class="band"><div class="wrap">
-  <h2>Missing</h2>
+  <h2>Open</h2>
   <table class="stack">
     <thead><tr><th>No.</th><th>Measure</th><th>When</th></tr></thead>
     <tbody>
-      <tr><td class="miss">3</td><td>Mic capsule to Out1 woofer centre, tape</td><td>after mic setup</td></tr>
-      <tr><td class="miss">4</td><td>Mic capsule to Out2 woofer centre, tape; must agree with 3 within 0.7</td><td>after mic setup</td></tr>    </tbody>
+      <tr><td class="miss">3, 4</td><td>Readings differ by 15.0, limit 0.7: measure the arrival difference in the first solo takes (expected 21.0 samples, Out1 earlier), then centre the mic to 0 ±1 sample or keep the offset as the expected value of case A5</td><td>after wiring</td></tr>    </tbody>
   </table>
-  <p class="note">Measured values, their uncertainty and every derived value: <code>bin/console sdwa5-dsp:rig-geometry</code> on <code>tests/fixtures/home-bose/geometry.json</code>.</p>
+  <p class="note">Measured values, their uncertainty and every derived value: <code>bin/console sdwa5-dsp:rig-geometry</code> on <code>tests/fixtures/home-bose/geometry.json</code>. The command still assumes the mic at woofer height and 100 in front, so its reflection values describe the planned point, not the mic as set.</p>
 </div></section>
 
 </body>
