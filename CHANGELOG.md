@@ -57,6 +57,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - gitleaks 8.30.1 is verified against its committed SHA-256 before extraction or installation.
 - The README describes CI dependency maintenance.
 
+## [1.9.1] - 2026-12-08
+
+### Changed
+
+- Session plots: a legend above every chart, captions without colour names.
+- Session plots: arrivals as a strip plot of the deviation from the tape-measure prediction, rows for the first
+  sound and the loudest moment, mean ± σ per take group, values per take listed under it, plain-language caption.
+- Session plots: A2 gets the spread over the takes per frequency with the 0.5 dB pass mark, A3 the deviation from
+  the prediction with the ±1 dB pass mark, each as a smaller chart under the main one.
+
+### Added
+
+- `SessionReport::spread()` and `SessionReport::meanAndSigma()`.
+
 ## [1.9.0] - 2026-12-08
 
 ### Added

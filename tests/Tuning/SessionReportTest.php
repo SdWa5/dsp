@@ -54,6 +54,26 @@ final class SessionReportTest extends TestCase
         self::assertSame([log10(1000), -1.0], $smoothed[0]);
     }
 
+    public function testSpreadIsHighestMinusLowestPerPoint(): void
+    {
+        $spread = SessionReport::spread([
+            [[3.0, -1.0], [3.1, 2.0]],
+            [[3.0, 0.5], [3.1, 2.0]],
+            [[3.0, -0.2], [3.1, 1.0]],
+        ]);
+
+        self::assertEqualsWithDelta([[3.0, 1.5], [3.1, 1.0]], $spread, 1e-9);
+    }
+
+    public function testMeanAndSampleSigma(): void
+    {
+        [$mean, $sigma] = SessionReport::meanAndSigma([2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0]);
+
+        self::assertEqualsWithDelta(5.0, $mean, 1e-9);
+        self::assertEqualsWithDelta(sqrt(32 / 7), $sigma, 1e-9);
+        self::assertSame([3.0, 0.0], SessionReport::meanAndSigma([3.0]));
+    }
+
     /**
      * A shot on the 1/48-octave grid from ca. 20 Hz to 20 kHz, dB by point index.
      *

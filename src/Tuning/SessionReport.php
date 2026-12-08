@@ -18,7 +18,8 @@ use Maantje\Charts\YAxis;
  * the coherence of the two capture channels, from the take fixtures of one or more session directories.
  *
  * Each section is a chart as SVG with a caption naming its pass mark, or null with a note when its takes are
- * missing. The numbers stay in docs/measurements.md; this only draws them. Frequency axes are log10(Hz), because
+ * missing, and a legend of its marks (kind line, faded, dash or dot) that the page draws above the chart. The
+ * numbers stay in docs/measurements.md; this only draws them. Frequency axes are log10(Hz), because
  * the chart library has no log axis.
  */
 final class SessionReport
@@ -37,6 +38,10 @@ final class SessionReport
 
     private const WIDTH = 860;
     private const HEIGHT = 360;
+    private const SMALL_HEIGHT = 220;
+    /** Top of the spread chart under A2 and the half range of the deviation chart under A3 */
+    private const SPREAD_MAX_DB = 3.0;
+    private const RESIDUAL_MAX_DB = 3.0;
     private const OUT1 = '#2a78b8';
     private const OUT2 = '#d9822b';
     private const MARK = '#7a7a7a';
@@ -76,7 +81,7 @@ final class SessionReport
     }
 
     /**
-     * @return list<array{id: string, title: string, caption: string, svg: string|null, note: string|null, list: list<string>}>
+     * @return list<array{id: string, title: string, caption: string, svg: string|null, note: string|null, list: list<string>, legend: list<array{color: string, label: string, kind: string}>}>
      */
     public function sections(): array
     {
@@ -90,34 +95,45 @@ final class SessionReport
     }
 
     /**
-     * @return array{id: string, title: string, caption: string, svg: string|null, note: string|null, list: list<string>}
+     * @return array{id: string, title: string, caption: string, svg: string|null, note: string|null, list: list<string>, legend: list<array{color: string, label: string, kind: string}>}
      */
     private function repeatability(): array
     {
         $names = $this->named('/^a2-full-\d+$/');
-        $section = self::section('repeatability', 'A2 repeatability', '1/12-octave smoothed |H| of Out1 (blue) and Out2 (orange) over the five full takes. Only 1 to 8 kHz (between the dashed lines) is evaluated; the headset mic is deaf below ca. 200 Hz, so the faded parts are no evidence. Pass: every third-octave band from 1 to 8 kHz within 0.5 dB.');
+        $section = self::section('repeatability', 'A2 repeatability', \sprintf('1/12-octave smoothed |H| of both ways over the five full takes. Only 1 to 8 kHz is evaluated; the headset mic is deaf below ca. 200 Hz, so the faded parts are no evidence. Lower chart: the spread over the takes (highest minus lowest) per point, clipped at %s dB. Pass: every third-octave band from 1 to 8 kHz within 0.5 dB; at 1/12 octave the spread reads somewhat higher than in bands.', self::number(self::SPREAD_MAX_DB)));
         if ([] === $names) {
             return [...$section, 'note' => 'No a2-full-* takes in these directories.'];
         }
-        $lines = [];
-        foreach ($names as $name) {
-            foreach ([0 => self::OUT1, 1 => self::OUT2] as $k => $color) {
-                $points = self::smoothed($this->takes[$name]['shots'][$k], from: self::PLOT_FROM_HZ, to: self::PLOT_TO_HZ);
+        $lines = $spreadLines = [];
+        foreach ([0 => self::OUT1, 1 => self::OUT2] as $k => $color) {
+            $perTake = [];
+            foreach ($names as $name) {
+                $perTake[] = $points = self::smoothed($this->takes[$name]['shots'][$k], from: self::PLOT_FROM_HZ, to: self::PLOT_TO_HZ);
                 array_push($lines, ...self::faded($points, $color, 1, self::FROM_HZ, self::TO_HZ));
             }
+            $spread = self::clipped(self::spread($perTake), 0.0, self::SPREAD_MAX_DB);
+            array_push($spreadLines, ...self::faded($spread, $color, 2, self::FROM_HZ, self::TO_HZ));
         }
+        $marks = self::bandMarks(self::FROM_HZ, self::TO_HZ);
+        $svg = self::frequencyChart($lines, 'dB', $marks)
+            .self::frequencyChart($spreadLines, 'dB', $marks, 0.0, self::SPREAD_MAX_DB, [self::passLine(0.5)], self::SMALL_HEIGHT, 6);
 
-        return [...$section, 'svg' => self::frequencyChart($lines, 'dB', self::bandMarks(self::FROM_HZ, self::TO_HZ))];
+        return [...$section, 'svg' => $svg, 'legend' => [
+            self::key(self::OUT1, 'Out1 (low way), one line per take'),
+            self::key(self::OUT2, 'Out2 (high way), one line per take'),
+            self::key(self::OUT1.self::FADED, 'outside the evaluated band', 'faded'),
+            self::key(self::MARK, 'evaluated band 1 to 8 kHz; in the lower chart the 0.5 dB pass mark', 'dash'),
+        ]];
     }
 
     /**
      * Measured minus predicted as in HomeBoseTest::testA3CutMatchesThePrediction.
      *
-     * @return array{id: string, title: string, caption: string, svg: string|null, note: string|null, list: list<string>}
+     * @return array{id: string, title: string, caption: string, svg: string|null, note: string|null, list: list<string>, legend: list<array{color: string, label: string, kind: string}>}
      */
     private function cut(): array
     {
-        $section = self::section('cut', 'A3 planted cut', 'Measured change of Out1, 1/12-octave smoothed (blue), against the change Chain::output predicts (black), ±1 dB around it in grey where evaluated (1 to 8 kHz, between the outer dashed lines; faded outside); the planted peak sits at 2520 Hz. Pass: every third-octave band from 1 to 8 kHz within 1 dB.');
+        $section = self::section('cut', 'A3 planted cut', 'Change of Out1 between take a2-full-1 and take a3-cut, which adds a −6 dB PEQ at 2520 Hz: measured, 1/12-octave smoothed, against what Chain::output predicts. Lower chart: measured minus predicted, clipped at ±3 dB. Pass: every third-octave band from 1 to 8 kHz within 1 dB of the prediction.');
         if (!isset($this->takes['a3-cut'], $this->takes['a2-full-1'])) {
             return [...$section, 'note' => 'Needs the takes a3-cut and a2-full-1.'];
         }
@@ -148,6 +164,22 @@ final class SessionReport
             }
         }
 
+        $residual = [];
+        foreach ($measured as $i => [$x, $db]) {
+            $residual[] = [$x, $db - $predicted[$i][1]];
+        }
+        $residual = self::clipped($residual, -self::RESIDUAL_MAX_DB, self::RESIDUAL_MAX_DB);
+        $deviation = self::frequencyChart(
+            self::faded($residual, self::OUT1, 2, self::FROM_HZ, self::TO_HZ),
+            'dB',
+            self::bandMarks(self::FROM_HZ, self::TO_HZ),
+            -self::RESIDUAL_MAX_DB,
+            self::RESIDUAL_MAX_DB,
+            [self::passLine(-1.0), self::passLine(1.0)],
+            self::SMALL_HEIGHT,
+            6,
+        );
+
         return [...$section, 'svg' => self::frequencyChart([
             new Line($upper, size: 1, color: self::MARK),
             new Line($lower, size: 1, color: self::MARK),
@@ -156,19 +188,26 @@ final class SessionReport
         ], 'dB', [
             ...self::bandMarks(self::FROM_HZ, self::TO_HZ),
             new XAxisLineAnnotation(x: log10(2520.0), color: self::MARK, size: 1, dash: '4 4', labelBackgroundColor: 'none'),
-        ])];
+        ]).$deviation, 'legend' => [
+            self::key(self::OUT1, 'measured change'),
+            self::key(self::OUT1.self::FADED, 'measured, outside the evaluated band', 'faded'),
+            self::key('currentColor', 'predicted change'),
+            self::key(self::MARK, 'prediction ± 1 dB'),
+            self::key(self::MARK, 'evaluated band 1 to 8 kHz and the planted 2520 Hz; in the lower chart the ±1 dB pass mark', 'dash'),
+        ]];
     }
 
     /**
-     * @return array{id: string, title: string, caption: string, svg: string|null, note: string|null, list: list<string>}
+     * @return array{id: string, title: string, caption: string, svg: string|null, note: string|null, list: list<string>, legend: list<array{color: string, label: string, kind: string}>}
      */
     private function arrivals(): array
     {
+        $reference = $this->geometryOffset ?? 0.0;
         $section = self::section('arrivals', 'Arrivals', \sprintf(
-            'Out2 minus Out1 per take in samples, by first arrival (onset, blue) and by strongest peak (orange)%s. Since 1.6.0 align searches around the onsets. Crossover takes (c1-xo) add the group delay of the 2520 Hz filters.',
-            null === $this->geometryOffset ? '' : \sprintf('; the dashed line is the geometry, %+.0f samples', $this->geometryOffset),
+            'Each take plays Out1 alone, then Out2 alone, and times when the sound of each box reaches the mic. A dot is how much later Out2 arrived than Out1, minus what the tape measure predicts (%s); 0 means the timing matches the room geometry. The time is read two ways: the first sound of the box (top row, what align uses since 1.6.0) and its loudest moment (bottom row), which for Out1 is a wall reflection ca. 7 ms after its direct sound. 48 samples are 1 ms. Each dot is a take, nudged up or down only so they do not hide each other; the bar under a row spans the mean ± one standard deviation σ of a take group. Crossover takes (c1-xo) add the delay of the 2520 Hz filters.',
+            null === $this->geometryOffset ? 'no geometry reading yet, so 0' : \sprintf('Out2 is farther from the mic, %+.0f samples', $this->geometryOffset),
         ));
-        $names = $onsets = $peaks = $missing = [];
+        $dots = $values = $rows = $missing = $groups = [];
         foreach ($this->takes as $name => $take) {
             if (!self::twoWays($take)) {
                 continue;
@@ -180,34 +219,60 @@ final class SessionReport
                 }
                 continue;
             }
-            $x = \count($names);
-            $names[] = $name;
-            $onsets[] = new Point($x, $b['onset'] - $a['onset'], self::OUT1, 6);
+            $jitter = ((\count($rows) % 7) - 3) * 0.09;
+            $onset = $b['onset'] - $a['onset'] - $reference;
+            $dots[] = new Point($onset, 1 + $jitter, self::OUT1, 6);
+            $group = preg_replace('/-\d+$/', '', $name) ?? $name;
+            $groups[$group][1][] = $onset;
+            $values[] = $onset;
+            $row = \sprintf('%s: first sound %+.0f', $name, $onset);
             if (isset($a['delay'], $b['delay'])) {
-                $peaks[] = new Point($x, $b['delay'] - $a['delay'], self::OUT2, 6);
+                $peak = $b['delay'] - $a['delay'] - $reference;
+                $dots[] = new Point($peak, $jitter, self::OUT2, 6);
+                $groups[$group][0][] = $peak;
+                $values[] = $peak;
+                $row .= \sprintf(', loudest %+.0f', $peak);
             }
+            $rows[] = $row;
         }
-        if ([] === $names) {
+        if ([] === $rows) {
             return [...$section, 'note' => 'No take with an onset on both ways.'];
         }
-        $annotations = null === $this->geometryOffset ? [] : [new YAxisLineAnnotation(y: $this->geometryOffset, color: self::MARK, size: 1, dash: '4 4', labelBackgroundColor: 'none')];
+        $bars = $stats = [];
+        foreach ($groups as $group => $byRow) {
+            $parts = [];
+            foreach ([1 => ['first sound', self::OUT1], 0 => ['loudest', self::OUT2]] as $y => [$label, $color]) {
+                if (!isset($byRow[$y])) {
+                    continue;
+                }
+                [$mean, $sigma] = self::meanAndSigma($byRow[$y]);
+                $level = $y - 0.4;
+                $bars[] = new Line([[$mean - $sigma, $level], [$mean + $sigma, $level]], size: 4, color: $color);
+                $bars[] = new Line([[$mean, $level - 0.06], [$mean, $level + 0.06]], size: 2, color: $color);
+                $parts[] = \sprintf('%s mean %+.1f, σ %.1f', $label, $mean, $sigma);
+            }
+            $stats[] = \sprintf('%s (%d takes): %s', $group, \count($byRow[1]), implode('; ', $parts));
+        }
 
         return [
             ...$section,
-            'svg' => self::takeChart($names, [$onsets, $peaks], 'samples', $annotations),
-            'list' => array_map(static fn (string $n): string => "$n: no clear arrival on a way", $missing),
+            'svg' => self::stripChart($dots, $values, $bars),
+            'list' => [...$stats, ...$rows, ...array_map(static fn (string $n): string => "$n: no clear arrival on a way", $missing)],
+            'legend' => [
+                self::key(self::OUT1, 'first sound of a box (onset)', 'dot'),
+                self::key(self::OUT2, 'loudest moment (peak)', 'dot'),
+                self::key(self::MARK, 'mean ± σ per take group (a2-full, c1-xo), under its row'),
+                self::key(self::MARK, null === $this->geometryOffset ? 'zero' : 'tape-measure prediction', 'dash'),
+            ],
         ];
     }
 
     /**
-     * @return array{id: string, title: string, caption: string, svg: string|null, note: string|null, list: list<string>}
+     * @return array{id: string, title: string, caption: string, svg: string|null, note: string|null, list: list<string>, legend: list<array{color: string, label: string, kind: string}>}
      */
     private function align(): array
     {
-        $section = self::section('align', 'Align per take', \sprintf(
-            'What align would do for each crossover take with nothing planted: shift Out2 by S samples (y) so both ways add up best at the crossover, blue keeping its polarity, orange also inverting it. The takes repeat one setup, so a mic that can judge alignment gives the same dot every time; dashed: the first answer ± %.0f samples. Inverting and shifting half a period (ca. 10 samples at 2.5 kHz) sound nearly the same, so two dots that far apart in different colours are one answer the mic cannot tell apart.',
-            self::ALIGN_TOLERANCE,
-        ));
+        $section = self::section('align', 'Align per take', 'What align would do for each crossover take with nothing planted: shift Out2 by S samples (y) so both ways add up best at the crossover, keeping or also inverting its polarity. The takes repeat one setup, so a mic that can judge alignment gives the same dot every time. Inverting and shifting half a period (ca. 10 samples at 2.5 kHz) sound nearly the same, so two dots that far apart in different colours are one answer the mic cannot tell apart.');
         $names = $points = $refused = [];
         $first = null;
         foreach ($this->named(self::ALIGN_TAKES) as $name) {
@@ -234,15 +299,19 @@ final class SessionReport
             $band[] = new YAxisLineAnnotation(y: $first + $side * self::ALIGN_TOLERANCE, color: self::MARK, size: 1, dash: '4 4', labelBackgroundColor: 'none');
         }
 
-        return [...$section, 'svg' => self::takeChart($names, [$points], 'samples', $band), 'list' => $refused];
+        return [...$section, 'svg' => self::takeChart($names, [$points], 'samples', $band), 'list' => $refused, 'legend' => [
+            self::key(self::OUT1, 'shift only', 'dot'),
+            self::key(self::OUT2, 'shift and invert Out2', 'dot'),
+            self::key(self::MARK, \sprintf('first answer ± %.0f samples', self::ALIGN_TOLERANCE), 'dash'),
+        ]];
     }
 
     /**
-     * @return array{id: string, title: string, caption: string, svg: string|null, note: string|null, list: list<string>}
+     * @return array{id: string, title: string, caption: string, svg: string|null, note: string|null, list: list<string>, legend: list<array{color: string, label: string, kind: string}>}
      */
     private function micChannels(): array
     {
-        $section = self::section('mic-channels', 'Mic channels', 'Coherence γ² between the two capture channels per third octave: the headset as used in the takes (a2-full-2, blue) and the notebook mic (orange). Near 1 in every band means one capsule on both channels; falling with frequency means two capsules a few cm apart. The gate reads 1 to 4 kHz (between the dashed lines); faded outside.');
+        $section = self::section('mic-channels', 'Mic channels', 'Coherence γ² between the two capture channels per third octave: the headset as used in the takes (a2-full-2) and the built-in mic of the notebook. Near 1 in every band means one capsule on both channels; falling with frequency means two capsules a few cm apart. The gate reads 1 to 4 kHz; faded outside.');
         if (null === $this->micChannels) {
             return [...$section, 'note' => 'No mic-channels.json in these directories.'];
         }
@@ -257,15 +326,19 @@ final class SessionReport
             array_push($lines, ...self::faded($points, $color, 2, self::FROM_HZ, self::GATE_TO_HZ, 6.0));
         }
 
-        return [...$section, 'svg' => self::frequencyChart($lines, 'γ²', self::bandMarks(self::FROM_HZ, self::GATE_TO_HZ), 0.0, 1.0)];
+        return [...$section, 'svg' => self::frequencyChart($lines, 'γ²', self::bandMarks(self::FROM_HZ, self::GATE_TO_HZ), 0.0, 1.0), 'legend' => [
+            self::key(self::OUT1, 'headset mic'),
+            self::key(self::OUT2, 'notebook built-in mic'),
+            self::key(self::MARK, 'gate band 1 to 4 kHz', 'dash'),
+        ]];
     }
 
     /**
-     * @return array{id: string, title: string, caption: string, svg: string|null, note: string|null, list: list<string>}
+     * @return array{id: string, title: string, caption: string, svg: string|null, note: string|null, list: list<string>, legend: list<array{color: string, label: string, kind: string}>}
      */
     private static function section(string $id, string $title, string $caption): array
     {
-        return ['id' => $id, 'title' => $title, 'caption' => $caption, 'svg' => null, 'note' => null, 'list' => []];
+        return ['id' => $id, 'title' => $title, 'caption' => $caption, 'svg' => null, 'note' => null, 'list' => [], 'legend' => []];
     }
 
     /**
@@ -386,6 +459,101 @@ final class SessionReport
     }
 
     /**
+     * Highest minus lowest value per point over several lines on one x grid.
+     *
+     * @param list<list<array{float, float}>> $lines points as [x, value], same x in every line
+     *
+     * @return list<array{float, float}>
+     */
+    public static function spread(array $lines): array
+    {
+        $spread = [];
+        foreach ($lines[0] ?? [] as $i => [$x]) {
+            $column = array_map(static fn (array $line): float => $line[$i][1], $lines);
+            $spread[] = [$x, max($column) - min($column)];
+        }
+
+        return $spread;
+    }
+
+    /**
+     * @param list<array{float, float}> $points
+     *
+     * @return list<array{float, float}> the values held inside $low to $high
+     */
+    private static function clipped(array $points, float $low, float $high): array
+    {
+        return array_map(static fn (array $p): array => [$p[0], max($low, min($high, $p[1]))], $points);
+    }
+
+    private static function passLine(float $y): YAxisLineAnnotation
+    {
+        return new YAxisLineAnnotation(y: $y, color: self::MARK, size: 1, dash: '6 3', labelBackgroundColor: 'none');
+    }
+
+    /**
+     * Mean and sample standard deviation (n − 1), σ 0 for a single value.
+     *
+     * @param non-empty-list<float> $values
+     *
+     * @return array{float, float}
+     */
+    public static function meanAndSigma(array $values): array
+    {
+        $n = \count($values);
+        $mean = array_sum($values) / $n;
+        if (1 === $n) {
+            return [$mean, 0.0];
+        }
+        $squares = array_sum(array_map(static fn (float $v): float => ($v - $mean) ** 2, $values));
+
+        return [$mean, sqrt($squares / ($n - 1))];
+    }
+
+    /**
+     * One legend entry; kind is line, faded, dash or dot.
+     *
+     * @return array{color: string, label: string, kind: string}
+     */
+    private static function key(string $color, string $label, string $kind = 'line'): array
+    {
+        return ['color' => $color, 'label' => $label, 'kind' => $kind];
+    }
+
+    /**
+     * Dots on two rows, onset at y 1 and peak at y 0, against their deviation in samples, zero dashed.
+     *
+     * @param list<Point> $dots
+     * @param list<float> $values the dots' x
+     * @param list<Line>  $bars   statistics drawn under the rows
+     */
+    private static function stripChart(array $dots, array $values, array $bars = []): string
+    {
+        [$low, $high, $steps] = self::niceRange(min([0.0, ...$values]) - 2, max([0.0, ...$values]) + 2);
+        $step = ($high - $low) / $steps;
+        $ticks = array_map(static fn (int $i): float => $low + $i * $step, range(0, $steps));
+        $row = fn (float $y): string => abs($y - round($y)) > 0.01 ? '' : match ((int) round($y)) {
+            1 => 'first sound',
+            0 => 'loudest',
+            default => '',
+        };
+
+        return (new Chart(
+            width: self::WIDTH,
+            height: 260,
+            background: null,
+            color: 'currentColor',
+            fontSize: 13,
+            fontFamily: 'Inter, sans-serif',
+            grid: new Grid(lines: 4),
+            yAxis: new YAxis(minValue: -0.5, maxValue: 1.5, labelMargin: 80, formatter: $row),
+            xAxis: new XAxis(data: $ticks, title: 'Out2 later than predicted, samples (48 = 1 ms)', minValue: $low, maxValue: $high, annotations: [new XAxisLineAnnotation(x: 0.0, color: self::MARK, size: 1, dash: '4 4', labelBackgroundColor: 'none')], formatter: fn (float $v): string => SessionReport::number($v)),
+            series: [new Lines([...$bars, new Line($dots, size: 0)])],
+            bottomMargin: 55,
+        ))->render();
+    }
+
+    /**
      * Dashed vertical lines at both edges of the evaluated band.
      *
      * @return list<XAxisLineAnnotation>
@@ -409,17 +577,17 @@ final class SessionReport
     }
 
     /**
-     * @param list<Line>                $lines       points as [log10(Hz), value]
+     * @param list<Line>                $lines        points as [log10(Hz), value]
      * @param list<XAxisLineAnnotation> $annotations
+     * @param list<YAxisLineAnnotation> $yAnnotations
      */
-    private static function frequencyChart(array $lines, string $unit, array $annotations = [], ?float $min = null, ?float $max = null): string
+    private static function frequencyChart(array $lines, string $unit, array $annotations = [], ?float $min = null, ?float $max = null, array $yAnnotations = [], int $height = self::HEIGHT, int $steps = 5): string
     {
         [$from, $to] = [log10(self::PLOT_FROM_HZ), log10(self::PLOT_TO_HZ)];
         $values = array_merge(...array_map(static fn (Line $l): array => $l->yPoints(), $lines));
         if ([] === $values) {
             $values = [0.0];
         }
-        $steps = 5;
         if (null === $min || null === $max) {
             [$min, $max, $steps] = self::niceRange(min($values) - 0.2, max($values) + 0.2);
         }
@@ -430,9 +598,10 @@ final class SessionReport
 
         return self::render(
             new XAxis(data: $ticks, title: 'Hz', minValue: $from, maxValue: $to, annotations: $annotations, formatter: fn (float $x): string => SessionReport::hz($x)),
-            new YAxis(title: $unit, minValue: $min, maxValue: $max, characterSize: 8, formatter: fn (float $v): string => SessionReport::number($v)),
+            new YAxis(title: $unit, minValue: $min, maxValue: $max, characterSize: 8, annotations: $yAnnotations, formatter: fn (float $v): string => SessionReport::number($v)),
             [new Lines($lines)],
             $steps,
+            $height,
         );
     }
 
@@ -465,11 +634,11 @@ final class SessionReport
      * @param list<Lines> $series
      * @param int         $steps  grid lines, which are also the y labels
      */
-    private static function render(XAxis $x, YAxis $y, array $series, int $steps): string
+    private static function render(XAxis $x, YAxis $y, array $series, int $steps, int $height = self::HEIGHT): string
     {
         return (new Chart(
             width: self::WIDTH,
-            height: self::HEIGHT,
+            height: $height,
             background: null,
             color: 'currentColor',
             fontSize: 13,
