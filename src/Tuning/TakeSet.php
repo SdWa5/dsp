@@ -79,6 +79,7 @@ final readonly class TakeSet
                     'coherence' => (float) $b['coherence'],
                 ], array_values(array_filter((array) ($t['bands'] ?? []), 'is_array'))),
                 array_values(array_map(strval(...), (array) ($t['warnings'] ?? []))),
+                isset($t['onset']) ? (int) $t['onset'] : null,
             );
             $l = $shot['levels'];
             $levels[] = new Levels((float) ($l['rms'] ?? Levels::FLOOR), (float) ($l['peak'] ?? Levels::FLOOR), (int) ($l['clipped'] ?? 0), (int) ($l['samples'] ?? 0));

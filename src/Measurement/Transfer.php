@@ -27,6 +27,7 @@ final readonly class Transfer
      * @param list<float>                                                                           $coherence 0..1 per bin
      * @param list<array{hz: float, label: string, db: float, phase: float|null, coherence: float}> $bands     third octaves as in Spectrum::bands()
      * @param list<string>                                                                          $warnings
+     * @param int|null                                                                              $onset     first arrival within 6 dB of the strongest in samples, null without a clear peak
      */
     public function __construct(
         public int $rate,
@@ -43,6 +44,7 @@ final readonly class Transfer
         public array $coherence,
         public array $bands,
         public array $warnings = [],
+        public ?int $onset = null,
     ) {
     }
 
@@ -145,6 +147,7 @@ final readonly class Transfer
             'delay' => null === $this->delay ? null : round($this->delay, 2),
             'delay_ms' => null === ($ms = $this->delayMs()) ? null : round($ms, 3),
             'aligned' => round($this->aligned, 2),
+            'onset' => $this->onset,
             'polarity' => $this->polarity->value,
             'peak_phase' => null === $this->peakPhase ? null : round($this->peakPhase, 1),
             'peak_ratio' => round($this->peakRatio, 1),

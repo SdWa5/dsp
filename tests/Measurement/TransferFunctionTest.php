@@ -53,6 +53,36 @@ final class TransferFunctionTest extends TestCase
         self::assertEqualsWithDelta(0.0, $transfer->at(8000)['phase'], 2.0);
     }
 
+    public function testTheOnsetFindsADirectSoundWeakerThanItsReflection(): void
+    {
+        // Direct sound at 100 samples, 3 dB below a reflection at 400, as on the home Bose rig
+        $transfer = self::small(self::sum(
+            Signals::delay(self::reference(), 100),
+            Signals::delay(self::reference(), 400),
+            0.7,
+        ));
+
+        self::assertEqualsWithDelta(400.0, $transfer->delay, 0.5);
+        self::assertSame(100, $transfer->onset);
+    }
+
+    public function testTheOnsetIgnoresAnArrivalMoreThanSixDecibelsDown(): void
+    {
+        $transfer = self::small(self::sum(
+            Signals::delay(self::reference(), 100),
+            Signals::delay(self::reference(), 400),
+            0.4,
+        ));
+
+        self::assertSame(400, $transfer->onset);
+    }
+
+    public function testTheOnsetOfAPureDelayIsTheDelay(): void
+    {
+        self::assertSame(480, self::small(Signals::delay(self::reference(), 480))->onset);
+        self::assertSame(-200, self::small(Signals::delay(self::reference(), -200))->onset);
+    }
+
     public function testTheMeasuredChannelAhead(): void
     {
         $transfer = self::small(Signals::delay(self::reference(), -200));
@@ -216,6 +246,19 @@ final class TransferFunctionTest extends TestCase
         }
 
         return $out;
+    }
+
+    /**
+     * $first scaled by $gain plus $second.
+     *
+     * @param list<float> $first
+     * @param list<float> $second
+     *
+     * @return list<float>
+     */
+    private static function sum(array $first, array $second, float $gain): array
+    {
+        return array_map(static fn (float $a, float $b): float => $gain * $a + $b, $first, $second);
     }
 
     /**

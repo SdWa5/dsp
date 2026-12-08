@@ -38,11 +38,6 @@ intact Bose 301 Series II pair on the Rotel RA-820AX, driven by the notebook's s
    Use the PowerShell diffs and DuinoDCX definitions to verify parameter mappings and restoration.
    Confirm the USB-to-RS-232 adapter for the bridge and obtain Sepp's original scripts, SysEx snapshots
    and write journals if available.
-9. (proposal) Take the hint of `Align::solve()` from the onset of each arrival, the first envelope peak within
-   6 dB of the strongest, instead of the strongest peak (Automation, ca. 45 minutes). The search covers only one
-   period around the hint, and on the home Bose rig the strongest Out1 peak is a reflection 7 ms after the direct
-   sound, so the hint reads −323 samples where the onsets give +13 and the geometry +21 ± 2
-   ([home laptop rig](docs/measurements.md#home-laptop-rig-2026-12-08)). Test it on the `a2-full` fixtures.
 
 ## Simulation baseline
 

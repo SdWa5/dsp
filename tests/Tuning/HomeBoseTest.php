@@ -61,7 +61,7 @@ final class HomeBoseTest extends TestCase
             $bands = array_map(static fn (array $take): array => self::bands($take['shots'][$shot]), $takes);
             foreach (array_keys($bands[0]) as $label) {
                 $values = array_column($bands, $label);
-                self::assertLessThanOrEqual(0.5, max($values) - min($values), "spread of shot $shot at $label");
+                self::assertLessThanOrEqual(0.5, self::spread($values), "spread of shot $shot at $label");
             }
         }
 
@@ -90,6 +90,18 @@ final class HomeBoseTest extends TestCase
             self::assertEqualsWithDelta($predicted, $db - $base[$label], 1.0, "cut at $label");
         }
         self::assertEqualsWithDelta(-6.0, $predictedCut->db($hz['2.5kHz']) - $predictedBase->db($hz['2.5kHz']), 0.05);
+    }
+
+    /**
+     * @param list<float> $values
+     */
+    private static function spread(array $values): float
+    {
+        if ([] === $values) {
+            return \INF;
+        }
+
+        return max($values) - min($values);
     }
 
     /**

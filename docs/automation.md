@@ -357,8 +357,11 @@ so no drift correction is needed.
 - The magnitude includes the difference between the preamp gains of the two inputs, like `--relative`. Compare
   outputs recorded on the same pair of inputs.
 - The JSON file names `reference_input` and holds per channel a `transfer` with the lag, the delay in samples
-  and in ms, the delay the phase leaves out (`aligned`), the polarity, the phase and the ratio of the peak, the
-  mean coherence, the coherent range, the segments, the warnings and the bands.
+  and in ms, the delay the phase leaves out (`aligned`), the onset, the polarity, the phase and the ratio of the
+  peak, the mean coherence, the coherent range, the segments, the warnings and the bands.
+- The onset is the first envelope maximum within 6 dB of the peak, searched up to 20 ms before it, in whole
+  samples. It differs from the delay where a reflection outweighs the direct sound, as on a Bose 301 whose
+  strongest arrival came 7 ms after the direct sound ([home laptop rig](measurements.md#home-laptop-rig-2026-12-08)).
 - The FFT runs in plain PHP. `sdwa5-dsp:measure` and `sdwa5-dsp:autoeq` switch PHP's JIT on at their start
   (`App\Measurement\Jit`), which makes it about twice as fast where the JIT is set to `off` with a buffer, as
   in `.ddev/php/jit.ini`. One pair of a 10 s recording then takes about 2 s in ddev.
@@ -526,8 +529,8 @@ several positions by calling `system` once per mic position; each call adds a ta
 of the takes since the last apply or revert, because every write makes the earlier positions stale.
 
 `align` finds the crossing of the 1/6-octave smoothed magnitudes and minimises the coherence-weighted sum loss
-20·log10((|A| + |B|) / |A + B|) over one period of the crossing frequency around the arrival difference, for both
-polarities. `verify <step>` measures the shots of the step again and reports the deviation of the last one from
+20·log10((|A| + |B|) / |A + B|) over one period of the crossing frequency around the difference of the onsets, for
+both polarities. `verify <step>` measures the shots of the step again and reports the deviation of the last one from
 the predicted curve inside the step's range, after removing their mean offset, so only the shape counts. An inverted high pass often reads "polarity unclear" in `check`; `align` settles it.
 
 #### Correcting a proposal
