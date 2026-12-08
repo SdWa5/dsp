@@ -21,6 +21,11 @@
     <h2>{{ loop.index }}. {{ section.title }}</h2>
     {% if section.svg %}
     <figure>
+      {% if section.legend %}
+      <ul class="legend">
+        {% for key in section.legend %}<li><span class="sw {{ key.kind }}" style="--c:{{ key.color }}"></span>{{ key.label }}</li>{% endfor %}
+      </ul>
+      {% endif %}
       {{ section.svg|raw }}
       <figcaption>{{ section.caption }}</figcaption>
     </figure>
