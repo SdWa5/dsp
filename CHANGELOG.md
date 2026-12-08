@@ -57,6 +57,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - gitleaks 8.30.1 is verified against its committed SHA-256 before extraction or installation.
 - The README describes CI dependency maintenance.
 
+## [1.9.0] - 2026-12-08
+
+### Added
+
+- `SessionReport::smoothed()`: |H| from 1 to 8 kHz, power-averaged over 1/12 octave from a shot's points.
+
+### Changed
+
+- Session plots: repeatability and the planted cut at 1/12 octave instead of third-octave bands, the predicted cut
+  as a continuous curve; mic channel lines drawn curved.
+- Session plots: frequency axes span 20 Hz to 20 kHz, lines faded outside the evaluated band, its edges dashed.
+- Session plots: the align caption explains the dots and the invert or half-period ambiguity.
+
 ## [1.8.1] - 2026-12-08
 
 ### Changed
