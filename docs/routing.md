@@ -18,12 +18,21 @@ channel 2 carries the same capsule. The geometry is on [`home-rig.html`](home-ri
 
 ```mermaid
 block-beta
-    %% Layout: every top-level item is a block group of the same rows, and the tallest box of each group has
-    %% three lines, so the rows line up. A frame covers whole columns; a spanned box inside a group breaks the grid.
+    %% Layout: every top-level item is a block group, and the tallest box of each group has three lines, so the
+    %% rows line up. The header groups get the height of the box groups below them; ten leading breaks push each
+    %% header down to its frame. A frame covers whole columns; a spanned box inside a group breaks the grid.
     columns 11
+    block:hleft:5
+        columns 5
+        hC["<br><br><br><br><br><br><br><br><br><br>Computer"] space hP["<br><br><br><br><br><br><br><br><br><br>Processor"] space hV["<br><br><br><br><br><br><br><br><br><br>Converter"]
+    end
+    space
+    block:hright:5
+        columns 5
+        hA["<br><br><br><br><br><br><br><br><br><br>Amplifier"] space hT["<br><br><br><br><br><br><br><br><br><br>Transducer"] space hR["<br><br><br><br><br><br><br><br><br><br>Acoustics"]
+    end
     block:notebook:5
         columns 5
-        hC["Computer"] space hP["Processor"] space hV["Converter"]
         bridge["sdwa5-dsp<br>bridge on Demo<br>simulated 8x8"]
         space
         rig["LaptopRig<br>Chain::output()<br>no compressor"]
@@ -39,7 +48,6 @@ block-beta
     space
     block:open:5
         columns 5
-        hA["Amplifier"] space hT["Transducer"] space hR["Acoustics"]
         amp["Rotel<br>RA-820AX"]
         space
         spk["Bose 301<br>left and right"]
@@ -64,7 +72,7 @@ block-beta
     classDef open fill:none,stroke:none
     classDef device fill:none,stroke:#888,stroke-width:2px
     class hC,hP,hV,hA,hT,hR header
-    class open open
+    class open,hleft,hright open
     classDef devicename fill:none,stroke:none,font-style:italic
     class notebook device
     class nb devicename
@@ -79,12 +87,21 @@ amplifier drove the Achenbach 18 on Out6, most likely a TIP10000q channel.
 
 ```mermaid
 block-beta
-    %% Layout: every top-level item is a block group of the same rows, and the tallest box of each group has
-    %% three lines, so the rows line up. A frame covers whole columns; a spanned box inside a group breaks the grid.
+    %% Layout: every top-level item is a block group, and the tallest box of each group has three lines, so the
+    %% rows line up. The header groups get the height of the box groups below them; ten leading breaks push each
+    %% header down to its frame. A frame covers whole columns; a spanned box inside a group breaks the grid.
     columns 11
+    block:hleft:1
+        columns 1
+        hC["<br><br><br><br><br><br><br><br><br><br>Computer"]
+    end
+    space
+    block:hright:9
+        columns 9
+        hP["<br><br><br><br><br><br><br><br><br><br>Processor"] space hV["<br><br><br><br><br><br><br><br><br><br>Converter"] space hA["<br><br><br><br><br><br><br><br><br><br>Amplifier"] space hT["<br><br><br><br><br><br><br><br><br><br>Transducer"] space hR["<br><br><br><br><br><br><br><br><br><br>Acoustics"]
+    end
     block:computer:1
         columns 1
-        hC["Computer"]
         bridge["sdwa5-dsp<br>bridge in ddev<br>USB to the 8x8"]
         pc["Notebook"]
         rec["arecord<br>in ddev<br>48 kHz S32_LE"]
@@ -92,7 +109,6 @@ block-beta
     space
     block:open:9
         columns 9
-        hP["Processor"] space hV["Converter"] space hA["Amplifier"] space hT["Transducer"] space hR["Acoustics"]
         dsp["8x8<br>DSP, outputs<br>see below"]
         space:3
         amp["TIP10000q<br>MM14K #1, #4"]
@@ -121,7 +137,7 @@ block-beta
     classDef open fill:none,stroke:none
     classDef device fill:none,stroke:#888,stroke-width:2px
     class hC,hP,hV,hA,hT,hR header
-    class open open
+    class open,hleft,hright open
     classDef devicename fill:none,stroke:none,font-style:italic
     class computer device
     class pc devicename
