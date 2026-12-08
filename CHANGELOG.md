@@ -61,6 +61,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - gitleaks 8.30.1 is verified against its committed SHA-256 before extraction or installation.
 - The README describes CI dependency maintenance.
 
+## [1.10.0] - 2026-12-08
+
+### Added
+
+- `App\Tuning\Band`: chart series with a low line, a high line and the area between them filled.
+- `SessionReport::envelope()`: lowest, highest and mean per point over several lines.
+
+### Changed
+
+- Session plots: A2 draws per way the band from the lowest to the highest take with their mean; A3 draws the
+  prediction ± 1 dB and the scatter of the A2 takes around the measured change as filled bands.
+
+### Removed
+
+- `SessionReport::meanAndSigmaLines()`, replaced by `SessionReport::envelope()`.
+
 ## [1.9.2] - 2026-12-08
 
 ### Added

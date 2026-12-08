@@ -10,6 +10,7 @@ use Maantje\Charts\Grid;
 use Maantje\Charts\Line\Line;
 use Maantje\Charts\Line\Lines;
 use Maantje\Charts\Line\Point;
+use Maantje\Charts\Serie;
 use Maantje\Charts\XAxis;
 use Maantje\Charts\YAxis;
 
@@ -18,7 +19,7 @@ use Maantje\Charts\YAxis;
  * the coherence of the two capture channels, from the take fixtures of one or more session directories.
  *
  * Each section is a chart as SVG with a caption naming its pass mark, or null with a note when its takes are
- * missing, and a legend of its marks (kind line, faded, dash or dot) that the page draws above the chart. The
+ * missing, and a legend of its marks (kind line, faded, dash, dot or range) that the page draws above the chart. The
  * numbers stay in docs/measurements.md; this only draws them. Frequency axes are log10(Hz), because
  * the chart library has no log axis.
  */
@@ -44,9 +45,9 @@ final class SessionReport
     private const RESIDUAL_MAX_DB = 3.0;
     private const OUT1 = '#2a78b8';
     private const OUT2 = '#d9822b';
-    /** Lighter OUT1 and OUT2 for the mean ± σ lines */
-    private const OUT1_LIGHT = '#8fbbe0';
-    private const OUT2_LIGHT = '#ecbf94';
+    /** Hex alpha of a band's fill inside and outside the evaluated band */
+    private const BAND_FILL = '4d';
+    private const BAND_FILL_FADED = '1a';
     private const MARK = '#7a7a7a';
     private const GRID_LINES = 6;
     /** Hex alpha appended to a colour for the parts outside the evaluated band */
@@ -103,31 +104,28 @@ final class SessionReport
     private function repeatability(): array
     {
         $names = $this->named('/^a2-full-\d+$/');
-        $section = self::section('repeatability', 'A2 repeatability', \sprintf('1/12-octave smoothed |H| of both ways: the mean over the five full takes and, thin, the mean ± one standard deviation σ over the takes, σ averaged over 1/12 octave. Only 1 to 8 kHz is evaluated; the headset mic is deaf below ca. 200 Hz, so the faded parts are no evidence. Lower chart: the spread over the takes (highest minus lowest) per point, averaged over 1/12 octave, clipped at %s dB. Pass: every third-octave band from 1 to 8 kHz within 0.5 dB; at 1/12 octave the spread reads somewhat higher than in bands.', self::number(self::SPREAD_MAX_DB)));
+        $section = self::section('repeatability', 'A2 repeatability', \sprintf('1/12-octave smoothed |H| of both ways over the five full takes: the shaded band runs from the lowest to the highest take at each frequency, the line inside it is their mean. Only 1 to 8 kHz is evaluated; the headset mic is deaf below ca. 200 Hz, so the faded parts are no evidence. Lower chart: the spread over the takes (highest minus lowest) per point, averaged over 1/12 octave, clipped at %s dB. Pass: every third-octave band from 1 to 8 kHz within 0.5 dB; at 1/12 octave the spread reads somewhat higher than in bands.', self::number(self::SPREAD_MAX_DB)));
         if ([] === $names) {
             return [...$section, 'note' => 'No a2-full-* takes in these directories.'];
         }
-        $lines = $spreadLines = [];
-        foreach ([0 => [self::OUT1, self::OUT1_LIGHT], 1 => [self::OUT2, self::OUT2_LIGHT]] as $k => [$color, $light]) {
+        $lines = $bands = $spreadLines = [];
+        foreach ([0 => self::OUT1, 1 => self::OUT2] as $k => $color) {
             $perTake = $this->perTake($names, $k);
-            [$mean, $sigma] = self::meanAndSigmaLines($perTake);
-            foreach ([-1, 1] as $side) {
-                $edge = array_map(static fn (array $m, array $s): array => [$m[0], $m[1] + $side * $s[1]], $mean, $sigma);
-                array_push($lines, ...self::faded($edge, $light, 1, self::FROM_HZ, self::TO_HZ));
-            }
-            array_push($lines, ...self::faded($mean, $color, 2, self::FROM_HZ, self::TO_HZ));
+            $envelope = self::envelope($perTake);
+            array_push($bands, ...self::fadedBand(array_map(static fn (array $e): array => [$e[0], $e[1], $e[2]], $envelope), $color, self::FROM_HZ, self::TO_HZ));
+            array_push($lines, ...self::faded(array_map(static fn (array $e): array => [$e[0], $e[3]], $envelope), $color, 2, self::FROM_HZ, self::TO_HZ));
             $spread = self::clipped(self::averaged(self::spread($perTake)), 0.0, self::SPREAD_MAX_DB);
             array_push($spreadLines, ...self::faded($spread, $color, 2, self::FROM_HZ, self::TO_HZ));
         }
         $marks = self::bandMarks(self::FROM_HZ, self::TO_HZ);
-        $svg = self::frequencyChart($lines, 'dB', $marks)
+        $svg = self::frequencyChart($lines, 'dB', $marks, bands: $bands)
             .self::frequencyChart($spreadLines, 'dB', $marks, 0.0, self::SPREAD_MAX_DB, [self::passLine(0.5)], self::SMALL_HEIGHT, 6);
 
         return [...$section, 'svg' => $svg, 'legend' => [
             self::key(self::OUT1, 'Out1 (low way), mean of the takes'),
-            self::key(self::OUT1_LIGHT, 'Out1 mean ± σ'),
+            self::key(self::OUT1, 'Out1 lowest to highest take', 'range'),
             self::key(self::OUT2, 'Out2 (high way), mean of the takes'),
-            self::key(self::OUT2_LIGHT, 'Out2 mean ± σ'),
+            self::key(self::OUT2, 'Out2 lowest to highest take', 'range'),
             self::key(self::OUT1.self::FADED, 'outside the evaluated band', 'faded'),
             self::key(self::MARK, 'evaluated band 1 to 8 kHz; in the lower chart the 0.5 dB pass mark', 'dash'),
         ]];
@@ -140,7 +138,7 @@ final class SessionReport
      */
     private function cut(): array
     {
-        $section = self::section('cut', 'A3 planted cut', 'Change of Out1 between take a2-full-1 and take a3-cut, which adds a −6 dB PEQ at 2520 Hz: measured, 1/12-octave smoothed, against what Chain::output predicts. Thin around the measured line, from 1 to 8 kHz: ± σ of Out1 over the five full takes of A2, as the noise of one take, averaged over 1/12 octave. Lower chart: measured minus predicted, averaged over 1/12 octave, clipped at ±3 dB. Pass: every third-octave band from 1 to 8 kHz within 1 dB of the prediction.');
+        $section = self::section('cut', 'A3 planted cut', 'Change of Out1 between take a2-full-1 and take a3-cut, which adds a −6 dB PEQ at 2520 Hz: measured, 1/12-octave smoothed, against what Chain::output predicts. The blue band around the measured line, from 1 to 8 kHz, is how far the five full takes of A2 scatter around their mean (lowest to highest), as the noise of one take; the grey band is the prediction ± 1 dB. Lower chart: measured minus predicted, averaged over 1/12 octave, clipped at ±3 dB. Pass: every third-octave band from 1 to 8 kHz within 1 dB of the prediction.');
         if (!isset($this->takes['a3-cut'], $this->takes['a2-full-1'])) {
             return [...$section, 'note' => 'Needs the takes a3-cut and a2-full-1.'];
         }
@@ -150,7 +148,7 @@ final class SessionReport
         $predictedBase = Chain::output($baseTake['settings']['out1']);
         $cutPoints = self::smoothed($cutTake['shots'][0], from: self::PLOT_FROM_HZ, to: self::PLOT_TO_HZ);
         $basePoints = self::smoothed($baseTake['shots'][0], from: self::PLOT_FROM_HZ, to: self::PLOT_TO_HZ);
-        $measured = $predicted = $upper = $lower = [];
+        $measured = $predicted = $tolerance = [];
         if (array_column($cutPoints, 0) === array_column($basePoints, 0)) {
             foreach ($cutPoints as $i => [$x, $db]) {
                 $measured[] = [$x, $db - $basePoints[$i][1]];
@@ -166,20 +164,19 @@ final class SessionReport
             $change = $predictedCut->db($hz) - $predictedBase->db($hz);
             $predicted[] = [$x, $change];
             if ($hz >= self::FROM_HZ * 0.99 && $hz <= self::TO_HZ * 1.01) {
-                $upper[] = [$x, $change + 1.0];
-                $lower[] = [$x, $change - 1.0];
+                $tolerance[] = [$x, $change - 1.0, $change + 1.0];
             }
         }
 
-        $noise = [];
+        $bands = [new Band($tolerance, self::MARK.self::BAND_FILL_FADED, self::MARK)];
         $repeats = $this->perTake($this->named('/^a2-full-\d+$/'), 0);
         if (\count($repeats) > 1 && array_column($repeats[0], 0) === array_column($measured, 0)) {
-            [, $sigma] = self::meanAndSigmaLines($repeats);
-            foreach ([-1, 1] as $side) {
-                $edge = array_map(static fn (array $m, array $s): array => [$m[0], $m[1] + $side * $s[1]], $measured, $sigma);
-                $inside = array_values(array_filter($edge, static fn (array $p): bool => $p[0] >= log10(self::FROM_HZ * 0.99) && $p[0] <= log10(self::TO_HZ * 1.01)));
-                $noise[] = new Line($inside, size: 1, color: self::OUT1_LIGHT);
+            $noise = [];
+            foreach (self::envelope($repeats) as $i => [$x, $lowest, $highest, $mean]) {
+                $noise[] = [$x, $measured[$i][1] + $lowest - $mean, $measured[$i][1] + $highest - $mean];
             }
+            [, $inside] = self::split($noise, self::FROM_HZ, self::TO_HZ);
+            $bands[] = new Band($inside, self::OUT1.self::BAND_FILL, self::OUT1);
         }
         $residual = [];
         foreach ($measured as $i => [$x, $db]) {
@@ -198,20 +195,17 @@ final class SessionReport
         );
 
         return [...$section, 'svg' => self::frequencyChart([
-            new Line($upper, size: 1, color: self::MARK),
-            new Line($lower, size: 1, color: self::MARK),
             new Line($predicted, size: 2, color: 'currentColor'),
-            ...$noise,
             ...self::faded($measured, self::OUT1, 3, self::FROM_HZ, self::TO_HZ),
         ], 'dB', [
             ...self::bandMarks(self::FROM_HZ, self::TO_HZ),
             new XAxisLineAnnotation(x: log10(2520.0), color: self::MARK, size: 1, dash: '4 4', labelBackgroundColor: 'none'),
-        ]).$deviation, 'legend' => [
+        ], bands: $bands).$deviation, 'legend' => [
             self::key(self::OUT1, 'measured change'),
-            self::key(self::OUT1_LIGHT, 'measured ± σ of the A2 takes'),
+            self::key(self::OUT1, 'measured, shifted by the lowest and highest A2 take', 'range'),
             self::key(self::OUT1.self::FADED, 'measured, outside the evaluated band', 'faded'),
             self::key('currentColor', 'predicted change'),
-            self::key(self::MARK, 'prediction ± 1 dB'),
+            self::key(self::MARK, 'prediction ± 1 dB', 'range'),
             self::key(self::MARK, 'evaluated band 1 to 8 kHz and the planted 2520 Hz; in the lower chart the ±1 dB pass mark', 'dash'),
         ]];
     }
@@ -448,6 +442,50 @@ final class SessionReport
      */
     private static function faded(array $points, string $color, int $size, float $from, float $to, ?float $curve = null): array
     {
+        [$below, $inside, $above] = self::split($points, $from, $to);
+        $lines = [];
+        foreach ([[$below, $color.self::FADED], [$inside, $color], [$above, $color.self::FADED]] as [$part, $partColor]) {
+            if (\count($part) > 1) {
+                $lines[] = new Line($part, size: $size, color: $partColor, curve: $curve);
+            }
+        }
+
+        return $lines;
+    }
+
+    /**
+     * A band split at $from and $to Hz like faded(): filled and outlined inside, faintly outside.
+     *
+     * @param list<array{float, float, float}> $points [log10(Hz), low, high], ascending
+     * @param string                           $color  #rrggbb
+     *
+     * @return list<Band>
+     */
+    private static function fadedBand(array $points, string $color, float $from, float $to): array
+    {
+        [$below, $inside, $above] = self::split($points, $from, $to);
+        $bands = [];
+        foreach ([[$below, false], [$inside, true], [$above, false]] as [$part, $evaluated]) {
+            if (\count($part) > 1) {
+                $bands[] = new Band($part, $color.($evaluated ? self::BAND_FILL : self::BAND_FILL_FADED), $evaluated ? $color : $color.self::FADED);
+            }
+        }
+
+        return $bands;
+    }
+
+    /**
+     * Points below $from, from $from to $to, and above $to Hz; the outer parts share their edge point with the
+     * middle so the drawing has no gap.
+     *
+     * @template T of array{0: float}
+     *
+     * @param list<T> $points first element log10(Hz), ascending
+     *
+     * @return array{list<T>, list<T>, list<T>}
+     */
+    private static function split(array $points, float $from, float $to): array
+    {
         [$low, $high] = [log10($from) - 1e-9, log10($to) + 1e-9];
         $below = array_values(array_filter($points, static fn (array $p): bool => $p[0] < $low));
         $inside = array_values(array_filter($points, static fn (array $p): bool => $p[0] >= $low && $p[0] <= $high));
@@ -460,14 +498,8 @@ final class SessionReport
                 array_unshift($above, $inside[\count($inside) - 1]);
             }
         }
-        $lines = [];
-        foreach ([[$below, $color.self::FADED], [$inside, $color], [$above, $color.self::FADED]] as [$part, $partColor]) {
-            if (\count($part) > 1) {
-                $lines[] = new Line($part, size: $size, color: $partColor, curve: $curve);
-            }
-        }
 
-        return $lines;
+        return [$below, $inside, $above];
     }
 
     /**
@@ -503,23 +535,21 @@ final class SessionReport
     }
 
     /**
-     * Mean and sample standard deviation per point over several lines on one x grid, σ averaged over 1/12 octave.
+     * Lowest, highest and mean value per point over several lines on one x grid.
      *
      * @param list<list<array{float, float}>> $lines points as [x, value], same x in every line
      *
-     * @return array{list<array{float, float}>, list<array{float, float}>} mean line, σ line
+     * @return list<array{float, float, float, float}> [x, lowest, highest, mean]
      */
-    public static function meanAndSigmaLines(array $lines): array
+    public static function envelope(array $lines): array
     {
-        $mean = $sigma = [];
+        $envelope = [];
         foreach ($lines[0] ?? [] as $i => [$x]) {
             $column = array_map(static fn (array $line): float => $line[$i][1], $lines);
-            [$m, $s] = self::meanAndSigma($column);
-            $mean[] = [$x, $m];
-            $sigma[] = [$x, $s];
+            $envelope[] = [$x, min($column), max($column), array_sum($column) / \count($column)];
         }
 
-        return [$mean, self::averaged($sigma)];
+        return $envelope;
     }
 
     /**
@@ -575,7 +605,7 @@ final class SessionReport
     }
 
     /**
-     * One legend entry; kind is line, faded, dash or dot.
+     * One legend entry; kind is line, faded, dash, dot or range.
      *
      * @return array{color: string, label: string, kind: string}
      */
@@ -661,11 +691,15 @@ final class SessionReport
      * @param list<Line>                $lines        points as [log10(Hz), value]
      * @param list<XAxisLineAnnotation> $annotations
      * @param list<YAxisLineAnnotation> $yAnnotations
+     * @param list<Band>                $bands        drawn under the lines
      */
-    private static function frequencyChart(array $lines, string $unit, array $annotations = [], ?float $min = null, ?float $max = null, array $yAnnotations = [], int $height = self::HEIGHT, int $steps = 5): string
+    private static function frequencyChart(array $lines, string $unit, array $annotations = [], ?float $min = null, ?float $max = null, array $yAnnotations = [], int $height = self::HEIGHT, int $steps = 5, array $bands = []): string
     {
         [$from, $to] = [log10(self::PLOT_FROM_HZ), log10(self::PLOT_TO_HZ)];
         $values = array_merge(...array_map(static fn (Line $l): array => $l->yPoints(), $lines));
+        foreach ($bands as $band) {
+            array_push($values, $band->minValue(), $band->maxValue());
+        }
         if ([] === $values) {
             $values = [0.0];
         }
@@ -680,7 +714,7 @@ final class SessionReport
         return self::render(
             new XAxis(data: $ticks, title: 'Hz', minValue: $from, maxValue: $to, annotations: $annotations, formatter: fn (float $x): string => SessionReport::hz($x)),
             new YAxis(title: $unit, minValue: $min, maxValue: $max, characterSize: 8, annotations: $yAnnotations, formatter: fn (float $v): string => SessionReport::number($v)),
-            [new Lines($lines)],
+            [...$bands, new Lines($lines)],
             $steps,
             $height,
         );
@@ -712,7 +746,7 @@ final class SessionReport
     }
 
     /**
-     * @param list<Lines> $series
+     * @param list<Serie> $series
      * @param int         $steps  grid lines, which are also the y labels
      */
     private static function render(XAxis $x, YAxis $y, array $series, int $steps, int $height = self::HEIGHT): string
