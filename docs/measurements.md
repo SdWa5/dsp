@@ -740,10 +740,11 @@ tools/take-fixture.sh tests/fixtures/home-bose var/tuning/a3-cut.json
 The derived JSON of all 17 takes is in `tests/fixtures/home-bose/`, and `HomeBoseTest` checks it.
 [`home-sessions.html`](home-sessions.html) plots them: repeatability, the planted cut, the arrivals by onset and
 by peak, and the align solution per take. It is generated, so it is regenerated after new fixtures instead of
-edited:
+edited, and so is the HTML of this page after an edit of its source:
 
 ```bash
 ddev exec bin/console sdwa5-dsp:session-report tests/fixtures/home-bose --out=docs/home-sessions.html
+ddev exec bin/console sdwa5-dsp:render-docs
 ```
 
 The onsets of a2-full-1 to 5 and c1-xo-1 to 3 were added to the fixtures afterwards, from the recordings
@@ -762,6 +763,8 @@ re-analysed with 1.6.0, whose delays matched the fixtures exactly.
 - The broadband RMS of a headset take is room noise, because a muted take reads −48.9 dBFS against −50 dBFS
   with noise. A1b therefore compares |H| only.
 - γ² stays below 0.89 with the headset mic, so A3 compares third-octave bands instead of points with γ² ≥ 0.9.
+- The headset has one capsule on both capture channels. Take a2-full-2 reads −50.9 dBFS on each, correlation
+  0.999, and γ² between them is 0.996 to 0.999 from 1 to 4 kHz.
 - The impulse response of each Bose box shows up to six arrivals within 2 to 5 dB over 10 ms (direct and
   reflecting drivers, the room). The tool's delay takes the strongest one, which for Out1 is a reflection
   7 ms after the direct sound: Out2 − Out1 reads −323 samples, while the onsets show Out1 13 samples early and

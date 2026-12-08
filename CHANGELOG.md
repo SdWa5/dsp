@@ -46,6 +46,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - gitleaks 8.30.1 is verified against its committed SHA-256 before extraction or installation.
 - The README describes CI dependency maintenance.
 
+## [1.8.0] - 2026-12-08
+
+### Added
+
+- `sdwa5-dsp:render-docs`: Markdown pages of `docs/` as HTML with the tabs and GitHub's heading ids, links between
+  rendered pages rewritten to their HTML, Mermaid drawn in the browser; `league/commonmark`.
+- `docs/routing.md`: home laptop rig, bench rig and the signal chain inside the 8x8 as Mermaid diagrams.
+- Routing and rendered Measurements tabs.
+- `tests/fixtures/home-bose/mic-channels.json`: capture channel coherence of the headset as used in take a2-full-2
+  and of the notebook mic; the mic channels plot of the session report draws from 200 Hz.
+- A test that fails when a committed generated page in `docs/` is stale.
+
+### Changed
+
+- One tab partial for every page in `docs/`.
+
 ## [1.7.0] - 2026-12-08
 
 ### Added

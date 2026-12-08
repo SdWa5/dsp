@@ -1,0 +1,12 @@
+{#- One tab bar for every page in docs/; current is the file name of the page that includes it. -#}
+{%- set tabs = {
+    'home-rig.html': 'Rig geometry',
+    'routing.html': 'Routing',
+    'home-sessions.html': 'Session plots',
+    'measurements.html': 'Measurements',
+} -%}
+<nav class="tabs">
+{%- for href, label in tabs -%}
+<a href="{{ href }}"{% if href == current %} aria-current="page"{% endif %}>{{ label }}</a>
+{%- endfor -%}
+</nav>

@@ -1,0 +1,112 @@
+<?php
+
+namespace App\Command;
+
+use League\CommonMark\Environment\Environment as MarkdownEnvironment;
+use League\CommonMark\Event\DocumentParsedEvent;
+use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
+use League\CommonMark\Extension\CommonMark\Node\Inline\Link;
+use League\CommonMark\Extension\GithubFlavoredMarkdownExtension;
+use League\CommonMark\Extension\HeadingPermalink\HeadingPermalinkExtension;
+use League\CommonMark\MarkdownConverter;
+use Symfony\Component\Console\Attribute\AsCommand;
+use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Input\InputArgument;
+use Symfony\Component\Console\Input\InputInterface;
+use Symfony\Component\Console\Output\OutputInterface;
+use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Twig\Environment;
+
+/**
+ * Renders Markdown pages of docs/ as standalone HTML next to their source, with the docs tab bar and GitHub's
+ * heading ids. A link to another page rendered in the same run points at its HTML; Mermaid fences are drawn in
+ * the browser by Mermaid from a CDN.
+ */
+#[AsCommand('sdwa5-dsp:render-docs', 'Render Markdown pages of docs/ as HTML with the docs tabs')]
+final class RenderDocsCommand extends Command
+{
+    public const DEFAULT_PAGES = ['docs/measurements.md', 'docs/routing.md'];
+
+    private const LOCAL_PAGE = '/^([a-z0-9-]+)\.md(#.*)?$/';
+
+    public function __construct(
+        private readonly Environment $twig,
+        #[Autowire('%kernel.project_dir%')]
+        private readonly string $projectDir,
+    ) {
+        parent::__construct();
+    }
+
+    protected function configure(): void
+    {
+        $this->addArgument('pages', InputArgument::IS_ARRAY, 'Markdown sources', self::DEFAULT_PAGES);
+    }
+
+    protected function execute(InputInterface $input, OutputInterface $output): int
+    {
+        $sources = array_values(array_map($this->path(...), (array) $input->getArgument('pages')));
+        foreach ($sources as $source) {
+            if (!is_file($source)) {
+                $output->writeln(\sprintf('<error>No such page: %s</error>', $source));
+
+                return Command::FAILURE;
+            }
+        }
+
+        $names = array_map(static fn (string $source): string => basename($source, '.md'), $sources);
+        $converter = self::converter($names);
+
+        foreach ($sources as $source) {
+            $markdown = (string) file_get_contents($source);
+            $name = basename($source, '.md');
+            $body = $converter->convert($markdown)->getContent();
+            $html = $this->twig->render('report/markdown.html.twig', [
+                'name' => $name,
+                'title' => preg_match('/^# (.+)$/m', $markdown, $match) ? $match[1] : $name,
+                'body' => $body,
+                'mermaid' => str_contains($body, 'class="language-mermaid"'),
+            ]);
+            $out = \dirname($source).'/'.$name.'.html';
+            if (false === file_put_contents($out, $html)) {
+                throw new \RuntimeException(\sprintf('Cannot write %s.', $out));
+            }
+            $output->writeln(\sprintf('Wrote %s.', $out));
+        }
+
+        return Command::SUCCESS;
+    }
+
+    /**
+     * @param list<string> $names pages rendered in this run, whose .md links become .html links
+     */
+    private static function converter(array $names): MarkdownConverter
+    {
+        $environment = new MarkdownEnvironment([
+            'html_input' => 'escape',
+            'allow_unsafe_links' => false,
+            'heading_permalink' => [
+                'id_prefix' => '',
+                'fragment_prefix' => '',
+                'apply_id_to_heading' => true,
+                'insert' => 'none',
+            ],
+        ]);
+        $environment->addExtension(new CommonMarkCoreExtension());
+        $environment->addExtension(new GithubFlavoredMarkdownExtension());
+        $environment->addExtension(new HeadingPermalinkExtension());
+        $environment->addEventListener(DocumentParsedEvent::class, static function (DocumentParsedEvent $event) use ($names): void {
+            foreach ($event->getDocument()->iterator() as $node) {
+                if ($node instanceof Link && preg_match(self::LOCAL_PAGE, $node->getUrl(), $match) && \in_array($match[1], $names, true)) {
+                    $node->setUrl($match[1].'.html'.($match[2] ?? ''));
+                }
+            }
+        });
+
+        return new MarkdownConverter($environment);
+    }
+
+    private function path(string $path): string
+    {
+        return str_starts_with($path, '/') ? $path : $this->projectDir.'/'.$path;
+    }
+}

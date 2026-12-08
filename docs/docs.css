@@ -33,3 +33,7 @@ code{font-size:14px}
 .tabs a{padding:10px 16px;border-radius:8px 8px 0 0;color:var(--ink);text-decoration:none;opacity:.7}
 .tabs a:hover{opacity:1}
 .tabs a[aria-current=page]{background:var(--bg);opacity:1}
+.md{max-width:860px}
+.md pre{overflow-x:auto;padding:10px;background:var(--line)}
+.md pre:has(> code.language-mermaid){background:none}
+.md h2{margin-top:1.6em}
