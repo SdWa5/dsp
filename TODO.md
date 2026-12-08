@@ -261,6 +261,12 @@ also postponed. Any additional form proven to need a connection belongs here.
 
 ## Automation
 
+- Replace the line-break padding of the routing headers (owner, 2026-12-08: "no hacks"). In Mermaid 12.3.0
+  `block-beta` every item on a level gets the height of its tallest sibling, so the header groups above the
+  device frames are as tall as the frames, and ten leading `<br>` push each header down to its frame. Look for a
+  real Mermaid option first (a newer `block` release, padding or height config, `architecture-beta`); otherwise
+  draw the rigs with another library that renders on GitHub or from the docs build, such as D2 or Graphviz
+  clusters, keeping columns, frames and aligned rows (ca. 1 Stunde)
 - (proposal) A Markdown version of every docs tab, so GitHub and agents read the same pages as the browser
   (owner, 2026-12-08). `routing.md` and `measurements.md` exist; `home-rig.html` is hand-written and
   `home-sessions.html` comes from `sdwa5-dsp:session-report` without a Markdown twin. Move the two rig SVGs into

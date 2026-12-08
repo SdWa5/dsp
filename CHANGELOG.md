@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `TODO.md`: replace the line-break padding of the routing headers.
 - `TODO.md`: proposal for a Markdown version of every docs tab.
 - `docs/home-rig.html`: home rig drawn to scale, top and side view, with the mic zone and missing readings.
 - `docs/home-rig.html`: the mic as set (readings 3 and 4, 105 high, 15 left of the centre line) beside the planned point.
