@@ -24,7 +24,7 @@ block-beta
     columns 11
     block:hleft:5
         columns 5
-        hC["<br><br><br><br><br><br><br><br><br><br>Computer"] space hP["<br><br><br><br><br><br><br><br><br><br>Processor"] space hV["<br><br><br><br><br><br><br><br><br><br>Converter"]
+        hC["<br><br><br><br><br><br><br><br><br><br>Computer"] space hP["<br><br><br><br><br><br><br><br><br><br>Processor"] space hV["<br><br><br><br><br><br><br><br><br><br>AD/DA converter"]
     end
     space
     block:hright:5
@@ -98,7 +98,7 @@ block-beta
     space
     block:hright:9
         columns 9
-        hP["<br><br><br><br><br><br><br><br><br><br>Processor"] space hV["<br><br><br><br><br><br><br><br><br><br>Converter"] space hA["<br><br><br><br><br><br><br><br><br><br>Amplifier"] space hT["<br><br><br><br><br><br><br><br><br><br>Transducer"] space hR["<br><br><br><br><br><br><br><br><br><br>Acoustics"]
+        hP["<br><br><br><br><br><br><br><br><br><br>Processor"] space hV["<br><br><br><br><br><br><br><br><br><br>AD/DA converter"] space hA["<br><br><br><br><br><br><br><br><br><br>Amplifier"] space hT["<br><br><br><br><br><br><br><br><br><br>Transducer"] space hR["<br><br><br><br><br><br><br><br><br><br>Acoustics"]
     end
     block:computer:1
         columns 1

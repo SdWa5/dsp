@@ -35,6 +35,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `docs/routing.md`: the converter column is named "AD/DA converter".
 - `docs/home-rig.html`: three text styles in the drawings, captions beside the drawings on wide screens.
 - `docs/docs.css`: the tab bar stays on top while scrolling.
 - `docs/routing.md`: a frame holds the boxes of one device, named inside it, with the column names above it; the
