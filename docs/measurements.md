@@ -738,6 +738,16 @@ tools/take-fixture.sh tests/fixtures/home-bose var/tuning/a3-cut.json
 ```
 
 The derived JSON of all 17 takes is in `tests/fixtures/home-bose/`, and `HomeBoseTest` checks it.
+[`home-sessions.html`](home-sessions.html) plots them: repeatability, the planted cut, the arrivals by onset and
+by peak, and the align solution per take. It is generated, so it is regenerated after new fixtures instead of
+edited:
+
+```bash
+ddev exec bin/console sdwa5-dsp:session-report tests/fixtures/home-bose --out=docs/home-sessions.html
+```
+
+The onsets of a2-full-1 to 5 and c1-xo-1 to 3 were added to the fixtures afterwards, from the recordings
+re-analysed with 1.6.0, whose delays matched the fixtures exactly.
 
 | Check | Target | Measured |
 |---|---|---|

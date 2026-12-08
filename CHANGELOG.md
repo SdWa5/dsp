@@ -46,6 +46,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - gitleaks 8.30.1 is verified against its committed SHA-256 before extraction or installation.
 - The README describes CI dependency maintenance.
 
+## [1.7.0] - 2026-12-08
+
+### Added
+
+- `sdwa5-dsp:session-report`: plots of home session takes (repeatability, planted cut, arrivals, align per take,
+  mic channels) as `docs/home-sessions.html`, drawn with `maantje/charts`.
+- `Align::solveTransfers()`: Align on two measured transfers with the onsets as hint, null without an onset.
+- Onsets in the session A fixtures a2-full-1 to 5 and c1-xo-1 to 3.
+- Tabs between `docs/home-rig.html`, `docs/home-sessions.html` and `docs/measurements.md`.
+
+### Changed
+
+- `align` uses `Align::solveTransfers()`.
+- The styles of `docs/home-rig.html` moved to `docs/docs.css`, shared with the session report.
+
 ## [1.6.1] - 2026-12-08
 
 ### Fixed
