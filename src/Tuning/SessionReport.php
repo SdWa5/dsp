@@ -47,6 +47,8 @@ final class SessionReport
     private const OUT2 = '#d9822b';
     /** Hex alpha of a band's fill inside and outside the evaluated band */
     private const BAND_FILL = '4d';
+    /** Bands are drawn at 1/6 octave, coarser than the 1/12-octave lines */
+    private const BAND_PER_OCTAVE = 6;
     private const BAND_FILL_FADED = '1a';
     private const MARK = '#7a7a7a';
     private const GRID_LINES = 6;
@@ -104,7 +106,7 @@ final class SessionReport
     private function repeatability(): array
     {
         $names = $this->named('/^a2-full-\d+$/');
-        $section = self::section('repeatability', 'A2 repeatability', \sprintf('1/12-octave smoothed |H| of both ways over the five full takes: the shaded band runs from the lowest to the highest take at each frequency, the line inside it is their mean. Only 1 to 8 kHz is evaluated; the headset mic is deaf below ca. 200 Hz, so the faded parts are no evidence. Lower chart: the spread over the takes (highest minus lowest) per point, averaged over 1/12 octave, clipped at %s dB. Pass: every third-octave band from 1 to 8 kHz within 0.5 dB; at 1/12 octave the spread reads somewhat higher than in bands.', self::number(self::SPREAD_MAX_DB)));
+        $section = self::section('repeatability', 'A2 repeatability', \sprintf('1/12-octave smoothed |H| of both ways over the five full takes: the shaded band runs from the lowest to the highest take, at 1/6 octave and smoothed, the line inside it is their mean at 1/12 octave. Only 1 to 8 kHz is evaluated; the headset mic is deaf below ca. 200 Hz, so the faded parts are no evidence. Lower chart: the spread over the takes (highest minus lowest) per point, averaged over 1/12 octave, clipped at %s dB. Pass: every third-octave band from 1 to 8 kHz within 0.5 dB; at 1/12 octave the spread reads somewhat higher than in bands.', self::number(self::SPREAD_MAX_DB)));
         if ([] === $names) {
             return [...$section, 'note' => 'No a2-full-* takes in these directories.'];
         }
@@ -112,7 +114,7 @@ final class SessionReport
         foreach ([0 => self::OUT1, 1 => self::OUT2] as $k => $color) {
             $perTake = $this->perTake($names, $k);
             $envelope = self::envelope($perTake);
-            array_push($bands, ...self::fadedBand(array_map(static fn (array $e): array => [$e[0], $e[1], $e[2]], $envelope), $color, self::FROM_HZ, self::TO_HZ));
+            array_push($bands, ...self::fadedBand(array_map(static fn (array $e): array => [$e[0], $e[1], $e[2]], $this->coarseEnvelope($names, $k)), $color, self::FROM_HZ, self::TO_HZ));
             array_push($lines, ...self::faded(array_map(static fn (array $e): array => [$e[0], $e[3]], $envelope), $color, 2, self::FROM_HZ, self::TO_HZ));
             $spread = self::clipped(self::averaged(self::spread($perTake)), 0.0, self::SPREAD_MAX_DB);
             array_push($spreadLines, ...self::faded($spread, $color, 2, self::FROM_HZ, self::TO_HZ));
@@ -172,7 +174,7 @@ final class SessionReport
         $repeats = $this->perTake($this->named('/^a2-full-\d+$/'), 0);
         if (\count($repeats) > 1 && array_column($repeats[0], 0) === array_column($measured, 0)) {
             $noise = [];
-            foreach (self::envelope($repeats) as $i => [$x, $lowest, $highest, $mean]) {
+            foreach ($this->coarseEnvelope($this->named('/^a2-full-\d+$/'), 0) as $i => [$x, $lowest, $highest, $mean]) {
                 $noise[] = [$x, $measured[$i][1] + $lowest - $mean, $measured[$i][1] + $highest - $mean];
             }
             [, $inside] = self::split($noise, self::FROM_HZ, self::TO_HZ);
@@ -529,9 +531,28 @@ final class SessionReport
      *
      * @return list<list<array{float, float}>>
      */
-    private function perTake(array $names, int $k): array
+    private function perTake(array $names, int $k, int $perOctave = 12): array
     {
-        return array_map(fn (string $name): array => self::smoothed($this->takes[$name]['shots'][$k], from: self::PLOT_FROM_HZ, to: self::PLOT_TO_HZ), $names);
+        return array_map(fn (string $name): array => self::smoothed($this->takes[$name]['shots'][$k], $perOctave, self::PLOT_FROM_HZ, self::PLOT_TO_HZ), $names);
+    }
+
+    /**
+     * The envelope of the takes at BAND_PER_OCTAVE, its low, high and mean edges then averaged over the same width,
+     * so the band reads as a trend rather than every 1/48-octave wiggle.
+     *
+     * @param list<string> $names
+     *
+     * @return list<array{float, float, float, float}> [log10(Hz), lowest, highest, mean]
+     */
+    private function coarseEnvelope(array $names, int $k): array
+    {
+        $envelope = self::envelope($this->perTake($names, $k, self::BAND_PER_OCTAVE));
+        $edges = [];
+        foreach ([1, 2, 3] as $column) {
+            $edges[$column] = self::averaged(array_map(static fn (array $e): array => [$e[0], $e[$column]], $envelope), self::BAND_PER_OCTAVE);
+        }
+
+        return array_map(static fn (array $e, array $lo, array $hi, array $mean): array => [$e[0], $lo[1], $hi[1], $mean[1]], $envelope, $edges[1], $edges[2], $edges[3]);
     }
 
     /**
