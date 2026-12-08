@@ -29,7 +29,7 @@ final class TransferFunction
     /** About 2.8 s of the recording, which keeps one pair near 6 s in ddev */
     public const MAX_SEGMENTS = 32;
     /** An impulse response peak less than this far above the envelope's median gives no delay */
-    private const PEAK_RATIO_DB = 20.0;
+    public const PEAK_RATIO_DB = 20.0;
     private const GRID = 8;
     /** The onset is the first envelope maximum this close to the strongest, up to ONSET_MS before it */
     private const ONSET_DB = 6.0;

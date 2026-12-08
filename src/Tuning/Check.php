@@ -9,8 +9,9 @@ use App\Measurement\Transfer;
  * Tuning step 1: is every way alive, the right way round, in time and on the right output?
  *
  * Flags per shot: "dead" without a coherent octave or 20 dB below the loudest shot, "inverted", "polarity
- * unclear" without a clear peak phase or when coherent over less than 3 octaves, "late" 2 ms or more
- * after the median, and "swapped?" when an output expected low plays above one expected high. A filtered way, a
+ * unclear" without a clear peak phase or when coherent over less than 3 octaves, "late" when the first arrival
+ * (onset, else the strongest) is 2 ms or more after the median, so a box whose strongest arrival is a
+ * reflection is not flagged, and "swapped?" when an output expected low plays above one expected high. A filtered way, a
  * high pass above all, often has no clear impulse polarity, which step 5 settles in the crossover region.
  */
 final class Check
@@ -27,9 +28,9 @@ final class Check
     public static function report(TakeSet $set, array $expect = []): array
     {
         $loudest = max(array_map(static fn ($levels): float => $levels->rms, $set->levels));
-        $delays = array_values(array_filter(array_map(static fn (Transfer $t): ?float => $t->delayMs(), $set->transfers), 'is_float'));
-        sort($delays);
-        $median = [] === $delays ? null : $delays[intdiv(\count($delays), 2)];
+        $arrivals = array_values(array_filter(array_map(self::arrivalMs(...), $set->transfers), 'is_float'));
+        sort($arrivals);
+        $median = [] === $arrivals ? null : $arrivals[intdiv(\count($arrivals), 2)];
         $rows = [];
         foreach ($set->shots as $k => $shot) {
             $t = $set->transfers[$k];
@@ -44,7 +45,7 @@ final class Check
             if (Polarity::Unclear === $t->polarity || (null !== $range && $range['octaves'] < self::BROADBAND_OCTAVES)) {
                 $flags[] = 'polarity unclear';
             }
-            if (null !== $median && null !== ($ms = $t->delayMs()) && $ms - $median >= self::LATE_MS) {
+            if (null !== $median && null !== ($ms = self::arrivalMs($t)) && $ms - $median >= self::LATE_MS) {
                 $flags[] = 'late';
             }
             $rows[] = [
@@ -59,6 +60,14 @@ final class Check
         }
 
         return self::swaps($rows, $expect);
+    }
+
+    /**
+     * The first arrival in ms: the onset, else the strongest peak, null without a clear arrival.
+     */
+    public static function arrivalMs(Transfer $t): ?float
+    {
+        return null === $t->onset ? $t->delayMs() : $t->onset * 1000 / $t->rate;
     }
 
     /**

@@ -46,6 +46,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - gitleaks 8.30.1 is verified against its committed SHA-256 before extraction or installation.
 - The README describes CI dependency maintenance.
 
+## [1.6.1] - 2026-12-08
+
+### Fixed
+
+- Step 5 (`align`) refuses a group without a clear arrival instead of searching around the first-pass lag.
+- Step 1 (`check`) flags "late" from the onsets, so a box whose strongest arrival is a reflection is not flagged.
+
 ## [1.6.0] - 2026-12-08
 
 ### Added

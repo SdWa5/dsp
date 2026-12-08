@@ -507,7 +507,7 @@ value of every touched path. `discard` refuses while something is touched.
 
 | Step | Action | Measures | Proposal |
 |---|---|---|---|
-| 1 | `check [--expect=out1:low,…]` | every output of every group alone | none; flags dead, inverted, polarity unclear, late (2 ms after the median), swapped ways |
+| 1 | `check [--expect=out1:low,…]` | every output of every group alone | none; flags dead, inverted, polarity unclear, late (onset 2 ms after the median), swapped ways |
 | 2 | `gains` | nothing | none; lists the output gains every later step starts from |
 | 3 | `eq <group>` | the group alone | peaking bands on the group bands of its outputs, fitted to `--target` inside its coherent range |
 | 4 | `level <A> <B> [--offset=0]` | group A alone, group B alone | the gain of group B so that its passband mean sits `--offset` dB above A's |
@@ -530,7 +530,8 @@ of the takes since the last apply or revert, because every write makes the earli
 
 `align` finds the crossing of the 1/6-octave smoothed magnitudes and minimises the coherence-weighted sum loss
 20·log10((|A| + |B|) / |A + B|) over one period of the crossing frequency around the difference of the onsets, for
-both polarities. `verify <step>` measures the shots of the step again and reports the deviation of the last one from
+both polarities. It refuses, and stores no proposal, when either group has no clear arrival (no onset, peak
+less than 20 dB over the envelope median). `verify <step>` measures the shots of the step again and reports the deviation of the last one from
 the predicted curve inside the step's range, after removing their mean offset, so only the shape counts. An inverted high pass often reads "polarity unclear" in `check`; `align` settles it.
 
 #### Correcting a proposal
