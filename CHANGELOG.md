@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Home session A on the laptop rig: 17 take fixtures in `tests/fixtures/home-bose/`, `HomeBoseTest` for drift,
   linearity, noise floor, repeatability and a planted cut, results in `docs/measurements.md`.
 - `tools/take-fixture.sh`: take JSON to test fixture, without audio, paths cut to basenames, points rounded.
+- `TODO.md`: proposal for a first-pass lag of the transfer function that holds at low signal-to-noise.
 - Home rig fixture: couch size and position, bare wall behind the speakers.
 - `TODO.md`: proposal to draw the home rig and sweep the mic zone from the geometry fixture.
 

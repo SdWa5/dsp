@@ -38,6 +38,12 @@ intact Bose 301 Series II pair on the Rotel RA-820AX, driven by the notebook's s
    Use the PowerShell diffs and DuinoDCX definitions to verify parameter mappings and restoration.
    Confirm the USB-to-RS-232 adapter for the bridge and obtain Sepp's original scripts, SysEx snapshots
    and write journals if available.
+9. (proposal) Make the first pass of `TransferFunction` find the lag at low signal-to-noise, for example with
+   PHAT weighting or more than two lag segments (Automation, ca. 45 minutes). With the headset mic on the home
+   rig, two of eight Out1 shots behind the 2520 Hz low-pass got lags of −544 and −10089 samples instead of ca.
+   5200 and no transfer function, although they were played and recorded at the same band level as the good
+   ones. In the good ones the Out1 lag still jumps between 5310 and 5854, while the onsets agree within
+   5 samples. Test it on the crossover WAVs of 2026-12-08 in the local fixture library.
 
 ## Simulation baseline
 
