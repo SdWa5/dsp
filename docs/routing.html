@@ -152,8 +152,8 @@ amplifier drove the Achenbach 18 on Out6, most likely a TIP10000q channel.</p>
 <a href="protocol.md#signal-chain">protocol.md</a>. The filters, delay and polarity follow <code>Chain::output()</code>, the model,
 not a measured order of its parts.</p>
 <pre><code class="language-mermaid">block-beta
-    columns 11
-    h1[&quot;Source&quot;] space h2[&quot;Input channel&quot;] space h3[&quot;Routing&quot;] space h4[&quot;Output channel&quot;] space h5[&quot;Dynamics&quot;] space h6[&quot;Output&quot;]
+    columns 13
+    h1[&quot;Source&quot;] space h2[&quot;Input channel&quot;] space h3[&quot;Routing&quot;] space h4[&quot;Output channel&quot;] space h5[&quot;Dynamics&quot;] space h6[&quot;Output&quot;] space h7[&quot;Destination&quot;]
     tone[&quot;Test tone&lt;br&gt;generator&quot;]
     space
     gain[&quot;Input gain&quot;]
@@ -165,13 +165,15 @@ not a measured order of its parts.</p>
     comp[&quot;Compressor&lt;br&gt;and limiter&quot;]
     space
     output[&quot;Output&quot;]
-    space:11
+    space
+    dest[&quot;Output&lt;br&gt;signal&quot;]
+    space:13
     input[&quot;Input&lt;br&gt;signal&quot;]
     space
     mute[&quot;Input mute&quot;]
     space:3
     outgain[&quot;Output gain&quot;]
-    space:5
+    space:6
 
     tone --&gt; gain
     input --&gt; gain
@@ -181,9 +183,10 @@ not a measured order of its parts.</p>
     chain --&gt; outgain
     outgain --&gt; comp
     comp --&gt; output
+    output --&gt; dest
 
     classDef header fill:none,stroke:none,font-weight:bold
-    class h1,h2,h3,h4,h5,h6 header
+    class h1,h2,h3,h4,h5,h6,h7 header
 </code></pre>
 <h2 id="event-rig">Event rig</h2>
 <p>The patch of each event is in <a href="https://github.com/SdWa5/3d/blob/main/docs/signal-chain.md"><code>signal-chain.md</code></a>
