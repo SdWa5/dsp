@@ -2043,7 +2043,8 @@
                 "hz": 19896.97,
                 "coherence": 0.7039
             }
-        ]
+        ],
+        "segments": 23
     },
     "internal": {
         "bands": [
@@ -4089,6 +4090,7 @@
                 "hz": 19896.97,
                 "coherence": 0.1181
             }
-        ]
+        ],
+        "segments": 32
     }
 }

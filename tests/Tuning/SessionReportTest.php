@@ -65,15 +65,15 @@ final class SessionReportTest extends TestCase
         self::assertEqualsWithDelta([[3.0, 1.0, 3.0, 2.0], [3.1, 2.0, 2.0, 2.0]], $band, 1e-9);
     }
 
-    public function testWindowDeviationUsesTheValuesWithinTheWindow(): void
+    public function testCoherenceBandFollowsBendatAndPiersol(): void
     {
-        $step = log10(2) / 48;
-        $points = [[3.0, 1.0], [3.0 + $step, 3.0], [3.0 + 10 * $step, 5.0]];
+        // γ² 0.64, |γ| 0.8, 25 segments: normalised error √2 · 0.36 / (0.8 · 5) = 0.1273, absolute 0.0815
+        [$low, $high] = SessionReport::coherenceBand(0.64, 25);
 
-        $band = SessionReport::windowDeviation($points);
-
-        self::assertEqualsWithDelta([3.0, 2.0 - sqrt(2), 2.0 + sqrt(2), 2.0], $band[0], 1e-9);
-        self::assertEqualsWithDelta([3.0 + 10 * $step, 5.0, 5.0, 5.0], $band[2], 1e-9);
+        self::assertEqualsWithDelta(0.64 - 0.64 * M_SQRT2 * 0.36 / 4.0, $low, 1e-9);
+        self::assertEqualsWithDelta(0.64 + 0.64 * M_SQRT2 * 0.36 / 4.0, $high, 1e-9);
+        self::assertSame([1.0, 1.0], SessionReport::coherenceBand(1.0, 25));
+        self::assertSame([0.0, 1.0], SessionReport::coherenceBand(0.5, 0));
     }
 
     public function testAveragedTakesThePlainMeanOverOneTwelfthOctave(): void

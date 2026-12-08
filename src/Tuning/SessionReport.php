@@ -53,7 +53,7 @@ final class SessionReport
     /** @var array<string, array<string, mixed>> raw take JSON by name, in directory and name order */
     private array $takes = [];
     private ?float $geometryOffset = null;
-    /** @var array<string, array{bands: list<array{hz: float, coherence: float}>, points: list<array{hz: float, coherence: float}>}>|null */
+    /** @var array<string, array{bands: list<array{hz: float, coherence: float}>, points: list<array{hz: float, coherence: float}>, segments: int}>|null */
     private ?array $micChannels = null;
 
     /**
@@ -134,7 +134,7 @@ final class SessionReport
      */
     private function cut(): array
     {
-        $section = self::section('cut', 'A3 planted cut', 'Change of Out1 between take a2-full-1 and take a3-cut, which adds a −6 dB PEQ at 2520 Hz: measured, 1/12-octave smoothed, against what Chain::output predicts. The blue band around the measured line, from 1 to 8 kHz, is ± 1 standard deviation of the five full takes of A2, as the noise of one take; the grey band is the prediction ± 1 dB. Lower chart: the same from 1 to 8 kHz, zoomed in. Pass: every third-octave band from 1 to 8 kHz within 1 dB of the prediction.');
+        $section = self::section('cut', 'A3 planted cut', 'Change of Out1 between take a2-full-1 and take a3-cut, which adds a −6 dB PEQ at 2520 Hz: measured, 1/12-octave smoothed, against what Chain::output predicts. The blue band around the measured line is ± √2 · s, with s the standard deviation of the five full takes of A2, because the change is the difference of two takes; the grey band is the prediction ± 1 dB. Lower chart: the same from 1 to 8 kHz, zoomed in. Pass: every third-octave band from 1 to 8 kHz within 1 dB of the prediction.');
         if (!isset($this->takes['a3-cut'], $this->takes['a2-full-1'])) {
             return [...$section, 'note' => 'Needs the takes a3-cut and a2-full-1.'];
         }
@@ -169,7 +169,9 @@ final class SessionReport
         if (\count($repeats) > 1 && array_column($repeats[0], 0) === array_column($measured, 0)) {
             $noise = [];
             foreach (self::deviation($repeats) as $i => [$x, $low, , $mean]) {
-                $noise[] = [$x, $measured[$i][1] - ($mean - $low), $measured[$i][1] + ($mean - $low)];
+                // a3-cut minus a2-full-1: the difference of two takes that each scatter by s scatters by √2 · s
+                $sd = M_SQRT2 * ($mean - $low);
+                $noise[] = [$x, $measured[$i][1] - $sd, $measured[$i][1] + $sd];
             }
             array_push($bands, ...self::fadedBand($noise, self::OUT1, self::FROM_HZ, self::TO_HZ));
         }
@@ -187,7 +189,7 @@ final class SessionReport
             new Line(self::split($measured, self::FROM_HZ, self::TO_HZ)[1], size: 2, color: self::OUT1),
         ], $bands, [$peak]), 'legend' => [
             self::key(self::OUT1, 'measured change'),
-            self::key(self::OUT1, 'measured ± 1 standard deviation of the A2 takes', 'range'),
+            self::key(self::OUT1, 'measured ± √2 · s, s the standard deviation of the A2 takes', 'range'),
             self::key(self::OUT1.self::FADED, 'measured, outside the evaluated band', 'faded'),
             self::key('currentColor', 'predicted change'),
             self::key(self::MARK, 'prediction ± 1 dB', 'range'),
@@ -302,7 +304,7 @@ final class SessionReport
      */
     private function micChannels(): array
     {
-        $section = self::section('mic-channels', 'Mic channels', 'Coherence γ² between the two capture channels at 1/12 octave, the band ± 1 standard deviation of the raw values within each 1/12 octave: the headset as used in the takes (a2-full-2) and the built-in mic of the notebook. Near 1 in every band means one capsule on both channels; falling with frequency means two capsules a few cm apart. The gate reads 1 to 4 kHz; faded outside. Lower chart: the gate band, zoomed in.');
+        $section = self::section('mic-channels', 'Mic channels', 'Coherence γ² between the two capture channels at 1/12 octave, the band ± the random error of the estimate after Bendat & Piersol, γ² · √2 (1 − γ²) / (|γ| √n) for n averaged segments: the headset as used in the takes (a2-full-2) and the built-in mic of the notebook. Near 1 in every band means one capsule on both channels; falling with frequency means two capsules a few cm apart. The gate reads 1 to 4 kHz; faded outside. Lower chart: the gate band, zoomed in.');
         if (null === $this->micChannels) {
             return [...$section, 'note' => 'No mic-channels.json in these directories.'];
         }
@@ -314,17 +316,19 @@ final class SessionReport
                     $points[] = [log10($point['hz']), $point['coherence']];
                 }
             }
-            $band = self::windowDeviation($points);
-            array_push($bands, ...self::fadedBand(array_map(static fn (array $e): array => [$e[0], $e[1], $e[2]], $band), $color, self::FROM_HZ, self::GATE_TO_HZ));
-            $lines[] = new Line(array_map(static fn (array $e): array => [$e[0], $e[3]], $band), size: 2, color: $color);
+            $mean = self::averaged($points);
+            $segments = (int) ($this->micChannels[$source]['segments'] ?? 0);
+            $band = array_map(static fn (array $p): array => [$p[0], ...self::coherenceBand($p[1], $segments)], $mean);
+            array_push($bands, ...self::fadedBand($band, $color, self::FROM_HZ, self::GATE_TO_HZ));
+            $lines[] = new Line($mean, size: 2, color: $color);
         }
         $upper = self::frequencyPlot($lines, 'γ²', self::bandMarks(self::FROM_HZ, self::GATE_TO_HZ), 0.0, 1.0, bands: $bands);
 
         return [...$section, 'svg' => self::zoomChart($upper, $lines, $bands, [], 'γ²', self::FROM_HZ, self::GATE_TO_HZ, 0.0, 1.0), 'legend' => [
             self::key(self::OUT1, 'headset mic, 1/12-octave mean'),
-            self::key(self::OUT1, 'headset mic, ± 1 standard deviation within the 1/12 octave', 'range'),
+            self::key(self::OUT1, 'headset mic, ± random error of the estimate', 'range'),
             self::key(self::OUT2, 'notebook built-in mic, 1/12-octave mean'),
-            self::key(self::OUT2, 'notebook built-in mic, ± 1 standard deviation within the 1/12 octave', 'range'),
+            self::key(self::OUT2, 'notebook built-in mic, ± random error of the estimate', 'range'),
             self::key(self::MARK, 'gate band 1 to 4 kHz', 'dash'),
         ]];
     }
@@ -523,29 +527,20 @@ final class SessionReport
     }
 
     /**
-     * Mean ± one sample standard deviation of the values within 1/$perOctave octave around each point, for a single
-     * line whose spread is only visible along x.
+     * The coherence ± its random error after Bendat & Piersol (Random Data): the normalised error of an
+     * estimate from $segments averaged segments is √2 (1 − γ²) / (|γ| √n), so the absolute error is γ² times that.
+     * Clipped to 0 to 1; without segments or coherence the band spans the whole range.
      *
-     * @param list<array{float, float}> $points as [log10(Hz), value]
-     *
-     * @return list<array{float, float, float, float}> [x, mean − sd, mean + sd, mean]
+     * @return array{float, float} low and high edge
      */
-    public static function windowDeviation(array $points, int $perOctave = 12): array
+    public static function coherenceBand(float $coherence, int $segments): array
     {
-        $half = log10(2) / (2 * $perOctave) + 1e-9;
-        $band = [];
-        foreach ($points as [$x, $value]) {
-            $window = [$value];
-            foreach ($points as [$px, $pv]) {
-                if ($px !== $x && abs($px - $x) <= $half) {
-                    $window[] = $pv;
-                }
-            }
-            [$mean, $sd] = self::meanAndSigma($window);
-            $band[] = [$x, $mean - $sd, $mean + $sd, $mean];
+        if ($segments < 1 || $coherence <= 0.0) {
+            return [0.0, 1.0];
         }
+        $error = $coherence * M_SQRT2 * (1.0 - $coherence) / (sqrt($coherence) * sqrt($segments));
 
-        return $band;
+        return [max(0.0, $coherence - $error), min(1.0, $coherence + $error)];
     }
 
     /**
