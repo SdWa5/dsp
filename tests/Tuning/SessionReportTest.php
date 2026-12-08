@@ -65,6 +65,33 @@ final class SessionReportTest extends TestCase
         self::assertEqualsWithDelta([[3.0, 1.5], [3.1, 1.0]], $spread, 1e-9);
     }
 
+    public function testAveragedTakesThePlainMeanOverOneTwelfthOctave(): void
+    {
+        $points = [];
+        for ($i = 0; $i < 20; ++$i) {
+            $points[] = [log10(1000 * 2 ** ($i / 48)), 10 === $i ? 5.0 : 0.0];
+        }
+
+        $averaged = SessionReport::averaged($points);
+
+        self::assertEqualsWithDelta(1.0, $averaged[10][1], 1e-9);
+        self::assertEqualsWithDelta(1.0, $averaged[8][1], 1e-9);
+        self::assertEqualsWithDelta(0.0, $averaged[7][1], 1e-9);
+        self::assertSame(array_column($points, 0), array_column($averaged, 0));
+    }
+
+    public function testMeanAndSigmaLinesPerPoint(): void
+    {
+        $x = [log10(1000), log10(4000)];
+        [$mean, $sigma] = SessionReport::meanAndSigmaLines([
+            [[$x[0], 1.0], [$x[1], 0.0]],
+            [[$x[0], 3.0], [$x[1], 0.0]],
+        ]);
+
+        self::assertEqualsWithDelta([[$x[0], 2.0], [$x[1], 0.0]], $mean, 1e-9);
+        self::assertEqualsWithDelta([[$x[0], sqrt(2)], [$x[1], 0.0]], $sigma, 1e-9);
+    }
+
     public function testMeanAndSampleSigma(): void
     {
         [$mean, $sigma] = SessionReport::meanAndSigma([2.0, 4.0, 4.0, 4.0, 5.0, 5.0, 7.0, 9.0]);

@@ -27,7 +27,7 @@ final class SessionReportCommandTest extends KernelTestCase
         foreach (['A2 repeatability', 'A3 planted cut', 'Arrivals', 'Align per take', 'Mic channels'] as $title) {
             self::assertStringContainsString($title, $html);
         }
-        self::assertSame(7, substr_count($html, '<svg'));
+        self::assertSame(8, substr_count($html, '<svg'));
         self::assertDoesNotMatchRegularExpression('/\b(NAN|INF)\b/', $html);
 
         $align = explode('id="align"', $html)[1];
