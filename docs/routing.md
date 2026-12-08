@@ -4,8 +4,8 @@ The signal paths of the rigs this repository measures with, drawn after the
 [diagram conventions of the SdWa5 docs](https://github.com/SdWa5/docs/blob/main/docs/sound-reinforcement/01-signals-and-systems.md#diagram-conventions-in-this-book).
 A box is a device or a function, a solid arrow carries audio and a dotted arrow carries control. Each column holds
 one device type, so a box of the same purpose sits in the same place in every diagram, and the signal goes out
-along the top row and comes back along the bottom row. A frame holds the boxes of one device: the notebook in the
-home rig and the computer in the bench rig. The page is the source of `routing.html`; after an edit
+along the top row and comes back along the bottom row. A frame holds the boxes of one device, named in italics
+inside it: the notebook in both rigs. The page is the source of `routing.html`; after an edit
 run `ddev exec bin/console sdwa5-dsp:render-docs`.
 
 ## Home laptop rig
@@ -28,11 +28,13 @@ block-beta
         space
         rig["LaptopRig<br>Chain::output()<br>no compressor"]
         space
-        play["Sound card<br>playback"]
-        space:5
+        play["Sound card<br>playback, PCH"]
+        space:2
+        nb["Notebook"]
+        space:2
         rec["arecord<br>channel 1"]
         space:3
-        capture["Sound card<br>capture, Front Mic<br>Boost 30 dB"]
+        capture["Sound card<br>Front Mic in<br>Boost 30 dB"]
     end
     space
     block:open:5
@@ -63,14 +65,17 @@ block-beta
     classDef device fill:none,stroke:#888,stroke-width:2px
     class hC,hP,hV,hA,hT,hR header
     class open open
+    classDef devicename fill:none,stroke:none,font-style:italic
     class notebook device
+    class nb devicename
 ```
 
 ## Bench rig
 
 The measurements of 2026-09-28 and 29 ([Setup](measurements.md#setup)). Output 8 of the rack's panel has a
 broken connection, so OUT6 is the reference loopback (B1). The amplifiers were on for the speaker tests only.
-The 8x8 converts on its own outputs, so it is one box in the processor column.
+The 8x8 converts on its own outputs, so it is one box in the processor column. The notes do not say which
+amplifier drove the Achenbach 18 on Out6, most likely a TIP10000q channel.
 
 ```mermaid
 block-beta
@@ -81,18 +86,18 @@ block-beta
         columns 1
         hC["Computer"]
         bridge["sdwa5-dsp<br>bridge in ddev<br>USB to the 8x8"]
-        space
+        pc["Notebook"]
         rec["arecord<br>in ddev<br>48 kHz S32_LE"]
     end
     space
     block:open:9
         columns 9
         hP["Processor"] space hV["Converter"] space hA["Amplifier"] space hT["Transducer"] space hR["Acoustics"]
-        dsp["8x8<br>processing, outputs<br>see below"]
+        dsp["8x8<br>DSP, outputs<br>see below"]
         space:3
-        amp["Amplifiers<br>speaker tests"]
+        amp["TIP10000q<br>MM14K #1, #4"]
         space
-        spk["Speakers"]
+        spk["Tecnare L<br>Flexy, SKRAM<br>Achenbach 18"]
         space
         room["Room"]
         space:9
@@ -104,7 +109,7 @@ block-beta
     end
 
     bridge -.-> dsp
-    dsp --> amp
+    dsp -- "Out1 to Out4<br>Out6" --> amp
     spk --> room
     amp --> spk
     room --> mics
@@ -117,7 +122,9 @@ block-beta
     classDef device fill:none,stroke:#888,stroke-width:2px
     class hC,hP,hV,hA,hT,hR header
     class open open
+    classDef devicename fill:none,stroke:none,font-style:italic
     class computer device
+    class pc devicename
 ```
 
 ## Inside the 8x8

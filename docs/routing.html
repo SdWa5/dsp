@@ -15,8 +15,8 @@
 <a href="https://github.com/SdWa5/docs/blob/main/docs/sound-reinforcement/01-signals-and-systems.md#diagram-conventions-in-this-book">diagram conventions of the SdWa5 docs</a>.
 A box is a device or a function, a solid arrow carries audio and a dotted arrow carries control. Each column holds
 one device type, so a box of the same purpose sits in the same place in every diagram, and the signal goes out
-along the top row and comes back along the bottom row. A frame holds the boxes of one device: the notebook in the
-home rig and the computer in the bench rig. The page is the source of <code>routing.html</code>; after an edit
+along the top row and comes back along the bottom row. A frame holds the boxes of one device, named in italics
+inside it: the notebook in both rigs. The page is the source of <code>routing.html</code>; after an edit
 run <code>ddev exec bin/console sdwa5-dsp:render-docs</code>.</p>
 <h2 id="home-laptop-rig">Home laptop rig</h2>
 <p>Home sessions A and B of the tuning plan (take JSON <code>rig laptop</code>, map <code>out1</code> to channel 1 and <code>out2</code> to channel
@@ -35,11 +35,13 @@ channel 2 carries the same capsule. The geometry is on <a href="home-rig.html"><
         space
         rig[&quot;LaptopRig&lt;br&gt;Chain::output()&lt;br&gt;no compressor&quot;]
         space
-        play[&quot;Sound card&lt;br&gt;playback&quot;]
-        space:5
+        play[&quot;Sound card&lt;br&gt;playback, PCH&quot;]
+        space:2
+        nb[&quot;Notebook&quot;]
+        space:2
         rec[&quot;arecord&lt;br&gt;channel 1&quot;]
         space:3
-        capture[&quot;Sound card&lt;br&gt;capture, Front Mic&lt;br&gt;Boost 30 dB&quot;]
+        capture[&quot;Sound card&lt;br&gt;Front Mic in&lt;br&gt;Boost 30 dB&quot;]
     end
     space
     block:open:5
@@ -70,12 +72,15 @@ channel 2 carries the same capsule. The geometry is on <a href="home-rig.html"><
     classDef device fill:none,stroke:#888,stroke-width:2px
     class hC,hP,hV,hA,hT,hR header
     class open open
+    classDef devicename fill:none,stroke:none,font-style:italic
     class notebook device
+    class nb devicename
 </code></pre>
 <h2 id="bench-rig">Bench rig</h2>
 <p>The measurements of 2026-09-28 and 29 (<a href="measurements.html#setup">Setup</a>). Output 8 of the rack's panel has a
 broken connection, so OUT6 is the reference loopback (B1). The amplifiers were on for the speaker tests only.
-The 8x8 converts on its own outputs, so it is one box in the processor column.</p>
+The 8x8 converts on its own outputs, so it is one box in the processor column. The notes do not say which
+amplifier drove the Achenbach 18 on Out6, most likely a TIP10000q channel.</p>
 <pre><code class="language-mermaid">block-beta
     %% Layout: every top-level item is a block group of the same rows, and the tallest box of each group has
     %% three lines, so the rows line up. A frame covers whole columns; a spanned box inside a group breaks the grid.
@@ -84,18 +89,18 @@ The 8x8 converts on its own outputs, so it is one box in the processor column.</
         columns 1
         hC[&quot;Computer&quot;]
         bridge[&quot;sdwa5-dsp&lt;br&gt;bridge in ddev&lt;br&gt;USB to the 8x8&quot;]
-        space
+        pc[&quot;Notebook&quot;]
         rec[&quot;arecord&lt;br&gt;in ddev&lt;br&gt;48 kHz S32_LE&quot;]
     end
     space
     block:open:9
         columns 9
         hP[&quot;Processor&quot;] space hV[&quot;Converter&quot;] space hA[&quot;Amplifier&quot;] space hT[&quot;Transducer&quot;] space hR[&quot;Acoustics&quot;]
-        dsp[&quot;8x8&lt;br&gt;processing, outputs&lt;br&gt;see below&quot;]
+        dsp[&quot;8x8&lt;br&gt;DSP, outputs&lt;br&gt;see below&quot;]
         space:3
-        amp[&quot;Amplifiers&lt;br&gt;speaker tests&quot;]
+        amp[&quot;TIP10000q&lt;br&gt;MM14K #1, #4&quot;]
         space
-        spk[&quot;Speakers&quot;]
+        spk[&quot;Tecnare L&lt;br&gt;Flexy, SKRAM&lt;br&gt;Achenbach 18&quot;]
         space
         room[&quot;Room&quot;]
         space:9
@@ -107,7 +112,7 @@ The 8x8 converts on its own outputs, so it is one box in the processor column.</
     end
 
     bridge -.-&gt; dsp
-    dsp --&gt; amp
+    dsp -- &quot;Out1 to Out4&lt;br&gt;Out6&quot; --&gt; amp
     spk --&gt; room
     amp --&gt; spk
     room --&gt; mics
@@ -120,7 +125,9 @@ The 8x8 converts on its own outputs, so it is one box in the processor column.</
     classDef device fill:none,stroke:#888,stroke-width:2px
     class hC,hP,hV,hA,hT,hR header
     class open open
+    classDef devicename fill:none,stroke:none,font-style:italic
     class computer device
+    class pc devicename
 </code></pre>
 <h2 id="inside-the-8x8">Inside the 8x8</h2>
 <p>The order of the processing as measured on 2026-09-29; the numbers are in
