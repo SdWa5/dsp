@@ -60,10 +60,12 @@ final class RenderDocsCommand extends Command
             $markdown = (string) file_get_contents($source);
             $name = basename($source, '.md');
             $body = $converter->convert($markdown)->getContent();
+            [$lead, $rest] = self::lead($body);
             $html = $this->twig->render('report/markdown.html.twig', [
                 'name' => $name,
                 'title' => preg_match('/^# (.+)$/m', $markdown, $match) ? $match[1] : $name,
-                'body' => $body,
+                'lead' => $lead,
+                'body' => $rest,
                 'mermaid' => str_contains($body, 'class="language-mermaid"'),
             ]);
             $out = \dirname($source).'/'.$name.'.html';
@@ -74,6 +76,21 @@ final class RenderDocsCommand extends Command
         }
 
         return Command::SUCCESS;
+    }
+
+    /**
+     * Splits the page's leading h1 and the paragraph after it from the rest, so the template sets them in the
+     * mint top band like the hand-written pages.
+     *
+     * @return array{string, string} lead (empty when the page does not start with an h1) and the remaining body
+     */
+    private static function lead(string $body): array
+    {
+        if (1 !== preg_match('~^\s*(<h1\b.*?</h1>\s*(?:<p>.*?</p>)?)(.*)$~s', $body, $match)) {
+            return ['', $body];
+        }
+
+        return [trim($match[1]), ltrim($match[2])];
     }
 
     /**
