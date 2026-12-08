@@ -61,6 +61,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - gitleaks 8.30.1 is verified against its committed SHA-256 before extraction or installation.
 - The README describes CI dependency maintenance.
 
+## [1.9.2] - 2026-12-08
+
+### Added
+
+- `SessionReport::averaged()` and `SessionReport::meanAndSigmaLines()`.
+
+### Changed
+
+- Session plots: A2 draws the mean of the takes per way with mean ± σ instead of every take; A3 draws ± σ of the A2
+  takes around the measured change; the A2 spread and the A3 deviation are averaged over 1/12 octave.
+- Session plots: arrivals in two strip charts, first sound and loudest moment, one row per take group with its
+  mean ± σ bar.
+
 ## [1.9.1] - 2026-12-08
 
 ### Changed
