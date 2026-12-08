@@ -114,16 +114,12 @@ final class Tuning
         $session = $this->require();
         [$a, $b] = [$session->group($groupA), $session->group($groupB)];
         $set = $this->take($session, 'align', [self::shot($a), self::shot($b)], $progress);
+        $solution = Align::solveTransfers($set->transfers[0], $set->transfers[1]);
         // Without a clear arrival the hint would be the pass-1 lag, which can be far off at a low signal-to-noise ratio
-        foreach ([$groupA, $groupB] as $k => $name) {
-            if (null === $set->transfers[$k]->onset) {
-                throw new \RuntimeException(\sprintf('Group %s has no clear arrival (peak %.1f dB over the envelope median, %.0f needed), so there is nothing to align. Repeat align; if it stays, raise the level or move the mic closer.', $name, $set->transfers[$k]->peakRatio, TransferFunction::PEAK_RATIO_DB));
-            }
+        if (null === $solution) {
+            $k = null === $set->transfers[0]->onset ? 0 : 1;
+            throw new \RuntimeException(\sprintf('Group %s has no clear arrival (peak %.1f dB over the envelope median, %.0f needed), so there is nothing to align. Repeat align; if it stays, raise the level or move the mic closer.', [$groupA, $groupB][$k], $set->transfers[$k]->peakRatio, TransferFunction::PEAK_RATIO_DB));
         }
-        [$ra, $rb] = [ComplexResponse::fromTransfer($set->transfers[0]), ComplexResponse::fromTransfer($set->transfers[1])];
-        // The onsets, because the strongest arrival of a box can be a reflection and the search covers one period
-        $hint = (float) ($set->transfers[0]->onset - $set->transfers[1]->onset);
-        $solution = Align::solve($ra, $rb, $hint);
         $shift = (int) round($solution['delay']);
 
         $state = $this->state();
@@ -149,6 +145,7 @@ final class Tuning
                 throw new \RuntimeException(\sprintf('The proposal needs %s = %d samples, above the longest delay of %d. Check the measurement.', $path, $value, self::MAX_DELAY));
             }
         }
+        [$ra, $rb] = [ComplexResponse::fromTransfer($set->transfers[0]), ComplexResponse::fromTransfer($set->transfers[1])];
         $moved = $solution['invert'] ? $rb->delayed($shift)->inverted() : $rb->delayed($shift);
 
         return $this->store($session, 'align', $state, $after, [$a, $b, [...$a, ...$b]], [

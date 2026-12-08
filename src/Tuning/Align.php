@@ -2,6 +2,8 @@
 
 namespace App\Tuning;
 
+use App\Measurement\Transfer;
+
 /**
  * Tuning step 5: the delay and polarity of group B that make it sum best with group A around their crossing.
  *
@@ -17,6 +19,21 @@ final class Align
     private const SMOOTHING = 1 / 6;
     private const COHERENCE = 0.5;
     private const TIE_DB = 0.1;
+
+    /**
+     * solve() on two measured transfers, with the difference of their onsets as the hint, because the strongest
+     * arrival of a box can be a reflection and the search covers one period. Null when either has no onset.
+     *
+     * @return array{delay: float, invert: bool, fx: float, from: float, to: float, lossBefore: float, lossAfter: float}|null
+     */
+    public static function solveTransfers(Transfer $a, Transfer $b): ?array
+    {
+        if (null === $a->onset || null === $b->onset) {
+            return null;
+        }
+
+        return self::solve(ComplexResponse::fromTransfer($a), ComplexResponse::fromTransfer($b), (float) ($a->onset - $b->onset), rate: $a->rate);
+    }
 
     /**
      * @param float $hintSamples where B probably belongs relative to A, e.g. the difference of their arrivals

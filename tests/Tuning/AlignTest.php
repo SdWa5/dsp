@@ -4,6 +4,7 @@ namespace App\Tests\Tuning;
 
 use App\Filter\Crossover;
 use App\Tuning\Align;
+use App\Tuning\TakeSet;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -24,6 +25,17 @@ final class AlignTest extends TestCase
             self::assertGreaterThan(1.0, $solution['lossBefore']);
             self::assertLessThan(0.05, $solution['lossAfter']);
         }
+    }
+
+    public function testSolvesMeasuredTransfersOnlyWithBothOnsets(): void
+    {
+        $dir = __DIR__.'/../fixtures/home-bose/';
+        $withOnsets = TakeSet::read($dir.'c1-xo-1.json')->transfers;
+        $lostArrival = TakeSet::read($dir.'c1-xo-3.json')->transfers;
+
+        self::assertNotNull(Align::solveTransfers($withOnsets[0], $withOnsets[1]));
+        self::assertNull(Align::solveTransfers($lostArrival[0], $lostArrival[1]));
+        self::assertNull(Align::solveTransfers($lostArrival[1], $lostArrival[0]));
     }
 
     public function testLeavesAlignedWaysAlone(): void

@@ -113,7 +113,9 @@ final class TuningTest extends TestCase
         } catch (\RuntimeException $e) {
             self::assertStringContainsString('Group low has no clear arrival', $e->getMessage());
         }
-        self::assertNull($this->tuning->session()?->step('align')['proposal'] ?? null);
+        $session = $this->tuning->session();
+        self::assertNotNull($session);
+        self::assertNull($session->step('align')['proposal'] ?? null);
     }
 
     public function testApplyRefusesAValueChangedSinceTheProposal(): void

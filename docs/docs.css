@@ -1,0 +1,35 @@
+/* Shared by home-rig.html and the generated home-sessions.html */
+/* VOICE: clinical, an engineer's measured sketch
+   IDEA: a dimensioned workshop drawing, plan above elevation, sharing the depth axis
+   PICTURE: top view and side view to scale in centimetres, mic and woofers marked, missing values numbered in red
+   COLOUR and TYPE: black and white plus one mint field, missing values in a strong accent; Space Grotesk + Inter
+   LAYOUT: finding band, the two stacked views, then the missing list and the command for derived values */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0f0e);--ink:light-dark(#111,#eaeaea);--mute:light-dark(#666,#9a9a9a);--mint:light-dark(#b8f5d0,#1f4a33);--acc:light-dark(#0a7a45,#7fe3aa);--miss:light-dark(#c0392b,#ff8a7a);--line:light-dark(#d8d8d8,#2c2f2d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
+.top{background:var(--mint)}
+h1,h2{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.05;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(30px,4.5vw,46px)}h2{font-size:22px;margin-top:0}
+.wrap{max-width:1240px;margin:0 auto}
+.kpis{display:flex;flex-wrap:wrap;gap:12px 40px;margin-top:18px}
+.kpi b{display:block;font:700 clamp(26px,3.4vw,36px)/1.1 "Space Grotesk",sans-serif}
+.kpi span{opacity:.75;font-size:14px}
+.views{display:grid;grid-template-columns:minmax(0,860px);gap:24px}
+figure{margin:0}figure svg{width:100%;height:auto;display:block;color:var(--ink)}
+figcaption{color:var(--mute);font-size:14px;margin-top:8px}
+svg text{font-family:Inter,sans-serif;fill:currentColor}
+svg .m{fill:var(--miss);font-weight:600}
+table{border-collapse:collapse;width:100%;max-width:860px;font-size:15px}
+th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:600;color:var(--mute);font-size:14px}
+.miss{color:var(--miss);font-weight:600}
+.note{color:var(--mute);font-size:14px;max-width:70ch}
+code{font-size:14px}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+/* Tabs between the home rig pages */
+.tabs{display:flex;flex-wrap:wrap;gap:4px;padding:10px max(5vw,16px) 0;background:var(--mint);font:600 15px/1 "Space Grotesk",Inter,sans-serif}
+.tabs a{padding:10px 16px;border-radius:8px 8px 0 0;color:var(--ink);text-decoration:none;opacity:.7}
+.tabs a:hover{opacity:1}
+.tabs a[aria-current=page]{background:var(--bg);opacity:1}

@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "9d9274e2b113c7d61d8603858e49718f",
+    "content-hash": "0c4a71d6f18faf9717e34860398cd2c7",
     "packages": [
         {
             "name": "composer/semver",
@@ -82,6 +82,57 @@
                 }
             ],
             "time": "2026-09-24T14:38:51+00:00"
+        },
+        {
+            "name": "maantje/charts",
+            "version": "v0.10.0",
+            "source": {
+                "type": "git",
+                "url": "https://github.com/maantje/charts.git",
+                "reference": "a0d9f6d70f2959b3345be29887514e04865569cf"
+            },
+            "dist": {
+                "type": "zip",
+                "url": "https://api.github.com/repos/maantje/charts/zipball/a0d9f6d70f2959b3345be29887514e04865569cf",
+                "reference": "a0d9f6d70f2959b3345be29887514e04865569cf",
+                "shasum": ""
+            },
+            "require-dev": {
+                "laravel/pint": "^1.17",
+                "mpdf/mpdf": "^8.2",
+                "pestphp/pest": "^2.35",
+                "phpstan/phpstan": "^1.12",
+                "symfony/var-dumper": "^7.2"
+            },
+            "type": "library",
+            "autoload": {
+                "psr-4": {
+                    "Maantje\\Charts\\": "src/"
+                }
+            },
+            "notification-url": "https://packagist.org/downloads/",
+            "license": [
+                "MIT"
+            ],
+            "authors": [
+                {
+                    "name": "Jamie Schouten",
+                    "email": "j4mie@hey.com"
+                }
+            ],
+            "description": "SVG Charts in PHP",
+            "support": {
+                "issues": "https://github.com/maantje/charts/issues",
+                "source": "https://github.com/maantje/charts/tree/v0.10.0"
+            },
+            "funding": [
+                {
+                    "url": "https://github.com/maantje",
+                    "type": "github"
+                }
+            ],
+            "time": "2026-10-20T00:07:10+00:00",
+            "published-time": "2026-10-20T00:07:53+00:00"
         },
         {
             "name": "psr/cache",
