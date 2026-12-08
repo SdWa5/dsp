@@ -36,6 +36,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - gitleaks 8.30.1 is verified against its committed SHA-256 before extraction or installation.
 - The README describes CI dependency maintenance.
 
+## [1.5.0] - 2026-12-08
+
+### Added
+
+- `sdwa5-dsp:rig-geometry` and `App\Tuning\RigGeometry`: a rig's tape readings with their uncertainty, derived
+  positions, reflection delays and room modes with propagated uncertainty, and consistency checks that exit 1
+  on a contradicting reading.
+- `tests/fixtures/home-bose/geometry.json`: the measured geometry of the home rig.
+
 ## [1.4.0] - 2026-12-08
 
 ### Added

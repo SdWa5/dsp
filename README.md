@@ -329,6 +329,7 @@ bin/console sdwa5-dsp:measure --restore                             # put the de
 bin/console sdwa5-dsp:filter-shapes out7 -i 5 -r 6                 # measure the PEQ, HPF and LPF shapes against the model
 bin/console sdwa5-dsp:tune take out1 out2 --rig=laptop --playback=plughw:CARD=PCH,DEV=0   # home rig, simulated device
 bin/console sdwa5-dsp:tune start --group=low:out1 --group=high:out2  # then check, gains, eq, level, align, phase, system, edit, apply, verify, revert
+bin/console sdwa5-dsp:rig-geometry                                  # home rig geometry, derived values with uncertainty, checks
 ```
 
 The gain riders run inside the bridge and come back after a restart. The auto EQ plays the device's pink noise,
