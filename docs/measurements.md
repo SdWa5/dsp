@@ -733,6 +733,13 @@ noise and nothing usable below 200 Hz, so every check covers 1 to 8 kHz, and the
 Every take played periodic pink noise from `Excitation::pinkPeriod` (65536-sample period, 1.37 s, seed 1) at
 −20 dBFS RMS, `a1-level26` at −26 dBFS, and three periods were analysed per shot.
 
+For the align tests the session turns the two boxes into one 2-way. Out1, the left box, gets a low-pass and Out2,
+the right box, a high-pass, both LK-24 at frequency index 210 (2520 Hz). Only around the crossover do both boxes
+play, so only there do their delay and polarity decide whether the sum stays flat. The crossover lies inside the
+1 to 8 kHz the headset mic hears.
+
+![Fake 2-way of the home rig: Out1 low-pass and Out2 high-pass, LK-24 at 2520 Hz, both −6 dB there, their sum flat at 0 dB](fake-two-way.svg)
+
 ```bash
 ddev exec bin/sdwa5-dsp tune set outputs.0.peq.0.type=0 outputs.0.peq.0.freq=210 outputs.0.peq.0.q=10 \
     outputs.0.peq.0.gain=60 outputs.0.peq.0.bypass=false

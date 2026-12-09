@@ -81,13 +81,8 @@ block-beta
     class nb devicename
 ```
 
-For the align tests the session turns the two boxes into one 2-way. Out1, the left box, gets a low-pass and Out2,
-the right box, a high-pass, both LK-24 at frequency index 210 (2520 Hz). Only around the crossover do both boxes
-play, so only there do their delay and polarity decide whether the sum stays flat. The crossover lies inside the
-1 to 8 kHz the headset mic hears. A beep on channel 1 confirmed on 2026-12-09 that Out1 is the left box, as seen
-from the listening spot.
-
-![Fake 2-way of the home rig: Out1 low-pass and Out2 high-pass, LK-24 at 2520 Hz, both −6 dB there, their sum flat at 0 dB](fake-two-way.svg)
+Out1 feeds the left box and Out2 the right one, as seen from the listening spot; a beep on channel 1 confirmed
+it on 2026-12-09.
 
 ## Bench rig
 
