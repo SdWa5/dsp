@@ -50,9 +50,9 @@ channel 2 carries the same capsule. The geometry is on the <a href="home-rig.htm
         space:2
         nb[&quot;Notebook&quot;]
         space:2
-        rec[&quot;arecord&lt;br&gt;channel 1&quot;]
+        rec[&quot;arecord&quot;]
         space:3
-        capture[&quot;Sound card&lt;br&gt;Front Mic in&lt;br&gt;Boost 30 dB&quot;]
+        capture[&quot;Sound card&lt;br&gt;capture, PCH&lt;br&gt;Boost 30 dB&quot;]
     end
     space
     block:open:5
@@ -74,8 +74,8 @@ channel 2 carries the same capsule. The geometry is on the <a href="home-rig.htm
     amp -- &quot;left, right&quot; --&gt; spk
     spk --&gt; room
     room --&gt; mic
-    mic --&gt; capture
-    capture --&gt; rec
+    mic -- &quot;Front Mic in&quot; --&gt; capture
+    capture -- &quot;channel 1&quot; --&gt; rec
 
     classDef header fill:none,stroke:none,font-weight:bold
     classDef open fill:none,stroke:none
@@ -107,7 +107,7 @@ amplifier drove the Achenbach 18 on Out6, most likely a TIP10000q channel.</p>
     end
     block:computer:1
         columns 1
-        bridge[&quot;sdwa5-dsp&lt;br&gt;bridge in ddev&lt;br&gt;USB to the 8x8&quot;]
+        bridge[&quot;sdwa5-dsp&lt;br&gt;bridge in ddev&quot;]
         pc[&quot;Notebook&quot;]
         rec[&quot;arecord&lt;br&gt;in ddev&lt;br&gt;48 kHz S32_LE&quot;]
     end
@@ -123,20 +123,20 @@ amplifier drove the Achenbach 18 on Out6, most likely a TIP10000q channel.</p>
         room[&quot;Room&quot;]
         space:9
         space:2
-        umc[&quot;UMC1820&lt;br&gt;IN5, IN6 line&lt;br&gt;IN1, IN2 mic&quot;]
+        umc[&quot;UMC1820&quot;]
         space:3
-        mics[&quot;Mic 1 on IN1&lt;br&gt;mic 2 on IN2&quot;]
+        mics[&quot;Mic 1, mic 2&quot;]
         space:2
     end
 
-    bridge -.-&gt; dsp
+    bridge -. &quot;USB&quot; .-&gt; dsp
     dsp -- &quot;Out1 to Out4&lt;br&gt;Out6&quot; --&gt; amp
     spk --&gt; room
     amp --&gt; spk
     room --&gt; mics
-    mics --&gt; umc
+    mics -- &quot;IN1, IN2&quot; --&gt; umc
     dsp -- &quot;OUT7 to IN5&lt;br&gt;OUT6 to IN6&quot; --&gt; umc
-    umc --&gt; rec
+    umc -- &quot;USB&quot; --&gt; rec
 
     classDef header fill:none,stroke:none,font-weight:bold
     classDef open fill:none,stroke:none
@@ -209,9 +209,9 @@ the UMC1820 as the reference, the default of <code>sdwa5-dsp:tune --rig=device</
     end
     block:ecomputer:1
         columns 1
-        ebridge[&quot;sdwa5-dsp&lt;br&gt;bridge&lt;br&gt;USB to the 8x8&quot;]
+        ebridge[&quot;sdwa5-dsp&lt;br&gt;bridge&quot;]
         epc[&quot;VIM3&quot;]
-        erec[&quot;arecord&lt;br&gt;48 kHz&lt;br&gt;USB to the UMC1820&quot;]
+        erec[&quot;arecord&lt;br&gt;48 kHz&quot;]
     end
     space
     block:eopen:9
@@ -235,23 +235,23 @@ the UMC1820 as the reference, the default of <code>sdwa5-dsp:tune --rig=device</
         space:2
         edcx[&quot;DCX2496&lt;br&gt;IN_A, IN_B&quot;]
         space:3
-        etip[&quot;TIP10000q&lt;br&gt;from DCX OUT1 to OUT4&quot;]
+        etip[&quot;TIP10000q&quot;]
         space
         etec[&quot;Tecnare M2122 L, R&quot;]
         space:2
         space:9
         space:2
-        eumc[&quot;UMC1820&lt;br&gt;IN6 line: reference&lt;br&gt;IN1, IN2 mic&quot;]
+        eumc[&quot;UMC1820&quot;]
         space:3
-        emics[&quot;Mic 1 on IN1&lt;br&gt;mic 2 on IN2&quot;]
+        emics[&quot;Mic 1, mic 2&quot;]
         space:2
     end
 
-    ebridge -.-&gt; edsp
+    ebridge -. &quot;USB&quot; .-&gt; edsp
     edsp -- &quot;OUT3&quot; --&gt; emm13
     edsp -- &quot;OUT4&quot; --&gt; emm4
     edsp -- &quot;OUT5, OUT6&quot; --&gt; edcx
-    edcx --&gt; etip
+    edcx -- &quot;OUT1 to OUT4&quot; --&gt; etip
     edsp -- &quot;OUT8&quot; --&gt; eachamp
     emm13 --&gt; eflexy
     emm4 --&gt; eskram
@@ -262,9 +262,9 @@ the UMC1820 as the reference, the default of <code>sdwa5-dsp:tune --rig=device</
     etec --&gt; eroom
     ea18 --&gt; eroom
     eroom --&gt; emics
-    emics --&gt; eumc
+    emics -- &quot;IN1, IN2&quot; --&gt; eumc
     edsp -- &quot;OUT7 to IN6&lt;br&gt;while tuning&quot; --&gt; eumc
-    eumc --&gt; erec
+    eumc -- &quot;USB&quot; --&gt; erec
 
     classDef header fill:none,stroke:none,font-weight:bold
     classDef open fill:none,stroke:none

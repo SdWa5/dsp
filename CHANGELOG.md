@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `docs/routing.md`: in every rig diagram the arrows carry the ports and channels (USB, OUT, IN, Front Mic in,
+  channel 1), the boxes only the devices.
 - `docs/home-rig.html`: notebook mic marker in both views; the "Open" section goes, its note moves under Values.
 - `docs/routing.md` and `TODO.md`: MARK Salzburg on 2026-12-12, Krampustek with PSL and Innschleife on
   2026-12-19, both on the VIM3.

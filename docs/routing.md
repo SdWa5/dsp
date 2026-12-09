@@ -41,9 +41,9 @@ block-beta
         space:2
         nb["Notebook"]
         space:2
-        rec["arecord<br>channel 1"]
+        rec["arecord"]
         space:3
-        capture["Sound card<br>Front Mic in<br>Boost 30 dB"]
+        capture["Sound card<br>capture, PCH<br>Boost 30 dB"]
     end
     space
     block:open:5
@@ -65,8 +65,8 @@ block-beta
     amp -- "left, right" --> spk
     spk --> room
     room --> mic
-    mic --> capture
-    capture --> rec
+    mic -- "Front Mic in" --> capture
+    capture -- "channel 1" --> rec
 
     classDef header fill:none,stroke:none,font-weight:bold
     classDef open fill:none,stroke:none
@@ -102,7 +102,7 @@ block-beta
     end
     block:computer:1
         columns 1
-        bridge["sdwa5-dsp<br>bridge in ddev<br>USB to the 8x8"]
+        bridge["sdwa5-dsp<br>bridge in ddev"]
         pc["Notebook"]
         rec["arecord<br>in ddev<br>48 kHz S32_LE"]
     end
@@ -118,20 +118,20 @@ block-beta
         room["Room"]
         space:9
         space:2
-        umc["UMC1820<br>IN5, IN6 line<br>IN1, IN2 mic"]
+        umc["UMC1820"]
         space:3
-        mics["Mic 1 on IN1<br>mic 2 on IN2"]
+        mics["Mic 1, mic 2"]
         space:2
     end
 
-    bridge -.-> dsp
+    bridge -. "USB" .-> dsp
     dsp -- "Out1 to Out4<br>Out6" --> amp
     spk --> room
     amp --> spk
     room --> mics
-    mics --> umc
+    mics -- "IN1, IN2" --> umc
     dsp -- "OUT7 to IN5<br>OUT6 to IN6" --> umc
-    umc --> rec
+    umc -- "USB" --> rec
 
     classDef header fill:none,stroke:none,font-weight:bold
     classDef open fill:none,stroke:none
@@ -212,9 +212,9 @@ block-beta
     end
     block:ecomputer:1
         columns 1
-        ebridge["sdwa5-dsp<br>bridge<br>USB to the 8x8"]
+        ebridge["sdwa5-dsp<br>bridge"]
         epc["VIM3"]
-        erec["arecord<br>48 kHz<br>USB to the UMC1820"]
+        erec["arecord<br>48 kHz"]
     end
     space
     block:eopen:9
@@ -238,23 +238,23 @@ block-beta
         space:2
         edcx["DCX2496<br>IN_A, IN_B"]
         space:3
-        etip["TIP10000q<br>from DCX OUT1 to OUT4"]
+        etip["TIP10000q"]
         space
         etec["Tecnare M2122 L, R"]
         space:2
         space:9
         space:2
-        eumc["UMC1820<br>IN6 line: reference<br>IN1, IN2 mic"]
+        eumc["UMC1820"]
         space:3
-        emics["Mic 1 on IN1<br>mic 2 on IN2"]
+        emics["Mic 1, mic 2"]
         space:2
     end
 
-    ebridge -.-> edsp
+    ebridge -. "USB" .-> edsp
     edsp -- "OUT3" --> emm13
     edsp -- "OUT4" --> emm4
     edsp -- "OUT5, OUT6" --> edcx
-    edcx --> etip
+    edcx -- "OUT1 to OUT4" --> etip
     edsp -- "OUT8" --> eachamp
     emm13 --> eflexy
     emm4 --> eskram
@@ -265,9 +265,9 @@ block-beta
     etec --> eroom
     ea18 --> eroom
     eroom --> emics
-    emics --> eumc
+    emics -- "IN1, IN2" --> eumc
     edsp -- "OUT7 to IN6<br>while tuning" --> eumc
-    eumc --> erec
+    eumc -- "USB" --> erec
 
     classDef header fill:none,stroke:none,font-weight:bold
     classDef open fill:none,stroke:none
