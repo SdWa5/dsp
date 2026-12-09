@@ -139,7 +139,7 @@ final class TuningController
             $proposal = match ($step) {
                 'eq' => $this->tuning->equalise(self::string($body, 'group', '')),
                 'level' => $this->tuning->level(self::string($body, 'a', ''), self::string($body, 'b', ''), self::float($body, 'offset', 0.0)),
-                'align' => $this->tuning->align(self::string($body, 'a', ''), self::string($body, 'b', '')),
+                'align' => $this->tuning->align(self::string($body, 'a', ''), self::string($body, 'b', ''), runs: self::whole($body, 'runs', 1)),
                 'phase' => $this->tuning->phase(self::string($body, 'a', ''), self::string($body, 'b', '')),
                 default => $this->tuning->system(),
             };
@@ -254,6 +254,22 @@ final class TuningController
         } catch (\Throwable $e) {
             throw new \InvalidArgumentException('The body must be a JSON object.', 0, $e);
         }
+    }
+
+    /**
+     * @param array<mixed> $body
+     */
+    private static function whole(array $body, string $key, int $default): int
+    {
+        $value = $body[$key] ?? $default;
+        if (\is_string($value) && ctype_digit($value)) {
+            $value = (int) $value;
+        }
+        if (!\is_int($value)) {
+            throw new \InvalidArgumentException(\sprintf('"%s" must be a whole number.', $key));
+        }
+
+        return $value;
     }
 
     /**

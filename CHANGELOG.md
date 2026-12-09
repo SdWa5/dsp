@@ -61,13 +61,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - gitleaks 8.30.1 is verified against its committed SHA-256 before extraction or installation.
 - The README describes CI dependency maintenance.
 
+## [1.17.0] - 2026-12-09
+
+### Added
+
+- `sdwa5-dsp:tune align --runs=N` and `runs` in the body of `POST /api/tuning/propose/align`: N takes, at most
+  `Tuning::ALIGN_MAX_RUNS` (10), the majority polarity with the mean delay of its runs, `runs`, `half_width` and
+  `gate` in the proposal; a run without a clear arrival is named in the error.
+- `Tuning::ALIGN_GATE_SAMPLES`: the gate passes when every run has the same polarity and the 95 % prediction half
+  width of the delays is at most 3 samples; a failed gate adds the warning "align does not repeat".
+- `TuningTest`, `TuneCommandTest` and `TuningControllerTest`: repeated align, changing polarity, spread delays, a
+  run without arrival, refused runs.
+
+### Changed
+
+- `Tuning::align()`: the take and solve moved to `alignRun()`.
+
+### Fixed
+
+- CHANGELOG 1.16.0: stray period in the verdict line.
+
 ## [1.16.0] - 2026-12-09
 
 ### Added
 
 - `Tuning::bandVerdict()` and `Tuning::ACCEPT_DB`: `verify` adds `bands`, `worst`, `limit` and `pass`, every
   third-octave band in range within 1 dB of the prediction after the mean offset, null with fewer than two bands.
-- `sdwa5-dsp:tune verify` and the Tuning page print the verdict ("Pass: …" or "Fail at …").; `verdict()` in
+- `sdwa5-dsp:tune verify` and the Tuning page print the verdict ("Pass: …" or "Fail at …"); `verdict()` in
   `assets/lib/tuning.js` builds the page's line.
 - `TuneCommandTest`: the verdict sentences and `tune verify align` after apply.
 

@@ -109,6 +109,22 @@ final class TuneCommandTest extends KernelTestCase
         self::assertNull(TuneCommand::verdict(['pass' => null, 'worst' => null, 'limit' => 1.0, 'bands' => []]));
     }
 
+    public function testAlignRunsRepeatTheTake(): void
+    {
+        FakeDuplex::$delays = [1 => 140.0, 2 => 140.0];
+        $this->tune(['action' => 'start', '--group' => ['low:out1', 'high:out2']]);
+        $this->tune(['action' => 'set', 'args' => ['outputs.0.lpf.freq=170', 'outputs.0.lpf.slope=10', 'outputs.1.hpf.freq=170', 'outputs.1.hpf.slope=10', 'outputs.1.delay=12']]);
+
+        $align = $this->tune(['action' => 'align', 'args' => ['low', 'high'], '--runs' => '3']);
+        self::assertSame(Command::SUCCESS, $align->getStatusCode(), $align->getDisplay());
+        self::assertMatchesRegularExpression('/ 3 runs, a further run within ± \d+\.\d samples \(95 % prediction, gate ± 3\)\./u', $align->getDisplay());
+        self::assertStringNotContainsString('does not repeat', $align->getDisplay());
+
+        $refused = $this->tune(['action' => 'align', 'args' => ['low', 'high'], '--runs' => 'two']);
+        self::assertSame(Command::FAILURE, $refused->getStatusCode());
+        self::assertStringContainsString('--runs must be a whole number.', $refused->getDisplay());
+    }
+
     public function testSessionActionsAlignApplyAndRevert(): void
     {
         FakeDuplex::$delays = [1 => 140.0, 2 => 140.0];

@@ -29,6 +29,11 @@ final class Tuning
     /** A verified third-octave band may lie this far from the prediction, the acceptance band of home session A3 */
     public const ACCEPT_DB = 1.0;
 
+    /** Largest 95 % prediction half width of repeated align delays, in samples, that still counts as repeatable */
+    public const ALIGN_GATE_SAMPLES = 3.0;
+    /** Most align runs in one proposal; the t table of Statistics::predictionHalfWidth() ends at 10 values */
+    public const ALIGN_MAX_RUNS = 10;
+
     public function __construct(
         private readonly BridgeClient $bridge,
         private readonly string $directory,
@@ -109,19 +114,30 @@ final class Tuning
      * Step 5: group B's delay and polarity against group A, as a proposal. Refuses, and stores nothing, when
      * either group has no clear arrival (no onset), because the search then has no reliable hint.
      *
+     * With $runs from 2 to ALIGN_MAX_RUNS it takes and solves that many times and proposes the majority invert (no
+     * invert on an even split) with the mean delay of the runs that share it; the curves and losses come from the
+     * last of those runs. The proposal then also holds 'runs' (delay and invert of each), 'half_width' (95 %
+     * prediction half width of all run delays in samples, see Statistics::predictionHalfWidth()) and 'gate': every
+     * run the same invert and half_width ≤ ALIGN_GATE_SAMPLES. A failed gate adds a warning; apply stays possible.
+     * A run without a clear arrival refuses the whole align and names the run.
+     *
      * @return array<string, mixed> the proposal
      */
-    public function align(string $groupA, string $groupB, ?\Closure $progress = null): array
+    public function align(string $groupA, string $groupB, ?\Closure $progress = null, int $runs = 1): array
     {
+        if ($runs < 1 || $runs > self::ALIGN_MAX_RUNS) {
+            throw new \InvalidArgumentException(\sprintf('Runs must be 1 to %d, got %d.', self::ALIGN_MAX_RUNS, $runs));
+        }
         $session = $this->require();
         [$a, $b] = [$session->group($groupA), $session->group($groupB)];
-        $set = $this->take($session, 'align', [self::shot($a), self::shot($b)], $progress);
-        $solution = Align::solveTransfers($set->transfers[0], $set->transfers[1]);
-        // Without a clear arrival the hint would be the pass-1 lag, which can be far off at a low signal-to-noise ratio
-        if (null === $solution) {
-            $k = null === $set->transfers[0]->onset ? 0 : 1;
-            throw new \RuntimeException(\sprintf('Group %s has no clear arrival (peak %.1f dB over the envelope median, %.0f needed), so there is nothing to align. Repeat align; if it stays, raise the level or move the mic closer.', [$groupA, $groupB][$k], $set->transfers[$k]->peakRatio, TransferFunction::PEAK_RATIO_DB));
+        $results = [];
+        for ($i = 0; $i < $runs; ++$i) {
+            $results[] = $this->alignRun($session, $a, $b, $groupA, $groupB, $progress, 1 === $runs ? '' : \sprintf('Run %d of %d: ', $i + 1, $runs));
         }
+        $invert = 2 * \count(array_filter($results, static fn (array $r): bool => $r['solution']['invert'])) > $runs;
+        $majority = array_values(array_filter($results, static fn (array $r): bool => $r['solution']['invert'] === $invert));
+        ['set' => $set, 'solution' => $solution] = $majority[\count($majority) - 1];
+        $solution['delay'] = array_sum(array_map(static fn (array $r): float => $r['solution']['delay'], $majority)) / \count($majority);
         $shift = (int) round($solution['delay']);
 
         $state = $this->state();
@@ -149,11 +165,25 @@ final class Tuning
         }
         [$ra, $rb] = [ComplexResponse::fromTransfer($set->transfers[0]), ComplexResponse::fromTransfer($set->transfers[1])];
         $moved = $solution['invert'] ? $rb->delayed($shift)->inverted() : $rb->delayed($shift);
+        $repeat = [];
+        $repeats = '';
+        if ($runs > 1) {
+            $delays = array_map(static fn (array $r): float => $r['solution']['delay'], $results);
+            $halfWidth = (float) Statistics::predictionHalfWidth($delays);
+            $gate = \count($majority) === $runs && $halfWidth <= self::ALIGN_GATE_SAMPLES;
+            $repeat = [
+                'runs' => array_map(static fn (array $r): array => ['delay' => round($r['solution']['delay'], 2), 'invert' => $r['solution']['invert']], $results),
+                'half_width' => round($halfWidth, 2),
+                'gate' => $gate,
+                'warnings' => $gate ? [] : [\sprintf('align does not repeat: ± %.1f samples over %d runs (gate ± %.0f)', $halfWidth, $runs, self::ALIGN_GATE_SAMPLES)],
+            ];
+            $repeats = \sprintf(' %d runs, a further run within ± %.1f samples (95 %% prediction, gate ± %.0f).', $runs, $halfWidth, self::ALIGN_GATE_SAMPLES);
+        }
 
-        return $this->store($session, 'align', $state, $after, [$a, $b, [...$a, ...$b]], [
+        return $this->store($session, 'align', $state, $after, [$a, $b, [...$a, ...$b]], $repeat + [
             'summary' => \sprintf(
-                'Crossing at %.0f Hz, region %.0f to %.0f Hz. Shift %s by %+.2f samples (%+.3f ms)%s. Sum loss %.2f dB before, %.2f dB predicted.',
-                $solution['fx'], $solution['from'], $solution['to'], $groupB, $solution['delay'], $solution['delay'] / 48, $solution['invert'] ? ' and invert it' : '', $solution['lossBefore'], $solution['lossAfter'],
+                'Crossing at %.0f Hz, region %.0f to %.0f Hz. Shift %s by %+.2f samples (%+.3f ms)%s. Sum loss %.2f dB before, %.2f dB predicted.%s',
+                $solution['fx'], $solution['from'], $solution['to'], $groupB, $solution['delay'], $solution['delay'] / 48, $solution['invert'] ? ' and invert it' : '', $solution['lossBefore'], $solution['lossAfter'], $repeats,
             ),
             'delay' => round($solution['delay'], 2),
             'invert' => $solution['invert'],
@@ -169,6 +199,28 @@ final class Tuning
                 'predicted' => self::curve($ra->plus($moved)),
             ],
         ]);
+    }
+
+    /**
+     * One align take of group A and group B and its solution. Refuses when either group has no clear arrival, with
+     * $label (such as "Run 2 of 5: ") before the message.
+     *
+     * @param non-empty-list<int> $a
+     * @param non-empty-list<int> $b
+     *
+     * @return array{set: TakeSet, solution: array{delay: float, invert: bool, fx: float, from: float, to: float, lossBefore: float, lossAfter: float}}
+     */
+    private function alignRun(Session $session, array $a, array $b, string $groupA, string $groupB, ?\Closure $progress, string $label): array
+    {
+        $set = $this->take($session, 'align', [self::shot($a), self::shot($b)], $progress);
+        $solution = Align::solveTransfers($set->transfers[0], $set->transfers[1]);
+        // Without a clear arrival the hint would be the pass-1 lag, which can be far off at a low signal-to-noise ratio
+        if (null === $solution) {
+            $k = null === $set->transfers[0]->onset ? 0 : 1;
+            throw new \RuntimeException($label.\sprintf('Group %s has no clear arrival (peak %.1f dB over the envelope median, %.0f needed), so there is nothing to align. Repeat align; if it stays, raise the level or move the mic closer.', [$groupA, $groupB][$k], $set->transfers[$k]->peakRatio, TransferFunction::PEAK_RATIO_DB));
+        }
+
+        return ['set' => $set, 'solution' => $solution];
     }
 
     /**

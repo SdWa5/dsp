@@ -174,6 +174,103 @@ final class TuningTest extends TestCase
         self::assertNull($session->step('align')['proposal'] ?? null);
     }
 
+    public function testRepeatedAlignPassesTheGate(): void
+    {
+        $this->tuning->start(['rig' => 'laptop'], ['low' => [8], 'high' => [9]]);
+        $this->set(['outputs.1.phase' => true, 'outputs.1.delay' => 12]);
+
+        $proposal = $this->tuning->align('low', 'high', runs: 3);
+        self::assertCount(3, $proposal['runs']);
+        self::assertTrue($proposal['gate']);
+        self::assertLessThanOrEqual(1.0, $proposal['half_width']);
+        self::assertStringEndsWith(' 3 runs, a further run within ± 0.0 samples (95 % prediction, gate ± 3).', $proposal['summary']);
+        self::assertSame([], $proposal['warnings']);
+        self::assertTrue($proposal['invert']);
+        self::assertEqualsWithDelta(-12.0, $proposal['delay'], 0.5);
+        self::assertCount(3, $this->tuning->session()?->step('align')['takes'] ?? []);
+    }
+
+    public function testAlignWithChangingPolarityFailsTheGate(): void
+    {
+        $this->tuning->start(['rig' => 'laptop'], ['low' => [8], 'high' => [9]]);
+        $this->set(['outputs.1.phase' => true, 'outputs.1.delay' => 12]);
+        // The second take onward hears Out2 flipped back, as if a cable were swapped between runs
+        $plays = 0;
+        $progress = static function (string $line) use (&$plays): void {
+            if (str_starts_with($line, 'Playing') && 2 === ++$plays) {
+                FakeDuplex::$signs[2] = -1;
+            }
+        };
+
+        $proposal = $this->tuning->align('low', 'high', $progress, 3);
+        self::assertSame([true, false, false], array_column($proposal['runs'], 'invert'));
+        self::assertFalse($proposal['invert']);
+        self::assertFalse($proposal['gate']);
+        self::assertCount(1, $proposal['warnings']);
+        self::assertStringStartsWith('align does not repeat: ± ', $proposal['warnings'][0]);
+        self::assertStringEndsWith(' samples over 3 runs (gate ± 3)', $proposal['warnings'][0]);
+    }
+
+    public function testAlignWithSpreadDelaysFailsTheGate(): void
+    {
+        $this->tuning->start(['rig' => 'laptop'], ['low' => [8], 'high' => [9]]);
+        $this->set(['outputs.1.phase' => true, 'outputs.1.delay' => 12]);
+        // Out2 arrives 6 samples later with every run, as if the mic moved between takes
+        $plays = 0;
+        $progress = static function (string $line) use (&$plays): void {
+            if (str_starts_with($line, 'Playing')) {
+                FakeDuplex::$delays[2] = 140.0 + 6 * $plays++;
+            }
+        };
+
+        $proposal = $this->tuning->align('low', 'high', $progress, 3);
+        self::assertSame([true, true, true], array_column($proposal['runs'], 'invert'));
+        $delays = array_column($proposal['runs'], 'delay');
+        self::assertEqualsWithDelta(-6.0, $delays[1] - $delays[0], 0.5);
+        self::assertEqualsWithDelta(-6.0, $delays[2] - $delays[1], 0.5);
+        self::assertEqualsWithDelta(array_sum($delays) / 3, $proposal['delay'], 0.01);
+        // s = 6, t = 4.303 for 2 degrees of freedom, √(1 + 1/3): ± 29.8 samples
+        self::assertEqualsWithDelta(29.8, $proposal['half_width'], 1.0);
+        self::assertFalse($proposal['gate']);
+        self::assertMatchesRegularExpression('/^align does not repeat: ± \d+\.\d samples over 3 runs \(gate ± 3\)$/u', $proposal['warnings'][0]);
+    }
+
+    public function testAlignNamesTheRunWithoutAClearArrival(): void
+    {
+        $this->tuning->start(['rig' => 'laptop'], ['low' => [8], 'high' => [9]]);
+        $plays = 0;
+        $progress = static function (string $line) use (&$plays): void {
+            if (str_starts_with($line, 'Playing') && 2 === ++$plays) {
+                FakeDuplex::$gains = [1 => 0.0, 2 => 1.0];
+            }
+        };
+
+        try {
+            $this->tuning->align('low', 'high', $progress, 3);
+            self::fail('align accepted a run without an arrival');
+        } catch (\RuntimeException $e) {
+            self::assertStringStartsWith('Run 2 of 3: Group low has no clear arrival', $e->getMessage());
+        }
+        $step = $this->tuning->session()?->step('align') ?? [];
+        self::assertNull($step['proposal'] ?? null);
+        self::assertCount(2, $step['takes'] ?? []);
+    }
+
+    public function testAlignRefusesRunsOutsideOneToTen(): void
+    {
+        $this->tuning->start(['rig' => 'laptop'], ['low' => [8], 'high' => [9]]);
+
+        foreach ([0, Tuning::ALIGN_MAX_RUNS + 1] as $runs) {
+            try {
+                $this->tuning->align('low', 'high', runs: $runs);
+                self::fail(\sprintf('align accepted %d runs', $runs));
+            } catch (\InvalidArgumentException $e) {
+                self::assertSame(\sprintf('Runs must be 1 to 10, got %d.', $runs), $e->getMessage());
+            }
+        }
+        self::assertSame([], $this->tuning->session()?->step('align')['takes'] ?? []);
+    }
+
     public function testApplyRefusesAValueChangedSinceTheProposal(): void
     {
         $this->tuning->start(['rig' => 'laptop'], ['low' => [8], 'high' => [9]]);
