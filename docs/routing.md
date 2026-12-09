@@ -191,6 +191,87 @@ block-beta
 ## Event rig
 
 The patch of each event is in [`signal-chain.md`](https://github.com/SdWa5/3d/blob/main/docs/signal-chain.md)
-of sdwa5-3d. For 2026-12-19 it is the MARK Salzburg patch with the Achenbach 18 on OUT8. OUT6 feeds the DCX2496,
-so while tuning OUT7 leaves the video mapping and loops into IN6 of the UMC1820 as the reference, the default of
-`sdwa5-dsp:tune --rig=device` since 1.18.0.
+of sdwa5-3d. MARK Salzburg follows on 2026-12-12 and Krampustek, together with PSL and Innschleife, on
+2026-12-19. The diagram shows the MARK Salzburg patch of 2026-09-19 with the Achenbach 18 on the spare OUT8, as
+planned for 2026-12-19. OUT6 feeds the DCX2496, so while tuning OUT7 leaves the video mapping and loops into IN6 of
+the UMC1820 as the reference, the default of `sdwa5-dsp:tune --rig=device` since 1.18.0.
+
+```mermaid
+block-beta
+    %% Layout as the bench rig diagram: every top-level item is a block group, the header groups get the height of
+    %% the box groups below them, and leading breaks push each header down to its frame.
+    columns 11
+    block:ehleft:1
+        columns 1
+        ehC["<br><br><br><br><br><br><br><br><br><br>Computer"]
+    end
+    space
+    block:ehright:9
+        columns 9
+        ehP["<br><br><br><br><br><br><br><br><br><br>Processor"] space ehV["<br><br><br><br><br><br><br><br><br><br>AD/DA converter"] space ehA["<br><br><br><br><br><br><br><br><br><br>Amplifier"] space ehT["<br><br><br><br><br><br><br><br><br><br>Transducer"] space ehR["<br><br><br><br><br><br><br><br><br><br>Acoustics"]
+    end
+    block:ecomputer:1
+        columns 1
+        ebridge["sdwa5-dsp<br>bridge<br>USB to the 8x8"]
+        epc["VIM3"]
+        erec["arecord<br>48 kHz<br>USB to the UMC1820"]
+    end
+    space
+    block:eopen:9
+        columns 9
+        edsp["8x8<br>OUT1/OUT2 bus loop<br>to IN1/IN2"]
+        space:3
+        emm["MM14K #1 to #4"]
+        space
+        esub["Flexy, SKRAM"]
+        space
+        eroom["Room / open air"]
+        space:4
+        eachamp["Achenbach amp<br>M60D or MM14K"]
+        space
+        ea18["Achenbach 18"]
+        space:2
+        edcx["DCX2496<br>IN_A, IN_B<br>from OUT5, OUT6"]
+        space:3
+        etip["TIP10000q<br>from DCX OUT1 to OUT4"]
+        space
+        etec["Tecnare M2122 L, R"]
+        space:2
+        space:9
+        space:2
+        eumc["UMC1820<br>IN6 line: reference<br>IN1, IN2 mic"]
+        space:3
+        emics["Mic 1 on IN1<br>mic 2 on IN2"]
+        space:2
+    end
+
+    ebridge -.-> edsp
+    edsp -- "OUT3, OUT4" --> emm
+    edsp --> edcx
+    edcx --> etip
+    edsp -- "OUT8" --> eachamp
+    emm --> esub
+    etip --> etec
+    eachamp --> ea18
+    esub --> eroom
+    etec --> eroom
+    ea18 --> eroom
+    eroom --> emics
+    emics --> eumc
+    edsp -- "OUT7 to IN6<br>while tuning" --> eumc
+    eumc --> erec
+
+    classDef header fill:none,stroke:none,font-weight:bold
+    classDef open fill:none,stroke:none
+    classDef device fill:none,stroke:#888,stroke-width:2px
+    class ehC,ehP,ehV,ehA,ehT,ehR header
+    class eopen,ehleft,ehright open
+    classDef devicename fill:none,stroke:none,font-style:italic
+    class ecomputer device
+    class epc devicename
+```
+
+Both events run on the VIM3 ([vim3.md](vim3.md)), and the editor opens in a browser over the crew wifi. The
+wizard records where it runs, so the UMC1820 hangs on the VIM3 next to the 8x8. The video mapping machine gets
+OUT7 back after the tuning. Where the Eighteensound 2-ways and a third Tecnare go is not decided; the mic inputs
+are those of the bench rig.

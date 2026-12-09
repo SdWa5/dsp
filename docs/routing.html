@@ -190,9 +190,87 @@ not a measured order of its parts.</p>
 </code></pre>
 <h2 id="event-rig">Event rig</h2>
 <p>The patch of each event is in <a href="https://github.com/SdWa5/3d/blob/main/docs/signal-chain.md"><code>signal-chain.md</code></a>
-of sdwa5-3d. For 2026-12-19 it is the MARK Salzburg patch with the Achenbach 18 on OUT8. OUT6 feeds the DCX2496,
-so while tuning OUT7 leaves the video mapping and loops into IN6 of the UMC1820 as the reference, the default of
-<code>sdwa5-dsp:tune --rig=device</code> since 1.18.0.</p>
+of sdwa5-3d. MARK Salzburg follows on 2026-12-12 and Krampustek, together with PSL and Innschleife, on
+2026-12-19. The diagram shows the MARK Salzburg patch of 2026-09-19 with the Achenbach 18 on the spare OUT8, as
+planned for 2026-12-19. OUT6 feeds the DCX2496, so while tuning OUT7 leaves the video mapping and loops into IN6 of
+the UMC1820 as the reference, the default of <code>sdwa5-dsp:tune --rig=device</code> since 1.18.0.</p>
+<pre><code class="language-mermaid">block-beta
+    %% Layout as the bench rig diagram: every top-level item is a block group, the header groups get the height of
+    %% the box groups below them, and leading breaks push each header down to its frame.
+    columns 11
+    block:ehleft:1
+        columns 1
+        ehC[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Computer&quot;]
+    end
+    space
+    block:ehright:9
+        columns 9
+        ehP[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Processor&quot;] space ehV[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;AD/DA converter&quot;] space ehA[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Amplifier&quot;] space ehT[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Transducer&quot;] space ehR[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Acoustics&quot;]
+    end
+    block:ecomputer:1
+        columns 1
+        ebridge[&quot;sdwa5-dsp&lt;br&gt;bridge&lt;br&gt;USB to the 8x8&quot;]
+        epc[&quot;VIM3&quot;]
+        erec[&quot;arecord&lt;br&gt;48 kHz&lt;br&gt;USB to the UMC1820&quot;]
+    end
+    space
+    block:eopen:9
+        columns 9
+        edsp[&quot;8x8&lt;br&gt;OUT1/OUT2 bus loop&lt;br&gt;to IN1/IN2&quot;]
+        space:3
+        emm[&quot;MM14K #1 to #4&quot;]
+        space
+        esub[&quot;Flexy, SKRAM&quot;]
+        space
+        eroom[&quot;Room / open air&quot;]
+        space:4
+        eachamp[&quot;Achenbach amp&lt;br&gt;M60D or MM14K&quot;]
+        space
+        ea18[&quot;Achenbach 18&quot;]
+        space:2
+        edcx[&quot;DCX2496&lt;br&gt;IN_A, IN_B&lt;br&gt;from OUT5, OUT6&quot;]
+        space:3
+        etip[&quot;TIP10000q&lt;br&gt;from DCX OUT1 to OUT4&quot;]
+        space
+        etec[&quot;Tecnare M2122 L, R&quot;]
+        space:2
+        space:9
+        space:2
+        eumc[&quot;UMC1820&lt;br&gt;IN6 line: reference&lt;br&gt;IN1, IN2 mic&quot;]
+        space:3
+        emics[&quot;Mic 1 on IN1&lt;br&gt;mic 2 on IN2&quot;]
+        space:2
+    end
+
+    ebridge -.-&gt; edsp
+    edsp -- &quot;OUT3, OUT4&quot; --&gt; emm
+    edsp --&gt; edcx
+    edcx --&gt; etip
+    edsp -- &quot;OUT8&quot; --&gt; eachamp
+    emm --&gt; esub
+    etip --&gt; etec
+    eachamp --&gt; ea18
+    esub --&gt; eroom
+    etec --&gt; eroom
+    ea18 --&gt; eroom
+    eroom --&gt; emics
+    emics --&gt; eumc
+    edsp -- &quot;OUT7 to IN6&lt;br&gt;while tuning&quot; --&gt; eumc
+    eumc --&gt; erec
+
+    classDef header fill:none,stroke:none,font-weight:bold
+    classDef open fill:none,stroke:none
+    classDef device fill:none,stroke:#888,stroke-width:2px
+    class ehC,ehP,ehV,ehA,ehT,ehR header
+    class eopen,ehleft,ehright open
+    classDef devicename fill:none,stroke:none,font-style:italic
+    class ecomputer device
+    class epc devicename
+</code></pre>
+<p>Both events run on the VIM3 (<a href="vim3.md">vim3.md</a>), and the editor opens in a browser over the crew wifi. The
+wizard records where it runs, so the UMC1820 hangs on the VIM3 next to the 8x8. The video mapping machine gets
+OUT7 back after the tuning. Where the Eighteensound 2-ways and a third Tecnare go is not decided; the mic inputs
+are those of the bench rig.</p>
 </div></main>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@12.3.0/dist/mermaid.min.js" integrity="sha384-HHW54r639fK42Ip0coGF3mz8oSiGn0eEoWNTLs75X7H63pLSDBa0Tqs0RwGmLlXE" crossorigin="anonymous"></script>
 <script>mermaid.initialize({startOnLoad: false, theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'neutral'}); mermaid.run({querySelector: 'code.language-mermaid'});</script>

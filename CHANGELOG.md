@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `docs/routing.md`: diagram of the event tuning setup on the VIM3, with OUT7 as the reference.
+- Home rig fixture: the notebook mic of 2026-12-08 (from the wall, from the step's left side, below the table).
+
+### Changed
+
+- `docs/home-rig.html`: notebook mic marker in both views; the "Open" section goes, its note moves under Values.
+- `docs/routing.md` and `TODO.md`: MARK Salzburg on 2026-12-12, Krampustek with PSL and Innschleife on
+  2026-12-19, both on the VIM3.
+
 ## [1.19.0] - 2026-12-09
 
 ### Added
