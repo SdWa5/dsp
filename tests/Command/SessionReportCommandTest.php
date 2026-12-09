@@ -52,15 +52,14 @@ final class SessionReportCommandTest extends KernelTestCase
 
         $align = explode('id="align"', $html)[1];
         $align = explode('<section', $align)[0];
-        // c1-xo-1 and c1-xo-2 solve; c1-xo-3 lost the arrival of Out1 and is listed
-        self::assertSame(2, substr_count($align, '<circle'));
-        self::assertStringContainsString('c1-xo-3: no clear arrival', $align);
-        // two solved takes make no band (t = 12.7 would make it wider than the chart)
-        self::assertStringNotContainsString('prediction band', $align);
+        // c1-xo-1 to 3 solve, so their group gets one prediction band
+        self::assertSame(3, substr_count($align, '<circle'));
+        self::assertStringNotContainsString('no clear arrival', $align);
+        self::assertStringContainsString('95 % prediction band', $align);
 
         $arrivals = explode('<section', explode('id="arrivals"', $html)[1])[0];
-        // a2-full-1 to 5 and c1-xo-1 to 2, by onset and by peak
-        self::assertSame(14, substr_count($arrivals, '<circle'));
+        // a2-full-1 to 5 and c1-xo-1 to 3, by onset and by peak
+        self::assertSame(16, substr_count($arrivals, '<circle'));
     }
 
     public function testTakesUseTheirPositionsGeometry(): void
@@ -69,9 +68,7 @@ final class SessionReportCommandTest extends KernelTestCase
         mkdir($dir);
         $raw = [];
         foreach ([1, 2, 3] as $run) {
-            // c1-xo-3 lost the arrival of Out1, so run 3 repeats c1-xo-1
-            $source = 3 === $run ? 1 : $run;
-            $take = (string) file_get_contents("tests/fixtures/home-bose/c1-xo-$source.json");
+            $take = (string) file_get_contents("tests/fixtures/home-bose/c1-xo-$run.json");
             file_put_contents("$dir/p2-align-$run.json", $take);
             $shots = json_decode($take, true, flags: \JSON_THROW_ON_ERROR)['shots'];
             $raw[$run] = $shots[1]['transfer']['onset'] - $shots[0]['transfer']['onset'];
@@ -102,6 +99,31 @@ final class SessionReportCommandTest extends KernelTestCase
         // three runs solve, so their group gets one prediction band
         $align = explode('<section', explode('id="align"', $html)[1])[0];
         self::assertStringContainsString('95 % prediction band', $align);
+    }
+
+    public function testListsATakeWithoutAClearArrival(): void
+    {
+        $dir = sys_get_temp_dir().'/sdwa5-dsp-lost-'.bin2hex(random_bytes(4));
+        mkdir($dir);
+        copy('tests/fixtures/home-bose/c1-xo-1.json', "$dir/c1-xo-1.json");
+        // c1-xo-2 without the onset of Out1, as a shot whose arrival is lost
+        $lost = json_decode((string) file_get_contents('tests/fixtures/home-bose/c1-xo-2.json'), true, flags: \JSON_THROW_ON_ERROR);
+        $lost['shots'][0]['transfer']['onset'] = null;
+        file_put_contents("$dir/c1-xo-2.json", json_encode($lost, \JSON_THROW_ON_ERROR));
+        $out = "$dir/out.html";
+
+        try {
+            $status = $this->tester()->execute(['dirs' => [$dir], '--out' => $out]);
+            $html = (string) file_get_contents($out);
+        } finally {
+            array_map('unlink', glob("$dir/*") ?: []);
+            rmdir($dir);
+        }
+
+        self::assertSame(Command::SUCCESS, $status);
+        $align = explode('<section', explode('id="align"', $html)[1])[0];
+        self::assertSame(1, substr_count($align, '<circle'));
+        self::assertStringContainsString('c1-xo-2: no clear arrival', $align);
     }
 
     public function testDirectoryWithoutTakesFails(): void

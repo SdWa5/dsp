@@ -284,14 +284,13 @@ final class SessionReport
         ));
         $rows = $missing = $groups = [];
         foreach ($this->takes as $name => $take) {
-            if (!self::twoWays($take)) {
+            // Only takes with nothing planted; a planted delay such as c3-xo-d12's would read as an arrival
+            if (!self::twoWays($take) || (!preg_match(self::ALIGN_TAKES, $name) && !str_starts_with($name, 'a2-full-'))) {
                 continue;
             }
             [$a, $b] = [$take['shots'][0]['transfer'], $take['shots'][1]['transfer']];
             if (!isset($a['onset'], $b['onset'])) {
-                if (preg_match(self::ALIGN_TAKES, $name) || str_starts_with($name, 'a2-full-')) {
-                    $missing[] = $name;
-                }
+                $missing[] = $name;
                 continue;
             }
             $group = self::group($name);

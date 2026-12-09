@@ -63,6 +63,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - gitleaks 8.30.1 is verified against its committed SHA-256 before extraction or installation.
 - The README describes CI dependency maintenance.
 
+## [1.17.4] - 2026-12-09
+
+### Fixed
+
+- Session report, Arrivals: only takes with nothing planted (`c1-xo-*`, `*-align-*`, `a2-full-*`), so a planted
+  delay such as c3-xo-d12's no longer reads as an arrival.
+
+### Added
+
+- `tools/reanalyse-take.php`: re-analyses laptop-rig takes from their recordings with the current
+  `TransferFunction`.
+- `SessionReportCommandTest`: a take without a clear arrival is listed under Align.
+
+### Changed
+
+- Fixtures c1-xo-3 and c3-xo-d12 re-analysed with 1.17.3; Align shows three c1-xo takes with a prediction band,
+  Arrivals all of c1-xo-1 to 3. `docs/home-sessions.html` regenerated.
+- `AlignTest`: the lost arrival is c1-xo-1 without its Out1 onset.
+
 ## [1.17.3] - 2026-12-09
 
 ### Fixed
