@@ -22,7 +22,7 @@ digraph rig {
     "esx" [label=<Korg Electribe<BR/>ESX-1, EMX-1>];
     "other" [label=<Other sources>];
     "djmix" [label=<DJ mixers at the booth<BR/>2 × L, R<BR/>possibly Allen &amp; Heath Xone:92>];
-    "room" [label=<Room / open air>];
+    "room" [label=<Room, indoor<BR/>Gasthof Gut Staudham>];
     subgraph "cluster_sdwa5" {
         label=<<B>SdWa5</B>>; color="#257de0"; penwidth=2; fontname="Helvetica"; fontsize=12;
         "vim3" [label=<Khadas VIM3>];

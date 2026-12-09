@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Docs and TODO: 6 Achenbach 18 at MARK Salzburg, none at Krampustek (owner, 2026-12-09); the DCX item notes
   the two generic RS-232 adapters.
+- Docs and TODO: both December events are indoors, Krampustek at Gasthof Gut Staudham near Wasserburg.
 
 ## [1.20.2] - 2026-12-09
 

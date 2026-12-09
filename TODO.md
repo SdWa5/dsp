@@ -2,7 +2,8 @@
 
 ## Event 2026-12-19
 
-Krampustek, together with PSL and Innschleife; MARK Salzburg comes before it on 2026-12-12. Both run on the VIM3.
+Krampustek, together with PSL and Innschleife, indoors at Gasthof Gut Staudham near Wasserburg; MARK Salzburg
+comes before it on 2026-12-12, indoors as well (owner, 2026-12-09). Both run on the VIM3.
 
 Set by the owner on 2026-11-18. The system tuning (`sdwa5-dsp:tune` and the editor's Tuning page, see
 [docs/automation.md](docs/automation.md)) is to measure and tune the whole rig at the event on 2026-12-19, and
