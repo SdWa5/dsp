@@ -223,24 +223,24 @@ block-beta
         space:3
         emm13["MM14K #1 → #2 → #3<br>input linked through"]
         space
-        eflexy["Flexy"]
+        eflexy["12 × Flexy"]
         space
         eroom["Room / open air"]
         space:4
         emm4["MM14K #4"]
         space
-        eskram["SKRAM"]
+        eskram["2 × SKRAM"]
         space:2
         space:4
         eachamp["Achenbach amp<br>M60D, else MM14K"]
         space
-        ea18["Achenbach 18"]
+        ea18["6 × Achenbach 18"]
         space:2
         edcx["DCX2496<br>IN_A, IN_B"]
         space:3
         etip["TIP10000q"]
         space
-        etec["Tecnare M2122 L, R"]
+        etec["2 × Tecnare M2122<br>L, R"]
         space:2
         space:9
         space:2
@@ -281,5 +281,5 @@ block-beta
 
 Both events run on the VIM3 ([vim3.md](vim3.md)), and the editor opens in a browser over the crew wifi. The
 wizard records where it runs, so the UMC1820 hangs on the VIM3 next to the 8x8. The video mapping machine gets
-OUT7 back after the tuning. Where the Eighteensound 2-ways and a third Tecnare go is not decided; the mic inputs
-are those of the bench rig.
+OUT7 back after the tuning. The counts are the owner's for 2026-12-19; they name no Eighteensound 2-way. The mic
+inputs are those of the bench rig.

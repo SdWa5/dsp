@@ -6,8 +6,8 @@ Krampustek, together with PSL and Innschleife; MARK Salzburg comes before it on 
 
 Set by the owner on 2026-11-18. The system tuning (`sdwa5-dsp:tune` and the editor's Tuning page, see
 [docs/automation.md](docs/automation.md)) is to measure and tune the whole rig at the event on 2026-12-19, and
-it goes before the simulation baseline. The rig is one 8x8, up to 12 Flexy, up to 6 Achenbach 18, the SKRAM, up
-to 3 Tecnare M2122, up to 2 Eighteensound 2-ways and the UMC1820. The DCX2496 stays out of the wizard, so the tops behind it are tuned as one group per 8x8 output. Its remote control
+it goes before the simulation baseline. The rig is one 8x8, 12 Flexy, 2 SKRAM, 6 Achenbach 18,
+2 Tecnare M2122 and the UMC1820 (owner, 2026-12-09). The DCX2496 stays out of the wizard, so the tops behind it are tuned as one group per 8x8 output. Its remote control
 over RS-232 joins the editor before the event (item 8), set by the owner on 2026-12-02. The items are in working
 order and add up to ca. 5 hours 5 minutes.
 
