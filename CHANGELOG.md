@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - `docs/routing.md`: "Inside the 8x8" ends in a Destination column with the output signal.
+- `TODO.md`: the output plan is decided (repair OUT8, borrow OUT7 as the reference), and network access and login
+  moves after the event, since only the crew has the WPA2 key of `SdWa5`.
 
 ### Added
 
