@@ -65,11 +65,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- `sdwa5-dsp:tune align --runs=N` and `runs` in the body of `POST /api/tuning/propose/align`: N takes, the majority
-  polarity with the mean delay of its runs, `runs`, `halfWidth` and `gate` in the proposal.
+- `sdwa5-dsp:tune align --runs=N` and `runs` in the body of `POST /api/tuning/propose/align`: N takes, at most
+  `Tuning::ALIGN_MAX_RUNS` (10), the majority polarity with the mean delay of its runs, `runs`, `half_width` and
+  `gate` in the proposal; a run without a clear arrival is named in the error.
 - `Tuning::ALIGN_GATE_SAMPLES`: the gate passes when every run has the same polarity and the 95 % prediction half
   width of the delays is at most 3 samples; a failed gate adds the warning "align does not repeat".
-- `TuningTest`, `TuneCommandTest` and `TuningControllerTest`: repeated align, changing polarity, refused runs.
+- `TuningTest`, `TuneCommandTest` and `TuningControllerTest`: repeated align, changing polarity, spread delays, a
+  run without arrival, refused runs.
 
 ### Changed
 

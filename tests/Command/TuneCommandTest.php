@@ -117,7 +117,7 @@ final class TuneCommandTest extends KernelTestCase
 
         $align = $this->tune(['action' => 'align', 'args' => ['low', 'high'], '--runs' => '3']);
         self::assertSame(Command::SUCCESS, $align->getStatusCode(), $align->getDisplay());
-        self::assertMatchesRegularExpression('/ 3 runs, delays within ± \d+\.\d samples \(95 % prediction, gate ± 3\)\./u', $align->getDisplay());
+        self::assertMatchesRegularExpression('/ 3 runs, a further run within ± \d+\.\d samples \(95 % prediction, gate ± 3\)\./u', $align->getDisplay());
         self::assertStringNotContainsString('does not repeat', $align->getDisplay());
 
         $refused = $this->tune(['action' => 'align', 'args' => ['low', 'high'], '--runs' => 'two']);

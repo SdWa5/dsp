@@ -531,11 +531,12 @@ of the takes since the last apply or revert, because every write makes the earli
 `align` finds the crossing of the 1/6-octave smoothed magnitudes and minimises the coherence-weighted sum loss
 20·log10((|A| + |B|) / |A + B|) over one period of the crossing frequency around the difference of the onsets, for
 both polarities. It refuses, and stores no proposal, when either group has no clear arrival (no onset, peak
-less than 20 dB over the envelope median). `align low high --runs=5` takes and solves five times, proposes the
-majority polarity with the mean delay of its runs and adds a repeatability gate: every run the same polarity and
-the 95 % prediction half width of the delays at most 3 samples (`Tuning::ALIGN_GATE_SAMPLES`). The summary names
-the half width; a failed gate adds the warning "align does not repeat", and apply stays possible. The API takes
-`runs` in the body of `propose/align`. `verify <step>` measures the shots of the step again and reports the deviation of the last one from
+less than 20 dB over the envelope median). `align low high --runs=5` takes and solves five times (at most 10), proposes
+the majority polarity (none on an even split, so use an odd count) with the mean delay of its runs and adds a
+repeatability gate: every run the same polarity and the 95 % prediction half width of the delays at most 3 samples
+(`Tuning::ALIGN_GATE_SAMPLES`). The summary names the half width; a failed gate adds the warning "align does not
+repeat", and apply stays possible. A run without a clear arrival refuses the whole align and names the run. The
+API takes `runs` in the body of `propose/align`. `verify <step>` measures the shots of the step again and reports the deviation of the last one from
 the predicted curve inside the step's range, after removing their mean offset, so only the shape counts. It also
 gives a verdict on the third-octave bands in the range: pass when every band lies within 1 dB of the prediction
 (`Tuning::ACCEPT_DB`, the acceptance band of home session A3), else fail at the worst band. With fewer than two
