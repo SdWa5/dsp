@@ -41,10 +41,53 @@ final class SessionReportCommandTest extends KernelTestCase
         // c1-xo-1 and c1-xo-2 solve; c1-xo-3 lost the arrival of Out1 and is listed
         self::assertSame(2, substr_count($align, '<circle'));
         self::assertStringContainsString('c1-xo-3: no clear arrival', $align);
+        // two solved takes make no band (t = 12.7 would make it wider than the chart)
+        self::assertStringNotContainsString('prediction band', $align);
 
         $arrivals = explode('<section', explode('id="arrivals"', $html)[1])[0];
         // a2-full-1 to 5 and c1-xo-1 to 2, by onset and by peak
         self::assertSame(14, substr_count($arrivals, '<circle'));
+    }
+
+    public function testTakesUseTheirPositionsGeometry(): void
+    {
+        $dir = sys_get_temp_dir().'/sdwa5-dsp-p2-'.bin2hex(random_bytes(4));
+        mkdir($dir);
+        $raw = [];
+        foreach ([1, 2, 3] as $run) {
+            // c1-xo-3 lost the arrival of Out1, so run 3 repeats c1-xo-1
+            $source = 3 === $run ? 1 : $run;
+            $take = (string) file_get_contents("tests/fixtures/home-bose/c1-xo-$source.json");
+            file_put_contents("$dir/p2-align-$run.json", $take);
+            $shots = json_decode($take, true, flags: \JSON_THROW_ON_ERROR)['shots'];
+            $raw[$run] = $shots[1]['transfer']['onset'] - $shots[0]['transfer']['onset'];
+        }
+        // both mic readings 134 cm, so P2 predicts no offset
+        $geometry = json_decode((string) file_get_contents('tests/fixtures/home-bose/geometry.json'), true, flags: \JSON_THROW_ON_ERROR);
+        $geometry['measured']['mic.to_woofer.out1']['value'] = 134;
+        $geometry['measured']['mic.to_woofer.out2']['value'] = 134;
+        file_put_contents("$dir/geometry-p2.json", json_encode($geometry, \JSON_THROW_ON_ERROR));
+        $out = "$dir/out.html";
+
+        try {
+            $status = $this->tester()->execute(['dirs' => [$dir], '--out' => $out]);
+            $html = (string) file_get_contents($out);
+        } finally {
+            array_map('unlink', glob("$dir/*") ?: []);
+            rmdir($dir);
+        }
+
+        self::assertSame(Command::SUCCESS, $status);
+        $arrivals = explode('<section', explode('id="arrivals"', $html)[1])[0];
+        self::assertStringContainsString('p2-align (3 takes)', $arrivals);
+        self::assertStringContainsString('p2-* takes +0 samples', $arrivals);
+        foreach ($raw as $run => $onset) {
+            self::assertSame(1, preg_match("/p2-align-$run: first sound ([+-]\\d+)/", $arrivals, $match));
+            self::assertEqualsWithDelta($onset, (float) $match[1], 2.0);
+        }
+        // three runs solve, so their group gets one prediction band
+        $align = explode('<section', explode('id="align"', $html)[1])[0];
+        self::assertStringContainsString('95 % prediction band', $align);
     }
 
     public function testDirectoryWithoutTakesFails(): void

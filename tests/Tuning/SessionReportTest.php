@@ -100,6 +100,13 @@ final class SessionReportTest extends TestCase
         self::assertSame([3.0, 0.0], SessionReport::meanAndSigma([3.0]));
     }
 
+    public function testPredictionHalfWidth(): void
+    {
+        // t(4 degrees of freedom) 2.776 · s 1.58114 · √(1 + 1/5)
+        self::assertEqualsWithDelta(4.8083, SessionReport::predictionHalfWidth([1.0, 2.0, 3.0, 4.0, 5.0]), 1e-3);
+        self::assertNull(SessionReport::predictionHalfWidth([3.0]));
+    }
+
     public function testSetupNamesTheExcitation(): void
     {
         $dir = sys_get_temp_dir().'/sdwa5-dsp-setup-'.bin2hex(random_bytes(4));
