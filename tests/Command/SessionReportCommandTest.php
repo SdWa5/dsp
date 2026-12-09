@@ -35,6 +35,20 @@ final class SessionReportCommandTest extends KernelTestCase
         // A2, A3 and Mic channels draw their zoom chart inside the same SVG
         self::assertSame(6, substr_count($html, '<svg'));
         self::assertDoesNotMatchRegularExpression('/\b(NAN|INF)\b/', $html);
+        // result lines equal the hand table of docs/measurements.md
+        $results = [];
+        foreach (['repeatability', 'cut', 'mic-channels'] as $id) {
+            preg_match('/id="'.$id.'".*?<p class="result">(.*?)<\/p>/s', $html, $match);
+            $results[$id] = $match[1] ?? '';
+        }
+        foreach (['0.20 dB', '0.17 samples', ': pass,'] as $part) {
+            self::assertStringContainsString($part, $results['repeatability']);
+        }
+        self::assertStringContainsString('within 0.22 dB', $results['cut']);
+        self::assertStringContainsString(': pass,', $results['cut']);
+        self::assertStringContainsString('headset 0.996 to 0.999', $results['mic-channels']);
+        // the page top and each of the five sections fold their method
+        self::assertSame(6, substr_count($html, '<details class="method">'));
 
         $align = explode('id="align"', $html)[1];
         $align = explode('<section', $align)[0];
@@ -79,7 +93,7 @@ final class SessionReportCommandTest extends KernelTestCase
 
         self::assertSame(Command::SUCCESS, $status);
         $arrivals = explode('<section', explode('id="arrivals"', $html)[1])[0];
-        self::assertStringContainsString('p2-align (3 takes)', $arrivals);
+        self::assertMatchesRegularExpression('/p2-align [+−]\d+\.\d ± \d+\.\d samples \(3 takes\)/u', $arrivals);
         self::assertStringContainsString('p2-* takes +0 samples', $arrivals);
         foreach ($raw as $run => $onset) {
             self::assertSame(1, preg_match("/p2-align-$run: first sound ([+-]\\d+)/", $arrivals, $match));

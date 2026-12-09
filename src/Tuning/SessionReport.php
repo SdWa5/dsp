@@ -35,6 +35,9 @@ final class SessionReport
     public const GATE_TO_HZ = 4000.0;
     /** Takes of two crossover ways whose shots 0 and 1 go to Align: session A's c1-xo-*, session B's align runs */
     public const ALIGN_TAKES = '/^c1-xo-|-align-/';
+    /** Pass limits of A2 (dB per third-octave band and samples of delay) and A3 (dB), as in HomeBoseTest */
+    private const A2_LIMIT = 0.5;
+    private const A3_LIMIT = 1.0;
     /** Fewest runs of a take group that get an align band; with two, t = 12.7 makes it wider than the chart */
     private const MIN_BAND_RUNS = 3;
     /** Two-sided 95 % quantiles of Student's t by degrees of freedom; more than 9 use the last (conservative) */
@@ -91,7 +94,7 @@ final class SessionReport
     }
 
     /**
-     * @return list<array{id: string, title: string, caption: string, svg: string|null, note: string|null, list: list<string>, legend: list<array{color: string, label: string, kind: string}>}>
+     * @return list<array{id: string, title: string, result: string|null, read: string, method: string, svg: string|null, note: string|null, list: list<string>, legend: list<array{color: string, label: string, kind: string}>}>
      */
     public function sections(): array
     {
@@ -160,12 +163,17 @@ final class SessionReport
     }
 
     /**
-     * @return array{id: string, title: string, caption: string, svg: string|null, note: string|null, list: list<string>, legend: list<array{color: string, label: string, kind: string}>}
+     * @return array{id: string, title: string, result: string|null, read: string, method: string, svg: string|null, note: string|null, list: list<string>, legend: list<array{color: string, label: string, kind: string}>}
      */
     private function repeatability(): array
     {
         $names = $this->named('/^a2-full-\d+$/');
-        $section = self::section('repeatability', 'A2 repeatability', '1/12-octave smoothed |H| of both ways over the five full takes: the line is their mean in dB, the band their ±1 SD band, mean ± s with s the sample standard deviation (n − 1). Only the evaluated range 1 to 8 kHz counts; the headset mic is deaf below ca. 200 Hz, so the faded parts are no evidence. Zoom chart below: the evaluated range, linked by dashed zoom lines. Pass: in every third-octave band from 1 to 8 kHz the min–max range of the takes is at most 0.5 dB.');
+        $section = self::section(
+            'repeatability',
+            'A2 repeatability',
+            'The line is the mean of the takes, the band their scatter (±1 SD band): a thin band means the takes repeat. Faded parts lie outside 1 to 8 kHz and are no evidence.',
+            '1/12-octave smoothed |H| of both ways over the five full takes; band = mean ± s, s the sample standard deviation (n − 1). The headset mic is deaf below ca. 200 Hz. Zoom chart below: the evaluated range, linked by dashed zoom lines. Pass: in every third-octave band from 1 to 8 kHz the min–max range of the takes is at most 0.5 dB, and the delay of Out2 − Out1 at most 0.5 samples.',
+        );
         if ([] === $names) {
             return [...$section, 'note' => 'No a2-full-* takes in these directories.'];
         }
@@ -181,7 +189,7 @@ final class SessionReport
         }
         $svg = self::zoomChart(self::frequencyPlot($lines, 'dB', self::rangeMarks(self::FROM_HZ, self::TO_HZ), bands: $bands), $zoomLines, $zoomBands);
 
-        return [...$section, 'svg' => $svg, 'legend' => [
+        return [...$section, 'result' => $this->repeatabilityResult($names), 'svg' => $svg, 'legend' => [
             self::key(self::OUT1, 'Out1 (low way), mean in dB of the takes'),
             self::key(self::OUT1, 'Out1 ±1 SD band of the takes', 'range'),
             self::key(self::OUT2, 'Out2 (high way), mean in dB of the takes'),
@@ -194,11 +202,16 @@ final class SessionReport
     /**
      * Measured minus predicted as in HomeBoseTest::testA3CutMatchesThePrediction.
      *
-     * @return array{id: string, title: string, caption: string, svg: string|null, note: string|null, list: list<string>, legend: list<array{color: string, label: string, kind: string}>}
+     * @return array{id: string, title: string, result: string|null, read: string, method: string, svg: string|null, note: string|null, list: list<string>, legend: list<array{color: string, label: string, kind: string}>}
      */
     private function cut(): array
     {
-        $section = self::section('cut', 'A3 planted cut', 'Change of Out1 between take a2-full-1 and take a3-cut, which adds a −6 dB PEQ at 2520 Hz: measured, 1/12-octave smoothed, against what Chain::output predicts. The blue band around the measured line is the ± √2 · s band, with s the sample standard deviation of the five full takes of A2, because the change is the difference of two takes; the grey band is the acceptance band, the prediction ± 1 dB. Zoom chart below: the evaluated range 1 to 8 kHz. Pass: every third-octave band from 1 to 8 kHz inside the acceptance band.');
+        $section = self::section(
+            'cut',
+            'A3 planted cut',
+            'Blue is the measured change, black the predicted one; a pass keeps the measured line inside the grey acceptance band. Faded parts lie outside 1 to 8 kHz.',
+            'Change of Out1 between take a2-full-1 and take a3-cut, which adds a −6 dB PEQ at 2520 Hz: measured, 1/12-octave smoothed, against what Chain::output predicts. The blue band around the measured line is the ± √2 · s band, with s the sample standard deviation of the five full takes of A2, because the change is the difference of two takes; the grey band is the acceptance band, the prediction ± 1 dB. Zoom chart below: the evaluated range 1 to 8 kHz. Pass: every third-octave band from 1 to 8 kHz inside the acceptance band.',
+        );
         if (!isset($this->takes['a3-cut'], $this->takes['a2-full-1'])) {
             return [...$section, 'note' => 'Needs the takes a3-cut and a2-full-1.'];
         }
@@ -248,7 +261,7 @@ final class SessionReport
             $peak,
         ], bands: $bands);
 
-        return [...$section, 'svg' => self::zoomChart($upper, [
+        return [...$section, 'result' => self::cutResult($baseTake, $cutTake), 'svg' => self::zoomChart($upper, [
             new Line(self::split($predicted, self::FROM_HZ, self::TO_HZ)[1], size: 2, color: 'currentColor'),
             new Line(self::split($measured, self::FROM_HZ, self::TO_HZ)[1], size: 2, color: self::OUT1),
         ], $bands, [$peak]), 'legend' => [
@@ -262,13 +275,13 @@ final class SessionReport
     }
 
     /**
-     * @return array{id: string, title: string, caption: string, svg: string|null, note: string|null, list: list<string>, legend: list<array{color: string, label: string, kind: string}>}
+     * @return array{id: string, title: string, result: string|null, read: string, method: string, svg: string|null, note: string|null, list: list<string>, legend: list<array{color: string, label: string, kind: string}>}
      */
     private function arrivals(): array
     {
         $measured = null !== $this->geometryOffset || [] !== array_filter($this->offsets, 'is_float');
-        $section = self::section('arrivals', 'Arrivals', \sprintf(
-            'Each take plays Out1 alone, then Out2 alone, and times when the sound of each box reaches the mic. A dot is how much later Out2 arrived than Out1, minus what the tape measure predicts for the take\'s mic position (%s); 0 means the timing matches the room geometry. The time is read two ways, one chart each: the first sound of the box (upper chart, what align uses since 1.6.0) and its loudest moment (lower chart), which for Out1 is a wall reflection ca. 7 ms after its direct sound. 48 samples are 1 ms. One row per take group; the dots of a row are nudged up or down only so they do not hide each other, and the bar under them spans their mean ± s, s the sample standard deviation, its end ticks meeting when s is 0. Crossover takes (c1-xo) add the delay of the 2520 Hz filters.',
+        $section = self::section('arrivals', 'Arrivals', 'One dot per take; 0 means the sound arrives when the tape measure says. Upper chart: first sound, lower chart: loudest moment.', \sprintf(
+            'Each take plays Out1 alone, then Out2 alone, and times when the sound of each box reaches the mic. A dot is how much later Out2 arrived than Out1, minus what the tape measure predicts for the take\'s mic position (%s). The time is read two ways, one chart each: the first sound of the box (upper chart, what align uses since 1.6.0) and its loudest moment (lower chart), which for Out1 is a wall reflection ca. 7 ms after its direct sound. 48 samples are 1 ms. One row per take group; the dots of a row are nudged up or down only so they do not hide each other, and the bar under them spans their mean ± s, s the sample standard deviation, its end ticks meeting when s is 0. Crossover takes (c1-xo) add the delay of the 2520 Hz filters.',
             $measured ? $this->predictions() : 'no geometry reading yet, so 0',
         ));
         $rows = $missing = $groups = [];
@@ -303,19 +316,29 @@ final class SessionReport
             $byGroup = array_filter(array_map(static fn (array $g): array => $g[$measure] ?? [], $groups));
             $svg[] = self::stripChart($measure, $byGroup, $color);
         }
-        foreach ($groups as $group => $byMeasure) {
+        foreach (['first sound' => 'First sound, mean ± s from the tape-measure prediction: ', 'loudest' => 'Loudest moment: '] as $measure => $lead) {
             $parts = [];
-            foreach ($byMeasure as $measure => $values) {
-                [$mean, $sigma] = self::meanAndSigma($values);
-                $parts[] = \sprintf('%s mean %+.1f, s %.1f', $measure, $mean, $sigma);
+            foreach ($groups as $group => $byMeasure) {
+                if (!isset($byMeasure[$measure])) {
+                    continue;
+                }
+                [$mean, $sigma] = self::meanAndSigma($byMeasure[$measure]);
+                $count = \count($byMeasure[$measure]);
+                $parts[] = \sprintf('%s %s ± %.1f%s (%d %s)', $group, self::signed($mean), $sigma, [] === $parts ? ' samples' : '', $count, 1 === $count ? 'take' : 'takes');
             }
-            $stats[] = \sprintf('%s (%d takes): %s', $group, \count($byMeasure['first sound']), implode('; ', $parts));
+            if ([] !== $parts) {
+                $stats[] = $lead.implode(', ', $parts).'.';
+            }
+        }
+        if ([] !== $missing) {
+            $stats[] = 'No clear arrival: '.implode(', ', $missing).'.';
         }
 
         return [
             ...$section,
+            'result' => implode(' ', $stats),
             'svg' => implode('', $svg),
-            'list' => [...$stats, ...$rows, ...array_map(static fn (string $n): string => "$n: no clear arrival on a way", $missing)],
+            'list' => $rows,
             'legend' => [
                 self::key(self::OUT1, 'first sound of a box (onset), one dot per take', 'dot'),
                 self::key(self::OUT2, 'loudest moment (peak), one dot per take', 'dot'),
@@ -326,38 +349,49 @@ final class SessionReport
     }
 
     /**
-     * @return array{id: string, title: string, caption: string, svg: string|null, note: string|null, list: list<string>, legend: list<array{color: string, label: string, kind: string}>}
+     * @return array{id: string, title: string, result: string|null, read: string, method: string, svg: string|null, note: string|null, list: list<string>, legend: list<array{color: string, label: string, kind: string}>}
      */
     private function align(): array
     {
-        $section = self::section('align', 'Align per take', 'What align would do for each crossover take with nothing planted: shift Out2 by S samples (y) so both ways add up best at the crossover, keeping or also inverting its polarity. The takes repeat one setup, so a mic that can judge alignment gives the same dot every time. Inverting and shifting half a period (ca. 10 samples at 2.5 kHz) sound nearly the same, so two dots that far apart in different colours are one answer the mic cannot tell apart. A group of three or more runs gets a band where a further run of the same group lands with 95 % probability; session B\'s mode Q needs it at most ±3 samples wide at P1.');
-        $names = $points = $refused = $groups = [];
+        $section = self::section(
+            'align',
+            'Align per take',
+            'One dot per take: the shift align would give Out2. A mic that can judge alignment puts the dots of a group close together, inside their band.',
+            'What align would do for each crossover take with nothing planted: shift Out2 by S samples (y) so both ways add up best at the crossover, keeping or also inverting its polarity. Inverting and shifting half a period (ca. 10 samples at 2.5 kHz) sound nearly the same, so two dots that far apart in different colours are one answer the mic cannot tell apart. A group of three or more runs gets a band where a further run of the same group lands with 95 % probability; session B\'s mode Q needs it at most ±3 samples wide at P1.',
+        );
+        $names = $points = $refused = $groups = $answers = $unanswered = [];
         foreach ($this->named(self::ALIGN_TAKES) as $name) {
             $set = TakeSet::fromArray($this->takes[$name]);
             try {
                 $solution = Align::solveTransfers($set->transfers[0], $set->transfers[1]);
             } catch (\RuntimeException $e) {
                 $refused[] = "$name: ".$e->getMessage();
+                $unanswered[] = "$name (".$e->getMessage().')';
                 continue;
             }
             if (null === $solution) {
                 $refused[] = "$name: no clear arrival";
+                $unanswered[] = "$name (no clear arrival)";
                 continue;
             }
             $groups[self::group($name)][\count($names)] = (float) $solution['delay'];
+            $answers[self::group($name)][] = \sprintf('%s (%s)', self::signed((float) $solution['delay'], 0), $solution['invert'] ? 'shift and invert' : 'shift');
             $points[] = new Point(\count($names), $solution['delay'], $solution['invert'] ? self::OUT2 : self::OUT1, 6);
             $names[] = $name;
         }
         if ([] === $names) {
             return [...$section, 'note' => 'No align take with an onset on both ways.', 'list' => $refused];
         }
-        $bands = [];
-        foreach ($groups as $delays) {
+        $bands = $results = [];
+        foreach ($groups as $group => $delays) {
+            $count = \count($delays);
             $half = self::predictionHalfWidth(array_values($delays));
-            if (null === $half || \count($delays) < self::MIN_BAND_RUNS) {
+            if (null === $half || $count < self::MIN_BAND_RUNS) {
+                $results[] = \sprintf('%s (%d %s): %s, too few takes for a band.', $group, $count, 1 === $count ? 'take' : 'takes', implode(' and ', $answers[$group]));
                 continue;
             }
             [$mean] = self::meanAndSigma(array_values($delays));
+            $results[] = \sprintf('%s (%d takes): a further take lands within ± %.1f samples of the mean %s (95 %%).', $group, $count, $half, self::signed($mean));
             [$x0, $x1] = [min(array_keys($delays)) - 0.4, max(array_keys($delays)) + 0.4];
             $bands[] = new Band([[$x0, $mean - $half, $mean + $half], [$x1, $mean - $half, $mean + $half]], self::MARK.self::BAND_FILL_FADED, self::MARK);
         }
@@ -367,15 +401,24 @@ final class SessionReport
             $legend[] = self::key(self::MARK, '95 % prediction band of one more run, per take group', 'range');
         }
 
-        return [...$section, 'svg' => self::takeChart($names, [$points], 'samples', $bands), 'list' => $refused, 'legend' => $legend];
+        if ([] !== $unanswered) {
+            $results[] = 'No answer: '.implode(', ', $unanswered).'.';
+        }
+
+        return [...$section, 'result' => implode(' ', $results), 'svg' => self::takeChart($names, [$points], 'samples', $bands), 'list' => $refused, 'legend' => $legend];
     }
 
     /**
-     * @return array{id: string, title: string, caption: string, svg: string|null, note: string|null, list: list<string>, legend: list<array{color: string, label: string, kind: string}>}
+     * @return array{id: string, title: string, result: string|null, read: string, method: string, svg: string|null, note: string|null, list: list<string>, legend: list<array{color: string, label: string, kind: string}>}
      */
     private function micChannels(): array
     {
-        $section = self::section('mic-channels', 'Mic channels', 'Coherence γ² between the two capture channels at 1/12 octave, the band is the random error band of γ² after Bendat & Piersol, γ² ± γ² · √2 (1 − γ²) / (|γ| √n_d) for n_d averaged segments: the headset as used in the takes (a2-full-2) and the built-in mic of the notebook, which recorded speaker-test -t pink (pink noise, not periodic). Near 1 everywhere means one capsule on both channels; falling with frequency means two capsules a few cm apart. The gate reads the gate range 1 to 4 kHz; faded outside. Zoom chart below: the gate range.');
+        $section = self::section(
+            'mic-channels',
+            'Mic channels',
+            'Near 1 means both channels carry one capsule; falling with frequency means two capsules a few cm apart.',
+            'Coherence γ² between the two capture channels at 1/12 octave, the band is the random error band of γ² after Bendat & Piersol, γ² ± γ² · √2 (1 − γ²) / (|γ| √n_d) for n_d averaged segments: the headset as used in the takes (a2-full-2) and the built-in mic of the notebook, which recorded speaker-test -t pink (pink noise, not periodic). The gate reads the gate range 1 to 4 kHz; faded outside. Zoom chart below: the gate range.',
+        );
         if (null === $this->micChannels) {
             return [...$section, 'note' => 'No mic-channels.json in these directories.'];
         }
@@ -395,7 +438,7 @@ final class SessionReport
         }
         $upper = self::frequencyPlot($lines, 'γ²', self::rangeMarks(self::FROM_HZ, self::GATE_TO_HZ), 0.0, 1.0, bands: $bands);
 
-        return [...$section, 'svg' => self::zoomChart($upper, $lines, $bands, [], 'γ²', self::FROM_HZ, self::GATE_TO_HZ, 0.0, 1.0), 'legend' => [
+        return [...$section, 'result' => $this->micChannelsResult(), 'svg' => self::zoomChart($upper, $lines, $bands, [], 'γ²', self::FROM_HZ, self::GATE_TO_HZ, 0.0, 1.0), 'legend' => [
             self::key(self::OUT1, 'headset mic, 1/12-octave mean'),
             self::key(self::OUT1, 'headset mic, random error band of γ²', 'range'),
             self::key(self::OUT2, 'notebook built-in mic, 1/12-octave mean'),
@@ -405,11 +448,124 @@ final class SessionReport
     }
 
     /**
-     * @return array{id: string, title: string, caption: string, svg: string|null, note: string|null, list: list<string>, legend: list<array{color: string, label: string, kind: string}>}
+     * @return array{id: string, title: string, result: string|null, read: string, method: string, svg: string|null, note: string|null, list: list<string>, legend: list<array{color: string, label: string, kind: string}>}
      */
-    private static function section(string $id, string $title, string $caption): array
+    private static function section(string $id, string $title, string $read, string $method): array
     {
-        return ['id' => $id, 'title' => $title, 'caption' => $caption, 'svg' => null, 'note' => null, 'list' => [], 'legend' => []];
+        return ['id' => $id, 'title' => $title, 'result' => null, 'read' => $read, 'method' => $method, 'svg' => null, 'note' => null, 'list' => [], 'legend' => []];
+    }
+
+    /**
+     * A signed number with a real minus sign, +1.5 or −2.0.
+     */
+    private static function signed(float $value, int $decimals = 1): string
+    {
+        return str_replace('-', '−', \sprintf('%+.*f', $decimals, $value));
+    }
+
+    /**
+     * The A2 verdict as HomeBoseTest::testA2TakesRepeat reads it: per way the widest min–max range over the takes in a
+     * third-octave band from FROM_HZ to TO_HZ, and the range of the Out2 − Out1 delay.
+     *
+     * @param list<string> $names
+     */
+    private function repeatabilityResult(array $names): string
+    {
+        $worst = [];
+        foreach ([0, 1] as $k) {
+            $byLabel = [];
+            foreach ($names as $name) {
+                foreach (self::bands($this->takes[$name]['shots'][$k]) as $band) {
+                    $byLabel[$band['label']][] = (float) $band['db'];
+                }
+            }
+            $worst[$k] = [0.0, ''];
+            foreach ($byLabel as $label => $values) {
+                if (max($values) - min($values) > $worst[$k][0]) {
+                    $worst[$k] = [max($values) - min($values), (string) $label];
+                }
+            }
+        }
+        $delays = [];
+        foreach ($names as $name) {
+            [$a, $b] = [$this->takes[$name]['shots'][0]['transfer'], $this->takes[$name]['shots'][1]['transfer']];
+            if (isset($a['delay'], $b['delay'])) {
+                $delays[] = (float) $b['delay'] - (float) $a['delay'];
+            }
+        }
+        $delayRange = [] === $delays ? 0.0 : max($delays) - min($delays);
+        [$range, $label] = $worst[0][0] >= $worst[1][0] ? $worst[0] : $worst[1];
+        $verdict = match (true) {
+            $range > self::A2_LIMIT => "fail at $label",
+            $delayRange > self::A2_LIMIT => 'fail in the delay',
+            default => 'pass',
+        };
+
+        return \sprintf(
+            'From 1 to 8 kHz the %d takes stay within %.2f dB of each other in every third-octave band (Out1 %.2f, Out2 %.2f dB), and Out2 − Out1 within %.2f samples: %s, limits 0.5 dB and 0.5 samples.',
+            \count($names),
+            $range,
+            $worst[0][0],
+            $worst[1][0],
+            $delayRange,
+            $verdict,
+        );
+    }
+
+    /**
+     * The A3 verdict as HomeBoseTest::testA3CutMatchesThePrediction reads it: the worst |measured − predicted|
+     * change over the third-octave bands of shot 0 from FROM_HZ to TO_HZ.
+     *
+     * @param array<string, mixed> $baseTake
+     * @param array<string, mixed> $cutTake
+     */
+    private static function cutResult(array $baseTake, array $cutTake): string
+    {
+        $predictedCut = Chain::output($cutTake['settings']['out1']);
+        $predictedBase = Chain::output($baseTake['settings']['out1']);
+        $base = array_column(self::bands($baseTake['shots'][0]), 'db', 'label');
+        [$worst, $at] = [0.0, ''];
+        foreach (self::bands($cutTake['shots'][0]) as $band) {
+            if (!isset($base[$band['label']])) {
+                continue;
+            }
+            $predicted = $predictedCut->db($band['hz']) - $predictedBase->db($band['hz']);
+            $error = abs($band['db'] - $base[$band['label']] - $predicted);
+            if ($error > $worst) {
+                [$worst, $at] = [$error, $band['label']];
+            }
+        }
+
+        return \sprintf(
+            'The measured change stays within %.2f dB of the prediction in every third-octave band from 1 to 8 kHz (worst at %s): %s, limit 1 dB.',
+            $worst,
+            $at,
+            $worst > self::A3_LIMIT ? "fail at $at" : 'pass',
+        );
+    }
+
+    /**
+     * Per mic the lowest and highest third-octave γ² of the gate range FROM_HZ to GATE_TO_HZ; no threshold, since no
+     * code defines one.
+     */
+    private function micChannelsResult(): ?string
+    {
+        $parts = [];
+        foreach (['headset' => 'headset', 'internal' => 'notebook built-in mic'] as $source => $label) {
+            $values = [];
+            foreach ($this->micChannels[$source]['bands'] ?? [] as $band) {
+                if ($band['hz'] >= self::FROM_HZ * 0.99 && $band['hz'] <= self::GATE_TO_HZ * 1.01) {
+                    $values[] = (float) $band['coherence'];
+                }
+            }
+            if ([] !== $values) {
+                // three decimals where γ² is close to 1, else two
+                $decimals = min($values) > 0.99 ? 3 : 2;
+                $parts[] = \sprintf('%s %.*f to %.*f', $label, $decimals, min($values), $decimals, max($values));
+            }
+        }
+
+        return [] === $parts ? null : 'γ² from 1 to 4 kHz: '.implode(', ', $parts).'.';
     }
 
     /**

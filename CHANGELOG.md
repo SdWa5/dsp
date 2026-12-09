@@ -61,6 +61,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - gitleaks 8.30.1 is verified against its committed SHA-256 before extraction or installation.
 - The README describes CI dependency maintenance.
 
+## [1.14.0] - 2026-12-09
+
+### Added
+
+- Session plots: a result line above each chart (A2 and A3 verdicts with their worst band, arrivals per take
+  group, align answers, γ² range per mic), computed from the fixtures.
+- `SessionReport` sections carry `result`, `read` and `method` instead of `caption`.
+- `docs/docs.css`: `.result` and `details.method`.
+- `TODO.md`: proposal to move the chart helpers of `SessionReport` into `SessionCharts`.
+
+### Changed
+
+- Session plots: the caption under each chart is a short reading guide, the method and the per-take rows fold
+  into "Method", and so does the page introduction with the excitation.
+
 ## [1.13.0] - 2026-12-09
 
 ### Added

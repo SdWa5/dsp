@@ -131,6 +131,32 @@ final class SessionReportTest extends TestCase
         self::assertSame('Every take played periodic pink noise (65536-sample period, 1.37 s, seed 1) at −20 dBFS RMS, quiet at −26 dBFS; 3 periods analysed per shot at 48 kHz.', $setup);
     }
 
+    public function testRepeatabilityFailsAboveHalfADecibel(): void
+    {
+        $dir = sys_get_temp_dir().'/sdwa5-dsp-a2-'.bin2hex(random_bytes(4));
+        mkdir($dir);
+        $fixtures = \dirname(__DIR__).'/fixtures/home-bose';
+        copy("$fixtures/a2-full-1.json", "$dir/a2-full-1.json");
+        $take = json_decode((string) file_get_contents("$fixtures/a2-full-2.json"), true, flags: \JSON_THROW_ON_ERROR);
+        foreach ($take['shots'][0]['transfer']['bands'] as $i => $band) {
+            if ('1.6kHz' === $band['label']) {
+                $take['shots'][0]['transfer']['bands'][$i]['db'] += 0.6;
+            }
+        }
+        file_put_contents("$dir/a2-full-2.json", json_encode($take, \JSON_THROW_ON_ERROR));
+
+        try {
+            $result = (new SessionReport([$dir]))->sections()[0]['result'];
+        } finally {
+            array_map('unlink', glob("$dir/*.json") ?: []);
+            rmdir($dir);
+        }
+
+        self::assertIsString($result);
+        self::assertStringContainsString('the 2 takes', $result);
+        self::assertStringContainsString(': fail at 1.6kHz,', $result);
+    }
+
     /**
      * A shot on the 1/48-octave grid from ca. 20 Hz to 20 kHz, dB by point index.
      *
