@@ -35,8 +35,10 @@ final class SessionReport
     public const GATE_TO_HZ = 4000.0;
     /** Takes of two crossover ways whose shots 0 and 1 go to Align: session A's c1-xo-*, session B's align runs */
     public const ALIGN_TAKES = '/^c1-xo-|-align-/';
-    /** A repeated align must land within this many samples of the first, as in step 6 */
-    public const ALIGN_TOLERANCE = 2.0;
+    /** Fewest runs of a take group that get an align band; with two, t = 12.7 makes it wider than the chart */
+    private const MIN_BAND_RUNS = 3;
+    /** Two-sided 95 % quantiles of Student's t by degrees of freedom; more than 9 use the last (conservative) */
+    private const T95 = [1 => 12.706, 2 => 4.303, 3 => 3.182, 4 => 2.776, 5 => 2.571, 6 => 2.447, 7 => 2.365, 8 => 2.306, 9 => 2.262];
 
     private const WIDTH = 860;
     private const HEIGHT = 360;
@@ -54,11 +56,15 @@ final class SessionReport
     /** @var array<string, array<string, mixed>> raw take JSON by name, in directory and name order */
     private array $takes = [];
     private ?float $geometryOffset = null;
+    /** @var array<string, float|null> tape-measure offset by take name prefix, from geometry-<prefix>.json */
+    private array $offsets = [];
     /** @var array<string, array{bands: list<array{hz: float, coherence: float}>, points: list<array{hz: float, coherence: float}>, segments: int}>|null */
     private ?array $micChannels = null;
 
     /**
-     * @param list<string> $dirs fixture directories with take JSON, geometry.json and mic-channels.json
+     * @param list<string> $dirs fixture directories with take JSON, geometry.json and mic-channels.json; a
+     *                           geometry-<prefix>.json holds the rig of the takes named <prefix>-*, such as
+     *                           geometry-p2.json for a second mic position
      */
     public function __construct(array $dirs)
     {
@@ -69,6 +75,8 @@ final class SessionReport
                 $data = json_decode((string) file_get_contents($path), true, flags: \JSON_THROW_ON_ERROR);
                 if ('geometry' === $name) {
                     $this->geometryOffset ??= self::offset(RigGeometry::fromFile($path));
+                } elseif (str_starts_with($name, 'geometry-')) {
+                    $this->offsets[substr($name, \strlen('geometry-'))] ??= self::offset(RigGeometry::fromFile($path));
                 } elseif ('mic-channels' === $name) {
                     $this->micChannels ??= $data;
                 } elseif (\is_array($data) && isset($data['shots'])) {
@@ -258,10 +266,10 @@ final class SessionReport
      */
     private function arrivals(): array
     {
-        $reference = $this->geometryOffset ?? 0.0;
+        $measured = null !== $this->geometryOffset || [] !== array_filter($this->offsets, 'is_float');
         $section = self::section('arrivals', 'Arrivals', \sprintf(
-            'Each take plays Out1 alone, then Out2 alone, and times when the sound of each box reaches the mic. A dot is how much later Out2 arrived than Out1, minus what the tape measure predicts (%s); 0 means the timing matches the room geometry. The time is read two ways, one chart each: the first sound of the box (upper chart, what align uses since 1.6.0) and its loudest moment (lower chart), which for Out1 is a wall reflection ca. 7 ms after its direct sound. 48 samples are 1 ms. One row per take group; the dots of a row are nudged up or down only so they do not hide each other, and the bar under them spans their mean ± s, s the sample standard deviation, its end ticks meeting when s is 0. Crossover takes (c1-xo) add the delay of the 2520 Hz filters.',
-            null === $this->geometryOffset ? 'no geometry reading yet, so 0' : \sprintf('Out2 is farther from the mic, %+.0f samples', $this->geometryOffset),
+            'Each take plays Out1 alone, then Out2 alone, and times when the sound of each box reaches the mic. A dot is how much later Out2 arrived than Out1, minus what the tape measure predicts for the take\'s mic position (%s); 0 means the timing matches the room geometry. The time is read two ways, one chart each: the first sound of the box (upper chart, what align uses since 1.6.0) and its loudest moment (lower chart), which for Out1 is a wall reflection ca. 7 ms after its direct sound. 48 samples are 1 ms. One row per take group; the dots of a row are nudged up or down only so they do not hide each other, and the bar under them spans their mean ± s, s the sample standard deviation, its end ticks meeting when s is 0. Crossover takes (c1-xo) add the delay of the 2520 Hz filters.',
+            $measured ? $this->predictions() : 'no geometry reading yet, so 0',
         ));
         $rows = $missing = $groups = [];
         foreach ($this->takes as $name => $take) {
@@ -275,7 +283,8 @@ final class SessionReport
                 }
                 continue;
             }
-            $group = preg_replace('/-\d+$/', '', $name) ?? $name;
+            $group = self::group($name);
+            $reference = $this->offsets[(string) strstr($name, '-', true)] ?? $this->geometryOffset ?? 0.0;
             $onset = $b['onset'] - $a['onset'] - $reference;
             $groups[$group]['first sound'][] = $onset;
             $row = \sprintf('%s: first sound %+.0f', $name, $onset);
@@ -311,7 +320,7 @@ final class SessionReport
                 self::key(self::OUT1, 'first sound of a box (onset), one dot per take', 'dot'),
                 self::key(self::OUT2, 'loudest moment (peak), one dot per take', 'dot'),
                 self::key(self::MARK, 'mean ± s of the take group, under its dots'),
-                self::key(self::MARK, null === $this->geometryOffset ? 'zero' : 'tape-measure prediction', 'dash'),
+                self::key(self::MARK, $measured ? 'tape-measure prediction' : 'zero', 'dash'),
             ],
         ];
     }
@@ -321,9 +330,8 @@ final class SessionReport
      */
     private function align(): array
     {
-        $section = self::section('align', 'Align per take', 'What align would do for each crossover take with nothing planted: shift Out2 by S samples (y) so both ways add up best at the crossover, keeping or also inverting its polarity. The takes repeat one setup, so a mic that can judge alignment gives the same dot every time. Inverting and shifting half a period (ca. 10 samples at 2.5 kHz) sound nearly the same, so two dots that far apart in different colours are one answer the mic cannot tell apart.');
-        $names = $points = $refused = [];
-        $first = null;
+        $section = self::section('align', 'Align per take', 'What align would do for each crossover take with nothing planted: shift Out2 by S samples (y) so both ways add up best at the crossover, keeping or also inverting its polarity. The takes repeat one setup, so a mic that can judge alignment gives the same dot every time. Inverting and shifting half a period (ca. 10 samples at 2.5 kHz) sound nearly the same, so two dots that far apart in different colours are one answer the mic cannot tell apart. A group of three or more runs gets a band where a further run of the same group lands with 95 % probability; session B\'s mode Q needs it at most ±3 samples wide at P1.');
+        $names = $points = $refused = $groups = [];
         foreach ($this->named(self::ALIGN_TAKES) as $name) {
             $set = TakeSet::fromArray($this->takes[$name]);
             try {
@@ -336,23 +344,30 @@ final class SessionReport
                 $refused[] = "$name: no clear arrival";
                 continue;
             }
-            $first ??= $solution['delay'];
+            $groups[self::group($name)][\count($names)] = (float) $solution['delay'];
             $points[] = new Point(\count($names), $solution['delay'], $solution['invert'] ? self::OUT2 : self::OUT1, 6);
             $names[] = $name;
         }
         if ([] === $names) {
             return [...$section, 'note' => 'No align take with an onset on both ways.', 'list' => $refused];
         }
-        $band = [];
-        foreach ([-1, 1] as $side) {
-            $band[] = new YAxisLineAnnotation(y: $first + $side * self::ALIGN_TOLERANCE, color: self::MARK, size: 1, dash: '4 4', labelBackgroundColor: 'none');
+        $bands = [];
+        foreach ($groups as $delays) {
+            $half = self::predictionHalfWidth(array_values($delays));
+            if (null === $half || \count($delays) < self::MIN_BAND_RUNS) {
+                continue;
+            }
+            [$mean] = self::meanAndSigma(array_values($delays));
+            [$x0, $x1] = [min(array_keys($delays)) - 0.4, max(array_keys($delays)) + 0.4];
+            $bands[] = new Band([[$x0, $mean - $half, $mean + $half], [$x1, $mean - $half, $mean + $half]], self::MARK.self::BAND_FILL_FADED, self::MARK);
         }
 
-        return [...$section, 'svg' => self::takeChart($names, [$points], 'samples', $band), 'list' => $refused, 'legend' => [
-            self::key(self::OUT1, 'shift only', 'dot'),
-            self::key(self::OUT2, 'shift and invert Out2', 'dot'),
-            self::key(self::MARK, \sprintf('first answer ± %.0f samples', self::ALIGN_TOLERANCE), 'dash'),
-        ]];
+        $legend = [self::key(self::OUT1, 'shift only', 'dot'), self::key(self::OUT2, 'shift and invert Out2', 'dot')];
+        if ([] !== $bands) {
+            $legend[] = self::key(self::MARK, '95 % prediction band of one more run, per take group', 'range');
+        }
+
+        return [...$section, 'svg' => self::takeChart($names, [$points], 'samples', $bands), 'list' => $refused, 'legend' => $legend];
     }
 
     /**
@@ -619,6 +634,49 @@ final class SessionReport
     }
 
     /**
+     * Half width of the 95 % prediction band of one more value, t · s · √(1 + 1/n), with t from T95 for n − 1
+     * degrees of freedom; null for fewer than two values.
+     *
+     * @param list<float> $values
+     */
+    public static function predictionHalfWidth(array $values): ?float
+    {
+        $n = \count($values);
+        if ($n < 2) {
+            return null;
+        }
+        [, $s] = self::meanAndSigma($values);
+
+        return (self::T95[$n - 1] ?? self::T95[9]) * $s * sqrt(1 + 1 / $n);
+    }
+
+    /**
+     * A take's group: its name without the trailing run number, c1-xo for c1-xo-3.
+     */
+    private static function group(string $name): string
+    {
+        return preg_replace('/-\d+$/', '', $name) ?? $name;
+    }
+
+    /**
+     * The tape-measure predictions of the arrivals caption, the default geometry first, then one per position.
+     */
+    private function predictions(): string
+    {
+        $parts = [];
+        if (null !== $this->geometryOffset) {
+            $parts[] = \sprintf('Out2 is farther from the mic, %+.0f samples', $this->geometryOffset);
+        }
+        foreach ($this->offsets as $prefix => $offset) {
+            if (null !== $offset) {
+                $parts[] = \sprintf('%s-* takes %+.0f samples', $prefix, $offset);
+            }
+        }
+
+        return implode('; ', $parts);
+    }
+
+    /**
      * One legend entry; kind is line, faded, dash, dot or range.
      *
      * @return array{color: string, label: string, kind: string}
@@ -791,14 +849,16 @@ final class SessionReport
     }
 
     /**
-     * @param list<string>              $names       one x position per take
-     * @param list<list<Point>>         $series      dots, drawn without a line
-     * @param list<YAxisLineAnnotation> $annotations
+     * @param list<string>      $names  one x position per take
+     * @param list<list<Point>> $series dots, drawn without a line
+     * @param list<Band>        $bands  drawn under the dots and kept inside the y range
      */
-    private static function takeChart(array $names, array $series, string $unit, array $annotations): string
+    private static function takeChart(array $names, array $series, string $unit, array $bands = []): string
     {
         $values = array_merge(...array_map(static fn (array $points): array => array_map(static fn (Point $p): float => $p->y, $points), $series));
-        $values = array_merge($values, array_map(static fn (YAxisLineAnnotation $a): float => $a->y, $annotations));
+        foreach ($bands as $band) {
+            array_push($values, $band->minValue(), $band->maxValue());
+        }
         if ([] === $values) {
             $values = [0.0];
         }
@@ -809,8 +869,8 @@ final class SessionReport
 
         return self::render(
             new XAxis(data: array_map('floatval', array_keys($names)), title: 'take', minValue: -0.5, maxValue: \count($names) - 0.5, formatter: $label, fontSize: 11),
-            new YAxis(title: $unit, minValue: $low, maxValue: $high, characterSize: 8, annotations: $annotations, formatter: fn (float $v): string => SessionReport::number($v)),
-            [new Lines(array_map(static fn (array $points): Line => new Line($points, size: 0), array_filter($series)))],
+            new YAxis(title: $unit, minValue: $low, maxValue: $high, characterSize: 8, formatter: fn (float $v): string => SessionReport::number($v)),
+            [...$bands, new Lines(array_map(static fn (array $points): Line => new Line($points, size: 0), array_filter($series)))],
             $steps,
         );
     }

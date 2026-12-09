@@ -212,7 +212,7 @@
 <rect x="696" y="163.09090909091" width="20" height="22" fill="none" fill-opacity="1" stroke="none" stroke-width="0" rx="0" ry="0"/>
 
 </svg>
-      <figcaption>Each take plays Out1 alone, then Out2 alone, and times when the sound of each box reaches the mic. A dot is how much later Out2 arrived than Out1, minus what the tape measure predicts (Out2 is farther from the mic, +21 samples); 0 means the timing matches the room geometry. The time is read two ways, one chart each: the first sound of the box (upper chart, what align uses since 1.6.0) and its loudest moment (lower chart), which for Out1 is a wall reflection ca. 7 ms after its direct sound. 48 samples are 1 ms. One row per take group; the dots of a row are nudged up or down only so they do not hide each other, and the bar under them spans their mean ± s, s the sample standard deviation, its end ticks meeting when s is 0. Crossover takes (c1-xo) add the delay of the 2520 Hz filters.</figcaption>
+      <figcaption>Each take plays Out1 alone, then Out2 alone, and times when the sound of each box reaches the mic. A dot is how much later Out2 arrived than Out1, minus what the tape measure predicts for the take&#039;s mic position (Out2 is farther from the mic, +21 samples); 0 means the timing matches the room geometry. The time is read two ways, one chart each: the first sound of the box (upper chart, what align uses since 1.6.0) and its loudest moment (lower chart), which for Out1 is a wall reflection ca. 7 ms after its direct sound. 48 samples are 1 ms. One row per take group; the dots of a row are nudged up or down only so they do not hide each other, and the bar under them spans their mean ± s, s the sample standard deviation, its end ticks meeting when s is 0. Crossover takes (c1-xo) add the delay of the 2520 Hz filters.</figcaption>
     </figure>
             <ul class="note">
       <li>a2-full (5 takes): first sound mean -2.0, s 0.0; loudest mean -344.1, s 0.1</li><li>c1-xo (2 takes): first sound mean -18.5, s 2.1; loudest mean -643.2, s 46.3</li><li>a2-full-1: first sound -2, loudest -344</li><li>a2-full-2: first sound -2, loudest -344</li><li>a2-full-3: first sound -2, loudest -344</li><li>a2-full-4: first sound -2, loudest -344</li><li>a2-full-5: first sound -2, loudest -344</li><li>c1-xo-1: first sound -17, loudest -611</li><li>c1-xo-2: first sound -20, loudest -676</li><li>c1-xo-3: no clear arrival on a way</li>    </ul>
@@ -223,7 +223,7 @@
     <h2>4. Align per take</h2>
         <figure>
             <ul class="legend">
-        <li><span class="sw dot" style="--c:#2a78b8"></span>shift only</li><li><span class="sw dot" style="--c:#d9822b"></span>shift and invert Out2</li><li><span class="sw dash" style="--c:#7a7a7a"></span>first answer ± 2 samples</li>      </ul>
+        <li><span class="sw dot" style="--c:#2a78b8"></span>shift only</li><li><span class="sw dot" style="--c:#d9822b"></span>shift and invert Out2</li>      </ul>
             <svg xmlns="http://www.w3.org/2000/svg" width="860" height="360" viewBox="0 0 860 360">
     
     <text x="43" y="310" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-20</text><text x="43" y="240" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-15</text><text x="43" y="170" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-10</text><text x="43" y="100" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-5</text><text x="43" y="30" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">0</text><text x="20" y="140" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="middle" transform="rotate(270, 20, 140)">samples</text>
@@ -234,13 +234,9 @@
     
     <path d="M 247.25,108.74673476933 L 635.75,252.35221423393" fill="none" stroke="black" stroke-width="0" />
 <circle cx="247.25" cy="108.74673476933" r="6" fill="#2a78b8" stroke="none" stroke-width="0"><title>-5.9819096263806</title></circle><circle cx="635.75" cy="252.35221423393" r="6" fill="#d9822b" stroke="none" stroke-width="0"><title>-16.239443873852</title></circle>
-    <line x1="53" y1="136.74673476933" x2="830" y2="136.74673476933" stroke="#7a7a7a" stroke-dasharray="4 4" stroke-width="1" stroke-opacity="1.000000" />
-<rect x="53" y="113.83764386024" width="20" height="22" fill="none" fill-opacity="1" stroke="none" stroke-width="0" rx="0" ry="0"/>
-<line x1="53" y1="80.746734769328" x2="830" y2="80.746734769328" stroke="#7a7a7a" stroke-dasharray="4 4" stroke-width="1" stroke-opacity="1.000000" />
-<rect x="53" y="57.837643860237" width="20" height="22" fill="none" fill-opacity="1" stroke="none" stroke-width="0" rx="0" ry="0"/>
-
+    
 </svg>
-      <figcaption>What align would do for each crossover take with nothing planted: shift Out2 by S samples (y) so both ways add up best at the crossover, keeping or also inverting its polarity. The takes repeat one setup, so a mic that can judge alignment gives the same dot every time. Inverting and shifting half a period (ca. 10 samples at 2.5 kHz) sound nearly the same, so two dots that far apart in different colours are one answer the mic cannot tell apart.</figcaption>
+      <figcaption>What align would do for each crossover take with nothing planted: shift Out2 by S samples (y) so both ways add up best at the crossover, keeping or also inverting its polarity. The takes repeat one setup, so a mic that can judge alignment gives the same dot every time. Inverting and shifting half a period (ca. 10 samples at 2.5 kHz) sound nearly the same, so two dots that far apart in different colours are one answer the mic cannot tell apart. A group of three or more runs gets a band where a further run of the same group lands with 95 % probability; session B&#039;s mode Q needs it at most ±3 samples wide at P1.</figcaption>
     </figure>
             <ul class="note">
       <li>c1-xo-3: no clear arrival</li>    </ul>

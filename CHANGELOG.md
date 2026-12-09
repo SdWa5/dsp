@@ -61,6 +61,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - gitleaks 8.30.1 is verified against its committed SHA-256 before extraction or installation.
 - The README describes CI dependency maintenance.
 
+## [1.12.0] - 2026-12-09
+
+### Added
+
+- `SessionReport::predictionHalfWidth()`: half width of the 95 % prediction band of one more value.
+- Session report: `geometry-<prefix>.json` sets the tape-measure prediction of the takes `<prefix>-*`.
+- Align per take: 95 % prediction band per take group of three or more runs.
+
+### Changed
+
+- Arrivals subtracts the prediction of each take's mic position.
+
+### Removed
+
+- `SessionReport::ALIGN_TOLERANCE` and the "first answer ± 2 samples" lines of Align per take.
+
 ## [1.11.0] - 2026-12-09
 
 ### Added
