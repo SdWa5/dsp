@@ -21,6 +21,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `docs/routing.md`: the event diagram starts at the DJ mixer on IN3 and IN4; the mics are two Behringer ECM8000.
 - `docs/routing.md`: the event diagram gives the amplifier gains, each cabinet's impedance and the load per
   channel, and links the patch table for limiters, delays and crossovers.
+- `TODO.md`: the routing header item becomes a proposal to redraw the rig diagrams in Graphviz, with arrows
+  on the middle of the box sides.
 - `docs/home-rig.html`: notebook mic marker in both views; the "Open" section goes, its note moves under Values.
 - `docs/routing.md` and `TODO.md`: MARK Salzburg on 2026-12-12, Krampustek with PSL and Innschleife on
   2026-12-19, both on the VIM3.

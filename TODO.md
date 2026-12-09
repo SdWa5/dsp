@@ -250,12 +250,14 @@ also postponed. Any additional form proven to need a connection belongs here.
 
 ## Automation
 
-- Replace the line-break padding of the routing headers (owner, 2026-12-08: "no hacks"). In Mermaid 12.3.0
-  `block-beta` every item on a level gets the height of its tallest sibling, so the header groups above the
-  device frames of the home, bench and event diagrams are as tall as the frames, and ten leading `<br>` push each header down to its frame. Look for a
-  real Mermaid option first (a newer `block` release, padding or height config, `architecture-beta`); otherwise
-  draw the rigs with another library that renders on GitHub or from the docs build, such as D2 or Graphviz
-  clusters, keeping columns, frames and aligned rows (ca. 40 minutes)
+- (proposal, owner to re-evaluate) Redraw the home, bench and event rig diagrams of `docs/routing.md` in
+  Graphviz. Two Mermaid 12.3.0 `block-beta` limits share one cause, its fixed grid layout. Every item on a level
+  gets the height of its tallest sibling, so ten leading `<br>` push each header down to its frame (owner,
+  2026-12-08: "no hacks"). And every edge runs centre to centre, cut at the box border, so an arrow between rows
+  leaves and enters at a corner; the owner wants both ends on the middle of a box side (2026-12-09). Graphviz
+  does both with `tailport=e`, `headport=w`, clusters as device frames and `rank=same` per column, rendered by
+  viz.js from the CDN with SRI like Mermaid today. GitHub then shows the diagrams as code only. Moving the edge
+  ends with a script after Mermaid renders was rejected as a hack (ca. 55 minutes)
 - (proposal) A Markdown version of every docs tab, so GitHub and agents read the same pages as the browser
   (owner, 2026-12-08). `routing.md` and `measurements.md` exist; `home-rig.html` is hand-written and
   `home-sessions.html` comes from `sdwa5-dsp:session-report` without a Markdown twin. Move the two rig SVGs into
