@@ -19,7 +19,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   shared SdWa5 library for devices, patches, diagrams and audio math.
 - `docs/docs.css`: images shrink to the page width.
 - `TODO.md`: multi-speaker and multi-system measurement with one mic per point, reduction points later; a wizard
-  step that characterises one speaker.
+  step that characterises one speaker; a realtime FFT graph; the session report plotting the wizard's own align
+  solution.
 
 ### Fixed
 

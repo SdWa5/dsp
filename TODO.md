@@ -314,6 +314,20 @@ also postponed. Any additional form proven to need a connection belongs here.
   mic distance to 1 m. It reuses the transfer function of `check` and `align` and
   stores the result with the take, so the Simulation baseline measurements above use it as well
   (ca. 3 Stunden 30 Minuten)
+- (proposal) A realtime FFT graph in the browser that grows from `LiveSpectrum` (today one Hann FFT summed into
+  1/12-octave bands for `Tuning/Live`) into a dual-channel analyser with everything the wizard already computes:
+  magnitude and phase of the transfer function against the reference, coherence, the delay finder, polarity,
+  per-mic traces of the two-mic capture, stored takes and predictions as overlays, and target curves. Everything
+  is configurable in the view: FFT size, window, averaging (exponential or fixed count), smoothing, band
+  resolution, frequency and level range, and which traces show (ca. 6 Stunden)
+- (proposal) The session report and `HomeBoseTest` re-solve align on the thinned points of the take JSON
+  (`Transfer::points()`, one raw bin per 1/48 octave, 381 points), while the wizard solves on all ca. 8200 bins.
+  Around 2.3 kHz that is 96 noisy bins instead of ca. 1100, and the near-tie of a normal and an inverted
+  minimum half a period apart (0.01 to 0.05 dB) flips: session B run 2's gate takes give +2.5 normal, +12.6
+  inverted, +2.8 normal, −4.7 inverted and +2.9 normal from the JSON, but +4.6 to +5.0 normal in the wizard
+  and from the WAV. Store the wizard's solution (delay, invert, fx, losses) in each align take and plot that in
+  "Align per take", re-rendering the existing session A and B charts; keep re-solving only for takes without it
+  (ca. 45 Minuten)
 - (proposal) Split `src/Tuning/SessionReport.php`, 1006 lines after 1.15.0. Move the chart helpers
   (`frequencyPlot()`, `zoomChart()`, `takeChart()`, `fadedBand()`, `split()`, `rangeMarks()`, `chart()`,
   `render()`, `inner()`, `niceRange()`) into a `SessionCharts` class; the statistics already live in
