@@ -99,7 +99,7 @@ browser keeps that choice for every output.
 - **Exact gain** keeps the gain value, so the output now plays at the level its fader shows. An output set to
   -6 dB that played at -8.2 dB gets 2.2 dB louder.
 - **Keep level** first moves the gain to the level the output had at 1:1.0, from the model
-  10 · log10((A² + A⁴) / 2) of [measurements.md](measurements.md#output-gain-at-compressor-ratio-110). The model
+  10 · log10((A² + A⁴) / 2) of [Measurements](measurements.md#output-gain-at-compressor-ratio-110). The model
   lies within 0.5 dB of the measurement up to +9 dB set. Above about +6 dB set that level lies beyond +12 dB, and
   the gain stops at +12 dB. The button then says how far the output falls short, for example "Keep level
   (+12.0dB, 9.3 dB short)" for an output at +12 dB, whose level at 1:1.0 the model puts at +21.3 dB. A muted
@@ -291,7 +291,7 @@ Symfony Console reads `-c=1,5,6` as `=1,5,6`. Write `-c 1,5,6` or `--channels=1,
   says so. Every member gets its own mute and gain frame.
 - A played output that is muted plays for the recording and is muted again afterwards.
 - At compressor ratio 1:1.0, the factory setting, the 8x8 applies every output gain but 0 dB more strongly
-  than set and adds the spectrum mirrored at 24 kHz ([measurements.md](measurements.md#output-gain-at-compressor-ratio-110)).
+  than set and adds the spectrum mirrored at 24 kHz ([Measurements](measurements.md#output-gain-at-compressor-ratio-110)).
   A trim at -20 dB would act as -23.4 dB and lift the top octave by several dB. So a trimmed output at 1:1.0
   runs at 1:1.1 from +20 dB for the recording, which never compresses below the output ceiling and keeps the
   gain exact, and it gets its own compressor back afterwards. The command says so in a note.

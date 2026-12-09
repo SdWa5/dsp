@@ -125,7 +125,7 @@ Every frame the editor sent in the 143 captures (4830 frames) is rebuilt byte fo
 ### Signal chain
 
 Measured with the loopbacks of a UMC1820 on 2026-09-29. The procedures and the numbers are in
-[measurements.md](measurements.md).
+[Measurements](measurements.md).
 
 - The test tone generator feeds every input before its gain and its mute, as one coherent source. Pink noise
   plays 15 dB louder than the sine.

@@ -113,6 +113,20 @@ final class RenderDocsCommandTest extends KernelTestCase
         return \dirname(__DIR__, 2).'/docs/'.$file;
     }
 
+    public function testTabLinksCarryTabTitles(): void
+    {
+        foreach (glob(\dirname(__DIR__, 2).'/docs/*.md') ?: [] as $file) {
+            preg_match_all('/\[([^\]]+)\]\(/', (string) file_get_contents($file), $links);
+            foreach ($links[1] as $text) {
+                self::assertDoesNotMatchRegularExpression(
+                    '/^`?(home-rig|home-sessions|routing|measurements)\.(html|md)`?$/',
+                    $text,
+                    basename($file).': a link to a tab page carries the tab title, such as [Rig geometry](home-rig.html)',
+                );
+            }
+        }
+    }
+
     private function tester(string $command): CommandTester
     {
         $application = new Application(self::bootKernel());

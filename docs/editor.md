@@ -291,7 +291,7 @@ threshold. A gate keeps the level from its threshold up and drops to the floor b
 
 The plot draws a hard knee, as the vendor editor does. On the device the limiter sets in about 4 dB before its
 threshold and holds fully about 3 dB past it, and it holds a 100 Hz signal about 2.2 dB higher than a 1 kHz one
-([measurements.md](measurements.md)). The ratios match their labels in the measured static curves.
+([Measurements](measurements.md)). The ratios match their labels in the measured static curves.
 
 The compressor has no Knee control. The vendor editor has none either and sends the byte as `00`, and nothing
 measured says what the byte does. The send arguments carry the value the device holds, so it stays untouched.

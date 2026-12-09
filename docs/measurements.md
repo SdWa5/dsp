@@ -699,8 +699,9 @@ yet measured. A missing reading has the value `null`. The file also lists the as
 values, such as boxes flush with the table edges.
 
 ```bash
-bin/console sdwa5-dsp:rig-geometry          # measured, derived with uncertainty, checks
-bin/console sdwa5-dsp:rig-geometry --json   # the same for scripts
+bin/console sdwa5-dsp:rig-geometry                              # measured, derived with uncertainty, checks
+bin/console sdwa5-dsp:rig-geometry --json                       # the same for scripts
+bin/console sdwa5-dsp:rig-geometry --page=docs/home-rig.html    # the Values table of home-rig.html
 ```
 
 `App\Tuning\RigGeometry` derives woofer spacing and height, mic distances and angle, the reflection delays of
@@ -710,7 +711,7 @@ box front, and fail beyond twice their combined uncertainty; the command then ex
 depth read 30 cm off on 2026-12-08. Any reading that changes, such as a moved box or the mic readings after
 setup, is updated in the file first, and the derived values are taken from the command, not computed by hand.
 
-[`home-rig.html`](home-rig.html) draws the rig to scale as a top view and a side view, with the couch, the carpet,
+[Rig geometry](home-rig.html) draws the rig to scale as a top view and a side view, with the couch, the carpet,
 the mic zone and the readings still missing. It is drawn by hand from the fixture, so it is updated together with
 the fixture, and the command's values take precedence when the two disagree. The mic zone comes from a sweep of
 the first reflection over mic positions on the centre line. Between 70 and 110 cm in front of the box fronts and
@@ -740,7 +741,7 @@ tools/take-fixture.sh tests/fixtures/home-bose var/tuning/a3-cut.json
 ```
 
 The derived JSON of all 17 takes is in `tests/fixtures/home-bose/`, and `HomeBoseTest` checks it.
-[`home-sessions.html`](home-sessions.html) plots them: repeatability, the planted cut, the arrivals by onset and
+[Session plots](home-sessions.html) plots them: repeatability, the planted cut, the arrivals by onset and
 by peak, and the align solution per take. Frequency responses are smoothed to 1/12 octave from the 1/48-octave
 points of each shot and drawn from 20 Hz to 20 kHz, faded outside the evaluated range; the line is the mean in dB of the takes, the band
 their ±1 SD band (sample standard deviation, n − 1), and a zoom chart under each shows the evaluated range. The

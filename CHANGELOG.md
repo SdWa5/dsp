@@ -61,6 +61,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - gitleaks 8.30.1 is verified against its committed SHA-256 before extraction or installation.
 - The README describes CI dependency maintenance.
 
+## [1.13.0] - 2026-12-09
+
+### Added
+
+- `sdwa5-dsp:rig-geometry --page=<html>`: writes the mic readings and every derived value between the
+  geometry-values markers of a page; a test fails when `docs/home-rig.html` is stale.
+- `docs/home-rig.html`: generated Values table after the drawings.
+
+### Changed
+
+- Links to the tab pages carry the tab title (Rig geometry, Session plots, Measurements), guarded by
+  `RenderDocsCommandTest::testTabLinksCarryTabTitles`.
+- `docs/home-rig.html`: page title instead of a value sentence, readings 3 and 4 settled by session A, sideways
+  offset as the tool rounds it (16 ± 1), notebook mic readings as the open item.
+
+### Removed
+
+- `docs/home-rig.html`: the hand-copied value boxes and their `.kpi` rules in `docs/docs.css`.
+
 ## [1.12.0] - 2026-12-09
 
 ### Added

@@ -25,7 +25,7 @@ run <code>ddev exec bin/console sdwa5-dsp:render-docs</code>.</p>
 2). The bridge runs on the simulated 8x8. <code>LaptopRig</code> applies each output's filters, polarity, delay and gain by
 <code>Chain::output()</code>, without the compressor, and plays and records through the notebook's sound card
 <code>plughw:CARD=PCH,DEV=0</code>. <code>arecord</code> captures both channels of the Front Mic jack; channel 1 is analysed, and
-channel 2 carries the same capsule. The geometry is on <a href="home-rig.html"><code>home-rig.html</code></a>.</p>
+channel 2 carries the same capsule. The geometry is on the <a href="home-rig.html">Rig geometry</a> tab.</p>
 <pre><code class="language-mermaid">block-beta
     %% Layout: every top-level item is a block group, and the tallest box of each group has three lines, so the
     %% rows line up. The header groups get the height of the box groups below them; ten leading breaks push each
