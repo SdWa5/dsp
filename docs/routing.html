@@ -50,32 +50,32 @@ channel 2 carries the same capsule. The geometry is on the <a href="home-rig.htm
         space:2
         nb[&quot;Notebook&quot;]
         space:2
-        rec[&quot;arecord&lt;br&gt;channel 1&quot;]
+        rec[&quot;arecord&quot;]
         space:3
-        capture[&quot;Sound card&lt;br&gt;Front Mic in&lt;br&gt;Boost 30 dB&quot;]
+        capture[&quot;Sound card&lt;br&gt;capture, PCH&lt;br&gt;Boost 30 dB&quot;]
     end
     space
     block:open:5
         columns 5
         amp[&quot;Rotel&lt;br&gt;RA-820AX&quot;]
         space
-        spk[&quot;Bose 301&lt;br&gt;left and right&quot;]
+        spk[&quot;Bose 301 Series II&lt;br&gt;left and right&quot;]
         space
         room[&quot;Room&quot;]
         space:5
         space:2
-        mic[&quot;Headset mic&lt;br&gt;at P1&lt;br&gt;one capsule&quot;]
+        mic[&quot;JBL gaming&lt;br&gt;headset mic at P1&lt;br&gt;one capsule&quot;]
         space:2
     end
 
     bridge -. &quot;state&quot; .-&gt; rig
-    rig -- &quot;Out1, Out2&quot; --&gt; play
-    play -- &quot;ch 1, ch 2&quot; --&gt; amp
+    rig -- &quot;Out1, Out2&lt;br&gt;to ch 1, ch 2&quot; --&gt; play
+    play -- &quot;ch 1, ch 2&lt;br&gt;to AV/AUX&quot; --&gt; amp
     amp -- &quot;left, right&quot; --&gt; spk
     spk --&gt; room
     room --&gt; mic
-    mic --&gt; capture
-    capture --&gt; rec
+    mic -- &quot;Front Mic in&quot; --&gt; capture
+    capture -- &quot;channel 1&quot; --&gt; rec
 
     classDef header fill:none,stroke:none,font-weight:bold
     classDef open fill:none,stroke:none
@@ -107,36 +107,36 @@ amplifier drove the Achenbach 18 on Out6, most likely a TIP10000q channel.</p>
     end
     block:computer:1
         columns 1
-        bridge[&quot;sdwa5-dsp&lt;br&gt;bridge in ddev&lt;br&gt;USB to the 8x8&quot;]
+        bridge[&quot;sdwa5-dsp&lt;br&gt;bridge in ddev&quot;]
         pc[&quot;Notebook&quot;]
         rec[&quot;arecord&lt;br&gt;in ddev&lt;br&gt;48 kHz S32_LE&quot;]
     end
     space
     block:open:9
         columns 9
-        dsp[&quot;8x8&lt;br&gt;DSP, outputs&lt;br&gt;see below&quot;]
+        dsp[&quot;t.racks 8x8 Matrix&lt;br&gt;DSP, outputs&lt;br&gt;see below&quot;]
         space:3
-        amp[&quot;TIP10000q&lt;br&gt;MM14K #1, #4&quot;]
+        amp[&quot;Tulun TIP10000q&lt;br&gt;GISEN MM14K #1, #4&quot;]
         space
         spk[&quot;Tecnare L&lt;br&gt;Flexy, SKRAM&lt;br&gt;Achenbach 18&quot;]
         space
         room[&quot;Room&quot;]
         space:9
         space:2
-        umc[&quot;UMC1820&lt;br&gt;IN5, IN6 line&lt;br&gt;IN1, IN2 mic&quot;]
+        umc[&quot;Behringer UMC1820&quot;]
         space:3
-        mics[&quot;Mic 1 on IN1&lt;br&gt;mic 2 on IN2&quot;]
+        mics[&quot;2 × Behringer&lt;br&gt;ECM8000&quot;]
         space:2
     end
 
-    bridge -.-&gt; dsp
+    bridge -. &quot;USB&quot; .-&gt; dsp
     dsp -- &quot;Out1 to Out4&lt;br&gt;Out6&quot; --&gt; amp
     spk --&gt; room
     amp --&gt; spk
     room --&gt; mics
-    mics --&gt; umc
+    mics -- &quot;IN1, IN2&quot; --&gt; umc
     dsp -- &quot;OUT7 to IN5&lt;br&gt;OUT6 to IN6&quot; --&gt; umc
-    umc --&gt; rec
+    umc -- &quot;USB&quot; --&gt; rec
 
     classDef header fill:none,stroke:none,font-weight:bold
     classDef open fill:none,stroke:none
@@ -190,9 +190,108 @@ not a measured order of its parts.</p>
 </code></pre>
 <h2 id="event-rig">Event rig</h2>
 <p>The patch of each event is in <a href="https://github.com/SdWa5/3d/blob/main/docs/signal-chain.md"><code>signal-chain.md</code></a>
-of sdwa5-3d. For 2026-12-19 it is the MARK Salzburg patch with the Achenbach 18 on OUT8. OUT6 feeds the DCX2496,
-so while tuning OUT7 leaves the video mapping and loops into IN6 of the UMC1820 as the reference, the default of
-<code>sdwa5-dsp:tune --rig=device</code> since 1.18.0.</p>
+of sdwa5-3d. MARK Salzburg follows on 2026-12-12 and Krampustek, together with PSL and Innschleife, on
+2026-12-19. The diagram shows the MARK Salzburg patch of 2026-09-19 with the Achenbach 18 on the spare OUT8, as
+planned for 2026-12-19. OUT6 feeds the DCX2496, so while tuning OUT7 leaves the video mapping and loops into IN6 of
+the UMC1820 as the reference, the default of <code>sdwa5-dsp:tune --rig=device</code> since 1.18.0.</p>
+<pre><code class="language-mermaid">block-beta
+    %% Layout as the bench rig diagram: every top-level item is a block group, the header groups get the height of
+    %% the box groups below them, and leading breaks push each header down to its frame.
+    columns 11
+    block:ehleft:1
+        columns 1
+        ehC[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Computer&quot;]
+    end
+    space
+    block:ehright:11
+        columns 11
+        ehS[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Source&quot;] space ehP[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Processor&quot;] space ehV[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;AD/DA converter&quot;] space ehA[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Amplifier&quot;] space ehT[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Transducer&quot;] space ehR[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Acoustics&quot;]
+    end
+    block:ecomputer:1
+        columns 1
+        ebridge[&quot;sdwa5-dsp&lt;br&gt;bridge&quot;]
+        epc[&quot;Khadas VIM3&quot;]
+        erec[&quot;arecord&lt;br&gt;48 kHz&quot;]
+    end
+    space
+    block:eopen:11
+        columns 11
+        space:2
+        edsp[&quot;t.racks 8x8 Matrix&lt;br&gt;OUT1/OUT2 bus loop&lt;br&gt;to IN1/IN2&quot;]
+        space:3
+        emm13[&quot;GISEN MM14K, 32 dB&lt;br&gt;#1 → #2 → #3&lt;br&gt;input linked through&quot;]
+        space
+        eflexy[&quot;12 × Flexy&lt;br&gt;1.80 kW, 8 Ω each&quot;]
+        space
+        eroom[&quot;Room / open air&quot;]
+        edj[&quot;DJ&lt;br&gt;mixer&quot;]
+        space:5
+        emm4[&quot;GISEN MM14K #4&lt;br&gt;32 dB&quot;]
+        space
+        eskram[&quot;2 × SKRAM&lt;br&gt;1.80 kW, 8 Ω each&quot;]
+        space:2
+        space:6
+        eachamp[&quot;GISEN M60D&lt;br&gt;else MM14K&quot;]
+        space
+        ea18[&quot;6 × Achenbach 18&lt;br&gt;1.00 kW, 8 Ω each&quot;]
+        space:2
+        space:2
+        edcx[&quot;Behringer DCX2496&quot;]
+        space:3
+        etip[&quot;Tulun TIP10000q&lt;br&gt;26 dB&quot;]
+        space
+        etec[&quot;2 × Tecnare M2122&lt;br&gt;1.55 kW each&lt;br&gt;LF 4 Ω, HF 8 Ω&quot;]
+        space:2
+        space:11
+        space:4
+        eumc[&quot;Behringer UMC1820&quot;]
+        space:3
+        emics[&quot;2 × Behringer&lt;br&gt;ECM8000&quot;]
+        space:2
+    end
+
+    edj -- &quot;L, R&lt;br&gt;to IN3, IN4&quot; --&gt; edsp
+    ebridge -. &quot;USB&quot; .-&gt; edsp
+    edsp -- &quot;OUT3 to #1 channel A&quot; --&gt; emm13
+    edsp -- &quot;OUT4 to channel A&quot; --&gt; emm4
+    edsp -- &quot;OUT5, OUT6&lt;br&gt;to IN_A, IN_B&quot; --&gt; edcx
+    edcx -- &quot;OUT1 to OUT4&lt;br&gt;to channels 1 to 4&quot; --&gt; etip
+    edsp -- &quot;OUT8&quot; --&gt; eachamp
+    emm13 -- &quot;21.60 kW&lt;br&gt;6 channels × 2&lt;br&gt;4 Ω each&quot; --&gt; eflexy
+    emm4 -- &quot;3.60 kW&lt;br&gt;2 channels × 1&lt;br&gt;8 Ω each&quot; --&gt; eskram
+    etip -- &quot;3.10 kW&lt;br&gt;ch 1+2 L, 3+4 R&lt;br&gt;one NL4 each&quot; --&gt; etec
+    eachamp -- &quot;6.00 kW&quot; --&gt; ea18
+    eflexy --&gt; eroom
+    eskram --&gt; eroom
+    etec --&gt; eroom
+    ea18 --&gt; eroom
+    eroom --&gt; emics
+    emics -- &quot;IN1, IN2&quot; --&gt; eumc
+    edsp -- &quot;OUT7 to IN6&lt;br&gt;while tuning&quot; --&gt; eumc
+    eumc -- &quot;USB&quot; --&gt; erec
+
+    classDef header fill:none,stroke:none,font-weight:bold
+    classDef open fill:none,stroke:none
+    classDef device fill:none,stroke:#888,stroke-width:2px
+    class ehC,ehS,ehP,ehV,ehA,ehT,ehR header
+    class eopen,ehleft,ehright open
+    classDef devicename fill:none,stroke:none,font-style:italic
+    class ecomputer device
+    class epc devicename
+</code></pre>
+<p>Both events run on the VIM3 (<a href="vim3.md">vim3.md</a>), and the editor opens in a browser over the crew wifi. The
+wizard records where it runs, so the UMC1820 hangs on the VIM3 next to the 8x8. The video mapping machine gets
+OUT7 back after the tuning. The counts are the owner's for 2026-12-19; they name no Eighteensound 2-way. The Flexy
+and SKRAM split over the MM14K channels as in September; one channel takes up to three cabinets. The Flexy,
+SKRAM and Achenbach each have two inputs wired in parallel, so their arrows name no input. The mic inputs are
+those of the bench rig.</p>
+<p>A speaker box gives each cabinet's RMS rating from the sdwa5-3d specs, the Tecnare's from its type plate
+(1200 W LF, 350 W HF). An arrow from an amplifier carries the sum of its cabinets, which is where the limiters
+held at MARK Salzburg in September, 34.30 kW in all. The gains are September's too, and they rest on
+an 18 dBu ceiling of the 8x8 that the bench did not confirm (SIG-7 of sdwa5-3d). Limiter thresholds, delays
+and crossovers per output are in <a href="https://github.com/SdWa5/3d/blob/main/docs/signal-chain.md#the-table">the table of that patch</a>;
+for 2026-12-19 the tuning sets them. The amplifier boxes carry no rating: the MM14K's 14 kW is for bridged mode at 4 Ω, and
+no rating at these loads is recorded for the MM14K, the M60D or the TIP10000q.</p>
 </div></main>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@12.3.0/dist/mermaid.min.js" integrity="sha384-HHW54r639fK42Ip0coGF3mz8oSiGn0eEoWNTLs75X7H63pLSDBa0Tqs0RwGmLlXE" crossorigin="anonymous"></script>
 <script>mermaid.initialize({startOnLoad: false, theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'neutral'}); mermaid.run({querySelector: 'code.language-mermaid'});</script>

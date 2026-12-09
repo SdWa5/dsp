@@ -2,10 +2,12 @@
 
 ## Event 2026-12-19
 
+Krampustek, together with PSL and Innschleife; MARK Salzburg comes before it on 2026-12-12. Both run on the VIM3.
+
 Set by the owner on 2026-11-18. The system tuning (`sdwa5-dsp:tune` and the editor's Tuning page, see
 [docs/automation.md](docs/automation.md)) is to measure and tune the whole rig at the event on 2026-12-19, and
-it goes before the simulation baseline. The rig is one 8x8, up to 12 Flexy, up to 6 Achenbach 18, the SKRAM, up
-to 3 Tecnare M2122, up to 2 Eighteensound 2-ways and the UMC1820. The DCX2496 stays out of the wizard, so the tops behind it are tuned as one group per 8x8 output. Its remote control
+it goes before the simulation baseline. The rig is one 8x8, 12 Flexy, 2 SKRAM, 6 Achenbach 18,
+2 Tecnare M2122 and the UMC1820 (owner, 2026-12-09). The DCX2496 stays out of the wizard, so the tops behind it are tuned as one group per 8x8 output. Its remote control
 over RS-232 joins the editor before the event (item 8), set by the owner on 2026-12-02. The items are in working
 order and add up to ca. 5 hours 5 minutes.
 
@@ -21,7 +23,7 @@ intact Bose 301 Series II pair on the Rotel RA-820AX, driven by the notebook's s
    The tuning reference is Out7 since 1.18.0 (the repair plus ca. 10 minutes).
 7. A dry run of the whole wizard before the event (Automation, ca. 1 hour). Steps 1 and 5 run first on the home
    laptop rig with planted polarity and delay errors, then the bench on 2026-12-10 checks writes, filters,
-   routing and restore on the 8x8 over loopbacks, and the PA follows at the setup of 2026-12-12 if time allows,
+   routing and restore on the 8x8 over loopbacks, and the PA follows at MARK Salzburg on 2026-12-12 if time allows,
    with the browser wizard's live view timed on the laptop and on the VIM3 over the crew WiFi.
 8. DCX2496 remote control over RS-232 in the editor (Protocol and Rewrite, ca. 3 hours). Implement and
    bench-test connection, state readback, gain, mute, delay, polarity, crossover, PEQ and preset recall.
@@ -248,12 +250,16 @@ also postponed. Any additional form proven to need a connection belongs here.
 
 ## Automation
 
-- Replace the line-break padding of the routing headers (owner, 2026-12-08: "no hacks"). In Mermaid 12.3.0
-  `block-beta` every item on a level gets the height of its tallest sibling, so the header groups above the
-  device frames are as tall as the frames, and ten leading `<br>` push each header down to its frame. Look for a
-  real Mermaid option first (a newer `block` release, padding or height config, `architecture-beta`); otherwise
-  draw the rigs with another library that renders on GitHub or from the docs build, such as D2 or Graphviz
-  clusters, keeping columns, frames and aligned rows (ca. 1 Stunde)
+- (proposal, owner to re-evaluate) Redraw the home, bench and event rig diagrams of `docs/routing.md` in
+  Graphviz. Two Mermaid 12.3.0 `block-beta` limits share one cause, its fixed grid layout. Every item on a level
+  gets the height of its tallest sibling, so ten leading `<br>` push each header down to its frame (owner,
+  2026-12-08: "no hacks"). And every edge runs centre to centre, cut at the box border, so an arrow between rows
+  leaves and enters at a corner; the owner wants both ends on the middle of a box side (2026-12-09). Graphviz
+  does both with `tailport=e`, `headport=w`, clusters as device frames and `rank=same` per column, rendered by
+  viz.js from the CDN with SRI like Mermaid today. GitHub then shows the diagrams as code only. Moving the edge
+  ends with a script after Mermaid renders was rejected as a hack. The owner also wants one box per speaker
+  cabinet in every routing diagram (2026-12-09), each on its amplifier channel, which is 22 at the event
+  (ca. 1 hour 10 minutes)
 - (proposal) A Markdown version of every docs tab, so GitHub and agents read the same pages as the browser
   (owner, 2026-12-08). `routing.md` and `measurements.md` exist; `home-rig.html` is hand-written and
   `home-sessions.html` comes from `sdwa5-dsp:session-report` without a Markdown twin. Move the two rig SVGs into
@@ -284,8 +290,8 @@ also postponed. Any additional form proven to need a connection belongs here.
 - (proposal) Generate the home rig drawing from the geometry fixture. `docs/home-rig.html` is drawn by hand on
   2026-12-08 and drifts whenever a reading changes. `sdwa5-dsp:rig-geometry --svg` renders the top and side view
   from `tests/fixtures/home-bose/geometry.json`, and `--sweep` reports the first reflection over a grid of mic
-  positions, so the mic zone of the drawing comes from `App\Tuning\RigGeometry` rather than a one-off script
-  (ca. 1 hour 45 minutes)
+  positions, so the mic zone of the drawing comes from `App\Tuning\RigGeometry` rather than a one-off script.
+  The notebook mic marker was added by hand on 2026-12-09 (ca. 1 hour 45 minutes)
 
 ## Rig import
 

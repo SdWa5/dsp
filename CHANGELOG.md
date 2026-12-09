@@ -7,6 +7,37 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.19.1] - 2026-12-09
+
+### Fixed
+
+- `sdwa5-dsp:rig-geometry --page` lists every mic position's readings (`mic.*` and `<position>_mic.*`), not only
+  `mic.*` and `notebook_mic.*`.
+
+### Added
+
+- Home rig fixture and `docs/home-rig.html`: the first headset mic position of 2026-12-08 16:51 (143 to Out1,
+  139 to Out2, 105 high), before it moved to P1.
+- `docs/routing.md`: diagram of the event tuning setup on the VIM3, with OUT7 as the reference.
+- Home rig fixture: the notebook mic of 2026-12-08 (from the wall, from the step's left side, below the table).
+
+### Changed
+
+- `docs/routing.md`: in every rig diagram the arrows carry the ports and channels (USB, OUT, IN, Front Mic in,
+  channel 1), the boxes only the devices.
+- `docs/routing.md`: arrows name both ends where the patch records them (OUT5, OUT6 to IN_A, IN_B; Out1, Out2 to
+  ch 1, ch 2 and on to the Rotel's AV/AUX; TIP10000q ch 1+2 and 3+4 on one NL4 per Tecnare).
+- `docs/routing.md`: device boxes name maker and model; the event diagram gives each cabinet's RMS rating and
+  the kW each amplifier feeds, 34.30 kW in all.
+- `docs/routing.md`: the event diagram starts at the DJ mixer on IN3 and IN4; the mics are two Behringer ECM8000.
+- `docs/routing.md`: the event diagram gives the amplifier gains, each cabinet's impedance and the load per
+  channel, and links the patch table for limiters, delays and crossovers.
+- `TODO.md`: the routing header item becomes a proposal to redraw the rig diagrams in Graphviz, with arrows
+  on the middle of the box sides.
+- `docs/home-rig.html`: notebook mic marker in both views; the "Open" section goes, its note moves under Values.
+- `docs/routing.md` and `TODO.md`: MARK Salzburg on 2026-12-12, Krampustek with PSL and Innschleife on
+  2026-12-19, both on the VIM3.
+
 ## [1.19.0] - 2026-12-09
 
 ### Added

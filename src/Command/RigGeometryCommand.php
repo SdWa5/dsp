@@ -130,7 +130,8 @@ final class RigGeometryCommand extends Command
 
     /**
      * Replaces the text between <!-- geometry-values:start --> and <!-- geometry-values:end --> of $path with
-     * the mic readings and the derived values, rounded like the console table.
+     * the mic readings (keys mic.* and <position>_mic.*, such as notebook_mic.*) and the derived values, rounded
+     * like the console table.
      *
      * @throws \RuntimeException when the page has no markers
      */
@@ -138,7 +139,7 @@ final class RigGeometryCommand extends Command
     {
         $rows = [];
         foreach ($geometry->measured as $key => $m) {
-            if ((str_starts_with($key, 'mic.') || str_starts_with($key, 'notebook_mic.')) && null !== $m['value']) {
+            if (preg_match('/^(\w+_)?mic\./', $key) && null !== $m['value']) {
                 $rows[] = self::row($key, $m['value'], $m['uncertainty'], 'cm', $m['how']);
             }
         }
