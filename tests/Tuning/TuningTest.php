@@ -174,6 +174,50 @@ final class TuningTest extends TestCase
         self::assertNull($session->step('align')['proposal'] ?? null);
     }
 
+    public function testRepeatedAlignPassesTheGate(): void
+    {
+        $this->tuning->start(['rig' => 'laptop'], ['low' => [8], 'high' => [9]]);
+        $this->set(['outputs.1.phase' => true, 'outputs.1.delay' => 12]);
+
+        $proposal = $this->tuning->align('low', 'high', runs: 3);
+        self::assertCount(3, $proposal['runs']);
+        self::assertTrue($proposal['gate']);
+        self::assertLessThanOrEqual(1.0, $proposal['halfWidth']);
+        self::assertSame([], $proposal['warnings']);
+        self::assertTrue($proposal['invert']);
+        self::assertEqualsWithDelta(-12.0, $proposal['delay'], 0.5);
+        self::assertCount(3, $this->tuning->session()?->step('align')['takes'] ?? []);
+    }
+
+    public function testAlignWithChangingPolarityFailsTheGate(): void
+    {
+        $this->tuning->start(['rig' => 'laptop'], ['low' => [8], 'high' => [9]]);
+        $this->set(['outputs.1.phase' => true, 'outputs.1.delay' => 12]);
+        // The second take onward hears Out2 flipped back, as if a cable were swapped between runs
+        $plays = 0;
+        $progress = static function (string $line) use (&$plays): void {
+            if (str_starts_with($line, 'Playing') && 2 === ++$plays) {
+                FakeDuplex::$signs[2] = -1;
+            }
+        };
+
+        $proposal = $this->tuning->align('low', 'high', $progress, 3);
+        self::assertSame([true, false, false], array_column($proposal['runs'], 'invert'));
+        self::assertFalse($proposal['invert']);
+        self::assertFalse($proposal['gate']);
+        self::assertCount(1, $proposal['warnings']);
+        self::assertStringStartsWith('align does not repeat: ± ', $proposal['warnings'][0]);
+        self::assertStringEndsWith(' samples over 3 runs (gate ± 3)', $proposal['warnings'][0]);
+    }
+
+    public function testAlignRefusesNoRuns(): void
+    {
+        $this->tuning->start(['rig' => 'laptop'], ['low' => [8], 'high' => [9]]);
+
+        $this->expectExceptionMessage('Runs must be at least 1, got 0.');
+        $this->tuning->align('low', 'high', runs: 0);
+    }
+
     public function testApplyRefusesAValueChangedSinceTheProposal(): void
     {
         $this->tuning->start(['rig' => 'laptop'], ['low' => [8], 'high' => [9]]);

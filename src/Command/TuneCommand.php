@@ -71,6 +71,7 @@ final class TuneCommand extends Command implements SignalableCommandInterface
             ->addOption('bands', null, InputOption::VALUE_REQUIRED, 'start: PEQ bands per output for the group EQ, the allpass and the system EQ', '3,2,2')
             ->addOption('target', null, InputOption::VALUE_REQUIRED, 'start: target curve, flat, tilt:<dB per octave> or file:<path>', 'flat')
             ->addOption('offset', null, InputOption::VALUE_REQUIRED, 'level: dB of the second group against the first', '0')
+            ->addOption('runs', null, InputOption::VALUE_REQUIRED, 'align: takes to solve; above 1 the proposal gets a repeatability gate', '1')
             ->addOption('group', null, InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'start: a group of outputs as <name>:<outputs>, e.g. low:out1 or high:out2,out4 (repeatable)')
             ->addOption('expect', null, InputOption::VALUE_REQUIRED, 'check: the band each output should play, e.g. out1:low,out2:high')
             ->addOption('yes', 'y', InputOption::VALUE_NONE, 'apply: write without asking')
@@ -109,7 +110,7 @@ final class TuneCommand extends Command implements SignalableCommandInterface
                 'gains' => self::gains($tuning, $io),
                 'eq' => self::proposal($tuning->equalise(self::group($args), $progress), 'eq', $io),
                 'level' => self::proposal($tuning->level(...self::pair($args), offsetDb: self::number($input, 'offset'), progress: $progress), 'level', $io),
-                'align' => self::proposal($tuning->align(...self::pair($args), progress: $progress), 'align', $io),
+                'align' => self::proposal($tuning->align(...self::pair($args), progress: $progress, runs: self::whole($input, 'runs')), 'align', $io),
                 'phase' => self::proposal($tuning->phase(...self::pair($args), progress: $progress), 'phase', $io),
                 'system' => self::proposal($tuning->system($progress), 'system', $io),
                 'edit' => self::edit($tuning, $args, $io),
@@ -531,6 +532,16 @@ final class TuneCommand extends Command implements SignalableCommandInterface
         $value = $input->getOption($option);
 
         return \is_string($value) && '' !== $value ? $value : null;
+    }
+
+    private static function whole(InputInterface $input, string $option): int
+    {
+        $value = self::optional($input, $option);
+        if (null === $value || !ctype_digit($value)) {
+            throw new \InvalidArgumentException(\sprintf('--%s must be a whole number.', $option));
+        }
+
+        return (int) $value;
     }
 
     private static function number(InputInterface $input, string $option): float

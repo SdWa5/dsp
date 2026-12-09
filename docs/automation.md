@@ -489,7 +489,7 @@ measures, writes no event and leaves the running take's events alone; its answer
 | `POST /api/tuning/start` | `{rig: {rig, …RigFactory keys}, groups: {low: "out1"}, bands: [3, 2, 2], target}` | backup and new session |
 | `POST /api/tuning/check` | `{expect: {Out1: "low"}}` | step 1 |
 | `GET /api/tuning/gains` | – | step 2 |
-| `POST /api/tuning/propose/<eq\|level\|align\|phase\|system>` | `{group}`, `{a, b, offset}`, `{a, b}` or `{}` | steps 3 to 7 |
+| `POST /api/tuning/propose/<eq\|level\|align\|phase\|system>` | `{group}`, `{a, b, offset}`, `{a, b, runs}` or `{}` | steps 3 to 7 |
 | `POST /api/tuning/edit` | `{step, values: {"outputs.1.delay": 6}}` | correct the proposal before apply, `{}` restores it |
 | `POST /api/tuning/apply`, `/verify` | `{step}` | write, measure again |
 | `POST /api/tuning/revert`, `/discard` | – | revert, end the session (409 while changes are not reverted) |
@@ -531,7 +531,11 @@ of the takes since the last apply or revert, because every write makes the earli
 `align` finds the crossing of the 1/6-octave smoothed magnitudes and minimises the coherence-weighted sum loss
 20·log10((|A| + |B|) / |A + B|) over one period of the crossing frequency around the difference of the onsets, for
 both polarities. It refuses, and stores no proposal, when either group has no clear arrival (no onset, peak
-less than 20 dB over the envelope median). `verify <step>` measures the shots of the step again and reports the deviation of the last one from
+less than 20 dB over the envelope median). `align low high --runs=5` takes and solves five times, proposes the
+majority polarity with the mean delay of its runs and adds a repeatability gate: every run the same polarity and
+the 95 % prediction half width of the delays at most 3 samples (`Tuning::ALIGN_GATE_SAMPLES`). The summary names
+the half width; a failed gate adds the warning "align does not repeat", and apply stays possible. The API takes
+`runs` in the body of `propose/align`. `verify <step>` measures the shots of the step again and reports the deviation of the last one from
 the predicted curve inside the step's range, after removing their mean offset, so only the shape counts. It also
 gives a verdict on the third-octave bands in the range: pass when every band lies within 1 dB of the prediction
 (`Tuning::ACCEPT_DB`, the acceptance band of home session A3), else fail at the worst band. With fewer than two
