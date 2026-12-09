@@ -61,6 +61,30 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - gitleaks 8.30.1 is verified against its committed SHA-256 before extraction or installation.
 - The README describes CI dependency maintenance.
 
+## [1.17.1] - 2026-12-09
+
+### Security
+
+- Symfony 7.4.19 to 7.4.25 and Twig 3.29.0 to 3.31.1, which fixes the 32 advisories of `composer audit` and the 5
+  Dependabot alerts (`symfony/http-client`, `symfony/routing`, `symfony/http-kernel`, `symfony/config`).
+
+### Changed
+
+- `symfony/stimulus-bundle` 3.8.0 and `symfony/flex` 2.12.0; `composer.json` floors raised by `bump-after-update`.
+- `config/reference.php` regenerated with the updated configuration comments.
+
+### Added
+
+- `TODO.md`: proposal to update the held-back dev tools after the event, with a grouped `dependabot.yml`.
+
+### Removed
+
+- `TODO.md`: the dependency update.
+
+### Fixed
+
+- `TODO.md`: the total of the event items now counts every item.
+
 ## [1.17.0] - 2026-12-09
 
 ### Added
