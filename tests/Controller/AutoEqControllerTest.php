@@ -162,7 +162,9 @@ final class AutoEqControllerTest extends WebTestCase
 
     public function testUploadRemoveAndCalibration(): void
     {
-        $this->call('POST', '/api/autoeq/start', ['outputs' => [8, 9], 'mic_channel' => 2]);
+        // the key of browser tabs opened before 1.19.0
+        self::assertSame([2], $this->call('POST', '/api/autoeq/start', ['outputs' => [8, 9], 'mic_channel' => 2])['session']['mic_channels']);
+        self::assertSame([2], $this->call('POST', '/api/autoeq/start', ['outputs' => [8, 9], 'mic_channels' => [2]])['session']['mic_channels']);
         $peak = new FittedBand(Scale::hzToIndex(250), Scale::dbToPeqGain(6.0), Scale::qToIndex(2.0));
         $samples = Signals::peak(Signals::pinkNoise(2 * Scale::SAMPLE_RATE), $peak);
         $wav = Signals::wav([array_fill(0, \count($samples), 0.0), $samples], 24);

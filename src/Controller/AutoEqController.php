@@ -50,7 +50,7 @@ final class AutoEqController
     }
 
     /**
-     * {"outputs": [8, 9], "bands": 7, "device": "default", "mic_channel": 1, "seconds": 8, "settle": 2}.
+     * {"outputs": [8, 9], "bands": 7, "device": "default", "mic_channels": [5, 6], "seconds": 8, "settle": 2}.
      * Backs up the device and replaces the previous session.
      */
     #[Route('/start', methods: ['POST'])]
@@ -63,7 +63,7 @@ final class AutoEqController
             $stamp = date('Ymd-His');
             $session = new Session(
                 $stamp, $outputs, self::int($body, 'bands', 7), self::string($body, 'device', $this->autoEq->recorders()->defaultDevice()),
-                self::int($body, 'mic_channel', 1), self::int($body, 'seconds', 8), self::float($body, 'settle', 2.0),
+                AutoEq::micChannels($body['mic_channels'] ?? $body['mic_channel'] ?? 1), self::int($body, 'seconds', 8), self::float($body, 'settle', 2.0),
                 $this->autoEq->path('backup-'.$stamp.'.json'),
             );
             $this->discardFiles();
@@ -88,7 +88,7 @@ final class AutoEqController
             $n = \count($session->recordings) + 1;
             $path = $this->autoEq->path(\sprintf('measure-%s-%d.wav', $session->id, $n));
             $state = $this->autoEq->state();
-            $this->autoEq->record($state, $session->outputs, $verify ? 0 : $session->bands, $session->device, $session->micChannel, $session->seconds, $session->settle, $path);
+            $this->autoEq->record($state, $session->outputs, $verify ? 0 : $session->bands, $session->device, $session->micChannels, $session->seconds, $session->settle, $path);
 
             return [...$this->add($session, $path, ($verify ? 'Verify ' : 'Position ').$n, $verify), 'warnings' => AutoEq::warnings($state, $session->outputs, $session->bands)];
         });
@@ -276,7 +276,7 @@ final class AutoEqController
     private function add(Session $session, string $path, string $name, bool $verify): array
     {
         try {
-            $spectrum = AutoEq::spectrum($path, $session->micChannel);
+            $spectrum = AutoEq::spectrum($path, $session->micChannels);
         } catch (\Throwable $e) {
             @unlink($path);
             throw $e instanceof \InvalidArgumentException || $e instanceof \RuntimeException ? $e : new \InvalidArgumentException($e->getMessage(), 0, $e);

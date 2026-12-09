@@ -160,14 +160,49 @@ final class AutoEq
     }
 
     /**
-     * Records one mic position with pink noise and the owned bands bypassed, then restores the device.
+     * The inputs of the interface the mics are on, 1-based: one, or a list such as 5,6 for two mics recorded at
+     * once. The only check of this rule; the CLI, the API and Session use it.
      *
-     * @param array<mixed> $state
-     * @param list<int>    $outputs
+     * @return non-empty-list<int>
      */
-    public function record(array $state, array $outputs, int $bands, string $device, int $micChannel, int $seconds, float $settle, string $path): string
+    public static function micChannels(mixed $value): array
     {
-        $recorder = $this->recorders->create($device, $micChannel);
+        $items = match (true) {
+            \is_int($value) => [$value],
+            \is_string($value) => explode(',', $value),
+            \is_array($value) => array_values($value),
+            default => null,
+        };
+        $channels = [];
+        foreach ($items ?? [] as $item) {
+            $item = \is_string($item) ? trim($item) : $item;
+            if (\is_string($item) && preg_match('/^\d+$/', $item)) {
+                $item = (int) $item;
+            }
+            if (!\is_int($item) || $item < 1 || $item > 32 || \in_array($item, $channels, true)) {
+                $channels = [];
+                break;
+            }
+            $channels[] = $item;
+        }
+        if ([] === $channels) {
+            throw new \InvalidArgumentException(\sprintf('The mic channels count from 1, e.g. 5 or 5,6, got "%s".', \is_array($value) ? implode(',', array_map(strval(...), array_filter($value, 'is_scalar'))) : (\is_scalar($value) ? (string) $value : get_debug_type($value))));
+        }
+
+        return $channels;
+    }
+
+    /**
+     * Records one mic position with pink noise and the owned bands bypassed, then restores the device. The
+     * recording holds every input up to the highest mic channel.
+     *
+     * @param array<mixed>        $state
+     * @param list<int>           $outputs
+     * @param non-empty-list<int> $micChannels
+     */
+    public function record(array $state, array $outputs, int $bands, string $device, array $micChannels, int $seconds, float $settle, string $path): string
+    {
+        $recorder = $this->recorders->create($device, max($micChannels));
         $bypass = [];
         foreach ($outputs as $channel) {
             foreach (self::free($state, $channel, $bands) as $n => $band) {
@@ -183,13 +218,20 @@ final class AutoEq
     }
 
     /**
-     * Spectrum of one recording on Response::grid(), without calibration.
+     * Spectrum of one recording on Response::grid(), without calibration. Two mics recorded at once count like
+     * two positions and are power-averaged; the one shared calibration is applied later by average().
+     *
+     * @param non-empty-list<int> $micChannels
      */
-    public static function spectrum(string $wav, int $micChannel): Response
+    public static function spectrum(string $wav, array $micChannels): Response
     {
-        $recording = WavReader::read($wav, $micChannel);
+        $spectra = array_map(static function (int $channel) use ($wav): Response {
+            $recording = WavReader::read($wav, $channel);
 
-        return (new Spectrum())->analyse($recording['samples'], $recording['rate'], Response::grid());
+            return (new Spectrum())->analyse($recording['samples'], $recording['rate'], Response::grid());
+        }, $micChannels);
+
+        return 1 === \count($spectra) ? $spectra[0] : Response::average($spectra);
     }
 
     /**

@@ -396,6 +396,8 @@ editor:
 "Memorize keeps the live settings through a power cycle. Forget starts with the last recalled preset. The device does not report this value.": "Merken erhält die aktuellen Einstellungen beim Ausschalten. Vergessen startet mit dem zuletzt geladenen Preset. Das Gerät meldet diesen Wert nicht zurück."
 "Mic calibration": "Mikrofonkalibrierung"
 "Mic on input": "Mikrofon an Eingang"
+"Mic on inputs": "Mikrofone an Eingängen"
+"One input, or two such as 5,6 for two mics recorded at once": "Ein Eingang, oder zwei wie 5,6 für zwei gleichzeitig aufgenommene Mikrofone"
 "Mode": "Modus"
 "Moves the gain to the level the output had at 1:1.0 (modelled, within 0.5 dB up to +9 dB set; above about +6 dB it stops at +12 dB)": "Passt den Gain an den vorherigen Pegel bei 1:1.0 an (modelliert, innerhalb 0,5 dB bis +9 dB eingestellt; oberhalb etwa +6 dB auf +12 dB begrenzt)."
 "Mute": "Mute"

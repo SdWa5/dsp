@@ -66,9 +66,10 @@ export default class extends Controller {
             return;
         }
         const body = { outputs, device: form.elements.device.value };
-        for (const name of ['bands', 'mic_channel', 'seconds', 'settle']) {
+        for (const name of ['bands', 'seconds', 'settle']) {
             body[name] = Number(form.elements[name].value);
         }
+        body.mic_channels = form.elements.mic_channels.value.split(',').map((v) => Number(v.trim()));
         if (await this.step(t("Taking the backup…"), 'autoeq/start', body)) {
             this.load();
         }
@@ -287,7 +288,10 @@ export default class extends Controller {
         if (!session || !this.hasSummaryTarget) {
             return;
         }
-        this.summaryTarget.textContent = t("%outputs% · bands 1 to %bands% · mic on input %input% of %device%", { outputs: this.outputNames(), bands: session.bands, input: session.mic_channel, device: session.device });
+        const summary = session.mic_channels.length > 1
+            ? "%outputs% · bands 1 to %bands% · mics on inputs %input% of %device%"
+            : "%outputs% · bands 1 to %bands% · mic on input %input% of %device%";
+        this.summaryTarget.textContent = t(summary, { outputs: this.outputNames(), bands: session.bands, input: session.mic_channels.join(', '), device: session.device });
         this.applyNoteTarget.textContent = session.applied
             ? t("Applied to %outputs%. Record a verify position with the bands on to compare the result with the prediction.", { outputs: this.outputNames() })
             : t("Writes the fitted bands to %outputs%. The other bands stay as they are. The backup %backup% can undo it.", { outputs: this.outputNames(), backup: session.backup });

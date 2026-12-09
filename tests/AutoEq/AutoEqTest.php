@@ -3,6 +3,9 @@
 namespace App\Tests\AutoEq;
 
 use App\AutoEq\AutoEq;
+use App\AutoEq\Session;
+use App\Protocol\Scale;
+use App\Tests\Support\Signals;
 use PHPUnit\Framework\TestCase;
 
 /**
@@ -46,5 +49,49 @@ final class AutoEqTest extends TestCase
 
         $this->expectExceptionMessage('none is free');
         AutoEq::fitBands($state, [8], 2);
+    }
+
+    public function testMicChannelsParses(): void
+    {
+        self::assertSame([5, 6], AutoEq::micChannels('5,6'));
+        self::assertSame([2], AutoEq::micChannels(' 2 '));
+        self::assertSame([5, 6], AutoEq::micChannels([5, 6]));
+        self::assertSame([3], AutoEq::micChannels(3));
+        foreach (['0', '5,5', '', 'a', '33', [], 1.5] as $invalid) {
+            try {
+                AutoEq::micChannels($invalid);
+                self::fail(\sprintf('Accepted %s.', var_export($invalid, true)));
+            } catch (\InvalidArgumentException $e) {
+                self::assertStringContainsString('count from 1', $e->getMessage());
+            }
+        }
+    }
+
+    public function testSpectrumAveragesTwoMicChannels(): void
+    {
+        $noise = array_map(static fn (float $v): float => 0.25 * $v, Signals::pinkNoise(2 * Scale::SAMPLE_RATE));
+        $louder = array_map(static fn (float $v): float => 2 * $v, $noise);
+        $wav = tempnam(sys_get_temp_dir(), 'sdwa5-dsp-two-mics-');
+        file_put_contents($wav, Signals::wav([$noise, $louder], 24));
+        try {
+            $one = AutoEq::spectrum($wav, [1]);
+            $two = AutoEq::spectrum($wav, [1, 2]);
+        } finally {
+            unlink($wav);
+        }
+        $differences = [];
+        foreach ($one->freqs as $i => $hz) {
+            if ($hz >= 200 && $hz <= 10000) {
+                $differences[] = $two->db[$i] - $one->db[$i];
+            }
+        }
+        // power average of 1 and 4 against 1
+        self::assertEqualsWithDelta(10 * log10(5 / 2), array_sum($differences) / \count($differences), 0.1);
+    }
+
+    public function testSessionReadsTheSingleMicChannelOfOlderFiles(): void
+    {
+        self::assertSame([3], Session::fromArray(['id' => 'x', 'outputs' => [8], 'mic_channel' => 3])->micChannels);
+        self::assertSame([5, 6], Session::fromArray(['id' => 'x', 'outputs' => [8], 'mic_channels' => [5, 6]])->micChannels);
     }
 }

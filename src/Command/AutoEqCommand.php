@@ -54,7 +54,7 @@ final class AutoEqCommand extends Command implements SignalableCommandInterface
         $this
             ->addArgument('outputs', InputArgument::REQUIRED, 'Comma-separated outputs to correct, e.g. out1,out2')
             ->addOption('device', 'd', InputOption::VALUE_REQUIRED, 'ALSA capture device, e.g. plughw:CARD=UMC1820,DEV=0', $this->recorders->defaultDevice())
-            ->addOption('mic-channel', 'm', InputOption::VALUE_REQUIRED, 'Input of the interface the mic is on (1-based)', '1')
+            ->addOption('mic-channel', 'm', InputOption::VALUE_REQUIRED, 'Inputs of the interface the mics are on (1-based); 5,6 records two mics at once and power-averages them', '1')
             ->addOption('seconds', null, InputOption::VALUE_REQUIRED, 'Recording length per position', '8')
             ->addOption('positions', 'p', InputOption::VALUE_REQUIRED, 'Mic positions to average', '1')
             ->addOption('settle', null, InputOption::VALUE_REQUIRED, 'Seconds of noise before each recording', '2')
@@ -93,7 +93,7 @@ final class AutoEqCommand extends Command implements SignalableCommandInterface
             );
             $target = TargetCurve::parse((string) self::optional($input, 'target'));
             $calibration = null === ($cal = self::optional($input, 'cal')) ? null : Calibration::read($cal);
-            $micChannel = self::integer($input, 'mic-channel');
+            $micChannels = AutoEq::micChannels((string) self::optional($input, 'mic-channel'));
             /** @var list<string> $wavs */
             $wavs = array_values(array_filter((array) $input->getOption('wav'), 'is_string'));
         } catch (\InvalidArgumentException|\OutOfRangeException $e) {
@@ -115,10 +115,10 @@ final class AutoEqCommand extends Command implements SignalableCommandInterface
 
         try {
             if ([] === $wavs) {
-                $wavs = $this->measure($autoEq, $state, $outputs, $settings->bands, $micChannel, $stamp, $input, $io);
+                $wavs = $this->measure($autoEq, $state, $outputs, $settings->bands, $micChannels, $stamp, $input, $io);
             }
             $io->writeln(\sprintf('Analysing %d recording%s…', \count($wavs), 1 === \count($wavs) ? '' : 's'));
-            $measured = AutoEq::average(array_map(static fn (string $wav) => AutoEq::spectrum($wav, $micChannel), $wavs), $calibration);
+            $measured = AutoEq::average(array_map(static fn (string $wav) => AutoEq::spectrum($wav, $micChannels), $wavs), $calibration);
             $result = (new PeqFitter())->fit($measured, $target, $settings->withBands(AutoEq::fitBands($state, $outputs, $settings->bands)));
             $this->report($result, $target, $outputs, $io);
             file_put_contents($autoEq->path('result-'.$stamp.'.json'), json_encode([
@@ -166,12 +166,13 @@ final class AutoEqCommand extends Command implements SignalableCommandInterface
     }
 
     /**
-     * @param array<mixed> $state
-     * @param list<int>    $outputs
+     * @param array<mixed>        $state
+     * @param list<int>           $outputs
+     * @param non-empty-list<int> $micChannels
      *
      * @return list<string> recorded files
      */
-    private function measure(AutoEq $autoEq, array $state, array $outputs, int $bands, int $micChannel, string $stamp, InputInterface $input, SymfonyStyle $io): array
+    private function measure(AutoEq $autoEq, array $state, array $outputs, int $bands, array $micChannels, string $stamp, InputInterface $input, SymfonyStyle $io): array
     {
         $seconds = self::integer($input, 'seconds');
         $settle = self::number($input, 'settle');
@@ -187,7 +188,7 @@ final class AutoEqCommand extends Command implements SignalableCommandInterface
                 $io->ask(\sprintf('Put the mic at position %d of %d and press Enter', $p, $positions), '');
             }
             $io->writeln(\sprintf('Recording position %d for %d s…', $p, $seconds));
-            $files[] = $autoEq->record($state, $outputs, $bands, $device, $micChannel, $seconds, $settle, $autoEq->path(\sprintf('measure-%s-%d.wav', $stamp, $p)));
+            $files[] = $autoEq->record($state, $outputs, $bands, $device, $micChannels, $seconds, $settle, $autoEq->path(\sprintf('measure-%s-%d.wav', $stamp, $p)));
         }
 
         return $files;
