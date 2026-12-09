@@ -13,6 +13,7 @@
   <div class="wrap">
     <h1>Home tuning sessions</h1>
     <p class="note">Plots of the takes in {{ dirs|map(d => '<code>' ~ d|e ~ '</code>')|join(', ')|raw }}. The numbers and pass marks are under Measurements.</p>
+    <p class="note">{{ setup }}</p>
   </div>
 </section>
 {% for section in sections %}

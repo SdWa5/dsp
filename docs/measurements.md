@@ -727,6 +727,8 @@ Bose 301 Series II through the Rotel. The measurement mic needs 48 V phantom pow
 on the Front Mic jack (Boost 30 dB, Capture 0 dB). It hears ca. 1 to 8 kHz with 12 to 17 dB over the room
 noise and nothing usable below 200 Hz, so every check covers 1 to 8 kHz, and the planted filters sit at index 210
 (2520 Hz) instead of 1000 Hz. The mic stood 127 cm from the Out1 woofer and 142 cm from Out2, 105 cm high.
+Every take played periodic pink noise from `Excitation::pinkPeriod` (65536-sample period, 1.37 s, seed 1) at
+−20 dBFS RMS, `a1-level26` at −26 dBFS, and three periods were analysed per shot.
 
 ```bash
 ddev exec bin/sdwa5-dsp tune set outputs.0.peq.0.type=0 outputs.0.peq.0.freq=210 outputs.0.peq.0.q=10 \
@@ -740,8 +742,9 @@ tools/take-fixture.sh tests/fixtures/home-bose var/tuning/a3-cut.json
 The derived JSON of all 17 takes is in `tests/fixtures/home-bose/`, and `HomeBoseTest` checks it.
 [`home-sessions.html`](home-sessions.html) plots them: repeatability, the planted cut, the arrivals by onset and
 by peak, and the align solution per take. Frequency responses are smoothed to 1/12 octave from the 1/48-octave
-points of each shot and drawn from 20 Hz to 20 kHz, faded outside the evaluated band; the pass marks stay on
-third-octave bands. It is generated, so it is regenerated after new fixtures instead of
+points of each shot and drawn from 20 Hz to 20 kHz, faded outside the evaluated range; the line is the mean in dB of the takes, the band
+their ±1 SD band (sample standard deviation, n − 1), and a zoom chart under each shows the evaluated range. The
+pass marks stay on third-octave bands. It is generated, so it is regenerated after new fixtures instead of
 edited, and so is the HTML of this page after an edit of its source:
 
 ```bash

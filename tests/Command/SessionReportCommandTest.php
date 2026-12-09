@@ -27,7 +27,13 @@ final class SessionReportCommandTest extends KernelTestCase
         foreach (['A2 repeatability', 'A3 planted cut', 'Arrivals', 'Align per take', 'Mic channels'] as $title) {
             self::assertStringContainsString($title, $html);
         }
-        self::assertSame(8, substr_count($html, '<svg'));
+        self::assertStringContainsString('Every take played periodic pink noise', $html);
+        // decided statistics names
+        foreach (['±1 SD band', '± √2 · s band', 'acceptance band', 'random error band of γ²', 'evaluated range'] as $name) {
+            self::assertStringContainsString($name, $html);
+        }
+        // A2, A3 and Mic channels draw their zoom chart inside the same SVG
+        self::assertSame(6, substr_count($html, '<svg'));
         self::assertDoesNotMatchRegularExpression('/\b(NAN|INF)\b/', $html);
 
         $align = explode('id="align"', $html)[1];
