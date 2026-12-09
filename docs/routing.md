@@ -262,7 +262,7 @@ block-beta
     edsp -- "OUT8" --> eachamp
     emm13 -- "21.60 kW<br>6 channels × 2<br>4 Ω each" --> eflexy
     emm4 -- "3.60 kW<br>2 channels × 1<br>8 Ω each" --> eskram
-    etip -- "3.10 kW<br>L, R" --> etec
+    etip -- "3.10 kW<br>ch 1+2 L, 3+4 R<br>one NL4 each" --> etec
     eachamp -- "6.00 kW" --> ea18
     eflexy --> eroom
     eskram --> eroom
