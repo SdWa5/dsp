@@ -221,7 +221,7 @@ block-beta
         columns 9
         edsp["8x8<br>OUT1/OUT2 bus loop<br>to IN1/IN2"]
         space:3
-        emm13["MM14K #1 to #3"]
+        emm13["MM14K #1 → #2 → #3<br>input linked through"]
         space
         eflexy["Flexy"]
         space
@@ -256,8 +256,8 @@ block-beta
     edsp -- "OUT5, OUT6" --> edcx
     edcx -- "OUT1 to OUT4" --> etip
     edsp -- "OUT8" --> eachamp
-    emm13 --> eflexy
-    emm4 --> eskram
+    emm13 -- "up to 3<br>per channel" --> eflexy
+    emm4 -- "up to 3<br>per channel" --> eskram
     etip --> etec
     eachamp --> ea18
     eflexy --> eroom
