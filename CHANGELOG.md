@@ -61,6 +61,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - gitleaks 8.30.1 is verified against its committed SHA-256 before extraction or installation.
 - The README describes CI dependency maintenance.
 
+## [1.17.3] - 2026-12-09
+
+### Fixed
+
+- The first pass of `TransferFunction` weights the cross spectrum with SCOT, Gxy / √(Gxx · Gyy), instead of
+  H = Gxy / Gxx, so a low-passed way in broadband noise keeps its lag. The crossover shots c1-xo-3 and c3-xo-d12
+  of 2026-12-08 now give onsets; the delays and onsets of the other shots move by at most 0.03 and 2 samples.
+
+### Added
+
+- `TransferFunctionTest`: the lag of a low-passed way in white noise as loud as the way, over five seeds.
+
+### Changed
+
+- `docs/automation.md` and `docs/measurements.md` describe the SCOT weighting and the recovered shots.
+
+### Removed
+
+- `TODO.md`: the first-pass lag at low signal-to-noise.
+
 ## [1.17.2] - 2026-12-09
 
 ### Fixed

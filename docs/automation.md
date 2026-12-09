@@ -331,8 +331,9 @@ so no drift correction is needed.
   50 % overlap gives the auto spectra Gxx and Gyy and the cross spectrum Gxy. The transfer function is
   H = Gxy / Gxx and the coherence is γ² = |Gxy|² / (Gxx · Gyy). Both signals of a segment go through one
   complex FFT.
-- The first pass uses 65536 points and finds the whole-sample lag from the peak of the impulse response, within
-  ±682 ms. The second pass shifts the reference by that lag and computes H and γ² with 16384 points, which gives
+- The first pass uses 65536 points and finds the whole-sample lag from the peak of the cross correlation with
+  SCOT weighting, Gxy / √(Gxx · Gyy), within ±682 ms. Unlike H it does not raise the bins above a low-passed
+  way's band, where a weak mic records only noise. The second pass shifts the reference by that lag and computes H and γ² with 16384 points, which gives
   bins of 2.9 Hz. It averages up to 32 segments, about 2.8 s of the recording, and refuses fewer than 8,
   because the coherence of a few segments reads too high. A recording of 2 s is enough for a lag up to about
   350 ms.

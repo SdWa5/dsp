@@ -12,8 +12,10 @@ use App\Protocol\Labels;
  * Gxy. The transfer function is H = Gxy / Gxx and the coherence γ² = |Gxy|² / (Gxx · Gyy). Both signals of a
  * segment go through one complex FFT, the reference as the real part and the recording as the imaginary part.
  *
- * Two passes. The first uses LAG_SIZE points and only finds the whole-sample lag, from the peak of the impulse
- * response. A delay that is large against the window would bias |H| and the coherence, so the second pass
+ * Two passes. The first uses LAG_SIZE points and only finds the whole-sample lag, from the peak of the cross
+ * correlation with SCOT weighting, Gxy / √(Gxx · Gyy). Unlike H = Gxy / Gxx it does not raise the bins outside a
+ * low-passed way's band, where the recording holds only noise, and it needs no coherence, which two segments
+ * cannot give. A delay that is large against the window would bias |H| and the coherence, so the second pass
  * shifts the reference by that lag and computes H and γ² with SIZE points. The sub-sample delay comes from the
  * envelope of the analytic impulse response, evaluated on a grid of 1/GRID sample around its peak and refined
  * with a parabola. The phase of the analytic impulse response at that peak gives the polarity.
@@ -173,7 +175,7 @@ final class TransferFunction
     /**
      * H and γ² per bin, and the one-sided spectrum Z of the analytic impulse response. With $weighted every bin
      * of Z counts by its coherence, so that bins without signal, for example above the reference's band, add
-     * no noise to the impulse response.
+     * no noise to the impulse response. Without it Z is the SCOT-weighted cross spectrum of the first pass.
      *
      * @param array{gxx: list<float>, gyy: list<float>, re: list<float>, im: list<float>, segments: int} $spectra
      *
@@ -198,9 +200,11 @@ final class TransferFunction
             }
             $h[] = [$re / $gxx, $im / $gxx];
             $coherence[] = $gyy > 0 ? min(1.0, ($re * $re + $im * $im) / ($gxx * $gyy)) : 0.0;
-            $weight = (0 === $k || $half === $k ? 1.0 : 2.0) * ($weighted ? $coherence[$k] : 1.0);
-            $zr[$k] = $weight * $re / $gxx;
-            $zi[$k] = $weight * $im / $gxx;
+            // SCOT: Gxy / √(Gxx · Gyy) instead of H = Gxy / Gxx
+            $norm = $weighted ? $coherence[$k] / $gxx : ($gyy > 0 ? 1 / sqrt($gxx * $gyy) : 0.0);
+            $weight = (0 === $k || $half === $k ? 1.0 : 2.0) * $norm;
+            $zr[$k] = $weight * $re;
+            $zi[$k] = $weight * $im;
         }
 
         return [[array_values($zr), array_values($zi)], $h, $coherence];

@@ -141,6 +141,21 @@ final class TransferFunctionTest extends TestCase
         self::assertNull(self::small(Signals::pinkNoise(2 * self::RATE, 9))->coherentRange());
     }
 
+    public function testTheLagOfALowPassedWayInBroadbandNoise(): void
+    {
+        // A way behind a 1 kHz low pass, recorded with white noise as loud as the way, like a headset mic behind
+        // the woofer of a crossover. Above the way's band only the noise is left, which H = Gxy / Gxx of the
+        // first pass counted fully and so missed the lag for two of these seeds.
+        $way = Signals::delay(self::lowPass(self::reference(), 1000.0), 1000);
+        foreach ([21, 22, 23, 24, 25] as $seed) {
+            $transfer = self::small(self::sum(self::white(\count($way), $seed), $way, 1.0));
+
+            self::assertNotNull($transfer->delay, "seed $seed");
+            self::assertEqualsWithDelta(1000.0, $transfer->delay, 15.0, "seed $seed");
+            self::assertNotNull($transfer->onset, "seed $seed");
+        }
+    }
+
     public function testALongDelayAtTheRealSizes(): void
     {
         $transfer = (new TransferFunction())->analyse(self::reference(), Signals::delay(self::reference(), 1400), self::RATE);
@@ -243,6 +258,46 @@ final class TransferFunctionTest extends TestCase
             $y = $b0 * $x + $b2 * $x2 - $a1 * $y1 - $a2 * $y2;
             [$x2, $x1, $y2, $y1] = [$x1, $x, $y1, $y];
             $out[] = $y + 0.1 * $noise[$i];
+        }
+
+        return $out;
+    }
+
+    /**
+     * RBJ second-order low pass, Q 0.71.
+     *
+     * @param list<float> $samples
+     *
+     * @return list<float>
+     */
+    private static function lowPass(array $samples, float $hz): array
+    {
+        $w0 = 2 * M_PI * $hz / self::RATE;
+        $alpha = sin($w0) / (2 * M_SQRT1_2);
+        $a0 = 1 + $alpha;
+        [$b0, $b1, $a1, $a2] = [(1 - cos($w0)) / 2 / $a0, (1 - cos($w0)) / $a0, -2 * cos($w0) / $a0, (1 - $alpha) / $a0];
+        [$x1, $x2, $y1, $y2] = [0.0, 0.0, 0.0, 0.0];
+        $out = [];
+        foreach ($samples as $x) {
+            $y = $b0 * $x + $b1 * $x1 + $b0 * $x2 - $a1 * $y1 - $a2 * $y2;
+            [$x2, $x1, $y2, $y1] = [$x1, $x, $y1, $y];
+            $out[] = $y;
+        }
+
+        return $out;
+    }
+
+    /**
+     * Uniform white noise between -0.5 and 0.5, repeatable per seed.
+     *
+     * @return list<float>
+     */
+    private static function white(int $count, int $seed): array
+    {
+        mt_srand($seed);
+        $out = [];
+        for ($i = 0; $i < $count; ++$i) {
+            $out[] = mt_rand() / mt_getrandmax() - 0.5;
         }
 
         return $out;

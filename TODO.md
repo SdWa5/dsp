@@ -7,7 +7,7 @@ Set by the owner on 2026-11-18. The system tuning (`sdwa5-dsp:tune` and the edit
 it goes before the simulation baseline. The rig is one 8x8, up to 12 Flexy, up to 6 Achenbach 18, the SKRAM, up
 to 3 Tecnare M2122, up to 2 Eighteensound 2-ways and the UMC1820. The DCX2496 stays out of the wizard, so the tops behind it are tuned as one group per 8x8 output. Its remote control
 over RS-232 joins the editor before the event (item 8), set by the owner on 2026-12-02. The items are in working
-order and add up to ca. 11 hours.
+order and add up to ca. 10 hours 15 minutes.
 
 There is no van trip before the departure on 2026-12-10 (owner, 2026-12-07). Until then the home rig is the
 intact Bose 301 Series II pair on the Rotel RA-820AX, driven by the notebook's sound card with a headset mic
@@ -31,12 +31,6 @@ intact Bose 301 Series II pair on the Rotel RA-820AX, driven by the notebook's s
    Use the PowerShell diffs and DuinoDCX definitions to verify parameter mappings and restoration.
    Confirm the USB-to-RS-232 adapter for the bridge and obtain Sepp's original scripts, SysEx snapshots
    and write journals if available.
-9. (proposal) Make the first pass of `TransferFunction` find the lag at low signal-to-noise, for example with
-   PHAT weighting or more than two lag segments (Automation, ca. 45 minutes). With the headset mic on the home
-   rig, two of eight Out1 shots behind the 2520 Hz low-pass got lags of −544 and −10089 samples instead of ca.
-   5200 and no transfer function, although they were played and recorded at the same band level as the good
-   ones. In the good ones the Out1 lag still jumps between 5310 and 5854, while the onsets agree within
-   5 samples. Test it on the crossover WAVs of 2026-12-08 in the local fixture library.
 
 ## Simulation baseline
 
