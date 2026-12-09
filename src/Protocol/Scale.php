@@ -8,6 +8,8 @@ namespace App\Protocol;
 final class Scale
 {
     public const GAIN_MAX = 400;
+    /** Longest delay of a channel in samples at 48 kHz, 680 ms; the protocol field holds 65535 */
+    public const DELAY_MAX = 32640;
     public const GAIN_UNITY = 280;
     /** Gain raw 0 mutes the channel, although the vendor editor shows it as -60 dB. */
     public const GAIN_MUTED = 0;

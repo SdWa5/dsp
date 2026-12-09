@@ -25,7 +25,7 @@ final class Tuning
 {
     public const SESSION = 'session.json';
     /** The longest delay of an output, 680 ms */
-    public const MAX_DELAY = 32640;
+    public const MAX_DELAY = Scale::DELAY_MAX;
     /** A verified third-octave band may lie this far from the prediction, the acceptance band of home session A3 */
     public const ACCEPT_DB = 1.0;
 

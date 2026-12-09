@@ -105,6 +105,10 @@ final class Commands
 
     public static function delay(int $channel, int $samples): Frame
     {
+        if ($samples < 0 || $samples > Scale::DELAY_MAX) {
+            throw new \OutOfRangeException(\sprintf('Delay must be 0..%d samples (680 ms), got %d.', Scale::DELAY_MAX, $samples));
+        }
+
         return Frame::request(Opcode::Delay, \chr($channel).self::u16($samples));
     }
 

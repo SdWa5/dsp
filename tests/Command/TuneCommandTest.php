@@ -49,6 +49,12 @@ final class TuneCommandTest extends KernelTestCase
         return $tester;
     }
 
+    public function testDeviceRigReferenceDefaultsToOut7(): void
+    {
+        $command = (new Application(self::bootKernel()))->find('sdwa5-dsp:tune');
+        self::assertSame('out7', $command->getDefinition()->getOption('reference-output')->getDefault());
+    }
+
     public function testTakePrintsTheShotsAndSavesTheJson(): void
     {
         $tester = $this->tune(['action' => 'take', 'args' => ['out1', 'out2'], '--save' => 'pair']);
