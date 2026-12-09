@@ -64,7 +64,7 @@ channel 2 carries the same capsule. The geometry is on the <a href="home-rig.htm
         room[&quot;Room&quot;]
         space:5
         space:2
-        mic[&quot;Headset mic&lt;br&gt;at P1&lt;br&gt;one capsule&quot;]
+        mic[&quot;JBL gaming&lt;br&gt;headset mic at P1&lt;br&gt;one capsule&quot;]
         space:2
     end
 
@@ -125,7 +125,7 @@ amplifier drove the Achenbach 18 on Out6, most likely a TIP10000q channel.</p>
         space:2
         umc[&quot;Behringer UMC1820&quot;]
         space:3
-        mics[&quot;Mic 1, mic 2&quot;]
+        mics[&quot;2 × Behringer&lt;br&gt;ECM8000&quot;]
         space:2
     end
 
@@ -203,9 +203,9 @@ the UMC1820 as the reference, the default of <code>sdwa5-dsp:tune --rig=device</
         ehC[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Computer&quot;]
     end
     space
-    block:ehright:9
-        columns 9
-        ehP[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Processor&quot;] space ehV[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;AD/DA converter&quot;] space ehA[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Amplifier&quot;] space ehT[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Transducer&quot;] space ehR[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Acoustics&quot;]
+    block:ehright:11
+        columns 11
+        ehS[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Source&quot;] space ehP[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Processor&quot;] space ehV[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;AD/DA converter&quot;] space ehA[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Amplifier&quot;] space ehT[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Transducer&quot;] space ehR[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Acoustics&quot;]
     end
     block:ecomputer:1
         columns 1
@@ -214,8 +214,9 @@ the UMC1820 as the reference, the default of <code>sdwa5-dsp:tune --rig=device</
         erec[&quot;arecord&lt;br&gt;48 kHz&quot;]
     end
     space
-    block:eopen:9
-        columns 9
+    block:eopen:11
+        columns 11
+        space:2
         edsp[&quot;t.racks 8x8 Matrix&lt;br&gt;OUT1/OUT2 bus loop&lt;br&gt;to IN1/IN2&quot;]
         space:3
         emm13[&quot;GISEN MM14K&lt;br&gt;#1 → #2 → #3&lt;br&gt;input linked through&quot;]
@@ -223,15 +224,17 @@ the UMC1820 as the reference, the default of <code>sdwa5-dsp:tune --rig=device</
         eflexy[&quot;12 × Flexy&lt;br&gt;1.80 kW each&quot;]
         space
         eroom[&quot;Room / open air&quot;]
-        space:4
+        edj[&quot;DJ&lt;br&gt;mixer&quot;]
+        space:5
         emm4[&quot;GISEN MM14K #4&quot;]
         space
         eskram[&quot;2 × SKRAM&lt;br&gt;1.80 kW each&quot;]
         space:2
-        space:4
+        space:6
         eachamp[&quot;GISEN M60D&lt;br&gt;else MM14K&quot;]
         space
         ea18[&quot;6 × Achenbach 18&lt;br&gt;1.00 kW each&quot;]
+        space:2
         space:2
         edcx[&quot;Behringer DCX2496&lt;br&gt;IN_A, IN_B&quot;]
         space:3
@@ -239,14 +242,15 @@ the UMC1820 as the reference, the default of <code>sdwa5-dsp:tune --rig=device</
         space
         etec[&quot;2 × Tecnare M2122&lt;br&gt;1.55 kW each&quot;]
         space:2
-        space:9
-        space:2
+        space:11
+        space:4
         eumc[&quot;Behringer UMC1820&quot;]
         space:3
-        emics[&quot;Mic 1, mic 2&quot;]
+        emics[&quot;2 × Behringer&lt;br&gt;ECM8000&quot;]
         space:2
     end
 
+    edj -- &quot;L, R&lt;br&gt;to IN3, IN4&quot; --&gt; edsp
     ebridge -. &quot;USB&quot; .-&gt; edsp
     edsp -- &quot;OUT3&quot; --&gt; emm13
     edsp -- &quot;OUT4&quot; --&gt; emm4
@@ -269,7 +273,7 @@ the UMC1820 as the reference, the default of <code>sdwa5-dsp:tune --rig=device</
     classDef header fill:none,stroke:none,font-weight:bold
     classDef open fill:none,stroke:none
     classDef device fill:none,stroke:#888,stroke-width:2px
-    class ehC,ehP,ehV,ehA,ehT,ehR header
+    class ehC,ehS,ehP,ehV,ehA,ehT,ehR header
     class eopen,ehleft,ehright open
     classDef devicename fill:none,stroke:none,font-style:italic
     class ecomputer device

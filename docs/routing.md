@@ -55,7 +55,7 @@ block-beta
         room["Room"]
         space:5
         space:2
-        mic["Headset mic<br>at P1<br>one capsule"]
+        mic["JBL gaming<br>headset mic at P1<br>one capsule"]
         space:2
     end
 
@@ -120,7 +120,7 @@ block-beta
         space:2
         umc["Behringer UMC1820"]
         space:3
-        mics["Mic 1, mic 2"]
+        mics["2 × Behringer<br>ECM8000"]
         space:2
     end
 
@@ -206,9 +206,9 @@ block-beta
         ehC["<br><br><br><br><br><br><br><br><br><br>Computer"]
     end
     space
-    block:ehright:9
-        columns 9
-        ehP["<br><br><br><br><br><br><br><br><br><br>Processor"] space ehV["<br><br><br><br><br><br><br><br><br><br>AD/DA converter"] space ehA["<br><br><br><br><br><br><br><br><br><br>Amplifier"] space ehT["<br><br><br><br><br><br><br><br><br><br>Transducer"] space ehR["<br><br><br><br><br><br><br><br><br><br>Acoustics"]
+    block:ehright:11
+        columns 11
+        ehS["<br><br><br><br><br><br><br><br><br><br>Source"] space ehP["<br><br><br><br><br><br><br><br><br><br>Processor"] space ehV["<br><br><br><br><br><br><br><br><br><br>AD/DA converter"] space ehA["<br><br><br><br><br><br><br><br><br><br>Amplifier"] space ehT["<br><br><br><br><br><br><br><br><br><br>Transducer"] space ehR["<br><br><br><br><br><br><br><br><br><br>Acoustics"]
     end
     block:ecomputer:1
         columns 1
@@ -217,8 +217,9 @@ block-beta
         erec["arecord<br>48 kHz"]
     end
     space
-    block:eopen:9
-        columns 9
+    block:eopen:11
+        columns 11
+        space:2
         edsp["t.racks 8x8 Matrix<br>OUT1/OUT2 bus loop<br>to IN1/IN2"]
         space:3
         emm13["GISEN MM14K<br>#1 → #2 → #3<br>input linked through"]
@@ -226,15 +227,17 @@ block-beta
         eflexy["12 × Flexy<br>1.80 kW each"]
         space
         eroom["Room / open air"]
-        space:4
+        edj["DJ<br>mixer"]
+        space:5
         emm4["GISEN MM14K #4"]
         space
         eskram["2 × SKRAM<br>1.80 kW each"]
         space:2
-        space:4
+        space:6
         eachamp["GISEN M60D<br>else MM14K"]
         space
         ea18["6 × Achenbach 18<br>1.00 kW each"]
+        space:2
         space:2
         edcx["Behringer DCX2496<br>IN_A, IN_B"]
         space:3
@@ -242,14 +245,15 @@ block-beta
         space
         etec["2 × Tecnare M2122<br>1.55 kW each"]
         space:2
-        space:9
-        space:2
+        space:11
+        space:4
         eumc["Behringer UMC1820"]
         space:3
-        emics["Mic 1, mic 2"]
+        emics["2 × Behringer<br>ECM8000"]
         space:2
     end
 
+    edj -- "L, R<br>to IN3, IN4" --> edsp
     ebridge -. "USB" .-> edsp
     edsp -- "OUT3" --> emm13
     edsp -- "OUT4" --> emm4
@@ -272,7 +276,7 @@ block-beta
     classDef header fill:none,stroke:none,font-weight:bold
     classDef open fill:none,stroke:none
     classDef device fill:none,stroke:#888,stroke-width:2px
-    class ehC,ehP,ehV,ehA,ehT,ehR header
+    class ehC,ehS,ehP,ehV,ehA,ehT,ehR header
     class eopen,ehleft,ehright open
     classDef devicename fill:none,stroke:none,font-style:italic
     class ecomputer device
