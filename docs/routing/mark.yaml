@@ -24,7 +24,7 @@ nodes:
   a18: {label: "6 × Achenbach 18\n1.00 kW, 8 Ω each", column: Transducer}
   tec: {label: "2 × Tecnare M2122\n1.55 kW each\nLF 4 Ω, HF 8 Ω", column: Transducer}
   mics: {label: "2 × Behringer\nECM8000", column: Transducer}
-  room: {label: Room / open air, column: Acoustics}
+  room: {label: "Room, indoor\nMARK Salzburg", column: Acoustics}
 
 links:
   - {from: xdj, to: mixer}

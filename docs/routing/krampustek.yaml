@@ -40,7 +40,7 @@ nodes:
   mics: {label: "2 × Behringer\nECM8000", column: Transducer, frame: sdwa5}
   innsub: {label: "4 × WSX 18, 4 × SBH 18\n4 × EV Kicker 15\nsub", column: Transducer, frame: inn}
   inntop: {label: "2 × Turbosound TMS-2\n1 × TMS-4\ntop", column: Transducer, frame: inn}
-  room: {label: Room / open air, column: Acoustics}
+  room: {label: "Room, indoor\nGasthof Gut Staudham", column: Acoustics}
 
 links:
   - {from: xdj, to: djmix}

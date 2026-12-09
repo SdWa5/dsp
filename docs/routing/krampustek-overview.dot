@@ -25,7 +25,7 @@ digraph rig {
     "other" [label=<Other sources>];
     "djmix" [label=<DJ mixers at the booth<BR/>2 × L, R<BR/>possibly Allen &amp; Heath Xone:92>];
     "inn" [label=<Innschleife>];
-    "room" [label=<Room / open air>];
+    "room" [label=<Room, indoor<BR/>Gasthof Gut Staudham>];
 
     { rank=same; "column 0"; }
     { rank=same; "column 1"; "turntables"; "djother"; "esx"; "other"; }

@@ -32,7 +32,7 @@ digraph rig {
     "a18" [label=<6 × Achenbach 18<BR/>1.00 kW, 8 Ω each>];
     "tec" [label=<2 × Tecnare M2122<BR/>1.55 kW each<BR/>LF 4 Ω, HF 8 Ω>];
     "mics" [label=<2 × Behringer<BR/>ECM8000>];
-    "room" [label=<Room / open air>];
+    "room" [label=<Room, indoor<BR/>MARK Salzburg>];
     subgraph "cluster_vim3" {
         label=<<I>Khadas VIM3</I>>; color="#888888"; penwidth=2; fontname="Helvetica"; fontsize=12;
         "bridge" [label=<sdwa5-dsp<BR/>bridge>];

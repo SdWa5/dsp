@@ -63,8 +63,8 @@ not a measured order of its parts.
 ### MARK Salzburg
 
 The patch of each event is in [`signal-chain.md`](https://github.com/SdWa5/3d/blob/main/docs/signal-chain.md)
-of sdwa5-3d. MARK Salzburg follows on 2026-12-12 and Krampustek, together with PSL and Innschleife, on
-2026-12-19. The diagram shows the MARK Salzburg patch of 2026-09-19 with the Achenbach 18 on the spare OUT8.
+of sdwa5-3d. MARK Salzburg follows on 2026-12-12, indoors, and Krampustek, together with PSL and Innschleife, on
+2026-12-19, indoors at Gasthof Gut Staudham near Wasserburg. The diagram shows the MARK Salzburg patch of 2026-09-19 with the Achenbach 18 on the spare OUT8.
 OUT6 feeds the DCX2496, so while tuning OUT7 leaves the video mapping and loops into IN6 of the UMC1820 as the
 reference, the default of `sdwa5-dsp:tune --rig=device` since 1.18.0. One DJ controller is SdWa5's Pioneer
 XDJ-RR; 2 × Reloop RP-7000 MK2 into an Allen & Heath Xone:92 as the live mixer are possible (owner, 2026-12-09).
@@ -79,7 +79,8 @@ XDJ-RR; 2 × Reloop RP-7000 MK2 into an Allen & Heath Xone:92 as the live mixer 
 
 Both events run on the VIM3 ([vim3.md](vim3.md)), and the editor opens in a browser over the crew wifi. The
 wizard records where it runs, so the UMC1820 hangs on the VIM3 next to the 8x8. The video mapping machine gets
-OUT7 back after the tuning. The counts are the owner's for 2026-12-19; they name no Eighteensound 2-way. The Flexy
+OUT7 back after the tuning. The counts are the owner's of 2026-12-09: MARK brings 6 Achenbach 18 and Krampustek none; they name no
+Eighteensound 2-way. The Flexy
 and SKRAM split over the MM14K channels as in September; one channel takes up to three cabinets. The Flexy,
 SKRAM and Achenbach each have two inputs wired in parallel, so their arrows name no input. The mic inputs are
 those of the bench rig.

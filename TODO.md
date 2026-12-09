@@ -2,12 +2,13 @@
 
 ## Event 2026-12-19
 
-Krampustek, together with PSL and Innschleife; MARK Salzburg comes before it on 2026-12-12. Both run on the VIM3.
+Krampustek, together with PSL and Innschleife, indoors at Gasthof Gut Staudham near Wasserburg; MARK Salzburg
+comes before it on 2026-12-12, indoors as well (owner, 2026-12-09). Both run on the VIM3.
 
 Set by the owner on 2026-11-18. The system tuning (`sdwa5-dsp:tune` and the editor's Tuning page, see
 [docs/automation.md](docs/automation.md)) is to measure and tune the whole rig at the event on 2026-12-19, and
-it goes before the simulation baseline. The rig is one 8x8, 12 Flexy, 2 SKRAM, 6 Achenbach 18,
-2 Tecnare M2122 and the UMC1820 (owner, 2026-12-09). The DCX2496 stays out of the wizard, so the tops behind it are tuned as one group per 8x8 output. Its remote control
+it goes before the simulation baseline. The rig is one 8x8, 12 Flexy, 2 SKRAM, 2 Tecnare M2122 and the
+UMC1820, without Achenbach 18; MARK Salzburg on 2026-12-12 adds 6 Achenbach 18 (owner, 2026-12-09). The DCX2496 stays out of the wizard, so the tops behind it are tuned as one group per 8x8 output. Its remote control
 over RS-232 joins the editor before the event (item 8), set by the owner on 2026-12-02. The items are in working
 order and add up to ca. 5 hours 5 minutes.
 
@@ -30,7 +31,8 @@ intact Bose 301 Series II pair on the Rotel RA-820AX, driven by the notebook's s
    bench-test connection, state readback, gain, mute, delay, polarity, crossover, PEQ and preset recall.
    Start from the verified connection and readback described in [the field measurement](docs/measurements.md#field-measurement-2026-11-27-and-28).
    Use the PowerShell diffs and DuinoDCX definitions to verify parameter mappings and restoration.
-   Confirm the USB-to-RS-232 adapter for the bridge and obtain Sepp's original scripts, SysEx snapshots
+   Confirm the USB-to-RS-232 adapter for the bridge: SdWa5 ordered two generic ones, probably from Amazon
+   (owner, 2026-12-09), so the bench reads their chip on Linux first. Obtain Sepp's original scripts, SysEx snapshots
    and write journals if available.
 
 ## Simulation baseline
