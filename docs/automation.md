@@ -532,7 +532,10 @@ of the takes since the last apply or revert, because every write makes the earli
 20·log10((|A| + |B|) / |A + B|) over one period of the crossing frequency around the difference of the onsets, for
 both polarities. It refuses, and stores no proposal, when either group has no clear arrival (no onset, peak
 less than 20 dB over the envelope median). `verify <step>` measures the shots of the step again and reports the deviation of the last one from
-the predicted curve inside the step's range, after removing their mean offset, so only the shape counts. An inverted high pass often reads "polarity unclear" in `check`; `align` settles it.
+the predicted curve inside the step's range, after removing their mean offset, so only the shape counts. It also
+gives a verdict on the third-octave bands in the range: pass when every band lies within 1 dB of the prediction
+(`Tuning::ACCEPT_DB`, the acceptance band of home session A3), else fail at the worst band. With fewer than two
+bands in range there is no verdict. The verdict informs only; the exit code stays 0 and revert stays your call. An inverted high pass often reads "polarity unclear" in `check`; `align` settles it.
 
 #### Correcting a proposal
 

@@ -61,6 +61,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - gitleaks 8.30.1 is verified against its committed SHA-256 before extraction or installation.
 - The README describes CI dependency maintenance.
 
+## [1.16.0] - 2026-12-09
+
+### Added
+
+- `Tuning::bandVerdict()` and `Tuning::ACCEPT_DB`: `verify` adds `bands`, `worst`, `limit` and `pass`, every
+  third-octave band in range within 1 dB of the prediction after the mean offset, null with fewer than two bands.
+- `sdwa5-dsp:tune verify` and the Tuning page print the verdict ("Pass: …" or "Fail at …").; `verdict()` in
+  `assets/lib/tuning.js` builds the page's line.
+- `TuneCommandTest`: the verdict sentences and `tune verify align` after apply.
+
 ## [1.15.0] - 2026-12-09
 
 ### Added

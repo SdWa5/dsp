@@ -368,8 +368,35 @@ final class TuneCommand extends Command implements SignalableCommandInterface
         $step = $args[0] ?? throw new \InvalidArgumentException('verify takes a step, e.g. verify align.');
         $verify = $tuning->verify($step, $progress);
         $io->writeln(\sprintf('The measurement deviates from the prediction by at most %.2f dB, %.2f dB RMS, inside the range, after an offset of %+.2f dB.', $verify['max'], $verify['rms'], $verify['offset']));
+        $verdict = self::verdict($verify);
+        if (null !== $verdict) {
+            $io->writeln($verdict);
+        }
 
         return Command::SUCCESS;
+    }
+
+    /**
+     * The third-octave verdict of Tuning::verify() as a sentence, null without one (fewer than two bands in range).
+     * It informs only: the exit code stays SUCCESS and revert stays the user's call.
+     *
+     * @param array<string, mixed> $verify
+     */
+    public static function verdict(array $verify): ?string
+    {
+        if (!\is_bool($verify['pass'] ?? null)) {
+            return null;
+        }
+        $worst = null;
+        foreach ((array) $verify['bands'] as $band) {
+            if ($band['label'] === $verify['worst']) {
+                $worst = abs((float) $band['deviation']);
+            }
+        }
+
+        return $verify['pass']
+            ? \sprintf('Pass: every third-octave band within %s dB of the prediction (worst %.2f dB at %s).', $verify['limit'], $worst, $verify['worst'])
+            : \sprintf('Fail at %s: %.2f dB off, limit %s dB.', $verify['worst'], $worst, $verify['limit']);
     }
 
     private static function revert(Tuning $tuning, SymfonyStyle $io): int

@@ -6,6 +6,7 @@ use App\Bridge\BridgeClient;
 use App\Bridge\BridgeException;
 use App\Bridge\HistoryPatch;
 use App\Measurement\RecorderFactory;
+use App\Measurement\Response;
 use App\Tests\Support\BridgeProcess;
 use App\Tests\Support\FakeDuplex;
 use App\Tests\Support\TuningBase;
@@ -91,6 +92,9 @@ final class TuningTest extends TestCase
         self::assertSame(['outputs.1.delay' => 0, 'outputs.1.phase' => false], $this->tuning->apply('align'));
         $verify = $this->tuning->verify('align');
         self::assertLessThan(0.5, $verify['max']);
+        // the planted fault is gone, so every third-octave band from 500 Hz to 2 kHz matches the prediction
+        self::assertTrue($verify['pass']);
+        self::assertSame(Tuning::ACCEPT_DB, $verify['limit']);
 
         // The backup was taken before the plant, so revert also clears it and keeps the crossover
         $this->set(['outputs.1.delay' => 7]);
@@ -100,6 +104,58 @@ final class TuningTest extends TestCase
         self::assertFalse($state['outputs'][1]['phase']);
         self::assertSame(10, $state['outputs'][1]['hpf']['slope']);
         self::assertSame([], $this->tuning->revert());
+    }
+
+    public function testBandVerdictFailsOneBandOffByMoreThanTheLimit(): void
+    {
+        // four bands, 2 kHz 1.4 dB high: less the mean of 0.35 it lies 1.05 dB off
+        $verdict = Tuning::bandVerdict(self::bands(['2kHz' => 1.4]), self::flat(), 900.0, 2100.0);
+
+        self::assertFalse($verdict['pass']);
+        self::assertSame('2kHz', $verdict['worst']);
+        self::assertCount(4, $verdict['bands']);
+        self::assertEqualsWithDelta(1.05, $verdict['bands'][3]['deviation'], 1e-9);
+    }
+
+    public function testBandVerdictPassesSmallDeviations(): void
+    {
+        $verdict = Tuning::bandVerdict(self::bands(['1.25kHz' => 0.3]), self::flat(), 900.0, 2100.0);
+
+        self::assertTrue($verdict['pass']);
+        self::assertSame('1.25kHz', $verdict['worst']);
+    }
+
+    public function testBandVerdictNeedsTwoBandsInRange(): void
+    {
+        $verdict = Tuning::bandVerdict(self::bands([]), self::flat(), 1500.0, 1700.0);
+
+        self::assertNull($verdict['pass']);
+        self::assertNull($verdict['worst']);
+        self::assertCount(1, $verdict['bands']);
+    }
+
+    /**
+     * Third-octave bands from 500 Hz to 4 kHz at 0 dB, with the given labels raised.
+     *
+     * @param array<string, float> $raised
+     *
+     * @return list<array{hz: float, label: string, db: float}>
+     */
+    private static function bands(array $raised): array
+    {
+        $bands = [];
+        foreach (['500Hz' => 500.0, '630Hz' => 630.0, '800Hz' => 800.0, '1kHz' => 1000.0, '1.25kHz' => 1250.0, '1.6kHz' => 1600.0, '2kHz' => 2000.0, '2.5kHz' => 2500.0, '3.15kHz' => 3150.0, '4kHz' => 4000.0] as $label => $hz) {
+            $bands[] = ['hz' => $hz, 'label' => $label, 'db' => $raised[$label] ?? 0.0];
+        }
+
+        return $bands;
+    }
+
+    private static function flat(): Response
+    {
+        $freqs = Response::grid();
+
+        return new Response($freqs, array_fill(0, \count($freqs), 0.0));
     }
 
     public function testAlignRefusesAGroupWithoutAClearArrival(): void

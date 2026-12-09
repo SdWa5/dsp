@@ -3,6 +3,7 @@
 namespace App\Tests\Command;
 
 use App\Bridge\BridgeClient;
+use App\Command\TuneCommand;
 use App\Tests\Support\BridgeProcess;
 use App\Tests\Support\FakeDuplex;
 use App\Tests\Support\TuningBase;
@@ -99,6 +100,15 @@ final class TuneCommandTest extends KernelTestCase
         self::assertMatchesRegularExpression('/outputs\.1\.delay\s+12\s+0/', $this->tune(['action' => 'edit', 'args' => ['align']])->getDisplay());
     }
 
+    public function testVerdictNamesTheWorstBand(): void
+    {
+        $bands = [['label' => '1kHz', 'hz' => 1000.0, 'deviation' => -0.2], ['label' => '1.6kHz', 'hz' => 1600.0, 'deviation' => 1.4]];
+
+        self::assertSame('Fail at 1.6kHz: 1.40 dB off, limit 1 dB.', TuneCommand::verdict(['pass' => false, 'worst' => '1.6kHz', 'limit' => 1.0, 'bands' => $bands]));
+        self::assertSame('Pass: every third-octave band within 1 dB of the prediction (worst 0.20 dB at 1kHz).', TuneCommand::verdict(['pass' => true, 'worst' => '1kHz', 'limit' => 1.0, 'bands' => $bands]));
+        self::assertNull(TuneCommand::verdict(['pass' => null, 'worst' => null, 'limit' => 1.0, 'bands' => []]));
+    }
+
     public function testSessionActionsAlignApplyAndRevert(): void
     {
         FakeDuplex::$delays = [1 => 140.0, 2 => 140.0];
@@ -112,6 +122,10 @@ final class TuneCommandTest extends KernelTestCase
         $apply = $this->tune(['action' => 'apply', 'args' => ['align'], '--yes' => true]);
         self::assertSame(Command::SUCCESS, $apply->getStatusCode(), $apply->getDisplay());
         self::assertStringContainsString('"touched": [', $this->tune(['action' => 'status'])->getDisplay());
+
+        $verify = $this->tune(['action' => 'verify', 'args' => ['align']]);
+        self::assertSame(Command::SUCCESS, $verify->getStatusCode(), $verify->getDisplay());
+        self::assertStringContainsString('Pass: every third-octave band within 1 dB of the prediction', $verify->getDisplay());
 
         self::assertSame(Command::FAILURE, $this->tune(['action' => 'discard'])->getStatusCode());
         // The proposal set the delay back to 0, the backup value, so revert has nothing left to write

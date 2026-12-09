@@ -95,3 +95,11 @@ test('plot series keep the order and shift the verify by its offset', () => {
     assert.deepEqual(centred[0].db, [-1, 1]);
     assert.equal(T.groupText({ groups: { low: [8, 9], high: [10] } }), 'low = Out1+Out2, high = Out3');
 });
+
+test('the verify verdict names the worst band, none without one', () => {
+    const bands = [{ label: '1kHz', hz: 1000, deviation: -0.2 }, { label: '1.6kHz', hz: 1600, deviation: 1.4 }];
+    assert.equal(T.verdict({ pass: false, worst: '1.6kHz', limit: 1, bands }), 'Fail at 1.6kHz: 1.40 dB off, limit 1 dB.');
+    assert.equal(T.verdict({ pass: true, worst: '1kHz', limit: 1, bands }), 'Pass: every third-octave band within 1 dB of the prediction (worst 0.20 dB at 1kHz).');
+    assert.equal(T.verdict({ pass: null, worst: null, limit: 1, bands: [] }), '');
+    assert.equal(T.verdict({ max: 0.3 }), '');
+});

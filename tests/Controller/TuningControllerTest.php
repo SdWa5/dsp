@@ -107,6 +107,7 @@ final class TuningControllerTest extends WebTestCase
 
         $verify = $this->call('POST', '/api/tuning/verify', ['step' => 'align'])['verify'];
         self::assertLessThan(1.0, $verify['max']);
+        self::assertArrayHasKey('pass', $verify);
 
         self::assertNotEmpty($this->call('POST', '/api/tuning/revert')['reverted']);
         self::assertNull($this->call('POST', '/api/tuning/discard')['session']);
