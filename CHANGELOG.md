@@ -11,7 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `docs/fake-two-way.svg` on Routing, Home laptop rig: the fake 2-way of the align tests, Out1 low-pass and Out2
   high-pass LK-24 at 2520 Hz with their flat sum and the headset mic band; Out1 confirmed as the left box.
-- `docs/home-rig.html`: the session B mic of 2026-12-09 (94.5 to Out1, 92.5 to Out2, 85.5 high) in both views.
+- `docs/home-rig.html`: the session B mic of 2026-12-09 (94.5 to Out1, 92.5 to Out2, 85.5 high) as the current mic
+  in both views, with its direct and reflected paths, readings and dimensions, and a Session B column in the Mic
+  position table; the session A mic is drawn dashed. The page comment keeps the current mic prominent.
+- `TODO.md`: the rig drawing proposal also renders `docs/fake-two-way.svg`.
 - `docs/docs.css`: images shrink to the page width.
 
 ### Fixed
