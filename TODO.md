@@ -7,16 +7,12 @@ Set by the owner on 2026-11-18. The system tuning (`sdwa5-dsp:tune` and the edit
 it goes before the simulation baseline. The rig is one 8x8, up to 12 Flexy, up to 6 Achenbach 18, the SKRAM, up
 to 3 Tecnare M2122, up to 2 Eighteensound 2-ways and the UMC1820. The DCX2496 stays out of the wizard, so the tops behind it are tuned as one group per 8x8 output. Its remote control
 over RS-232 joins the editor before the event (item 8), set by the owner on 2026-12-02. The items are in working
-order and add up to ca. 11 hours 30 minutes.
+order and add up to ca. 11 hours 15 minutes.
 
 There is no van trip before the departure on 2026-12-10 (owner, 2026-12-07). Until then the home rig is the
 intact Bose 301 Series II pair on the Rotel RA-820AX, driven by the notebook's sound card with a headset mic
 (`sdwa5-dsp:tune --rig=laptop`). The 8x8, the UMC1820 and the measurement mic join on the bench from 2026-12-10.
 
-1. Update the vulnerable dependencies, because the editor runs on the event WiFi. The push of 2026-12-07
-   reported 5 Dependabot alerts on `SdWa5/dsp` (1 high, 1 moderate, 3 low), and `composer update --lock` listed
-   32 advisories in 9 packages. Run `composer audit`, update within the constraints, and check the editor and
-   the bridge (ca. 1 hour).
 2. `config/reference.php` changes whenever the cache is built in another environment, for example `composer
    install` in ddev drops its `when@dev` blocks. Generate it in one environment or stop tracking it (ca. 15
    minutes).
@@ -107,6 +103,10 @@ The speaker side, meaning the cabinet models and their inputs, is SPEC-22 in sdw
 
 ## Rewrite
 
+- (proposal) After the event, update the dev tools held back by the security update of 1.17.1: PHPStan 2.2.15
+  to 2.4.0, PHPUnit 13.3.4 to 13.5.2, PHP CS Fixer and `ergebnis/agent-detector` 1.2.0 to 3.0.0, a major
+  version (`composer update --dry-run` of 2026-12-09). Add a `.github/dependabot.yml` that groups Composer
+  updates into one weekly pull request (ca. 25 Minuten).
 - Network access and login. Today any client that reaches the editor can control the DSP, so on a shared
   festival or crew WiFi everybody on that network can change the PA. Proposal: a configurable list of crew
   networks that work without a login, and a configured login for every other client, which otherwise gets a
