@@ -292,10 +292,10 @@ also postponed. Any additional form proven to need a connection belongs here.
   until the Protocol item on `3C` is measured. Tecnare L validates the result afterwards in its own chain,
   because a bug in code under development would otherwise risk a compression driver. Horn subs against tops
   stay a PA test (ca. 1 hour 30 minutes)
-- (proposal) Split `src/Tuning/SessionReport.php`, 1099 lines after 1.14.0. Move the chart helpers
+- (proposal) Split `src/Tuning/SessionReport.php`, 1006 lines after 1.15.0. Move the chart helpers
   (`frequencyPlot()`, `zoomChart()`, `takeChart()`, `fadedBand()`, `split()`, `rangeMarks()`, `chart()`,
-  `render()`, `inner()`, `niceRange()`) into a `SessionCharts` class; step 17a of the tuning plan moves the
-  statistics out (ca. 20 Minuten)
+  `render()`, `inner()`, `niceRange()`) into a `SessionCharts` class; the statistics already live in
+  `App\Tuning\Statistics` (ca. 20 Minuten)
 - (proposal) Generate the home rig drawing from the geometry fixture. `docs/home-rig.html` is drawn by hand on
   2026-12-08 and drifts whenever a reading changes. `sdwa5-dsp:rig-geometry --svg` renders the top and side view
   from `tests/fixtures/home-bose/geometry.json`, and `--sweep` reports the first reflection over a grid of mic
