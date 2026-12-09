@@ -30,6 +30,9 @@ th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertic
 th{font-weight:600;color:var(--mute);font-size:14px}
 .miss{color:var(--miss);font-weight:600}
 .note{color:var(--mute);font-size:14px;max-width:860px}
+.result{font-size:16px;max-width:860px;margin:0 0 12px}
+details.method{color:var(--mute);font-size:14px;max-width:860px;margin-top:8px}
+details.method>summary{cursor:pointer}
 .top p{max-width:860px}
 code{font-size:14px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}

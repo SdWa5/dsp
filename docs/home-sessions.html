@@ -12,14 +12,16 @@
 <section class="band top">
   <div class="wrap">
     <h1>Home tuning sessions</h1>
-    <p class="note">Plots of the takes in <code>tests/fixtures/home-bose</code>. The numbers and pass marks are under Measurements.</p>
-    <p class="note">Every take played periodic pink noise (65536-sample period, 1.37 s, seed 1) at −20 dBFS RMS, a1-level26 at −26 dBFS; 3 periods analysed per shot at 48 kHz.</p>
+    <details class="method"><summary>Method</summary>
+      <p>Plots of the takes in <code>tests/fixtures/home-bose</code>. Every take played periodic pink noise (65536-sample period, 1.37 s, seed 1) at −20 dBFS RMS, a1-level26 at −26 dBFS; 3 periods analysed per shot at 48 kHz. The full results table is under Measurements.</p>
+    </details>
   </div>
 </section>
 <section class="band" id="repeatability">
   <div class="wrap">
     <h2>1. A2 repeatability</h2>
-        <figure>
+        <p class="result">From 1 to 8 kHz the 5 takes stay within 0.20 dB of each other in every third-octave band (Out1 0.20, Out2 0.18 dB), and Out2 − Out1 within 0.17 samples: pass, limits 0.5 dB and 0.5 samples.</p>
+            <figure>
             <ul class="legend">
         <li><span class="sw line" style="--c:#2a78b8"></span>Out1 (low way), mean in dB of the takes</li><li><span class="sw range" style="--c:#2a78b8"></span>Out1 ±1 SD band of the takes</li><li><span class="sw line" style="--c:#d9822b"></span>Out2 (high way), mean in dB of the takes</li><li><span class="sw range" style="--c:#d9822b"></span>Out2 ±1 SD band of the takes</li><li><span class="sw faded" style="--c:#2a78b840"></span>outside the evaluated range</li><li><span class="sw dash" style="--c:#7a7a7a"></span>evaluated range 1 to 8 kHz</li>      </ul>
             <svg xmlns="http://www.w3.org/2000/svg" width="860" height="580" viewBox="0 0 860 580">
@@ -82,14 +84,18 @@
 
     
 </g><line x1="500.0" y1="305.0" x2="69.0" y2="385.0" stroke="#7a7a7a" stroke-width="1" stroke-dasharray="4 4"/><line x1="729.1" y1="305.0" x2="830.0" y2="385.0" stroke="#7a7a7a" stroke-width="1" stroke-dasharray="4 4"/></svg>
-      <figcaption>1/12-octave smoothed |H| of both ways over the five full takes: the line is their mean in dB, the band their ±1 SD band, mean ± s with s the sample standard deviation (n − 1). Only the evaluated range 1 to 8 kHz counts; the headset mic is deaf below ca. 200 Hz, so the faded parts are no evidence. Zoom chart below: the evaluated range, linked by dashed zoom lines. Pass: in every third-octave band from 1 to 8 kHz the min–max range of the takes is at most 0.5 dB.</figcaption>
+      <figcaption>The line is the mean of the takes, the band their scatter (±1 SD band): a thin band means the takes repeat. Faded parts lie outside 1 to 8 kHz and are no evidence.</figcaption>
     </figure>
-          </div>
+        <details class="method"><summary>Method</summary>
+      <p>1/12-octave smoothed |H| of both ways over the five full takes; band = mean ± s, s the sample standard deviation (n − 1). The headset mic is deaf below ca. 200 Hz. Zoom chart below: the evaluated range, linked by dashed zoom lines. Pass: in every third-octave band from 1 to 8 kHz the min–max range of the takes is at most 0.5 dB, and the delay of Out2 − Out1 at most 0.5 samples.</p>
+          </details>
+  </div>
 </section>
 <section class="band" id="cut">
   <div class="wrap">
     <h2>2. A3 planted cut</h2>
-        <figure>
+        <p class="result">The measured change stays within 0.22 dB of the prediction in every third-octave band from 1 to 8 kHz (worst at 1.6kHz): pass, limit 1 dB.</p>
+            <figure>
             <ul class="legend">
         <li><span class="sw line" style="--c:#2a78b8"></span>measured change</li><li><span class="sw range" style="--c:#2a78b8"></span>± √2 · s band, s the sample standard deviation of the A2 takes</li><li><span class="sw faded" style="--c:#2a78b840"></span>measured, outside the evaluated range</li><li><span class="sw line" style="--c:currentColor"></span>predicted change</li><li><span class="sw range" style="--c:#7a7a7a"></span>acceptance band, prediction ± 1 dB</li><li><span class="sw dash" style="--c:#7a7a7a"></span>evaluated range 1 to 8 kHz and the planted 2520 Hz</li>      </ul>
             <svg xmlns="http://www.w3.org/2000/svg" width="860" height="580" viewBox="0 0 860 580">
@@ -152,14 +158,18 @@
 <rect x="409.35674703482" y="133.09090909091" width="20" height="22" fill="none" fill-opacity="1" stroke="none" stroke-width="0" rx="0" ry="0"/>
 
 </g><line x1="496.5" y1="305.0" x2="53.0" y2="385.0" stroke="#7a7a7a" stroke-width="1" stroke-dasharray="4 4"/><line x1="728.0" y1="305.0" x2="830.0" y2="385.0" stroke="#7a7a7a" stroke-width="1" stroke-dasharray="4 4"/></svg>
-      <figcaption>Change of Out1 between take a2-full-1 and take a3-cut, which adds a −6 dB PEQ at 2520 Hz: measured, 1/12-octave smoothed, against what Chain::output predicts. The blue band around the measured line is the ± √2 · s band, with s the sample standard deviation of the five full takes of A2, because the change is the difference of two takes; the grey band is the acceptance band, the prediction ± 1 dB. Zoom chart below: the evaluated range 1 to 8 kHz. Pass: every third-octave band from 1 to 8 kHz inside the acceptance band.</figcaption>
+      <figcaption>Blue is the measured change, black the predicted one; a pass keeps the measured line inside the grey acceptance band. Faded parts lie outside 1 to 8 kHz.</figcaption>
     </figure>
-          </div>
+        <details class="method"><summary>Method</summary>
+      <p>Change of Out1 between take a2-full-1 and take a3-cut, which adds a −6 dB PEQ at 2520 Hz: measured, 1/12-octave smoothed, against what Chain::output predicts. The blue band around the measured line is the ± √2 · s band, with s the sample standard deviation of the five full takes of A2, because the change is the difference of two takes; the grey band is the acceptance band, the prediction ± 1 dB. Zoom chart below: the evaluated range 1 to 8 kHz. Pass: every third-octave band from 1 to 8 kHz inside the acceptance band.</p>
+          </details>
+  </div>
 </section>
 <section class="band" id="arrivals">
   <div class="wrap">
     <h2>3. Arrivals</h2>
-        <figure>
+        <p class="result">First sound, mean ± s from the tape-measure prediction: a2-full −2.0 ± 0.0 samples (5 takes), c1-xo −18.5 ± 2.1 (2 takes). Loudest moment: a2-full −344.1 ± 0.1 samples (5 takes), c1-xo −643.2 ± 46.3 (2 takes). No clear arrival: c1-xo-3.</p>
+            <figure>
             <ul class="legend">
         <li><span class="sw dot" style="--c:#2a78b8"></span>first sound of a box (onset), one dot per take</li><li><span class="sw dot" style="--c:#d9822b"></span>loudest moment (peak), one dot per take</li><li><span class="sw line" style="--c:#7a7a7a"></span>mean ± s of the take group, under its dots</li><li><span class="sw dash" style="--c:#7a7a7a"></span>tape-measure prediction</li>      </ul>
             <svg xmlns="http://www.w3.org/2000/svg" width="860" height="250" viewBox="0 0 860 250">
@@ -212,16 +222,20 @@
 <rect x="696" y="163.09090909091" width="20" height="22" fill="none" fill-opacity="1" stroke="none" stroke-width="0" rx="0" ry="0"/>
 
 </svg>
-      <figcaption>Each take plays Out1 alone, then Out2 alone, and times when the sound of each box reaches the mic. A dot is how much later Out2 arrived than Out1, minus what the tape measure predicts for the take&#039;s mic position (Out2 is farther from the mic, +21 samples); 0 means the timing matches the room geometry. The time is read two ways, one chart each: the first sound of the box (upper chart, what align uses since 1.6.0) and its loudest moment (lower chart), which for Out1 is a wall reflection ca. 7 ms after its direct sound. 48 samples are 1 ms. One row per take group; the dots of a row are nudged up or down only so they do not hide each other, and the bar under them spans their mean ± s, s the sample standard deviation, its end ticks meeting when s is 0. Crossover takes (c1-xo) add the delay of the 2520 Hz filters.</figcaption>
+      <figcaption>One dot per take; 0 means the sound arrives when the tape measure says. Upper chart: first sound, lower chart: loudest moment.</figcaption>
     </figure>
-            <ul class="note">
-      <li>a2-full (5 takes): first sound mean -2.0, s 0.0; loudest mean -344.1, s 0.1</li><li>c1-xo (2 takes): first sound mean -18.5, s 2.1; loudest mean -643.2, s 46.3</li><li>a2-full-1: first sound -2, loudest -344</li><li>a2-full-2: first sound -2, loudest -344</li><li>a2-full-3: first sound -2, loudest -344</li><li>a2-full-4: first sound -2, loudest -344</li><li>a2-full-5: first sound -2, loudest -344</li><li>c1-xo-1: first sound -17, loudest -611</li><li>c1-xo-2: first sound -20, loudest -676</li><li>c1-xo-3: no clear arrival on a way</li>    </ul>
-      </div>
+        <details class="method"><summary>Method</summary>
+      <p>Each take plays Out1 alone, then Out2 alone, and times when the sound of each box reaches the mic. A dot is how much later Out2 arrived than Out1, minus what the tape measure predicts for the take&#039;s mic position (Out2 is farther from the mic, +21 samples). The time is read two ways, one chart each: the first sound of the box (upper chart, what align uses since 1.6.0) and its loudest moment (lower chart), which for Out1 is a wall reflection ca. 7 ms after its direct sound. 48 samples are 1 ms. One row per take group; the dots of a row are nudged up or down only so they do not hide each other, and the bar under them spans their mean ± s, s the sample standard deviation, its end ticks meeting when s is 0. Crossover takes (c1-xo) add the delay of the 2520 Hz filters.</p>
+            <ul>
+        <li>a2-full-1: first sound -2, loudest -344</li><li>a2-full-2: first sound -2, loudest -344</li><li>a2-full-3: first sound -2, loudest -344</li><li>a2-full-4: first sound -2, loudest -344</li><li>a2-full-5: first sound -2, loudest -344</li><li>c1-xo-1: first sound -17, loudest -611</li><li>c1-xo-2: first sound -20, loudest -676</li>      </ul>
+          </details>
+  </div>
 </section>
 <section class="band" id="align">
   <div class="wrap">
     <h2>4. Align per take</h2>
-        <figure>
+        <p class="result">c1-xo (2 takes): −6 (shift) and −16 (shift and invert), too few takes for a band. No answer: c1-xo-3 (no clear arrival).</p>
+            <figure>
             <ul class="legend">
         <li><span class="sw dot" style="--c:#2a78b8"></span>shift only</li><li><span class="sw dot" style="--c:#d9822b"></span>shift and invert Out2</li>      </ul>
             <svg xmlns="http://www.w3.org/2000/svg" width="860" height="360" viewBox="0 0 860 360">
@@ -236,16 +250,20 @@
 <circle cx="247.25" cy="108.74673476933" r="6" fill="#2a78b8" stroke="none" stroke-width="0"><title>-5.9819096263806</title></circle><circle cx="635.75" cy="252.35221423393" r="6" fill="#d9822b" stroke="none" stroke-width="0"><title>-16.239443873852</title></circle>
     
 </svg>
-      <figcaption>What align would do for each crossover take with nothing planted: shift Out2 by S samples (y) so both ways add up best at the crossover, keeping or also inverting its polarity. The takes repeat one setup, so a mic that can judge alignment gives the same dot every time. Inverting and shifting half a period (ca. 10 samples at 2.5 kHz) sound nearly the same, so two dots that far apart in different colours are one answer the mic cannot tell apart. A group of three or more runs gets a band where a further run of the same group lands with 95 % probability; session B&#039;s mode Q needs it at most ±3 samples wide at P1.</figcaption>
+      <figcaption>One dot per take: the shift align would give Out2. A mic that can judge alignment puts the dots of a group close together, inside their band.</figcaption>
     </figure>
-            <ul class="note">
-      <li>c1-xo-3: no clear arrival</li>    </ul>
-      </div>
+        <details class="method"><summary>Method</summary>
+      <p>What align would do for each crossover take with nothing planted: shift Out2 by S samples (y) so both ways add up best at the crossover, keeping or also inverting its polarity. Inverting and shifting half a period (ca. 10 samples at 2.5 kHz) sound nearly the same, so two dots that far apart in different colours are one answer the mic cannot tell apart. A group of three or more runs gets a band where a further run of the same group lands with 95 % probability; session B&#039;s mode Q needs it at most ±3 samples wide at P1.</p>
+            <ul>
+        <li>c1-xo-3: no clear arrival</li>      </ul>
+          </details>
+  </div>
 </section>
 <section class="band" id="mic-channels">
   <div class="wrap">
     <h2>5. Mic channels</h2>
-        <figure>
+        <p class="result">γ² from 1 to 4 kHz: headset 0.996 to 0.999, notebook built-in mic 0.18 to 0.78.</p>
+            <figure>
             <ul class="legend">
         <li><span class="sw line" style="--c:#2a78b8"></span>headset mic, 1/12-octave mean</li><li><span class="sw range" style="--c:#2a78b8"></span>headset mic, random error band of γ²</li><li><span class="sw line" style="--c:#d9822b"></span>notebook built-in mic, 1/12-octave mean</li><li><span class="sw range" style="--c:#d9822b"></span>notebook built-in mic, random error band of γ²</li><li><span class="sw dash" style="--c:#7a7a7a"></span>gate range 1 to 4 kHz</li>      </ul>
             <svg xmlns="http://www.w3.org/2000/svg" width="860" height="580" viewBox="0 0 860 580">
@@ -305,9 +323,12 @@
 
     
 </g><line x1="493.0" y1="305.0" x2="53.0" y2="385.0" stroke="#7a7a7a" stroke-width="1" stroke-dasharray="4 4"/><line x1="649.0" y1="305.0" x2="830.0" y2="385.0" stroke="#7a7a7a" stroke-width="1" stroke-dasharray="4 4"/></svg>
-      <figcaption>Coherence γ² between the two capture channels at 1/12 octave, the band is the random error band of γ² after Bendat &amp; Piersol, γ² ± γ² · √2 (1 − γ²) / (|γ| √n_d) for n_d averaged segments: the headset as used in the takes (a2-full-2) and the built-in mic of the notebook, which recorded speaker-test -t pink (pink noise, not periodic). Near 1 everywhere means one capsule on both channels; falling with frequency means two capsules a few cm apart. The gate reads the gate range 1 to 4 kHz; faded outside. Zoom chart below: the gate range.</figcaption>
+      <figcaption>Near 1 means both channels carry one capsule; falling with frequency means two capsules a few cm apart.</figcaption>
     </figure>
-          </div>
+        <details class="method"><summary>Method</summary>
+      <p>Coherence γ² between the two capture channels at 1/12 octave, the band is the random error band of γ² after Bendat &amp; Piersol, γ² ± γ² · √2 (1 − γ²) / (|γ| √n_d) for n_d averaged segments: the headset as used in the takes (a2-full-2) and the built-in mic of the notebook, which recorded speaker-test -t pink (pink noise, not periodic). The gate reads the gate range 1 to 4 kHz; faded outside. Zoom chart below: the gate range.</p>
+          </details>
+  </div>
 </section>
 </body>
 </html>

@@ -12,14 +12,18 @@
 <section class="band top">
   <div class="wrap">
     <h1>Home tuning sessions</h1>
-    <p class="note">Plots of the takes in {{ dirs|map(d => '<code>' ~ d|e ~ '</code>')|join(', ')|raw }}. The numbers and pass marks are under Measurements.</p>
-    <p class="note">{{ setup }}</p>
+    <details class="method"><summary>Method</summary>
+      <p>Plots of the takes in {{ dirs|map(d => '<code>' ~ d|e ~ '</code>')|join(', ')|raw }}. {{ setup }} The full results table is under Measurements.</p>
+    </details>
   </div>
 </section>
 {% for section in sections %}
 <section class="band" id="{{ section.id }}">
   <div class="wrap">
     <h2>{{ loop.index }}. {{ section.title }}</h2>
+    {% if section.result %}
+    <p class="result">{{ section.result }}</p>
+    {% endif %}
     {% if section.svg %}
     <figure>
       {% if section.legend %}
@@ -28,16 +32,19 @@
       </ul>
       {% endif %}
       {{ section.svg|raw }}
-      <figcaption>{{ section.caption }}</figcaption>
+      <figcaption>{{ section.read }}</figcaption>
     </figure>
     {% else %}
     <p class="note">{{ section.note }}</p>
     {% endif %}
-    {% if section.list %}
-    <ul class="note">
-      {% for item in section.list %}<li>{{ item }}</li>{% endfor %}
-    </ul>
-    {% endif %}
+    <details class="method"><summary>Method</summary>
+      <p>{{ section.method }}</p>
+      {% if section.list %}
+      <ul>
+        {% for item in section.list %}<li>{{ item }}</li>{% endfor %}
+      </ul>
+      {% endif %}
+    </details>
   </div>
 </section>
 {% endfor %}

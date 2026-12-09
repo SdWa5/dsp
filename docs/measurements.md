@@ -745,7 +745,7 @@ The derived JSON of all 17 takes is in `tests/fixtures/home-bose/`, and `HomeBos
 by peak, and the align solution per take. Frequency responses are smoothed to 1/12 octave from the 1/48-octave
 points of each shot and drawn from 20 Hz to 20 kHz, faded outside the evaluated range; the line is the mean in dB of the takes, the band
 their ±1 SD band (sample standard deviation, n − 1), and a zoom chart under each shows the evaluated range. The
-pass marks stay on third-octave bands. A `geometry-<prefix>.json` beside the takes holds the rig of a second mic position, such as `geometry-p2.json` for the takes `p2-*`, and Arrivals subtracts each take's own prediction. Align draws a 95 % prediction band per take group of three or more runs. It is generated, so it is regenerated after new fixtures instead of
+pass marks stay on third-octave bands. Each chart has its result line above it, computed from the fixtures with the rules of `HomeBoseTest`, a reading guide below it and its method folded. A `geometry-<prefix>.json` beside the takes holds the rig of a second mic position, such as `geometry-p2.json` for the takes `p2-*`, and Arrivals subtracts each take's own prediction. Align draws a 95 % prediction band per take group of three or more runs. It is generated, so it is regenerated after new fixtures instead of
 edited, and so is the HTML of this page after an edit of its source:
 
 ```bash
