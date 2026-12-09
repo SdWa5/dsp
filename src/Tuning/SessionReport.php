@@ -40,8 +40,6 @@ final class SessionReport
     private const A3_LIMIT = 1.0;
     /** Fewest runs of a take group that get an align band; with two, t = 12.7 makes it wider than the chart */
     private const MIN_BAND_RUNS = 3;
-    /** Two-sided 95 % quantiles of Student's t by degrees of freedom; more than 9 use the last (conservative) */
-    private const T95 = [1 => 12.706, 2 => 4.303, 3 => 3.182, 4 => 2.776, 5 => 2.571, 6 => 2.447, 7 => 2.365, 8 => 2.306, 9 => 2.262];
 
     private const WIDTH = 860;
     private const HEIGHT = 360;
@@ -179,7 +177,7 @@ final class SessionReport
         }
         $lines = $bands = $zoomLines = $zoomBands = [];
         foreach ([0 => self::OUT1, 1 => self::OUT2] as $k => $color) {
-            $envelope = self::deviation($this->perTake($names, $k));
+            $envelope = Statistics::deviation($this->perTake($names, $k));
             $band = array_map(static fn (array $e): array => [$e[0], $e[1], $e[2]], $envelope);
             $mean = array_map(static fn (array $e): array => [$e[0], $e[3]], $envelope);
             array_push($bands, ...self::fadedBand($band, $color, self::FROM_HZ, self::TO_HZ));
@@ -245,7 +243,7 @@ final class SessionReport
         $repeats = $this->perTake($this->named('/^a2-full-\d+$/'), 0);
         if (\count($repeats) > 1 && array_column($repeats[0], 0) === array_column($measured, 0)) {
             $noise = [];
-            foreach (self::deviation($repeats) as $i => [$x, $low, , $mean]) {
+            foreach (Statistics::deviation($repeats) as $i => [$x, $low, , $mean]) {
                 // a3-cut minus a2-full-1: the difference of two takes that each scatter by s scatters by √2 · s
                 $sd = M_SQRT2 * ($mean - $low);
                 $noise[] = [$x, $measured[$i][1] - $sd, $measured[$i][1] + $sd];
@@ -322,7 +320,7 @@ final class SessionReport
                 if (!isset($byMeasure[$measure])) {
                     continue;
                 }
-                [$mean, $sigma] = self::meanAndSigma($byMeasure[$measure]);
+                [$mean, $sigma] = Statistics::meanAndSigma($byMeasure[$measure]);
                 $count = \count($byMeasure[$measure]);
                 $parts[] = \sprintf('%s %s ± %.1f%s (%d %s)', $group, self::signed($mean), $sigma, [] === $parts ? ' samples' : '', $count, 1 === $count ? 'take' : 'takes');
             }
@@ -385,12 +383,12 @@ final class SessionReport
         $bands = $results = [];
         foreach ($groups as $group => $delays) {
             $count = \count($delays);
-            $half = self::predictionHalfWidth(array_values($delays));
+            $half = Statistics::predictionHalfWidth(array_values($delays));
             if (null === $half || $count < self::MIN_BAND_RUNS) {
                 $results[] = \sprintf('%s (%d %s): %s, too few takes for a band.', $group, $count, 1 === $count ? 'take' : 'takes', implode(' and ', $answers[$group]));
                 continue;
             }
-            [$mean] = self::meanAndSigma(array_values($delays));
+            [$mean] = Statistics::meanAndSigma(array_values($delays));
             $results[] = \sprintf('%s (%d takes): a further take lands within ± %.1f samples of the mean %s (95 %%).', $group, $count, $half, self::signed($mean));
             [$x0, $x1] = [min(array_keys($delays)) - 0.4, max(array_keys($delays)) + 0.4];
             $bands[] = new Band([[$x0, $mean - $half, $mean + $half], [$x1, $mean - $half, $mean + $half]], self::MARK.self::BAND_FILL_FADED, self::MARK);
@@ -430,9 +428,9 @@ final class SessionReport
                     $points[] = [log10($point['hz']), $point['coherence']];
                 }
             }
-            $mean = self::averaged($points);
+            $mean = Statistics::averaged($points);
             $segments = (int) ($this->micChannels[$source]['segments'] ?? 0);
-            $band = array_map(static fn (array $p): array => [$p[0], ...self::coherenceBand($p[1], $segments)], $mean);
+            $band = array_map(static fn (array $p): array => [$p[0], ...Statistics::coherenceBand($p[1], $segments)], $mean);
             array_push($bands, ...self::fadedBand($band, $color, self::FROM_HZ, self::GATE_TO_HZ));
             $lines[] = new Line($mean, size: 2, color: $color);
         }
@@ -704,26 +702,6 @@ final class SessionReport
     }
 
     /**
-     * Plain average of each value with every value within half of 1/$perOctave octave of it, for dB differences
-     * such as a spread or a deviation, where a power average would weight the large ones.
-     *
-     * @param list<array{float, float}> $points as [log10(Hz), value]
-     *
-     * @return list<array{float, float}>
-     */
-    public static function averaged(array $points, int $perOctave = 12): array
-    {
-        $half = log10(2) / (2 * $perOctave) + 1e-9;
-        $averaged = [];
-        foreach ($points as [$x]) {
-            $window = array_column(array_filter($points, static fn (array $p): bool => abs($p[0] - $x) <= $half), 1);
-            $averaged[] = [$x, array_sum($window) / \count($window)];
-        }
-
-        return $averaged;
-    }
-
-    /**
      * The smoothed |H| of shot $k of each named take, one line per take.
      *
      * @param list<string> $names
@@ -733,77 +711,6 @@ final class SessionReport
     private function perTake(array $names, int $k, int $perOctave = 12): array
     {
         return array_map(fn (string $name): array => self::smoothed($this->takes[$name]['shots'][$k], $perOctave, self::PLOT_FROM_HZ, self::PLOT_TO_HZ), $names);
-    }
-
-    /**
-     * Mean ± one sample standard deviation per point over several lines on one x grid.
-     *
-     * @param list<list<array{float, float}>> $lines points as [x, value], same x in every line
-     *
-     * @return list<array{float, float, float, float}> [x, mean − sd, mean + sd, mean]
-     */
-    public static function deviation(array $lines): array
-    {
-        $band = [];
-        foreach ($lines[0] ?? [] as $i => [$x]) {
-            [$mean, $sd] = self::meanAndSigma(array_map(static fn (array $line): float => $line[$i][1], $lines));
-            $band[] = [$x, $mean - $sd, $mean + $sd, $mean];
-        }
-
-        return $band;
-    }
-
-    /**
-     * The coherence ± its random error after Bendat & Piersol (Random Data): the normalised error of an
-     * estimate from $segments averaged segments is √2 (1 − γ²) / (|γ| √n), so the absolute error is γ² times that.
-     * Clipped to 0 to 1; without segments or coherence the band spans the whole range.
-     *
-     * @return array{float, float} low and high edge
-     */
-    public static function coherenceBand(float $coherence, int $segments): array
-    {
-        if ($segments < 1 || $coherence <= 0.0) {
-            return [0.0, 1.0];
-        }
-        $error = $coherence * M_SQRT2 * (1.0 - $coherence) / (sqrt($coherence) * sqrt($segments));
-
-        return [max(0.0, $coherence - $error), min(1.0, $coherence + $error)];
-    }
-
-    /**
-     * Mean and sample standard deviation s (n − 1), s 0 for a single value.
-     *
-     * @param non-empty-list<float> $values
-     *
-     * @return array{float, float}
-     */
-    public static function meanAndSigma(array $values): array
-    {
-        $n = \count($values);
-        $mean = array_sum($values) / $n;
-        if (1 === $n) {
-            return [$mean, 0.0];
-        }
-        $squares = array_sum(array_map(static fn (float $v): float => ($v - $mean) ** 2, $values));
-
-        return [$mean, sqrt($squares / ($n - 1))];
-    }
-
-    /**
-     * Half width of the 95 % prediction band of one more value, t · s · √(1 + 1/n), with t from T95 for n − 1
-     * degrees of freedom; null for fewer than two values.
-     *
-     * @param list<float> $values
-     */
-    public static function predictionHalfWidth(array $values): ?float
-    {
-        $n = \count($values);
-        if ($n < 2) {
-            return null;
-        }
-        [, $s] = self::meanAndSigma($values);
-
-        return (self::T95[$n - 1] ?? self::T95[9]) * $s * sqrt(1 + 1 / $n);
     }
 
     /**
@@ -857,7 +764,7 @@ final class SessionReport
         foreach ($names as $i => $group) {
             $y = $count - 1 - $i;
             $values = $byGroup[$group];
-            [$mean, $sigma] = self::meanAndSigma($values);
+            [$mean, $sigma] = Statistics::meanAndSigma($values);
             $level = $y - 0.3;
             $lines[] = new Line([[$mean - $sigma, $level], [$mean + $sigma, $level]], size: 3, color: $color);
             foreach ([$mean - $sigma, $mean + $sigma] as $end) {

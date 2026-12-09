@@ -61,6 +61,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - gitleaks 8.30.1 is verified against its committed SHA-256 before extraction or installation.
 - The README describes CI dependency maintenance.
 
+## [1.15.0] - 2026-12-09
+
+### Added
+
+- `App\Tuning\Statistics`: `meanAndSigma()`, `deviation()`, `averaged()`, `coherenceBand()` and
+  `predictionHalfWidth()`, moved unchanged from `SessionReport` so the tuning core can use them; tests in
+  `StatisticsTest`.
+
+### Removed
+
+- The same five methods from `SessionReport`.
+
 ## [1.14.0] - 2026-12-09
 
 ### Added
