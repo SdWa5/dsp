@@ -232,7 +232,7 @@ block-beta
         eskram["SKRAM"]
         space:2
         space:4
-        eachamp["Achenbach amp<br>M60D or MM14K"]
+        eachamp["Achenbach amp<br>M60D, else MM14K"]
         space
         ea18["Achenbach 18"]
         space:2
