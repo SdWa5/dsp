@@ -222,28 +222,28 @@ block-beta
         space:2
         edsp["t.racks 8x8 Matrix<br>OUT1/OUT2 bus loop<br>to IN1/IN2"]
         space:3
-        emm13["GISEN MM14K<br>#1 → #2 → #3<br>input linked through"]
+        emm13["GISEN MM14K, 32 dB<br>#1 → #2 → #3<br>input linked through"]
         space
-        eflexy["12 × Flexy<br>1.80 kW each"]
+        eflexy["12 × Flexy<br>1.80 kW, 8 Ω each"]
         space
         eroom["Room / open air"]
         edj["DJ<br>mixer"]
         space:5
-        emm4["GISEN MM14K #4"]
+        emm4["GISEN MM14K #4<br>32 dB"]
         space
-        eskram["2 × SKRAM<br>1.80 kW each"]
+        eskram["2 × SKRAM<br>1.80 kW, 8 Ω each"]
         space:2
         space:6
         eachamp["GISEN M60D<br>else MM14K"]
         space
-        ea18["6 × Achenbach 18<br>1.00 kW each"]
+        ea18["6 × Achenbach 18<br>1.00 kW, 8 Ω each"]
         space:2
         space:2
         edcx["Behringer DCX2496<br>IN_A, IN_B"]
         space:3
-        etip["Tulun TIP10000q"]
+        etip["Tulun TIP10000q<br>26 dB"]
         space
-        etec["2 × Tecnare M2122<br>1.55 kW each"]
+        etec["2 × Tecnare M2122<br>1.55 kW each<br>LF 4 Ω, HF 8 Ω"]
         space:2
         space:11
         space:4
@@ -260,8 +260,8 @@ block-beta
     edsp -- "OUT5, OUT6" --> edcx
     edcx -- "OUT1 to OUT4" --> etip
     edsp -- "OUT8" --> eachamp
-    emm13 -- "21.60 kW<br>6 channels, 2 per channel" --> eflexy
-    emm4 -- "3.60 kW<br>2 channels, 1 each" --> eskram
+    emm13 -- "21.60 kW<br>6 channels × 2<br>4 Ω each" --> eflexy
+    emm4 -- "3.60 kW<br>2 channels × 1<br>8 Ω each" --> eskram
     etip -- "3.10 kW<br>L, R" --> etec
     eachamp -- "6.00 kW" --> ea18
     eflexy --> eroom
@@ -291,5 +291,8 @@ inputs are those of the bench rig.
 
 A speaker box gives each cabinet's RMS rating from the sdwa5-3d specs, the Tecnare's from its type plate
 (1200 W LF, 350 W HF). An arrow from an amplifier carries the sum of its cabinets, which is where the limiters
-held at MARK Salzburg in September, 34.30 kW in all. The amplifier boxes carry no rating: the MM14K's 14 kW is for bridged mode at 4 Ω, and
+held at MARK Salzburg in September, 34.30 kW in all. The gains are September's too, and they rest on
+an 18 dBu ceiling of the 8x8 that the bench did not confirm (SIG-7 of sdwa5-3d). Limiter thresholds, delays
+and crossovers per output are in [the table of that patch](https://github.com/SdWa5/3d/blob/main/docs/signal-chain.md#the-table);
+for 2026-12-19 the tuning sets them. The amplifier boxes carry no rating: the MM14K's 14 kW is for bridged mode at 4 Ω, and
 no rating at these loads is recorded for the MM14K, the M60D or the TIP10000q.
