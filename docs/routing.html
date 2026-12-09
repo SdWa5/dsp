@@ -29,8 +29,11 @@ renders this page as <code>routing.html</code>.</p>
 <code>Chain::output()</code>, without the compressor, and plays and records through the notebook's sound card
 <code>plughw:CARD=PCH,DEV=0</code>. <code>arecord</code> captures both channels of the Front Mic jack; channel 1 is analysed, and
 channel 2 carries the same capsule. The geometry is on the <a href="home-rig.html">Rig geometry</a> tab.</p>
+<h4 id="all-devices">All devices</h4>
 <p><img src="routing/home-full.svg" alt="Home laptop rig, all devices" /></p>
+<h4 id="sdwa5-dsp-collapsed">sdwa5-dsp collapsed</h4>
 <p><img src="routing/home-level-1.svg" alt="Home laptop rig, sdwa5-dsp collapsed" /></p>
+<h4 id="frames-collapsed">Frames collapsed</h4>
 <p><img src="routing/home-overview.svg" alt="Home laptop rig, frames collapsed" /></p>
 <p>Out1 feeds the left box and Out2 the right one, as seen from the listening spot; a beep on channel 1 confirmed
 it on 2026-12-09.</p>
@@ -40,7 +43,9 @@ broken connection, so OUT6 is the reference loopback (B1). The amplifiers were o
 The 8x8 makes its own test tone and converts on its own outputs, so its frame spans the source and processor
 columns. The notes do not say which
 amplifier drove the Achenbach 18 on Out6, most likely a TIP10000q channel.</p>
+<h4 id="all-devices-1">All devices</h4>
 <p><img src="routing/bench-full.svg" alt="Bench rig, all devices" /></p>
+<h4 id="frames-collapsed-1">Frames collapsed</h4>
 <p><img src="routing/bench-overview.svg" alt="Bench rig, frames collapsed" /></p>
 <h2 id="inside-the-8x8">Inside the 8x8</h2>
 <p>The order of the processing as measured on 2026-09-29; the numbers are in
@@ -55,7 +60,9 @@ of sdwa5-3d. MARK Salzburg follows on 2026-12-12 and Krampustek, together with P
 OUT6 feeds the DCX2496, so while tuning OUT7 leaves the video mapping and loops into IN6 of the UMC1820 as the
 reference, the default of <code>sdwa5-dsp:tune --rig=device</code> since 1.18.0. One DJ controller is SdWa5's Pioneer
 XDJ-RR; 2 × Reloop RP-7000 MK2 into an Allen &amp; Heath Xone:92 as the live mixer are possible (owner, 2026-12-09).</p>
+<h4 id="all-devices-2">All devices</h4>
 <p><img src="routing/mark-full.svg" alt="MARK Salzburg, all devices" /></p>
+<h4 id="frames-collapsed-2">Frames collapsed</h4>
 <p><img src="routing/mark-overview.svg" alt="MARK Salzburg, frames collapsed" /></p>
 <p>Both events run on the VIM3 (<a href="vim3.md">vim3.md</a>), and the editor opens in a browser over the crew wifi. The
 wizard records where it runs, so the UMC1820 hangs on the VIM3 next to the 8x8. The video mapping machine gets
@@ -73,16 +80,20 @@ no rating at these loads is recorded for the MM14K, the M60D or the TIP10000q.</
 <h3 id="krampustek-2026-12-19">Krampustek 2026-12-19</h3>
 <p>Krampustek runs on 2026-12-19 together with PSL and Innschleife (owner, 2026-12-09). The Pioneer XDJ-RR of
 SdWa5, possibly 2 × Reloop RP-7000 MK2, other DJ controllers, the Korg Electribe ESX-1 and EMX-1 and other
-sources play into the live mixer at the DJ booth, possibly an Allen &amp; Heath Xone:92, the mixer into the stagebox
-of the PSL system, and the stagebox feeds the DSPs of all three systems: the 8x8 of SdWa5, the PSL DSP and the
-Innschleife DSP. PSL brings stagebox, DSP, amplifiers and speakers, Innschleife DSP, amplifiers and speakers;
-which of their cabinets in the sdwa5-3d specs come, and the stagebox outputs, are not known yet. The stagebox is
-mainly a processor with AD/DA converters, and PSL controls it wirelessly from a computer of its own; the VIM3
-does not control it. The processors take two columns, the stagebox under Processor and the DSP of each system
-under System processor. SdWa5, PSL and Innschleife each have a frame. The Achenbach 18 stays home. The rest is
-the MARK Salzburg patch above.</p>
+sources play into the DJ mixers at the booth, possibly an Allen &amp; Heath Xone:92. Their two L, R pairs run as
+4 × XLR over a CAT core to PSL's Soundcraft mixer, which stands behind at the amplifiers and is PSL's stagebox
+and only DSP (PSL, 2026-12-09). PSL controls it wirelessly from a computer of its own; the VIM3 does not control
+it. The Soundcraft feeds the 8x8 of SdWa5, PSL's DSP amplifiers and the Innschleife DSP. Which amplifiers PSL
+brings, and whether they take a digital input, is open, so their frame has no AD/DA part yet. The PSL and
+Innschleife cabinets are those of the event file
+<a href="https://github.com/SdWa5/3d/blob/main/events/next-event-light.yaml"><code>events/next-event-light.yaml</code></a> of
+sdwa5-3d; the stagebox outputs are not known yet. SdWa5, PSL and Innschleife each have a frame. The Achenbach 18
+stays home. The rest is the MARK Salzburg patch above.</p>
+<h4 id="all-devices-3">All devices</h4>
 <p><img src="routing/krampustek-full.svg" alt="Krampustek 2026-12-19, all devices" /></p>
-<p><img src="routing/krampustek-level-1.svg" alt="Krampustek 2026-12-19, Khadas VIM3 collapsed" /></p>
+<h4 id="khadas-vim3-soundcraft-and-psl-dsp-amplifiers-collapsed">Khadas VIM3, Soundcraft and PSL DSP amplifiers collapsed</h4>
+<p><img src="routing/krampustek-level-1.svg" alt="Krampustek 2026-12-19, Khadas VIM3, Soundcraft and PSL DSP amplifiers collapsed" /></p>
+<h4 id="frames-collapsed-3">Frames collapsed</h4>
 <p><img src="routing/krampustek-overview.svg" alt="Krampustek 2026-12-19, frames collapsed" /></p>
 </div></main>
 </body>

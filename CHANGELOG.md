@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.20.2] - 2026-12-09
+
+### Fixed
+
+- Routing diagrams: a labeled link inside one column carries its label beside the arrow instead of far away.
+
+### Added
+
+- `docs/routing.md`: a heading with a rule above each view of a rig.
+
+### Changed
+
+- Krampustek routing after PSL (2026-12-09): the Soundcraft mixer is PSL's stagebox and only DSP, reached from
+  the DJ mixers over 4 × XLR on a CAT core, followed by PSL's DSP amplifiers; PSL and Innschleife cabinets per
+  type from `events/next-event-light.yaml` of sdwa5-3d.
+
 ## [1.20.1] - 2026-12-09
 
 ### Fixed

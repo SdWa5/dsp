@@ -19,9 +19,15 @@ Home sessions A and B of the tuning plan (take JSON `rig laptop`, map `out1` to 
 `plughw:CARD=PCH,DEV=0`. `arecord` captures both channels of the Front Mic jack; channel 1 is analysed, and
 channel 2 carries the same capsule. The geometry is on the [Rig geometry](home-rig.html) tab.
 
+#### All devices
+
 ![Home laptop rig, all devices](routing/home-full.svg)
 
+#### sdwa5-dsp collapsed
+
 ![Home laptop rig, sdwa5-dsp collapsed](routing/home-level-1.svg)
+
+#### Frames collapsed
 
 ![Home laptop rig, frames collapsed](routing/home-overview.svg)
 
@@ -36,7 +42,11 @@ The 8x8 makes its own test tone and converts on its own outputs, so its frame sp
 columns. The notes do not say which
 amplifier drove the Achenbach 18 on Out6, most likely a TIP10000q channel.
 
+#### All devices
+
 ![Bench rig, all devices](routing/bench-full.svg)
+
+#### Frames collapsed
 
 ![Bench rig, frames collapsed](routing/bench-overview.svg)
 
@@ -59,7 +69,11 @@ OUT6 feeds the DCX2496, so while tuning OUT7 leaves the video mapping and loops 
 reference, the default of `sdwa5-dsp:tune --rig=device` since 1.18.0. One DJ controller is SdWa5's Pioneer
 XDJ-RR; 2 × Reloop RP-7000 MK2 into an Allen & Heath Xone:92 as the live mixer are possible (owner, 2026-12-09).
 
+#### All devices
+
 ![MARK Salzburg, all devices](routing/mark-full.svg)
+
+#### Frames collapsed
 
 ![MARK Salzburg, frames collapsed](routing/mark-overview.svg)
 
@@ -82,17 +96,24 @@ no rating at these loads is recorded for the MM14K, the M60D or the TIP10000q.
 
 Krampustek runs on 2026-12-19 together with PSL and Innschleife (owner, 2026-12-09). The Pioneer XDJ-RR of
 SdWa5, possibly 2 × Reloop RP-7000 MK2, other DJ controllers, the Korg Electribe ESX-1 and EMX-1 and other
-sources play into the live mixer at the DJ booth, possibly an Allen & Heath Xone:92, the mixer into the stagebox
-of the PSL system, and the stagebox feeds the DSPs of all three systems: the 8x8 of SdWa5, the PSL DSP and the
-Innschleife DSP. PSL brings stagebox, DSP, amplifiers and speakers, Innschleife DSP, amplifiers and speakers;
-which of their cabinets in the sdwa5-3d specs come, and the stagebox outputs, are not known yet. The stagebox is
-mainly a processor with AD/DA converters, and PSL controls it wirelessly from a computer of its own; the VIM3
-does not control it. The processors take two columns, the stagebox under Processor and the DSP of each system
-under System processor. SdWa5, PSL and Innschleife each have a frame. The Achenbach 18 stays home. The rest is
-the MARK Salzburg patch above.
+sources play into the DJ mixers at the booth, possibly an Allen & Heath Xone:92. Their two L, R pairs run as
+4 × XLR over a CAT core to PSL's Soundcraft mixer, which stands behind at the amplifiers and is PSL's stagebox
+and only DSP (PSL, 2026-12-09). PSL controls it wirelessly from a computer of its own; the VIM3 does not control
+it. The Soundcraft feeds the 8x8 of SdWa5, PSL's DSP amplifiers and the Innschleife DSP. Which amplifiers PSL
+brings, and whether they take a digital input, is open, so their frame has no AD/DA part yet. The PSL and
+Innschleife cabinets are those of the event file
+[`events/next-event-light.yaml`](https://github.com/SdWa5/3d/blob/main/events/next-event-light.yaml) of
+sdwa5-3d; the stagebox outputs are not known yet. SdWa5, PSL and Innschleife each have a frame. The Achenbach 18
+stays home. The rest is the MARK Salzburg patch above.
+
+#### All devices
 
 ![Krampustek 2026-12-19, all devices](routing/krampustek-full.svg)
 
-![Krampustek 2026-12-19, Khadas VIM3 collapsed](routing/krampustek-level-1.svg)
+#### Khadas VIM3, Soundcraft and PSL DSP amplifiers collapsed
+
+![Krampustek 2026-12-19, Khadas VIM3, Soundcraft and PSL DSP amplifiers collapsed](routing/krampustek-level-1.svg)
+
+#### Frames collapsed
 
 ![Krampustek 2026-12-19, frames collapsed](routing/krampustek-overview.svg)

@@ -21,7 +21,7 @@ digraph rig {
     "djother" [label=<Other DJ<BR/>controllers>];
     "esx" [label=<Korg Electribe<BR/>ESX-1, EMX-1>];
     "other" [label=<Other sources>];
-    "mixer" [label=<Allen &amp; Heath<BR/>Xone:92, possibly<BR/>live mixer at the DJ booth>];
+    "djmix" [label=<DJ mixers at the booth<BR/>2 × L, R<BR/>possibly Allen &amp; Heath Xone:92>];
     "room" [label=<Room / open air>];
     subgraph "cluster_sdwa5" {
         label=<<B>SdWa5</B>>; color="#257de0"; penwidth=2; fontname="Helvetica"; fontsize=12;
@@ -41,52 +41,58 @@ digraph rig {
     subgraph "cluster_psl" {
         label=<<B>PSL</B>>; color="#888888"; penwidth=2; fontname="Helvetica"; fontsize=12;
         "pslpc" [label=<PSL control<BR/>computer>];
-        "stage" [label=<PSL stagebox<BR/>processor, AD/DA<BR/>wireless control>];
-        "pslmix" [label=<PSL DSP>];
-        "pslamp" [label=<PSL<BR/>amplifiers>];
-        "pslspk" [label=<PSL<BR/>speakers>];
+        "soundcraft" [label=<Soundcraft mixer, PSL stagebox>];
+        "pslamps" [label=<PSL DSP amplifiers>];
+        "pslsub" [label=<9 × Concert Audio ESX<BR/>sub>];
+        "psltop" [label=<2 × Concert Audio EF 6<BR/>top>];
     }
     subgraph "cluster_inn" {
         label=<<B>Innschleife</B>>; color="#888888"; penwidth=2; fontname="Helvetica"; fontsize=12;
         "innmix" [label=<Innschleife DSP>];
         "innamp" [label=<Innschleife<BR/>amplifiers>];
-        "innspk" [label=<Innschleife<BR/>speakers>];
+        "innsub" [label=<4 × WSX 18, 4 × SBH 18<BR/>4 × EV Kicker 15<BR/>sub>];
+        "inntop" [label=<2 × Turbosound TMS-2<BR/>1 × TMS-4<BR/>top>];
     }
 
     { rank=same; "column 0"; "vim3"; "pslpc"; }
     { rank=same; "column 1"; "xdj"; "turntables"; "djother"; "esx"; "other"; }
     "turntables" -> "djother" -> "esx" -> "other" [style=invis];
-    { rank=same; "column 2"; "mixer"; }
-    { rank=same; "column 3"; "stage"; }
-    { rank=same; "column 4"; "pslmix"; "dsp"; "dcx"; "innmix"; }
+    { rank=same; "column 2"; "djmix"; }
+    { rank=same; "column 3"; "soundcraft"; }
+    { rank=same; "column 4"; "dsp"; "dcx"; "innmix"; }
     "dcx" -> "dsp" [style=invis];
     { rank=same; "column 5"; "umc"; }
-    { rank=same; "column 6"; "pslamp"; "mm13"; "mm4"; "tip"; "innamp"; }
+    { rank=same; "column 6"; "pslamps"; "mm13"; "mm4"; "tip"; "innamp"; }
     "tip" -> "mm4" -> "mm13" [style=invis];
-    { rank=same; "column 7"; "pslspk"; "flexy"; "skram"; "tec"; "mics"; "innspk"; }
+    { rank=same; "column 7"; "pslsub"; "psltop"; "flexy"; "skram"; "tec"; "mics"; "innsub"; "inntop"; }
+    "psltop" -> "pslsub" [style=invis];
     "mics" -> "tec" -> "skram" -> "flexy" [style=invis];
+    "inntop" -> "innsub" [style=invis];
     { rank=same; "column 8"; "room"; }
 
-    "xdj" -> "mixer" [tailport=e, headport=w];
-    "turntables" -> "mixer" [tailport=e, headport=w];
-    "djother" -> "mixer" [tailport=e, headport=w];
-    "esx" -> "mixer" [tailport=e, headport=w];
-    "other" -> "mixer" [tailport=e, headport=w];
-    "mixer" -> "stage" [tailport=e, headport=w, label=<L, R>];
-    "pslpc" -> "stage" [tailport=e, headport=w, label=<wifi>, style=dashed];
-    "stage" -> "pslmix" [tailport=e, headport=w, label=<L, R>];
-    "stage" -> "dsp" [tailport=e, headport=w, label=<L, R<BR/>to IN3, IN4>];
-    "stage" -> "innmix" [tailport=e, headport=w, label=<L, R>];
-    "pslmix" -> "pslamp" [tailport=e, headport=w];
-    "pslamp" -> "pslspk" [tailport=e, headport=w];
-    "pslspk" -> "room" [tailport=e, headport=w];
+    "xdj" -> "djmix" [tailport=e, headport=w];
+    "turntables" -> "djmix" [tailport=e, headport=w];
+    "djother" -> "djmix" [tailport=e, headport=w];
+    "esx" -> "djmix" [tailport=e, headport=w];
+    "other" -> "djmix" [tailport=e, headport=w];
+    "djmix" -> "soundcraft" [tailport=e, headport=w, label=<4 × XLR<BR/>on the CAT core>];
+    "pslpc" -> "soundcraft" [tailport=e, headport=w, label=<wifi>, style=dashed];
+    "soundcraft" -> "pslamps" [tailport=e, headport=w];
+    "soundcraft" -> "dsp" [tailport=e, headport=w, label=<L, R<BR/>to IN3, IN4>];
+    "soundcraft" -> "innmix" [tailport=e, headport=w, label=<L, R>];
+    "pslamps" -> "pslsub" [tailport=e, headport=w];
+    "pslamps" -> "psltop" [tailport=e, headport=w];
+    "pslsub" -> "room" [tailport=e, headport=w];
+    "psltop" -> "room" [tailport=e, headport=w];
     "innmix" -> "innamp" [tailport=e, headport=w];
-    "innamp" -> "innspk" [tailport=e, headport=w];
-    "innspk" -> "room" [tailport=e, headport=w];
+    "innamp" -> "innsub" [tailport=e, headport=w];
+    "innamp" -> "inntop" [tailport=e, headport=w];
+    "innsub" -> "room" [tailport=e, headport=w];
+    "inntop" -> "room" [tailport=e, headport=w];
     "vim3" -> "dsp" [tailport=e, headport=w, label=<USB>, style=dashed];
     "dsp" -> "mm13" [tailport=e, headport=w, label=<OUT3 to #1 channel A>];
     "dsp" -> "mm4" [tailport=e, headport=w, label=<OUT4 to channel A>];
-    "dsp" -> "dcx" [xlabel=<OUT5, OUT6<BR/>to IN_A, IN_B>];
+    "dsp" -> "dcx" [label=<OUT5, OUT6<BR/>to IN_A, IN_B>];
     "dcx" -> "tip" [tailport=e, headport=w, label=<OUT1 to OUT4<BR/>to channels 1 to 4>];
     "mm13" -> "flexy" [tailport=e, headport=w, label=<21.60 kW<BR/>6 channels × 2<BR/>4 Ω each>];
     "mm4" -> "skram" [tailport=e, headport=w, label=<3.60 kW<BR/>2 channels × 1<BR/>8 Ω each>];

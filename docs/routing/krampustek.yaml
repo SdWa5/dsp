@@ -6,6 +6,8 @@ frames:
   sdwa5: {label: SdWa5, column: System processor, style: system, color: "#257de0"}
   vim3: {label: Khadas VIM3, parent: sdwa5, column: Computer}
   psl: {label: PSL, column: Processor, style: system}
+  soundcraft: {label: "Soundcraft mixer, PSL stagebox", parent: psl, column: Processor}
+  pslamps: {label: PSL DSP amplifiers, parent: psl, column: Amplifier}
   inn: {label: Innschleife, column: System processor, style: system}
 
 nodes:
@@ -17,43 +19,51 @@ nodes:
   djother: {label: "Other DJ\ncontrollers", column: Source}
   esx: {label: "Korg Electribe\nESX-1, EMX-1", column: Source}
   other: {label: Other sources, column: Source}
-  mixer: {label: "Allen & Heath\nXone:92, possibly\nlive mixer at the DJ booth", column: Mixer}
-  stage: {label: "PSL stagebox\nprocessor, AD/DA\nwireless control", column: Processor, frame: psl}
-  pslmix: {label: PSL DSP, column: System processor, frame: psl}
+  djmix: {label: "DJ mixers at the booth\n2 × L, R\npossibly Allen & Heath Xone:92", column: Mixer}
+  scmix: {label: Mixer, column: Mixer, frame: soundcraft}
+  scdsp: {label: "DSP, AD/DA\nwireless control", column: Processor, frame: soundcraft}
+  psldsp: {label: DSP, column: System processor, frame: pslamps}
   dsp: {label: "t.racks 8x8 Matrix\nOUT1/OUT2 bus loop\nto IN1/IN2", column: System processor, frame: sdwa5}
   dcx: {label: Behringer DCX2496, column: System processor, frame: sdwa5}
   innmix: {label: Innschleife DSP, column: System processor, frame: inn}
   umc: {label: Behringer UMC1820, column: AD/DA converter, frame: sdwa5}
-  pslamp: {label: "PSL\namplifiers", column: Amplifier, frame: psl}
+  pslamp: {label: "Amplifiers\nmodel not known", column: Amplifier, frame: pslamps}
   mm13: {label: "GISEN MM14K, 32 dB\n#1 → #2 → #3\ninput linked through", column: Amplifier, frame: sdwa5}
   mm4: {label: "GISEN MM14K #4\n32 dB", column: Amplifier, frame: sdwa5}
   tip: {label: "Tulun TIP10000q\n26 dB", column: Amplifier, frame: sdwa5}
   innamp: {label: "Innschleife\namplifiers", column: Amplifier, frame: inn}
-  pslspk: {label: "PSL\nspeakers", column: Transducer, frame: psl}
+  pslsub: {label: "9 × Concert Audio ESX\nsub", column: Transducer, frame: psl}
+  psltop: {label: "2 × Concert Audio EF 6\ntop", column: Transducer, frame: psl}
   flexy: {label: "12 × Flexy\n1.80 kW, 8 Ω each", column: Transducer, frame: sdwa5}
   skram: {label: "2 × SKRAM\n1.80 kW, 8 Ω each", column: Transducer, frame: sdwa5}
   tec: {label: "2 × Tecnare M2122\n1.55 kW each\nLF 4 Ω, HF 8 Ω", column: Transducer, frame: sdwa5}
   mics: {label: "2 × Behringer\nECM8000", column: Transducer, frame: sdwa5}
-  innspk: {label: "Innschleife\nspeakers", column: Transducer, frame: inn}
+  innsub: {label: "4 × WSX 18, 4 × SBH 18\n4 × EV Kicker 15\nsub", column: Transducer, frame: inn}
+  inntop: {label: "2 × Turbosound TMS-2\n1 × TMS-4\ntop", column: Transducer, frame: inn}
   room: {label: Room / open air, column: Acoustics}
 
 links:
-  - {from: xdj, to: mixer}
-  - {from: turntables, to: mixer}
-  - {from: djother, to: mixer}
-  - {from: esx, to: mixer}
-  - {from: other, to: mixer}
-  - {from: mixer, to: stage, label: "L, R"}
-  - {from: pslpc, to: stage, label: wifi, kind: control}
-  - {from: stage, to: pslmix, label: "L, R"}
-  - {from: stage, to: dsp, label: "L, R\nto IN3, IN4"}
-  - {from: stage, to: innmix, label: "L, R"}
-  - {from: pslmix, to: pslamp}
-  - {from: pslamp, to: pslspk}
-  - {from: pslspk, to: room}
+  - {from: xdj, to: djmix}
+  - {from: turntables, to: djmix}
+  - {from: djother, to: djmix}
+  - {from: esx, to: djmix}
+  - {from: other, to: djmix}
+  - {from: djmix, to: scmix, label: "4 × XLR\non the CAT core"}
+  - {from: pslpc, to: soundcraft, label: wifi, kind: control}
+  - {from: scmix, to: scdsp}
+  - {from: scdsp, to: psldsp}
+  - {from: scdsp, to: dsp, label: "L, R\nto IN3, IN4"}
+  - {from: scdsp, to: innmix, label: "L, R"}
+  - {from: psldsp, to: pslamp}
+  - {from: pslamp, to: pslsub}
+  - {from: pslamp, to: psltop}
+  - {from: pslsub, to: room}
+  - {from: psltop, to: room}
   - {from: innmix, to: innamp}
-  - {from: innamp, to: innspk}
-  - {from: innspk, to: room}
+  - {from: innamp, to: innsub}
+  - {from: innamp, to: inntop}
+  - {from: innsub, to: room}
+  - {from: inntop, to: room}
   - {from: bridge, to: dsp, label: USB, kind: control}
   - {from: dsp, to: mm13, label: "OUT3 to #1 channel A"}
   - {from: dsp, to: mm4, label: OUT4 to channel A}

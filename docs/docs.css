@@ -46,6 +46,7 @@ html{scroll-padding-top:56px}
 .md pre{overflow-x:auto;padding:10px;background:var(--line)}
 .md > p:has(> img[src^="routing/"]){max-width:none;overflow-x:auto;position:relative;left:50%;transform:translateX(-50%);width:calc(100vw - 60px)}
 .md img[src^="routing/"]{max-width:none;display:block;margin:0 auto}
+.md h4:has(+ p > img[src^="routing/"]){margin-top:40px;padding-top:14px;border-top:1px solid var(--line);font-size:17px}
 .md pre:has(> code.language-mermaid){background:none;position:relative;left:50%;transform:translateX(-50%);width:min(1300px,calc(100vw - 60px))}
 .md h2{margin-top:1.6em}.md > h2:first-child{margin-top:0}
 img{max-width:100%;height:auto}

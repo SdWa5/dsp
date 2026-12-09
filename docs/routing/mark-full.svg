@@ -6,7 +6,7 @@
 <!-- Title: rig Pages: 1 -->
 <svg width="1396pt" height="542pt"
  viewBox="0.00 0.00 1395.50 542.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-<!-- dot sha256 4a2aeb2b0fe107828f1d86df265e4626759f4e5029d2672bc6d9b4e8feee5b4f -->
+<!-- dot sha256 8be13939b72eae47afea701368c21e228d11d4619148a770ba0f3672d56cad4f -->
 <style>@media (prefers-color-scheme: dark){text{fill:#e6e6e6}path[stroke="black"],polygon[stroke="black"]{stroke:#bbb}polygon[fill="black"]{fill:#bbb}}</style>
 <g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 538)">
 <title>rig</title>
@@ -140,10 +140,10 @@
 <!-- dsp&#45;&gt;dcx -->
 <g id="edge26" class="edge">
 <title>dsp&#45;&gt;dcx</title>
-<path fill="none" stroke="black" d="M548.5,-301.84C536.66,-289.64 535.74,-277.44 545.75,-265.23"/>
-<polygon fill="black" stroke="black" points="548.33,-267.6 552.9,-258.05 543.37,-262.66 548.33,-267.6"/>
-<text text-anchor="start" x="485.3" y="-290.62" font-family="Helvetica,sans-Serif" font-size="9.00">OUT5, OUT6</text>
-<text text-anchor="start" x="484.3" y="-280.62" font-family="Helvetica,sans-Serif" font-size="9.00">to IN_A, IN_B</text>
+<path fill="none" stroke="black" d="M582,-301.93C582,-291.72 582,-279.46 582,-268.56"/>
+<polygon fill="black" stroke="black" points="585.5,-268.23 582,-258.23 578.5,-268.23 585.5,-268.23"/>
+<text text-anchor="start" x="542.5" y="-282.8" font-family="Helvetica,sans-Serif" font-size="9.00">OUT5, OUT6</text>
+<text text-anchor="start" x="541.5" y="-272.8" font-family="Helvetica,sans-Serif" font-size="9.00">to IN_A, IN_B</text>
 </g>
 <!-- umc -->
 <g id="node15" class="node">

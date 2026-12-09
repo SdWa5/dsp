@@ -8,8 +8,8 @@ namespace App\Routing;
  * chooses only the order of frames within a column. Frames are nested clusters.
  *
  * Arrows leave and enter at the middle of a box side: forward from east to west, a link back to an earlier
- * column from west to east without moving the columns, and a link inside one column straight down with its
- * label beside it. Control links are dashed. The output is byte-identical for the same rig.
+ * column from west to east without moving the columns, and a link inside one column without ports, which
+ * would make it loop. Control links are dashed. The output is byte-identical for the same rig.
  */
 final class DotWriter
 {
@@ -121,7 +121,7 @@ final class DotWriter
             $attributes[] = 'headport=e';
         }
         if ('' !== $link->label) {
-            $attributes[] = \sprintf('%s=<%s>', $tail === $head ? 'xlabel' : 'label', self::html($link->label));
+            $attributes[] = \sprintf('label=<%s>', self::html($link->label));
         }
         if (Link::CONTROL === $link->kind) {
             $attributes[] = 'style=dashed';
