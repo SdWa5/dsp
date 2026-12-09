@@ -259,6 +259,8 @@ also postponed. Any additional form proven to need a connection belongs here.
   viz.js from the CDN with SRI like Mermaid today. GitHub then shows the diagrams as code only. Moving the edge
   ends with a script after Mermaid renders was rejected as a hack. The owner also wants one box per speaker
   cabinet in every routing diagram (2026-12-09), each on its amplifier channel, which is 22 at the event
+  It also wants, in the home diagram, the pink noise source and LaptopRig in a software frame of their
+  own inside the Notebook frame (2026-12-09)
   (ca. 1 hour 10 minutes)
 - (proposal) A Markdown version of every docs tab, so GitHub and agents read the same pages as the browser
   (owner, 2026-12-08). `routing.md` and `measurements.md` exist; `home-rig.html` is hand-written and
