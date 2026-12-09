@@ -295,7 +295,9 @@ also postponed. Any additional form proven to need a connection belongs here.
   2026-12-08 and drifts whenever a reading changes. `sdwa5-dsp:rig-geometry --svg` renders the top and side view
   from `tests/fixtures/home-bose/geometry.json`, and `--sweep` reports the first reflection over a grid of mic
   positions, so the mic zone of the drawing comes from `App\Tuning\RigGeometry` rather than a one-off script.
-  The notebook mic marker was added by hand on 2026-12-09 (ca. 1 hour 45 minutes)
+  The notebook mic marker was added by hand on 2026-12-09 (ca. 1 hour 45 minutes). The same command could also
+  render `docs/fake-two-way.svg` from `App\Filter\Crossover`; on 2026-12-09 a one-off script drew it from the
+  LK-24 formula (ca. 10 Minuten)
 
 ## Rig import
 
