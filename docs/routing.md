@@ -260,8 +260,8 @@ block-beta
     edsp -- "OUT5, OUT6" --> edcx
     edcx -- "OUT1 to OUT4" --> etip
     edsp -- "OUT8" --> eachamp
-    emm13 -- "21.60 kW<br>up to 3 per channel" --> eflexy
-    emm4 -- "3.60 kW<br>up to 3 per channel" --> eskram
+    emm13 -- "21.60 kW<br>6 channels, 2 per channel" --> eflexy
+    emm4 -- "3.60 kW<br>2 channels, 1 each" --> eskram
     etip -- "3.10 kW<br>L, R" --> etec
     eachamp -- "6.00 kW" --> ea18
     eflexy --> eroom
@@ -285,7 +285,8 @@ block-beta
 
 Both events run on the VIM3 ([vim3.md](vim3.md)), and the editor opens in a browser over the crew wifi. The
 wizard records where it runs, so the UMC1820 hangs on the VIM3 next to the 8x8. The video mapping machine gets
-OUT7 back after the tuning. The counts are the owner's for 2026-12-19; they name no Eighteensound 2-way. The mic
+OUT7 back after the tuning. The counts are the owner's for 2026-12-19; they name no Eighteensound 2-way. The Flexy
+and SKRAM split over the MM14K channels as in September; one channel takes up to three cabinets. The mic
 inputs are those of the bench rig.
 
 A speaker box gives each cabinet's RMS rating from the sdwa5-3d specs, the Tecnare's from its type plate
