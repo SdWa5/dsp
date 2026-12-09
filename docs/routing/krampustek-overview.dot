@@ -23,14 +23,14 @@ digraph rig {
     "djother" [label=<Other DJ<BR/>controllers>];
     "esx" [label=<Korg Electribe<BR/>ESX-1, EMX-1>];
     "other" [label=<Other sources>];
-    "mixer" [label=<Allen &amp; Heath<BR/>Xone:92, possibly<BR/>live mixer at the DJ booth>];
+    "djmix" [label=<DJ mixers at the booth<BR/>2 × L, R<BR/>possibly Allen &amp; Heath Xone:92>];
     "inn" [label=<Innschleife>];
     "room" [label=<Room / open air>];
 
     { rank=same; "column 0"; }
     { rank=same; "column 1"; "turntables"; "djother"; "esx"; "other"; }
     "turntables" -> "djother" -> "esx" -> "other" [style=invis];
-    { rank=same; "column 2"; "mixer"; }
+    { rank=same; "column 2"; "djmix"; }
     { rank=same; "column 3"; "psl"; }
     { rank=same; "column 4"; "sdwa5"; "inn"; }
     "sdwa5" -> "inn" [style=invis];
@@ -39,12 +39,12 @@ digraph rig {
     { rank=same; "column 7"; }
     { rank=same; "column 8"; "room"; }
 
-    "sdwa5" -> "mixer" [constraint=false, tailport=w, headport=e];
-    "turntables" -> "mixer" [tailport=e, headport=w];
-    "djother" -> "mixer" [tailport=e, headport=w];
-    "esx" -> "mixer" [tailport=e, headport=w];
-    "other" -> "mixer" [tailport=e, headport=w];
-    "mixer" -> "psl" [tailport=e, headport=w, label=<L, R>];
+    "sdwa5" -> "djmix" [constraint=false, tailport=w, headport=e];
+    "turntables" -> "djmix" [tailport=e, headport=w];
+    "djother" -> "djmix" [tailport=e, headport=w];
+    "esx" -> "djmix" [tailport=e, headport=w];
+    "other" -> "djmix" [tailport=e, headport=w];
+    "djmix" -> "psl" [tailport=e, headport=w, label=<4 × XLR<BR/>on the CAT core>];
     "psl" -> "sdwa5" [tailport=e, headport=w, label=<L, R<BR/>to IN3, IN4>];
     "psl" -> "inn" [tailport=e, headport=w, label=<L, R>];
     "psl" -> "room" [tailport=e, headport=w];

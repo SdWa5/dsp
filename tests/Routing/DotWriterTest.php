@@ -24,9 +24,9 @@ final class DotWriterTest extends TestCase
         self::assertStringContainsString('"b" -> "a" [constraint=false, tailport=w, headport=e];', self::dot());
     }
 
-    public function testLinkInsideOneColumnPutsItsLabelBeside(): void
+    public function testLinkInsideOneColumnHasNoPorts(): void
     {
-        self::assertStringContainsString('"b" -> "c" [xlabel=<OUT5<BR/>OUT6>];', self::dot());
+        self::assertStringContainsString('"b" -> "c" [label=<OUT5<BR/>OUT6>];', self::dot());
     }
 
     public function testControlLinkToAFrameEndsAtItsBorderAndIsDashed(): void

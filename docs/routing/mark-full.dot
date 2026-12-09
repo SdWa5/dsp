@@ -60,7 +60,7 @@ digraph rig {
     "bridge" -> "dsp" [tailport=e, headport=w, label=<USB>, style=dashed];
     "dsp" -> "mm13" [tailport=e, headport=w, label=<OUT3 to #1 channel A>];
     "dsp" -> "mm4" [tailport=e, headport=w, label=<OUT4 to channel A>];
-    "dsp" -> "dcx" [xlabel=<OUT5, OUT6<BR/>to IN_A, IN_B>];
+    "dsp" -> "dcx" [label=<OUT5, OUT6<BR/>to IN_A, IN_B>];
     "dcx" -> "tip" [tailport=e, headport=w, label=<OUT1 to OUT4<BR/>to channels 1 to 4>];
     "dsp" -> "a18amp" [tailport=e, headport=w, label=<OUT8>];
     "mm13" -> "flexy" [tailport=e, headport=w, label=<21.60 kW<BR/>6 channels × 2<BR/>4 Ω each>];

@@ -35,8 +35,9 @@ final class RigLoaderTest extends TestCase
         self::assertSame('sdwa5', $rig->frames['vim3']->parent);
         self::assertSame(Frame::SYSTEM, $rig->frames['psl']->style);
         self::assertSame(1, $rig->depth('vim3'));
+        self::assertSame('psl', $rig->frames['soundcraft']->parent);
         self::assertSame("sdwa5-dsp\nbridge", $rig->nodes['bridge']->label);
-        self::assertContainsEquals(new Link('pslpc', 'stage', 'wifi', Link::CONTROL), $rig->links);
+        self::assertContainsEquals(new Link('pslpc', 'soundcraft', 'wifi', Link::CONTROL), $rig->links);
     }
 
     /**
