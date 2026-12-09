@@ -30,28 +30,30 @@ channel 2 carries the same capsule. The geometry is on the <a href="home-rig.htm
     %% Layout: every top-level item is a block group, and the tallest box of each group has three lines, so the
     %% rows line up. The header groups get the height of the box groups below them; ten leading breaks push each
     %% header down to its frame. A frame covers whole columns; a spanned box inside a group breaks the grid.
-    columns 11
-    block:hleft:5
-        columns 5
-        hC[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Computer&quot;] space hP[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Processor&quot;] space hV[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;AD/DA converter&quot;]
+    columns 13
+    block:hleft:7
+        columns 7
+        hC[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Computer&quot;] space hS[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Source&quot;] space hP[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Processor&quot;] space hV[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;AD/DA converter&quot;]
     end
     space
     block:hright:5
         columns 5
         hA[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Amplifier&quot;] space hT[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Transducer&quot;] space hR[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Acoustics&quot;]
     end
-    block:notebook:5
-        columns 5
+    block:notebook:7
+        columns 7
         bridge[&quot;sdwa5-dsp&lt;br&gt;bridge on Demo&lt;br&gt;simulated 8x8&quot;]
-        space
+        space:3
         rig[&quot;LaptopRig&lt;br&gt;Chain::output()&lt;br&gt;no compressor&quot;]
         space
         play[&quot;Sound card&lt;br&gt;playback, PCH&quot;]
         space:2
+        src[&quot;Pink noise&lt;br&gt;Excitation::pinkPeriod&lt;br&gt;−20 dBFS RMS&quot;]
+        space
         nb[&quot;Notebook&quot;]
         space:2
         rec[&quot;arecord&quot;]
-        space:3
+        space:5
         capture[&quot;Sound card&lt;br&gt;capture, PCH&lt;br&gt;Boost 30 dB&quot;]
     end
     space
@@ -69,6 +71,7 @@ channel 2 carries the same capsule. The geometry is on the <a href="home-rig.htm
     end
 
     bridge -. &quot;state&quot; .-&gt; rig
+    src --&gt; rig
     rig -- &quot;Out1, Out2&lt;br&gt;to ch 1, ch 2&quot; --&gt; play
     play -- &quot;ch 1, ch 2&lt;br&gt;to AV/AUX&quot; --&gt; amp
     amp -- &quot;left, right&quot; --&gt; spk
@@ -80,7 +83,7 @@ channel 2 carries the same capsule. The geometry is on the <a href="home-rig.htm
     classDef header fill:none,stroke:none,font-weight:bold
     classDef open fill:none,stroke:none
     classDef device fill:none,stroke:#888,stroke-width:2px
-    class hC,hP,hV,hA,hT,hR header
+    class hC,hS,hP,hV,hA,hT,hR header
     class open,hleft,hright open
     classDef devicename fill:none,stroke:none,font-style:italic
     class notebook device
@@ -95,15 +98,20 @@ amplifier drove the Achenbach 18 on Out6, most likely a TIP10000q channel.</p>
     %% Layout: every top-level item is a block group, and the tallest box of each group has three lines, so the
     %% rows line up. The header groups get the height of the box groups below them; ten leading breaks push each
     %% header down to its frame. A frame covers whole columns; a spanned box inside a group breaks the grid.
-    columns 11
+    columns 13
     block:hleft:1
         columns 1
         hC[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Computer&quot;]
     end
     space
-    block:hright:9
-        columns 9
-        hP[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Processor&quot;] space hV[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;AD/DA converter&quot;] space hA[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Amplifier&quot;] space hT[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Transducer&quot;] space hR[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Acoustics&quot;]
+    block:hmid:3
+        columns 3
+        hS[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Source&quot;] space hP[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Processor&quot;]
+    end
+    space
+    block:hright:7
+        columns 7
+        hV[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;AD/DA converter&quot;] space hA[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Amplifier&quot;] space hT[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Transducer&quot;] space hR[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Acoustics&quot;]
     end
     block:computer:1
         columns 1
@@ -112,17 +120,25 @@ amplifier drove the Achenbach 18 on Out6, most likely a TIP10000q channel.</p>
         rec[&quot;arecord&lt;br&gt;in ddev&lt;br&gt;48 kHz S32_LE&quot;]
     end
     space
-    block:open:9
-        columns 9
-        dsp[&quot;t.racks 8x8 Matrix&lt;br&gt;DSP, outputs&lt;br&gt;see below&quot;]
+    block:box8x8:3
+        columns 3
+        space:2
+        dsp[&quot;DSP&lt;br&gt;outputs&lt;br&gt;see below&quot;]
+        tone[&quot;Pink&lt;br&gt;test tone&quot;]
+        space
+        name8x8[&quot;t.racks 8x8 Matrix&quot;]
         space:3
+    end
+    space
+    block:open:7
+        columns 7
+        space:2
         amp[&quot;Tulun TIP10000q&lt;br&gt;GISEN MM14K #1, #4&quot;]
         space
         spk[&quot;Tecnare L&lt;br&gt;Flexy, SKRAM&lt;br&gt;Achenbach 18&quot;]
         space
         room[&quot;Room&quot;]
-        space:9
-        space:2
+        space:7
         umc[&quot;Behringer UMC1820&quot;]
         space:3
         mics[&quot;2 × Behringer&lt;br&gt;ECM8000&quot;]
@@ -130,6 +146,7 @@ amplifier drove the Achenbach 18 on Out6, most likely a TIP10000q channel.</p>
     end
 
     bridge -. &quot;USB&quot; .-&gt; dsp
+    tone --&gt; dsp
     dsp -- &quot;Out1 to Out4&lt;br&gt;Out6&quot; --&gt; amp
     spk --&gt; room
     amp --&gt; spk
@@ -141,11 +158,11 @@ amplifier drove the Achenbach 18 on Out6, most likely a TIP10000q channel.</p>
     classDef header fill:none,stroke:none,font-weight:bold
     classDef open fill:none,stroke:none
     classDef device fill:none,stroke:#888,stroke-width:2px
-    class hC,hP,hV,hA,hT,hR header
-    class open,hleft,hright open
+    class hC,hS,hP,hV,hA,hT,hR header
+    class open,hleft,hmid,hright open
     classDef devicename fill:none,stroke:none,font-style:italic
-    class computer device
-    class pc devicename
+    class computer,box8x8 device
+    class pc,name8x8 devicename
 </code></pre>
 <h2 id="inside-the-8x8">Inside the 8x8</h2>
 <p>The order of the processing as measured on 2026-09-29; the numbers are in

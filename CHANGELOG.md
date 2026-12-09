@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- `docs/routing.md`: the home and bench diagrams start at a Source column, the software pink noise and the
+  8x8's own test tone; in the bench diagram a t.racks 8x8 Matrix frame holds the test tone and the DSP.
+
 ## [1.19.1] - 2026-12-09
 
 ### Fixed

@@ -21,28 +21,30 @@ block-beta
     %% Layout: every top-level item is a block group, and the tallest box of each group has three lines, so the
     %% rows line up. The header groups get the height of the box groups below them; ten leading breaks push each
     %% header down to its frame. A frame covers whole columns; a spanned box inside a group breaks the grid.
-    columns 11
-    block:hleft:5
-        columns 5
-        hC["<br><br><br><br><br><br><br><br><br><br>Computer"] space hP["<br><br><br><br><br><br><br><br><br><br>Processor"] space hV["<br><br><br><br><br><br><br><br><br><br>AD/DA converter"]
+    columns 13
+    block:hleft:7
+        columns 7
+        hC["<br><br><br><br><br><br><br><br><br><br>Computer"] space hS["<br><br><br><br><br><br><br><br><br><br>Source"] space hP["<br><br><br><br><br><br><br><br><br><br>Processor"] space hV["<br><br><br><br><br><br><br><br><br><br>AD/DA converter"]
     end
     space
     block:hright:5
         columns 5
         hA["<br><br><br><br><br><br><br><br><br><br>Amplifier"] space hT["<br><br><br><br><br><br><br><br><br><br>Transducer"] space hR["<br><br><br><br><br><br><br><br><br><br>Acoustics"]
     end
-    block:notebook:5
-        columns 5
+    block:notebook:7
+        columns 7
         bridge["sdwa5-dsp<br>bridge on Demo<br>simulated 8x8"]
-        space
+        space:3
         rig["LaptopRig<br>Chain::output()<br>no compressor"]
         space
         play["Sound card<br>playback, PCH"]
         space:2
+        src["Pink noise<br>Excitation::pinkPeriod<br>−20 dBFS RMS"]
+        space
         nb["Notebook"]
         space:2
         rec["arecord"]
-        space:3
+        space:5
         capture["Sound card<br>capture, PCH<br>Boost 30 dB"]
     end
     space
@@ -60,6 +62,7 @@ block-beta
     end
 
     bridge -. "state" .-> rig
+    src --> rig
     rig -- "Out1, Out2<br>to ch 1, ch 2" --> play
     play -- "ch 1, ch 2<br>to AV/AUX" --> amp
     amp -- "left, right" --> spk
@@ -71,7 +74,7 @@ block-beta
     classDef header fill:none,stroke:none,font-weight:bold
     classDef open fill:none,stroke:none
     classDef device fill:none,stroke:#888,stroke-width:2px
-    class hC,hP,hV,hA,hT,hR header
+    class hC,hS,hP,hV,hA,hT,hR header
     class open,hleft,hright open
     classDef devicename fill:none,stroke:none,font-style:italic
     class notebook device
@@ -90,15 +93,20 @@ block-beta
     %% Layout: every top-level item is a block group, and the tallest box of each group has three lines, so the
     %% rows line up. The header groups get the height of the box groups below them; ten leading breaks push each
     %% header down to its frame. A frame covers whole columns; a spanned box inside a group breaks the grid.
-    columns 11
+    columns 13
     block:hleft:1
         columns 1
         hC["<br><br><br><br><br><br><br><br><br><br>Computer"]
     end
     space
-    block:hright:9
-        columns 9
-        hP["<br><br><br><br><br><br><br><br><br><br>Processor"] space hV["<br><br><br><br><br><br><br><br><br><br>AD/DA converter"] space hA["<br><br><br><br><br><br><br><br><br><br>Amplifier"] space hT["<br><br><br><br><br><br><br><br><br><br>Transducer"] space hR["<br><br><br><br><br><br><br><br><br><br>Acoustics"]
+    block:hmid:3
+        columns 3
+        hS["<br><br><br><br><br><br><br><br><br><br>Source"] space hP["<br><br><br><br><br><br><br><br><br><br>Processor"]
+    end
+    space
+    block:hright:7
+        columns 7
+        hV["<br><br><br><br><br><br><br><br><br><br>AD/DA converter"] space hA["<br><br><br><br><br><br><br><br><br><br>Amplifier"] space hT["<br><br><br><br><br><br><br><br><br><br>Transducer"] space hR["<br><br><br><br><br><br><br><br><br><br>Acoustics"]
     end
     block:computer:1
         columns 1
@@ -107,17 +115,25 @@ block-beta
         rec["arecord<br>in ddev<br>48 kHz S32_LE"]
     end
     space
-    block:open:9
-        columns 9
-        dsp["t.racks 8x8 Matrix<br>DSP, outputs<br>see below"]
+    block:box8x8:3
+        columns 3
+        space:2
+        dsp["DSP<br>outputs<br>see below"]
+        tone["Pink<br>test tone"]
+        space
+        name8x8["t.racks 8x8 Matrix"]
         space:3
+    end
+    space
+    block:open:7
+        columns 7
+        space:2
         amp["Tulun TIP10000q<br>GISEN MM14K #1, #4"]
         space
         spk["Tecnare L<br>Flexy, SKRAM<br>Achenbach 18"]
         space
         room["Room"]
-        space:9
-        space:2
+        space:7
         umc["Behringer UMC1820"]
         space:3
         mics["2 × Behringer<br>ECM8000"]
@@ -125,6 +141,7 @@ block-beta
     end
 
     bridge -. "USB" .-> dsp
+    tone --> dsp
     dsp -- "Out1 to Out4<br>Out6" --> amp
     spk --> room
     amp --> spk
@@ -136,11 +153,11 @@ block-beta
     classDef header fill:none,stroke:none,font-weight:bold
     classDef open fill:none,stroke:none
     classDef device fill:none,stroke:#888,stroke-width:2px
-    class hC,hP,hV,hA,hT,hR header
-    class open,hleft,hright open
+    class hC,hS,hP,hV,hA,hT,hR header
+    class open,hleft,hmid,hright open
     classDef devicename fill:none,stroke:none,font-style:italic
-    class computer device
-    class pc devicename
+    class computer,box8x8 device
+    class pc,name8x8 devicename
 ```
 
 ## Inside the 8x8
