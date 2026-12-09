@@ -236,7 +236,7 @@ block-beta
         space
         ea18["Achenbach 18"]
         space:2
-        edcx["DCX2496<br>IN_A, IN_B<br>from OUT5, OUT6"]
+        edcx["DCX2496<br>IN_A, IN_B"]
         space:3
         etip["TIP10000q<br>from DCX OUT1 to OUT4"]
         space
@@ -253,7 +253,7 @@ block-beta
     ebridge -.-> edsp
     edsp -- "OUT3" --> emm13
     edsp -- "OUT4" --> emm4
-    edsp --> edcx
+    edsp -- "OUT5, OUT6" --> edcx
     edcx --> etip
     edsp -- "OUT8" --> eachamp
     emm13 --> eflexy

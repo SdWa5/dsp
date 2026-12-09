@@ -233,7 +233,7 @@ the UMC1820 as the reference, the default of <code>sdwa5-dsp:tune --rig=device</
         space
         ea18[&quot;Achenbach 18&quot;]
         space:2
-        edcx[&quot;DCX2496&lt;br&gt;IN_A, IN_B&lt;br&gt;from OUT5, OUT6&quot;]
+        edcx[&quot;DCX2496&lt;br&gt;IN_A, IN_B&quot;]
         space:3
         etip[&quot;TIP10000q&lt;br&gt;from DCX OUT1 to OUT4&quot;]
         space
@@ -250,7 +250,7 @@ the UMC1820 as the reference, the default of <code>sdwa5-dsp:tune --rig=device</
     ebridge -.-&gt; edsp
     edsp -- &quot;OUT3&quot; --&gt; emm13
     edsp -- &quot;OUT4&quot; --&gt; emm4
-    edsp --&gt; edcx
+    edsp -- &quot;OUT5, OUT6&quot; --&gt; edcx
     edcx --&gt; etip
     edsp -- &quot;OUT8&quot; --&gt; eachamp
     emm13 --&gt; eflexy
