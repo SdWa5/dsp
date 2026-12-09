@@ -9,7 +9,7 @@ use App\Measurement\Transfer;
  *
  * The region spans an octave each side of fx, the highest crossing of the 1/6-octave smoothed magnitudes where both
  * responses are coherent, and holds the bins where both are coherent. The loss is the coherence-weighted mean of
- * 20·log10((|A| + |B|) / |A + s·B·e^(-jωΔ)|), 0 dB for a perfect sum. Δ runs over one period of fx around the hint,
+ * 20·log10((|A| + |B|) / |A + s·B·e^(-jωΔ)|), 0 dB for a perfect sum. Δ runs over two periods of fx around the hint,
  * widened to always include no delay, in whole samples for both polarities s, then a parabola refines the best. Of
  * the local minima within 0.1 dB of the deepest, the one nearest the hint wins, which keeps the solution next to the
  * measured arrival instead of one period off. A pick that sums worse than no change becomes no change.
@@ -20,10 +20,11 @@ final class Align
     private const COHERENCE = 0.5;
     private const CROSSING_COHERENCE = 0.1;
     private const TIE_DB = 0.1;
+    private const WINDOW_PERIODS = 2;
 
     /**
      * solve() on two measured transfers, with the difference of their onsets as the hint, because the strongest
-     * arrival of a box can be a reflection and the search covers one period. Null when either has no onset.
+     * arrival of a box can be a reflection and the search covers two periods. Null when either has no onset.
      *
      * @return array{delay: float, invert: bool, fx: float, from: float, to: float, lossBefore: float, lossAfter: float}|null
      */
@@ -47,8 +48,8 @@ final class Align
         $limit = $maxMs * $rate / 1000;
         $period = (int) ceil($rate / $fx);
         $centre = (int) round($hintSamples);
-        // One period around the hint, widened so that no delay is always a candidate
-        [$first, $last] = [min(0, $centre - $period), max(0, $centre + $period)];
+        // WINDOW_PERIODS periods around the hint, which onsets bias by up to ca. 25 samples, and always no delay
+        [$first, $last] = [min(0, $centre - self::WINDOW_PERIODS * $period), max(0, $centre + self::WINDOW_PERIODS * $period)];
         $minima = [];
         foreach ([1, -1] as $sign) {
             $losses = [];

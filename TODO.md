@@ -306,6 +306,14 @@ also postponed. Any additional form proven to need a connection belongs here.
     least level there, as cardioid sub arrays do. A first test is the notebook mic behind the home boxes and
     the headset mic in front
   (ca. 5 Stunden 30 Minuten)
+- (proposal) A wizard step that characterises one speaker on its own: magnitude and phase response, group delay
+  and excess phase, the impulse response with its arrival, sensitivity in dB SPL at 1 W and 1 m, and distortion
+  over frequency, with the coherence that limits each. Sensitivity needs a mic calibrated for absolute level
+  (calibrator or calibration file with its sensitivity) and the voltage at the speaker terminals, 2.83 V for
+  8 Ω, measured with a multimeter or derived from the measured amplifier gain, with the level referred from the
+  mic distance to 1 m. It reuses the transfer function of `check` and `align` and
+  stores the result with the take, so the Simulation baseline measurements above use it as well
+  (ca. 3 Stunden 30 Minuten)
 - (proposal) Split `src/Tuning/SessionReport.php`, 1006 lines after 1.15.0. Move the chart helpers
   (`frequencyPlot()`, `zoomChart()`, `takeChart()`, `fadedBand()`, `split()`, `rangeMarks()`, `chart()`,
   `render()`, `inner()`, `niceRange()`) into a `SessionCharts` class; the statistics already live in

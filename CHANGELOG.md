@@ -18,7 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `TODO.md`: the rig drawing proposal also renders `docs/fake-two-way.svg`; the Graphviz redraw proposal gets a
   shared SdWa5 library for devices, patches, diagrams and audio math.
 - `docs/docs.css`: images shrink to the page width.
-- `TODO.md`: multi-speaker and multi-system measurement with one mic per point, reduction points later.
+- `TODO.md`: multi-speaker and multi-system measurement with one mic per point, reduction points later; a wizard
+  step that characterises one speaker.
 
 ### Fixed
 
@@ -31,6 +32,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   8x8's own test tone; in the bench diagram a t.racks 8x8 Matrix frame holds the test tone and the DSP.
 - `docs/home-rig.html`, `docs/measurements.md`: the usable mic zone spans the 1 dB level balance between Out1 and
   Out2 sideways instead of the 0.7 cm centre-line strip of the old case A5, labelled in the top view.
+
+## [1.19.4] - 2026-12-09
+
+### Fixed
+
+- `Align::solve()` searches two periods around the onset hint instead of one, since the hint lay ca. 25 samples
+  above the answer in session B run 2 and missed a planted delay of 12 samples.
+
+### Changed
+
+- `docs/home-sessions.html`: session A's align per take re-solved with the wider window; the weak c1-xo takes
+  scatter wider (±204 samples instead of ±38).
 
 ## [1.19.3] - 2026-12-09
 

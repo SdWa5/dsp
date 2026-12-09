@@ -77,6 +77,16 @@ final class AlignTest extends TestCase
         self::assertFalse($solution['invert']);
     }
 
+    public function testFindsTheDelayWhenTheHintIsMoreThanOnePeriodOff(): void
+    {
+        // The onset hint of session B run 2 lay ca. 25 samples, more than one period of the crossing, above the answer
+        $low = ComplexResponseTest::of(new Crossover(10, 1000.0, false));
+        $high = ComplexResponseTest::of(new Crossover(10, 1000.0, true))->delayed(12.0)->inverted();
+        $solution = Align::solve($low, $high, 45.0);
+        self::assertEqualsWithDelta(-12.0, $solution['delay'], 0.2);
+        self::assertTrue($solution['invert']);
+    }
+
     public function testNeverProposesWorseThanNoChange(): void
     {
         $low = ComplexResponseTest::of(new Crossover(10, 1000.0, false));
