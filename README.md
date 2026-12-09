@@ -332,6 +332,7 @@ bin/console sdwa5-dsp:tune start --group=low:out1 --group=high:out2  # then chec
 bin/console sdwa5-dsp:rig-geometry                                  # home rig geometry, derived values with uncertainty, checks
 bin/console sdwa5-dsp:rig-geometry --page=docs/home-rig.html        # the same values as the table of the Rig geometry tab
 bin/console sdwa5-dsp:session-report tests/fixtures/home-bose     # plots of home session takes into docs/home-sessions.html
+bin/console sdwa5-dsp:render-routing                               # routing diagrams of docs/routing/*.yaml as SVG, one per collapse level; needs Graphviz, run before render-docs
 bin/console sdwa5-dsp:render-docs                                  # docs/measurements.md and docs/routing.md as HTML with the tabs; re-run after every edit, a test fails otherwise
 ```
 

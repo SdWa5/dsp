@@ -251,36 +251,31 @@ also postponed. Any additional form proven to need a connection belongs here.
 
 ## Automation
 
-- (proposal, owner to re-evaluate) Redraw the home, bench and event rig diagrams of `docs/routing.md` in
-  Graphviz. Two Mermaid 12.3.0 `block-beta` limits share one cause, its fixed grid layout. Every item on a level
-  gets the height of its tallest sibling, so ten leading `<br>` push each header down to its frame (owner,
-  2026-12-08: "no hacks"). And every edge runs centre to centre, cut at the box border, so an arrow between rows
-  leaves and enters at a corner; the owner wants both ends on the middle of a box side (2026-12-09). Graphviz
-  does both with `tailport=e`, `headport=w`, clusters as device frames and `rank=same` per column, rendered by
-  viz.js from the CDN with SRI like Mermaid today. GitHub then shows the diagrams as code only. Moving the edge
-  ends with a script after Mermaid renders was rejected as a hack. The owner also wants one box per speaker
-  cabinet in every routing diagram (2026-12-09), each on its amplifier channel, which is 22 at the event.
-  It also wants, in the home diagram, the pink noise source and LaptopRig in a software frame of their
-  own inside the Notebook frame (2026-12-09). In the Krampustek diagram the PSL stagebox, mainly a processor
-  with AD/DA, belongs in the Processor column with PSL's wireless control computer outside the VIM3 frame,
-  and SdWa5, PSL and Innschleife get system frames across their columns; the SdWa5 boxes carry a blue border
-  until then, because nested blocks collapse the block-beta grid (2026-12-09).
-  At 800 px Mermaid shrinks every diagram to the text width, unreadably (review 2026-12-09); the redraw keeps
-  the natural size and scrolls sideways.
-  (ca. 1 hour 10 minutes)
-  - (proposal, owner to decide) Generate these diagrams from a shared SdWa5 PHP library rather than by hand
-    (owner, 2026-12-09: the hardware, music math and logic are the same across all SdWa5 projects). It would
-    hold a device and port model read from the `sdwa5-3d` specs, a patch model (which output feeds which
-    input, amplifier channel and cabinet), the Graphviz renderer above, and the audio math now split between
-    `App\Filter`, `App\Tuning\RigGeometry` here and `src/Signal/LimiterSetting.php` in `sdwa5-3d`. It
-    overlaps SIG-1, SIG-3 and SIG-9 of `sdwa5-3d/TODO.md`, which plan the signal chain schema there. Open:
-    new repository `SdWa5/rig` (recommended, both projects depend on it) or inside `sdwa5-3d` (data already
-    there, but dsp would pull in the Blender pipeline). The hand-drawn diagrams keep drifting apart because the
-    domain rules live in nobody's code (owner, 2026-12-09: a modeling issue). Fixed by hand on 2026-12-09: the
-    bench and home diagrams merged several amplifiers and cabinets into one box, the bench bridge linked to the
-    DSP cell instead of the 8x8 device, and the 8x8 is a frame on the bench but a single box at the event. The
-    model would fix them as rules: a device is a frame or a box by its parts, a control link ends at the device,
-    one box per amplifier and per cabinet, and the same column per device type (ca. 4 Stunden 25 Minuten)
+- (proposal) Finish the routing model of 1.20.0. One node per speaker cabinet, each on its amplifier channel,
+  which is 22 at the event (owner, 2026-12-09), and the column headers above each diagram instead of under it,
+  where Graphviz 2.42 puts the header band whichever way it is chained (measured 2026-12-09). In the bench view
+  the label of the arecord USB link sits on the 8x8 frame title (ca. 1 Stunde)
+- (proposal) Frames that collapse and open by click on the Routing tab: Cytoscape.js, cytoscape-elk and
+  cytoscape-expand-collapse from the CDN, fed from `docs/routing/*.yaml`; the static views stay for GitHub
+  (ca. 1 Stunde 30 Minuten)
+- (proposal, owner to decide) Generate the routing diagrams from a shared SdWa5 PHP library rather than by hand
+  (owner, 2026-12-09: the hardware, music math and logic are the same across all SdWa5 projects). It would
+  hold a device and port model read from the `sdwa5-3d` specs, a patch model (which output feeds which
+  input, amplifier channel and cabinet), the routing model of dsp 1.20.0, and the audio math now split between
+  `App\Filter`, `App\Tuning\RigGeometry` here and `src/Signal/LimiterSetting.php` in `sdwa5-3d`. It
+  overlaps SIG-1, SIG-3 and SIG-9 of `sdwa5-3d/TODO.md`, which plan the signal chain schema there. Open:
+  new repository `SdWa5/rig` (recommended, both projects depend on it) or inside `sdwa5-3d` (data already
+  there, but dsp would pull in the Blender pipeline). The hand-drawn diagrams keep drifting apart because the
+  domain rules live in nobody's code (owner, 2026-12-09: a modeling issue). Fixed by hand on 2026-12-09: the
+  bench and home diagrams merged several amplifiers and cabinets into one box, the bench bridge linked to the
+  DSP cell instead of the 8x8 device, and the 8x8 is a frame on the bench but a single box at the event. The
+  model would fix them as rules: a device is a frame or a box by its parts, a control link ends at the device,
+  one box per amplifier and per cabinet, and the same column per device type. The model and Graphviz writer
+  exist since 1.20.0 in `App\Routing` and `docs/routing/*.yaml`; the library would move them. Their node labels
+  copy names, counts and RMS ratings that `DeviceSpec` of `sdwa5-3d` holds, and the system frames SdWa5, PSL
+  and Innschleife are its `owner` directories; `sdwa5-3d` also has the PSL and Innschleife cabinets, but no
+  amplifier, DSP, mixer or XDJ-RR specs (checked 2026-12-09). A `spec:` key per node would derive the labels
+  once dsp can read the specs (ca. 4 Stunden 25 Minuten)
 - (proposal) A Markdown version of every docs tab, so GitHub and agents read the same pages as the browser
   (owner, 2026-12-08). `routing.md` and `measurements.md` exist; `home-rig.html` is hand-written and
   `home-sessions.html` comes from `sdwa5-dsp:session-report` without a Markdown twin. Move the two rig SVGs into

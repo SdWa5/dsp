@@ -1,0 +1,49 @@
+digraph rig {
+    graph [rankdir=LR, newrank=true, compound=true, bgcolor=transparent, nodesep=0.3, ranksep=0.6, fontname="Helvetica"];
+    node [shape=box, style=rounded, fontname="Helvetica", fontsize=11];
+    edge [fontname="Helvetica", fontsize=9];
+
+    subgraph cluster_headers {
+        style=invis;
+        "column 0" [label=<<B>Source</B>>, shape=plaintext, fontsize=12];
+        "column 1" [label=<<B>Input channel</B>>, shape=plaintext, fontsize=12];
+        "column 2" [label=<<B>Routing</B>>, shape=plaintext, fontsize=12];
+        "column 3" [label=<<B>Output channel</B>>, shape=plaintext, fontsize=12];
+        "column 4" [label=<<B>Dynamics</B>>, shape=plaintext, fontsize=12];
+        "column 5" [label=<<B>Output</B>>, shape=plaintext, fontsize=12];
+        "column 6" [label=<<B>Destination</B>>, shape=plaintext, fontsize=12];
+    }
+    "column 0" -> "column 1" -> "column 2" -> "column 3" -> "column 4" -> "column 5" -> "column 6" [style=invis, weight=1000];
+
+    "tone" [label=<Test tone<BR/>generator>];
+    "input" [label=<Input<BR/>signal>];
+    "gain" [label=<Input gain>];
+    "mute" [label=<Input mute>];
+    "matrix" [label=<Routing<BR/>matrix>];
+    "chain" [label=<Filters, delay,<BR/>polarity>];
+    "outgain" [label=<Output gain>];
+    "comp" [label=<Compressor<BR/>and limiter>];
+    "output" [label=<Output>];
+    "dest" [label=<Output<BR/>signal>];
+
+    { rank=same; "column 0"; "tone"; "input"; }
+    "tone" -> "input" [style=invis];
+    { rank=same; "column 1"; "gain"; "mute"; }
+    "gain" -> "mute" [style=invis];
+    { rank=same; "column 2"; "matrix"; }
+    { rank=same; "column 3"; "chain"; "outgain"; }
+    "chain" -> "outgain" [style=invis];
+    { rank=same; "column 4"; "comp"; }
+    { rank=same; "column 5"; "output"; }
+    { rank=same; "column 6"; "dest"; }
+
+    "tone" -> "gain" [tailport=e, headport=w];
+    "input" -> "gain" [tailport=e, headport=w];
+    "gain" -> "mute";
+    "mute" -> "matrix" [tailport=e, headport=w];
+    "matrix" -> "chain" [tailport=e, headport=w];
+    "chain" -> "outgain";
+    "outgain" -> "comp" [tailport=e, headport=w];
+    "comp" -> "output" [tailport=e, headport=w];
+    "output" -> "dest" [tailport=e, headport=w];
+}

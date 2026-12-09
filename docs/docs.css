@@ -44,6 +44,8 @@ html{scroll-padding-top:56px}
 .tabs a[aria-current=page]{background:var(--bg);opacity:1}
 .md > :not(pre:has(> code.language-mermaid)){max-width:860px}
 .md pre{overflow-x:auto;padding:10px;background:var(--line)}
+.md > p:has(> img[src^="routing/"]){max-width:none;overflow-x:auto;position:relative;left:50%;transform:translateX(-50%);width:calc(100vw - 60px)}
+.md img[src^="routing/"]{max-width:none;display:block;margin:0 auto}
 .md pre:has(> code.language-mermaid){background:none;position:relative;left:50%;transform:translateX(-50%);width:min(1300px,calc(100vw - 60px))}
 .md h2{margin-top:1.6em}.md > h2:first-child{margin-top:0}
 img{max-width:100%;height:auto}

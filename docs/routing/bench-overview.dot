@@ -1,0 +1,59 @@
+digraph rig {
+    graph [rankdir=LR, newrank=true, compound=true, bgcolor=transparent, nodesep=0.3, ranksep=0.6, fontname="Helvetica"];
+    node [shape=box, style=rounded, fontname="Helvetica", fontsize=11];
+    edge [fontname="Helvetica", fontsize=9];
+
+    subgraph cluster_headers {
+        style=invis;
+        "column 0" [label=<<B>Computer</B>>, shape=plaintext, fontsize=12];
+        "column 1" [label=<<B>Source</B>>, shape=plaintext, fontsize=12];
+        "column 2" [label=<<B>Processor</B>>, shape=plaintext, fontsize=12];
+        "column 3" [label=<<B>AD/DA converter</B>>, shape=plaintext, fontsize=12];
+        "column 4" [label=<<B>Amplifier</B>>, shape=plaintext, fontsize=12];
+        "column 5" [label=<<B>Transducer</B>>, shape=plaintext, fontsize=12];
+        "column 6" [label=<<B>Acoustics</B>>, shape=plaintext, fontsize=12];
+    }
+    "column 0" -> "column 1" -> "column 2" -> "column 3" -> "column 4" -> "column 5" -> "column 6" [style=invis, weight=1000];
+
+    "computer" [label=<Notebook>];
+    "box8x8" [label=<t.racks 8x8 Matrix>];
+    "umc" [label=<Behringer UMC1820>];
+    "tip" [label=<Tulun TIP10000q>];
+    "mm1" [label=<GISEN MM14K #1>];
+    "mm4" [label=<GISEN MM14K #4>];
+    "a18amp" [label=<Amplifier<BR/>not noted>];
+    "tec" [label=<Tecnare L<BR/>woofer, horn>];
+    "flexy" [label=<Flexy>];
+    "skram" [label=<SKRAM>];
+    "a18" [label=<Achenbach 18>];
+    "mics" [label=<2 × Behringer<BR/>ECM8000>];
+    "room" [label=<Room>];
+
+    { rank=same; "column 0"; "computer"; }
+    { rank=same; "column 1"; }
+    { rank=same; "column 2"; "box8x8"; }
+    { rank=same; "column 3"; "umc"; }
+    { rank=same; "column 4"; "tip"; "mm1"; "mm4"; "a18amp"; }
+    "tip" -> "mm1" -> "mm4" -> "a18amp" [style=invis];
+    { rank=same; "column 5"; "tec"; "flexy"; "skram"; "a18"; "mics"; }
+    "tec" -> "flexy" -> "skram" -> "a18" -> "mics" [style=invis];
+    { rank=same; "column 6"; "room"; }
+
+    "computer" -> "box8x8" [tailport=e, headport=w, label=<USB>, style=dashed];
+    "box8x8" -> "tip" [tailport=e, headport=w, label=<Out1, Out2>];
+    "box8x8" -> "mm1" [tailport=e, headport=w, label=<Out3>];
+    "box8x8" -> "mm4" [tailport=e, headport=w, label=<Out4>];
+    "box8x8" -> "a18amp" [tailport=e, headport=w, label=<Out6>];
+    "tip" -> "tec" [tailport=e, headport=w, label=<ch 1 woofer<BR/>ch 2 horn>];
+    "mm1" -> "flexy" [tailport=e, headport=w, label=<channel A>];
+    "mm4" -> "skram" [tailport=e, headport=w];
+    "a18amp" -> "a18" [tailport=e, headport=w];
+    "tec" -> "room" [tailport=e, headport=w];
+    "flexy" -> "room" [tailport=e, headport=w];
+    "skram" -> "room" [tailport=e, headport=w];
+    "a18" -> "room" [tailport=e, headport=w];
+    "room" -> "mics" [constraint=false, tailport=w, headport=e];
+    "mics" -> "umc" [constraint=false, tailport=w, headport=e, label=<IN1, IN2>];
+    "box8x8" -> "umc" [tailport=e, headport=w, label=<OUT7 to IN5<BR/>OUT6 to IN6>];
+    "umc" -> "computer" [constraint=false, tailport=w, headport=e, label=<USB>];
+}
