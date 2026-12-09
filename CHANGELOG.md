@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- `docs/routing.md`: the intro names the 8x8 frame and three rigs, the bench text the 8x8 frame over source and
+  processor.
+
 ### Changed
 
 - `docs/routing.md`: the home and bench diagrams start at a Source column, the software pink noise and the

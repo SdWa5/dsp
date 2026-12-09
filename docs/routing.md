@@ -5,7 +5,7 @@ The signal paths of the rigs this repository measures with, drawn after the
 A box is a device or a function, a solid arrow carries audio and a dotted arrow carries control. Each column holds
 one device type, so a box of the same purpose sits in the same place in every diagram, and the signal goes out
 along the top row and comes back along the bottom row. A frame holds the boxes of one device, named in italics
-inside it: the notebook in both rigs. The page is the source of `routing.html`; after an edit
+inside it: the notebook in every rig and the 8x8 on the bench. The page is the source of `routing.html`; after an edit
 run `ddev exec bin/console sdwa5-dsp:render-docs`.
 
 ## Home laptop rig
@@ -85,7 +85,8 @@ block-beta
 
 The measurements of 2026-09-28 and 29 ([Setup](measurements.md#setup)). Output 8 of the rack's panel has a
 broken connection, so OUT6 is the reference loopback (B1). The amplifiers were on for the speaker tests only.
-The 8x8 converts on its own outputs, so it is one box in the processor column. The notes do not say which
+The 8x8 makes its own test tone and converts on its own outputs, so its frame spans the source and processor
+columns. The notes do not say which
 amplifier drove the Achenbach 18 on Out6, most likely a TIP10000q channel.
 
 ```mermaid
