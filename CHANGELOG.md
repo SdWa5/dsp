@@ -26,7 +26,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `docs/routing.md`: in every rig diagram the arrows carry the ports and channels (USB, OUT, IN, Front Mic in,
   channel 1), the boxes only the devices.
 - `docs/routing.md`: arrows name both ends where the patch records them (OUT5, OUT6 to IN_A, IN_B; Out1, Out2 to
-  ch 1, ch 2; TIP10000q ch 1+2 and 3+4 on one NL4 per Tecnare).
+  ch 1, ch 2 and on to the Rotel's AV/AUX; TIP10000q ch 1+2 and 3+4 on one NL4 per Tecnare).
 - `docs/routing.md`: device boxes name maker and model; the event diagram gives each cabinet's RMS rating and
   the kW each amplifier feeds, 34.30 kW in all.
 - `docs/routing.md`: the event diagram starts at the DJ mixer on IN3 and IN4; the mics are two Behringer ECM8000.
