@@ -849,7 +849,7 @@ final class SessionReport
 
         return self::chart(
             new XAxis(data: $ticks, title: 'Hz', minValue: $from, maxValue: $to, annotations: $annotations, formatter: fn (float $x): string => SessionReport::hz($x)),
-            new YAxis(title: $unit, minValue: $min, maxValue: $max, characterSize: 8, annotations: $yAnnotations, formatter: fn (float $v): string => SessionReport::number($v)),
+            new YAxis(title: $unit, minValue: $min, maxValue: $max, characterSize: 8, labelMargin: self::labelMargin($min, $max, $steps), annotations: $yAnnotations, formatter: fn (float $v): string => SessionReport::number($v)),
             [...$bands, new Lines($lines)],
             $steps,
             $height,
@@ -931,7 +931,7 @@ final class SessionReport
 
         return self::render(
             new XAxis(data: array_map('floatval', array_keys($names)), title: 'take', minValue: -0.5, maxValue: \count($names) - 0.5, formatter: $label, fontSize: 11),
-            new YAxis(title: $unit, minValue: $low, maxValue: $high, characterSize: 8, formatter: fn (float $v): string => SessionReport::number($v)),
+            new YAxis(title: $unit, minValue: $low, maxValue: $high, characterSize: 8, labelMargin: self::labelMargin($low, $high, $steps), formatter: fn (float $v): string => SessionReport::number($v)),
             [...$bands, new Lines(array_map(static fn (array $points): Line => new Line($points, size: 0), array_filter($series)))],
             $steps,
         );
@@ -996,6 +996,17 @@ final class SessionReport
         $hz = 10 ** $x;
 
         return $hz >= 1000 ? self::number(round($hz / 100) / 10).'k' : (string) round($hz);
+    }
+
+    /**
+     * Extra left margin for the widest y label. maantje/charts sizes the margin from the label of the maximum
+     * only, so on a 0 to 1 axis the title "γ²" lands on the label "0.6".
+     */
+    private static function labelMargin(float $min, float $max, int $steps): int
+    {
+        $widths = array_map(static fn (int $i): int => \strlen(self::number($min + ($max - $min) * $i / max(1, $steps))), range(0, max(1, $steps)));
+
+        return (max($widths) - \strlen(self::number($max))) * 8;
     }
 
     public static function number(float $value): string
