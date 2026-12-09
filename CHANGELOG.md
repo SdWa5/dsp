@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.20.1] - 2026-12-09
+
+### Fixed
+
+- Session plots: y-axis titles no longer overlap the widest tick label, such as "γ²" on "0.6" in Mic channels.
+- Rig geometry: the labels "carpet" and "52.3" no longer touch the "84" dimension and the notebook mic ring.
+
+### Added
+
+- TODO: upstream report of the `maantje/charts` margin bug (proposal).
+
 ## [1.20.0] - 2026-12-09
 
 ### Added

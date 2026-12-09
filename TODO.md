@@ -251,6 +251,9 @@ also postponed. Any additional form proven to need a connection belongs here.
 
 ## Automation
 
+- (proposal) Report upstream to `maantje/charts` 0.10.0 with a PR: `YAxis` sizes the left margin from the label
+  of the maximum only (`src/YAxis.php:44`), so on a 0 to 1 axis the title lands on the label "0.6".
+  `SessionReport::labelMargin()` works around it since 1.20.1 and goes once a release fixes it (ca. 15 Minuten)
 - (proposal) Finish the routing model of 1.20.0. One node per speaker cabinet, each on its amplifier channel,
   which is 22 at the event (owner, 2026-12-09), and the column headers above each diagram instead of under it,
   where Graphviz 2.42 puts the header band whichever way it is chained (measured 2026-12-09). In the bench view
