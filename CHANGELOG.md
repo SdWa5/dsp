@@ -48,7 +48,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Krampustek 2026-12-19 diagram: DJ controller, Korg Electribe and other sources play into a live mixer, the
   mixer into the PSL stagebox, and the stagebox feeds the 8x8, the PSL DSP and the Innschleife DSP, each system
   with its amplifiers and speakers, without the Achenbach 18; Mixer and System processor columns keep the
-  arrows clear of the boxes.
+  arrows clear of the boxes; SdWa5's boxes carry a blue border.
 - `TODO.md`: the shared SdWa5 library proposal names the diagram inconsistencies of 2026-12-09 and the domain
   rules a model would enforce.
 

@@ -349,7 +349,7 @@ DSP, amplifiers and speakers; their models, counts and the stagebox outputs are 
 carry the system name instead of a frame. The stagebox is mainly a processor with AD/DA converters, and PSL
 controls it wirelessly from a computer of its own; the VIM3 does not control it. The live mixer gets a column of
 its own, and the processors take two, the stagebox under Processor and the DSP of each system under System
-processor, so the stagebox arrows cross no box. PSL's control computer is not drawn yet; the Graphviz redraw in <code>TODO.md</code> adds it. The Achenbach 18 stays home. The rest is the MARK Salzburg patch above.</p>
+processor, so the stagebox arrows cross no box. PSL's control computer is not drawn yet; the Graphviz redraw in <code>TODO.md</code> adds it. Boxes with a blue border are SdWa5's; a frame around them waits for the Graphviz redraw too. The Achenbach 18 stays home. The rest is the MARK Salzburg patch above.</p>
 <pre><code class="language-mermaid">block-beta
     %% Layout as the bench rig diagram: every top-level item is a block group, the header groups get the height of
     %% the box groups below them, and leading breaks push each header down to its frame.
@@ -458,6 +458,8 @@ processor, so the stagebox arrows cross no box. PSL's control computer is not dr
     classDef devicename fill:none,stroke:none,font-style:italic
     class kcomputer device
     class kpc devicename
+    classDef sdwa5 stroke:#257de0,stroke-width:2px
+    class kbridge,krec,kdsp,kdcx,kmm13,kmm4,ktip,kflexy,kskram,ktec,kumc,kmics sdwa5
 </code></pre>
 </div></main>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@12.3.0/dist/mermaid.min.js" integrity="sha384-HHW54r639fK42Ip0coGF3mz8oSiGn0eEoWNTLs75X7H63pLSDBa0Tqs0RwGmLlXE" crossorigin="anonymous"></script>

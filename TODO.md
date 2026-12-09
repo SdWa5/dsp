@@ -263,7 +263,8 @@ also postponed. Any additional form proven to need a connection belongs here.
   It also wants, in the home diagram, the pink noise source and LaptopRig in a software frame of their
   own inside the Notebook frame (2026-12-09). In the Krampustek diagram the PSL stagebox, mainly a processor
   with AD/DA, belongs in the Processor column with PSL's wireless control computer outside the VIM3 frame,
-  and PSL and Innschleife get system frames (2026-12-09).
+  and SdWa5, PSL and Innschleife get system frames across their columns; the SdWa5 boxes carry a blue border
+  until then, because nested blocks collapse the block-beta grid (2026-12-09).
   At 800 px Mermaid shrinks every diagram to the text width, unreadably (review 2026-12-09); the redraw keeps
   the natural size and scrolls sideways.
   (ca. 1 hour 10 minutes)

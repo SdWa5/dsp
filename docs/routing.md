@@ -358,7 +358,7 @@ DSP, amplifiers and speakers; their models, counts and the stagebox outputs are 
 carry the system name instead of a frame. The stagebox is mainly a processor with AD/DA converters, and PSL
 controls it wirelessly from a computer of its own; the VIM3 does not control it. The live mixer gets a column of
 its own, and the processors take two, the stagebox under Processor and the DSP of each system under System
-processor, so the stagebox arrows cross no box. PSL's control computer is not drawn yet; the Graphviz redraw in `TODO.md` adds it. The Achenbach 18 stays home. The rest is the MARK Salzburg patch above.
+processor, so the stagebox arrows cross no box. PSL's control computer is not drawn yet; the Graphviz redraw in `TODO.md` adds it. Boxes with a blue border are SdWa5's; a frame around them waits for the Graphviz redraw too. The Achenbach 18 stays home. The rest is the MARK Salzburg patch above.
 
 ```mermaid
 block-beta
@@ -469,4 +469,6 @@ block-beta
     classDef devicename fill:none,stroke:none,font-style:italic
     class kcomputer device
     class kpc devicename
+    classDef sdwa5 stroke:#257de0,stroke-width:2px
+    class kbridge,krec,kdsp,kdcx,kmm13,kmm4,ktip,kflexy,kskram,ktec,kumc,kmics sdwa5
 ```
