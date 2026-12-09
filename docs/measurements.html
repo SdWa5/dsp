@@ -1489,8 +1489,9 @@ measured by tape. Every reading lives in <a href="../tests/fixtures/home-bose/ge
 with one standard deviation and its basis: <code>stated</code> by the owner, <code>assumed</code> from the tape, or <code>planned</code> and not
 yet measured. A missing reading has the value <code>null</code>. The file also lists the assumptions behind the derived
 values, such as boxes flush with the table edges.</p>
-<pre><code class="language-bash">bin/console sdwa5-dsp:rig-geometry          # measured, derived with uncertainty, checks
-bin/console sdwa5-dsp:rig-geometry --json   # the same for scripts
+<pre><code class="language-bash">bin/console sdwa5-dsp:rig-geometry                              # measured, derived with uncertainty, checks
+bin/console sdwa5-dsp:rig-geometry --json                       # the same for scripts
+bin/console sdwa5-dsp:rig-geometry --page=docs/home-rig.html    # the Values table of home-rig.html
 </code></pre>
 <p><code>App\Tuning\RigGeometry</code> derives woofer spacing and height, mic distances and angle, the reflection delays of
 floor, ceiling and the four walls, and the first room modes. Uncertainty propagates to first order with
@@ -1498,7 +1499,7 @@ independent readings. Checks compare two ways to the same length, such as table 
 box front, and fail beyond twice their combined uncertainty; the command then exits 1. The check caught a table
 depth read 30 cm off on 2026-12-08. Any reading that changes, such as a moved box or the mic readings after
 setup, is updated in the file first, and the derived values are taken from the command, not computed by hand.</p>
-<p><a href="home-rig.html"><code>home-rig.html</code></a> draws the rig to scale as a top view and a side view, with the couch, the carpet,
+<p><a href="home-rig.html">Rig geometry</a> draws the rig to scale as a top view and a side view, with the couch, the carpet,
 the mic zone and the readings still missing. It is drawn by hand from the fixture, so it is updated together with
 the fixture, and the command's values take precedence when the two disagree. The mic zone comes from a sweep of
 the first reflection over mic positions on the centre line. Between 70 and 110 cm in front of the box fronts and
@@ -1523,7 +1524,7 @@ ddev exec vendor/bin/phpunit tests/Tuning/HomeBoseTest.php
 tools/take-fixture.sh tests/fixtures/home-bose var/tuning/a3-cut.json
 </code></pre>
 <p>The derived JSON of all 17 takes is in <code>tests/fixtures/home-bose/</code>, and <code>HomeBoseTest</code> checks it.
-<a href="home-sessions.html"><code>home-sessions.html</code></a> plots them: repeatability, the planted cut, the arrivals by onset and
+<a href="home-sessions.html">Session plots</a> plots them: repeatability, the planted cut, the arrivals by onset and
 by peak, and the align solution per take. Frequency responses are smoothed to 1/12 octave from the 1/48-octave
 points of each shot and drawn from 20 Hz to 20 kHz, faded outside the evaluated range; the line is the mean in dB of the takes, the band
 their ±1 SD band (sample standard deviation, n − 1), and a zoom chart under each shows the evaluated range. The

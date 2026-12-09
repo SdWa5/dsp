@@ -13,9 +13,6 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-
 h1,h2{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.05;text-wrap:balance;margin:0 0 .4em}
 h1{font-size:clamp(30px,4.5vw,46px)}h2{font-size:22px;margin-top:0}
 .wrap{max-width:1240px;margin:0 auto}
-.kpis{display:flex;flex-wrap:wrap;gap:12px 40px;margin-top:18px}
-.kpi b{display:block;font:700 clamp(26px,3.4vw,36px)/1.1 "Space Grotesk",sans-serif}
-.kpi span{opacity:.75;font-size:14px}
 .views{display:grid;grid-template-columns:minmax(0,860px);gap:24px}
 figure{margin:0}figure svg{width:100%;height:auto;display:block;color:var(--ink)}
 figcaption{color:var(--mute);font-size:14px;margin-top:8px}

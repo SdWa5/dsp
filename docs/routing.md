@@ -14,7 +14,7 @@ Home sessions A and B of the tuning plan (take JSON `rig laptop`, map `out1` to 
 2). The bridge runs on the simulated 8x8. `LaptopRig` applies each output's filters, polarity, delay and gain by
 `Chain::output()`, without the compressor, and plays and records through the notebook's sound card
 `plughw:CARD=PCH,DEV=0`. `arecord` captures both channels of the Front Mic jack; channel 1 is analysed, and
-channel 2 carries the same capsule. The geometry is on [`home-rig.html`](home-rig.html).
+channel 2 carries the same capsule. The geometry is on the [Rig geometry](home-rig.html) tab.
 
 ```mermaid
 block-beta
