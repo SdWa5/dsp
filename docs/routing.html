@@ -218,11 +218,16 @@ the UMC1820 as the reference, the default of <code>sdwa5-dsp:tune --rig=device</
         columns 9
         edsp[&quot;8x8&lt;br&gt;OUT1/OUT2 bus loop&lt;br&gt;to IN1/IN2&quot;]
         space:3
-        emm[&quot;MM14K #1 to #4&quot;]
+        emm13[&quot;MM14K #1 to #3&quot;]
         space
-        esub[&quot;Flexy, SKRAM&quot;]
+        eflexy[&quot;Flexy&quot;]
         space
         eroom[&quot;Room / open air&quot;]
+        space:4
+        emm4[&quot;MM14K #4&quot;]
+        space
+        eskram[&quot;SKRAM&quot;]
+        space:2
         space:4
         eachamp[&quot;Achenbach amp&lt;br&gt;M60D or MM14K&quot;]
         space
@@ -243,14 +248,17 @@ the UMC1820 as the reference, the default of <code>sdwa5-dsp:tune --rig=device</
     end
 
     ebridge -.-&gt; edsp
-    edsp -- &quot;OUT3, OUT4&quot; --&gt; emm
+    edsp -- &quot;OUT3&quot; --&gt; emm13
+    edsp -- &quot;OUT4&quot; --&gt; emm4
     edsp --&gt; edcx
     edcx --&gt; etip
     edsp -- &quot;OUT8&quot; --&gt; eachamp
-    emm --&gt; esub
+    emm13 --&gt; eflexy
+    emm4 --&gt; eskram
     etip --&gt; etec
     eachamp --&gt; ea18
-    esub --&gt; eroom
+    eflexy --&gt; eroom
+    eskram --&gt; eroom
     etec --&gt; eroom
     ea18 --&gt; eroom
     eroom --&gt; emics

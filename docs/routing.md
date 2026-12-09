@@ -221,11 +221,16 @@ block-beta
         columns 9
         edsp["8x8<br>OUT1/OUT2 bus loop<br>to IN1/IN2"]
         space:3
-        emm["MM14K #1 to #4"]
+        emm13["MM14K #1 to #3"]
         space
-        esub["Flexy, SKRAM"]
+        eflexy["Flexy"]
         space
         eroom["Room / open air"]
+        space:4
+        emm4["MM14K #4"]
+        space
+        eskram["SKRAM"]
+        space:2
         space:4
         eachamp["Achenbach amp<br>M60D or MM14K"]
         space
@@ -246,14 +251,17 @@ block-beta
     end
 
     ebridge -.-> edsp
-    edsp -- "OUT3, OUT4" --> emm
+    edsp -- "OUT3" --> emm13
+    edsp -- "OUT4" --> emm4
     edsp --> edcx
     edcx --> etip
     edsp -- "OUT8" --> eachamp
-    emm --> esub
+    emm13 --> eflexy
+    emm4 --> eskram
     etip --> etec
     eachamp --> ea18
-    esub --> eroom
+    eflexy --> eroom
+    eskram --> eroom
     etec --> eroom
     ea18 --> eroom
     eroom --> emics
