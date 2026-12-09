@@ -261,7 +261,9 @@ also postponed. Any additional form proven to need a connection belongs here.
   ends with a script after Mermaid renders was rejected as a hack. The owner also wants one box per speaker
   cabinet in every routing diagram (2026-12-09), each on its amplifier channel, which is 22 at the event.
   It also wants, in the home diagram, the pink noise source and LaptopRig in a software frame of their
-  own inside the Notebook frame (2026-12-09).
+  own inside the Notebook frame (2026-12-09). In the Krampustek diagram the PSL stagebox, mainly a processor
+  with AD/DA, belongs in the Processor column with PSL's wireless control computer outside the VIM3 frame,
+  and PSL and Innschleife get system frames (2026-12-09).
   At 800 px Mermaid shrinks every diagram to the text width, unreadably (review 2026-12-09); the redraw keeps
   the natural size and scrolls sideways.
   (ca. 1 hour 10 minutes)

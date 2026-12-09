@@ -354,7 +354,11 @@ Krampustek runs on 2026-12-19 together with PSL and Innschleife (owner, 2026-12-
 mixer, the mixer into the stagebox of the PSL system, and the stagebox feeds the DSPs of all three systems: the
 8x8 of SdWa5, the PSL DSP and the Innschleife DSP. PSL brings stagebox, DSP, amplifiers and speakers, Innschleife
 DSP, amplifiers and speakers; their models, counts and the stagebox outputs are not known yet, so their boxes
-carry the system name instead of a frame. The Achenbach 18 stays home. The rest is the MARK Salzburg patch above.
+carry the system name instead of a frame. The stagebox is mainly a processor with AD/DA converters, and PSL
+controls it wirelessly from a computer of its own; the VIM3 does not control it. It sits in the AD/DA column
+only because Mermaid draws every arrow straight from centre to centre, so arrows to the three DSPs from the
+Processor column would cross the 8x8 and the DCX2496; the Graphviz redraw in `TODO.md` puts it in Processor with
+its control computer. The Achenbach 18 stays home. The rest is the MARK Salzburg patch above.
 
 ```mermaid
 block-beta
@@ -383,7 +387,7 @@ block-beta
         space
         kmix["DJ mixer"]
         space
-        kstage["PSL<br>stagebox"]
+        kstage["PSL stagebox<br>processor, AD/DA<br>wireless control"]
         space:6
         space:2
         kdsp["t.racks 8x8 Matrix<br>OUT1/OUT2 bus loop<br>to IN1/IN2"]
