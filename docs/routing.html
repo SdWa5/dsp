@@ -341,26 +341,27 @@ and crossovers per output are in <a href="https://github.com/SdWa5/3d/blob/main/
 for 2026-12-19 the tuning sets them. The amplifier boxes carry no rating: the MM14K's 14 kW is for bridged mode at 4 Ω, and
 no rating at these loads is recorded for the MM14K, the M60D or the TIP10000q.</p>
 <h3 id="krampustek-2026-12-19">Krampustek 2026-12-19</h3>
-<p>Krampustek runs on 2026-12-19 together with PSL and Innschleife (owner, 2026-12-09). The DJ plays into a DJ
-mixer, the mixer into the stagebox of the PSL system, and the stagebox feeds the DSPs of all three systems: the
+<p>Krampustek runs on 2026-12-19 together with PSL and Innschleife (owner, 2026-12-09). The DJ controller, the Korg
+Electribe ESX-1 and EMX-1 and other sources play into a live mixer at the DJ booth, the mixer into the stagebox
+of the PSL system, and the stagebox feeds the DSPs of all three systems: the
 8x8 of SdWa5, the PSL DSP and the Innschleife DSP. PSL brings stagebox, DSP, amplifiers and speakers, Innschleife
 DSP, amplifiers and speakers; their models, counts and the stagebox outputs are not known yet, so their boxes
 carry the system name instead of a frame. The stagebox is mainly a processor with AD/DA converters, and PSL
-controls it wirelessly from a computer of its own; the VIM3 does not control it. Here the processors take two
-columns, the DJ mixer and the stagebox under Processor and the DSP of each system under System processor, so
-the stagebox arrows cross no box. PSL's control computer is not drawn yet; the Graphviz redraw in <code>TODO.md</code> adds it. The Achenbach 18 stays home. The rest is the MARK Salzburg patch above.</p>
+controls it wirelessly from a computer of its own; the VIM3 does not control it. The live mixer gets a column of
+its own, and the processors take two, the stagebox under Processor and the DSP of each system under System
+processor, so the stagebox arrows cross no box. PSL's control computer is not drawn yet; the Graphviz redraw in <code>TODO.md</code> adds it. The Achenbach 18 stays home. The rest is the MARK Salzburg patch above.</p>
 <pre><code class="language-mermaid">block-beta
     %% Layout as the bench rig diagram: every top-level item is a block group, the header groups get the height of
     %% the box groups below them, and leading breaks push each header down to its frame.
-    columns 13
+    columns 15
     block:khleft:1
         columns 1
         khC[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Computer&quot;]
     end
     space
-    block:khright:13
-        columns 13
-        khS[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Source&quot;] space khP[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Processor&quot;] space khP2[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;System processor&quot;] space khV[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;AD/DA converter&quot;] space khA[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Amplifier&quot;] space khT[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Transducer&quot;] space khR[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Acoustics&quot;]
+    block:khright:15
+        columns 15
+        khS[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Source&quot;] space khM[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Mixer&quot;] space khP[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Processor&quot;] space khP2[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;System processor&quot;] space khV[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;AD/DA converter&quot;] space khA[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Amplifier&quot;] space khT[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Transducer&quot;] space khR[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Acoustics&quot;]
     end
     block:kcomputer:1
         columns 1
@@ -369,9 +370,9 @@ the stagebox arrows cross no box. PSL's control computer is not drawn yet; the G
         krec[&quot;arecord&lt;br&gt;48 kHz&quot;]
     end
     space
-    block:kopen:13
-        columns 13
-        space:4
+    block:kopen:15
+        columns 15
+        space:6
         kdsp[&quot;t.racks 8x8 Matrix&lt;br&gt;OUT1/OUT2 bus loop&lt;br&gt;to IN1/IN2&quot;]
         space:3
         kmm13[&quot;GISEN MM14K, 32 dB&lt;br&gt;#1 → #2 → #3&lt;br&gt;input linked through&quot;]
@@ -379,15 +380,16 @@ the stagebox arrows cross no box. PSL's control computer is not drawn yet; the G
         kflexy[&quot;12 × Flexy&lt;br&gt;1.80 kW, 8 Ω each&quot;]
         space
         kroom[&quot;Room / open air&quot;]
-        kdj[&quot;DJ&quot;]
-        space
-        kmix[&quot;DJ mixer&quot;]
-        space:5
+        kdj[&quot;DJ controller&quot;]
+        space:9
         kmm4[&quot;GISEN MM14K #4&lt;br&gt;32 dB&quot;]
         space
         kskram[&quot;2 × SKRAM&lt;br&gt;1.80 kW, 8 Ω each&quot;]
         space:2
-        space:2
+        kesx[&quot;Korg Electribe&lt;br&gt;ESX-1, EMX-1&quot;]
+        space
+        kmix[&quot;Live mixer&lt;br&gt;at the DJ booth&quot;]
+        space
         kstage[&quot;PSL stagebox&lt;br&gt;processor, AD/DA&lt;br&gt;wireless control&quot;]
         space
         kdcx[&quot;Behringer DCX2496&quot;]
@@ -396,22 +398,23 @@ the stagebox arrows cross no box. PSL's control computer is not drawn yet; the G
         space
         ktec[&quot;2 × Tecnare M2122&lt;br&gt;1.55 kW each&lt;br&gt;LF 4 Ω, HF 8 Ω&quot;]
         space:2
-        space:4
+        kother[&quot;Other sources&quot;]
+        space:5
         kpsldsp[&quot;PSL DSP&quot;]
         space:3
         kpslamp[&quot;PSL&lt;br&gt;amplifiers&quot;]
         space
         kpslspk[&quot;PSL&lt;br&gt;speakers&quot;]
         space:2
-        space:4
+        space:6
         kinndsp[&quot;Innschleife DSP&quot;]
         space:3
         kinnamp[&quot;Innschleife&lt;br&gt;amplifiers&quot;]
         space
         kinnspk[&quot;Innschleife&lt;br&gt;speakers&quot;]
         space:2
-        space:13
-        space:6
+        space:15
+        space:8
         kumc[&quot;Behringer UMC1820&quot;]
         space:3
         kmics[&quot;2 × Behringer&lt;br&gt;ECM8000&quot;]
@@ -419,6 +422,8 @@ the stagebox arrows cross no box. PSL's control computer is not drawn yet; the G
     end
 
     kdj --&gt; kmix
+    kesx --&gt; kmix
+    kother --&gt; kmix
     kmix -- &quot;L, R&quot; --&gt; kstage
     kstage -- &quot;L, R&lt;br&gt;to IN3, IN4&quot; --&gt; kdsp
     kstage -- &quot;L, R&quot; --&gt; kpsldsp
@@ -448,7 +453,7 @@ the stagebox arrows cross no box. PSL's control computer is not drawn yet; the G
     classDef header fill:none,stroke:none,font-weight:bold
     classDef open fill:none,stroke:none
     classDef device fill:none,stroke:#888,stroke-width:2px
-    class khC,khS,khP,khP2,khV,khA,khT,khR header
+    class khC,khS,khM,khP,khP2,khV,khA,khT,khR header
     class kopen,khleft,khright open
     classDef devicename fill:none,stroke:none,font-style:italic
     class kcomputer device
