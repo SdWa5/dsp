@@ -346,22 +346,21 @@ mixer, the mixer into the stagebox of the PSL system, and the stagebox feeds the
 8x8 of SdWa5, the PSL DSP and the Innschleife DSP. PSL brings stagebox, DSP, amplifiers and speakers, Innschleife
 DSP, amplifiers and speakers; their models, counts and the stagebox outputs are not known yet, so their boxes
 carry the system name instead of a frame. The stagebox is mainly a processor with AD/DA converters, and PSL
-controls it wirelessly from a computer of its own; the VIM3 does not control it. It sits in the AD/DA column
-only because Mermaid draws every arrow straight from centre to centre, so arrows to the three DSPs from the
-Processor column would cross the 8x8 and the DCX2496; the Graphviz redraw in <code>TODO.md</code> puts it in Processor with
-its control computer. The Achenbach 18 stays home. The rest is the MARK Salzburg patch above.</p>
+controls it wirelessly from a computer of its own; the VIM3 does not control it. Here the processors take two
+columns, the DJ mixer and the stagebox under Processor and the DSP of each system under System processor, so
+the stagebox arrows cross no box. PSL's control computer is not drawn yet; the Graphviz redraw in <code>TODO.md</code> adds it. The Achenbach 18 stays home. The rest is the MARK Salzburg patch above.</p>
 <pre><code class="language-mermaid">block-beta
     %% Layout as the bench rig diagram: every top-level item is a block group, the header groups get the height of
     %% the box groups below them, and leading breaks push each header down to its frame.
-    columns 11
+    columns 13
     block:khleft:1
         columns 1
         khC[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Computer&quot;]
     end
     space
-    block:khright:11
-        columns 11
-        khS[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Source&quot;] space khP[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Processor&quot;] space khV[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;AD/DA converter&quot;] space khA[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Amplifier&quot;] space khT[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Transducer&quot;] space khR[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Acoustics&quot;]
+    block:khright:13
+        columns 13
+        khS[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Source&quot;] space khP[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Processor&quot;] space khP2[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;System processor&quot;] space khV[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;AD/DA converter&quot;] space khA[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Amplifier&quot;] space khT[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Transducer&quot;] space khR[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Acoustics&quot;]
     end
     block:kcomputer:1
         columns 1
@@ -370,15 +369,9 @@ its control computer. The Achenbach 18 stays home. The rest is the MARK Salzburg
         krec[&quot;arecord&lt;br&gt;48 kHz&quot;]
     end
     space
-    block:kopen:11
-        columns 11
-        kdj[&quot;DJ&quot;]
-        space
-        kmix[&quot;DJ mixer&quot;]
-        space
-        kstage[&quot;PSL stagebox&lt;br&gt;processor, AD/DA&lt;br&gt;wireless control&quot;]
-        space:6
-        space:2
+    block:kopen:13
+        columns 13
+        space:4
         kdsp[&quot;t.racks 8x8 Matrix&lt;br&gt;OUT1/OUT2 bus loop&lt;br&gt;to IN1/IN2&quot;]
         space:3
         kmm13[&quot;GISEN MM14K, 32 dB&lt;br&gt;#1 → #2 → #3&lt;br&gt;input linked through&quot;]
@@ -386,34 +379,39 @@ its control computer. The Achenbach 18 stays home. The rest is the MARK Salzburg
         kflexy[&quot;12 × Flexy&lt;br&gt;1.80 kW, 8 Ω each&quot;]
         space
         kroom[&quot;Room / open air&quot;]
-        space:6
+        kdj[&quot;DJ&quot;]
+        space
+        kmix[&quot;DJ mixer&quot;]
+        space:5
         kmm4[&quot;GISEN MM14K #4&lt;br&gt;32 dB&quot;]
         space
         kskram[&quot;2 × SKRAM&lt;br&gt;1.80 kW, 8 Ω each&quot;]
         space:2
         space:2
+        kstage[&quot;PSL stagebox&lt;br&gt;processor, AD/DA&lt;br&gt;wireless control&quot;]
+        space
         kdcx[&quot;Behringer DCX2496&quot;]
         space:3
         ktip[&quot;Tulun TIP10000q&lt;br&gt;26 dB&quot;]
         space
         ktec[&quot;2 × Tecnare M2122&lt;br&gt;1.55 kW each&lt;br&gt;LF 4 Ω, HF 8 Ω&quot;]
         space:2
-        space:2
+        space:4
         kpsldsp[&quot;PSL DSP&quot;]
         space:3
         kpslamp[&quot;PSL&lt;br&gt;amplifiers&quot;]
         space
         kpslspk[&quot;PSL&lt;br&gt;speakers&quot;]
         space:2
-        space:2
+        space:4
         kinndsp[&quot;Innschleife DSP&quot;]
         space:3
         kinnamp[&quot;Innschleife&lt;br&gt;amplifiers&quot;]
         space
         kinnspk[&quot;Innschleife&lt;br&gt;speakers&quot;]
         space:2
-        space:11
-        space:4
+        space:13
+        space:6
         kumc[&quot;Behringer UMC1820&quot;]
         space:3
         kmics[&quot;2 × Behringer&lt;br&gt;ECM8000&quot;]
@@ -450,7 +448,7 @@ its control computer. The Achenbach 18 stays home. The rest is the MARK Salzburg
     classDef header fill:none,stroke:none,font-weight:bold
     classDef open fill:none,stroke:none
     classDef device fill:none,stroke:#888,stroke-width:2px
-    class khC,khS,khP,khV,khA,khT,khR header
+    class khC,khS,khP,khP2,khV,khA,khT,khR header
     class kopen,khleft,khright open
     classDef devicename fill:none,stroke:none,font-style:italic
     class kcomputer device

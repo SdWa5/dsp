@@ -355,24 +355,23 @@ mixer, the mixer into the stagebox of the PSL system, and the stagebox feeds the
 8x8 of SdWa5, the PSL DSP and the Innschleife DSP. PSL brings stagebox, DSP, amplifiers and speakers, Innschleife
 DSP, amplifiers and speakers; their models, counts and the stagebox outputs are not known yet, so their boxes
 carry the system name instead of a frame. The stagebox is mainly a processor with AD/DA converters, and PSL
-controls it wirelessly from a computer of its own; the VIM3 does not control it. It sits in the AD/DA column
-only because Mermaid draws every arrow straight from centre to centre, so arrows to the three DSPs from the
-Processor column would cross the 8x8 and the DCX2496; the Graphviz redraw in `TODO.md` puts it in Processor with
-its control computer. The Achenbach 18 stays home. The rest is the MARK Salzburg patch above.
+controls it wirelessly from a computer of its own; the VIM3 does not control it. Here the processors take two
+columns, the DJ mixer and the stagebox under Processor and the DSP of each system under System processor, so
+the stagebox arrows cross no box. PSL's control computer is not drawn yet; the Graphviz redraw in `TODO.md` adds it. The Achenbach 18 stays home. The rest is the MARK Salzburg patch above.
 
 ```mermaid
 block-beta
     %% Layout as the bench rig diagram: every top-level item is a block group, the header groups get the height of
     %% the box groups below them, and leading breaks push each header down to its frame.
-    columns 11
+    columns 13
     block:khleft:1
         columns 1
         khC["<br><br><br><br><br><br><br><br><br><br>Computer"]
     end
     space
-    block:khright:11
-        columns 11
-        khS["<br><br><br><br><br><br><br><br><br><br>Source"] space khP["<br><br><br><br><br><br><br><br><br><br>Processor"] space khV["<br><br><br><br><br><br><br><br><br><br>AD/DA converter"] space khA["<br><br><br><br><br><br><br><br><br><br>Amplifier"] space khT["<br><br><br><br><br><br><br><br><br><br>Transducer"] space khR["<br><br><br><br><br><br><br><br><br><br>Acoustics"]
+    block:khright:13
+        columns 13
+        khS["<br><br><br><br><br><br><br><br><br><br>Source"] space khP["<br><br><br><br><br><br><br><br><br><br>Processor"] space khP2["<br><br><br><br><br><br><br><br><br><br>System processor"] space khV["<br><br><br><br><br><br><br><br><br><br>AD/DA converter"] space khA["<br><br><br><br><br><br><br><br><br><br>Amplifier"] space khT["<br><br><br><br><br><br><br><br><br><br>Transducer"] space khR["<br><br><br><br><br><br><br><br><br><br>Acoustics"]
     end
     block:kcomputer:1
         columns 1
@@ -381,15 +380,9 @@ block-beta
         krec["arecord<br>48 kHz"]
     end
     space
-    block:kopen:11
-        columns 11
-        kdj["DJ"]
-        space
-        kmix["DJ mixer"]
-        space
-        kstage["PSL stagebox<br>processor, AD/DA<br>wireless control"]
-        space:6
-        space:2
+    block:kopen:13
+        columns 13
+        space:4
         kdsp["t.racks 8x8 Matrix<br>OUT1/OUT2 bus loop<br>to IN1/IN2"]
         space:3
         kmm13["GISEN MM14K, 32 dB<br>#1 → #2 → #3<br>input linked through"]
@@ -397,34 +390,39 @@ block-beta
         kflexy["12 × Flexy<br>1.80 kW, 8 Ω each"]
         space
         kroom["Room / open air"]
-        space:6
+        kdj["DJ"]
+        space
+        kmix["DJ mixer"]
+        space:5
         kmm4["GISEN MM14K #4<br>32 dB"]
         space
         kskram["2 × SKRAM<br>1.80 kW, 8 Ω each"]
         space:2
         space:2
+        kstage["PSL stagebox<br>processor, AD/DA<br>wireless control"]
+        space
         kdcx["Behringer DCX2496"]
         space:3
         ktip["Tulun TIP10000q<br>26 dB"]
         space
         ktec["2 × Tecnare M2122<br>1.55 kW each<br>LF 4 Ω, HF 8 Ω"]
         space:2
-        space:2
+        space:4
         kpsldsp["PSL DSP"]
         space:3
         kpslamp["PSL<br>amplifiers"]
         space
         kpslspk["PSL<br>speakers"]
         space:2
-        space:2
+        space:4
         kinndsp["Innschleife DSP"]
         space:3
         kinnamp["Innschleife<br>amplifiers"]
         space
         kinnspk["Innschleife<br>speakers"]
         space:2
-        space:11
-        space:4
+        space:13
+        space:6
         kumc["Behringer UMC1820"]
         space:3
         kmics["2 × Behringer<br>ECM8000"]
@@ -461,7 +459,7 @@ block-beta
     classDef header fill:none,stroke:none,font-weight:bold
     classDef open fill:none,stroke:none
     classDef device fill:none,stroke:#888,stroke-width:2px
-    class khC,khS,khP,khV,khA,khT,khR header
+    class khC,khS,khP,khP2,khV,khA,khT,khR header
     class kopen,khleft,khright open
     classDef devicename fill:none,stroke:none,font-style:italic
     class kcomputer device

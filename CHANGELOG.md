@@ -46,7 +46,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   right; TIP10000q to Tecnare L, MM14K #1 to Flexy, MM14K #4 to SKRAM, an amplifier not noted to the
   Achenbach 18); the bench bridge links to the 8x8 frame; the event rig splits into MARK Salzburg and a
   Krampustek 2026-12-19 diagram: DJ, DJ mixer and the PSL stagebox feed the 8x8, the PSL DSP and the
-  Innschleife DSP, each system with its amplifiers and speakers, without the Achenbach 18.
+  Innschleife DSP, each system with its amplifiers and speakers, without the Achenbach 18; a System processor
+  column keeps the stagebox arrows clear of the boxes.
 - `TODO.md`: the shared SdWa5 library proposal names the diagram inconsistencies of 2026-12-09 and the domain
   rules a model would enforce.
 
