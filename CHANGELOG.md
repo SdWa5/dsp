@@ -69,6 +69,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   third-octave band in range within 1 dB of the prediction after the mean offset, null with fewer than two bands.
 - `sdwa5-dsp:tune verify` and the Tuning page print the verdict ("Pass: …" or "Fail at …").; `verdict()` in
   `assets/lib/tuning.js` builds the page's line.
+- `TuneCommandTest`: the verdict sentences and `tune verify align` after apply.
 
 ## [1.15.0] - 2026-12-09
 
