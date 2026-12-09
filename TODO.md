@@ -7,7 +7,7 @@ Set by the owner on 2026-11-18. The system tuning (`sdwa5-dsp:tune` and the edit
 it goes before the simulation baseline. The rig is one 8x8, up to 12 Flexy, up to 6 Achenbach 18, the SKRAM, up
 to 3 Tecnare M2122, up to 2 Eighteensound 2-ways and the UMC1820. The DCX2496 stays out of the wizard, so the tops behind it are tuned as one group per 8x8 output. Its remote control
 over RS-232 joins the editor before the event (item 8), set by the owner on 2026-12-02. The items are in working
-order and add up to ca. 10 hours 15 minutes.
+order and add up to ca. 6 hours 15 minutes.
 
 There is no van trip before the departure on 2026-12-10 (owner, 2026-12-07). Until then the home rig is the
 intact Bose 301 Series II pair on the Rotel RA-820AX, driven by the notebook's sound card with a headset mic
@@ -16,11 +16,10 @@ intact Bose 301 Series II pair on the Rotel RA-820AX, driven by the notebook's s
 3. Measure the 8x8's PEQ, allpass, HPF and LPF shapes on the bench with `sdwa5-dsp:filter-shapes` (Automation,
    ca. 45 minutes).
 4. Auto EQ with two mics (Automation, ca. 1 hour).
-5. Network access and login, because the editor runs on the event WiFi (Rewrite, ca. 4 hours).
-6. (proposal) Output plan. With the patch of MARK Salzburg in sdwa5-3d's `docs/signal-chain.md`, the Achenbach
-   needs OUT8, whose panel connection is broken, and OUT6 feeds the DCX, so it cannot be the reference loopback
-   while tuning. Repair OUT8 before the event and borrow OUT7 from the video mapping as the reference while
-   tuning (ca. 30 minutes plus the repair).
+6. Output plan, decided by the owner on 2026-12-09. With the patch of MARK Salzburg in sdwa5-3d's
+   `docs/signal-chain.md`, the Achenbach needs OUT8, whose panel connection is broken, and OUT6 feeds the DCX, so
+   it cannot be the reference loopback while tuning. OUT8 is repaired before the event, and OUT7 is borrowed
+   from the video mapping as the reference while tuning (ca. 30 minutes plus the repair).
 7. A dry run of the whole wizard before the event (Automation, ca. 1 hour). Steps 1 and 5 run first on the home
    laptop rig with planted polarity and delay errors, then the bench on 2026-12-10 checks writes, filters,
    routing and restore on the 8x8 over loopbacks, and the PA follows at the setup of 2026-12-12 if time allows,
@@ -102,7 +101,9 @@ The speaker side, meaning the cabinet models and their inputs, is SPEC-22 in sdw
   festival or crew WiFi everybody on that network can change the PA. Proposal: a configurable list of crew
   networks that work without a login, and a configured login for every other client, which otherwise gets a
   denial. It covers the editor, the API, the event stream and uploads. Verify on the appliance with the Matrix
-  DSP, the Deco WiFi and the VIM3, none of which were at hand on 2026-10-15 and 2026-10-16 (ca. 4 Stunden)
+  DSP, the Deco WiFi and the VIM3, none of which were at hand on 2026-10-15 and 2026-10-16 (ca. 4 Stunden).
+  The owner moved it after the event on 2026-12-09, because the crew WiFi `SdWa5` uses WPA2 and normally only
+  the crew has its key from Vaultwarden.
 - Browser editor: check every page and dialog against the device, with a harmless round trip per control
 - PHPUnit group `device` with read-only checks and reversible writes over LAN and USB
 - Packaging: `sdwa5-dsp:serve`, FrankenPHP static binary, installer, desktop entry
