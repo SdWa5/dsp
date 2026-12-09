@@ -243,8 +243,7 @@ block-beta
 
 The patch of each event is in [`signal-chain.md`](https://github.com/SdWa5/3d/blob/main/docs/signal-chain.md)
 of sdwa5-3d. MARK Salzburg follows on 2026-12-12 and Krampustek, together with PSL and Innschleife, on
-2026-12-19. The diagram shows the MARK Salzburg patch of 2026-09-19 with the Achenbach 18 on the spare OUT8, as
-planned for 2026-12-19. OUT6 feeds the DCX2496, so while tuning OUT7 leaves the video mapping and loops into IN6 of
+2026-12-19. The diagram shows the MARK Salzburg patch of 2026-09-19 with the Achenbach 18 on the spare OUT8. OUT6 feeds the DCX2496, so while tuning OUT7 leaves the video mapping and loops into IN6 of
 the UMC1820 as the reference, the default of `sdwa5-dsp:tune --rig=device` since 1.18.0.
 
 ```mermaid
@@ -351,8 +350,11 @@ no rating at these loads is recorded for the MM14K, the M60D or the TIP10000q.
 
 ### Krampustek 2026-12-19
 
-Krampustek runs on 2026-12-19 together with PSL and Innschleife. The diagram starts as a copy of the MARK
-Salzburg one above, made on 2026-12-09, and is adapted once the patch for 2026-12-19 is fixed.
+Krampustek runs on 2026-12-19 together with PSL and Innschleife (owner, 2026-12-09). The DJ plays into a DJ
+mixer, the mixer into the stagebox of the PSL system, and the stagebox feeds the DSPs of all three systems: the
+8x8 of SdWa5, the PSL DSP and the Innschleife DSP. PSL brings stagebox, DSP, amplifiers and speakers, Innschleife
+DSP, amplifiers and speakers; their models, counts and the stagebox outputs are not known yet, so their boxes
+carry the system name instead of a frame. The Achenbach 18 stays home. The rest is the MARK Salzburg patch above.
 
 ```mermaid
 block-beta
@@ -377,6 +379,12 @@ block-beta
     space
     block:kopen:11
         columns 11
+        kdj["DJ"]
+        space
+        kmix["DJ mixer"]
+        space
+        kstage["PSL<br>stagebox"]
+        space:6
         space:2
         kdsp["t.racks 8x8 Matrix<br>OUT1/OUT2 bus loop<br>to IN1/IN2"]
         space:3
@@ -385,16 +393,10 @@ block-beta
         kflexy["12 × Flexy<br>1.80 kW, 8 Ω each"]
         space
         kroom["Room / open air"]
-        kdj["DJ<br>mixer"]
-        space:5
+        space:6
         kmm4["GISEN MM14K #4<br>32 dB"]
         space
         kskram["2 × SKRAM<br>1.80 kW, 8 Ω each"]
-        space:2
-        space:6
-        kachamp["GISEN M60D<br>else MM14K"]
-        space
-        ka18["6 × Achenbach 18<br>1.00 kW, 8 Ω each"]
         space:2
         space:2
         kdcx["Behringer DCX2496"]
@@ -402,6 +404,20 @@ block-beta
         ktip["Tulun TIP10000q<br>26 dB"]
         space
         ktec["2 × Tecnare M2122<br>1.55 kW each<br>LF 4 Ω, HF 8 Ω"]
+        space:2
+        space:2
+        kpsldsp["PSL DSP"]
+        space:3
+        kpslamp["PSL<br>amplifiers"]
+        space
+        kpslspk["PSL<br>speakers"]
+        space:2
+        space:2
+        kinndsp["Innschleife DSP"]
+        space:3
+        kinnamp["Innschleife<br>amplifiers"]
+        space
+        kinnspk["Innschleife<br>speakers"]
         space:2
         space:11
         space:4
@@ -411,21 +427,28 @@ block-beta
         space:2
     end
 
-    kdj -- "L, R<br>to IN3, IN4" --> kdsp
+    kdj --> kmix
+    kmix -- "L, R" --> kstage
+    kstage -- "L, R<br>to IN3, IN4" --> kdsp
+    kstage -- "L, R" --> kpsldsp
+    kstage -- "L, R" --> kinndsp
+    kpsldsp --> kpslamp
+    kpslamp --> kpslspk
+    kpslspk --> kroom
+    kinndsp --> kinnamp
+    kinnamp --> kinnspk
+    kinnspk --> kroom
     kbridge -. "USB" .-> kdsp
     kdsp -- "OUT3 to #1 channel A" --> kmm13
     kdsp -- "OUT4 to channel A" --> kmm4
     kdsp -- "OUT5, OUT6<br>to IN_A, IN_B" --> kdcx
     kdcx -- "OUT1 to OUT4<br>to channels 1 to 4" --> ktip
-    kdsp -- "OUT8" --> kachamp
     kmm13 -- "21.60 kW<br>6 channels × 2<br>4 Ω each" --> kflexy
     kmm4 -- "3.60 kW<br>2 channels × 1<br>8 Ω each" --> kskram
     ktip -- "3.10 kW<br>ch 1+2 L, 3+4 R<br>one NL4 each" --> ktec
-    kachamp -- "6.00 kW" --> ka18
     kflexy --> kroom
     kskram --> kroom
     ktec --> kroom
-    ka18 --> kroom
     kroom --> kmics
     kmics -- "IN1, IN2" --> kumc
     kdsp -- "OUT7 to IN6<br>while tuning" --> kumc

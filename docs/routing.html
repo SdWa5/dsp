@@ -240,8 +240,7 @@ not a measured order of its parts.</p>
 <h3 id="mark-salzburg">MARK Salzburg</h3>
 <p>The patch of each event is in <a href="https://github.com/SdWa5/3d/blob/main/docs/signal-chain.md"><code>signal-chain.md</code></a>
 of sdwa5-3d. MARK Salzburg follows on 2026-12-12 and Krampustek, together with PSL and Innschleife, on
-2026-12-19. The diagram shows the MARK Salzburg patch of 2026-09-19 with the Achenbach 18 on the spare OUT8, as
-planned for 2026-12-19. OUT6 feeds the DCX2496, so while tuning OUT7 leaves the video mapping and loops into IN6 of
+2026-12-19. The diagram shows the MARK Salzburg patch of 2026-09-19 with the Achenbach 18 on the spare OUT8. OUT6 feeds the DCX2496, so while tuning OUT7 leaves the video mapping and loops into IN6 of
 the UMC1820 as the reference, the default of <code>sdwa5-dsp:tune --rig=device</code> since 1.18.0.</p>
 <pre><code class="language-mermaid">block-beta
     %% Layout as the bench rig diagram: every top-level item is a block group, the header groups get the height of
@@ -342,8 +341,11 @@ and crossovers per output are in <a href="https://github.com/SdWa5/3d/blob/main/
 for 2026-12-19 the tuning sets them. The amplifier boxes carry no rating: the MM14K's 14 kW is for bridged mode at 4 Ω, and
 no rating at these loads is recorded for the MM14K, the M60D or the TIP10000q.</p>
 <h3 id="krampustek-2026-12-19">Krampustek 2026-12-19</h3>
-<p>Krampustek runs on 2026-12-19 together with PSL and Innschleife. The diagram starts as a copy of the MARK
-Salzburg one above, made on 2026-12-09, and is adapted once the patch for 2026-12-19 is fixed.</p>
+<p>Krampustek runs on 2026-12-19 together with PSL and Innschleife (owner, 2026-12-09). The DJ plays into a DJ
+mixer, the mixer into the stagebox of the PSL system, and the stagebox feeds the DSPs of all three systems: the
+8x8 of SdWa5, the PSL DSP and the Innschleife DSP. PSL brings stagebox, DSP, amplifiers and speakers, Innschleife
+DSP, amplifiers and speakers; their models, counts and the stagebox outputs are not known yet, so their boxes
+carry the system name instead of a frame. The Achenbach 18 stays home. The rest is the MARK Salzburg patch above.</p>
 <pre><code class="language-mermaid">block-beta
     %% Layout as the bench rig diagram: every top-level item is a block group, the header groups get the height of
     %% the box groups below them, and leading breaks push each header down to its frame.
@@ -366,6 +368,12 @@ Salzburg one above, made on 2026-12-09, and is adapted once the patch for 2026-1
     space
     block:kopen:11
         columns 11
+        kdj[&quot;DJ&quot;]
+        space
+        kmix[&quot;DJ mixer&quot;]
+        space
+        kstage[&quot;PSL&lt;br&gt;stagebox&quot;]
+        space:6
         space:2
         kdsp[&quot;t.racks 8x8 Matrix&lt;br&gt;OUT1/OUT2 bus loop&lt;br&gt;to IN1/IN2&quot;]
         space:3
@@ -374,16 +382,10 @@ Salzburg one above, made on 2026-12-09, and is adapted once the patch for 2026-1
         kflexy[&quot;12 × Flexy&lt;br&gt;1.80 kW, 8 Ω each&quot;]
         space
         kroom[&quot;Room / open air&quot;]
-        kdj[&quot;DJ&lt;br&gt;mixer&quot;]
-        space:5
+        space:6
         kmm4[&quot;GISEN MM14K #4&lt;br&gt;32 dB&quot;]
         space
         kskram[&quot;2 × SKRAM&lt;br&gt;1.80 kW, 8 Ω each&quot;]
-        space:2
-        space:6
-        kachamp[&quot;GISEN M60D&lt;br&gt;else MM14K&quot;]
-        space
-        ka18[&quot;6 × Achenbach 18&lt;br&gt;1.00 kW, 8 Ω each&quot;]
         space:2
         space:2
         kdcx[&quot;Behringer DCX2496&quot;]
@@ -391,6 +393,20 @@ Salzburg one above, made on 2026-12-09, and is adapted once the patch for 2026-1
         ktip[&quot;Tulun TIP10000q&lt;br&gt;26 dB&quot;]
         space
         ktec[&quot;2 × Tecnare M2122&lt;br&gt;1.55 kW each&lt;br&gt;LF 4 Ω, HF 8 Ω&quot;]
+        space:2
+        space:2
+        kpsldsp[&quot;PSL DSP&quot;]
+        space:3
+        kpslamp[&quot;PSL&lt;br&gt;amplifiers&quot;]
+        space
+        kpslspk[&quot;PSL&lt;br&gt;speakers&quot;]
+        space:2
+        space:2
+        kinndsp[&quot;Innschleife DSP&quot;]
+        space:3
+        kinnamp[&quot;Innschleife&lt;br&gt;amplifiers&quot;]
+        space
+        kinnspk[&quot;Innschleife&lt;br&gt;speakers&quot;]
         space:2
         space:11
         space:4
@@ -400,21 +416,28 @@ Salzburg one above, made on 2026-12-09, and is adapted once the patch for 2026-1
         space:2
     end
 
-    kdj -- &quot;L, R&lt;br&gt;to IN3, IN4&quot; --&gt; kdsp
+    kdj --&gt; kmix
+    kmix -- &quot;L, R&quot; --&gt; kstage
+    kstage -- &quot;L, R&lt;br&gt;to IN3, IN4&quot; --&gt; kdsp
+    kstage -- &quot;L, R&quot; --&gt; kpsldsp
+    kstage -- &quot;L, R&quot; --&gt; kinndsp
+    kpsldsp --&gt; kpslamp
+    kpslamp --&gt; kpslspk
+    kpslspk --&gt; kroom
+    kinndsp --&gt; kinnamp
+    kinnamp --&gt; kinnspk
+    kinnspk --&gt; kroom
     kbridge -. &quot;USB&quot; .-&gt; kdsp
     kdsp -- &quot;OUT3 to #1 channel A&quot; --&gt; kmm13
     kdsp -- &quot;OUT4 to channel A&quot; --&gt; kmm4
     kdsp -- &quot;OUT5, OUT6&lt;br&gt;to IN_A, IN_B&quot; --&gt; kdcx
     kdcx -- &quot;OUT1 to OUT4&lt;br&gt;to channels 1 to 4&quot; --&gt; ktip
-    kdsp -- &quot;OUT8&quot; --&gt; kachamp
     kmm13 -- &quot;21.60 kW&lt;br&gt;6 channels × 2&lt;br&gt;4 Ω each&quot; --&gt; kflexy
     kmm4 -- &quot;3.60 kW&lt;br&gt;2 channels × 1&lt;br&gt;8 Ω each&quot; --&gt; kskram
     ktip -- &quot;3.10 kW&lt;br&gt;ch 1+2 L, 3+4 R&lt;br&gt;one NL4 each&quot; --&gt; ktec
-    kachamp -- &quot;6.00 kW&quot; --&gt; ka18
     kflexy --&gt; kroom
     kskram --&gt; kroom
     ktec --&gt; kroom
-    ka18 --&gt; kroom
     kroom --&gt; kmics
     kmics -- &quot;IN1, IN2&quot; --&gt; kumc
     kdsp -- &quot;OUT7 to IN6&lt;br&gt;while tuning&quot; --&gt; kumc
