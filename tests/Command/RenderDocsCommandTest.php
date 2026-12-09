@@ -44,7 +44,7 @@ final class RenderDocsCommandTest extends KernelTestCase
         self::assertStringContainsString('<a href="measurements.html" aria-current="page">', $measurements);
 
         $routing = $html['routing'];
-        self::assertSame(4, substr_count($routing, '<code class="language-mermaid">'));
+        self::assertSame(5, substr_count($routing, '<code class="language-mermaid">'));
         self::assertStringContainsString('integrity="sha384-', $routing);
         self::assertStringContainsString('href="measurements.html#setup"', $routing);
         self::assertStringContainsString('<title>Routing</title>', $routing);

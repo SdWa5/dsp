@@ -42,6 +42,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `docs/home-sessions.html`: rendered from `tests/fixtures/home-bose` and `tests/fixtures/home-bose-b`, so
   Arrivals and Align show run 2 at R1 and R2; `RenderDocsCommandTest` renders both directories.
 - `TODO.md`: event item 7 records the home rig run of steps 1 and 5.
+- `docs/routing.md`: one box per amplifier and per transducer in the home and bench diagrams (Bose left and
+  right; TIP10000q to Tecnare L, MM14K #1 to Flexy, MM14K #4 to SKRAM, an amplifier not noted to the
+  Achenbach 18); the bench bridge links to the 8x8 frame; the event rig splits into MARK Salzburg and a
+  Krampustek 2026-12-19 copy to adapt.
 
 ## [1.19.4] - 2026-12-09
 

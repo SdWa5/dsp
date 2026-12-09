@@ -61,12 +61,14 @@ channel 2 carries the same capsule. The geometry is on the <a href="home-rig.htm
         columns 5
         amp[&quot;Rotel&lt;br&gt;RA-820AX&quot;]
         space
-        spk[&quot;Bose 301 Series II&lt;br&gt;left and right&quot;]
+        spkl[&quot;Bose 301 Series II&lt;br&gt;left&quot;]
         space
         room[&quot;Room&quot;]
-        space:5
         space:2
-        mic[&quot;JBL gaming&lt;br&gt;headset mic at P1&lt;br&gt;one capsule&quot;]
+        spkr[&quot;Bose 301 Series II&lt;br&gt;right&quot;]
+        space:2
+        space:2
+        mic[&quot;JBL gaming&lt;br&gt;headset mic&lt;br&gt;one capsule&quot;]
         space:2
     end
 
@@ -74,8 +76,10 @@ channel 2 carries the same capsule. The geometry is on the <a href="home-rig.htm
     src --&gt; rig
     rig -- &quot;Out1, Out2&lt;br&gt;to ch 1, ch 2&quot; --&gt; play
     play -- &quot;ch 1, ch 2&lt;br&gt;to AV/AUX&quot; --&gt; amp
-    amp -- &quot;left, right&quot; --&gt; spk
-    spk --&gt; room
+    amp -- &quot;left&quot; --&gt; spkl
+    amp -- &quot;right&quot; --&gt; spkr
+    spkl --&gt; room
+    spkr --&gt; room
     room --&gt; mic
     mic -- &quot;Front Mic in&quot; --&gt; capture
     capture -- &quot;channel 1&quot; --&gt; rec
@@ -136,11 +140,26 @@ amplifier drove the Achenbach 18 on Out6, most likely a TIP10000q channel.</p>
     block:open:7
         columns 7
         space:2
-        amp[&quot;Tulun TIP10000q&lt;br&gt;GISEN MM14K #1, #4&quot;]
+        tip[&quot;Tulun TIP10000q&quot;]
         space
-        spk[&quot;Tecnare L&lt;br&gt;Flexy, SKRAM&lt;br&gt;Achenbach 18&quot;]
+        tec[&quot;Tecnare L&lt;br&gt;woofer, horn&quot;]
         space
         room[&quot;Room&quot;]
+        space:2
+        mm1[&quot;GISEN MM14K #1&quot;]
+        space
+        flexy[&quot;Flexy&quot;]
+        space:2
+        space:2
+        mm4[&quot;GISEN MM14K #4&quot;]
+        space
+        skram[&quot;SKRAM&quot;]
+        space:2
+        space:2
+        a18amp[&quot;Amplifier&lt;br&gt;not noted&quot;]
+        space
+        a18[&quot;Achenbach 18&quot;]
+        space:2
         space:7
         umc[&quot;Behringer UMC1820&quot;]
         space:3
@@ -148,11 +167,20 @@ amplifier drove the Achenbach 18 on Out6, most likely a TIP10000q channel.</p>
         space:2
     end
 
-    bridge -. &quot;USB&quot; .-&gt; dsp
+    bridge -. &quot;USB&quot; .-&gt; box8x8
     tone --&gt; dsp
-    dsp -- &quot;Out1 to Out4&lt;br&gt;Out6&quot; --&gt; amp
-    spk --&gt; room
-    amp --&gt; spk
+    dsp -- &quot;Out1, Out2&quot; --&gt; tip
+    dsp -- &quot;Out3&quot; --&gt; mm1
+    dsp -- &quot;Out4&quot; --&gt; mm4
+    dsp -- &quot;Out6&quot; --&gt; a18amp
+    tip -- &quot;ch 1 woofer&lt;br&gt;ch 2 horn&quot; --&gt; tec
+    mm1 -- &quot;channel A&quot; --&gt; flexy
+    mm4 --&gt; skram
+    a18amp --&gt; a18
+    tec --&gt; room
+    flexy --&gt; room
+    skram --&gt; room
+    a18 --&gt; room
     room --&gt; mics
     mics -- &quot;IN1, IN2&quot; --&gt; umc
     dsp -- &quot;OUT7 to IN5&lt;br&gt;OUT6 to IN6&quot; --&gt; umc
@@ -209,6 +237,7 @@ not a measured order of its parts.</p>
     class h1,h2,h3,h4,h5,h6,h7 header
 </code></pre>
 <h2 id="event-rig">Event rig</h2>
+<h3 id="mark-salzburg">MARK Salzburg</h3>
 <p>The patch of each event is in <a href="https://github.com/SdWa5/3d/blob/main/docs/signal-chain.md"><code>signal-chain.md</code></a>
 of sdwa5-3d. MARK Salzburg follows on 2026-12-12 and Krampustek, together with PSL and Innschleife, on
 2026-12-19. The diagram shows the MARK Salzburg patch of 2026-09-19 with the Achenbach 18 on the spare OUT8, as
@@ -312,6 +341,94 @@ an 18 dBu ceiling of the 8x8 that the bench did not confirm (SIG-7 of sdwa5-3d).
 and crossovers per output are in <a href="https://github.com/SdWa5/3d/blob/main/docs/signal-chain.md#the-table">the table of that patch</a>;
 for 2026-12-19 the tuning sets them. The amplifier boxes carry no rating: the MM14K's 14 kW is for bridged mode at 4 Ω, and
 no rating at these loads is recorded for the MM14K, the M60D or the TIP10000q.</p>
+<h3 id="krampustek-2026-12-19">Krampustek 2026-12-19</h3>
+<p>Krampustek runs on 2026-12-19 together with PSL and Innschleife. The diagram starts as a copy of the MARK
+Salzburg one above, made on 2026-12-09, and is adapted once the patch for 2026-12-19 is fixed.</p>
+<pre><code class="language-mermaid">block-beta
+    %% Layout as the bench rig diagram: every top-level item is a block group, the header groups get the height of
+    %% the box groups below them, and leading breaks push each header down to its frame.
+    columns 11
+    block:khleft:1
+        columns 1
+        khC[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Computer&quot;]
+    end
+    space
+    block:khright:11
+        columns 11
+        khS[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Source&quot;] space khP[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Processor&quot;] space khV[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;AD/DA converter&quot;] space khA[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Amplifier&quot;] space khT[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Transducer&quot;] space khR[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Acoustics&quot;]
+    end
+    block:kcomputer:1
+        columns 1
+        kbridge[&quot;sdwa5-dsp&lt;br&gt;bridge&quot;]
+        kpc[&quot;Khadas VIM3&quot;]
+        krec[&quot;arecord&lt;br&gt;48 kHz&quot;]
+    end
+    space
+    block:kopen:11
+        columns 11
+        space:2
+        kdsp[&quot;t.racks 8x8 Matrix&lt;br&gt;OUT1/OUT2 bus loop&lt;br&gt;to IN1/IN2&quot;]
+        space:3
+        kmm13[&quot;GISEN MM14K, 32 dB&lt;br&gt;#1 → #2 → #3&lt;br&gt;input linked through&quot;]
+        space
+        kflexy[&quot;12 × Flexy&lt;br&gt;1.80 kW, 8 Ω each&quot;]
+        space
+        kroom[&quot;Room / open air&quot;]
+        kdj[&quot;DJ&lt;br&gt;mixer&quot;]
+        space:5
+        kmm4[&quot;GISEN MM14K #4&lt;br&gt;32 dB&quot;]
+        space
+        kskram[&quot;2 × SKRAM&lt;br&gt;1.80 kW, 8 Ω each&quot;]
+        space:2
+        space:6
+        kachamp[&quot;GISEN M60D&lt;br&gt;else MM14K&quot;]
+        space
+        ka18[&quot;6 × Achenbach 18&lt;br&gt;1.00 kW, 8 Ω each&quot;]
+        space:2
+        space:2
+        kdcx[&quot;Behringer DCX2496&quot;]
+        space:3
+        ktip[&quot;Tulun TIP10000q&lt;br&gt;26 dB&quot;]
+        space
+        ktec[&quot;2 × Tecnare M2122&lt;br&gt;1.55 kW each&lt;br&gt;LF 4 Ω, HF 8 Ω&quot;]
+        space:2
+        space:11
+        space:4
+        kumc[&quot;Behringer UMC1820&quot;]
+        space:3
+        kmics[&quot;2 × Behringer&lt;br&gt;ECM8000&quot;]
+        space:2
+    end
+
+    kdj -- &quot;L, R&lt;br&gt;to IN3, IN4&quot; --&gt; kdsp
+    kbridge -. &quot;USB&quot; .-&gt; kdsp
+    kdsp -- &quot;OUT3 to #1 channel A&quot; --&gt; kmm13
+    kdsp -- &quot;OUT4 to channel A&quot; --&gt; kmm4
+    kdsp -- &quot;OUT5, OUT6&lt;br&gt;to IN_A, IN_B&quot; --&gt; kdcx
+    kdcx -- &quot;OUT1 to OUT4&lt;br&gt;to channels 1 to 4&quot; --&gt; ktip
+    kdsp -- &quot;OUT8&quot; --&gt; kachamp
+    kmm13 -- &quot;21.60 kW&lt;br&gt;6 channels × 2&lt;br&gt;4 Ω each&quot; --&gt; kflexy
+    kmm4 -- &quot;3.60 kW&lt;br&gt;2 channels × 1&lt;br&gt;8 Ω each&quot; --&gt; kskram
+    ktip -- &quot;3.10 kW&lt;br&gt;ch 1+2 L, 3+4 R&lt;br&gt;one NL4 each&quot; --&gt; ktec
+    kachamp -- &quot;6.00 kW&quot; --&gt; ka18
+    kflexy --&gt; kroom
+    kskram --&gt; kroom
+    ktec --&gt; kroom
+    ka18 --&gt; kroom
+    kroom --&gt; kmics
+    kmics -- &quot;IN1, IN2&quot; --&gt; kumc
+    kdsp -- &quot;OUT7 to IN6&lt;br&gt;while tuning&quot; --&gt; kumc
+    kumc -- &quot;USB&quot; --&gt; krec
+
+    classDef header fill:none,stroke:none,font-weight:bold
+    classDef open fill:none,stroke:none
+    classDef device fill:none,stroke:#888,stroke-width:2px
+    class khC,khS,khP,khV,khA,khT,khR header
+    class kopen,khleft,khright open
+    classDef devicename fill:none,stroke:none,font-style:italic
+    class kcomputer device
+    class kpc devicename
+</code></pre>
 </div></main>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@12.3.0/dist/mermaid.min.js" integrity="sha384-HHW54r639fK42Ip0coGF3mz8oSiGn0eEoWNTLs75X7H63pLSDBa0Tqs0RwGmLlXE" crossorigin="anonymous"></script>
 <script>mermaid.initialize({startOnLoad: false, theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'neutral'}); mermaid.run({querySelector: 'code.language-mermaid'});</script>

@@ -52,12 +52,14 @@ block-beta
         columns 5
         amp["Rotel<br>RA-820AX"]
         space
-        spk["Bose 301 Series II<br>left and right"]
+        spkl["Bose 301 Series II<br>left"]
         space
         room["Room"]
-        space:5
         space:2
-        mic["JBL gaming<br>headset mic at P1<br>one capsule"]
+        spkr["Bose 301 Series II<br>right"]
+        space:2
+        space:2
+        mic["JBL gaming<br>headset mic<br>one capsule"]
         space:2
     end
 
@@ -65,8 +67,10 @@ block-beta
     src --> rig
     rig -- "Out1, Out2<br>to ch 1, ch 2" --> play
     play -- "ch 1, ch 2<br>to AV/AUX" --> amp
-    amp -- "left, right" --> spk
-    spk --> room
+    amp -- "left" --> spkl
+    amp -- "right" --> spkr
+    spkl --> room
+    spkr --> room
     room --> mic
     mic -- "Front Mic in" --> capture
     capture -- "channel 1" --> rec
@@ -132,11 +136,26 @@ block-beta
     block:open:7
         columns 7
         space:2
-        amp["Tulun TIP10000q<br>GISEN MM14K #1, #4"]
+        tip["Tulun TIP10000q"]
         space
-        spk["Tecnare L<br>Flexy, SKRAM<br>Achenbach 18"]
+        tec["Tecnare L<br>woofer, horn"]
         space
         room["Room"]
+        space:2
+        mm1["GISEN MM14K #1"]
+        space
+        flexy["Flexy"]
+        space:2
+        space:2
+        mm4["GISEN MM14K #4"]
+        space
+        skram["SKRAM"]
+        space:2
+        space:2
+        a18amp["Amplifier<br>not noted"]
+        space
+        a18["Achenbach 18"]
+        space:2
         space:7
         umc["Behringer UMC1820"]
         space:3
@@ -144,11 +163,20 @@ block-beta
         space:2
     end
 
-    bridge -. "USB" .-> dsp
+    bridge -. "USB" .-> box8x8
     tone --> dsp
-    dsp -- "Out1 to Out4<br>Out6" --> amp
-    spk --> room
-    amp --> spk
+    dsp -- "Out1, Out2" --> tip
+    dsp -- "Out3" --> mm1
+    dsp -- "Out4" --> mm4
+    dsp -- "Out6" --> a18amp
+    tip -- "ch 1 woofer<br>ch 2 horn" --> tec
+    mm1 -- "channel A" --> flexy
+    mm4 --> skram
+    a18amp --> a18
+    tec --> room
+    flexy --> room
+    skram --> room
+    a18 --> room
     room --> mics
     mics -- "IN1, IN2" --> umc
     dsp -- "OUT7 to IN5<br>OUT6 to IN6" --> umc
@@ -210,6 +238,8 @@ block-beta
 ```
 
 ## Event rig
+
+### MARK Salzburg
 
 The patch of each event is in [`signal-chain.md`](https://github.com/SdWa5/3d/blob/main/docs/signal-chain.md)
 of sdwa5-3d. MARK Salzburg follows on 2026-12-12 and Krampustek, together with PSL and Innschleife, on
@@ -318,3 +348,95 @@ an 18 dBu ceiling of the 8x8 that the bench did not confirm (SIG-7 of sdwa5-3d).
 and crossovers per output are in [the table of that patch](https://github.com/SdWa5/3d/blob/main/docs/signal-chain.md#the-table);
 for 2026-12-19 the tuning sets them. The amplifier boxes carry no rating: the MM14K's 14 kW is for bridged mode at 4 Ω, and
 no rating at these loads is recorded for the MM14K, the M60D or the TIP10000q.
+
+### Krampustek 2026-12-19
+
+Krampustek runs on 2026-12-19 together with PSL and Innschleife. The diagram starts as a copy of the MARK
+Salzburg one above, made on 2026-12-09, and is adapted once the patch for 2026-12-19 is fixed.
+
+```mermaid
+block-beta
+    %% Layout as the bench rig diagram: every top-level item is a block group, the header groups get the height of
+    %% the box groups below them, and leading breaks push each header down to its frame.
+    columns 11
+    block:khleft:1
+        columns 1
+        khC["<br><br><br><br><br><br><br><br><br><br>Computer"]
+    end
+    space
+    block:khright:11
+        columns 11
+        khS["<br><br><br><br><br><br><br><br><br><br>Source"] space khP["<br><br><br><br><br><br><br><br><br><br>Processor"] space khV["<br><br><br><br><br><br><br><br><br><br>AD/DA converter"] space khA["<br><br><br><br><br><br><br><br><br><br>Amplifier"] space khT["<br><br><br><br><br><br><br><br><br><br>Transducer"] space khR["<br><br><br><br><br><br><br><br><br><br>Acoustics"]
+    end
+    block:kcomputer:1
+        columns 1
+        kbridge["sdwa5-dsp<br>bridge"]
+        kpc["Khadas VIM3"]
+        krec["arecord<br>48 kHz"]
+    end
+    space
+    block:kopen:11
+        columns 11
+        space:2
+        kdsp["t.racks 8x8 Matrix<br>OUT1/OUT2 bus loop<br>to IN1/IN2"]
+        space:3
+        kmm13["GISEN MM14K, 32 dB<br>#1 → #2 → #3<br>input linked through"]
+        space
+        kflexy["12 × Flexy<br>1.80 kW, 8 Ω each"]
+        space
+        kroom["Room / open air"]
+        kdj["DJ<br>mixer"]
+        space:5
+        kmm4["GISEN MM14K #4<br>32 dB"]
+        space
+        kskram["2 × SKRAM<br>1.80 kW, 8 Ω each"]
+        space:2
+        space:6
+        kachamp["GISEN M60D<br>else MM14K"]
+        space
+        ka18["6 × Achenbach 18<br>1.00 kW, 8 Ω each"]
+        space:2
+        space:2
+        kdcx["Behringer DCX2496"]
+        space:3
+        ktip["Tulun TIP10000q<br>26 dB"]
+        space
+        ktec["2 × Tecnare M2122<br>1.55 kW each<br>LF 4 Ω, HF 8 Ω"]
+        space:2
+        space:11
+        space:4
+        kumc["Behringer UMC1820"]
+        space:3
+        kmics["2 × Behringer<br>ECM8000"]
+        space:2
+    end
+
+    kdj -- "L, R<br>to IN3, IN4" --> kdsp
+    kbridge -. "USB" .-> kdsp
+    kdsp -- "OUT3 to #1 channel A" --> kmm13
+    kdsp -- "OUT4 to channel A" --> kmm4
+    kdsp -- "OUT5, OUT6<br>to IN_A, IN_B" --> kdcx
+    kdcx -- "OUT1 to OUT4<br>to channels 1 to 4" --> ktip
+    kdsp -- "OUT8" --> kachamp
+    kmm13 -- "21.60 kW<br>6 channels × 2<br>4 Ω each" --> kflexy
+    kmm4 -- "3.60 kW<br>2 channels × 1<br>8 Ω each" --> kskram
+    ktip -- "3.10 kW<br>ch 1+2 L, 3+4 R<br>one NL4 each" --> ktec
+    kachamp -- "6.00 kW" --> ka18
+    kflexy --> kroom
+    kskram --> kroom
+    ktec --> kroom
+    ka18 --> kroom
+    kroom --> kmics
+    kmics -- "IN1, IN2" --> kumc
+    kdsp -- "OUT7 to IN6<br>while tuning" --> kumc
+    kumc -- "USB" --> krec
+
+    classDef header fill:none,stroke:none,font-weight:bold
+    classDef open fill:none,stroke:none
+    classDef device fill:none,stroke:#888,stroke-width:2px
+    class khC,khS,khP,khV,khA,khT,khR header
+    class kopen,khleft,khright open
+    classDef devicename fill:none,stroke:none,font-style:italic
+    class kcomputer device
+    class kpc devicename
+```
