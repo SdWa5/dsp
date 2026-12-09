@@ -31,6 +31,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `docs/home-rig.html`, `docs/measurements.md`: the usable mic zone spans the 1 dB level balance between Out1 and
   Out2 sideways instead of the 0.7 cm centre-line strip of the old case A5, labelled in the top view.
 
+## [1.19.2] - 2026-12-09
+
+### Fixed
+
+- `Align::crossing()` skips crossings where either group's mean coherence over the smoothing band is below 0.25,
+  so noise above the mic band no longer wins over the real crossing.
+- `Align::solve()` always searches delay 0, also when the onset hint lies more than one period away.
+- `Align::solve()` never proposes a solution that sums worse than no change, also after the parabola refinement.
+
 ## [1.19.1] - 2026-12-09
 
 ### Fixed
