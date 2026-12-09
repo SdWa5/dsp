@@ -60,7 +60,7 @@ block-beta
     end
 
     bridge -. "state" .-> rig
-    rig -- "Out1, Out2" --> play
+    rig -- "Out1, Out2<br>to ch 1, ch 2" --> play
     play -- "ch 1, ch 2" --> amp
     amp -- "left, right" --> spk
     spk --> room
