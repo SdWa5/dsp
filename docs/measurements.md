@@ -753,8 +753,15 @@ ddev exec bin/console sdwa5-dsp:session-report tests/fixtures/home-bose --out=do
 ddev exec bin/console sdwa5-dsp:render-docs
 ```
 
-The onsets of a2-full-1 to 5 and c1-xo-1 to 3 were added to the fixtures afterwards, from the recordings
-re-analysed with 1.6.0, whose delays matched the fixtures exactly.
+The onsets of a2-full-1 to 5 and c1-xo-1 to 2 were added to the fixtures afterwards, from the recordings
+re-analysed with 1.6.0, whose delays matched the fixtures exactly. c1-xo-3 and c3-xo-d12 were re-analysed with
+1.17.3; c1-xo-1, re-analysed alongside as a control, matched its fixture within 0.01 samples. A take is
+re-analysed from its recording into a new JSON, which then becomes the fixture:
+
+```bash
+ddev exec php tools/reanalyse-take.php var/reanalysed files/measurements/2026-12-08-home-bose/c1-xo-3.json
+tools/take-fixture.sh tests/fixtures/home-bose var/reanalysed/c1-xo-3.json
+```
 
 | Check | Target | Measured |
 |---|---|---|
@@ -778,5 +785,5 @@ re-analysed with 1.6.0, whose delays matched the fixtures exactly.
   difference of the onsets, which reads +19 samples on takes a2-full-1 to 3.
 - Shots of an output behind a 2520 Hz low-pass (c1-xo-3, c3-xo-d12) lost their arrival up to 1.17.2, because
   the first pass of `TransferFunction` counted the noise above the band fully. Since 1.17.3 it weights with SCOT
-  and finds onsets 5191 and 5107, next to the other shots of their takes. The crossover cases repeat with the
-  measurement mic.
+  and finds onsets 5191 and 5107, next to the other shots of their takes; both fixtures hold the re-analysis.
+  The crossover cases repeat with the measurement mic.

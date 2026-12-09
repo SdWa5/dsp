@@ -31,7 +31,10 @@ final class AlignTest extends TestCase
     {
         $dir = __DIR__.'/../fixtures/home-bose/';
         $withOnsets = TakeSet::read($dir.'c1-xo-1.json')->transfers;
-        $lostArrival = TakeSet::read($dir.'c1-xo-3.json')->transfers;
+        // c1-xo-1 without the onset of Out1, as a shot whose arrival is lost
+        $take = json_decode((string) file_get_contents($dir.'c1-xo-1.json'), true, flags: \JSON_THROW_ON_ERROR);
+        $take['shots'][0]['transfer']['onset'] = null;
+        $lostArrival = TakeSet::fromArray($take)->transfers;
 
         self::assertNotNull(Align::solveTransfers($withOnsets[0], $withOnsets[1]));
         self::assertNull(Align::solveTransfers($lostArrival[0], $lostArrival[1]));
