@@ -18,7 +18,7 @@ final class Align
 {
     private const SMOOTHING = 1 / 6;
     private const COHERENCE = 0.5;
-    private const CROSSING_COHERENCE = 0.25;
+    private const CROSSING_COHERENCE = 0.1;
     private const TIE_DB = 0.1;
 
     /**
@@ -147,7 +147,8 @@ final class Align
      * The crossing of the smoothed magnitudes with the highest level, among those where the mean raw coherence of
      * both responses over the smoothing band reaches CROSSING_COHERENCE, so that noise outside the band of the
      * microphone never counts as a crossing. A single bin is too noisy for this: at real crossings of session B
-     * single bins read 0 to 0.9, while the band means were 0.5 to 0.7 there and at most 0.03 at the noise crossings.
+     * single bins read 0 to 0.9. The lower band mean was 0.22 to 0.68 at 22 real crossings and 0.03 to 0.04 at 16
+     * noise crossings, so the threshold sits between them.
      */
     public static function crossing(ComplexResponse $a, ComplexResponse $b): float
     {

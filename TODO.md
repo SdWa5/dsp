@@ -295,6 +295,17 @@ also postponed. Any additional form proven to need a connection belongs here.
   until the Protocol item on `3C` is measured. Tecnare L validates the result afterwards in its own chain,
   because a bug in code under development would otherwise risk a compression driver. Horn subs against tops
   stay a PA test (ca. 1 hour 30 minutes)
+- (proposal) Multi-speaker and multi-system measurement in the wizard, with one mic per measuring point,
+  building on the two-mic capture of the Auto EQ:
+  - **One mic per speaker**; every speaker of a rig measured separately without moving a mic, each by its own
+    mic, so one capture pass replaces the mic moves between groups;
+  - **A wall of systems**; several systems standing at known distances from each other, each with its own mic,
+    measured at the same time or one after another, and tuned so they do not disturb each other;
+  - **Reduction points**, as a later goal; mics at windows, doors or behind the boxes where the level should
+    drop while the listening mics keep theirs, with delay and polarity of a second source searched for the
+    least level there, as cardioid sub arrays do. A first test is the notebook mic behind the home boxes and
+    the headset mic in front
+  (ca. 5 Stunden 30 Minuten)
 - (proposal) Split `src/Tuning/SessionReport.php`, 1006 lines after 1.15.0. Move the chart helpers
   (`frequencyPlot()`, `zoomChart()`, `takeChart()`, `fadedBand()`, `split()`, `rangeMarks()`, `chart()`,
   `render()`, `inner()`, `niceRange()`) into a `SessionCharts` class; the statistics already live in

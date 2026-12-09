@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `TODO.md`: the rig drawing proposal also renders `docs/fake-two-way.svg`; the Graphviz redraw proposal gets a
   shared SdWa5 library for devices, patches, diagrams and audio math.
 - `docs/docs.css`: images shrink to the page width.
+- `TODO.md`: multi-speaker and multi-system measurement with one mic per point, reduction points later.
 
 ### Fixed
 
@@ -30,6 +31,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   8x8's own test tone; in the bench diagram a t.racks 8x8 Matrix frame holds the test tone and the DSP.
 - `docs/home-rig.html`, `docs/measurements.md`: the usable mic zone spans the 1 dB level balance between Out1 and
   Out2 sideways instead of the 0.7 cm centre-line strip of the old case A5, labelled in the top view.
+
+## [1.19.3] - 2026-12-09
+
+### Fixed
+
+- `Align::crossing()` needs a band coherence of 0.1 instead of 0.25 of both groups, since a real crossing of
+  session B run 2 read 0.22.
 
 ## [1.19.2] - 2026-12-09
 
