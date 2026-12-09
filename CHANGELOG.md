@@ -46,6 +46,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   right; TIP10000q to Tecnare L, MM14K #1 to Flexy, MM14K #4 to SKRAM, an amplifier not noted to the
   Achenbach 18); the bench bridge links to the 8x8 frame; the event rig splits into MARK Salzburg and a
   Krampustek 2026-12-19 copy to adapt.
+- `TODO.md`: the shared SdWa5 library proposal names the diagram inconsistencies of 2026-12-09 and the domain
+  rules a model would enforce.
 
 ## [1.19.4] - 2026-12-09
 
