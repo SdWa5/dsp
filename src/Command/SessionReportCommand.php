@@ -42,6 +42,7 @@ final class SessionReportCommand extends Command
 
         $html = $this->twig->render('report/sessions.html.twig', [
             'sections' => $report->sections(),
+            'setup' => $report->setup(),
             'dirs' => (array) $input->getArgument('dirs'),
         ]);
         if (false === file_put_contents($out, $html)) {

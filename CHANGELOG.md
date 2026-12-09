@@ -68,6 +68,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `SessionReport::deviation()`: mean ± one sample standard deviation per point over several lines.
 - `SessionReport::coherenceBand()`: coherence ± the random error of its estimate after Bendat & Piersol.
 - Mic channels fixture: coherence on a 1/48-octave grid beside the third-octave bands, and the segment count.
+- `SessionReport::setup()`: one sentence on the excitation, level and analysis of the takes, shown under the
+  page title of the session plots.
+- `docs/measurements.md`: the excitation of home session A.
 
 ### Changed
 
@@ -80,6 +83,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   instead of third octaves.
 - Session plots: mean and measured lines are solid over the full range and drawn over translucent band edges.
 - Frequency axis labels above 1 kHz carry one decimal (1.5k, 2.5k).
+- Session plots: captions and legends use the decided statistics names (mean in dB, ±1 SD band, ± √2 · s band,
+  acceptance band, random error band of γ², zoom chart, evaluated range, gate range); the arrivals chart
+  names the sample standard deviation s instead of σ.
+- `SessionReport::bandMarks()` renamed to `rangeMarks()`.
 
 ### Removed
 

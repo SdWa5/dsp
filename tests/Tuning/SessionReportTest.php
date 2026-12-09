@@ -100,6 +100,30 @@ final class SessionReportTest extends TestCase
         self::assertSame([3.0, 0.0], SessionReport::meanAndSigma([3.0]));
     }
 
+    public function testSetupNamesTheExcitation(): void
+    {
+        $dir = sys_get_temp_dir().'/sdwa5-dsp-setup-'.bin2hex(random_bytes(4));
+        mkdir($dir);
+        $take = ['rig' => 'laptop', 'level' => -20, 'periods' => 3, 'rate' => 48000, 'seed' => 1, 'shots' => []];
+        $files = [
+            $dir.'/full-1.json' => $take,
+            $dir.'/full-2.json' => $take,
+            $dir.'/quiet.json' => ['level' => -26] + $take,
+        ];
+
+        try {
+            foreach ($files as $path => $data) {
+                file_put_contents($path, json_encode($data, \JSON_THROW_ON_ERROR));
+            }
+            $setup = (new SessionReport([$dir]))->setup();
+        } finally {
+            array_map('unlink', array_keys($files));
+            rmdir($dir);
+        }
+
+        self::assertSame('Every take played periodic pink noise (65536-sample period, 1.37 s, seed 1) at −20 dBFS RMS, quiet at −26 dBFS; 3 periods analysed per shot at 48 kHz.', $setup);
+    }
+
     /**
      * A shot on the 1/48-octave grid from ca. 20 Hz to 20 kHz, dB by point index.
      *
