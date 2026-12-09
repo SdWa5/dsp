@@ -21,9 +21,10 @@ intact Bose 301 Series II pair on the Rotel RA-820AX, driven by the notebook's s
    minutes).
 6. Repair the OUT8 panel connection before the event, then repeat B1 of `docs/measurements.md` against Out8.
    The tuning reference is Out7 since 1.18.0 (the repair plus ca. 10 minutes).
-7. A dry run of the whole wizard before the event (Automation, ca. 1 hour). Steps 1 and 5 run first on the home
-   laptop rig with planted polarity and delay errors, then the bench on 2026-12-10 checks writes, filters,
-   routing and restore on the 8x8 over loopbacks, and the PA follows at MARK Salzburg on 2026-12-12 if time allows,
+7. A dry run of the whole wizard before the event (Automation, ca. 1 hour). Steps 1 and 5 ran on the home laptop
+   rig with planted polarity and delay errors on 2026-12-09 (session B in docs/measurements.md). The bench on
+   2026-12-10 checks writes, filters, routing and restore on the 8x8 over loopbacks, and the PA follows at MARK
+   Salzburg on 2026-12-12 if time allows,
    with the browser wizard's live view timed on the laptop and on the VIM3 over the crew WiFi.
 8. DCX2496 remote control over RS-232 in the editor (Protocol and Rewrite, ca. 3 hours). Implement and
    bench-test connection, state readback, gain, mute, delay, polarity, crossover, PEQ and preset recall.
@@ -328,6 +329,11 @@ also postponed. Any additional form proven to need a connection belongs here.
   and from the WAV. Store the wizard's solution (delay, invert, fx, losses) in each align take and plot that in
   "Align per take", re-rendering the existing session A and B charts; keep re-solving only for takes without it
   (ca. 45 Minuten)
+- (proposal) Background noise from every take: the lead before the first shot (`LaptopRig::LEAD`, 0.5 s) is
+  silent, so the noise of the same take and conditions comes for free. Store the SNR per octave or third
+  octave in the take, show it in `check` (warn below ca. 10 dB around a crossing) and on the session plots.
+  Session B run 2 measured 7 to 14 dB per octave at the 2.5 kHz crossing with the headset mic, 5 to 7 dB less at
+  the night level (probe `var/tuning/snr-probe.py`, not committed) (ca. 1 Stunde)
 - (proposal) Split `src/Tuning/SessionReport.php`, 1006 lines after 1.15.0. Move the chart helpers
   (`frequencyPlot()`, `zoomChart()`, `takeChart()`, `fadedBand()`, `split()`, `rangeMarks()`, `chart()`,
   `render()`, `inner()`, `niceRange()`) into a `SessionCharts` class; the statistics already live in
@@ -338,7 +344,7 @@ also postponed. Any additional form proven to need a connection belongs here.
   positions, so the mic zone of the drawing comes from `App\Tuning\RigGeometry` rather than a one-off script.
   The notebook mic marker was added by hand on 2026-12-09 (ca. 1 hour 45 minutes). The same command could also
   render `docs/fake-two-way.svg` from `App\Filter\Crossover`; on 2026-12-09 a one-off script drew it from the
-  LK-24 formula (ca. 10 Minuten)
+  LK-24 formula. The five session B mic spots were added by hand on 2026-12-09 (ca. 10 Minuten)
 
 ## Rig import
 
