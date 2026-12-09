@@ -13,12 +13,12 @@
 
 <section class="band top"><div class="wrap">
   <h1>Home rig geometry</h1>
-  <p>Two Bose 301 Series II, upright, in the table's front corners. All values in cm, drawn to scale. Directions as seen from the listening spot, facing the speakers. The mic as set on 2026-12-08 is drawn solid, the planned point as a dashed circle.</p>
+  <p>Two Bose 301 Series II, upright, in the table's front corners. All values in cm, drawn to scale. Directions as seen from the listening spot, facing the speakers. The mic as set on 2026-12-08 is drawn as a ring, the session B mic of 2026-12-09 as a filled dot, the planned point as a dashed circle.</p>
 </div></section>
 
 <section class="band"><div class="wrap views">
   <figure>
-    <svg viewBox="-36 -180 432 550" role="img" aria-label="Top view to scale, turned to line up with the side view: wall behind speakers on the left, left side wall at the bottom, boxes in the table's front corners, mic set ca. 117 cm in front and 15 cm left of the centre line, planned point 100 cm in front dashed, usable mic zone 70 to 110 cm in front within 1 dB level balance between the speakers, first headset position of 2026-12-08 dashed, notebook mic of 2026-12-08 left of the table behind Out1, couch 190 deep and 250 wide against the far wall">
+    <svg viewBox="-36 -180 432 550" role="img" aria-label="Top view to scale, turned to line up with the side view: wall behind speakers on the left, left side wall at the bottom, boxes in the table's front corners, mic set ca. 117 cm in front and 15 cm left of the centre line, planned point 100 cm in front dashed, usable mic zone 70 to 110 cm in front within 1 dB level balance between the speakers, first headset position of 2026-12-08 dashed, notebook mic of 2026-12-08 left of the table behind Out1, session B mic of 2026-12-09 ca. 68 cm in front and 2 cm toward Out2, couch 190 deep and 250 wide against the far wall">
       <defs>
         <marker id="a" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L6 3L0 6z" fill="currentColor"/></marker>
         <pattern id="h" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="currentColor" stroke-width=".9" opacity=".5"/></pattern>
@@ -71,8 +71,12 @@
       <circle cx="51.5" cy="11.95" r="3" fill="var(--acc)"/>
       <!-- usable mic zone: 70 to 110 in front of the box fronts (first reflection sweep), sideways where the direct sound of Out1 and Out2 differs by at most 1 dB at woofer height (inverse distance) -->
       <polygon points="121.9,83.9 131.9,85.2 141.9,86.7 151.9,88.4 161.9,90.2 161.9,60.9 151.9,62.9 141.9,64.7 131.9,66.3 121.9,67.7" fill="var(--acc)" fill-opacity=".25" stroke="var(--acc)" stroke-width=".6"/>
-      <line x1="119" y1="92" x2="125" y2="84" stroke="currentColor" stroke-width=".6"/>
-      <text class="t-note" x="120" y="98" text-anchor="end">usable zone</text>
+      <text class="t-note" x="141.9" y="55" text-anchor="middle">usable zone</text>
+
+      <!-- session B mic, 2026-12-09 18:50: 94.5 to Out1, 92.5 to Out2, 85.5 high; solved for x 119.6, y 74.4 -->
+      <circle cx="119.6" cy="74.4" r="4" fill="var(--acc)" stroke="var(--bg)" stroke-width="1"/>
+      <line x1="113" y1="92" x2="118" y2="78" stroke="currentColor" stroke-width=".6"/>
+      <text class="t-note" x="116" y="99" text-anchor="end">session B</text>
       <circle cx="151.9" cy="76.25" r="4" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="2 2" opacity=".6"/>
       <text class="t-note" x="151.9" y="66" text-anchor="middle">planned</text>
       <circle cx="168.5" cy="91.2" r="4" fill="var(--bg)" stroke="var(--acc)" stroke-width="1.8"/>
@@ -111,11 +115,11 @@
       <line x1="0" y1="315" x2="360" y2="315" stroke="currentColor" stroke-width=".8" marker-start="url(#a)" marker-end="url(#a)"/>
       <text class="t-dim" x="180" y="327" text-anchor="middle">room depth ca. 360</text>
     </svg>
-    <figcaption>Top view to scale, turned so it lines up with the side view below: wall behind the speakers on the left, left side wall at the bottom. The table stands 5.1 to 5.6 from the wall; its top ends flush with the box fronts, with a step of 2.9 around it except at the back. The couch stands against the wall behind the mic, its front edge ca. 170 from the wall behind the speakers. The mic as set lies ca. 2 short of that edge, within the edge's uncertainty of ca. ±7. It is drawn centred on the mic's centre line because its sideways position is not measured, and the backrest strip is drawn, not measured. The headset mic first stood 143 from Out1 and 139 from Out2 at 105 high, 5 toward Out2 and 8 further back than P1, before it moved to P1 at 17:40 on 2026-12-08. The shaded zone runs from 70 to 110 in front of the box fronts, where the first reflection arrives at least 2.5 ms after the direct sound, and sideways as far as the direct sound of Out1 and Out2 differs by at most 1 dB, from distance alone; it widens from 16 to 29. Within it, closer to the boxes gives the weak headset mic more level. The mic as set lies 7 behind the zone at 0.97 dB. The notebook stood left of the table, behind Out1 and 5 below the table top, for the Mic channels recording of 2026-12-08. A straight line from Out1 to its mic runs back through the Out1 box, one from Out2 through the table top.</figcaption>
+    <figcaption>Top view to scale, turned so it lines up with the side view below: wall behind the speakers on the left, left side wall at the bottom. The table stands 5.1 to 5.6 from the wall; its top ends flush with the box fronts, with a step of 2.9 around it except at the back. The couch stands against the wall behind the mic, its front edge ca. 170 from the wall behind the speakers. The mic as set lies ca. 2 short of that edge, within the edge's uncertainty of ca. ±7. It is drawn centred on the mic's centre line because its sideways position is not measured, and the backrest strip is drawn, not measured. The headset mic first stood 143 from Out1 and 139 from Out2 at 105 high, 5 toward Out2 and 8 further back than P1, before it moved to P1 at 17:40 on 2026-12-08. The shaded zone runs from 70 to 110 in front of the box fronts, where the first reflection arrives at least 2.5 ms after the direct sound, and sideways as far as the direct sound of Out1 and Out2 differs by at most 1 dB, from distance alone; it widens from 16 to 29. Within it, closer to the boxes gives the weak headset mic more level. The mic as set lies 7 behind the zone at 0.97 dB. The session B mic of 2026-12-09 stood 94.5 from Out1 and 92.5 from Out2 at 85.5 high, ca. 68 in front of the box fronts and 2 toward Out2, just short of the zone, at 0.19 dB. The notebook stood left of the table, behind Out1 and 5 below the table top, for the Mic channels recording of 2026-12-08. A straight line from Out1 to its mic runs back through the Out1 box, one from Out2 through the table top.</figcaption>
   </figure>
 
   <figure>
-    <svg viewBox="-36 0 432 300" role="img" aria-label="Side view from the left wall to scale: table 76.4 cm, box standing on the table, woofer 90.7 cm above floor, mic set 105 cm high ca. 117 cm in front, planned point at woofer height 100 cm in front dashed, notebook mic of 2026-12-08 5 cm below the table surface, carpet, couch against the far wall with seat 40 cm and back cushions 80 cm above floor, ceiling 262 cm">
+    <svg viewBox="-36 0 432 300" role="img" aria-label="Side view from the left wall to scale: table 76.4 cm, box standing on the table, woofer 90.7 cm above floor, mic set 105 cm high ca. 117 cm in front, planned point at woofer height 100 cm in front dashed, notebook mic of 2026-12-08 5 cm below the table surface, session B mic of 2026-12-09 85.5 cm high, carpet, couch against the far wall with seat 40 cm and back cushions 80 cm above floor, ceiling 262 cm">
       <defs>
         <marker id="b" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L6 3L0 6z" fill="currentColor"/></marker>
         <pattern id="h2" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="currentColor" stroke-width=".9" opacity=".5"/></pattern>
@@ -169,6 +173,10 @@
       <text class="t-dim" x="108" y="250">floor bounce</text>
       <text class="t-dim" x="108" y="60">ceiling bounce</text>
 
+      <!-- session B mic, 2026-12-09: 85.5 high, x 119.6 -->
+      <circle cx="119.6" cy="194.5" r="4" fill="var(--acc)" stroke="var(--bg)" stroke-width="1"/>
+      <text class="t-note" x="124" y="210">session B</text>
+
       <!-- first headset position, 2026-12-08 16:51: 105 high, x 176.5 -->
       <circle cx="176.5" cy="175" r="4" fill="none" stroke="var(--acc)" stroke-width="1.4" stroke-dasharray="2 2"/>
 
@@ -188,7 +196,7 @@
       <line x1="173" y1="150" x2="360" y2="150" stroke="currentColor" stroke-width=".8" marker-start="url(#b)" marker-end="url(#b)"/>
       <text class="t-dim" x="266" y="145" text-anchor="middle">ca. 192</text>
     </svg>
-    <figcaption>Side view from the left wall, to scale. Out2 stands directly behind Out1 at the same height and depth, so it is hidden. The box stands directly on the table. The floor reflection lands on the carpet ca. 50 in front of the boxes. The couch stands against the wall behind the mic; the top of its back cushions is ca. 25 below the mic as set.</figcaption>
+    <figcaption>Side view from the left wall, to scale. Out2 stands directly behind Out1 at the same height and depth, so it is hidden. The box stands directly on the table. The floor reflection lands on the carpet ca. 50 in front of the boxes. The couch stands against the wall behind the mic; the top of its back cushions is ca. 25 below the mic as set. The session B mic stood 85.5 above the floor, 5 below woofer height.</figcaption>
   </figure>
 </div></section>
 
