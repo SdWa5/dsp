@@ -3,6 +3,7 @@
 "%count% settings differ from the factory default": "%count% settings differ from the factory default"
 "%gain%, %short% dB short": "%gain%, %short% dB short"
 "%outputs% · bands 1 to %bands% · mic on input %input% of %device%": "%outputs% · bands 1 to %bands% · mic on input %input% of %device%"
+"%outputs% · bands 1 to %bands% · mics on inputs %input% of %device%": "%outputs% · bands 1 to %bands% · mics on inputs %input% of %device%"
 "%target% (connected)": "%target% (connected)"
 "%what%: pink noise is playing, %seconds% s left…": "%what%: pink noise is playing, %seconds% s left…"
 "(empty)": "(empty)"

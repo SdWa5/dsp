@@ -7,7 +7,7 @@ Set by the owner on 2026-11-18. The system tuning (`sdwa5-dsp:tune` and the edit
 it goes before the simulation baseline. The rig is one 8x8, up to 12 Flexy, up to 6 Achenbach 18, the SKRAM, up
 to 3 Tecnare M2122, up to 2 Eighteensound 2-ways and the UMC1820. The DCX2496 stays out of the wizard, so the tops behind it are tuned as one group per 8x8 output. Its remote control
 over RS-232 joins the editor before the event (item 8), set by the owner on 2026-12-02. The items are in working
-order and add up to ca. 5 hours 55 minutes.
+order and add up to ca. 5 hours 5 minutes.
 
 There is no van trip before the departure on 2026-12-10 (owner, 2026-12-07). Until then the home rig is the
 intact Bose 301 Series II pair on the Rotel RA-820AX, driven by the notebook's sound card with a headset mic
@@ -15,7 +15,8 @@ intact Bose 301 Series II pair on the Rotel RA-820AX, driven by the notebook's s
 
 3. Measure the 8x8's PEQ, allpass, HPF and LPF shapes on the bench with `sdwa5-dsp:filter-shapes` (Automation,
    ca. 45 minutes).
-4. Auto EQ with two mics (Automation, ca. 1 hour).
+4. Auto EQ with two mics: bench test with two mics on the UMC1820 (`--mic-channel=5,6`) (Automation, ca. 10
+   minutes).
 6. Repair the OUT8 panel connection before the event, then repeat B1 of `docs/measurements.md` against Out8.
    The tuning reference is Out7 since 1.18.0 (the repair plus ca. 10 minutes).
 7. A dry run of the whole wizard before the event (Automation, ca. 1 hour). Steps 1 and 5 run first on the home
@@ -261,9 +262,9 @@ also postponed. Any additional form proven to need a connection belongs here.
 - Measure the 8x8's PEQ shapes against the RBJ filters the fitter assumes. Include the allpass types and the
   phase of the HPF and LPF types, because the phase step of the system tuning predicts with them
 - Show the phase of the transfer function in the fit plot of the Auto EQ page
-- Auto EQ with two mics: record both at once (`arecord -c 2`, one channel per mic) and power-average them, or
-  give each mic its own outputs (left and right side). Today every recording reads one mic channel, and
-  several positions are averaged one after another
+- (proposal) A calibration file per mic for the two-mic Auto EQ: `--cal` per mic channel, a calibration slot per
+  mic on the Auto EQ page, spectra kept per mic so the calibration applies before the average (owner chose one
+  shared file on 2026-12-09) (ca. 25 minutes)
 - (proposal) Develop the system tuning, crossover linking and multi-way EQ on a home testbed before the PA. One
   Bose 301 Series II gets its woofer and its forward tweeter wired out past the passive crossover, reversibly,
   and plays active from Out1 and Out2 through the two channels of the Rotel RA-820AX. That gives two real ways

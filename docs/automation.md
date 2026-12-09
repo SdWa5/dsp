@@ -145,7 +145,7 @@ server.
 | Method | Path | Body | Does |
 |---|---|---|---|
 | GET | `/api/autoeq` | – | `{session, recorder, devices, device, backups}`: `recorder` is false without `arecord`, `device` is `SDWA5_DSP_CAPTURE_DEVICE` |
-| POST | `/api/autoeq/start` | `{"outputs": [8, 9], "bands": 7, "device": "default", "mic_channel": 1, "seconds": 8, "settle": 2}` | backup, new session. Without `device` it records from `SDWA5_DSP_CAPTURE_DEVICE` |
+| POST | `/api/autoeq/start` | `{"outputs": [8, 9], "bands": 7, "device": "default", "mic_channels": [5, 6], "seconds": 8, "settle": 2}` | backup, new session. The older `"mic_channel": 1` is still accepted. Without `device` it records from `SDWA5_DSP_CAPTURE_DEVICE` |
 | POST | `/api/autoeq/record` | `{"verify": false}` | records one position, blocks until done, 409 while another measurement runs on the bridge |
 | POST | `/api/autoeq/upload?name=&verify=1` | a WAV file of up to 64 MB | adds it as a position, as a verify position with `verify=1` |
 | POST | `/api/autoeq/remove` | `{"index": 0}` | removes one recording |
@@ -162,6 +162,7 @@ Every answer except `GET` carries the session as `{"session": ...}`. Errors are 
 
 ```bash
 bin/console sdwa5-dsp:autoeq out1,out2 --device=plughw:CARD=UMC1820,DEV=0 --mic-channel=1 --positions=3
+bin/console sdwa5-dsp:autoeq out1,out2 --device=plughw:CARD=UMC1820,DEV=0 --mic-channel=5,6 --positions=3
 bin/console sdwa5-dsp:autoeq out1,out2 --cal=ecm8000.txt --target=tilt:-1 --apply
 bin/console sdwa5-dsp:autoeq out1,out2 --wav=var/autoeq/measure-20260927-120000-1.wav
 bin/console sdwa5-dsp:autoeq out1,out2 --revert=var/autoeq/backup-20260927-120000.json
@@ -192,7 +193,9 @@ fails with "Another measurement is running on this bridge".
 
 ### Measurement
 
-- A mono measurement mic on an input of the interface, `--mic-channel` counts from 1. `--device` is the ALSA
+- One or two mono measurement mics on inputs of the interface, `--mic-channel` counts from 1. With two
+  (`--mic-channel=5,6`) both record at once and each position's spectrum is their power average. One
+  calibration file applies to both, so use a matched pair. `--device` is the ALSA
   capture device, by default `SDWA5_DSP_CAPTURE_DEVICE`, and `arecord -l` lists them. Recordings are 48 kHz,
   32 bit, with two channels at least. Asked for a single channel, plughw averages every input of a multichannel
   interface into it, while from two channels up it copies them one to one.

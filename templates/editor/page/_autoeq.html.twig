@@ -20,7 +20,7 @@
             </fieldset>
             <div class="form-grid">
                 <label>{{ "Capture device"|trans }} <select name="device" data-autoeq-target="devices"><option value="default">{{ "Default device"|trans }}</option></select></label>
-                <label>{{ "Mic on input"|trans }} <input type="number" name="mic_channel" min="1" max="32" value="1" required></label>
+                <label>{{ "Mic on inputs"|trans }} <input type="text" name="mic_channels" value="1" required pattern="\s*\d+(\s*,\s*\d+)*\s*" title="{{ "One input, or two such as 5,6 for two mics recorded at once"|trans }}"></label>
                 <label>{{ "Seconds per position"|trans }} <input type="number" name="seconds" min="2" max="60" value="8" required></label>
                 <label>{{ "Noise before recording"|trans }} <span class="unit-input"><input type="number" name="settle" min="0" max="10" step="0.5" value="2" required>s</span></label>
                 <label>{{ "Bands to use"|trans }} <select name="bands">{% for b in 1..7 %}<option value="{{ b }}"{{ 7 == b ? ' selected' }}>{{ b == 7 ? 'Band 1 to 7 (all)'|trans : 'Band 1 to %band%'|trans({'%band%': b}) }}</option>{% endfor %}</select></label>

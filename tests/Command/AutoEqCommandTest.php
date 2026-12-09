@@ -116,6 +116,23 @@ final class AutoEqCommandTest extends KernelTestCase
         $this->backup();
     }
 
+    public function testAnalysesTwoMicsRecordedAtOnce(): void
+    {
+        $this->client();
+        $peak = new FittedBand(Scale::hzToIndex(1000), Scale::dbToPeqGain(-6.0), Scale::qToIndex(2.0));
+        $samples = Signals::peak(Signals::pinkNoise(3 * Scale::SAMPLE_RATE), $peak);
+        $wav = sys_get_temp_dir().'/sdwa5-dsp-autoeq-two-'.bin2hex(random_bytes(4)).'.wav';
+        file_put_contents($wav, Signals::wav([$samples, $samples], 24));
+        try {
+            $tester = $this->autoEq(['outputs' => 'out1', '--socket' => $this->bridge?->socket, '--wav' => [$wav], '--mic-channel' => '1,2']);
+        } finally {
+            unlink($wav);
+        }
+
+        $tester->assertCommandIsSuccessful();
+        self::assertStringContainsString('Correction for Out1, target flat', $tester->getDisplay());
+    }
+
     public function testWritesNothingWithoutApply(): void
     {
         $client = $this->client();

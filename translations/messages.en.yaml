@@ -397,6 +397,8 @@ editor:
 "Memorize keeps the live settings through a power cycle. Forget starts with the last recalled preset. The device does not report this value.": "Memorize keeps the live settings through a power cycle. Forget starts with the last recalled preset. The device does not report this value."
 "Mic calibration": "Mic calibration"
 "Mic on input": "Mic on input"
+"Mic on inputs": "Mic on inputs"
+"One input, or two such as 5,6 for two mics recorded at once": "One input, or two such as 5,6 for two mics recorded at once"
 "Mode": "Mode"
 "Moves the gain to the level the output had at 1:1.0 (modelled, within 0.5 dB up to +9 dB set; above about +6 dB it stops at +12 dB)": "Moves the gain to the level the output had at 1:1.0 (modelled, within 0.5 dB up to +9 dB set; above about +6 dB it stops at +12 dB)"
 "Mute": "Mute"

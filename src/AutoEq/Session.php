@@ -15,16 +15,17 @@ use App\Protocol\Channel;
 final class Session
 {
     /**
-     * @param list<int>                                                              $outputs    output channel indices
-     * @param list<array{name: string, file: string, db: list<float>, verify: bool}> $recordings verify: measured with the bands on
-     * @param array<string, mixed>|null                                              $fit        settings and result of the last fit
+     * @param list<int>                                                              $outputs     output channel indices
+     * @param non-empty-list<int>                                                    $micChannels inputs of the interface the mics are on, 1-based
+     * @param list<array{name: string, file: string, db: list<float>, verify: bool}> $recordings  verify: measured with the bands on
+     * @param array<string, mixed>|null                                              $fit         settings and result of the last fit
      */
     public function __construct(
         public readonly string $id,
         public readonly array $outputs,
         public readonly int $bands,
         public readonly string $device,
-        public readonly int $micChannel,
+        public readonly array $micChannels,
         public readonly int $seconds,
         public readonly float $settle,
         public readonly string $backup,
@@ -44,9 +45,7 @@ final class Session
         if ($bands < 1 || $bands > 7) {
             throw new \InvalidArgumentException('Use 1 to 7 bands.');
         }
-        if ($micChannel < 1 || $micChannel > 32) {
-            throw new \InvalidArgumentException('The mic channel counts from 1.');
-        }
+        AutoEq::micChannels($micChannels);
         if ($seconds < 2 || $seconds > 60) {
             throw new \InvalidArgumentException('Record 2 to 60 seconds per position.');
         }
@@ -65,7 +64,7 @@ final class Session
             'outputs' => $this->outputs,
             'bands' => $this->bands,
             'device' => $this->device,
-            'mic_channel' => $this->micChannel,
+            'mic_channels' => $this->micChannels,
             'seconds' => $this->seconds,
             'settle' => $this->settle,
             'backup' => $this->backup,
@@ -95,7 +94,8 @@ final class Session
             $outputs,
             (int) ($data['bands'] ?? 7),
             (string) ($data['device'] ?? 'default'),
-            (int) ($data['mic_channel'] ?? 1),
+            // sessions saved before 1.19.0 hold one mic_channel
+            AutoEq::micChannels($data['mic_channels'] ?? $data['mic_channel'] ?? 1),
             (int) ($data['seconds'] ?? 8),
             (float) ($data['settle'] ?? 2),
             (string) ($data['backup'] ?? ''),
@@ -119,7 +119,7 @@ final class Session
             'labels' => array_map(Channel::label(...), $this->outputs),
             'bands' => $this->bands,
             'device' => $this->device,
-            'mic_channel' => $this->micChannel,
+            'mic_channels' => $this->micChannels,
             'seconds' => $this->seconds,
             'settle' => $this->settle,
             'backup' => basename($this->backup),

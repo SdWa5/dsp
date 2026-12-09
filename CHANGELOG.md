@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.19.0] - 2026-12-09
+
+### Added
+
+- Auto EQ with two mics: `--mic-channel=5,6`, `mic_channels` in the API and a list on the Auto EQ page record
+  both at once and power-average them.
+- `TODO.md`: proposal for a calibration file per mic.
+
+### Changed
+
+- Auto EQ sessions store `mic_channels`; sessions and requests with the older `mic_channel` still load.
+
+### Removed
+
+- `TODO.md`: the separate two-mic Automation item, merged into event item 4.
+
 ## [1.18.0] - 2026-12-09
 
 ### Changed

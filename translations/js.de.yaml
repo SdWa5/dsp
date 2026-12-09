@@ -3,6 +3,7 @@
 "%count% settings differ from the factory default": "%count% Einstellungen weichen vom Werksstandard ab."
 "%gain%, %short% dB short": "%gain%, %short% dB zu leise"
 "%outputs% · bands 1 to %bands% · mic on input %input% of %device%": "%outputs% · Bänder 1 bis %bands% · Mikrofon an Eingang %input% von %device%"
+"%outputs% · bands 1 to %bands% · mics on inputs %input% of %device%": "%outputs% · Bänder 1 bis %bands% · Mikrofone an den Eingängen %input% von %device%"
 "%target% (connected)": "%target% (verbunden)"
 "%what%: pink noise is playing, %seconds% s left…": "%what%. Rosa Rauschen spielt, noch %seconds% s…"
 "(empty)": "(leer)"
