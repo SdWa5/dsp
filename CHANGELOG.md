@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Docs and TODO: 6 Achenbach 18 at MARK Salzburg, none at Krampustek (owner, 2026-12-09); the DCX item notes
+  the two generic RS-232 adapters.
+
 ## [1.20.2] - 2026-12-09
 
 ### Fixed

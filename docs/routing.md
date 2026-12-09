@@ -79,7 +79,8 @@ XDJ-RR; 2 × Reloop RP-7000 MK2 into an Allen & Heath Xone:92 as the live mixer 
 
 Both events run on the VIM3 ([vim3.md](vim3.md)), and the editor opens in a browser over the crew wifi. The
 wizard records where it runs, so the UMC1820 hangs on the VIM3 next to the 8x8. The video mapping machine gets
-OUT7 back after the tuning. The counts are the owner's for 2026-12-19; they name no Eighteensound 2-way. The Flexy
+OUT7 back after the tuning. The counts are the owner's of 2026-12-09: MARK brings 6 Achenbach 18 and Krampustek none; they name no
+Eighteensound 2-way. The Flexy
 and SKRAM split over the MM14K channels as in September; one channel takes up to three cabinets. The Flexy,
 SKRAM and Achenbach each have two inputs wired in parallel, so their arrows name no input. The mic inputs are
 those of the bench rig.
