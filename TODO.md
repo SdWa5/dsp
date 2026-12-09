@@ -295,6 +295,39 @@ also postponed. Any additional form proven to need a connection belongs here.
   until the Protocol item on `3C` is measured. Tecnare L validates the result afterwards in its own chain,
   because a bug in code under development would otherwise risk a compression driver. Horn subs against tops
   stay a PA test (ca. 1 hour 30 minutes)
+- (proposal) Multi-speaker and multi-system measurement in the wizard, with one mic per measuring point,
+  building on the two-mic capture of the Auto EQ:
+  - **One mic per speaker**; every speaker of a rig measured separately without moving a mic, each by its own
+    mic, so one capture pass replaces the mic moves between groups;
+  - **A wall of systems**; several systems standing at known distances from each other, each with its own mic,
+    measured at the same time or one after another, and tuned so they do not disturb each other;
+  - **Reduction points**, as a later goal; mics at windows, doors or behind the boxes where the level should
+    drop while the listening mics keep theirs, with delay and polarity of a second source searched for the
+    least level there, as cardioid sub arrays do. A first test is the notebook mic behind the home boxes and
+    the headset mic in front
+  (ca. 5 Stunden 30 Minuten)
+- (proposal) A wizard step that characterises one speaker on its own: magnitude and phase response, group delay
+  and excess phase, the impulse response with its arrival, sensitivity in dB SPL at 1 W and 1 m, and distortion
+  over frequency, with the coherence that limits each. Sensitivity needs a mic calibrated for absolute level
+  (calibrator or calibration file with its sensitivity) and the voltage at the speaker terminals, 2.83 V for
+  8 Ω, measured with a multimeter or derived from the measured amplifier gain, with the level referred from the
+  mic distance to 1 m. It reuses the transfer function of `check` and `align` and
+  stores the result with the take, so the Simulation baseline measurements above use it as well
+  (ca. 3 Stunden 30 Minuten)
+- (proposal) A realtime FFT graph in the browser that grows from `LiveSpectrum` (today one Hann FFT summed into
+  1/12-octave bands for `Tuning/Live`) into a dual-channel analyser with everything the wizard already computes:
+  magnitude and phase of the transfer function against the reference, coherence, the delay finder, polarity,
+  per-mic traces of the two-mic capture, stored takes and predictions as overlays, and target curves. Everything
+  is configurable in the view: FFT size, window, averaging (exponential or fixed count), smoothing, band
+  resolution, frequency and level range, and which traces show (ca. 6 Stunden)
+- (proposal) The session report and `HomeBoseTest` re-solve align on the thinned points of the take JSON
+  (`Transfer::points()`, one raw bin per 1/48 octave, 381 points), while the wizard solves on all ca. 8200 bins.
+  Around 2.3 kHz that is 96 noisy bins instead of ca. 1100, and the near-tie of a normal and an inverted
+  minimum half a period apart (0.01 to 0.05 dB) flips: session B run 2's gate takes give +2.5 normal, +12.6
+  inverted, +2.8 normal, −4.7 inverted and +2.9 normal from the JSON, but +4.6 to +5.0 normal in the wizard
+  and from the WAV. Store the wizard's solution (delay, invert, fx, losses) in each align take and plot that in
+  "Align per take", re-rendering the existing session A and B charts; keep re-solving only for takes without it
+  (ca. 45 Minuten)
 - (proposal) Split `src/Tuning/SessionReport.php`, 1006 lines after 1.15.0. Move the chart helpers
   (`frequencyPlot()`, `zoomChart()`, `takeChart()`, `fadedBand()`, `split()`, `rangeMarks()`, `chart()`,
   `render()`, `inner()`, `niceRange()`) into a `SessionCharts` class; the statistics already live in

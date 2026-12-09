@@ -536,9 +536,10 @@ several positions by calling `system` once per mic position; each call adds a ta
 of the takes since the last apply or revert, because every write makes the earlier positions stale.
 
 `align` finds the highest crossing of the 1/6-octave smoothed magnitudes where both groups are coherent (mean
-coherence over the smoothing band at least 0.25) and minimises the coherence-weighted sum loss
-20·log10((|A| + |B|) / |A + B|) over one period of the crossing frequency around the difference of the onsets, for
-both polarities. The window always includes no delay, and a solution worse than no change is replaced by no change. It refuses, and stores no proposal, when either group has no clear arrival (no onset, peak
+coherence over the smoothing band at least 0.1) and minimises the coherence-weighted sum loss
+20·log10((|A| + |B|) / |A + B|) over two periods of the crossing frequency around the difference of the onsets, for
+both polarities. Onsets put the hint up to ca. 25 samples off, more than one period at 2.3 kHz. The window always
+includes no delay, and a solution worse than no change is replaced by no change. It refuses, and stores no proposal, when either group has no clear arrival (no onset, peak
 less than 20 dB over the envelope median). `align low high --runs=5` takes and solves five times (at most 10), proposes
 the majority polarity (none on an even split, so use an odd count) with the mean delay of its runs and adds a
 repeatability gate: every run the same polarity and the 95 % prediction half width of the delays at most 3 samples

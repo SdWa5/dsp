@@ -9,7 +9,7 @@ use App\Measurement\Transfer;
  *
  * The region spans an octave each side of fx, the highest crossing of the 1/6-octave smoothed magnitudes where both
  * responses are coherent, and holds the bins where both are coherent. The loss is the coherence-weighted mean of
- * 20·log10((|A| + |B|) / |A + s·B·e^(-jωΔ)|), 0 dB for a perfect sum. Δ runs over one period of fx around the hint,
+ * 20·log10((|A| + |B|) / |A + s·B·e^(-jωΔ)|), 0 dB for a perfect sum. Δ runs over two periods of fx around the hint,
  * widened to always include no delay, in whole samples for both polarities s, then a parabola refines the best. Of
  * the local minima within 0.1 dB of the deepest, the one nearest the hint wins, which keeps the solution next to the
  * measured arrival instead of one period off. A pick that sums worse than no change becomes no change.
@@ -18,12 +18,13 @@ final class Align
 {
     private const SMOOTHING = 1 / 6;
     private const COHERENCE = 0.5;
-    private const CROSSING_COHERENCE = 0.25;
+    private const CROSSING_COHERENCE = 0.1;
     private const TIE_DB = 0.1;
+    private const WINDOW_PERIODS = 2;
 
     /**
      * solve() on two measured transfers, with the difference of their onsets as the hint, because the strongest
-     * arrival of a box can be a reflection and the search covers one period. Null when either has no onset.
+     * arrival of a box can be a reflection and the search covers two periods. Null when either has no onset.
      *
      * @return array{delay: float, invert: bool, fx: float, from: float, to: float, lossBefore: float, lossAfter: float}|null
      */
@@ -47,8 +48,8 @@ final class Align
         $limit = $maxMs * $rate / 1000;
         $period = (int) ceil($rate / $fx);
         $centre = (int) round($hintSamples);
-        // One period around the hint, widened so that no delay is always a candidate
-        [$first, $last] = [min(0, $centre - $period), max(0, $centre + $period)];
+        // WINDOW_PERIODS periods around the hint, which onsets bias by up to ca. 25 samples, and always no delay
+        [$first, $last] = [min(0, $centre - self::WINDOW_PERIODS * $period), max(0, $centre + self::WINDOW_PERIODS * $period)];
         $minima = [];
         foreach ([1, -1] as $sign) {
             $losses = [];
@@ -147,7 +148,8 @@ final class Align
      * The crossing of the smoothed magnitudes with the highest level, among those where the mean raw coherence of
      * both responses over the smoothing band reaches CROSSING_COHERENCE, so that noise outside the band of the
      * microphone never counts as a crossing. A single bin is too noisy for this: at real crossings of session B
-     * single bins read 0 to 0.9, while the band means were 0.5 to 0.7 there and at most 0.03 at the noise crossings.
+     * single bins read 0 to 0.9. The lower band mean was 0.22 to 0.68 at 22 real crossings and 0.03 to 0.04 at 16
+     * noise crossings, so the threshold sits between them.
      */
     public static function crossing(ComplexResponse $a, ComplexResponse $b): float
     {
