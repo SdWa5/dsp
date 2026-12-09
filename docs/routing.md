@@ -99,9 +99,14 @@ block-beta
         hC["<br><br><br><br><br><br><br><br><br><br>Computer"]
     end
     space
-    block:hright:11
-        columns 11
-        hS["<br><br><br><br><br><br><br><br><br><br>Source"] space hP["<br><br><br><br><br><br><br><br><br><br>Processor"] space hV["<br><br><br><br><br><br><br><br><br><br>AD/DA converter"] space hA["<br><br><br><br><br><br><br><br><br><br>Amplifier"] space hT["<br><br><br><br><br><br><br><br><br><br>Transducer"] space hR["<br><br><br><br><br><br><br><br><br><br>Acoustics"]
+    block:hmid:3
+        columns 3
+        hS["<br><br><br><br><br><br><br><br><br><br>Source"] space hP["<br><br><br><br><br><br><br><br><br><br>Processor"]
+    end
+    space
+    block:hright:7
+        columns 7
+        hV["<br><br><br><br><br><br><br><br><br><br>AD/DA converter"] space hA["<br><br><br><br><br><br><br><br><br><br>Amplifier"] space hT["<br><br><br><br><br><br><br><br><br><br>Transducer"] space hR["<br><br><br><br><br><br><br><br><br><br>Acoustics"]
     end
     block:computer:1
         columns 1
@@ -110,19 +115,25 @@ block-beta
         rec["arecord<br>in ddev<br>48 kHz S32_LE"]
     end
     space
-    block:open:11
-        columns 11
+    block:box8x8:3
+        columns 3
         space:2
-        dsp["t.racks 8x8 Matrix<br>DSP, outputs<br>see below"]
+        dsp["DSP<br>outputs<br>see below"]
+        tone["Pink<br>test tone"]
+        space
+        name8x8["t.racks 8x8 Matrix"]
         space:3
+    end
+    space
+    block:open:7
+        columns 7
+        space:2
         amp["Tulun TIP10000q<br>GISEN MM14K #1, #4"]
         space
         spk["Tecnare L<br>Flexy, SKRAM<br>Achenbach 18"]
         space
         room["Room"]
-        tone["Pink test tone<br>of the 8x8"]
-        space:10
-        space:4
+        space:7
         umc["Behringer UMC1820"]
         space:3
         mics["2 × Behringer<br>ECM8000"]
@@ -143,10 +154,10 @@ block-beta
     classDef open fill:none,stroke:none
     classDef device fill:none,stroke:#888,stroke-width:2px
     class hC,hS,hP,hV,hA,hT,hR header
-    class open,hleft,hright open
+    class open,hleft,hmid,hright open
     classDef devicename fill:none,stroke:none,font-style:italic
-    class computer device
-    class pc devicename
+    class computer,box8x8 device
+    class pc,name8x8 devicename
 ```
 
 ## Inside the 8x8

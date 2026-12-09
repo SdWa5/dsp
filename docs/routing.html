@@ -104,9 +104,14 @@ amplifier drove the Achenbach 18 on Out6, most likely a TIP10000q channel.</p>
         hC[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Computer&quot;]
     end
     space
-    block:hright:11
-        columns 11
-        hS[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Source&quot;] space hP[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Processor&quot;] space hV[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;AD/DA converter&quot;] space hA[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Amplifier&quot;] space hT[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Transducer&quot;] space hR[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Acoustics&quot;]
+    block:hmid:3
+        columns 3
+        hS[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Source&quot;] space hP[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Processor&quot;]
+    end
+    space
+    block:hright:7
+        columns 7
+        hV[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;AD/DA converter&quot;] space hA[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Amplifier&quot;] space hT[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Transducer&quot;] space hR[&quot;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;&lt;br&gt;Acoustics&quot;]
     end
     block:computer:1
         columns 1
@@ -115,19 +120,25 @@ amplifier drove the Achenbach 18 on Out6, most likely a TIP10000q channel.</p>
         rec[&quot;arecord&lt;br&gt;in ddev&lt;br&gt;48 kHz S32_LE&quot;]
     end
     space
-    block:open:11
-        columns 11
+    block:box8x8:3
+        columns 3
         space:2
-        dsp[&quot;t.racks 8x8 Matrix&lt;br&gt;DSP, outputs&lt;br&gt;see below&quot;]
+        dsp[&quot;DSP&lt;br&gt;outputs&lt;br&gt;see below&quot;]
+        tone[&quot;Pink&lt;br&gt;test tone&quot;]
+        space
+        name8x8[&quot;t.racks 8x8 Matrix&quot;]
         space:3
+    end
+    space
+    block:open:7
+        columns 7
+        space:2
         amp[&quot;Tulun TIP10000q&lt;br&gt;GISEN MM14K #1, #4&quot;]
         space
         spk[&quot;Tecnare L&lt;br&gt;Flexy, SKRAM&lt;br&gt;Achenbach 18&quot;]
         space
         room[&quot;Room&quot;]
-        tone[&quot;Pink test tone&lt;br&gt;of the 8x8&quot;]
-        space:10
-        space:4
+        space:7
         umc[&quot;Behringer UMC1820&quot;]
         space:3
         mics[&quot;2 × Behringer&lt;br&gt;ECM8000&quot;]
@@ -148,10 +159,10 @@ amplifier drove the Achenbach 18 on Out6, most likely a TIP10000q channel.</p>
     classDef open fill:none,stroke:none
     classDef device fill:none,stroke:#888,stroke-width:2px
     class hC,hS,hP,hV,hA,hT,hR header
-    class open,hleft,hright open
+    class open,hleft,hmid,hright open
     classDef devicename fill:none,stroke:none,font-style:italic
-    class computer device
-    class pc devicename
+    class computer,box8x8 device
+    class pc,name8x8 devicename
 </code></pre>
 <h2 id="inside-the-8x8">Inside the 8x8</h2>
 <p>The order of the processing as measured on 2026-09-29; the numbers are in
