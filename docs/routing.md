@@ -239,7 +239,7 @@ block-beta
         ea18["6 × Achenbach 18<br>1.00 kW, 8 Ω each"]
         space:2
         space:2
-        edcx["Behringer DCX2496<br>IN_A, IN_B"]
+        edcx["Behringer DCX2496"]
         space:3
         etip["Tulun TIP10000q<br>26 dB"]
         space
@@ -255,10 +255,10 @@ block-beta
 
     edj -- "L, R<br>to IN3, IN4" --> edsp
     ebridge -. "USB" .-> edsp
-    edsp -- "OUT3" --> emm13
-    edsp -- "OUT4" --> emm4
-    edsp -- "OUT5, OUT6" --> edcx
-    edcx -- "OUT1 to OUT4" --> etip
+    edsp -- "OUT3 to #1 channel A" --> emm13
+    edsp -- "OUT4 to channel A" --> emm4
+    edsp -- "OUT5, OUT6<br>to IN_A, IN_B" --> edcx
+    edcx -- "OUT1 to OUT4<br>to channels 1 to 4" --> etip
     edsp -- "OUT8" --> eachamp
     emm13 -- "21.60 kW<br>6 channels × 2<br>4 Ω each" --> eflexy
     emm4 -- "3.60 kW<br>2 channels × 1<br>8 Ω each" --> eskram

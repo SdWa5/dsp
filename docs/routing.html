@@ -236,7 +236,7 @@ the UMC1820 as the reference, the default of <code>sdwa5-dsp:tune --rig=device</
         ea18[&quot;6 × Achenbach 18&lt;br&gt;1.00 kW, 8 Ω each&quot;]
         space:2
         space:2
-        edcx[&quot;Behringer DCX2496&lt;br&gt;IN_A, IN_B&quot;]
+        edcx[&quot;Behringer DCX2496&quot;]
         space:3
         etip[&quot;Tulun TIP10000q&lt;br&gt;26 dB&quot;]
         space
@@ -252,10 +252,10 @@ the UMC1820 as the reference, the default of <code>sdwa5-dsp:tune --rig=device</
 
     edj -- &quot;L, R&lt;br&gt;to IN3, IN4&quot; --&gt; edsp
     ebridge -. &quot;USB&quot; .-&gt; edsp
-    edsp -- &quot;OUT3&quot; --&gt; emm13
-    edsp -- &quot;OUT4&quot; --&gt; emm4
-    edsp -- &quot;OUT5, OUT6&quot; --&gt; edcx
-    edcx -- &quot;OUT1 to OUT4&quot; --&gt; etip
+    edsp -- &quot;OUT3 to #1 channel A&quot; --&gt; emm13
+    edsp -- &quot;OUT4 to channel A&quot; --&gt; emm4
+    edsp -- &quot;OUT5, OUT6&lt;br&gt;to IN_A, IN_B&quot; --&gt; edcx
+    edcx -- &quot;OUT1 to OUT4&lt;br&gt;to channels 1 to 4&quot; --&gt; etip
     edsp -- &quot;OUT8&quot; --&gt; eachamp
     emm13 -- &quot;21.60 kW&lt;br&gt;6 channels × 2&lt;br&gt;4 Ω each&quot; --&gt; eflexy
     emm4 -- &quot;3.60 kW&lt;br&gt;2 channels × 1&lt;br&gt;8 Ω each&quot; --&gt; eskram
