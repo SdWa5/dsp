@@ -7,8 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.19.1] - 2026-12-09
+
+### Fixed
+
+- `sdwa5-dsp:rig-geometry --page` lists every mic position's readings (`mic.*` and `<position>_mic.*`), not only
+  `mic.*` and `notebook_mic.*`.
+
 ### Added
 
+- Home rig fixture and `docs/home-rig.html`: the first headset mic position of 2026-12-08 16:51 (143 to Out1,
+  139 to Out2, 105 high), before it moved to P1.
 - `docs/routing.md`: diagram of the event tuning setup on the VIM3, with OUT7 as the reference.
 - Home rig fixture: the notebook mic of 2026-12-08 (from the wall, from the step's left side, below the table).
 

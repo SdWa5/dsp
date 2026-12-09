@@ -40,6 +40,9 @@
         "mic.in_front": {"value": 100, "uncertainty": 1, "basis": "planned", "how": "target: capsule 100 in front of the box fronts on the centre line"},
         "mic.to_woofer.out1": {"value": 127, "uncertainty": 1, "basis": "stated", "how": "owner 2026-12-08: tape, capsule to Out1 woofer centre"},
         "mic.to_woofer.out2": {"value": 142, "uncertainty": 1, "basis": "stated", "how": "owner 2026-12-08: tape, capsule to Out2 woofer centre"},
+        "first_mic.to_woofer.out1": {"value": 143, "uncertainty": 1, "basis": "stated", "how": "owner 2026-12-08 16:51: tape, first headset mic position, moved to P1 at 17:40, capsule to Out1 woofer centre"},
+        "first_mic.to_woofer.out2": {"value": 139, "uncertainty": 1, "basis": "stated", "how": "owner 2026-12-08 16:51: tape, first headset mic position, moved to P1 at 17:40, capsule to Out2 woofer centre"},
+        "first_mic.height": {"value": 105, "uncertainty": 1, "basis": "stated", "how": "owner 2026-12-08 16:51: tape, first headset mic position, moved to P1 at 17:40, floor to capsule"},
         "notebook_mic.from_wall": {"value": 17, "uncertainty": 1, "basis": "stated", "how": "owner 2026-12-09: tape, notebook built-in mic where it stood for internal.wav on 2026-12-08, to the wall behind the speakers"},
         "notebook_mic.from_step_left": {"value": 13.5, "uncertainty": 1.5, "basis": "stated", "how": "owner 2026-12-09: tape, notebook built-in mic where it stood for internal.wav on 2026-12-08, left of the table, out from the left side of the table's step; the outer step edge assumed, the top surface edge lies 2.9 further in"},
         "notebook_mic.below_table_top": {"value": 5, "uncertainty": 1, "basis": "stated", "how": "owner 2026-12-09: tape, notebook built-in mic where it stood for internal.wav on 2026-12-08, below the table surface"}
