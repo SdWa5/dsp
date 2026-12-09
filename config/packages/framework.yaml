@@ -14,3 +14,7 @@ when@test:
         test: true
         session:
             storage_factory_id: session.storage.factory.mock_file
+
+# Names dev for every build: config/reference.php lists the environments a build knows, and without a
+# when@dev key here a test build would drop the dev blocks and rewrite the file.
+when@dev: {}

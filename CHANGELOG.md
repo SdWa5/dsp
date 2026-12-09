@@ -61,6 +61,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - gitleaks 8.30.1 is verified against its committed SHA-256 before extraction or installation.
 - The README describes CI dependency maintenance.
 
+## [1.17.2] - 2026-12-09
+
+### Fixed
+
+- A test build no longer rewrites `config/reference.php` without the dev blocks, which rebuilt the containers and
+  restarted the bridge.
+
+### Removed
+
+- `TODO.md`: the `config/reference.php` churn.
+
 ## [1.17.1] - 2026-12-09
 
 ### Security
