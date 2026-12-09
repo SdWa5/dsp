@@ -259,3 +259,18 @@ export function centred(series, low = 100, high = 10000) {
 export function groupText(session) {
     return Object.entries(session?.groups ?? {}).map(([name, outputs]) => `${name} = ${outputs.map((o) => `Out${o - 7}`).join('+')}`).join(', ');
 }
+
+/**
+ * The third-octave verdict of a verification (Tuning::bandVerdict()), empty without one.
+ */
+export function verdict(verify) {
+    if (typeof verify.pass !== 'boolean') {
+        return '';
+    }
+    const worst = Math.abs((verify.bands ?? []).find((band) => band.label === verify.worst)?.deviation ?? 0).toFixed(2);
+    const values = { limit: verify.limit, worst, band: verify.worst };
+
+    return verify.pass
+        ? t("Pass: every third-octave band within %limit% dB of the prediction (worst %worst% dB at %band%).", values)
+        : t("Fail at %band%: %worst% dB off, limit %limit% dB.", values);
+}

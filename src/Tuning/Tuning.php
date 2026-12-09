@@ -26,6 +26,8 @@ final class Tuning
     public const SESSION = 'session.json';
     /** The longest delay of an output, 680 ms */
     public const MAX_DELAY = 32640;
+    /** A verified third-octave band may lie this far from the prediction, the acceptance band of home session A3 */
+    public const ACCEPT_DB = 1.0;
 
     public function __construct(
         private readonly BridgeClient $bridge,
@@ -505,7 +507,7 @@ final class Tuning
 
     /**
      * Measures the shots the proposal names after apply and compares the last one with the prediction inside the
-     * proposal's range.
+     * proposal's range: point numbers (max, rms, offset) and a verdict on its third-octave bands (see bandVerdict()).
      *
      * @return array<string, mixed>
      */
@@ -542,12 +544,46 @@ final class Tuning
             'rms' => round(sqrt(array_sum(array_map(static fn (float $d): float => ($d - $mean) ** 2, $deviations)) / \count($deviations)), 2),
             'offset' => round($mean, 2),
             'measured' => $measured,
-        ];
+        ] + self::bandVerdict($set->transfers[\count($shots) - 1]->bands, $predicted, (float) $proposal['from'], (float) $proposal['to']);
         $session = $this->require();
         $session->steps[$step] = ['verify' => $verify] + $session->step($step);
         $this->save($session);
 
         return $verify;
+    }
+
+    /**
+     * Third-octave verdict of a verification: each band inside $from × 0.99 to $to × 1.01 minus the prediction at its
+     * centre, less the mean of those differences (a take on another day or at another volume shifts the whole
+     * curve). It passes when every band lies within ACCEPT_DB; with fewer than two bands in range, such as a narrow
+     * allpass region, pass is null and the point numbers stay the only result. Bands rather than points, because a
+     * headset mic with γ² ≤ 0.89 leaves too few trustworthy points (home session A3).
+     *
+     * @param list<array{hz: float, label: string, db: float}> $bands
+     *
+     * @return array{bands: list<array{label: string, hz: float, deviation: float}>, worst: string|null, limit: float, pass: bool|null}
+     */
+    public static function bandVerdict(array $bands, Response $predicted, float $from, float $to): array
+    {
+        $inside = array_values(array_filter($bands, static fn (array $b): bool => $b['hz'] >= $from * 0.99 && $b['hz'] <= $to * 1.01));
+        $differences = array_map(static fn (array $b): float => $b['db'] - $predicted->at($b['hz']), $inside);
+        $mean = [] === $differences ? 0.0 : array_sum($differences) / \count($differences);
+        $rows = [];
+        $worst = null;
+        foreach ($inside as $i => $band) {
+            $rows[] = ['label' => $band['label'], 'hz' => $band['hz'], 'deviation' => round($differences[$i] - $mean, 2) ?: 0.0];
+            if (null === $worst || abs($differences[$i] - $mean) > abs($rows[$worst]['deviation'])) {
+                $worst = $i;
+            }
+        }
+        $enough = \count($rows) >= 2;
+
+        return [
+            'bands' => $rows,
+            'worst' => $enough ? $rows[(int) $worst]['label'] : null,
+            'limit' => self::ACCEPT_DB,
+            'pass' => $enough ? max(array_map(static fn (array $r): float => abs($r['deviation']), $rows)) <= self::ACCEPT_DB : null,
+        ];
     }
 
     /**

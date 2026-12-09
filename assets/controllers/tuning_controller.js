@@ -3,7 +3,7 @@ import { Controller } from '@hotwired/stimulus';
 import { api, getLabels, history } from '../lib/device.js';
 import { drawGrid, Plot, prepare } from '../lib/eq.js';
 import { describeSetting } from '../lib/history.js';
-import { centred, changeRows, editor, emptyLive, foldLive, groupText, liveText, plotSeries, proposeBody, PROPOSE_STEPS, shownChanges } from '../lib/tuning.js';
+import { centred, changeRows, editor, emptyLive, foldLive, groupText, liveText, plotSeries, proposeBody, PROPOSE_STEPS, shownChanges, verdict } from '../lib/tuning.js';
 
 const POLL_MS = 500;
 const SPECTRUM = [['mic', '#ffee58'], ['ref', '#9e9e9e']];
@@ -318,7 +318,7 @@ export default class extends Controller {
         this.verifyTarget.disabled = this.busy;
         const verify = step.verify;
         this.verifyStatsTarget.textContent = verify
-            ? t("Measured against the prediction: %max% dB max, %rms% dB RMS deviation after an offset of %offset% dB.", { max: verify.max, rms: verify.rms, offset: verify.offset })
+            ? [t("Measured against the prediction: %max% dB max, %rms% dB RMS deviation after an offset of %offset% dB.", { max: verify.max, rms: verify.rms, offset: verify.offset }), verdict(verify)].filter(Boolean).join(' ')
             : '';
     }
 
