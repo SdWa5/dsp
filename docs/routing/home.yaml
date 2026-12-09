@@ -1,0 +1,33 @@
+# Home laptop rig of the tuning plan, sessions A and B. Drawn by bin/console sdwa5-dsp:render-routing.
+title: Home laptop rig
+columns: [Computer, Source, Processor, AD/DA converter, Amplifier, Transducer, Acoustics]
+
+frames:
+  notebook: {label: Notebook, column: Computer}
+  software: {label: sdwa5-dsp, parent: notebook, column: Processor}
+
+nodes:
+  bridge: {label: "sdwa5-dsp\nbridge on Demo\nsimulated 8x8", column: Computer, frame: software}
+  src: {label: "Pink noise\nExcitation::pinkPeriod\n−20 dBFS RMS", column: Source, frame: software}
+  rig: {label: "LaptopRig\nChain::output()\nno compressor", column: Processor, frame: software}
+  play: {label: "Sound card\nplayback, PCH", column: AD/DA converter, frame: notebook}
+  rec: {label: arecord, column: Computer, frame: notebook}
+  capture: {label: "Sound card\ncapture, PCH\nBoost 30 dB", column: AD/DA converter, frame: notebook}
+  amp: {label: "Rotel\nRA-820AX", column: Amplifier}
+  spkl: {label: "Bose 301 Series II\nleft", column: Transducer}
+  spkr: {label: "Bose 301 Series II\nright", column: Transducer}
+  mic: {label: "JBL gaming\nheadset mic\none capsule", column: Transducer}
+  room: {label: Room, column: Acoustics}
+
+links:
+  - {from: bridge, to: rig, label: state, kind: control}
+  - {from: src, to: rig}
+  - {from: rig, to: play, label: "Out1, Out2\nto ch 1, ch 2"}
+  - {from: play, to: amp, label: "ch 1, ch 2\nto AV/AUX"}
+  - {from: amp, to: spkl, label: left}
+  - {from: amp, to: spkr, label: right}
+  - {from: spkl, to: room}
+  - {from: spkr, to: room}
+  - {from: room, to: mic}
+  - {from: mic, to: capture, label: Front Mic in}
+  - {from: capture, to: rec, label: channel 1}

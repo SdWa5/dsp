@@ -1,0 +1,41 @@
+digraph rig {
+    graph [rankdir=LR, newrank=true, compound=true, bgcolor=transparent, nodesep=0.3, ranksep=0.6, fontname="Helvetica"];
+    node [shape=box, style=rounded, fontname="Helvetica", fontsize=11];
+    edge [fontname="Helvetica", fontsize=9];
+
+    subgraph cluster_headers {
+        style=invis;
+        "column 0" [label=<<B>Computer</B>>, shape=plaintext, fontsize=12];
+        "column 1" [label=<<B>Source</B>>, shape=plaintext, fontsize=12];
+        "column 2" [label=<<B>Processor</B>>, shape=plaintext, fontsize=12];
+        "column 3" [label=<<B>AD/DA converter</B>>, shape=plaintext, fontsize=12];
+        "column 4" [label=<<B>Amplifier</B>>, shape=plaintext, fontsize=12];
+        "column 5" [label=<<B>Transducer</B>>, shape=plaintext, fontsize=12];
+        "column 6" [label=<<B>Acoustics</B>>, shape=plaintext, fontsize=12];
+    }
+    "column 0" -> "column 1" -> "column 2" -> "column 3" -> "column 4" -> "column 5" -> "column 6" [style=invis, weight=1000];
+
+    "notebook" [label=<Notebook>];
+    "amp" [label=<Rotel<BR/>RA-820AX>];
+    "spkl" [label=<Bose 301 Series II<BR/>left>];
+    "spkr" [label=<Bose 301 Series II<BR/>right>];
+    "mic" [label=<JBL gaming<BR/>headset mic<BR/>one capsule>];
+    "room" [label=<Room>];
+
+    { rank=same; "column 0"; "notebook"; }
+    { rank=same; "column 1"; }
+    { rank=same; "column 2"; }
+    { rank=same; "column 3"; }
+    { rank=same; "column 4"; "amp"; }
+    { rank=same; "column 5"; "spkl"; "spkr"; "mic"; }
+    "spkl" -> "spkr" -> "mic" [style=invis];
+    { rank=same; "column 6"; "room"; }
+
+    "notebook" -> "amp" [tailport=e, headport=w, label=<ch 1, ch 2<BR/>to AV/AUX>];
+    "amp" -> "spkl" [tailport=e, headport=w, label=<left>];
+    "amp" -> "spkr" [tailport=e, headport=w, label=<right>];
+    "spkl" -> "room" [tailport=e, headport=w];
+    "spkr" -> "room" [tailport=e, headport=w];
+    "room" -> "mic" [constraint=false, tailport=w, headport=e];
+    "mic" -> "notebook" [constraint=false, tailport=w, headport=e, label=<Front Mic in>];
+}

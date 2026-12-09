@@ -7,8 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.20.0] - 2026-12-09
+
 ### Added
 
+- Routing model `App\Routing` (`Rig`, `Frame`, `Node`, `Link`, `RigLoader`, `Collapse`, `DotWriter`,
+  `SvgPostProcessor`) and one model per diagram in `docs/routing/*.yaml`: home, bench, inside the 8x8, MARK
+  Salzburg, Krampustek 2026-12-19.
+- `sdwa5-dsp:render-routing`: one Graphviz SVG per frame depth, from all devices to every frame collapsed, with
+  the DOT hash stamped in and dark-mode colors.
+- Routing diagrams: software frame in the home notebook, SdWa5, PSL and Innschleife frames and the PSL control
+  computer at Krampustek, Pioneer XDJ-RR, 2 × Reloop RP-7000 MK2 and the Xone:92 at both events, a Mixer
+  column at MARK Salzburg.
+- Tests: `RigLoaderTest`, `CollapseTest`, `DotWriterTest`, `RenderRoutingCommandTest` (freshness without
+  Graphviz).
 - `docs/fake-two-way.svg` on Measurements, Home laptop rig 2026-12-08: the fake 2-way of the align tests, Out1
   low-pass and Out2 high-pass LK-24 at 2520 Hz with their flat sum and the headset mic band.
 - `docs/routing.md`, Home laptop rig: Out1 feeds the left box, confirmed by a beep on channel 1.
@@ -26,13 +38,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   step that characterises one speaker; a realtime FFT graph; the session report plotting the wizard's own align
   solution.
 
-### Fixed
-
-- `docs/routing.md`: the intro names the 8x8 frame and three rigs, the bench text the 8x8 frame over source and
-  processor.
-
 ### Changed
 
+- `docs/routing.md` shows the generated SVGs instead of Mermaid blocks; the diagrams keep their size and scroll.
+- `composer lint` checks `docs/routing`.
+- TODO: Graphviz redraw replaced by its leftovers and an interactive collapse proposal; the shared library item
+  names the routing model and the `DeviceSpec` overlap.
 - `docs/routing.md`: the home and bench diagrams start at a Source column, the software pink noise and the
   8x8's own test tone; in the bench diagram a t.racks 8x8 Matrix frame holds the test tone and the DSP.
 - `docs/home-rig.html`, `docs/measurements.md`: the usable mic zone spans the 1 dB level balance between Out1 and
@@ -51,6 +62,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   arrows clear of the boxes; SdWa5's boxes carry a blue border.
 - `TODO.md`: the shared SdWa5 library proposal names the diagram inconsistencies of 2026-12-09 and the domain
   rules a model would enforce.
+
+### Fixed
+
+- `docs/routing.md`: the intro names the 8x8 frame and three rigs, the bench text the 8x8 frame over source and
+  processor.
 
 ## [1.19.4] - 2026-12-09
 

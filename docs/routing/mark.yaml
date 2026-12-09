@@ -1,0 +1,51 @@
+# MARK Salzburg patch of 2026-09-19 with the Achenbach 18 on OUT8. Drawn by bin/console sdwa5-dsp:render-routing.
+title: MARK Salzburg
+columns: [Computer, Source, Mixer, Processor, AD/DA converter, Amplifier, Transducer, Acoustics]
+
+frames:
+  vim3: {label: Khadas VIM3, column: Computer}
+
+nodes:
+  bridge: {label: "sdwa5-dsp\nbridge", column: Computer, frame: vim3}
+  rec: {label: "arecord\n48 kHz", column: Computer, frame: vim3}
+  xdj: {label: Pioneer XDJ-RR, column: Source}
+  turntables: {label: "2 × Reloop\nRP-7000 MK2\npossibly", column: Source}
+  djother: {label: "Other DJ\ncontrollers", column: Source}
+  mixer: {label: "Allen & Heath\nXone:92, possibly\nlive mixer at the DJ booth", column: Mixer}
+  dsp: {label: "t.racks 8x8 Matrix\nOUT1/OUT2 bus loop\nto IN1/IN2", column: Processor}
+  dcx: {label: Behringer DCX2496, column: Processor}
+  umc: {label: Behringer UMC1820, column: AD/DA converter}
+  mm13: {label: "GISEN MM14K, 32 dB\n#1 → #2 → #3\ninput linked through", column: Amplifier}
+  mm4: {label: "GISEN MM14K #4\n32 dB", column: Amplifier}
+  a18amp: {label: "GISEN M60D\nelse MM14K", column: Amplifier}
+  tip: {label: "Tulun TIP10000q\n26 dB", column: Amplifier}
+  flexy: {label: "12 × Flexy\n1.80 kW, 8 Ω each", column: Transducer}
+  skram: {label: "2 × SKRAM\n1.80 kW, 8 Ω each", column: Transducer}
+  a18: {label: "6 × Achenbach 18\n1.00 kW, 8 Ω each", column: Transducer}
+  tec: {label: "2 × Tecnare M2122\n1.55 kW each\nLF 4 Ω, HF 8 Ω", column: Transducer}
+  mics: {label: "2 × Behringer\nECM8000", column: Transducer}
+  room: {label: Room / open air, column: Acoustics}
+
+links:
+  - {from: xdj, to: mixer}
+  - {from: turntables, to: mixer}
+  - {from: djother, to: mixer}
+  - {from: mixer, to: dsp, label: "L, R\nto IN3, IN4"}
+  - {from: bridge, to: dsp, label: USB, kind: control}
+  - {from: dsp, to: mm13, label: "OUT3 to #1 channel A"}
+  - {from: dsp, to: mm4, label: OUT4 to channel A}
+  - {from: dsp, to: dcx, label: "OUT5, OUT6\nto IN_A, IN_B"}
+  - {from: dcx, to: tip, label: "OUT1 to OUT4\nto channels 1 to 4"}
+  - {from: dsp, to: a18amp, label: OUT8}
+  - {from: mm13, to: flexy, label: "21.60 kW\n6 channels × 2\n4 Ω each"}
+  - {from: mm4, to: skram, label: "3.60 kW\n2 channels × 1\n8 Ω each"}
+  - {from: tip, to: tec, label: "3.10 kW\nch 1+2 L, 3+4 R\none NL4 each"}
+  - {from: a18amp, to: a18, label: 6.00 kW}
+  - {from: flexy, to: room}
+  - {from: skram, to: room}
+  - {from: tec, to: room}
+  - {from: a18, to: room}
+  - {from: room, to: mics}
+  - {from: mics, to: umc, label: "IN1, IN2"}
+  - {from: dsp, to: umc, label: "OUT7 to IN6\nwhile tuning"}
+  - {from: umc, to: rec, label: USB}

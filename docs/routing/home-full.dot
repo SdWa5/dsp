@@ -1,0 +1,57 @@
+digraph rig {
+    graph [rankdir=LR, newrank=true, compound=true, bgcolor=transparent, nodesep=0.3, ranksep=0.6, fontname="Helvetica"];
+    node [shape=box, style=rounded, fontname="Helvetica", fontsize=11];
+    edge [fontname="Helvetica", fontsize=9];
+
+    subgraph cluster_headers {
+        style=invis;
+        "column 0" [label=<<B>Computer</B>>, shape=plaintext, fontsize=12];
+        "column 1" [label=<<B>Source</B>>, shape=plaintext, fontsize=12];
+        "column 2" [label=<<B>Processor</B>>, shape=plaintext, fontsize=12];
+        "column 3" [label=<<B>AD/DA converter</B>>, shape=plaintext, fontsize=12];
+        "column 4" [label=<<B>Amplifier</B>>, shape=plaintext, fontsize=12];
+        "column 5" [label=<<B>Transducer</B>>, shape=plaintext, fontsize=12];
+        "column 6" [label=<<B>Acoustics</B>>, shape=plaintext, fontsize=12];
+    }
+    "column 0" -> "column 1" -> "column 2" -> "column 3" -> "column 4" -> "column 5" -> "column 6" [style=invis, weight=1000];
+
+    "amp" [label=<Rotel<BR/>RA-820AX>];
+    "spkl" [label=<Bose 301 Series II<BR/>left>];
+    "spkr" [label=<Bose 301 Series II<BR/>right>];
+    "mic" [label=<JBL gaming<BR/>headset mic<BR/>one capsule>];
+    "room" [label=<Room>];
+    subgraph "cluster_notebook" {
+        label=<<I>Notebook</I>>; color="#888888"; penwidth=2; fontname="Helvetica"; fontsize=12;
+        "play" [label=<Sound card<BR/>playback, PCH>];
+        "rec" [label=<arecord>];
+        "capture" [label=<Sound card<BR/>capture, PCH<BR/>Boost 30 dB>];
+        subgraph "cluster_software" {
+            label=<<I>sdwa5-dsp</I>>; color="#888888"; penwidth=2; fontname="Helvetica"; fontsize=12;
+            "bridge" [label=<sdwa5-dsp<BR/>bridge on Demo<BR/>simulated 8x8>];
+            "src" [label=<Pink noise<BR/>Excitation::pinkPeriod<BR/>−20 dBFS RMS>];
+            "rig" [label=<LaptopRig<BR/>Chain::output()<BR/>no compressor>];
+        }
+    }
+
+    { rank=same; "column 0"; "bridge"; "rec"; }
+    { rank=same; "column 1"; "src"; }
+    { rank=same; "column 2"; "rig"; }
+    { rank=same; "column 3"; "play"; "capture"; }
+    "capture" -> "play" [style=invis];
+    { rank=same; "column 4"; "amp"; }
+    { rank=same; "column 5"; "spkl"; "spkr"; "mic"; }
+    "spkl" -> "spkr" -> "mic" [style=invis];
+    { rank=same; "column 6"; "room"; }
+
+    "bridge" -> "rig" [tailport=e, headport=w, label=<state>, style=dashed];
+    "src" -> "rig" [tailport=e, headport=w];
+    "rig" -> "play" [tailport=e, headport=w, label=<Out1, Out2<BR/>to ch 1, ch 2>];
+    "play" -> "amp" [tailport=e, headport=w, label=<ch 1, ch 2<BR/>to AV/AUX>];
+    "amp" -> "spkl" [tailport=e, headport=w, label=<left>];
+    "amp" -> "spkr" [tailport=e, headport=w, label=<right>];
+    "spkl" -> "room" [tailport=e, headport=w];
+    "spkr" -> "room" [tailport=e, headport=w];
+    "room" -> "mic" [constraint=false, tailport=w, headport=e];
+    "mic" -> "capture" [constraint=false, tailport=w, headport=e, label=<Front Mic in>];
+    "capture" -> "rec" [constraint=false, tailport=w, headport=e, label=<channel 1>];
+}

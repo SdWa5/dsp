@@ -1,0 +1,54 @@
+digraph rig {
+    graph [rankdir=LR, newrank=true, compound=true, bgcolor=transparent, nodesep=0.3, ranksep=0.6, fontname="Helvetica"];
+    node [shape=box, style=rounded, fontname="Helvetica", fontsize=11];
+    edge [fontname="Helvetica", fontsize=9];
+
+    subgraph cluster_headers {
+        style=invis;
+        "column 0" [label=<<B>Computer</B>>, shape=plaintext, fontsize=12];
+        "column 1" [label=<<B>Source</B>>, shape=plaintext, fontsize=12];
+        "column 2" [label=<<B>Mixer</B>>, shape=plaintext, fontsize=12];
+        "column 3" [label=<<B>Processor</B>>, shape=plaintext, fontsize=12];
+        "column 4" [label=<<B>System processor</B>>, shape=plaintext, fontsize=12];
+        "column 5" [label=<<B>AD/DA converter</B>>, shape=plaintext, fontsize=12];
+        "column 6" [label=<<B>Amplifier</B>>, shape=plaintext, fontsize=12];
+        "column 7" [label=<<B>Transducer</B>>, shape=plaintext, fontsize=12];
+        "column 8" [label=<<B>Acoustics</B>>, shape=plaintext, fontsize=12];
+    }
+    "column 0" -> "column 1" -> "column 2" -> "column 3" -> "column 4" -> "column 5" -> "column 6" -> "column 7" -> "column 8" [style=invis, weight=1000];
+
+    "sdwa5" [label=<SdWa5>];
+    "psl" [label=<PSL>];
+    "turntables" [label=<2 × Reloop<BR/>RP-7000 MK2<BR/>possibly>];
+    "djother" [label=<Other DJ<BR/>controllers>];
+    "esx" [label=<Korg Electribe<BR/>ESX-1, EMX-1>];
+    "other" [label=<Other sources>];
+    "mixer" [label=<Allen &amp; Heath<BR/>Xone:92, possibly<BR/>live mixer at the DJ booth>];
+    "inn" [label=<Innschleife>];
+    "room" [label=<Room / open air>];
+
+    { rank=same; "column 0"; }
+    { rank=same; "column 1"; "turntables"; "djother"; "esx"; "other"; }
+    "turntables" -> "djother" -> "esx" -> "other" [style=invis];
+    { rank=same; "column 2"; "mixer"; }
+    { rank=same; "column 3"; "psl"; }
+    { rank=same; "column 4"; "sdwa5"; "inn"; }
+    "sdwa5" -> "inn" [style=invis];
+    { rank=same; "column 5"; }
+    { rank=same; "column 6"; }
+    { rank=same; "column 7"; }
+    { rank=same; "column 8"; "room"; }
+
+    "sdwa5" -> "mixer" [constraint=false, tailport=w, headport=e];
+    "turntables" -> "mixer" [tailport=e, headport=w];
+    "djother" -> "mixer" [tailport=e, headport=w];
+    "esx" -> "mixer" [tailport=e, headport=w];
+    "other" -> "mixer" [tailport=e, headport=w];
+    "mixer" -> "psl" [tailport=e, headport=w, label=<L, R>];
+    "psl" -> "sdwa5" [tailport=e, headport=w, label=<L, R<BR/>to IN3, IN4>];
+    "psl" -> "inn" [tailport=e, headport=w, label=<L, R>];
+    "psl" -> "room" [tailport=e, headport=w];
+    "inn" -> "room" [tailport=e, headport=w];
+    "sdwa5" -> "room" [tailport=e, headport=w];
+    "room" -> "sdwa5" [constraint=false, tailport=w, headport=e];
+}

@@ -1,0 +1,26 @@
+# Processing order inside the 8x8 as measured on 2026-09-29. Drawn by bin/console sdwa5-dsp:render-routing.
+title: Inside the 8x8
+columns: [Source, Input channel, Routing, Output channel, Dynamics, Output, Destination]
+
+nodes:
+  tone: {label: "Test tone\ngenerator", column: Source}
+  input: {label: "Input\nsignal", column: Source}
+  gain: {label: Input gain, column: Input channel}
+  mute: {label: Input mute, column: Input channel}
+  matrix: {label: "Routing\nmatrix", column: Routing}
+  chain: {label: "Filters, delay,\npolarity", column: Output channel}
+  outgain: {label: Output gain, column: Output channel}
+  comp: {label: "Compressor\nand limiter", column: Dynamics}
+  output: {label: Output, column: Output}
+  dest: {label: "Output\nsignal", column: Destination}
+
+links:
+  - {from: tone, to: gain}
+  - {from: input, to: gain}
+  - {from: gain, to: mute}
+  - {from: mute, to: matrix}
+  - {from: matrix, to: chain}
+  - {from: chain, to: outgain}
+  - {from: outgain, to: comp}
+  - {from: comp, to: output}
+  - {from: output, to: dest}
