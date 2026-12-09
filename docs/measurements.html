@@ -1601,6 +1601,126 @@ the first pass of <code>TransferFunction</code> counted the noise above the band
 and finds onsets 5191 and 5107, next to the other shots of their takes; both fixtures hold the re-analysis.
 The crossover cases repeat with the measurement mic.</li>
 </ul>
+<h3 id="session-b-2026-12-09">Session B (2026-12-09)</h3>
+<p>Session B tested <code>tune align</code> on the fake 2-way, with planted polarity and delay errors at one mic spot and a
+second spot for the geometry (A4 to A7 of the plan). The takes, the notes and <code>metadata.json</code> of both runs are in
+<code>files/measurements/2026-12-09-home-bose-b/</code>, the gate takes of run 2 as fixtures in <code>tests/fixtures/home-bose-b/</code>
+(<code>p1-align-*</code> at R1, <code>p2-align-*</code> at R2, each with its <code>geometry-&lt;prefix&gt;.json</code>). <a href="home-rig.html">Rig geometry</a>
+draws the spots.</p>
+<p>Run 1 (align 1.19.1, P1 88/90/85 cm to Out1/Out2/height) split the gate into two clusters, +8.6 inverted and 0
+normal, and refused the second spot twice. The cause was measured in the takes: the crossing ignored coherence and
+picked noise at 19.6 kHz, and the search window around the onset hint excluded no delay. 1.19.2 to 1.19.4 fixed
+both, and the onset hint turned out ca. 25 samples above the answer, more than one period at 2.5 kHz, so the
+window now spans two periods. Re-solved, run 1's gate takes agree within 0.3 samples.</p>
+<p>Run 2 (align 1.19.4, mode Q) at R1 (92/86/85) and R2 (88/92/84), night level:</p>
+<table>
+<thead>
+<tr>
+<th>Gate</th>
+<th>S, mean</th>
+<th>Invert</th>
+<th>h</th>
+<th>Delays</th>
+<th>fx</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>R1, first</td>
+<td>+0.48</td>
+<td>split</td>
+<td>10.49</td>
+<td>0.44, −7.22 inverted, 0.53, 0.28, 0.68</td>
+<td>2468 Hz</td>
+</tr>
+<tr>
+<td>R1</td>
+<td>+0.57</td>
+<td>normal</td>
+<td>0.56</td>
+<td>0.39, 0.43, 0.72, 0.50, 0.81</td>
+<td>2484 Hz</td>
+</tr>
+<tr>
+<td>R2</td>
+<td>−2.14</td>
+<td>normal</td>
+<td>0.52</td>
+<td>−2.05, −2.00, −2.33, −2.32, −2.00</td>
+<td>2521 Hz</td>
+</tr>
+</tbody>
+</table>
+<table>
+<thead>
+<tr>
+<th>Case</th>
+<th>Plant</th>
+<th>S</th>
+<th>Invert</th>
+<th>Loss before → after</th>
+<th>Verify max</th>
+<th>Mark</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A4</td>
+<td>Out2 inverted</td>
+<td>+1.01</td>
+<td>yes</td>
+<td>6.51 → 1.57 dB</td>
+<td>1.35 dB</td>
+<td>pass, 0.44 from s0</td>
+</tr>
+<tr>
+<td>A5</td>
+<td>Out2 delay 12</td>
+<td>−11.30</td>
+<td>no</td>
+<td>4.97 → 1.78 dB</td>
+<td>1.33 dB</td>
+<td>pass, 0.13 from s0 − 12</td>
+</tr>
+<tr>
+<td>A4+A5</td>
+<td>both</td>
+<td>−20.05</td>
+<td>no</td>
+<td>3.01 → 1.91 dB</td>
+<td>0.79 dB</td>
+<td>fail by 0.03, the half-period equivalent</td>
+</tr>
+<tr>
+<td>A6</td>
+<td>settings changed after align</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>—</td>
+<td>pass, apply refused with a history conflict</td>
+</tr>
+<tr>
+<td>A7</td>
+<td>R1 → R2</td>
+<td>2.71 change</td>
+<td>same</td>
+<td>—</td>
+<td>—</td>
+<td>fail against the tape: 14 predicted, U 5.7</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>A normal and an inverted minimum half a period apart sum within 0.05 dB of each other, so one gate run in ten
+and A4+A5 picked the other one. Both sum well; the gate catches the flip.</li>
+<li>A7: align moved by 2.7 samples, which fits the owner's 3 cm move, while the taped difference to the woofer
+centres changed by 10 cm. The tape limits the absolute prediction, not align.</li>
+<li>The silent 0.5 s lead of each take gives the background noise of the same take: 7 to 14 dB per octave at the
+crossing, 5 to 7 dB less at the night level. A bumped boom muted the headset twice, which <code>check</code> showed as dead.</li>
+<li>The session plots re-solve align on the 1/48-octave points of the takes, not on all bins as the wizard does, so
+there one take per group lands on the inverted near-tie (TODO).</li>
+</ul>
 </div></main>
 </body>
 </html>

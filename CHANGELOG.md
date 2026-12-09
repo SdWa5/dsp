@@ -18,6 +18,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `TODO.md`: the rig drawing proposal also renders `docs/fake-two-way.svg`; the Graphviz redraw proposal gets a
   shared SdWa5 library for devices, patches, diagrams and audio math.
 - `docs/docs.css`: images shrink to the page width.
+- `tests/fixtures/home-bose-b/`: the gate takes of session B run 2 at R1 and R2 with their geometry.
+- `docs/measurements.md`: Session B (2026-12-09), both runs, gates, cases A4 to A7 and the background noise from
+  the silent lead of each take.
+- `TODO.md`: background noise per take from its silent lead.
 - `TODO.md`: multi-speaker and multi-system measurement with one mic per point, reduction points later; a wizard
   step that characterises one speaker; a realtime FFT graph; the session report plotting the wizard's own align
   solution.
@@ -33,6 +37,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   8x8's own test tone; in the bench diagram a t.racks 8x8 Matrix frame holds the test tone and the DSP.
 - `docs/home-rig.html`, `docs/measurements.md`: the usable mic zone spans the 1 dB level balance between Out1 and
   Out2 sideways instead of the 0.7 cm centre-line strip of the old case A5, labelled in the top view.
+- `docs/home-rig.html`: the current mic is R2 of session B run 2, R1 dashed and the earlier session B spots small
+  dashed; the Mic position section is a table of every spot with one note.
+- `docs/home-sessions.html`: rendered from `tests/fixtures/home-bose` and `tests/fixtures/home-bose-b`, so
+  Arrivals and Align show run 2 at R1 and R2; `RenderDocsCommandTest` renders both directories.
+- `TODO.md`: event item 7 records the home rig run of steps 1 and 5.
 
 ## [1.19.4] - 2026-12-09
 
