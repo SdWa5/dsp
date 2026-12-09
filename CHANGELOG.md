@@ -16,6 +16,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `docs/routing.md`: the home and bench diagrams start at a Source column, the software pink noise and the
   8x8's own test tone; in the bench diagram a t.racks 8x8 Matrix frame holds the test tone and the DSP.
+- `docs/home-rig.html`, `docs/measurements.md`: the usable mic zone spans the 1 dB level balance between Out1 and
+  Out2 sideways instead of the 0.7 cm centre-line strip of the old case A5, labelled in the top view.
 
 ## [1.19.1] - 2026-12-09
 
