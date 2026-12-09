@@ -4,6 +4,7 @@ namespace App\Tests\Tuning;
 
 use App\Filter\Crossover;
 use App\Tuning\Align;
+use App\Tuning\ComplexResponse;
 use App\Tuning\TakeSet;
 use PHPUnit\Framework\TestCase;
 
@@ -49,6 +50,41 @@ final class AlignTest extends TestCase
         self::assertEqualsWithDelta(0.0, $solution['delay'], 0.2);
         self::assertFalse($solution['invert']);
         self::assertLessThan(0.05, $solution['lossBefore']);
+    }
+
+    public function testIgnoresACrossingWithoutCoherence(): void
+    {
+        $low = ComplexResponseTest::of(new Crossover(10, 1000.0, false));
+        $high = ComplexResponseTest::of(new Crossover(10, 1000.0, true));
+        // Noise at +6 dB above 15 kHz crosses the high way there higher than at 1 kHz, but nothing above 12 kHz is coherent
+        $noisy = new ComplexResponse(
+            $low->freqs,
+            array_map(static fn (float $hz, float $v): float => $hz > 15000.0 ? 2.0 : $v, $low->freqs, $low->re),
+            array_map(static fn (float $hz, float $v): float => $hz > 15000.0 ? 0.0 : $v, $low->freqs, $low->im),
+            array_map(static fn (float $hz, float $v): float => $hz > 12000.0 ? 0.05 : $v, $low->freqs, $low->coherence),
+        );
+
+        self::assertEqualsWithDelta(1000.0, Align::crossing($noisy, $high), 20.0);
+        self::assertEqualsWithDelta(1000.0, Align::solve($noisy, $high, 0.0)['fx'], 20.0);
+    }
+
+    public function testFindsZeroWhenTheHintIsOnePeriodOff(): void
+    {
+        $low = ComplexResponseTest::of(new Crossover(10, 1000.0, false));
+        $high = ComplexResponseTest::of(new Crossover(10, 1000.0, true));
+        $solution = Align::solve($low, $high, 50.0);
+        self::assertEqualsWithDelta(0.0, $solution['delay'], 0.2);
+        self::assertFalse($solution['invert']);
+    }
+
+    public function testNeverProposesWorseThanNoChange(): void
+    {
+        $low = ComplexResponseTest::of(new Crossover(10, 1000.0, false));
+        $high = ComplexResponseTest::of(new Crossover(10, 1000.0, true));
+        foreach ([40.0, 50.0, 60.0, 80.0, -70.0] as $hint) {
+            $solution = Align::solve($low, $high, $hint);
+            self::assertLessThanOrEqual($solution['lossBefore'] + 1e-9, $solution['lossAfter'], 'hint '.$hint);
+        }
     }
 
     public function testRefusesWaysThatDoNotCross(): void

@@ -7,17 +7,18 @@ use App\Measurement\Transfer;
 /**
  * Tuning step 5: the delay and polarity of group B that make it sum best with group A around their crossing.
  *
- * The region spans an octave each side of the crossing fx of the 1/6-octave smoothed magnitudes, on the bins
- * where both responses are coherent. The loss is the coherence-weighted mean of
- * 20·log10((|A| + |B|) / |A + s·B·e^(-jωΔ)|), 0 dB for a perfect sum. Δ runs over one period of fx around the hint
- * in whole samples for both polarities s, then a parabola refines the best. Of the local minima within 0.1 dB of
- * the deepest, the one nearest the hint wins, which keeps the solution next to the measured arrival instead of one
- * period off.
+ * The region spans an octave each side of fx, the highest crossing of the 1/6-octave smoothed magnitudes where both
+ * responses are coherent, and holds the bins where both are coherent. The loss is the coherence-weighted mean of
+ * 20·log10((|A| + |B|) / |A + s·B·e^(-jωΔ)|), 0 dB for a perfect sum. Δ runs over one period of fx around the hint,
+ * widened to always include no delay, in whole samples for both polarities s, then a parabola refines the best. Of
+ * the local minima within 0.1 dB of the deepest, the one nearest the hint wins, which keeps the solution next to the
+ * measured arrival instead of one period off. A pick that sums worse than no change becomes no change.
  */
 final class Align
 {
     private const SMOOTHING = 1 / 6;
     private const COHERENCE = 0.5;
+    private const CROSSING_COHERENCE = 0.25;
     private const TIE_DB = 0.1;
 
     /**
@@ -46,13 +47,15 @@ final class Align
         $limit = $maxMs * $rate / 1000;
         $period = (int) ceil($rate / $fx);
         $centre = (int) round($hintSamples);
+        // One period around the hint, widened so that no delay is always a candidate
+        [$first, $last] = [min(0, $centre - $period), max(0, $centre + $period)];
         $minima = [];
         foreach ([1, -1] as $sign) {
             $losses = [];
-            for ($delay = $centre - $period - 1; $delay <= $centre + $period + 1; ++$delay) {
+            for ($delay = $first - 1; $delay <= $last + 1; ++$delay) {
                 $losses[$delay] = self::loss($region, $sign, $delay);
             }
-            for ($delay = $centre - $period; $delay <= $centre + $period; ++$delay) {
+            for ($delay = $first; $delay <= $last; ++$delay) {
                 if (abs($delay) <= $limit && $losses[$delay] <= $losses[$delay - 1] && $losses[$delay] <= $losses[$delay + 1]) {
                     $minima[] = [$losses[$delay], $sign, $delay];
                 }
@@ -70,11 +73,21 @@ final class Align
             }
         }
         \assert(null !== $best);
+        // The tie rule may pick a minimum nearer the hint that sums worse than leaving the groups as they are
+        $lossBefore = self::loss($region, 1, 0.0);
+        if ($best[0] > $lossBefore) {
+            $best = [$lossBefore, 1, 0];
+        }
         [$loss, $sign, $delay] = $best;
         [$left, $right] = [self::loss($region, $sign, $delay - 1), self::loss($region, $sign, $delay + 1)];
         $curve = $left - 2 * $loss + $right;
         $offset = $curve > 0 ? max(-0.5, min(0.5, 0.5 * ($left - $right) / $curve)) : 0.0;
         $refined = $delay + $offset;
+        $lossAfter = self::loss($region, $sign, $refined);
+        // A loss that is not parabolic near the minimum can make the refinement worse than the whole sample
+        if ($lossAfter > $loss) {
+            [$refined, $lossAfter] = [(float) $delay, $loss];
+        }
 
         return [
             'delay' => $refined,
@@ -82,8 +95,8 @@ final class Align
             'fx' => $fx,
             'from' => $from,
             'to' => $to,
-            'lossBefore' => self::loss($region, 1, 0.0),
-            'lossAfter' => self::loss($region, $sign, $refined),
+            'lossBefore' => $lossBefore,
+            'lossAfter' => $lossAfter,
         ];
     }
 
@@ -131,7 +144,10 @@ final class Align
     }
 
     /**
-     * The crossing of the smoothed magnitudes with the highest level.
+     * The crossing of the smoothed magnitudes with the highest level, among those where the mean raw coherence of
+     * both responses over the smoothing band reaches CROSSING_COHERENCE, so that noise outside the band of the
+     * microphone never counts as a crossing. A single bin is too noisy for this: at real crossings of session B
+     * single bins read 0 to 0.9, while the band means were 0.5 to 0.7 there and at most 0.03 at the noise crossings.
      */
     public static function crossing(ComplexResponse $a, ComplexResponse $b): float
     {
@@ -146,16 +162,37 @@ final class Align
                 $fraction = $previous[1] / ($previous[1] - $difference);
                 $crossing = exp(log($previous[0]) + $fraction * (log($hz) - log($previous[0])));
                 $height = min($sa->db[$i], $sb->at($hz));
-                if ($height > $level) {
+                if ($height > $level && self::bandCoherence($a, $b, $crossing) >= self::CROSSING_COHERENCE) {
                     [$best, $level] = [$crossing, $height];
                 }
             }
             $previous = [$hz, $difference];
         }
         if (null === $best) {
-            throw new \RuntimeException('The two groups do not cross, so there is no region to align them in.');
+            throw new \RuntimeException('The two groups do not cross where both are coherent, so there is no region to align them in.');
         }
 
         return $best;
+    }
+
+    /**
+     * The lower of the two mean raw coherences over the smoothing band around hz, 0 for a band without bins.
+     */
+    private static function bandCoherence(ComplexResponse $a, ComplexResponse $b, float $hz): float
+    {
+        [$from, $to] = [$hz * 2 ** (-self::SMOOTHING / 2), $hz * 2 ** (self::SMOOTHING / 2)];
+        [$sumA, $sumB, $count] = [0.0, 0.0, 0];
+        foreach ($a->freqs as $k => $f) {
+            if ($f > $to) {
+                break;
+            }
+            if ($f >= $from) {
+                $sumA += $a->coherence[$k];
+                $sumB += $b->coherence[$k];
+                ++$count;
+            }
+        }
+
+        return 0 === $count ? 0.0 : min($sumA, $sumB) / $count;
     }
 }
