@@ -718,8 +718,10 @@ the first reflection over mic positions on the centre line. Between 70 and 110 c
 80 to 130 cm above the floor, the first reflection arrives 2.5 to 2.8 ms after the direct sound, because the bare
 wall behind the speakers sets the limit at every position. The planned point, 100 cm in front at woofer height,
 gives 2.76 ms. Further back, over the couch, the floor reflection arrives earlier unless the mic is raised to
-about 110 cm. The sideways tolerance of 0.7 cm between the two mic readings serves case A5, which expects a
-proposed delay of 0, and does not come from the acoustics.
+about 110 cm. Sideways the zone reaches as far as the direct sound of Out1 and Out2 differs by at most 1 dB,
+from distance alone at woofer height, so it widens from 16 cm at the front to 29 cm at the back. Session B
+compares every case with the gate at the same position, so the mic does not need the centre line, only to
+stay still; within the zone, closer to the boxes gives the weak headset mic more level.
 
 ## Home laptop rig 2026-12-08
 
@@ -730,6 +732,13 @@ noise and nothing usable below 200 Hz, so every check covers 1 to 8 kHz, and the
 (2520 Hz) instead of 1000 Hz. The mic stood 127 cm from the Out1 woofer and 142 cm from Out2, 105 cm high.
 Every take played periodic pink noise from `Excitation::pinkPeriod` (65536-sample period, 1.37 s, seed 1) at
 −20 dBFS RMS, `a1-level26` at −26 dBFS, and three periods were analysed per shot.
+
+For the align tests the session turns the two boxes into one 2-way. Out1, the left box, gets a low-pass and Out2,
+the right box, a high-pass, both LK-24 at frequency index 210 (2520 Hz). Only around the crossover do both boxes
+play, so only there do their delay and polarity decide whether the sum stays flat. The crossover lies inside the
+1 to 8 kHz the headset mic hears.
+
+![Fake 2-way of the home rig: Out1 low-pass and Out2 high-pass, LK-24 at 2520 Hz, both −6 dB there, their sum flat at 0 dB](fake-two-way.svg)
 
 ```bash
 ddev exec bin/sdwa5-dsp tune set outputs.0.peq.0.type=0 outputs.0.peq.0.freq=210 outputs.0.peq.0.q=10 \

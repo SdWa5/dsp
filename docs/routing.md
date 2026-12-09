@@ -81,6 +81,9 @@ block-beta
     class nb devicename
 ```
 
+Out1 feeds the left box and Out2 the right one, as seen from the listening spot; a beep on channel 1 confirmed
+it on 2026-12-09.
+
 ## Bench rig
 
 The measurements of 2026-09-28 and 29 ([Setup](measurements.md#setup)). Output 8 of the rack's panel has a

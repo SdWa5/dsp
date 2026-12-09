@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `docs/fake-two-way.svg` on Measurements, Home laptop rig 2026-12-08: the fake 2-way of the align tests, Out1
+  low-pass and Out2 high-pass LK-24 at 2520 Hz with their flat sum and the headset mic band.
+- `docs/routing.md`, Home laptop rig: Out1 feeds the left box, confirmed by a beep on channel 1.
+- `docs/home-rig.html`: the session B mic of 2026-12-09 (94.5 to Out1, 92.5 to Out2, 85.5 high) as the current mic
+  in both views, with its direct and reflected paths, readings and dimensions, and a Session B column in the Mic
+  position table; the session A mic is drawn dashed. The page comment keeps the current mic prominent.
+- `TODO.md`: the rig drawing proposal also renders `docs/fake-two-way.svg`; the Graphviz redraw proposal gets a
+  shared SdWa5 library for devices, patches, diagrams and audio math.
+- `docs/docs.css`: images shrink to the page width.
+
 ### Fixed
 
 - `docs/routing.md`: the intro names the 8x8 frame and three rigs, the bench text the 8x8 frame over source and
@@ -16,6 +28,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `docs/routing.md`: the home and bench diagrams start at a Source column, the software pink noise and the
   8x8's own test tone; in the bench diagram a t.racks 8x8 Matrix frame holds the test tone and the DSP.
+- `docs/home-rig.html`, `docs/measurements.md`: the usable mic zone spans the 1 dB level balance between Out1 and
+  Out2 sideways instead of the 0.7 cm centre-line strip of the old case A5, labelled in the top view.
 
 ## [1.19.1] - 2026-12-09
 

@@ -264,6 +264,14 @@ also postponed. Any additional form proven to need a connection belongs here.
   At 800 px Mermaid shrinks every diagram to the text width, unreadably (review 2026-12-09); the redraw keeps
   the natural size and scrolls sideways.
   (ca. 1 hour 10 minutes)
+  - (proposal, owner to decide) Generate these diagrams from a shared SdWa5 PHP library rather than by hand
+    (owner, 2026-12-09: the hardware, music math and logic are the same across all SdWa5 projects). It would
+    hold a device and port model read from the `sdwa5-3d` specs, a patch model (which output feeds which
+    input, amplifier channel and cabinet), the Graphviz renderer above, and the audio math now split between
+    `App\Filter`, `App\Tuning\RigGeometry` here and `src/Signal/LimiterSetting.php` in `sdwa5-3d`. It
+    overlaps SIG-1, SIG-3 and SIG-9 of `sdwa5-3d/TODO.md`, which plan the signal chain schema there. Open:
+    new repository `SdWa5/rig` (recommended, both projects depend on it) or inside `sdwa5-3d` (data already
+    there, but dsp would pull in the Blender pipeline) (ca. 4 Stunden 25 Minuten)
 - (proposal) A Markdown version of every docs tab, so GitHub and agents read the same pages as the browser
   (owner, 2026-12-08). `routing.md` and `measurements.md` exist; `home-rig.html` is hand-written and
   `home-sessions.html` comes from `sdwa5-dsp:session-report` without a Markdown twin. Move the two rig SVGs into
@@ -295,7 +303,9 @@ also postponed. Any additional form proven to need a connection belongs here.
   2026-12-08 and drifts whenever a reading changes. `sdwa5-dsp:rig-geometry --svg` renders the top and side view
   from `tests/fixtures/home-bose/geometry.json`, and `--sweep` reports the first reflection over a grid of mic
   positions, so the mic zone of the drawing comes from `App\Tuning\RigGeometry` rather than a one-off script.
-  The notebook mic marker was added by hand on 2026-12-09 (ca. 1 hour 45 minutes)
+  The notebook mic marker was added by hand on 2026-12-09 (ca. 1 hour 45 minutes). The same command could also
+  render `docs/fake-two-way.svg` from `App\Filter\Crossover`; on 2026-12-09 a one-off script drew it from the
+  LK-24 formula (ca. 10 Minuten)
 
 ## Rig import
 
