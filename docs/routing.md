@@ -52,12 +52,14 @@ block-beta
         columns 5
         amp["Rotel<br>RA-820AX"]
         space
-        spk["Bose 301 Series II<br>left and right"]
+        spkl["Bose 301 Series II<br>left"]
         space
         room["Room"]
-        space:5
         space:2
-        mic["JBL gaming<br>headset mic at P1<br>one capsule"]
+        spkr["Bose 301 Series II<br>right"]
+        space:2
+        space:2
+        mic["JBL gaming<br>headset mic<br>one capsule"]
         space:2
     end
 
@@ -65,8 +67,10 @@ block-beta
     src --> rig
     rig -- "Out1, Out2<br>to ch 1, ch 2" --> play
     play -- "ch 1, ch 2<br>to AV/AUX" --> amp
-    amp -- "left, right" --> spk
-    spk --> room
+    amp -- "left" --> spkl
+    amp -- "right" --> spkr
+    spkl --> room
+    spkr --> room
     room --> mic
     mic -- "Front Mic in" --> capture
     capture -- "channel 1" --> rec
@@ -132,11 +136,26 @@ block-beta
     block:open:7
         columns 7
         space:2
-        amp["Tulun TIP10000q<br>GISEN MM14K #1, #4"]
+        tip["Tulun TIP10000q"]
         space
-        spk["Tecnare L<br>Flexy, SKRAM<br>Achenbach 18"]
+        tec["Tecnare L<br>woofer, horn"]
         space
         room["Room"]
+        space:2
+        mm1["GISEN MM14K #1"]
+        space
+        flexy["Flexy"]
+        space:2
+        space:2
+        mm4["GISEN MM14K #4"]
+        space
+        skram["SKRAM"]
+        space:2
+        space:2
+        a18amp["Amplifier<br>not noted"]
+        space
+        a18["Achenbach 18"]
+        space:2
         space:7
         umc["Behringer UMC1820"]
         space:3
@@ -144,11 +163,20 @@ block-beta
         space:2
     end
 
-    bridge -. "USB" .-> dsp
+    bridge -. "USB" .-> box8x8
     tone --> dsp
-    dsp -- "Out1 to Out4<br>Out6" --> amp
-    spk --> room
-    amp --> spk
+    dsp -- "Out1, Out2" --> tip
+    dsp -- "Out3" --> mm1
+    dsp -- "Out4" --> mm4
+    dsp -- "Out6" --> a18amp
+    tip -- "ch 1 woofer<br>ch 2 horn" --> tec
+    mm1 -- "channel A" --> flexy
+    mm4 --> skram
+    a18amp --> a18
+    tec --> room
+    flexy --> room
+    skram --> room
+    a18 --> room
     room --> mics
     mics -- "IN1, IN2" --> umc
     dsp -- "OUT7 to IN5<br>OUT6 to IN6" --> umc
@@ -211,10 +239,11 @@ block-beta
 
 ## Event rig
 
+### MARK Salzburg
+
 The patch of each event is in [`signal-chain.md`](https://github.com/SdWa5/3d/blob/main/docs/signal-chain.md)
 of sdwa5-3d. MARK Salzburg follows on 2026-12-12 and Krampustek, together with PSL and Innschleife, on
-2026-12-19. The diagram shows the MARK Salzburg patch of 2026-09-19 with the Achenbach 18 on the spare OUT8, as
-planned for 2026-12-19. OUT6 feeds the DCX2496, so while tuning OUT7 leaves the video mapping and loops into IN6 of
+2026-12-19. The diagram shows the MARK Salzburg patch of 2026-09-19 with the Achenbach 18 on the spare OUT8. OUT6 feeds the DCX2496, so while tuning OUT7 leaves the video mapping and loops into IN6 of
 the UMC1820 as the reference, the default of `sdwa5-dsp:tune --rig=device` since 1.18.0.
 
 ```mermaid
@@ -318,3 +347,128 @@ an 18 dBu ceiling of the 8x8 that the bench did not confirm (SIG-7 of sdwa5-3d).
 and crossovers per output are in [the table of that patch](https://github.com/SdWa5/3d/blob/main/docs/signal-chain.md#the-table);
 for 2026-12-19 the tuning sets them. The amplifier boxes carry no rating: the MM14K's 14 kW is for bridged mode at 4 Ω, and
 no rating at these loads is recorded for the MM14K, the M60D or the TIP10000q.
+
+### Krampustek 2026-12-19
+
+Krampustek runs on 2026-12-19 together with PSL and Innschleife (owner, 2026-12-09). The DJ controller, the Korg
+Electribe ESX-1 and EMX-1 and other sources play into a live mixer at the DJ booth, the mixer into the stagebox
+of the PSL system, and the stagebox feeds the DSPs of all three systems: the
+8x8 of SdWa5, the PSL DSP and the Innschleife DSP. PSL brings stagebox, DSP, amplifiers and speakers, Innschleife
+DSP, amplifiers and speakers; their models, counts and the stagebox outputs are not known yet, so their boxes
+carry the system name instead of a frame. The stagebox is mainly a processor with AD/DA converters, and PSL
+controls it wirelessly from a computer of its own; the VIM3 does not control it. The live mixer gets a column of
+its own, and the processors take two, the stagebox under Processor and the DSP of each system under System
+processor, so the stagebox arrows cross no box. PSL's control computer is not drawn yet; the Graphviz redraw in `TODO.md` adds it. Boxes with a blue border are SdWa5's; a frame around them waits for the Graphviz redraw too. The Achenbach 18 stays home. The rest is the MARK Salzburg patch above.
+
+```mermaid
+block-beta
+    %% Layout as the bench rig diagram: every top-level item is a block group, the header groups get the height of
+    %% the box groups below them, and leading breaks push each header down to its frame.
+    columns 15
+    block:khleft:1
+        columns 1
+        khC["<br><br><br><br><br><br><br><br><br><br>Computer"]
+    end
+    space
+    block:khright:15
+        columns 15
+        khS["<br><br><br><br><br><br><br><br><br><br>Source"] space khM["<br><br><br><br><br><br><br><br><br><br>Mixer"] space khP["<br><br><br><br><br><br><br><br><br><br>Processor"] space khP2["<br><br><br><br><br><br><br><br><br><br>System processor"] space khV["<br><br><br><br><br><br><br><br><br><br>AD/DA converter"] space khA["<br><br><br><br><br><br><br><br><br><br>Amplifier"] space khT["<br><br><br><br><br><br><br><br><br><br>Transducer"] space khR["<br><br><br><br><br><br><br><br><br><br>Acoustics"]
+    end
+    block:kcomputer:1
+        columns 1
+        kbridge["sdwa5-dsp<br>bridge"]
+        kpc["Khadas VIM3"]
+        krec["arecord<br>48 kHz"]
+    end
+    space
+    block:kopen:15
+        columns 15
+        space:6
+        kdsp["t.racks 8x8 Matrix<br>OUT1/OUT2 bus loop<br>to IN1/IN2"]
+        space:3
+        kmm13["GISEN MM14K, 32 dB<br>#1 → #2 → #3<br>input linked through"]
+        space
+        kflexy["12 × Flexy<br>1.80 kW, 8 Ω each"]
+        space
+        kroom["Room / open air"]
+        kdj["DJ controller"]
+        space:9
+        kmm4["GISEN MM14K #4<br>32 dB"]
+        space
+        kskram["2 × SKRAM<br>1.80 kW, 8 Ω each"]
+        space:2
+        kesx["Korg Electribe<br>ESX-1, EMX-1"]
+        space
+        kmix["Live mixer<br>at the DJ booth"]
+        space
+        kstage["PSL stagebox<br>processor, AD/DA<br>wireless control"]
+        space
+        kdcx["Behringer DCX2496"]
+        space:3
+        ktip["Tulun TIP10000q<br>26 dB"]
+        space
+        ktec["2 × Tecnare M2122<br>1.55 kW each<br>LF 4 Ω, HF 8 Ω"]
+        space:2
+        kother["Other sources"]
+        space:5
+        kpsldsp["PSL DSP"]
+        space:3
+        kpslamp["PSL<br>amplifiers"]
+        space
+        kpslspk["PSL<br>speakers"]
+        space:2
+        space:6
+        kinndsp["Innschleife DSP"]
+        space:3
+        kinnamp["Innschleife<br>amplifiers"]
+        space
+        kinnspk["Innschleife<br>speakers"]
+        space:2
+        space:15
+        space:8
+        kumc["Behringer UMC1820"]
+        space:3
+        kmics["2 × Behringer<br>ECM8000"]
+        space:2
+    end
+
+    kdj --> kmix
+    kesx --> kmix
+    kother --> kmix
+    kmix -- "L, R" --> kstage
+    kstage -- "L, R<br>to IN3, IN4" --> kdsp
+    kstage -- "L, R" --> kpsldsp
+    kstage -- "L, R" --> kinndsp
+    kpsldsp --> kpslamp
+    kpslamp --> kpslspk
+    kpslspk --> kroom
+    kinndsp --> kinnamp
+    kinnamp --> kinnspk
+    kinnspk --> kroom
+    kbridge -. "USB" .-> kdsp
+    kdsp -- "OUT3 to #1 channel A" --> kmm13
+    kdsp -- "OUT4 to channel A" --> kmm4
+    kdsp -- "OUT5, OUT6<br>to IN_A, IN_B" --> kdcx
+    kdcx -- "OUT1 to OUT4<br>to channels 1 to 4" --> ktip
+    kmm13 -- "21.60 kW<br>6 channels × 2<br>4 Ω each" --> kflexy
+    kmm4 -- "3.60 kW<br>2 channels × 1<br>8 Ω each" --> kskram
+    ktip -- "3.10 kW<br>ch 1+2 L, 3+4 R<br>one NL4 each" --> ktec
+    kflexy --> kroom
+    kskram --> kroom
+    ktec --> kroom
+    kroom --> kmics
+    kmics -- "IN1, IN2" --> kumc
+    kdsp -- "OUT7 to IN6<br>while tuning" --> kumc
+    kumc -- "USB" --> krec
+
+    classDef header fill:none,stroke:none,font-weight:bold
+    classDef open fill:none,stroke:none
+    classDef device fill:none,stroke:#888,stroke-width:2px
+    class khC,khS,khM,khP,khP2,khV,khA,khT,khR header
+    class kopen,khleft,khright open
+    classDef devicename fill:none,stroke:none,font-style:italic
+    class kcomputer device
+    class kpc devicename
+    classDef sdwa5 stroke:#257de0,stroke-width:2px
+    class kbridge,krec,kdsp,kdcx,kmm13,kmm4,ktip,kflexy,kskram,ktec,kumc,kmics sdwa5
+```
