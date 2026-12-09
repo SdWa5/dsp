@@ -22,6 +22,9 @@ use App\Protocol\Channel;
  */
 final class DeviceRig implements Rig
 {
+    /** Output that plays into the reference loopback by default; OUT6 feeds the DCX2496 and OUT8 the Achenbach at the event */
+    public const REFERENCE_OUTPUT = 'out7';
+
     /** Seconds at the start of a recording that the analysis leaves out, see MeasureCommand */
     private const SKIP = 0.1;
 

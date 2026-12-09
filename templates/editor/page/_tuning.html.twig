@@ -19,7 +19,7 @@
                 <label>{{ "Mic on input"|trans }} <input type="number" name="mic_channel" min="1" max="32" value="1" required></label>
                 <label data-tuning-target="laptopOnly">{{ 'editor.tuning.playback'|trans }} <input type="text" name="playback" value="default" required></label>
                 <label data-tuning-target="laptopOnly">{{ 'editor.tuning.map'|trans }} <input type="text" name="map" value="out1:1,out2:2" required></label>
-                <label data-tuning-target="deviceOnly" hidden>{{ 'editor.tuning.reference_output'|trans }} <input type="text" name="reference_output" value="out7"></label>
+                <label data-tuning-target="deviceOnly" hidden>{{ 'editor.tuning.reference_output'|trans }} <input type="text" name="reference_output" value="{{ constant('App\\Tuning\\DeviceRig::REFERENCE_OUTPUT') }}"></label>
                 <label data-tuning-target="deviceOnly" hidden>{{ 'editor.tuning.reference_input'|trans }} <input type="number" name="reference_input" min="1" max="32" value="6"></label>
                 <label data-tuning-target="deviceOnly" hidden>{{ 'editor.tuning.trim'|trans }} <span class="unit-input"><input type="number" name="trim" min="-40" max="0" value="-20">dB</span></label>
                 <label>{{ 'editor.tuning.bands'|trans }} <input type="text" name="bands" value="3,2,2" required pattern="\s*\d\s*,\s*\d\s*,\s*\d\s*"></label>

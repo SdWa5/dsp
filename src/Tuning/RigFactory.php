@@ -52,7 +52,7 @@ final class RigFactory
                 (string) ($config['capture'] ?? $this->recorders->defaultDevice()),
                 (int) ($config['mic_channel'] ?? 1),
                 (int) ($config['reference_input'] ?? 6),
-                Channel::parse((string) ($config['reference_output'] ?? 'out6')),
+                Channel::parse((string) ($config['reference_output'] ?? DeviceRig::REFERENCE_OUTPUT)),
                 $trim,
                 (int) ($config['seconds'] ?? 6),
                 (float) ($config['settle'] ?? 2.0),

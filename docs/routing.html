@@ -190,7 +190,9 @@ not a measured order of its parts.</p>
 </code></pre>
 <h2 id="event-rig">Event rig</h2>
 <p>The patch of each event is in <a href="https://github.com/SdWa5/3d/blob/main/docs/signal-chain.md"><code>signal-chain.md</code></a>
-of sdwa5-3d, and the output plan for 2026-12-19 is item 6 under <a href="../TODO.md#event-2026-12-19">Event 2026-12-19</a> in <code>TODO.md</code>.</p>
+of sdwa5-3d. For 2026-12-19 it is the MARK Salzburg patch with the Achenbach 18 on OUT8. OUT6 feeds the DCX2496,
+so while tuning OUT7 leaves the video mapping and loops into IN6 of the UMC1820 as the reference, the default of
+<code>sdwa5-dsp:tune --rig=device</code> since 1.18.0.</p>
 </div></main>
 <script src="https://cdn.jsdelivr.net/npm/mermaid@12.3.0/dist/mermaid.min.js" integrity="sha384-HHW54r639fK42Ip0coGF3mz8oSiGn0eEoWNTLs75X7H63pLSDBa0Tqs0RwGmLlXE" crossorigin="anonymous"></script>
 <script>mermaid.initialize({startOnLoad: false, theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'neutral'}); mermaid.run({querySelector: 'code.language-mermaid'});</script>

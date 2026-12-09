@@ -271,7 +271,7 @@ output plays as set. One run does this:
 | `--signal` | pink | `pink`, `white`, `sine:<Hz>` or `none`. A sine takes the nearest of the device's 31 frequencies (20 Hz to 20 kHz in third octaves) and is refused more than 1/6 octave away from it. `none` switches the generator off, so whatever arrives at the analog inputs plays |
 | `--trim` | 0 | dB added to the gain of every played output except the reference. Each output is trimmed from its own gain and held within -60..+12 dB. A trimmed output at compressor ratio 1:1.0 runs at 1:1.1 from +20 dB for the recording, see [Solo](#solo) |
 | `--allow-boost` | off | needed for a positive `--trim` |
-| `--reference-output` | out8 | output that keeps playing, unmuted and untrimmed, so that every recording also holds its loopback. `none` plays the outputs given and nothing else |
+| `--reference-output` | out8 | output that keeps playing, unmuted and untrimmed, so that every recording also holds its loopback. `none` plays the outputs given and nothing else. At the event pass `--reference-output=out7`, because OUT8 drives the Achenbach there |
 | `--seconds` | 10 | recording length in whole seconds, 2 at least |
 | `--settle` | 2 | seconds of tone before the recording |
 | `--cal` | – | mic calibration file for the first recorded channel, or `<channel>:<file>`. It can be given once per channel and corrects the bands only |
@@ -442,12 +442,15 @@ differences of delay and phase between them are meaningful.
 | Rig | Plays | Timing reference | Options |
 |---|---|---|---|
 | `laptop` | the outputs of the simulated device, rendered in software (`SoftwareOutputs`) on a sound card | none: one recording holds every shot, and the unknown start offset of `aplay` and `arecord` cancels in every difference | `--playback`, `--device`, `--mic-channel`, `--map=out1:1,out2:2`, `--level=-20`, `--periods=3`, `--seed=1` |
-| `device` | the DSP's pink test tone on the shot's outputs alone (`Solo`) | the reference output's loopback into an input of the interface, per shot | `--device`, `--mic-channel`, `--mic-map=out7:5,out5:7`, `--reference-output=out6`, `--reference-input=6`, `--trim=-20` |
+| `device` | the DSP's pink test tone on the shot's outputs alone (`Solo`) | the reference output's loopback into an input of the interface, per shot | `--device`, `--mic-channel`, `--mic-map=out7:5,out5:7`, `--reference-output=out7`, `--reference-input=6`, `--trim=-20` |
 
 The laptop rig runs on the simulated device only and never writes during a take. Its excitation is periodic pink
 noise of 65536 samples (1.37 s), and every shot plays a guard of 32768 samples before its analysed periods, which
 covers the start offset of up to ±682 ms, the travel to the mic and the decay of the shot before. A compressor is
 not emulated and gets a warning. A headset mic only shows differences at one position, never an absolute response.
+
+At the event OUT6 feeds the DCX2496 and OUT8 the Achenbach, so OUT7, borrowed from the video mapping, carries the
+reference; on the bench pass `--reference-output=out6` when Out7 is a measured way.
 
 Every take writes `<name>.json` with the rig, the settings of the played outputs, the transfer summary of every
 shot and its response on 1/48-octave points. The laptop rig also keeps `<name>.play.wav` and `<name>.wav`, the

@@ -7,8 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.18.0] - 2026-12-09
+
 ### Changed
 
+- `sdwa5-dsp:tune --rig=device` takes Out7 as the reference output by default, as at the event where OUT6 feeds
+  the DCX2496; one constant `DeviceRig::REFERENCE_OUTPUT` feeds the command, the rig factory and the Tuning page.
+- `docs/automation.md` and `docs/routing.md` name OUT7 as the event's tuning reference.
 - `docs/routing.md`: "Inside the 8x8" ends in a Destination column with the output signal.
 - `TODO.md`: the output plan is decided (repair OUT8, borrow OUT7 as the reference), and network access and login
   moves after the event, since only the crew has the WPA2 key of `SdWa5`.
@@ -62,6 +67,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   commits and does not persist checkout credentials.
 - gitleaks 8.30.1 is verified against its committed SHA-256 before extraction or installation.
 - The README describes CI dependency maintenance.
+
+### Fixed
+
+- A delay above 32640 samples (680 ms) is refused on every write path with a 400, also by the history op and
+  `tune set`.
+
+### Removed
+
+- `TODO.md`: the delay bound proposal and the separate OUT8 panel item, merged into event item 6.
 
 ## [1.17.4] - 2026-12-09
 

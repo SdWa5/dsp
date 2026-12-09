@@ -162,6 +162,20 @@ final class HistoryPatchTest extends TestCase
         self::assertContains(Commands::delay(9, 12)->encode(), $frames);
     }
 
+    public function testFramesRefuseADelayAboveTheDeviceMaximum(): void
+    {
+        $s = $this->state();
+        $change = static fn (int $after): array => ['path' => 'outputs.0.delay', 'before' => $s['outputs'][0]['delay'], 'after' => $after];
+        try {
+            HistoryPatch::frames($s, [$change(32641)]);
+            self::fail('Delay above the device maximum accepted.');
+        } catch (BridgeException $e) {
+            self::assertSame(400, $e->getCode());
+            self::assertStringContainsString('0..32640', $e->getMessage());
+        }
+        self::assertCount(1, HistoryPatch::frames($s, [$change(32640)]));
+    }
+
     public function testChangesRejectAnUnknownPath(): void
     {
         $this->expectException(\InvalidArgumentException::class);

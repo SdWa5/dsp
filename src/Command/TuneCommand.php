@@ -12,6 +12,7 @@ use App\Measurement\Levels;
 use App\Measurement\RecorderFactory;
 use App\Measurement\Transfer;
 use App\Protocol\Channel;
+use App\Tuning\DeviceRig;
 use App\Tuning\RigFactory;
 use App\Tuning\Settle;
 use App\Tuning\Shot;
@@ -83,7 +84,7 @@ final class TuneCommand extends Command implements SignalableCommandInterface
             ->addOption('level', null, InputOption::VALUE_REQUIRED, 'Laptop rig: excitation level in dBFS RMS', '-20')
             ->addOption('periods', null, InputOption::VALUE_REQUIRED, 'Laptop rig: analysed periods of 1.37 s per shot', '3')
             ->addOption('seed', null, InputOption::VALUE_REQUIRED, 'Laptop rig: seed of the excitation', '1')
-            ->addOption('reference-output', null, InputOption::VALUE_REQUIRED, 'Device rig: output that plays into the loopback', 'out6')
+            ->addOption('reference-output', null, InputOption::VALUE_REQUIRED, 'Device rig: output that plays into the loopback; out7 at the event, where OUT6 feeds the DCX2496', DeviceRig::REFERENCE_OUTPUT)
             ->addOption('reference-input', null, InputOption::VALUE_REQUIRED, 'Device rig: input of the interface that records the loopback', '6')
             ->addOption('trim', null, InputOption::VALUE_REQUIRED, 'Device rig: dB added to the gain of every played output except the reference', '-20')
             ->addOption('mic-map', null, InputOption::VALUE_REQUIRED, 'Device rig: inputs per output where they differ from --mic-channel, e.g. out7:5,out5:7')

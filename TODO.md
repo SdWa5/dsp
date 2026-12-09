@@ -7,7 +7,7 @@ Set by the owner on 2026-11-18. The system tuning (`sdwa5-dsp:tune` and the edit
 it goes before the simulation baseline. The rig is one 8x8, up to 12 Flexy, up to 6 Achenbach 18, the SKRAM, up
 to 3 Tecnare M2122, up to 2 Eighteensound 2-ways and the UMC1820. The DCX2496 stays out of the wizard, so the tops behind it are tuned as one group per 8x8 output. Its remote control
 over RS-232 joins the editor before the event (item 8), set by the owner on 2026-12-02. The items are in working
-order and add up to ca. 6 hours 15 minutes.
+order and add up to ca. 5 hours 55 minutes.
 
 There is no van trip before the departure on 2026-12-10 (owner, 2026-12-07). Until then the home rig is the
 intact Bose 301 Series II pair on the Rotel RA-820AX, driven by the notebook's sound card with a headset mic
@@ -16,10 +16,8 @@ intact Bose 301 Series II pair on the Rotel RA-820AX, driven by the notebook's s
 3. Measure the 8x8's PEQ, allpass, HPF and LPF shapes on the bench with `sdwa5-dsp:filter-shapes` (Automation,
    ca. 45 minutes).
 4. Auto EQ with two mics (Automation, ca. 1 hour).
-6. Output plan, decided by the owner on 2026-12-09. With the patch of MARK Salzburg in sdwa5-3d's
-   `docs/signal-chain.md`, the Achenbach needs OUT8, whose panel connection is broken, and OUT6 feeds the DCX, so
-   it cannot be the reference loopback while tuning. OUT8 is repaired before the event, and OUT7 is borrowed
-   from the video mapping as the reference while tuning (ca. 30 minutes plus the repair).
+6. Repair the OUT8 panel connection before the event, then repeat B1 of `docs/measurements.md` against Out8.
+   The tuning reference is Out7 since 1.18.0 (the repair plus ca. 10 minutes).
 7. A dry run of the whole wizard before the event (Automation, ca. 1 hour). Steps 1 and 5 run first on the home
    laptop rig with planted polarity and delay errors, then the bench on 2026-12-10 checks writes, filters,
    routing and restore on the 8x8 over loopbacks, and the PA follows at the setup of 2026-12-12 if time allows,
@@ -115,10 +113,6 @@ The speaker side, meaning the cabinet models and their inputs, is SPEC-22 in sdw
 - Localization of messages returned by the bridge and API, including Auto EQ warnings and recording names.
   Return message codes and parameters so the browser can translate them without changing CLI output
 - Remove `legacy/python/` once the rewrite has reached parity
-- (proposal) The `history` op (`HistoryPatch::frames()`) and `sdwa5-dsp:tune set` accept an output delay up to
-  65535 samples, the range of the protocol field, while the device holds at most `Tuning::MAX_DELAY` = 32640
-  (680 ms). Only `Tuning::edit()` and the proposals refuse more, found on 2026-12-08 when `frames()` took 40000.
-  Move the bound into `frames()` with a test, so every write path refuses it with 400 (ca. 15 Minuten)
 - The meters light their red top at 0 dB, which on the calibrated scale lies 12.5 to 14.8 dB below the output
   ceiling. For programme with a crest factor of 12 to 15 dB that is about where its peaks reach the ceiling,
   while a sine or a limited signal lights it that much too early. Decide where the red top belongs. The
@@ -264,8 +258,6 @@ also postponed. Any additional form proven to need a connection belongs here.
   `home-sessions.html` comes from `sdwa5-dsp:session-report` without a Markdown twin. Move the two rig SVGs into
   `docs/img/` and write `home-rig.md` around them for `render-docs`; let `session-report` also write
   `home-sessions.md` with each chart as an SVG file. Optionally one combined page of all four (ca. 1 Stunde)
-- The rack's output panel has a broken connection on output 8 (found 2026-09-29). Until it is repaired, measure
-  with `--reference-output=out6`. Afterwards repeat B1 of `docs/measurements.md` against Out8
 - Measure the 8x8's PEQ shapes against the RBJ filters the fitter assumes. Include the allpass types and the
   phase of the HPF and LPF types, because the phase step of the system tuning predicts with them
 - Show the phase of the transfer function in the fit plot of the Auto EQ page

@@ -191,4 +191,6 @@ block-beta
 ## Event rig
 
 The patch of each event is in [`signal-chain.md`](https://github.com/SdWa5/3d/blob/main/docs/signal-chain.md)
-of sdwa5-3d, and the output plan for 2026-12-19 is item 6 under [Event 2026-12-19](../TODO.md#event-2026-12-19) in `TODO.md`.
+of sdwa5-3d. For 2026-12-19 it is the MARK Salzburg patch with the Achenbach 18 on OUT8. OUT6 feeds the DCX2496,
+so while tuning OUT7 leaves the video mapping and loops into IN6 of the UMC1820 as the reference, the default of
+`sdwa5-dsp:tune --rig=device` since 1.18.0.
