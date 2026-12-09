@@ -50,7 +50,7 @@ block-beta
         columns 5
         amp["Rotel<br>RA-820AX"]
         space
-        spk["Bose 301<br>left and right"]
+        spk["Bose 301 Series II<br>left and right"]
         space
         room["Room"]
         space:5
@@ -109,16 +109,16 @@ block-beta
     space
     block:open:9
         columns 9
-        dsp["8x8<br>DSP, outputs<br>see below"]
+        dsp["t.racks 8x8 Matrix<br>DSP, outputs<br>see below"]
         space:3
-        amp["TIP10000q<br>MM14K #1, #4"]
+        amp["Tulun TIP10000q<br>GISEN MM14K #1, #4"]
         space
         spk["Tecnare L<br>Flexy, SKRAM<br>Achenbach 18"]
         space
         room["Room"]
         space:9
         space:2
-        umc["UMC1820"]
+        umc["Behringer UMC1820"]
         space:3
         mics["Mic 1, mic 2"]
         space:2
@@ -213,38 +213,38 @@ block-beta
     block:ecomputer:1
         columns 1
         ebridge["sdwa5-dsp<br>bridge"]
-        epc["VIM3"]
+        epc["Khadas VIM3"]
         erec["arecord<br>48 kHz"]
     end
     space
     block:eopen:9
         columns 9
-        edsp["8x8<br>OUT1/OUT2 bus loop<br>to IN1/IN2"]
+        edsp["t.racks 8x8 Matrix<br>OUT1/OUT2 bus loop<br>to IN1/IN2"]
         space:3
-        emm13["MM14K #1 → #2 → #3<br>input linked through"]
+        emm13["GISEN MM14K<br>#1 → #2 → #3<br>input linked through"]
         space
-        eflexy["12 × Flexy"]
+        eflexy["12 × Flexy<br>1.80 kW each"]
         space
         eroom["Room / open air"]
         space:4
-        emm4["MM14K #4"]
+        emm4["GISEN MM14K #4"]
         space
-        eskram["2 × SKRAM"]
+        eskram["2 × SKRAM<br>1.80 kW each"]
         space:2
         space:4
-        eachamp["Achenbach amp<br>M60D, else MM14K"]
+        eachamp["GISEN M60D<br>else MM14K"]
         space
-        ea18["6 × Achenbach 18"]
+        ea18["6 × Achenbach 18<br>1.00 kW each"]
         space:2
-        edcx["DCX2496<br>IN_A, IN_B"]
+        edcx["Behringer DCX2496<br>IN_A, IN_B"]
         space:3
-        etip["TIP10000q"]
+        etip["Tulun TIP10000q"]
         space
-        etec["2 × Tecnare M2122<br>L, R"]
+        etec["2 × Tecnare M2122<br>1.55 kW each"]
         space:2
         space:9
         space:2
-        eumc["UMC1820"]
+        eumc["Behringer UMC1820"]
         space:3
         emics["Mic 1, mic 2"]
         space:2
@@ -256,10 +256,10 @@ block-beta
     edsp -- "OUT5, OUT6" --> edcx
     edcx -- "OUT1 to OUT4" --> etip
     edsp -- "OUT8" --> eachamp
-    emm13 -- "up to 3<br>per channel" --> eflexy
-    emm4 -- "up to 3<br>per channel" --> eskram
-    etip --> etec
-    eachamp --> ea18
+    emm13 -- "21.60 kW<br>up to 3 per channel" --> eflexy
+    emm4 -- "3.60 kW<br>up to 3 per channel" --> eskram
+    etip -- "3.10 kW<br>L, R" --> etec
+    eachamp -- "6.00 kW" --> ea18
     eflexy --> eroom
     eskram --> eroom
     etec --> eroom
@@ -283,3 +283,8 @@ Both events run on the VIM3 ([vim3.md](vim3.md)), and the editor opens in a brow
 wizard records where it runs, so the UMC1820 hangs on the VIM3 next to the 8x8. The video mapping machine gets
 OUT7 back after the tuning. The counts are the owner's for 2026-12-19; they name no Eighteensound 2-way. The mic
 inputs are those of the bench rig.
+
+A speaker box gives each cabinet's RMS rating from the sdwa5-3d specs, the Tecnare's from its type plate
+(1200 W LF, 350 W HF). An arrow from an amplifier carries the sum of its cabinets, which is where the limiters
+held at MARK Salzburg in September, 34.30 kW in all. The amplifier boxes carry no rating: the MM14K's 14 kW is for bridged mode at 4 Ω, and
+no rating at these loads is recorded for the MM14K, the M60D or the TIP10000q.
