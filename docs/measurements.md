@@ -776,5 +776,7 @@ re-analysed with 1.6.0, whose delays matched the fixtures exactly.
   7 ms after the direct sound: Out2 − Out1 reads −323 samples, while the onsets show Out1 13 samples early and
   the geometry 21 ± 2 samples. Since 1.6.0 each transfer also gives the onset, and `align` searches around the
   difference of the onsets, which reads +19 samples on takes a2-full-1 to 3.
-- Shots of an output behind a 2520 Hz low-pass (c1-xo-3, c3-xo-d12) can lose their arrival, because the headset
-  mic hears little below 1 kHz. The crossover cases repeat with the measurement mic.
+- Shots of an output behind a 2520 Hz low-pass (c1-xo-3, c3-xo-d12) lost their arrival up to 1.17.2, because
+  the first pass of `TransferFunction` counted the noise above the band fully. Since 1.17.3 it weights with SCOT
+  and finds onsets 5191 and 5107, next to the other shots of their takes. The crossover cases repeat with the
+  measurement mic.
