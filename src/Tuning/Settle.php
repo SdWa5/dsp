@@ -2,7 +2,7 @@
 
 namespace App\Tuning;
 
-use App\Bridge\BridgeClient;
+use App\Bridge\BridgeApi;
 use App\Bridge\BridgeException;
 
 /**
@@ -14,7 +14,7 @@ final class Settle
     /**
      * @return array<string, mixed> the last status
      */
-    public static function wait(BridgeClient $bridge, float $timeout = 15.0): array
+    public static function wait(BridgeApi $bridge, float $timeout = 15.0): array
     {
         $deadline = microtime(true) + $timeout;
         while (true) {

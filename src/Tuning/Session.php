@@ -41,8 +41,8 @@ final class Session
                 throw new \InvalidArgumentException(\sprintf('A group name takes lower-case letters, digits, dash and underscore, got "%s".', $name));
             }
             foreach ($outputs as $channel) {
-                if (!Channel::isOutput($channel)) {
-                    throw new \InvalidArgumentException(\sprintf('Group %s holds %s, which is no output.', $name, Channel::label($channel)));
+                if (!Dsp::isOutput($channel)) {
+                    throw new \InvalidArgumentException(\sprintf('Group %s holds %s, which is no output.', $name, Dsp::label($channel)));
                 }
             }
         }

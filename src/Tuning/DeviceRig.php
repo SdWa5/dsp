@@ -2,6 +2,7 @@
 
 namespace App\Tuning;
 
+use App\Bridge\BridgeApi;
 use App\Bridge\BridgeClient;
 use App\Bridge\BridgeException;
 use App\Measurement\Interrupt;
@@ -19,6 +20,9 @@ use App\Protocol\Channel;
  * reference output keeps playing into a loopback input of the interface, and the mic's input is analysed against
  * it. The loopback gives every shot an absolute time base, so the shots need no shared recording. Every shot puts
  * the device back afterwards (Playback).
+ *
+ * With several DSPs (DspSet) every DSP plays its own test tone and has its own reference loopback, so a shot
+ * stays on one DSP and is analysed against that DSP's reference input.
  */
 final class DeviceRig implements Rig
 {
@@ -29,11 +33,12 @@ final class DeviceRig implements Rig
     private const SKIP = 0.1;
 
     /**
-     * @param array<int, int> $micMap output channel index => input of the interface that records it, for outputs
-     *                                whose way lands on another input than $micChannel
+     * @param array<int, int>             $micMap     output channel index => input of the interface that records it, for outputs
+     *                                                whose way lands on another input than $micChannel, by Dsp index
+     * @param array<int, array{int, int}> $references DSP number from 2 => its reference input and reference output
      */
     public function __construct(
-        private readonly BridgeClient $bridge,
+        private readonly BridgeApi $bridge,
         private readonly RecorderFactory $recorders,
         private readonly string $directory,
         private readonly string $captureDevice,
@@ -45,6 +50,7 @@ final class DeviceRig implements Rig
         private readonly float $settle = 2.0,
         private readonly array $micMap = [],
         private readonly ?Interrupt $interrupt = null,
+        private readonly array $references = [],
     ) {
     }
 
@@ -62,29 +68,30 @@ final class DeviceRig implements Rig
         $transfers = $levels = $warnings = [];
         $files = ['json' => $json];
         foreach ($shots as $k => $shot) {
-            Settle::wait($this->bridge);
-            $state = $this->bridge->request('state');
+            [$bridge, $outputs, $referenceInput, $referenceOutput] = $this->dsp($shot);
+            Settle::wait($bridge);
+            $state = $bridge->request('state');
             if (!\is_array($state)) {
                 throw new BridgeException('The bridge sent no device state.', 409);
             }
-            $solo = Solo::plan($state, $shot->outputs, $this->trim, $this->referenceOutput);
+            $solo = Solo::plan($state, $outputs, $this->trim, $referenceOutput);
             $warnings = [...$warnings, ...$solo->warnings];
             $mic = $this->micMap[$shot->outputs[0]] ?? $this->micChannel;
             $wav = $this->directory.\sprintf('/%s-%d.wav', $name, $k + 1);
             $files['recording-'.($k + 1)] = $wav;
-            $recorder = $this->recorders->create($this->captureDevice, max($mic, $this->referenceInput));
-            $progress(\sprintf('Playing %s, recording input %d against input %d…', $shot->label, $mic, $this->referenceInput));
-            (new Playback($this->bridge, interrupt: $this->interrupt))->run(
+            $recorder = $this->recorders->create($this->captureDevice, max($mic, $referenceInput));
+            $progress(\sprintf('Playing %s, recording input %d against input %d…', $shot->label, $mic, $referenceInput));
+            (new Playback($bridge, interrupt: $this->interrupt))->run(
                 $solo->setup,
                 TestTone::parse('pink', $solo->original->freq),
                 $solo->original,
                 $solo->restore,
                 $this->settle,
-                function () use ($recorder, $wav, $live, $mic, $shot, $k): string {
+                function () use ($recorder, $wav, $live, $mic, $shot, $k, $referenceInput): string {
                     $process = $recorder->start($this->seconds, $wav);
                     $started = microtime(true);
                     while ($process->isRunning()) {
-                        $live?->tick($wav, $mic, $this->referenceInput, $shot->label, $k, microtime(true) - $started, $this->seconds);
+                        $live?->tick($wav, $mic, $referenceInput, $shot->label, $k, microtime(true) - $started, $this->seconds);
                         usleep(100_000);
                     }
                     $recorder->check($process);
@@ -95,7 +102,7 @@ final class DeviceRig implements Rig
             $recording = WavReader::read($wav, $mic);
             $skip = (int) round($recording['rate'] * self::SKIP);
             $measured = \array_slice($recording['samples'], $skip);
-            $reference = \array_slice(WavReader::read($wav, $this->referenceInput)['samples'], $skip);
+            $reference = \array_slice(WavReader::read($wav, $referenceInput)['samples'], $skip);
             $levels[] = Levels::of($measured);
             $transfers[] = $transfer = $function->analyse($reference, $measured, $recording['rate']);
             $live?->shot($shot->label, $k, $transfer);
@@ -112,12 +119,38 @@ final class DeviceRig implements Rig
             'rig' => 'device',
             'capture' => $this->captureDevice,
             'mic_channel' => $this->micChannel,
-            'mic_map' => array_combine(array_map(Channel::name(...), array_keys($this->micMap)), array_values($this->micMap)),
+            'mic_map' => array_combine(array_map(Dsp::name(...), array_keys($this->micMap)), array_values($this->micMap)),
             'reference_input' => $this->referenceInput,
             'reference_output' => Channel::name($this->referenceOutput),
             'trim' => $this->trim,
             'seconds' => $this->seconds,
             'settle' => $this->settle,
-        ];
+        ] + ([] === $this->references ? [] : ['dsps' => array_map(
+            static fn (array $reference): array => ['reference_input' => $reference[0], 'reference_output' => Channel::name($reference[1])],
+            array_values($this->references),
+        )]);
+    }
+
+    /**
+     * The bridge, the outputs on it, and the reference input and output of the one DSP a shot plays on.
+     *
+     * @return array{BridgeClient, non-empty-list<int>, int, int}
+     */
+    private function dsp(Shot $shot): array
+    {
+        $dsps = array_values(array_unique(array_map(Dsp::dsp(...), $shot->outputs)));
+        if (1 !== \count($dsps)) {
+            throw new \InvalidArgumentException(\sprintf('%s plays on several DSPs, whose test tones do not add up coherently. Measure each DSP in a shot of its own.', $shot->label));
+        }
+        $dsp = $dsps[0];
+        $bridge = match (true) {
+            $this->bridge instanceof DspSet => $this->bridge->device($dsp),
+            $this->bridge instanceof BridgeClient && 1 === $dsp => $this->bridge,
+            default => throw new \InvalidArgumentException(\sprintf('The session has no DSP %d.', $dsp)),
+        };
+        [$input, $output] = 1 === $dsp ? [$this->referenceInput, $this->referenceOutput]
+            : ($this->references[$dsp] ?? throw new \InvalidArgumentException(\sprintf('DSP %d has no reference loopback configured.', $dsp)));
+
+        return [$bridge, array_map(Dsp::channel(...), $shot->outputs), $input, $output];
     }
 }

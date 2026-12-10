@@ -3,13 +3,13 @@
 namespace App\Tuning;
 
 use App\AutoEq\TargetCurve;
+use App\Bridge\BridgeApi;
 use App\Bridge\BridgeClient;
 use App\Bridge\BridgeException;
 use App\Bridge\HistoryPatch;
 use App\Measurement\Response;
 use App\Measurement\TransferFunction;
 use App\Model\Device;
-use App\Protocol\Channel;
 use App\Protocol\Labels;
 use App\Protocol\Scale;
 use Symfony\Component\Filesystem\Filesystem;
@@ -36,7 +36,7 @@ final class Tuning
     public const ALIGN_MAX_RUNS = 10;
 
     public function __construct(
-        private readonly BridgeClient $bridge,
+        private readonly BridgeClient $primary,
         private readonly string $directory,
         private readonly RigFactory $rigs,
     ) {
@@ -60,10 +60,11 @@ final class Tuning
         if (null !== $old && [] !== $old->touched) {
             throw new BridgeException('The running session changed settings. Revert or discard it first.', 409);
         }
-        $this->rigs->create($rig, $this->bridge, $this->directory);
+        $bridge = DspSet::fromRig($this->primary, $rig);
+        $this->rigs->create($rig, $bridge, $this->directory);
         TargetCurve::parse($target);
-        $state = $this->bridge->request('state');
-        $status = $this->bridge->request('status');
+        $state = $bridge->request('state');
+        $status = $bridge->request('status');
         if (!\is_array($state)) {
             throw new BridgeException('The bridge sent no device state.', 409);
         }
@@ -71,6 +72,13 @@ final class Tuning
         $backup = $this->path('backup-'.$id.'.json');
         $preset = ['format' => Device::FILE_FORMAT, 'version' => Device::FILE_VERSION, 'device' => $state, 'riders' => \is_array($status) && \is_array($status['riders'] ?? null) ? $status['riders'] : []];
         self::write($backup, $preset);
+        if ($bridge instanceof DspSet) {
+            // The merged backup serves revert; each DSP also gets a preset of its own that the editor restores by hand
+            for ($n = 1; $n <= $bridge->count(); ++$n) {
+                $own = $bridge->device($n)->request('state');
+                self::write($this->path(\sprintf('backup-%s-dsp%d.json', $id, $n)), ['device' => $own, 'riders' => []] + $preset);
+            }
+        }
         $session = new Session($id, $rig, $groups, $backup, bands: $bands, target: $target);
         $this->save($session);
 
@@ -101,7 +109,7 @@ final class Tuning
         $session = $this->require();
         $shots = [];
         foreach (array_unique(array_merge(...array_values($session->groups))) as $ch) {
-            $shots[] = new Shot(Channel::label($ch), [$ch]);
+            $shots[] = new Shot(Dsp::label($ch), [$ch]);
         }
         if ([] === $shots) {
             throw new \RuntimeException('The session has no outputs.');
@@ -242,7 +250,7 @@ final class Tuning
         $gains = [];
         foreach ($session->groups as $name => $outputs) {
             foreach ($outputs as $ch) {
-                $gains[$name][Channel::label($ch)] = Scale::gainToDb((int) $state['outputs'][$ch - 8]['gain']);
+                $gains[$name][Dsp::label($ch)] = Scale::gainToDb((int) $state['outputs'][$ch - 8]['gain']);
             }
         }
 
@@ -409,9 +417,9 @@ final class Tuning
         if ([] === $changes) {
             throw new \RuntimeException('The proposal changes nothing.');
         }
-        Settle::wait($this->bridge);
+        Settle::wait($this->bridge());
         try {
-            $this->bridge->request('history', ['changes' => $changes]);
+            $this->bridge()->request('history', ['changes' => $changes]);
         } catch (BridgeException $e) {
             if (409 === $e->getCode()) {
                 throw new BridgeException(\sprintf('The settings changed since the proposal, run %s again. (%s)', $step, $e->getMessage()), 409, $e);
@@ -422,9 +430,9 @@ final class Tuning
         $session->touched = array_values(array_unique([...$session->touched, ...$paths]));
         self::restartPositions($session);
         $this->save($session);
-        Settle::wait($this->bridge);
-        $this->bridge->request('refresh');
-        Settle::wait($this->bridge, 60.0);
+        Settle::wait($this->bridge());
+        $this->bridge()->request('refresh');
+        Settle::wait($this->bridge(), 60.0);
         $state = $this->state();
         $applied = [];
         foreach ($paths as $path) {
@@ -666,11 +674,11 @@ final class Tuning
         foreach ($session->touched as $path) {
             $after[$path] = HistoryPatch::get($backup['device'], $path);
         }
-        Settle::wait($this->bridge);
+        Settle::wait($this->bridge());
         $changes = HistoryPatch::changes($this->state(), $after);
         if ([] !== $changes) {
-            $this->bridge->request('history', ['changes' => $changes]);
-            Settle::wait($this->bridge);
+            $this->bridge()->request('history', ['changes' => $changes]);
+            Settle::wait($this->bridge());
             self::restartPositions($session);
         }
         $session->touched = [];
@@ -698,7 +706,7 @@ final class Tuning
      */
     private function take(Session $session, string $step, array $shots, ?\Closure $progress): TakeSet
     {
-        $rig = $this->rigs->create($session->rig, $this->bridge, $this->directory);
+        $rig = $this->rigs->create($session->rig, $this->bridge($session), $this->directory);
         // A failed take leaves no JSON, so its retry gets the same name; takes dropped by restartPositions() keep theirs
         $number = \count($session->step($step)['takes']) + 1;
         while (is_file($this->path(\sprintf('%s-%s-%d.json', $session->id, $step, $number)))) {
@@ -734,7 +742,7 @@ final class Tuning
      */
     private static function shot(array $outputs): Shot
     {
-        return new Shot(implode('+', array_map(Channel::label(...), $outputs)), $outputs);
+        return new Shot(implode('+', array_map(Dsp::label(...), $outputs)), $outputs);
     }
 
     /**
@@ -762,12 +770,20 @@ final class Tuning
      */
     private function state(): array
     {
-        $state = $this->bridge->request('state');
+        $state = $this->bridge()->request('state');
         if (!\is_array($state) || !\is_array($state['outputs'] ?? null)) {
             throw new BridgeException('The bridge sent no device state.', 409);
         }
 
         return $state;
+    }
+
+    /**
+     * The bridge of the running session's DSPs, see DspSet::fromRig().
+     */
+    private function bridge(?Session $session = null): BridgeApi
+    {
+        return DspSet::fromRig($this->primary, ($session ?? $this->require())->rig);
     }
 
     private function require(): Session
