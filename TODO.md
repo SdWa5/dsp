@@ -43,7 +43,20 @@ intact Bose 301 Series II pair on the Rotel RA-820AX, driven by the notebook's s
 
 Very high priority, set by the owner on 2026-12-10, second only to the event items above. The MVP of 1.31.0 has
 the RTA and the live transfer magnitude, phase, coherence, delay finder and polarity on the Analyzer tab
-([docs/automation.md](docs/automation.md#realtime-analyzer)). Still open:
+([docs/automation.md](docs/automation.md#realtime-analyzer)). Goal, set by the owner on 2026-12-10 and a top
+priority next to the scientific approach: the practice of professional tools such as Smaart and SysTune; the gap
+table is [Professional baseline](docs/automation.md#professional-baseline). Still open:
+
+- Delay line and a delay search apart from the display FFT, range 0 to 341 ms; plan
+  `~/.claude/plans/analyzer-delay-line.md` (ca. 1 Stunde 15 Minuten)
+- (proposal) Multi-time-window: per band a window length that falls with frequency, long at low and short at high
+  frequencies (ca. 2 Stunden)
+- (proposal) Live impulse response and ETC view from the averaged cross spectrum (ca. 1 Stunde 30 Minuten)
+- (proposal) Spectrograph: the RTA over time (ca. 1 Stunde 30 Minuten)
+- (proposal) Coherence blanking: hide the magnitude where coherence is below a set threshold (ca. 30 Minuten)
+- (proposal) Fractional delay: parabolic interpolation of the correlation peak; whole samples leave up to 37.5°
+  phase error at 10 kHz (ca. 30 Minuten)
+- (proposal) Delay tracking: a toggle that applies every search result by itself (ca. 25 Minuten)
 
 - Per-mic traces of the two-mic capture: a second mic input and its own curves (ca. 1 Stunde)
 - Stored takes, predictions and target curves as overlays, chosen in the view (ca. 2 Stunden)
