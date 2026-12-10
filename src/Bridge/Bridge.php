@@ -432,6 +432,8 @@ final class Bridge
                 return $this->status();
             case 'state':
                 return $this->state()->toDevice()->toArray();
+            case 'config':
+                return bin2hex($this->state()->config());
             case 'write':
                 return $this->write($request['frames'] ?? null);
             case 'history':

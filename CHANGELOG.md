@@ -7,8 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.21.0] - 2026-12-10
+
+### Added
+
+- `sdwa5-dsp:bench`: the bench checks B0 to B6 of the device rig on loopbacks in one run, with numeric limits,
+  a crashed take for the restore and a Markdown report; the device is put back in every case.
+- Bridge op `config`: the raw configuration as hex.
+
 ### Changed
 
+- `Channel::map()` parses the output maps of `sdwa5-dsp:tune` and `sdwa5-dsp:bench`.
+- TODO: Sepp's data list for the DCX item, the multi-DSP session as item 9, the DCX tops until item 8.
 - Docs and TODO: 6 Achenbach 18 at MARK Salzburg, none at Krampustek (owner, 2026-12-09); the DCX item notes
   the two generic RS-232 adapters.
 - Docs and TODO: both December events are indoors, Krampustek at Gasthof Gut Staudham near Wasserburg.

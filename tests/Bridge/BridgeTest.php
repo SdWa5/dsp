@@ -158,6 +158,20 @@ final class BridgeTest extends TestCase
         self::assertSame(250, $this->state()['outputs'][0]['gain']);
     }
 
+    public function testServesTheRawConfiguration(): void
+    {
+        $before = $this->request('config')['result'];
+        self::assertIsString($before);
+        self::assertSame(2554, \strlen($before));
+        $gain = $this->state()['outputs'][0]['gain'];
+
+        $this->request('write', ['frames' => [self::hex(Commands::gain(8, 250 === $gain ? 200 : 250))]]);
+        self::assertNotSame($before, $this->request('config')['result']);
+
+        $this->request('write', ['frames' => [self::hex(Commands::gain(8, $gain))]]);
+        self::assertSame($before, $this->request('config')['result']);
+    }
+
     public function testRecallReadsThePresetBack(): void
     {
         $this->request('write', ['frames' => array_map(self::hex(...), [Commands::gain(8, 111), Commands::presetName('Probe'), Commands::storePreset(5), Commands::gain(8, 222)])]);

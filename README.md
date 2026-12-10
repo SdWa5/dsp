@@ -327,6 +327,7 @@ bin/console sdwa5-dsp:measure out3 -c 1,6 --reference=6            # plus delay,
 bin/console sdwa5-dsp:measure -c 1,6 --wav=var/measure/<name>.wav   # analyse a recording again, no bridge needed
 bin/console sdwa5-dsp:measure --restore                             # put the device back after a crashed measurement
 bin/console sdwa5-dsp:filter-shapes out7 -i 5 -r 6                 # measure the PEQ, HPF and LPF shapes against the model
+bin/console sdwa5-dsp:bench                                         # bench checks B0 to B6 of the device rig on loopbacks
 bin/console sdwa5-dsp:tune take out1 out2 --rig=laptop --playback=plughw:CARD=PCH,DEV=0   # home rig, simulated device
 bin/console sdwa5-dsp:tune start --group=low:out1 --group=high:out2  # then check, gains, eq, level, align, phase, system, edit, apply, verify, revert
 bin/console sdwa5-dsp:rig-geometry                                  # home rig geometry, derived values with uncertainty, checks

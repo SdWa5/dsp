@@ -470,7 +470,7 @@ final class TuneCommand extends Command implements SignalableCommandInterface
                 'rig' => 'device',
                 'capture' => (string) self::optional($input, 'device'),
                 'mic_channel' => self::integer($input, 'mic-channel'),
-                'mic_map' => null === ($value = self::optional($input, 'mic-map')) ? [] : $names(self::map($value, '--mic-map', 64)),
+                'mic_map' => null === ($value = self::optional($input, 'mic-map')) ? [] : $names(Channel::map($value, '--mic-map', 64)),
                 'reference_input' => self::integer($input, 'reference-input'),
                 'reference_output' => Channel::name(Channel::parse((string) self::optional($input, 'reference-output'))),
                 'trim' => self::number($input, 'trim'),
@@ -482,7 +482,7 @@ final class TuneCommand extends Command implements SignalableCommandInterface
             'playback' => (string) self::optional($input, 'playback'),
             'capture' => (string) self::optional($input, 'device'),
             'mic_channel' => self::integer($input, 'mic-channel'),
-            'map' => $names(self::map((string) self::optional($input, 'map'))),
+            'map' => $names(Channel::map((string) self::optional($input, 'map'))),
             'level' => self::number($input, 'level'),
             'periods' => self::integer($input, 'periods'),
             'seed' => self::integer($input, 'seed'),
@@ -508,24 +508,6 @@ final class TuneCommand extends Command implements SignalableCommandInterface
         if ([] !== $set->warnings) {
             $io->warning($set->warnings);
         }
-    }
-
-    /**
-     * "out1:1,out2:2" as DSP output channel index => laptop channel.
-     *
-     * @return array<int, int>
-     */
-    private static function map(string $value, string $option = '--map', int $highest = 8): array
-    {
-        $map = [];
-        foreach (explode(',', $value) as $pair) {
-            if (!preg_match('/^\s*(out[1-8]):(\d+)\s*$/i', $pair, $m) || (int) $m[2] < 1 || (int) $m[2] > $highest) {
-                throw new \InvalidArgumentException(\sprintf('%s takes pairs such as out1:1, got "%s".', $option, $pair));
-            }
-            $map[Channel::parse($m[1])] = (int) $m[2];
-        }
-
-        return $map;
     }
 
     private static function optional(InputInterface $input, string $option): ?string
