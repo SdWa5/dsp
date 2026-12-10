@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Routing graphs: measurement mics in a Mic column after the amplifiers.
 
+### Fixed
+
+- `RigLoaderTest`: Krampustek has 11 columns with the Mic column.
+
 ### Added
 
 - Krampustek routing graph: PSL measurement mic and MOTU M2, probably on the PSL control computer.

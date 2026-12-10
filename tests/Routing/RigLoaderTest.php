@@ -31,7 +31,7 @@ final class RigLoaderTest extends TestCase
     {
         $rig = (new RigLoader())->load(\dirname(__DIR__, 2).'/docs/routing/krampustek.yaml');
 
-        self::assertCount(10, $rig->columns);
+        self::assertCount(11, $rig->columns);
         self::assertSame('sdwa5', $rig->frames['tec']->parent);
         self::assertSame('tec', $rig->nodes['tecx']->frame);
         self::assertSame('sdwa5', $rig->frames['vim3']->parent);
