@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.30.0] - 2026-12-10
+
+### Added
+
+- Laptop-rig takes store the background noise of their silent lead and each shot's SNR per octave (`Snr`).
+- `tune check`: SNR column at the crossings, flag `noisy` below 10 dB.
+- Session plots: Signal to noise section (`SessionNoise`), per take group mean ± 1 SD band, evaluated range, 10 dB limit and zoom chart.
+
 ## [1.29.0] - 2026-12-10
 
 ### Added

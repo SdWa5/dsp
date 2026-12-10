@@ -792,7 +792,8 @@ tools/take-fixture.sh tests/fixtures/home-bose var/tuning/a3-cut.json
 
 The derived JSON of all 17 takes is in `tests/fixtures/home-bose/`, and `HomeBoseTest` checks it.
 [Session plots](home-sessions.html) shows repeatability, the planted cut, arrivals, the fake 2-way filter
-responses, align solutions, verification by case and microphone coherence. Align uses the solution computed
+responses, align solutions, verification by case, microphone coherence and the SNR per octave of every take
+that stores its lead noise (laptop rig from 1.30.0). Align uses the solution computed
 from all FFT bins when the take was recorded or re-analysed. Groups of three or more takes get a 95 % prediction
 band. Verification compares the measured sum after applying the correction with the prediction from the full
 bins of both solo shots. Its verdict uses third-octave bands in the evaluated range. Each case draws them as

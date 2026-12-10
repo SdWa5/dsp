@@ -24,6 +24,8 @@ use App\Protocol\Scale;
  * samples before its analysed part, which covers the start offset, the sound's travel and the decay of the shot
  * before. The rig reads the bridge state and never writes to it, and runs on the simulated device only.
  *
+ * The silent lead gives the take's background noise, and the JSON stores the SNR per octave of every shot (Snr).
+ *
  * A take counts as done once its JSON exists. The WAV files of a failed take are overwritten by its retry.
  */
 final class LaptopRig implements Rig
@@ -164,7 +166,8 @@ final class LaptopRig implements Rig
         $recording = WavReader::read($files['recording'], $this->micChannel)['samples'];
         $reference = Excitation::tile($period, $length, self::GUARD % Excitation::PERIOD);
         $function = new TransferFunction();
-        $transfers = $levels = [];
+        $transfers = $levels = $snr = [];
+        $noise = Snr::noise($recording);
         foreach ($shots as $k => $shot) {
             $measured = \array_slice($recording, $starts[$k] + self::GUARD, $length);
             if (\count($measured) < $length) {
@@ -172,6 +175,7 @@ final class LaptopRig implements Rig
             }
             $progress(\sprintf('Analysing %s…', $shot->label));
             $levels[] = Levels::of($measured);
+            $snr[] = Snr::ratio($noise, $measured);
             $transfers[] = $transfer = $function->analyse($reference, $measured, Scale::SAMPLE_RATE);
             $live?->shot($shot->label, $k, $transfer);
             if (0 === $k && ($transfer->lag < 0 || $transfer->lag > self::GUARD / 2)) {
@@ -179,7 +183,7 @@ final class LaptopRig implements Rig
             }
         }
         unset($recording);
-        $set = new TakeSet($shots, $transfers, $levels, $warnings, $files);
+        $set = new TakeSet($shots, $transfers, $levels, $warnings, $files, $noise, $snr);
         $json = $this->describe() + [
             'time' => date(\DATE_ATOM),
             'settings' => $settings,

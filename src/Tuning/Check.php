@@ -13,6 +13,8 @@ use App\Measurement\Transfer;
  * (onset, else the strongest) is 2 ms or more after the median, so a box whose strongest arrival is a
  * reflection is not flagged, and "swapped?" when an output expected low plays above one expected high. A filtered way, a
  * high pass above all, often has no clear impulse polarity, which step 5 settles in the crossover region.
+ * A take with a noise reading (Snr) gives each shot the lowest SNR at its crossings with the shots next to it in
+ * centre frequency, flagged "noisy" below Snr::WARN_DB.
  */
 final class Check
 {
@@ -23,7 +25,7 @@ final class Check
     /**
      * @param array<string, 'low'|'high'> $expect shot label => the band its output should play
      *
-     * @return list<array{output: string, rms: float, coherent: string, polarity: string, delayMs: float|null, centre: float|null, flags: list<string>}>
+     * @return list<array{output: string, rms: float, coherent: string, polarity: string, delayMs: float|null, centre: float|null, snr: float|null, flags: list<string>}>
      */
     public static function report(TakeSet $set, array $expect = []): array
     {
@@ -31,6 +33,12 @@ final class Check
         $arrivals = array_values(array_filter(array_map(self::arrivalMs(...), $set->transfers), 'is_float'));
         sort($arrivals);
         $median = [] === $arrivals ? null : $arrivals[intdiv(\count($arrivals), 2)];
+        $snr = [];
+        foreach ([] === $set->snr ? [] : Snr::crossings($set->snr, array_map(self::centre(...), $set->transfers)) as $crossing) {
+            foreach ([$crossing['low'], $crossing['high']] as $k) {
+                $snr[$k] = min($snr[$k] ?? \INF, $crossing['db']);
+            }
+        }
         $rows = [];
         foreach ($set->shots as $k => $shot) {
             $t = $set->transfers[$k];
@@ -48,6 +56,9 @@ final class Check
             if (null !== $median && null !== ($ms = self::arrivalMs($t)) && $ms - $median >= self::LATE_MS) {
                 $flags[] = 'late';
             }
+            if (isset($snr[$k]) && $snr[$k] < Snr::WARN_DB) {
+                $flags[] = 'noisy';
+            }
             $rows[] = [
                 'output' => $shot->label,
                 'rms' => $set->levels[$k]->rms,
@@ -55,6 +66,7 @@ final class Check
                 'polarity' => $t->polarity->value,
                 'delayMs' => $t->delayMs(),
                 'centre' => self::centre($t),
+                'snr' => $snr[$k] ?? null,
                 'flags' => $flags,
             ];
         }
@@ -88,10 +100,10 @@ final class Check
     }
 
     /**
-     * @param list<array{output: string, rms: float, coherent: string, polarity: string, delayMs: float|null, centre: float|null, flags: list<string>}> $rows
-     * @param array<string, 'low'|'high'>                                                                                                               $expect
+     * @param list<array{output: string, rms: float, coherent: string, polarity: string, delayMs: float|null, centre: float|null, snr: float|null, flags: list<string>}> $rows
+     * @param array<string, 'low'|'high'>                                                                                                                                $expect
      *
-     * @return list<array{output: string, rms: float, coherent: string, polarity: string, delayMs: float|null, centre: float|null, flags: list<string>}>
+     * @return list<array{output: string, rms: float, coherent: string, polarity: string, delayMs: float|null, centre: float|null, snr: float|null, flags: list<string>}>
      */
     private static function swaps(array $rows, array $expect): array
     {
