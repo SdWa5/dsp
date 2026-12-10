@@ -1823,6 +1823,93 @@ Out1's. The start offset of capture against playback differs by ca. 4000 samples
 all shots share it.</li>
 <li>Out1's polarity reads &quot;unclear&quot; in every take, Out2's &quot;normal&quot;.</li>
 </ul>
+<h3 id="speaker-and-mic-matrix-2026-12-10">Speaker and mic matrix (2026-12-10)</h3>
+<p>Same layout as the Bose pair side by side, Master 0 dB, <code>--mic-channel=1</code>, archive
+<code>files/measurements/2026-12-10-home-matrix/</code>. Values are means over 1–4 kHz and over the takes; &quot;all&quot; plays Bose and
+notebook speakers on the same channel at once. |H| compares within one mic only, because the mic gains differ.</p>
+<table>
+<thead>
+<tr>
+<th>Mic</th>
+<th>Speakers</th>
+<th>Takes</th>
+<th>Out1 dB</th>
+<th>Out2 dB</th>
+<th>Both dB</th>
+<th>γ²</th>
+<th>Spread dB</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Headset</td>
+<td>Bose</td>
+<td><code>d1-full-1..3</code></td>
+<td>−33.1</td>
+<td>−35.6</td>
+<td>−30.5</td>
+<td>0.67</td>
+<td>0.8</td>
+</tr>
+<tr>
+<td>Headset</td>
+<td>Notebook</td>
+<td><code>front-2-master0</code></td>
+<td>−26.5</td>
+<td>−30.4</td>
+<td>−24.4</td>
+<td>0.78</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Headset</td>
+<td>All</td>
+<td><code>all-headset-1..3</code></td>
+<td>−24.7</td>
+<td>−28.9</td>
+<td>−22.7</td>
+<td>0.79</td>
+<td>0.2</td>
+</tr>
+<tr>
+<td>Built-in</td>
+<td>Bose</td>
+<td><code>bose-internal-1..3</code></td>
+<td>−15.2</td>
+<td>−16.4</td>
+<td>−13.9</td>
+<td>0.12</td>
+<td>1.3</td>
+</tr>
+<tr>
+<td>Built-in</td>
+<td>Notebook</td>
+<td><code>internal-1-master0</code></td>
+<td>5.3</td>
+<td>0.5</td>
+<td>7.2</td>
+<td>0.86</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Built-in</td>
+<td>All</td>
+<td><code>all-internal-1..3</code></td>
+<td>5.3</td>
+<td>0.7</td>
+<td>7.4</td>
+<td>0.84</td>
+<td>0.3</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>At the headset, all speakers read 8.4 dB above the Bose alone and within 1.8 dB of the notebook alone, so the
+notebook speakers dominate the together takes.</li>
+<li>The built-in mic does not hear the Bose coherently (γ² 0.12 in all three takes) and reads the together takes like
+the notebook alone (within 0.2 dB); it is no reference for the Bose.</li>
+<li>One mic per take and shared playback channels keep single speakers inseparable in the together takes.</li>
+</ul>
 </div></main>
 </body>
 </html>
