@@ -12,6 +12,7 @@ use App\Model\Device;
 use App\Protocol\Channel;
 use App\Protocol\Labels;
 use App\Protocol\Scale;
+use Symfony\Component\Filesystem\Filesystem;
 
 /**
  * The tuning steps on a session: take, propose, apply, verify, revert.
@@ -164,7 +165,6 @@ final class Tuning
             }
         }
         [$ra, $rb] = [ComplexResponse::fromTransfer($set->transfers[0]), ComplexResponse::fromTransfer($set->transfers[1])];
-        $moved = $solution['invert'] ? $rb->delayed($shift)->inverted() : $rb->delayed($shift);
         $repeat = [];
         $repeats = '';
         if ($runs > 1) {
@@ -196,14 +196,14 @@ final class Tuning
                 'a' => self::curve($ra),
                 'b' => self::curve($rb),
                 'before' => self::curve($ra->plus($rb)),
-                'predicted' => self::curve($ra->plus($moved)),
+                'predicted' => self::curve(Align::predictedSum($ra, $rb, $shift, $solution['invert'])),
             ],
         ]);
     }
 
     /**
-     * One align take of group A and group B and its solution. Refuses when either group has no clear arrival, with
-     * $label (such as "Run 2 of 5: ") before the message.
+     * One align take of group A and group B. Saves the full-bin solution with the take. Refuses when either
+     * group has no clear arrival, with $label (such as "Run 2 of 5: ") before the message.
      *
      * @param non-empty-list<int> $a
      * @param non-empty-list<int> $b
@@ -218,6 +218,13 @@ final class Tuning
         if (null === $solution) {
             $k = null === $set->transfers[0]->onset ? 0 : 1;
             throw new \RuntimeException($label.\sprintf('Group %s has no clear arrival (peak %.1f dB over the envelope median, %.0f needed), so there is nothing to align. Repeat align; if it stays, raise the level or move the mic closer.', [$groupA, $groupB][$k], $set->transfers[$k]->peakRatio, TransferFunction::PEAK_RATIO_DB));
+        }
+
+        if (isset($set->files['json'])) {
+            $path = $set->files['json'];
+            $take = json_decode((string) file_get_contents($path), true, flags: \JSON_THROW_ON_ERROR);
+            $take['align'] = $solution;
+            (new Filesystem())->dumpFile($path, json_encode($take, \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_THROW_ON_ERROR));
         }
 
         return ['set' => $set, 'solution' => $solution];
@@ -729,9 +736,11 @@ final class Tuning
     }
 
     /**
+     * Magnitude curve smoothed at 1/6 octave, rounded for tuning proposals and reports.
+     *
      * @return array{freqs: list<float>, db: list<float>}
      */
-    private static function curve(ComplexResponse $response): array
+    public static function curve(ComplexResponse $response): array
     {
         $smoothed = $response->smoothed(1 / 6);
 

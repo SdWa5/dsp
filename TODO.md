@@ -338,33 +338,17 @@ also postponed. Any additional form proven to need a connection belongs here.
   per-mic traces of the two-mic capture, stored takes and predictions as overlays, and target curves. Everything
   is configurable in the view: FFT size, window, averaging (exponential or fixed count), smoothing, band
   resolution, frequency and level range, and which traces show (ca. 6 Stunden)
-- (proposal) The session report and `HomeBoseTest` re-solve align on the thinned points of the take JSON
-  (`Transfer::points()`, one raw bin per 1/48 octave, 381 points), while the wizard solves on all ca. 8200 bins.
-  Around 2.3 kHz that is 96 noisy bins instead of ca. 1100, and the near-tie of a normal and an inverted
-  minimum half a period apart (0.01 to 0.05 dB) flips: session B run 2's gate takes give +2.5 normal, +12.6
-  inverted, +2.8 normal, −4.7 inverted and +2.9 normal from the JSON, but +4.6 to +5.0 normal in the wizard
-  and from the WAV. Store the wizard's solution (delay, invert, fx, losses) in each align take and plot that in
-  "Align per take", re-rendering the existing session A and B charts; keep re-solving only for takes without it
-  (ca. 45 Minuten)
 - (proposal) Background noise from every take: the lead before the first shot (`LaptopRig::LEAD`, 0.5 s) is
   silent, so the noise of the same take and conditions comes for free. Store the SNR per octave or third
   octave in the take, show it in `check` (warn below ca. 10 dB around a crossing) and on the session plots.
   Session B run 2 measured 7 to 14 dB per octave at the 2.5 kHz crossing with the headset mic, 5 to 7 dB less at
   the night level (probe `var/tuning/snr-probe.py`, not committed) (ca. 1 Stunde)
-- Session plots of session B, important (owner, 2026-12-10), plan `~/.claude/plans/sdwa5-dsp-session-plots-b.md`.
-  The align chart re-solves on the thinned 1/48-octave points and shows wrong values for session B (A4+A5
-  −3.61 instead of the live −20.05 samples, false inversions in the R1 and R2 gates), so each take keeps its
-  live align solution and the report reads it. The fake 2-way chart moves from `docs/fake-two-way.svg` onto the
-  Session plots tab, generated from `App\Filter\Crossover`, and a verify-per-case chart adds the run 2 cases
-  A4, A5 and A4+A5. The chart helpers of `src/Tuning/SessionReport.php` (1016 lines) move into
-  `SessionCharts` first (ca. 1 Stunde 25 Minuten)
 - (proposal) Generate the home rig drawing from the geometry fixture. `docs/home-rig.html` is drawn by hand on
   2026-12-08 and drifts whenever a reading changes. `sdwa5-dsp:rig-geometry --svg` renders the top and side view
   from `tests/fixtures/home-bose/geometry.json`, and `--sweep` reports the first reflection over a grid of mic
   positions, so the mic zone of the drawing comes from `App\Tuning\RigGeometry` rather than a one-off script.
-  The notebook mic marker was added by hand on 2026-12-09 (ca. 1 hour 45 minutes). The same command could also
-  render `docs/fake-two-way.svg` from `App\Filter\Crossover`; on 2026-12-09 a one-off script drew it from the
-  LK-24 formula. The five session B mic spots were added by hand on 2026-12-09 (ca. 10 Minuten)
+  The notebook mic marker was added by hand on 2026-12-09 (ca. 1 hour 45 minutes). The five session B mic
+  spots were added by hand on 2026-12-09 (ca. 10 Minuten)
 
 ## Rig import
 

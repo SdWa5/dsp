@@ -1,0 +1,271 @@
+<?php
+
+namespace App\Tuning;
+
+use Maantje\Charts\Annotations\XAxis\XAxisLineAnnotation;
+use Maantje\Charts\Annotations\YAxis\YAxisLineAnnotation;
+use Maantje\Charts\Chart;
+use Maantje\Charts\Grid;
+use Maantje\Charts\Line\Line;
+use Maantje\Charts\Line\Lines;
+use Maantje\Charts\Line\Point;
+use Maantje\Charts\Serie;
+use Maantje\Charts\XAxis;
+use Maantje\Charts\YAxis;
+
+/** Shared SVG charts and axis layout for the home session report. */
+final class SessionCharts
+{
+    public const WIDTH = 860;
+    public const HEIGHT = 360;
+    public const SMALL_HEIGHT = 220;
+    public const OUT1 = '#2a78b8';
+    public const OUT2 = '#d9822b';
+    /** Hex alpha of a band's fill inside and outside the evaluated range */
+    public const BAND_FILL = '4d';
+    public const BAND_FILL_FADED = '1a';
+    public const MARK = '#7a7a7a';
+    public const GRID_LINES = 6;
+    /** Hex alpha appended to a colour for the parts outside the evaluated range */
+    public const FADED = '40';
+
+    /**
+     * A band split at $from and $to Hz: filled and outlined inside, faintly outside.
+     *
+     * @param list<array{float, float, float}> $points [log10(Hz), low, high], ascending
+     * @param string                           $color  #rrggbb
+     *
+     * @return list<Band>
+     */
+    public static function fadedBand(array $points, string $color, float $from, float $to): array
+    {
+        [$below, $inside, $above] = self::split($points, $from, $to);
+        $bands = [];
+        foreach ([[$below, false], [$inside, true], [$above, false]] as [$part, $evaluated]) {
+            if (\count($part) > 1) {
+                $bands[] = new Band($part, $color.($evaluated ? self::BAND_FILL : self::BAND_FILL_FADED), $color.self::FADED);
+            }
+        }
+
+        return $bands;
+    }
+
+    /**
+     * Points below $from, from $from to $to, and above $to Hz; the outer parts share their edge point with the
+     * middle so the drawing has no gap.
+     *
+     * @template T of array{0: float}
+     *
+     * @param list<T> $points first element log10(Hz), ascending
+     *
+     * @return array{list<T>, list<T>, list<T>}
+     */
+    public static function split(array $points, float $from, float $to): array
+    {
+        [$low, $high] = [log10($from) - 1e-9, log10($to) + 1e-9];
+        $below = array_values(array_filter($points, static fn (array $p): bool => $p[0] < $low));
+        $inside = array_values(array_filter($points, static fn (array $p): bool => $p[0] >= $low && $p[0] <= $high));
+        $above = array_values(array_filter($points, static fn (array $p): bool => $p[0] > $high));
+        if ([] !== $inside) {
+            if ([] !== $below) {
+                $below[] = $inside[0];
+            }
+            if ([] !== $above) {
+                array_unshift($above, $inside[\count($inside) - 1]);
+            }
+        }
+
+        return [$below, $inside, $above];
+    }
+
+    /**
+     * Dashed vertical lines at both edges of the evaluated range.
+     *
+     * @return list<XAxisLineAnnotation>
+     */
+    public static function rangeMarks(float $from, float $to): array
+    {
+        return array_map(
+            static fn (float $hz): XAxisLineAnnotation => new XAxisLineAnnotation(x: log10($hz), color: self::MARK, size: 1, dash: '6 3', labelBackgroundColor: 'none'),
+            [$from, $to],
+        );
+    }
+
+    /**
+     * A frequency chart, unrendered, so its plot edges can be read after render().
+     *
+     * @param list<Line>                $lines        points as [log10(Hz), value]
+     * @param list<XAxisLineAnnotation> $annotations
+     * @param list<YAxisLineAnnotation> $yAnnotations
+     * @param list<Band>                $bands        drawn under the lines
+     */
+    public static function frequencyPlot(array $lines, string $unit, array $annotations = [], ?float $min = null, ?float $max = null, array $yAnnotations = [], int $height = self::HEIGHT, int $steps = 5, array $bands = [], float $fromHz = SessionReport::PLOT_FROM_HZ, float $toHz = SessionReport::PLOT_TO_HZ): Chart
+    {
+        [$from, $to] = [log10($fromHz), log10($toHz)];
+        $values = array_merge(...array_map(static fn (Line $l): array => $l->yPoints(), $lines));
+        foreach ($bands as $band) {
+            array_push($values, $band->minValue(), $band->maxValue());
+        }
+        if ([] === $values) {
+            $values = [0.0];
+        }
+        if (null === $min || null === $max) {
+            [$min, $max, $steps] = self::niceRange(min($values) - 0.2, max($values) + 0.2);
+        }
+        $ticks = array_values(array_filter(
+            array_map('log10', $toHz / $fromHz > 10 ? [20, 50, 100, 200, 500, 1000, 2000, 4000, 8000, 16000] : [1000, 1500, 2000, 2500, 3000, 4000, 5000, 6000, 8000]),
+            static fn (float $x): bool => $x >= $from - 1e-9 && $x <= $to + 1e-9,
+        ));
+
+        return self::chart(
+            new XAxis(data: $ticks, title: 'Hz', minValue: $from, maxValue: $to, annotations: $annotations, formatter: fn (float $x): string => SessionReport::hz($x)),
+            new YAxis(title: $unit, minValue: $min, maxValue: $max, characterSize: 8, labelMargin: self::labelMargin($min, $max, $steps), annotations: $yAnnotations, formatter: fn (float $v): string => SessionReport::number($v)),
+            [...$bands, new Lines($lines)],
+            $steps,
+            $height,
+        );
+    }
+
+    /**
+     * $upper with a zoom chart of its evaluated range FROM_HZ to TO_HZ under it, the y range fitted to what is drawn
+     * there, in one SVG. Two dashed zoom lines run from FROM_HZ and TO_HZ on the lower edge of the upper plot to the
+     * upper corners of the lower plot.
+     *
+     * @param list<Line>                $lines       points as [log10(Hz), value], inside the band
+     * @param list<Band>                $bands
+     * @param list<XAxisLineAnnotation> $annotations
+     */
+    public static function zoomChart(Chart $upper, array $lines, array $bands, array $annotations = [], string $unit = 'dB', float $fromHz = SessionReport::FROM_HZ, float $toHz = SessionReport::TO_HZ, ?float $min = null, ?float $max = null): string
+    {
+        $clipped = [];
+        foreach ($bands as $band) {
+            [, $inside] = self::split($band->points, $fromHz, $toHz);
+            if (\count($inside) > 1) {
+                $clipped[] = new Band($inside, $band->fill, $band->stroke, $band->size);
+            }
+        }
+        $lines = array_map(static fn (Line $line): Line => new Line(self::split(array_values(array_map(static fn (Point|array $p): array => \is_array($p) ? $p : [$p->x, $p->y], $line->points)), $fromHz, $toHz)[1], size: $line->size, color: $line->color, curve: $line->curve), $lines);
+        $lower = self::frequencyPlot($lines, $unit, $annotations, $min, $max, height: self::SMALL_HEIGHT, bands: $clipped, fromHz: $fromHz, toHz: $toHz);
+        // Margins are final only after render(), which widens the left one for the y labels.
+        [$upperSvg, $lowerSvg] = [$upper->render(), $lower->render()];
+        $offset = self::HEIGHT;
+        $links = '';
+        foreach ([[$fromHz, $lower->left()], [$toHz, $lower->right()]] as [$hz, $to]) {
+            $links .= \sprintf(
+                '<line x1="%.1f" y1="%.1f" x2="%.1f" y2="%.1f" stroke="%s" stroke-width="1" stroke-dasharray="4 4"/>',
+                $upper->xFor(log10($hz)),
+                $upper->bottom(),
+                $to,
+                $offset + $lower->top(),
+                self::MARK,
+            );
+        }
+
+        return \sprintf(
+            '<svg xmlns="http://www.w3.org/2000/svg" width="%2$d" height="%3$d" viewBox="0 0 %2$d %3$d">%1$s<g transform="translate(0 %4$d)">%5$s</g>%6$s</svg>',
+            self::inner($upperSvg),
+            self::WIDTH,
+            $offset + self::SMALL_HEIGHT,
+            $offset,
+            self::inner($lowerSvg),
+            $links,
+        );
+    }
+
+    /**
+     * The content of a rendered chart without its root svg element, to nest it without the page's svg rules.
+     */
+    private static function inner(string $svg): string
+    {
+        return (string) preg_replace(['/^\s*<svg\b[^>]*>/', '/<\/svg>\s*$/'], '', $svg);
+    }
+
+    /**
+     * @param list<string>      $names  one x position per take
+     * @param list<list<Point>> $series dots, drawn without a line
+     * @param list<Band>        $bands  drawn under the dots and kept inside the y range
+     */
+    public static function takeChart(array $names, array $series, string $unit, array $bands = []): string
+    {
+        $values = array_merge(...array_map(static fn (array $points): array => array_map(static fn (Point $p): float => $p->y, $points), $series));
+        foreach ($bands as $band) {
+            array_push($values, $band->minValue(), $band->maxValue());
+        }
+        if ([] === $values) {
+            $values = [0.0];
+        }
+        [$low, $high, $steps] = self::niceRange(min($values) - 2, max($values) + 2);
+        $label = function (float $x) use ($names): string {
+            return $names[(int) round($x)] ?? '';
+        };
+
+        return self::render(
+            new XAxis(data: array_map('floatval', array_keys($names)), title: 'take', minValue: -0.5, maxValue: \count($names) - 0.5, formatter: $label, fontSize: 11),
+            new YAxis(title: $unit, minValue: $low, maxValue: $high, characterSize: 8, labelMargin: self::labelMargin($low, $high, $steps), formatter: fn (float $v): string => SessionReport::number($v)),
+            [...$bands, new Lines(array_map(static fn (array $points): Line => new Line($points, size: 0), array_filter($series)))],
+            $steps,
+        );
+    }
+
+    /**
+     * @param list<Serie> $series
+     * @param int         $steps  grid lines, which are also the y labels
+     */
+    private static function render(XAxis $x, YAxis $y, array $series, int $steps, int $height = self::HEIGHT): string
+    {
+        return self::chart($x, $y, $series, $steps, $height)->render();
+    }
+
+    /**
+     * @param list<Serie> $series
+     */
+    private static function chart(XAxis $x, YAxis $y, array $series, int $steps, int $height = self::HEIGHT): Chart
+    {
+        return new Chart(
+            width: self::WIDTH,
+            height: $height,
+            background: null,
+            color: 'currentColor',
+            fontSize: 13,
+            fontFamily: 'Inter, sans-serif',
+            grid: new Grid(lines: $steps),
+            yAxis: $y,
+            xAxis: $x,
+            series: $series,
+            bottomMargin: 55,
+        );
+    }
+
+    /**
+     * The range around $low to $high in steps of 1, 2 or 5 times a power of ten, about GRID_LINES of them.
+     *
+     * @return array{float, float, int} from, to, number of steps
+     */
+    public static function niceRange(float $low, float $high): array
+    {
+        $raw = max(1e-9, ($high - $low) / self::GRID_LINES);
+        $power = 10 ** floor(log10($raw));
+        $step = 10 * $power;
+        foreach ([1, 2, 5] as $factor) {
+            if ($factor * $power >= $raw) {
+                $step = $factor * $power;
+                break;
+            }
+        }
+        $from = floor($low / $step) * $step;
+        $to = ceil($high / $step) * $step;
+
+        return [$from, $to, max(1, (int) round(($to - $from) / $step))];
+    }
+
+    /**
+     * Extra left margin for the widest y label. maantje/charts sizes the margin from the label of the maximum
+     * only, so on a 0 to 1 axis the title "γ²" lands on the label "0.6".
+     */
+    private static function labelMargin(float $min, float $max, int $steps): int
+    {
+        $widths = array_map(static fn (int $i): int => \strlen(SessionReport::number($min + ($max - $min) * $i / max(1, $steps))), range(0, max(1, $steps)));
+
+        return (max($widths) - \strlen(SessionReport::number($max))) * 8;
+    }
+}

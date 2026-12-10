@@ -4,6 +4,7 @@
  * Re-analyses laptop-rig takes of `sdwa5-dsp tune take` from their recordings with the current TransferFunction,
  * as LaptopRig::measure() does after playing, and writes each take's JSON with new shots and warnings to an
  * output directory. Every other key stays as recorded; the source JSON and recording stay untouched.
+ * Align takes also get the solution and the predicted sum from full bins, which the session report reads.
  * The recording is read from the take JSON's directory by the basename in its "files.recording".
  * Turn the result into fixtures with tools/take-fixture.sh.
  *
@@ -16,9 +17,13 @@ use App\Measurement\Excitation;
 use App\Measurement\Levels;
 use App\Measurement\TransferFunction;
 use App\Measurement\WavReader;
+use App\Tuning\Align;
+use App\Tuning\ComplexResponse;
 use App\Tuning\LaptopRig;
+use App\Tuning\SessionReport;
 use App\Tuning\Shot;
 use App\Tuning\TakeSet;
+use App\Tuning\Tuning;
 
 $args = array_slice($argv, 1);
 if (count($args) < 2) {
@@ -81,6 +86,19 @@ foreach ($args as $path) {
 
     $set = new TakeSet($shots, $transfers, $levels, $warnings, $take['files']);
     $result = array_replace($take, $set->toArray());
+    $name = basename($path, '.json');
+    if (isset($transfers[1]) && preg_match(SessionReport::ALIGN_TAKES, $name)) {
+        $result['align'] = $solution = Align::solveTransfers($transfers[0], $transfers[1]);
+        unset($result['align_prediction']);
+        if (null !== $solution) {
+            $result['align_prediction'] = Tuning::curve(Align::predictedSum(
+                ComplexResponse::fromTransfer($transfers[0]),
+                ComplexResponse::fromTransfer($transfers[1]),
+                (int) round($solution['delay']),
+                $solution['invert'],
+            ));
+        }
+    }
 
     $target = $outDir.'/'.basename($path);
     file_put_contents($target, json_encode($result, \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_THROW_ON_ERROR));

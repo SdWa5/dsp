@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.22.0] - 2026-12-10
+
+### Added
+
+- Session plots charts for the simulated two-way crossover and the three Session B verification cases.
+- Align take JSON records the full-bin solution.
+
+### Fixed
+
+- Align per take uses stored full-bin solutions. The former calculation from thinned points showed false
+  inversions in Session B and incorrect delays.
+
+### Changed
+
+- Shared Session plots chart helpers moved to `SessionCharts`. The generated crossover chart replaces the
+  hand-drawn SVG on the Measurements tab.
+
 ## [1.21.0] - 2026-12-10
 
 ### Added

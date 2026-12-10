@@ -83,6 +83,12 @@ final class TuningTest extends TestCase
         $proposal = $this->tuning->align('low', 'high');
         self::assertTrue($proposal['invert']);
         self::assertEqualsWithDelta(-12.0, $proposal['delay'], 0.5);
+        $session = $this->tuning->session();
+        self::assertNotNull($session);
+        $takes = $session->step('align')['takes'];
+        $take = json_decode((string) file_get_contents($takes[0]), true, flags: \JSON_THROW_ON_ERROR);
+        self::assertEqualsWithDelta($proposal['delay'], $take['align']['delay'], 0.005);
+        self::assertSame($proposal['invert'], $take['align']['invert']);
         self::assertGreaterThan(1.0, $proposal['loss_before']);
         self::assertSame([
             ['path' => 'outputs.1.delay', 'before' => 12, 'after' => 0],

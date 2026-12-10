@@ -78,6 +78,36 @@ final class SessionReportTest extends TestCase
         self::assertSame('Every take played periodic pink noise (65536-sample period, 1.37 s, seed 1) at −20 dBFS RMS, quiet at −26 dBFS; 3 periods analysed per shot at 48 kHz.', $setup);
     }
 
+    public function testFakeTwoWayHasAFlatSum(): void
+    {
+        $sections = array_column((new SessionReport([\dirname(__DIR__).'/fixtures/home-bose']))->sections(), null, 'id');
+        $result = $sections['two-way']['result'];
+        self::assertIsString($result);
+        self::assertStringContainsString('−6.0 dB at 2520 Hz', $result);
+        self::assertSame(1, preg_match('/within ±([0-9.]+) dB/', $result, $match));
+        self::assertLessThanOrEqual(0.1, (float) $match[1]);
+    }
+
+    public function testLegacyTakeWithoutAnAlignSolutionIsOmitted(): void
+    {
+        $dir = sys_get_temp_dir().'/sdwa5-dsp-legacy-align-'.bin2hex(random_bytes(4));
+        mkdir($dir);
+        $path = $dir.'/c1-xo-1.json';
+        $take = json_decode((string) file_get_contents(\dirname(__DIR__).'/fixtures/home-bose/c1-xo-1.json'), true, flags: \JSON_THROW_ON_ERROR);
+        unset($take['align']);
+
+        try {
+            file_put_contents($path, json_encode($take, \JSON_THROW_ON_ERROR));
+            $sections = array_column((new SessionReport([$dir]))->sections(), null, 'id');
+        } finally {
+            @unlink($path);
+            rmdir($dir);
+        }
+
+        self::assertNull($sections['align']['svg']);
+        self::assertStringContainsString('No align solution in c1-xo-1.', (string) $sections['align']['note']);
+    }
+
     public function testRepeatabilityFailsAboveHalfADecibel(): void
     {
         $dir = sys_get_temp_dir().'/sdwa5-dsp-a2-'.bin2hex(random_bytes(4));

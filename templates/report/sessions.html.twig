@@ -24,7 +24,7 @@
     {% if section.result %}
     <p class="result">{{ section.result }}</p>
     {% endif %}
-    {% if section.svg %}
+    {% if section.svg or section.panels is defined %}
     <figure>
       {% if section.legend %}
       <ul class="legend">
@@ -32,9 +32,14 @@
       </ul>
       {% endif %}
       {{ section.svg|raw }}
+      {% for panel in section.panels|default([]) %}
+      <h3>{{ panel.title }}</h3>
+      {{ panel.svg|raw }}
+      {% endfor %}
       <figcaption>{{ section.read }}</figcaption>
     </figure>
-    {% else %}
+    {% endif %}
+    {% if section.note %}
     <p class="note">{{ section.note }}</p>
     {% endif %}
     <details class="method"><summary>Method</summary>
