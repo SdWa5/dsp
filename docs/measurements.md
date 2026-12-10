@@ -891,3 +891,24 @@ with Out2's. The headset mic stood 66 cm from Out1 and 67 cm from Out2, 83 cm hi
   Out1's. The start offset of capture against playback differs by ca. 4000 samples between takes; within a take
   all shots share it.
 - Out1's polarity reads "unclear" in every take, Out2's "normal".
+
+### Speaker and mic matrix (2026-12-10)
+
+Same layout as the Bose pair side by side, Master 0 dB, `--mic-channel=1`, archive
+`files/measurements/2026-12-10-home-matrix/`. Values are means over 1–4 kHz and over the takes; "all" plays Bose and
+notebook speakers on the same channel at once. |H| compares within one mic only, because the mic gains differ.
+
+| Mic | Speakers | Takes | Out1 dB | Out2 dB | Both dB | γ² | Spread dB |
+|---|---|---|---|---|---|---|---|
+| Headset | Bose | `d1-full-1..3` | −33.1 | −35.6 | −30.5 | 0.67 | 0.8 |
+| Headset | Notebook | `front-2-master0` | −26.5 | −30.4 | −24.4 | 0.78 | — |
+| Headset | All | `all-headset-1..3` | −24.7 | −28.9 | −22.7 | 0.79 | 0.2 |
+| Built-in | Bose | `bose-internal-1..3` | −15.2 | −16.4 | −13.9 | 0.12 | 1.3 |
+| Built-in | Notebook | `internal-1-master0` | 5.3 | 0.5 | 7.2 | 0.86 | — |
+| Built-in | All | `all-internal-1..3` | 5.3 | 0.7 | 7.4 | 0.84 | 0.3 |
+
+- At the headset, all speakers read 8.4 dB above the Bose alone and within 1.8 dB of the notebook alone, so the
+  notebook speakers dominate the together takes.
+- The built-in mic does not hear the Bose coherently (γ² 0.12 in all three takes) and reads the together takes like
+  the notebook alone (within 0.2 dB); it is no reference for the Bose.
+- One mic per take and shared playback channels keep single speakers inseparable in the together takes.
