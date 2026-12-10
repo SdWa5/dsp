@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.25.0] - 2026-12-10
+
+### Added
+
+- `sdwa5-dsp:session-report`: section "Notebook speakers" with the headset and built-in mic takes of the notebook's speakers.
+- `tests/fixtures/home-laptop-speakers/`: takes `front-2-master0` and `internal-1-master0`.
+- `docs/measurements.md`: notebook speakers of 2026-12-10.
+
+### Changed
+
+- `docs/home-sessions.html` includes `tests/fixtures/home-laptop-speakers`.
+
 ## [1.24.0] - 2026-12-10
 
 ### Added

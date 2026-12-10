@@ -88,6 +88,13 @@ final class SessionReportTest extends TestCase
         self::assertLessThanOrEqual(0.1, (float) $match[1]);
     }
 
+    public function testNotebookSpeakersReportTheCoherentRangePerSpeaker(): void
+    {
+        $sections = array_column((new SessionReport([\dirname(__DIR__).'/fixtures/home-laptop-speakers']))->sections(), null, 'id');
+        self::assertSame('Headset mic: Out1 coherent from 1kHz to 12.5kHz, Out2 from 630Hz to 5kHz, both together from 800Hz to 16kHz.', $sections['notebook-speakers']['result']);
+        self::assertStringContainsString('<svg', (string) $sections['notebook-speakers']['svg']);
+    }
+
     public function testLegacyTakeWithoutAnAlignSolutionIsOmitted(): void
     {
         $dir = sys_get_temp_dir().'/sdwa5-dsp-legacy-align-'.bin2hex(random_bytes(4));
