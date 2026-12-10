@@ -75,6 +75,10 @@ class Analyzer
         if (null === $state) {
             return;
         }
+        // The source first: a worker step that sees the own arecord gone must already find the take
+        $source = str_starts_with($wav, '/') ? $wav : getcwd().'/'.$wav;
+        @unlink($this->path('frame.json'));
+        self::write($this->path('state.json'), ['source' => $source, 'followed' => time()] + $state);
         if (self::alive($state['pid'], 'arecord')) {
             posix_kill($state['pid'], \SIGTERM);
             for ($wait = 0; $wait < 50 && self::alive($state['pid'], 'arecord'); ++$wait) {
@@ -88,8 +92,6 @@ class Analyzer
                 throw new \RuntimeException('The realtime analyzer capture did not stop.');
             }
         }
-        @unlink($this->path('frame.json'));
-        self::write($this->path('state.json'), ['source' => $wav] + $state);
         if (null === $state['worker'] || !self::alive($state['worker'], 'php')) {
             $this->spawnWorker();
         }
@@ -121,7 +123,7 @@ class Analyzer
     public function status(): array
     {
         $state = $this->state();
-        $following = null !== $state && null !== $state['source'] && !$this->idle($state['source']);
+        $following = null !== $state && null !== $state['source'] && !$this->idle($state['source'], $state['followed']);
         $capturing = null !== $state && null === $state['source'] && self::alive($state['pid'], 'arecord');
         $running = $following || $capturing;
 
@@ -210,7 +212,7 @@ class Analyzer
             }
             if (null !== $state['source']) {
                 // A take may outlast the own capture window; it ends when its file stops growing
-                if ($this->idle($state['source'])) {
+                if ($this->idle($state['source'], $state['followed'])) {
                     return;
                 }
             } elseif ((null !== $frame && !self::alive($state['pid'], 'arecord')) || time() > $state['started'] + $state['seconds'] + 5) {
@@ -280,14 +282,15 @@ class Analyzer
     }
 
     /**
-     * Whether a followed take's file is gone or unchanged for FOLLOW_IDLE seconds.
+     * Whether a followed take's file is unchanged, or still or again missing, for FOLLOW_IDLE seconds since the
+     * hand-over.
      */
-    private function idle(string $source): bool
+    private function idle(string $source, int $followed): bool
     {
         clearstatcache(true, $source);
         $changed = @filemtime($source);
 
-        return false === $changed || time() - $changed > self::FOLLOW_IDLE;
+        return time() - max(false === $changed ? 0 : $changed, $followed) > self::FOLLOW_IDLE;
     }
 
     private function path(string $name): string
@@ -335,7 +338,7 @@ class Analyzer
     }
 
     /**
-     * @return array{pid: int, worker: int|null, device: string, channels: int, mic: int, reference: int|null, started: int, seconds: int, source: string|null}|null
+     * @return array{pid: int, worker: int|null, device: string, channels: int, mic: int, reference: int|null, started: int, seconds: int, source: string|null, followed: int}|null
      */
     private function state(): ?array
     {
@@ -356,6 +359,7 @@ class Analyzer
             'started' => \is_int($state['started'] ?? null) ? $state['started'] : 0,
             'seconds' => \is_int($state['seconds'] ?? null) ? $state['seconds'] : 0,
             'source' => \is_string($state['source'] ?? null) ? $state['source'] : null,
+            'followed' => \is_int($state['followed'] ?? null) ? $state['followed'] : 0,
         ];
     }
 
