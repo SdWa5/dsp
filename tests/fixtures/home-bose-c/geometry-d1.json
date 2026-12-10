@@ -1,0 +1,226 @@
+{
+  "rig": "home-bose",
+  "unit": "cm",
+  "updated": "2026-12-10",
+  "note": "Home rig of plan step 2: two Bose 301 Series II upright, Out2 in the right front corner of the table and Out1 moved beside it, touching (2026-12-10), mic on the centre line. Directions as seen from the listening spot. Out1 = left box, Out2 = right box. Uncertainty is one standard deviation; basis 'stated' comes from the owner, 'assumed' is an estimate of the tape reading, 'planned' is a target not yet measured.",
+  "assumptions": [
+    "Out2 stands flush with the table's right side edge and front edge; Out1 stands beside it, touching (owner 2026-12-10).",
+    "Boxes stand directly on the table top, without feet.",
+    "Woofer centre lies in the plane of the front panel.",
+    "Mic capsule at woofer height.",
+    "Wall behind the speakers is bare (owner 2026-12-08).",
+    "Couch depth runs along the room's depth axis (owner 2026-12-08); couch stands against the wall behind the mic (owner 2026-12-08)."
+  ],
+  "measured": {
+    "box.width": {
+      "value": 26.6,
+      "uncertainty": 0.1,
+      "basis": "assumed",
+      "how": "tape, upright box, side to side"
+    },
+    "box.depth": {
+      "value": 23.5,
+      "uncertainty": 0.1,
+      "basis": "assumed",
+      "how": "tape, front panel to back panel"
+    },
+    "box.height": {
+      "value": 43.3,
+      "uncertainty": 0.1,
+      "basis": "assumed",
+      "how": "tape, upright box"
+    },
+    "box.side_wall": {
+      "value": 1.35,
+      "uncertainty": 0.05,
+      "basis": "stated",
+      "how": "owner: 13 mm, maybe 14"
+    },
+    "woofer.from_inner_side_inside": {
+      "value": 13.3,
+      "uncertainty": 0.2,
+      "basis": "assumed",
+      "how": "tape, inside face of the inner side wall to woofer centre"
+    },
+    "woofer.from_bottom_inside": {
+      "value": 12.6,
+      "uncertainty": 0.2,
+      "basis": "assumed",
+      "how": "tape, inside face of the bottom wall to woofer centre"
+    },
+    "woofer.above_table": {
+      "value": 14.3,
+      "uncertainty": 0.2,
+      "basis": "assumed",
+      "how": "tape, table top to woofer centre"
+    },
+    "table.height": {
+      "value": 76.4,
+      "uncertainty": 0.2,
+      "basis": "assumed",
+      "how": "tape, floor to table top"
+    },
+    "table.width": {
+      "value": 152.5,
+      "uncertainty": 0.2,
+      "basis": "assumed",
+      "how": "tape, table top surface without the step"
+    },
+    "table.depth": {
+      "value": 46.6,
+      "uncertainty": 0.2,
+      "basis": "assumed",
+      "how": "tape, table top surface front to back, left end; a first reading of 76.7 was 30 cm off"
+    },
+    "table.step_width": {
+      "value": 2.9,
+      "uncertainty": 0.1,
+      "basis": "assumed",
+      "how": "tape, step around the top except at the back"
+    },
+    "table.step_drop": {
+      "value": 0.6,
+      "uncertainty": 0.1,
+      "basis": "assumed",
+      "how": "tape, step below the top surface"
+    },
+    "wall_to_table_back.left": {
+      "value": 5.6,
+      "uncertainty": 0.2,
+      "basis": "assumed",
+      "how": "tape, wall behind speakers to table back edge"
+    },
+    "wall_to_table_back.right": {
+      "value": 5.1,
+      "uncertainty": 0.2,
+      "basis": "assumed",
+      "how": "tape, wall behind speakers to table back edge"
+    },
+    "wall_to_box_front.left": {
+      "value": 51.5,
+      "uncertainty": 2,
+      "basis": "assumed",
+      "how": "Out1 front assumed flush with Out2 after the move"
+    },
+    "wall_to_box_front.right": {
+      "value": 51.5,
+      "uncertainty": 0.2,
+      "basis": "assumed",
+      "how": "tape, wall behind speakers to Out2 front panel"
+    },
+    "table_side_to_wall.left": {
+      "value": 180,
+      "uncertainty": 5,
+      "basis": "assumed",
+      "how": "owner: about 180, table side to left room wall"
+    },
+    "table_side_to_wall.right": {
+      "value": 150,
+      "uncertainty": 5,
+      "basis": "assumed",
+      "how": "owner: about 150, table side to right room wall"
+    },
+    "room.depth": {
+      "value": 360,
+      "uncertainty": 5,
+      "basis": "assumed",
+      "how": "owner: about 3.6 m, wall behind speakers to opposite wall"
+    },
+    "room.ceiling": {
+      "value": 262,
+      "uncertainty": 3,
+      "basis": "assumed",
+      "how": "owner: about 2.62 m, floor to ceiling"
+    },
+    "couch.seat_height": {
+      "value": 40,
+      "uncertainty": 5,
+      "basis": "stated",
+      "how": "owner: ca. 40, floor to seat"
+    },
+    "couch.backrest_above_seat": {
+      "value": 40,
+      "uncertainty": 5,
+      "basis": "stated",
+      "how": "owner: frame ca. 30 above the seat, back cushions top out at ca. 40"
+    },
+    "couch.depth": {
+      "value": 190,
+      "uncertainty": 5,
+      "basis": "stated",
+      "how": "owner: ca. 190, wall behind mic to couch front edge"
+    },
+    "couch.width": {
+      "value": 250,
+      "uncertainty": 5,
+      "basis": "stated",
+      "how": "owner: ca. 250, along the wall behind the mic"
+    },
+    "room.temperature": {
+      "value": 23,
+      "uncertainty": 0.5,
+      "basis": "stated",
+      "how": "owner 2026-12-09: thermometer, session B"
+    },
+    "mic.in_front": {
+      "value": 64.4,
+      "uncertainty": 2,
+      "basis": "assumed",
+      "how": "solved from 66/67 cm at 83 high and spacing 29.3"
+    },
+    "mic.to_woofer.out1": {
+      "value": 66,
+      "uncertainty": 1,
+      "basis": "stated",
+      "how": "owner 2026-12-10: tape, capsule to Out1 woofer centre, 83 high"
+    },
+    "mic.to_woofer.out2": {
+      "value": 67,
+      "uncertainty": 1,
+      "basis": "stated",
+      "how": "owner 2026-12-10: tape, capsule to Out2 woofer centre, 83 high"
+    },
+    "first_mic.to_woofer.out1": {
+      "value": 143,
+      "uncertainty": 1,
+      "basis": "stated",
+      "how": "owner 2026-12-08 16:51: tape, first headset mic position, moved to P1 at 17:40, capsule to Out1 woofer centre"
+    },
+    "first_mic.to_woofer.out2": {
+      "value": 139,
+      "uncertainty": 1,
+      "basis": "stated",
+      "how": "owner 2026-12-08 16:51: tape, first headset mic position, moved to P1 at 17:40, capsule to Out2 woofer centre"
+    },
+    "first_mic.height": {
+      "value": 105,
+      "uncertainty": 1,
+      "basis": "stated",
+      "how": "owner 2026-12-08 16:51: tape, first headset mic position, moved to P1 at 17:40, floor to capsule"
+    },
+    "notebook_mic.from_wall": {
+      "value": 17,
+      "uncertainty": 1,
+      "basis": "stated",
+      "how": "owner 2026-12-09: tape, notebook built-in mic where it stood for internal.wav on 2026-12-08, to the wall behind the speakers"
+    },
+    "notebook_mic.from_step_left": {
+      "value": 13.5,
+      "uncertainty": 1.5,
+      "basis": "stated",
+      "how": "owner 2026-12-09: tape, notebook built-in mic where it stood for internal.wav on 2026-12-08, left of the table, out from the left side of the table's step; the outer step edge assumed, the top surface edge lies 2.9 further in"
+    },
+    "notebook_mic.below_table_top": {
+      "value": 5,
+      "uncertainty": 1,
+      "basis": "stated",
+      "how": "owner 2026-12-09: tape, notebook built-in mic where it stood for internal.wav on 2026-12-08, below the table surface"
+    },
+    "woofer.spacing": {
+      "value": 29.3,
+      "uncertainty": 1,
+      "basis": "stated",
+      "how": "owner 2026-12-10: Out1 beside Out2, touching; spacing from box width 26.6 and woofer 11.95 from each outer side"
+    }
+  }
+}

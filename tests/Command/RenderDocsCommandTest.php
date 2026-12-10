@@ -108,12 +108,12 @@ final class RenderDocsCommandTest extends KernelTestCase
     {
         $html = $this->render();
         $sessions = $this->dir.'/home-sessions.html';
-        $status = $this->tester('sdwa5-dsp:session-report')->execute(['dirs' => ['tests/fixtures/home-bose', 'tests/fixtures/home-bose-b', 'tests/fixtures/home-laptop-speakers'], '--out' => $sessions]);
+        $status = $this->tester('sdwa5-dsp:session-report')->execute(['dirs' => ['tests/fixtures/home-bose', 'tests/fixtures/home-bose-b', 'tests/fixtures/home-laptop-speakers', 'tests/fixtures/home-bose-c'], '--out' => $sessions]);
         self::assertSame(Command::SUCCESS, $status);
         $html['home-sessions'] = (string) file_get_contents($sessions);
 
         foreach ($html as $name => $fresh) {
-            $hint = "docs/$name.html is stale; run bin/console sdwa5-dsp:render-docs and sdwa5-dsp:session-report tests/fixtures/home-bose tests/fixtures/home-bose-b tests/fixtures/home-laptop-speakers";
+            $hint = "docs/$name.html is stale; run bin/console sdwa5-dsp:render-docs and sdwa5-dsp:session-report tests/fixtures/home-bose tests/fixtures/home-bose-b tests/fixtures/home-laptop-speakers tests/fixtures/home-bose-c";
             self::assertSame((string) file_get_contents(self::docs("$name.html")), $fresh, $hint);
         }
     }
