@@ -15,9 +15,9 @@ digraph rig {
     }
     "column 0" -> "column 1" -> "column 2" -> "column 3" -> "column 4" -> "column 5" -> "column 6" [style=invis, weight=1000];
 
-    "amp" [label=<Rotel<BR/>RA-820AX>];
-    "spkl" [label=<Bose 301 Series II<BR/>left>];
-    "spkr" [label=<Bose 301 Series II<BR/>right>];
+    "amp" [label=<Rotel<BR/>RA-820AX<BR/>2 × 30 W / 8 Ω>];
+    "spkl" [label=<Bose 301 Series II<BR/>left<BR/>8 Ω, 75 W>];
+    "spkr" [label=<Bose 301 Series II<BR/>right<BR/>8 Ω, 75 W>];
     "mic" [label=<JBL gaming<BR/>headset mic<BR/>one capsule>];
     "room" [label=<Room>];
     subgraph "cluster_notebook" {

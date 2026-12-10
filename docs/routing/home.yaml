@@ -13,9 +13,9 @@ nodes:
   play: {label: "Sound card\nplayback, PCH", column: AD/DA converter, frame: notebook}
   rec: {label: arecord, column: Computer, frame: notebook}
   capture: {label: "Sound card\ncapture, PCH\nBoost 30 dB", column: AD/DA converter, frame: notebook}
-  amp: {label: "Rotel\nRA-820AX", column: Amplifier}
-  spkl: {label: "Bose 301 Series II\nleft", column: Transducer}
-  spkr: {label: "Bose 301 Series II\nright", column: Transducer}
+  amp: {label: "Rotel\nRA-820AX\n2 × 30 W / 8 Ω", column: Amplifier}
+  spkl: {label: "Bose 301 Series II\nleft\n8 Ω, 75 W", column: Transducer}
+  spkr: {label: "Bose 301 Series II\nright\n8 Ω, 75 W", column: Transducer}
   mic: {label: "JBL gaming\nheadset mic\none capsule", column: Transducer}
   room: {label: Room, column: Acoustics}
 
