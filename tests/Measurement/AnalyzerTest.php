@@ -27,6 +27,11 @@ final class AnalyzerTest extends TestCase
         rmdir($this->directory);
     }
 
+    public function testNeedsNoPcntlConstantsForPhpFpm(): void
+    {
+        self::assertStringNotContainsString('\\SIG', (string) file_get_contents(\dirname(__DIR__, 2).'/src/Measurement/Analyzer.php'));
+    }
+
     public function testFollowWithoutAnAnalyzerDoesNothing(): void
     {
         (new Analyzer($this->directory))->follow($this->directory.'/take.wav');
