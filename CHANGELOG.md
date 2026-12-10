@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Docs pages use up to 1800 px width, text blocks up to 1400 px (was 1240 and 860).
+
 ## [1.23.0] - 2026-12-10
 
 ### Added
