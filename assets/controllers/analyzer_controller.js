@@ -123,17 +123,19 @@ export default class extends Controller {
         }
         const s = this.settings;
         try {
-            const data = await api(`analyzer/frame?size=${s.size}&window=${s.window}&per_octave=${s.perOctave}&delay=${this.delaySamples}`, undefined, 'GET');
-            if (data.frame) {
+            const data = await api(`analyzer/frame?size=${s.size}&window=${s.window}&per_octave=${s.perOctave}&delay=${this.delaySamples}&interval=${s.interval / 1000}`, undefined, 'GET');
+            // The worker computes once per interval for every browser: skip a frame seen before or of older settings
+            if (data.frame && current(data.frame, s, this.delaySamples) && data.frame.seq !== this.seq) {
+                this.seq = data.frame.seq;
                 this.curves = derive(this.averager.add(data.frame));
                 this.lastDelay = data.frame.delay;
                 this.say(this.text(data.frame));
-                if (!data.frame.running) {
-                    this.running(false);
-                    return;
-                }
+                this.draw();
             }
-            this.draw();
+            if (data.frame && !data.frame.running) {
+                this.running(false);
+                return;
+            }
         } catch (error) {
             this.say(error.message);
             this.running(false);
@@ -143,7 +145,7 @@ export default class extends Controller {
     }
 
     text(frame) {
-        const parts = [t("RMS %rms% dBFS", { rms: frame.rms })];
+        const parts = [t("RMS %rms% dBFS", { rms: frame.rms }), t("FFT %ms% ms on the board", { ms: frame.compute_ms })];
         if (null !== frame.delay) {
             parts.push(t("Delay found %found% ms, removed %removed% ms, polarity %polarity%", {
                 found: delayMs(frame.delay).toFixed(2),
@@ -217,6 +219,11 @@ export default class extends Controller {
         const s = this.settings;
         return new Axes(48, 10, width - 60, height - 32, s.fLow, Math.max(s.fLow * 2, s.fHigh), low, high);
     }
+}
+
+function current(frame, s, delay) {
+    const f = frame.settings;
+    return !f || (f.size === s.size && f.window === s.window && f.per_octave === s.perOctave && f.delay === delay);
 }
 
 function niceStep(span) {

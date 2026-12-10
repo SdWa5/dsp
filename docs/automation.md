@@ -423,14 +423,17 @@ The editor tab Analyzer shows the spectrum of the mic input (RTA) and, with a re
 function mic/reference: magnitude, phase and coherence, with a delay finder and the polarity. The tuning wizard
 links to it.
 
-Start runs one detached `arecord` on the board into `var/analyzer/live.wav`, for at most 600 s
-(`App\Measurement\Analyzer`, state in `var/analyzer/state.json`). Every other recording stops it first
-(`RecorderFactory::create()`), so a take never finds the interface busy. While it runs, the page polls
-`GET /api/analyzer/frame`. Each poll reads the newest samples (`WavTail`) and returns one frame
-(`AnalyzerFrame`): per fractional-octave band the mic power, the reference power and the cross spectrum
-conj(ref)·mic, plus the delay of the cross correlation peak and its sign. The browser
-(`assets/lib/analyzer.js`) averages these sums and derives the curves, so the averaging changes without a new
-capture and a poll stays at ca. 120 bands. H = Sxy/Sxx, coherence |Sxy|²/(Sxx·Syy).
+Start runs one detached `arecord` on the board into `var/analyzer/live.wav`, for at most 600 s, and one frame
+worker `sdwa5-dsp:analyzer-worker` under `nice 10` (`App\Measurement\Analyzer`, files in `var/analyzer/`). Every
+other recording stops both first (`RecorderFactory::create()`), so a take never finds the interface busy. The
+worker reads the newest samples (`WavTail`) once per interval and writes one frame (`AnalyzerFrame`) to
+`frame.json`: per fractional-octave band the mic power, the reference power and the cross spectrum
+conj(ref)·mic, plus the delay of the cross correlation peak, its sign, a sequence number, the settings it used and
+its compute time. A poll of `GET /api/analyzer/frame` hands its settings to the worker (`settings.json`) and
+returns the newest frame, so any number of browsers costs one FFT per interval; with two browsers the last poll's
+settings win. The browser (`assets/lib/analyzer.js`) skips a frame it has seen or of older settings, averages the
+sums and derives the curves. H = Sxy/Sxx, coherence |Sxy|²/(Sxx·Syy). Load on the VIM3:
+[vim3.md](vim3.md#realtime-analyzer-load).
 
 Find delay takes the delay of the last frame and sends it with every poll; the server takes it out of the cross
 spectrum, so the phase shows what is left after the time of flight. The delay must be below half the FFT size.
@@ -446,7 +449,7 @@ spectrum, so the phase shows what is left after the time of flight. The delay mu
 | `GET /api/analyzer` | – | running, device, mic, reference, remaining s, capture devices |
 | `POST /api/analyzer/start` | `{"device", "mic", "reference"}`, reference null for the RTA alone | status |
 | `POST /api/analyzer/stop` | – | status |
-| `GET /api/analyzer/frame?size&window&per_octave&delay` | – | `{"frame": {freqs, mic, ref, re, im, delay, polarity, rms, running}}`, 409 without a capture |
+| `GET /api/analyzer/frame?size&window&per_octave&delay&interval` | – | `{"frame": {freqs, mic, ref, re, im, delay, polarity, rms, seq, settings, compute_ms, running}}`, null before the first, 409 without a capture |
 
 ## System tuning: `sdwa5-dsp:tune`
 

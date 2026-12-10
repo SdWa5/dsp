@@ -57,6 +57,7 @@ services:
     App\Measurement\Analyzer:
         arguments:
             $directory: '%sdwa5_dsp.analyzer_dir%'
+            $console: '%kernel.project_dir%/bin/console'
 
 when@test:
     parameters:
@@ -69,6 +70,11 @@ when@test:
         # The default logger writes expected errors (404, 405) of the web tests to stderr
         logger:
             class: Psr\Log\NullLogger
+        # No analyzer worker in the background, the tests run its steps themselves
+        App\Measurement\Analyzer:
+            arguments:
+                $directory: '%sdwa5_dsp.analyzer_dir%'
+                $console: ~
         # arecord and a sound card are missing in CI, the fake writes a synthetic recording
         App\Measurement\RecorderFactory:
             class: App\Tests\Support\FakeRecorderFactory

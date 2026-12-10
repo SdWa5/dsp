@@ -68,8 +68,8 @@ final class AnalyzerController
     }
 
     /**
-     * ?size=8192&window=hann&per_octave=12&delay=0: the band sums of the newest samples, see AnalyzerFrame.
-     * {"frame": null} while the capture has not written samples yet.
+     * ?size=8192&window=hann&per_octave=12&delay=0&interval=0.5: asks the worker for these settings and returns its
+     * newest frame (AnalyzerFrame plus seq, settings, compute_ms), {"frame": null} before the first.
      */
     #[Route('/frame', methods: ['GET'])]
     public function frame(Request $request): JsonResponse
@@ -81,6 +81,7 @@ final class AnalyzerController
                 $query->getString('window', 'hann'),
                 $query->getInt('per_octave', 12),
                 $query->getInt('delay'),
+                (float) $query->getString('interval', '0.5'),
             )]);
         } catch (\InvalidArgumentException $e) {
             return new JsonResponse(['error' => $e->getMessage()], 400);

@@ -118,9 +118,36 @@ ssh khadas@sdwa5-dsp.local 'journalctl -u sdwa5-dsp-bridge -f'
 
 The login banner shows the state of the bridge and the web server and every editor address.
 
-The realtime analyzer computes two FFTs per poll in PHP-FPM on the board. Its load on the VIM3 is not measured
-yet; with a slow board or crew wifi, raise the update interval or lower the FFT size. A frame is ca. 120 bands of
-five numbers, so the wifi carries a few kB per poll.
+### Realtime analyzer load
+
+The analyzer is built so that full quality needs no trade-off on the board. `arecord` runs at normal priority. One
+worker (`sdwa5-dsp:analyzer-worker`, `nice 10`) computes one frame per update interval, whatever the number of
+browsers; a poll only reads `var/analyzer/frame.json`, so PHP-FPM does no FFT. A frame carries banded sums only,
+and the browser averages and draws on canvas.
+
+| FFT size | x86 desktop in ddev (2026-12-10) | VIM3 A311D, estimate at 5× | Share of one core at 2 frames/s on the VIM3 |
+|---|---|---|---|
+| 8192 | 5.4 ms | ca. 30 ms | ca. 6 % |
+| 32768 | 23.4 ms | ca. 120 ms | ca. 24 % |
+| 65536 | 54.8 ms | ca. 275 ms | ca. 55 % |
+
+The VIM3 column is an estimate until the manual test below measures it; the board has six cores. The status line
+of the Analyzer tab shows the measured `compute_ms` of every frame. A 1/12-octave frame is under 8 kB of JSON
+(test-checked), so at 2 polls/s a client takes under 16 kB/s of the crew wifi.
+
+There is no Fast or Quality setting. It is added only if the measurement shows lag, xruns or a busy bridge at
+full quality.
+
+Measure on the board with the analyzer at FFT 65536, interval 0.5 s, mic and reference on, two browsers open:
+
+```bash
+ssh khadas@sdwa5-dsp.local 'top -b -d 1 -n 10 | grep -E "php|arecord|sdwa5"'
+ssh khadas@sdwa5-dsp.local 'ps -o pid,ni,rss,pcpu,args -C php,arecord'
+ssh khadas@sdwa5-dsp.local 'cat /proc/asound/card*/pcm0c/sub0/status; journalctl -u sdwa5-dsp-bridge --since "-5 min" | grep -ci -E "timeout|xrun"'
+```
+
+Pass: worker below 60 % of one core, `ni` 10, RSS below 100 MB, no xrun or overrun from arecord, no bridge
+timeouts, meters in the editor still about three per second.
 
 ## Network
 
