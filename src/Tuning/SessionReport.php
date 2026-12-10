@@ -42,6 +42,22 @@ final class SessionReport
     /** Fewest runs of a take group that get an align band; with two, t = 12.7 makes it wider than the chart */
     private const MIN_BAND_RUNS = 3;
 
+    /**
+     * The speaker and mic matrix of 2026-12-10: per mic, per speaker set, the takes averaged into one line.
+     */
+    private const MATRIX = [
+        'Headset mic' => [
+            'Bose' => ['d1-full-1', 'd1-full-2', 'd1-full-3'],
+            'Notebook' => ['front-2-master0'],
+            'All' => ['all-headset-1', 'all-headset-2', 'all-headset-3'],
+        ],
+        'Built-in mic' => [
+            'Bose' => ['bose-internal-1', 'bose-internal-2', 'bose-internal-3'],
+            'Notebook' => ['internal-1-master0'],
+            'All' => ['all-internal-1', 'all-internal-2', 'all-internal-3'],
+        ],
+    ];
+
     /** @var array<string, array<string, mixed>> raw take JSON by name, in directory and name order */
     private array $takes = [];
     /** @var list<array{case: string, plant: string, alignPath: string, verifyPath: string}> */
@@ -110,6 +126,7 @@ final class SessionReport
             $this->verify(),
             $this->micChannels(),
             $this->notebookSpeakers(),
+            $this->speakerMicMatrix(),
         ];
     }
 
@@ -774,6 +791,69 @@ final class SessionReport
             self::key(SessionCharts::OUT1.SessionCharts::FADED, 'Out1 (left), built-in mic', 'faded'),
             self::key(SessionCharts::OUT2.SessionCharts::FADED, 'Out2 (right), built-in mic', 'faded'),
         ]];
+    }
+
+    /**
+     * The Bose pair, the notebook speakers and all four together, heard by the headset and the built-in mic: one
+     * panel per mic, one line per speaker set, the Out1+Out2 shot averaged over the takes of a set.
+     *
+     * @return array{id: string, title: string, result: string|null, read: string, method: string, svg: string|null, note: string|null, list: list<string>, legend: list<array{color: string, label: string, kind: string}>, panels?: list<array{title: string, svg: string}>}
+     */
+    private function speakerMicMatrix(): array
+    {
+        $section = self::section(
+            'speaker-mic-matrix',
+            'Speaker and mic matrix',
+            'Per mic, the Bose alone, the notebook speakers alone and all four together, both channels playing. Compare levels within one panel only: the two mics run at different gains.',
+            '1/12-octave smoothed |H| of the Out1+Out2 shot at Master 0 dB, mean over the takes of a set. Headset mic 83 cm high, 66 and 67 cm from the Bose woofers; built-in mic ch 1. Bose: d1-full-1 to 3 and bose-internal-1 to 3; notebook: front-2-master0 and internal-1-master0; all: all-headset-1 to 3 and all-internal-1 to 3. The smoothing lifts the incoherent built-in Bose line (γ² ca. 0.1) about 2.4 dB above its raw mean, the others about 1 dB.',
+        );
+        $names = array_merge(...array_merge(...array_map(array_values(...), array_values(self::MATRIX))));
+        if ([] !== array_diff($names, array_keys($this->takes))) {
+            return [...$section, 'note' => 'No matrix takes in these directories.'];
+        }
+        $colors = ['Bose' => SessionCharts::OUT1, 'Notebook' => SessionCharts::OUT2, 'All' => SessionCharts::MARK];
+        $panels = $gains = [];
+        foreach (self::MATRIX as $mic => $sets) {
+            $lines = $means = [];
+            foreach ($sets as $set => $takes) {
+                $curves = $this->perTake($takes, 2);
+                $mean = 1 === \count($curves)
+                    ? $curves[0]
+                    : array_map(static fn (array $e): array => [$e[0], $e[3]], Statistics::deviation($curves));
+                $means[$set] = self::bandMean($mean, self::FROM_HZ, self::GATE_TO_HZ);
+                $lines[] = new Line($mean, size: SessionCharts::THIN, color: $colors[$set]);
+            }
+            $gains[] = ($means['All'] ?? throw new \LogicException('MATRIX lacks an All set.')) - ($means['Bose'] ?? throw new \LogicException('MATRIX lacks a Bose set.'));
+            $panels[] = ['title' => $mic, 'svg' => SessionCharts::frequencyPlot($lines, 'dB')->render()];
+        }
+        $result = \sprintf(
+            'All speakers over the Bose alone at 1 to 4 kHz: headset mic %s dB, built-in mic %s dB.',
+            self::signed($gains[0]),
+            self::signed($gains[1]),
+        );
+
+        return [...$section, 'result' => $result, 'panels' => $panels, 'legend' => [
+            self::key(SessionCharts::OUT1, 'Bose 301 pair'),
+            self::key(SessionCharts::OUT2, 'Notebook speakers'),
+            self::key(SessionCharts::MARK, 'All four together'),
+        ]];
+    }
+
+    /**
+     * The mean level of a curve between two frequencies, both included.
+     *
+     * @param list<array{float, float}> $curve points as [log10(Hz), dB], as smoothed() returns them
+     *
+     * @throws \LogicException when no point lies in the range
+     */
+    private static function bandMean(array $curve, float $from, float $to): float
+    {
+        $values = array_column(array_filter($curve, static fn (array $p): bool => $p[0] >= log10($from) && $p[0] <= log10($to)), 1);
+        if ([] === $values) {
+            throw new \LogicException(\sprintf('No points between %s and %s Hz.', $from, $to));
+        }
+
+        return array_sum($values) / \count($values);
     }
 
     /**

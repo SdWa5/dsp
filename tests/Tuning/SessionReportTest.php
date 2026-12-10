@@ -95,6 +95,25 @@ final class SessionReportTest extends TestCase
         self::assertStringContainsString('<svg', (string) $sections['notebook-speakers']['svg']);
     }
 
+    public function testSpeakerMicMatrixPlotsOnePanelPerMic(): void
+    {
+        $fixtures = \dirname(__DIR__).'/fixtures';
+        $sections = array_column((new SessionReport(["$fixtures/home-bose-c", "$fixtures/home-laptop-speakers", "$fixtures/home-matrix"]))->sections(), null, 'id');
+        $matrix = $sections['speaker-mic-matrix'];
+        self::assertNull($matrix['note']);
+        self::assertSame(['Headset mic', 'Built-in mic'], array_column($matrix['panels'] ?? [], 'title'));
+        foreach ($matrix['panels'] ?? [] as $panel) {
+            self::assertStringContainsString('<svg', $panel['svg']);
+        }
+        self::assertSame('All speakers over the Bose alone at 1 to 4 kHz: headset mic +8.4 dB, built-in mic +20.0 dB.', $matrix['result']);
+    }
+
+    public function testSpeakerMicMatrixNotesMissingTakes(): void
+    {
+        $sections = array_column((new SessionReport([\dirname(__DIR__).'/fixtures/home-laptop-speakers']))->sections(), null, 'id');
+        self::assertSame('No matrix takes in these directories.', $sections['speaker-mic-matrix']['note']);
+    }
+
     public function testFullTakesOfAnotherSpotPlotAsArrivals(): void
     {
         $sections = array_column((new SessionReport([\dirname(__DIR__).'/fixtures/home-bose-c']))->sections(), null, 'id');
