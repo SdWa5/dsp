@@ -769,7 +769,7 @@ position, such as `geometry-p2.json` for `p2-*`. Arrivals subtracts that predict
 Regenerate both pages after changing the fixtures or Markdown:
 
 ```bash
-ddev exec bin/console sdwa5-dsp:session-report tests/fixtures/home-bose tests/fixtures/home-bose-b --out=docs/home-sessions.html
+ddev exec bin/console sdwa5-dsp:session-report tests/fixtures/home-bose tests/fixtures/home-bose-b tests/fixtures/home-laptop-speakers --out=docs/home-sessions.html
 ddev exec bin/console sdwa5-dsp:render-docs
 ```
 
@@ -847,3 +847,23 @@ Run 2 (align 1.19.4, mode Q) at R1 (92/86/85) and R2 (88/92/84), night level:
 - The plotted gate delays match the full-bin solutions above. On the 1 dB verification criterion, A4 passed
   (0.91 dB at 4 kHz), A5 failed (1.34 dB at 1.6 kHz), and A4+A5 passed (0.85 dB at 2 kHz). The Mark column
   judges whether each case met its own test objective.
+
+### Notebook speakers (2026-12-10)
+
+The notebook's built-in speakers played alone (Speaker 0 dB, Headphone muted, Master 0 dB, PipeWire profile off),
+one take per mic, with the Rotel and Bose silent. The left Bose box now stands right next to the right one, touching
+it, and the headset mic is 83 cm high and 66 cm from either woofer. At Master −18 dB the speakers stood only 1.5 to
+5 dB over the noise, so every kept take runs at Master 0 dB. The takes are in
+`files/measurements/2026-12-10-home-laptop-speakers/`, `internal-1-master0` and `front-2-master0` as fixtures in
+`tests/fixtures/home-laptop-speakers/`; [home sessions](home-sessions.html) plots both.
+
+| Take | Mic | Out1 coherent | Out2 coherent | Both | Out1 RMS |
+|---|---|---|---|---|---|
+| `front-2-master0` | headset, Front Mic jack, Boost 30 dB, 83 cm high, 66 cm from either Bose woofer | 1 to 12.5 kHz | 630 Hz to 5 kHz | 800 Hz to 16 kHz | −43.9 dBFS |
+
+- Below 1 kHz neither mic hears the small drivers; the |H| there is the room floor.
+- The headset take peaks at 1.25 to 1.6 kHz (−16 to −21 dB) and falls ca. 7 dB to 2 to 5 kHz, then from 6.3 kHz.
+- Out2 reads 5.8 dB quieter RMS than Out1 at this spot and its polarity reads "unclear". The delays pick 33.1 ms
+  for Out1 and 24.1 ms for Out2, while the onsets lie 49 samples (1 ms) apart, so the strongest peak of Out1 is
+  likely a reflection, as with the Bose boxes in session A.
+- The first headset take recorded −72 dBFS with the boom muted; with the boom on and the plug seated it worked.

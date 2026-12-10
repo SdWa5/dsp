@@ -1546,7 +1546,7 @@ a folded method, and a toolbar that downloads it as SVG or PNG, or copies it as 
 theme. A <code>geometry-&lt;prefix&gt;.json</code> beside the takes provides the tape-measure prediction for that
 position, such as <code>geometry-p2.json</code> for <code>p2-*</code>. Arrivals subtracts that prediction from the measurements.</p>
 <p>Regenerate both pages after changing the fixtures or Markdown:</p>
-<pre><code class="language-bash">ddev exec bin/console sdwa5-dsp:session-report tests/fixtures/home-bose tests/fixtures/home-bose-b --out=docs/home-sessions.html
+<pre><code class="language-bash">ddev exec bin/console sdwa5-dsp:session-report tests/fixtures/home-bose tests/fixtures/home-bose-b tests/fixtures/home-laptop-speakers --out=docs/home-sessions.html
 ddev exec bin/console sdwa5-dsp:render-docs
 </code></pre>
 <p>The onsets of a2-full-1 to 5 and c1-xo-1 to 2 were added to the fixtures afterwards, from the recordings
@@ -1730,6 +1730,43 @@ crossing, 5 to 7 dB less at the night level. A bumped boom muted the headset twi
 <li>The plotted gate delays match the full-bin solutions above. On the 1 dB verification criterion, A4 passed
 (0.91 dB at 4 kHz), A5 failed (1.34 dB at 1.6 kHz), and A4+A5 passed (0.85 dB at 2 kHz). The Mark column
 judges whether each case met its own test objective.</li>
+</ul>
+<h3 id="notebook-speakers-2026-12-10">Notebook speakers (2026-12-10)</h3>
+<p>The notebook's built-in speakers played alone (Speaker 0 dB, Headphone muted, Master 0 dB, PipeWire profile off),
+one take per mic, with the Rotel and Bose silent. The left Bose box now stands right next to the right one, touching
+it, and the headset mic is 83 cm high and 66 cm from either woofer. At Master −18 dB the speakers stood only 1.5 to
+5 dB over the noise, so every kept take runs at Master 0 dB. The takes are in
+<code>files/measurements/2026-12-10-home-laptop-speakers/</code>, <code>internal-1-master0</code> and <code>front-2-master0</code> as fixtures in
+<code>tests/fixtures/home-laptop-speakers/</code>; <a href="home-sessions.html">home sessions</a> plots both.</p>
+<table>
+<thead>
+<tr>
+<th>Take</th>
+<th>Mic</th>
+<th>Out1 coherent</th>
+<th>Out2 coherent</th>
+<th>Both</th>
+<th>Out1 RMS</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>front-2-master0</code></td>
+<td>headset, Front Mic jack, Boost 30 dB, 83 cm high, 66 cm from either Bose woofer</td>
+<td>1 to 12.5 kHz</td>
+<td>630 Hz to 5 kHz</td>
+<td>800 Hz to 16 kHz</td>
+<td>−43.9 dBFS</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>Below 1 kHz neither mic hears the small drivers; the |H| there is the room floor.</li>
+<li>The headset take peaks at 1.25 to 1.6 kHz (−16 to −21 dB) and falls ca. 7 dB to 2 to 5 kHz, then from 6.3 kHz.</li>
+<li>Out2 reads 5.8 dB quieter RMS than Out1 at this spot and its polarity reads &quot;unclear&quot;. The delays pick 33.1 ms
+for Out1 and 24.1 ms for Out2, while the onsets lie 49 samples (1 ms) apart, so the strongest peak of Out1 is
+likely a reflection, as with the Bose boxes in session A.</li>
+<li>The first headset take recorded −72 dBFS with the boom muted; with the boom on and the plug seated it worked.</li>
 </ul>
 </div></main>
 </body>

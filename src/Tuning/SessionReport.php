@@ -109,6 +109,7 @@ final class SessionReport
             $this->align(),
             $this->verify(),
             $this->micChannels(),
+            $this->notebookSpeakers(),
         ];
     }
 
@@ -729,6 +730,49 @@ final class SessionReport
             self::key(SessionCharts::OUT2, 'notebook built-in mic, 1/12-octave mean'),
             self::key(SessionCharts::OUT2, 'notebook built-in mic, random error band of γ²', 'range'),
             self::key(SessionCharts::MARK, 'gate range 1 to 4 kHz', 'dash'),
+        ]];
+    }
+
+    /**
+     * The notebook's built-in speakers, one take per mic: internal-1-master0 by the built-in mic and
+     * front-2-master0 by the headset mic on the Front Mic jack, both at Master 0 dB.
+     *
+     * @return array{id: string, title: string, result: string|null, read: string, method: string, svg: string|null, note: string|null, list: list<string>, legend: list<array{color: string, label: string, kind: string}>}
+     */
+    private function notebookSpeakers(): array
+    {
+        $section = self::section(
+            'notebook-speakers',
+            'Notebook speakers',
+            'Both mics hear the small drivers only from about 1 kHz up; below that the lines are the room floor.',
+            '1/12-octave smoothed |H| of the left (Out1) and right (Out2) built-in speaker, periodic pink noise at Master 0 dB, the Bose amplifier chain silent. Full lines: headset mic 83 cm high, 66 cm from either Bose woofer, the boxes side by side; faded lines: the notebook\'s built-in mic, ch 1.',
+        );
+        $takes = ['front-2-master0' => '', 'internal-1-master0' => SessionCharts::FADED];
+        if ([] !== array_diff(array_keys($takes), array_keys($this->takes))) {
+            return [...$section, 'note' => 'No front-2-master0 and internal-1-master0 takes in these directories.'];
+        }
+        $lines = [];
+        foreach ($takes as $name => $fade) {
+            foreach ([0 => SessionCharts::OUT1, 1 => SessionCharts::OUT2] as $k => $color) {
+                $lines[] = new Line($this->perTake([$name], $k)[0], size: SessionCharts::THIN, color: $color.$fade);
+            }
+        }
+        $front = $this->takes['front-2-master0']['shots'];
+        $result = \sprintf(
+            'Headset mic: Out1 coherent from %s to %s, Out2 from %s to %s, both together from %s to %s.',
+            $front[0]['transfer']['coherent']['from'],
+            $front[0]['transfer']['coherent']['to'],
+            $front[1]['transfer']['coherent']['from'],
+            $front[1]['transfer']['coherent']['to'],
+            $front[2]['transfer']['coherent']['from'],
+            $front[2]['transfer']['coherent']['to'],
+        );
+
+        return [...$section, 'result' => $result, 'svg' => SessionCharts::frequencyPlot($lines, 'dB')->render(), 'legend' => [
+            self::key(SessionCharts::OUT1, 'Out1 (left), headset mic'),
+            self::key(SessionCharts::OUT2, 'Out2 (right), headset mic'),
+            self::key(SessionCharts::OUT1.SessionCharts::FADED, 'Out1 (left), built-in mic', 'faded'),
+            self::key(SessionCharts::OUT2.SessionCharts::FADED, 'Out2 (right), built-in mic', 'faded'),
         ]];
     }
 
