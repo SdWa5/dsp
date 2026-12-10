@@ -100,6 +100,40 @@ final class AnalyzerTest extends TestCase
         self::assertTrue($status['ended']);
     }
 
+    public function testALaptopRigTakeUsesItsPlayedSignalAsReference(): void
+    {
+        mt_srand(7);
+        $noise = [];
+        for ($i = 0; $i < 20000; ++$i) {
+            $noise[] = mt_rand(-1000, 1000) / 4000;
+        }
+        WavWriter::write($this->directory.'/take.play.wav', [$noise, array_fill(0, 20000, 0.0)]);
+        $mic = array_merge(array_fill(0, 100, 0.0), \array_slice($noise, 0, 19900));
+        WavWriter::write($this->directory.'/take.wav', [$mic, array_fill(0, 20000, 0.0)]);
+        file_put_contents($this->directory.'/settings.json', json_encode(['size' => 16384]));
+        $this->state(1, 2);
+        $analyzer = new Analyzer($this->directory);
+
+        $analyzer->follow($this->directory.'/take.wav');
+        $frame = $analyzer->step();
+
+        self::assertIsArray($frame);
+        self::assertSame('played', $frame['reference_source']);
+        self::assertSame(100, $frame['delay']);
+    }
+
+    public function testATakeWithoutAPlayFileUsesTheReferenceInput(): void
+    {
+        $this->state(1, 2);
+        $analyzer = new Analyzer($this->directory);
+
+        $analyzer->follow($this->take(2));
+        $frame = $analyzer->step();
+
+        self::assertIsArray($frame);
+        self::assertSame('input', $frame['reference_source']);
+    }
+
     /**
      * @param array<string, mixed> $extra
      */
