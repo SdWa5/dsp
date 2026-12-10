@@ -23,13 +23,14 @@ class RecorderFactory
     }
 
     /**
-     * A recorder for a measurement. A running realtime analyzer stops first, because it holds the interface.
+     * A recorder for a measurement. When it starts, a running realtime analyzer hands over the interface and
+     * follows the take's WAV file.
      */
     public function create(string $device, int $channels): Recorder
     {
-        $this->analyzer?->stop();
+        $analyzer = $this->analyzer;
 
-        return new Recorder($device, $channels);
+        return new Recorder($device, $channels, null === $analyzer ? null : static fn (string $path) => $analyzer->follow($path));
     }
 
     /**

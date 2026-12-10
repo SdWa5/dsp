@@ -11,9 +11,11 @@ use Symfony\Component\Process\Process;
  * worker (sdwa5-dsp:analyzer-worker, run under nice so it yields to the bridge and the audio) that computes the
  * frames. The worker computes one AnalyzerFrame per interval from the newest samples and writes it to
  * frame.json; a poll only reads that file, so any number of browsers costs one FFT per interval. Every other
- * recording stops the analyzer first (RecorderFactory::create()).
+ * recording hands over the interface when it starts (RecorderFactory::create() → follow()): the analyzer's own
+ * arecord ends and the worker reads the take's WAV file until it stays unchanged for FOLLOW_IDLE seconds. The
+ * own capture does not resume by itself; the owner presses Start again.
  *
- * Files in $directory: state.json {pid, worker, device, channels, mic, reference, started, seconds}, settings.json
+ * Files in $directory: state.json {pid, worker, device, channels, mic, reference, started, seconds, source}, settings.json
  * {size, window, per_octave, delay, interval} as the last poll asked, frame.json the newest frame with its seq and
  * settings.
  */
@@ -22,6 +24,7 @@ class Analyzer
     public const MAX_SECONDS = 600;
     public const NICE = 10;
     public const INTERVALS = [0.25, 5.0];
+    public const FOLLOW_IDLE = 10;
 
     /**
      * @param string|null $console bin/console that runs the worker, null to compute nothing in the background (tests)
@@ -54,19 +57,42 @@ class Analyzer
         }
         self::write($this->path('state.json'), [
             'pid' => $pid, 'worker' => null, 'device' => $device, 'channels' => max(2, $channels), 'mic' => $mic,
-            'reference' => $reference, 'started' => time(), 'seconds' => $seconds,
+            'reference' => $reference, 'started' => time(), 'seconds' => $seconds, 'source' => null,
         ]);
-        if (null !== $this->console && '' !== $this->console) {
-            $php = (new PhpExecutableFinder())->find(false);
-            // php-fpm is no CLI; the finder falls back to the php on the PATH
-            $worker = false === $php ? null : self::detach(['nice', '-n', (string) self::NICE, $php, $this->console, 'sdwa5-dsp:analyzer-worker']);
-            $state = $this->state();
-            if (null !== $state) {
-                self::write($this->path('state.json'), ['worker' => $worker] + $state);
-            }
-        }
+        $this->spawnWorker();
 
         return $this->status();
+    }
+
+    /**
+     * Hands the interface to a take that starts recording into $wav: the own arecord ends (SIGKILL after one
+     * second) and the worker reads $wav instead. Nothing happens while no analyzer runs. Throws when the own
+     * arecord cannot be stopped, so the take fails with that reason instead of a busy device.
+     */
+    public function follow(string $wav): void
+    {
+        $state = $this->state();
+        if (null === $state) {
+            return;
+        }
+        if (self::alive($state['pid'], 'arecord')) {
+            posix_kill($state['pid'], \SIGTERM);
+            for ($wait = 0; $wait < 50 && self::alive($state['pid'], 'arecord'); ++$wait) {
+                usleep(20000);
+            }
+            if (self::alive($state['pid'], 'arecord')) {
+                posix_kill($state['pid'], \SIGKILL);
+                usleep(50000);
+            }
+            if (self::alive($state['pid'], 'arecord')) {
+                throw new \RuntimeException('The realtime analyzer capture did not stop.');
+            }
+        }
+        @unlink($this->path('frame.json'));
+        self::write($this->path('state.json'), ['source' => $wav] + $state);
+        if (null === $state['worker'] || !self::alive($state['worker'], 'php')) {
+            $this->spawnWorker();
+        }
     }
 
     /**
@@ -87,21 +113,26 @@ class Analyzer
     }
 
     /**
-     * {running, device, mic, reference, remaining} of the last capture, running false when none runs.
+     * {running, following, ended, device, mic, reference, remaining} of the last capture, running false when none
+     * runs. following: a take's WAV is read; ended: that take stopped writing it.
      *
      * @return array<string, mixed>
      */
     public function status(): array
     {
         $state = $this->state();
-        $running = null !== $state && self::alive($state['pid'], 'arecord');
+        $following = null !== $state && null !== $state['source'] && !$this->idle($state['source']);
+        $capturing = null !== $state && null === $state['source'] && self::alive($state['pid'], 'arecord');
+        $running = $following || $capturing;
 
         return [
             'running' => $running,
+            'following' => $following,
+            'ended' => null !== $state && null !== $state['source'] && !$following,
             'device' => $state['device'] ?? null,
             'mic' => $state['mic'] ?? null,
             'reference' => $state['reference'] ?? null,
-            'remaining' => $running ? max(0, $state['started'] + $state['seconds'] - time()) : 0,
+            'remaining' => $capturing ? max(0, $state['started'] + $state['seconds'] - time()) : 0,
         ];
     }
 
@@ -121,8 +152,9 @@ class Analyzer
             self::write($this->path('settings.json'), $settings);
         }
         $frame = $this->readJson('frame.json');
+        $status = $this->status();
 
-        return null === $frame ? null : ['running' => $this->status()['running']] + $frame;
+        return null === $frame ? null : ['running' => $status['running'], 'following' => $status['following'], 'ended' => $status['ended']] + $frame;
     }
 
     /**
@@ -139,7 +171,15 @@ class Analyzer
         }
         $settings = self::settings($this->readJson('settings.json') ?? []);
         $channels = null === $state['reference'] ? [$state['mic']] : [$state['mic'], $state['reference']];
-        $tail = WavTail::newest($this->wav(), $settings['size'], $channels);
+        try {
+            $tail = WavTail::newest($state['source'] ?? $this->wav(), $settings['size'], $channels);
+        } catch (\InvalidArgumentException) {
+            $missing = null !== $state['reference'] && $state['reference'] > $state['mic'] ? $state['reference'] : $state['mic'];
+            $frame = ['error' => \sprintf('This take records no input %d.', $missing), 'seq' => $seq, 'settings' => $settings];
+            self::write($this->path('frame.json'), $frame);
+
+            return $frame;
+        }
         if (null === $tail) {
             return null;
         }
@@ -165,10 +205,15 @@ class Analyzer
             $began = microtime(true);
             $frame = $this->step($seq);
             $state = $this->state();
-            if (false === $frame || null === $state || (null !== $frame && !self::alive($state['pid'], 'arecord'))) {
+            if (false === $frame || null === $state) {
                 return;
             }
-            if (time() > $state['started'] + $state['seconds'] + 5) {
+            if (null !== $state['source']) {
+                // A take may outlast the own capture window; it ends when its file stops growing
+                if ($this->idle($state['source'])) {
+                    return;
+                }
+            } elseif ((null !== $frame && !self::alive($state['pid'], 'arecord')) || time() > $state['started'] + $state['seconds'] + 5) {
                 return;
             }
             $interval = self::settings($this->readJson('settings.json') ?? [])['interval'];
@@ -217,6 +262,34 @@ class Analyzer
         return $settings;
     }
 
+    /**
+     * Starts the niced worker and records its pid in the state; nothing without a console (tests).
+     */
+    private function spawnWorker(): void
+    {
+        if (null === $this->console || '' === $this->console) {
+            return;
+        }
+        $php = (new PhpExecutableFinder())->find(false);
+        // php-fpm is no CLI; the finder falls back to the php on the PATH
+        $worker = false === $php ? null : self::detach(['nice', '-n', (string) self::NICE, $php, $this->console, 'sdwa5-dsp:analyzer-worker']);
+        $state = $this->state();
+        if (null !== $state) {
+            self::write($this->path('state.json'), ['worker' => $worker] + $state);
+        }
+    }
+
+    /**
+     * Whether a followed take's file is gone or unchanged for FOLLOW_IDLE seconds.
+     */
+    private function idle(string $source): bool
+    {
+        clearstatcache(true, $source);
+        $changed = @filemtime($source);
+
+        return false === $changed || time() - $changed > self::FOLLOW_IDLE;
+    }
+
     private function path(string $name): string
     {
         return $this->directory.'/'.$name;
@@ -262,7 +335,7 @@ class Analyzer
     }
 
     /**
-     * @return array{pid: int, worker: int|null, device: string, channels: int, mic: int, reference: int|null, started: int, seconds: int}|null
+     * @return array{pid: int, worker: int|null, device: string, channels: int, mic: int, reference: int|null, started: int, seconds: int, source: string|null}|null
      */
     private function state(): ?array
     {
@@ -282,11 +355,14 @@ class Analyzer
             'reference' => \is_int($reference) ? $reference : null,
             'started' => \is_int($state['started'] ?? null) ? $state['started'] : 0,
             'seconds' => \is_int($state['seconds'] ?? null) ? $state['seconds'] : 0,
+            'source' => \is_string($state['source'] ?? null) ? $state['source'] : null,
         ];
     }
 
     /**
      * Whether $pid runs and is the named program; a zombie or a reused pid does not count.
+     *
+     * @phpstan-impure
      */
     private static function alive(int $pid, string $program): bool
     {

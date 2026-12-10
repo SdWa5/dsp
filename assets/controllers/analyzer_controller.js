@@ -124,15 +124,23 @@ export default class extends Controller {
         const s = this.settings;
         try {
             const data = await api(`analyzer/frame?size=${s.size}&window=${s.window}&per_octave=${s.perOctave}&delay=${this.delaySamples}&interval=${s.interval / 1000}`, undefined, 'GET');
-            // The worker computes once per interval for every browser: skip a frame seen before or of older settings
-            if (data.frame && current(data.frame, s, this.delaySamples) && data.frame.seq !== this.seq) {
+            if (data.frame?.error) {
+                // A followed take that lacks the analyzer's inputs
+                this.say(data.frame.error);
+            } else if (data.frame && current(data.frame, s, this.delaySamples) && data.frame.seq !== this.seq) {
+                // The worker computes once per interval for every browser: skip a frame seen before or of older settings
                 this.seq = data.frame.seq;
                 this.curves = derive(this.averager.add(data.frame));
                 this.lastDelay = data.frame.delay;
-                this.say(this.text(data.frame));
+                this.say((data.frame.following ? `${t("Following take")} · ` : '') + this.text(data.frame));
+                this.startButtonTarget.disabled = true;
                 this.draw();
             }
-            if (data.frame && !data.frame.running) {
+            if (data.frame?.ended) {
+                // Keep polling: the next take is followed again without a click
+                this.say(t("Take ended. Start to resume."));
+                this.startButtonTarget.disabled = false;
+            } else if (data.frame && !data.frame.running) {
                 this.running(false);
                 return;
             }
