@@ -7,8 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.23.2] - 2026-12-10
+
 ### Changed
 
+- Session plots draw main lines 2 px and reference lines 1 px (`SessionCharts::THICK`, `THIN`; was 3, 2 and 1).
+- Chart strokes keep their pixel width when a chart scales with the page (`vector-effect: non-scaling-stroke`).
 - Routing records that PSL measures its own Krampustek system with a MOTU M2 and SdWa5 its own; PSL's
   amplifiers and mics still open.
 

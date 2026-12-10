@@ -188,9 +188,9 @@ final class SessionReport
             $band = array_map(static fn (array $e): array => [$e[0], $e[1], $e[2]], $envelope);
             $mean = array_map(static fn (array $e): array => [$e[0], $e[3]], $envelope);
             array_push($bands, ...SessionCharts::fadedBand($band, $color, self::FROM_HZ, self::TO_HZ));
-            $lines[] = new Line($mean, size: 2, color: $color);
+            $lines[] = new Line($mean, size: SessionCharts::THIN, color: $color);
             $zoomBands[] = new Band(SessionCharts::split($band, self::FROM_HZ, self::TO_HZ)[1], $color.SessionCharts::BAND_FILL, $color.SessionCharts::FADED);
-            $zoomLines[] = new Line(SessionCharts::split($mean, self::FROM_HZ, self::TO_HZ)[1], size: 2, color: $color);
+            $zoomLines[] = new Line(SessionCharts::split($mean, self::FROM_HZ, self::TO_HZ)[1], size: SessionCharts::THIN, color: $color);
         }
         $svg = SessionCharts::zoomChart(SessionCharts::frequencyPlot($lines, 'dB', SessionCharts::rangeMarks(self::FROM_HZ, self::TO_HZ), bands: $bands), $zoomLines, $zoomBands);
 
@@ -259,16 +259,16 @@ final class SessionReport
         }
         $peak = new XAxisLineAnnotation(x: log10(2520.0), color: SessionCharts::MARK, size: 1, dash: '4 4', labelBackgroundColor: 'none');
         $upper = SessionCharts::frequencyPlot([
-            new Line($predicted, size: 2, color: 'currentColor'),
-            new Line($measured, size: 3, color: SessionCharts::OUT1),
+            new Line($predicted, size: SessionCharts::THIN, color: 'currentColor'),
+            new Line($measured, size: SessionCharts::THICK, color: SessionCharts::OUT1),
         ], 'dB', [
             ...SessionCharts::rangeMarks(self::FROM_HZ, self::TO_HZ),
             $peak,
         ], bands: $bands);
 
         return [...$section, 'result' => self::cutResult($baseTake, $cutTake), 'svg' => SessionCharts::zoomChart($upper, [
-            new Line(SessionCharts::split($predicted, self::FROM_HZ, self::TO_HZ)[1], size: 2, color: 'currentColor'),
-            new Line(SessionCharts::split($measured, self::FROM_HZ, self::TO_HZ)[1], size: 2, color: SessionCharts::OUT1),
+            new Line(SessionCharts::split($predicted, self::FROM_HZ, self::TO_HZ)[1], size: SessionCharts::THIN, color: 'currentColor'),
+            new Line(SessionCharts::split($measured, self::FROM_HZ, self::TO_HZ)[1], size: SessionCharts::THIN, color: SessionCharts::OUT1),
         ], $bands, [$peak]), 'legend' => [
             self::key(SessionCharts::OUT1, 'measured change'),
             self::key(SessionCharts::OUT1, '± √2 · s band, s the sample standard deviation of the A2 takes', 'range'),
@@ -384,9 +384,9 @@ final class SessionReport
         $cornerMark = new XAxisLineAnnotation(x: log10($corner), color: SessionCharts::MARK, size: 1, dash: '4 4', labelBackgroundColor: 'none');
         $result = \sprintf('Each way −%.1f dB at %.0f Hz. The sum stays within ±%.2f dB of 0 dB from 20 Hz to 20 kHz.', abs($lowPass->db($corner)), $corner, $deviation);
         $theory = [
-            new Line($low, size: 1, color: SessionCharts::OUT1),
-            new Line($high, size: 1, color: SessionCharts::OUT2),
-            new Line($sum, size: 2, color: SessionCharts::MARK),
+            new Line($low, size: SessionCharts::THIN, color: SessionCharts::OUT1),
+            new Line($high, size: SessionCharts::THIN, color: SessionCharts::OUT2),
+            new Line($sum, size: SessionCharts::THIN, color: SessionCharts::MARK),
         ];
         $legend = [
             self::key(SessionCharts::OUT1, 'Out1 low-pass, theory'),
@@ -408,7 +408,7 @@ final class SessionReport
         foreach ([SessionCharts::OUT1, SessionCharts::OUT2, SessionCharts::MARK] as $k => $color) {
             [$mean, $band] = $measured[$k];
             array_push($bands, ...SessionCharts::fadedBand($band, $color, self::FROM_HZ, self::TO_HZ));
-            $lines[] = new Line($mean, size: 3, color: $color);
+            $lines[] = new Line($mean, size: SessionCharts::THICK, color: $color);
             $atCorner[] = self::signed(self::at($mean, log10($corner)));
         }
         $result .= \sprintf(' Measured c1-xo minus a2-full at %.0f Hz: Out1 %s dB, Out2 %s dB, sum %s dB (theory −6.0, −6.0, 0.0).', $corner, ...$atCorner);
@@ -686,7 +686,7 @@ final class SessionReport
         $lines = [];
         foreach (SessionCharts::split($points, $from, $to) as $index => $part) {
             if (\count($part) > 1) {
-                $lines[] = new Line($part, size: 2, color: 1 === $index ? $color : $color.SessionCharts::FADED);
+                $lines[] = new Line($part, size: SessionCharts::THIN, color: 1 === $index ? $color : $color.SessionCharts::FADED);
             }
         }
 
@@ -719,7 +719,7 @@ final class SessionReport
             $segments = (int) ($this->micChannels[$source]['segments'] ?? 0);
             $band = array_map(static fn (array $p): array => [$p[0], ...Statistics::coherenceBand($p[1], $segments)], $mean);
             array_push($bands, ...SessionCharts::fadedBand($band, $color, self::FROM_HZ, self::GATE_TO_HZ));
-            $lines[] = new Line($mean, size: 2, color: $color);
+            $lines[] = new Line($mean, size: SessionCharts::THIN, color: $color);
         }
         $upper = SessionCharts::frequencyPlot($lines, 'γ²', SessionCharts::rangeMarks(self::FROM_HZ, self::GATE_TO_HZ), 0.0, 1.0, bands: $bands);
 
@@ -1004,9 +1004,9 @@ final class SessionReport
             $values = $byGroup[$group];
             [$mean, $sigma] = Statistics::meanAndSigma($values);
             $level = $y - 0.3;
-            $lines[] = new Line([[$mean - $sigma, $level], [$mean + $sigma, $level]], size: 3, color: $color);
+            $lines[] = new Line([[$mean - $sigma, $level], [$mean + $sigma, $level]], size: SessionCharts::THICK, color: $color);
             foreach ([$mean - $sigma, $mean + $sigma] as $end) {
-                $lines[] = new Line([[$end, $level - 0.07], [$end, $level + 0.07]], size: 2, color: $color);
+                $lines[] = new Line([[$end, $level - 0.07], [$end, $level + 0.07]], size: SessionCharts::THIN, color: $color);
             }
             $dots = [];
             foreach ($values as $k => $value) {
