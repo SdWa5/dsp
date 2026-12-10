@@ -343,6 +343,10 @@ also postponed. Any additional form proven to need a connection belongs here.
 - (proposal) A calibration file per mic for the two-mic Auto EQ: `--cal` per mic channel, a calibration slot per
   mic on the Auto EQ page, spectra kept per mic so the calibration applies before the average (owner chose one
   shared file on 2026-12-09) (ca. 25 minutes)
+- (medium priority, owner 2026-12-10) Assisted measurement mic calibration: a guided flow that builds a
+  calibration file for a mic without one, by comparing it against a reference (calibrated mic or known
+  speaker response) at the same position, plus a level step with a calibrator for absolute SPL. Writes the
+  file the Auto EQ and the analyzer already load (ca. 35 Minuten)
 - (proposal) Develop the system tuning, crossover linking and multi-way EQ on a home testbed before the PA. One
   Bose 301 Series II gets its woofer and its forward tweeter wired out past the passive crossover, reversibly,
   and plays active from Out1 and Out2 through the two channels of the Rotel RA-820AX. That gives two real ways
