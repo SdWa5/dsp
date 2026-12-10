@@ -1,0 +1,91 @@
+<?php
+
+namespace App\Controller;
+
+use App\Measurement\Analyzer;
+use App\Measurement\RecorderFactory;
+use Symfony\Component\HttpFoundation\JsonResponse;
+use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpKernel\Attribute\AsController;
+use Symfony\Component\Routing\Attribute\Route;
+
+/**
+ * The realtime analyzer: start and stop its capture, and one frame per poll. Errors are {"error": "..."}, 400 for
+ * bad parameters, 409 when no capture runs.
+ */
+#[Route('/api/analyzer', format: 'json')]
+#[AsController]
+final class AnalyzerController
+{
+    public function __construct(
+        private readonly Analyzer $analyzer,
+        private readonly RecorderFactory $recorders,
+    ) {
+    }
+
+    /**
+     * The status, the capture devices and the configured one.
+     */
+    #[Route('', methods: ['GET'])]
+    public function index(): JsonResponse
+    {
+        return new JsonResponse($this->analyzer->status() + [
+            'devices' => $this->recorders->devices(),
+            'default_device' => $this->recorders->defaultDevice(),
+        ]);
+    }
+
+    /**
+     * {"device": "plughw:…", "mic": 1, "reference": 6 or null, "seconds": 600}.
+     */
+    #[Route('/start', methods: ['POST'])]
+    public function start(Request $request): JsonResponse
+    {
+        $body = json_decode($request->getContent(), true);
+        if (!\is_array($body) || !\is_int($body['mic'] ?? null) || !(null === ($body['reference'] ?? null) || \is_int($body['reference']))) {
+            return new JsonResponse(['error' => 'Send {"device", "mic", "reference"}.'], 400);
+        }
+        try {
+            return new JsonResponse($this->analyzer->start(
+                \is_string($body['device'] ?? null) && '' !== $body['device'] ? $body['device'] : $this->recorders->defaultDevice(),
+                $body['mic'],
+                $body['reference'] ?? null,
+                \is_int($body['seconds'] ?? null) ? $body['seconds'] : Analyzer::MAX_SECONDS,
+            ));
+        } catch (\InvalidArgumentException $e) {
+            return new JsonResponse(['error' => $e->getMessage()], 400);
+        } catch (\RuntimeException $e) {
+            return new JsonResponse(['error' => $e->getMessage()], 500);
+        }
+    }
+
+    #[Route('/stop', methods: ['POST'])]
+    public function stop(): JsonResponse
+    {
+        $this->analyzer->stop();
+
+        return new JsonResponse($this->analyzer->status());
+    }
+
+    /**
+     * ?size=8192&window=hann&per_octave=12&delay=0: the band sums of the newest samples, see AnalyzerFrame.
+     * {"frame": null} while the capture has not written samples yet.
+     */
+    #[Route('/frame', methods: ['GET'])]
+    public function frame(Request $request): JsonResponse
+    {
+        $query = $request->query;
+        try {
+            return new JsonResponse(['frame' => $this->analyzer->frame(
+                $query->getInt('size', 8192),
+                $query->getString('window', 'hann'),
+                $query->getInt('per_octave', 12),
+                $query->getInt('delay'),
+            )]);
+        } catch (\InvalidArgumentException $e) {
+            return new JsonResponse(['error' => $e->getMessage()], 400);
+        } catch (\RuntimeException $e) {
+            return new JsonResponse(['error' => $e->getMessage()], 409);
+        }
+    }
+}

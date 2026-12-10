@@ -32,6 +32,8 @@ editor:
         autoeq_hint: Measure and correct the outputs
         tuning: System tuning
         tuning_hint: Check, level, align and EQ speaker groups
+        analyzer: Analyzer
+        analyzer_hint: Realtime spectrum and transfer function
         help: Help
         rs232: RS232 command builder and table
         about: About
@@ -86,6 +88,7 @@ editor:
         aux: Aux
         autoeq: Auto EQ
         tuning: Tuning
+        analyzer: Analyzer
     foot:
         number: Number
         name: Name
@@ -93,6 +96,38 @@ editor:
         recall: Recall
 
     # Tooltips. A widget looks its own up by its state path without side and index, e.g. comp.ratio
+    analyzer:
+        capture: Capture
+        device: Capture device
+        mic: Mic on input
+        reference: Reference input
+        reference_hint: "empty: spectrum only"
+        start: Start
+        stop: Stop
+        size: FFT size
+        window: Window
+        averaging: Averaging
+        avg_exp: Exponential
+        avg_fixed: Fixed count
+        avg_none: None
+        alpha: Weight of the newest
+        count: Frames
+        resolution: Bands per octave
+        interval: Update every
+        freq: Frequency range
+        level: Level range
+        phase_range: Phase range
+        traces: Traces
+        view: View
+        delay: Delay
+        find_delay: Find delay
+        zero_delay: Delay 0
+        t_mic: Mic spectrum
+        t_ref: Reference spectrum
+        t_mag: Transfer magnitude
+        t_phase: Transfer phase
+        t_coh: Coherence
+        open: Analyzer
     tuning:
         setup: Setup
         rig: Rig
@@ -278,6 +313,7 @@ editor:
             autoeq_apply: "Writes the fitted bands to the outputs and measures again to verify them."
             autoeq_backups: "The PEQ bands from before every session, to revert to."
             tuning_setup: "Which rig measures, which outputs form the speaker groups and which PEQ bands each part of the tuning owns."
+            analyzer_view: "Display settings of the analyzer: FFT, window, averaging, bands, ranges and traces"
             tuning_steps: "Measure every output alone, then propose one step at a time with its predicted effect."
             tuning_proposal: "The settings the step would change, written only after a confirmation, then measured again against the prediction."
 
@@ -394,6 +430,7 @@ editor:
 "Mag": "Mag"
 "Measure": "Measure"
 "Measured": "Measured"
+"EQ phase (±180° on ±18 dB)": "EQ phase (±180° on ±18 dB)"
 "Memorize keeps the live settings through a power cycle. Forget starts with the last recalled preset. The device does not report this value.": "Memorize keeps the live settings through a power cycle. Forget starts with the last recalled preset. The device does not report this value."
 "Mic calibration": "Mic calibration"
 "Mic on input": "Mic on input"

@@ -31,6 +31,8 @@ editor:
         autoeq_hint: Die Ausgänge messen und korrigieren
         tuning: Systemeinmessung
         tuning_hint: Lautsprechergruppen prüfen, pegeln, ausrichten und entzerren
+        analyzer: Analyzer
+        analyzer_hint: Echtzeit-Spektrum und Übertragungsfunktion
         help: Hilfe
         rs232: RS232-Befehlseditor und Tabelle
         about: Über
@@ -85,6 +87,7 @@ editor:
         aux: Aux
         autoeq: Auto-EQ
         tuning: Einmessung
+        analyzer: Analyzer
     foot:
         number: Nummer
         name: Name
@@ -92,6 +95,38 @@ editor:
         recall: Laden
 
     # Tooltips. A widget looks its own up by its state path without side and index, e.g. comp.ratio
+    analyzer:
+        capture: Aufnahme
+        device: Aufnahmegerät
+        mic: Mikrofon an Eingang
+        reference: Referenzeingang
+        reference_hint: "leer: nur Spektrum"
+        start: Starten
+        stop: Stoppen
+        size: FFT-Größe
+        window: Fenster
+        averaging: Mittelung
+        avg_exp: Exponentiell
+        avg_fixed: Feste Anzahl
+        avg_none: Keine
+        alpha: Gewicht des neuesten
+        count: Frames
+        resolution: Bänder pro Oktave
+        interval: Aktualisieren alle
+        freq: Frequenzbereich
+        level: Pegelbereich
+        phase_range: Phasenbereich
+        traces: Kurven
+        view: Ansicht
+        delay: Verzögerung
+        find_delay: Verzögerung finden
+        zero_delay: Verzögerung 0
+        t_mic: Mikrofonspektrum
+        t_ref: Referenzspektrum
+        t_mag: Übertragung Betrag
+        t_phase: Übertragung Phase
+        t_coh: Kohärenz
+        open: Analyzer
     tuning:
         setup: Einrichtung
         rig: Rig
@@ -277,6 +312,7 @@ editor:
             autoeq_apply: "Schreibt die angepassten Bänder auf die Ausgänge und misst zur Kontrolle erneut."
             autoeq_backups: "Die PEQ-Bänder von vor jeder Sitzung, zum Zurücksetzen."
             tuning_setup: "Welches Rig misst, welche Ausgänge die Lautsprechergruppen bilden und welche PEQ-Bänder jedem Teil der Einmessung gehören."
+            analyzer_view: "Ansicht des Analyzers: FFT, Fenster, Mittelung, Bänder, Bereiche und Kurven"
             tuning_steps: "Jeden Ausgang einzeln messen, dann einen Schritt nach dem anderen mit seiner vorhergesagten Wirkung vorschlagen."
             tuning_proposal: "Die Einstellungen, die der Schritt ändern würde, erst nach einer Bestätigung geschrieben und dann gegen die Vorhersage nachgemessen."
 
@@ -393,6 +429,7 @@ editor:
 "Mag": "Betrag"
 "Measure": "Messen"
 "Measured": "Gemessen"
+"EQ phase (±180° on ±18 dB)": "EQ-Phase (±180° auf ±18 dB)"
 "Memorize keeps the live settings through a power cycle. Forget starts with the last recalled preset. The device does not report this value.": "Merken erhält die aktuellen Einstellungen beim Ausschalten. Vergessen startet mit dem zuletzt geladenen Preset. Das Gerät meldet diesen Wert nicht zurück."
 "Mic calibration": "Mikrofonkalibrierung"
 "Mic on input": "Mikrofon an Eingang"

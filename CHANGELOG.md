@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.31.0] - 2026-12-10
+
+### Added
+
+- Realtime analyzer tab: mic spectrum (RTA) and live transfer magnitude, phase and coherence against a reference input, with delay finder and polarity; FFT size, window, bands, averaging, ranges and traces set in the view; `/api/analyzer` start, stop and frame.
+- Link from the tuning wizard to the analyzer.
+- Auto EQ fit plot shows the phase of the fitted bands (`eq_phase`).
+
+### Changed
+
+- Every recording stops a running analyzer capture first.
+
 ## [1.30.1] - 2026-12-10
 
 ### Fixed

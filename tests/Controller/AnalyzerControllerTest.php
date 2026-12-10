@@ -1,0 +1,79 @@
+<?php
+
+namespace App\Tests\Controller;
+
+use App\Measurement\WavWriter;
+use Symfony\Bundle\FrameworkBundle\KernelBrowser;
+use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
+use Symfony\Component\Filesystem\Filesystem;
+
+/**
+ * The analyzer API without arecord: the tests write the capture's state and WAV file themselves.
+ */
+final class AnalyzerControllerTest extends WebTestCase
+{
+    private KernelBrowser $browser;
+    private string $directory;
+
+    protected function setUp(): void
+    {
+        $this->browser = self::createClient();
+        $directory = self::getContainer()->getParameter('sdwa5_dsp.analyzer_dir');
+        self::assertIsString($directory);
+        $this->directory = $directory;
+        (new Filesystem())->remove($directory);
+    }
+
+    public function testStatusWithoutACapture(): void
+    {
+        $status = $this->call('GET', '/api/analyzer');
+        self::assertFalse($status['running']);
+        self::assertSame('default', $status['devices'][0]['id']);
+    }
+
+    public function testAFrameNeedsARunningCapture(): void
+    {
+        self::assertArrayHasKey('error', $this->call('GET', '/api/analyzer/frame', expect: 409));
+    }
+
+    public function testStartRefusesTheSameInputTwice(): void
+    {
+        self::assertArrayHasKey('error', $this->call('POST', '/api/analyzer/start', ['mic' => 2, 'reference' => 2], 400));
+        self::assertArrayHasKey('error', $this->call('POST', '/api/analyzer/start', ['mic' => 'x'], 400));
+    }
+
+    public function testAFrameOfTheCapturedFile(): void
+    {
+        mkdir($this->directory, 0o775, true);
+        $reference = array_map(static fn (int $i): float => 0.5 * sin(2 * M_PI * 1000 * $i / 48000), range(0, 9999));
+        $mic = array_map(static fn (float $v): float => 0.25 * $v, $reference);
+        WavWriter::write($this->directory.'/live.wav', [$mic, $reference], 24, 48000);
+        file_put_contents($this->directory.'/state.json', json_encode([
+            'pid' => 999999999, 'device' => 'default', 'channels' => 2, 'mic' => 1, 'reference' => 2, 'started' => time(), 'seconds' => 60,
+        ]));
+
+        $frame = $this->call('GET', '/api/analyzer/frame?size=8192&window=hann&per_octave=6')['frame'];
+        self::assertFalse($frame['running']);
+        self::assertSame(\count($frame['freqs']), \count($frame['re']));
+        self::assertSame(0, $frame['delay']);
+        self::assertArrayHasKey('error', $this->call('GET', '/api/analyzer/frame?size=1000', expect: 400));
+
+        self::assertFalse($this->call('POST', '/api/analyzer/stop')['running']);
+        self::assertFileDoesNotExist($this->directory.'/state.json');
+    }
+
+    /**
+     * @param array<string, mixed>|null $body
+     *
+     * @return array<string, mixed>
+     */
+    private function call(string $method, string $uri, ?array $body = null, int $expect = 200): array
+    {
+        $this->browser->request($method, $uri, server: ['HTTP_X_SDWA5_DSP' => '1'], content: null === $body ? '' : (string) json_encode($body));
+        self::assertResponseStatusCodeSame($expect);
+        $data = json_decode((string) $this->browser->getResponse()->getContent(), true);
+        self::assertIsArray($data);
+
+        return $data;
+    }
+}

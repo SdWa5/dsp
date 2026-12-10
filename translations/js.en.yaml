@@ -356,3 +356,5 @@
 "Tuning page": "Tuning page"
 "%value% is no valid value for %setting%.": "%value% is no valid value for %setting%."
 "Predicting anew…": "Predicting anew…"
+"RMS %rms% dBFS": "RMS %rms% dBFS"
+"Delay found %found% ms, removed %removed% ms, polarity %polarity%": "Delay found %found% ms, removed %removed% ms, polarity %polarity%"

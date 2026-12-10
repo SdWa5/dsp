@@ -1,0 +1,104 @@
+/**
+ * The realtime analyzer's maths in the browser. The server sends per frame and band the mic power, the reference
+ * power and the cross spectrum conj(ref)·mic (re, im); here they are averaged over frames and turned into the
+ * spectrum (RTA), the transfer function H = Sxy / Sxx and the coherence |Sxy|² / (Sxx·Syy).
+ */
+
+const KEYS = ['mic', 'ref', 're', 'im'];
+
+/**
+ * Averages frames: "exp" weights the newest frame with alpha, "fixed" is the plain mean of the last count frames,
+ * "none" shows the newest alone. A frame with other bands (resolution changed) starts over.
+ */
+export class Averager {
+    constructor(mode = 'exp', alpha = 0.3, count = 8) {
+        Object.assign(this, { mode, alpha, count });
+        this.reset();
+    }
+
+    reset() {
+        this.frames = [];
+        this.average = null;
+    }
+
+    add(frame) {
+        if (this.average && this.average.freqs.length !== frame.freqs.length) {
+            this.reset();
+        }
+        if ('fixed' === this.mode) {
+            this.frames.push(frame);
+            this.frames.splice(0, Math.max(0, this.frames.length - this.count));
+            this.average = mean(this.frames);
+        } else if ('exp' === this.mode && this.average) {
+            const a = this.alpha;
+            const next = { freqs: frame.freqs };
+            for (const key of KEYS) {
+                next[key] = frame[key] && this.average[key] ? frame[key].map((v, i) => a * v + (1 - a) * this.average[key][i]) : frame[key];
+            }
+            this.average = next;
+        } else {
+            this.average = { freqs: frame.freqs, ...Object.fromEntries(KEYS.map((key) => [key, frame[key]])) };
+        }
+        return this.average;
+    }
+}
+
+function mean(frames) {
+    const last = frames[frames.length - 1];
+    const result = { freqs: last.freqs };
+    for (const key of KEYS) {
+        result[key] = frames.every((f) => f[key])
+            ? last[key].map((_, i) => frames.reduce((sum, f) => sum + f[key][i], 0) / frames.length)
+            : last[key];
+    }
+    return result;
+}
+
+const db = (power) => 10 * Math.log10(Math.max(power, 1e-20));
+
+/**
+ * The curves of an average: mic and ref spectrum in dBFS, and with a reference the transfer magnitude in dB, the
+ * phase in degrees (−180…180) and the coherence 0…1.
+ */
+export function derive(average) {
+    const result = { freqs: average.freqs, mic: average.mic.map(db), ref: null, magnitude: null, phase: null, coherence: null };
+    if (!average.ref || !average.re || !average.im) {
+        return result;
+    }
+    const cross = average.re.map((re, i) => re * re + average.im[i] * average.im[i]);
+    result.ref = average.ref.map(db);
+    result.magnitude = cross.map((c, i) => db(c / Math.max(average.ref[i] ** 2, 1e-40)));
+    result.phase = average.re.map((re, i) => (Math.atan2(average.im[i], re) * 180) / Math.PI);
+    result.coherence = cross.map((c, i) => Math.min(1, c / Math.max(average.ref[i] * average.mic[i], 1e-40)));
+    return result;
+}
+
+/** Samples to milliseconds at the capture rate. */
+export function delayMs(samples, rate = 48000) {
+    return (1000 * samples) / rate;
+}
+
+/** A log frequency, linear value plot area with configurable ranges. */
+export class Axes {
+    constructor(left, top, width, height, fLow, fHigh, vLow, vHigh) {
+        Object.assign(this, { left, top, width, height, fLow, fHigh, vLow, vHigh });
+    }
+
+    x(f) {
+        return this.left + (this.width * Math.log(f / this.fLow)) / Math.log(this.fHigh / this.fLow);
+    }
+
+    y(v) {
+        const clamped = Math.max(this.vLow, Math.min(this.vHigh, v));
+        return this.top + (this.height * (this.vHigh - clamped)) / (this.vHigh - this.vLow);
+    }
+}
+
+/** Gridline values from low to high in steps, for an axis. */
+export function ticks(low, high, step) {
+    const values = [];
+    for (let v = Math.ceil(low / step) * step; v <= high + 1e-9; v += step) {
+        values.push(Math.round(v * 1e6) / 1e6);
+    }
+    return values;
+}

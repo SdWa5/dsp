@@ -3,12 +3,13 @@ import { Controller } from '@hotwired/stimulus';
 import { api, store, history } from '../lib/device.js';
 import { channelLabel } from '../lib/channels.js';
 import { visibleChannels } from '../lib/channelview.js';
-import { drawGrid, Plot, prepare } from '../lib/eq.js';
+import { DEG_PER_DB, drawGrid, Plot, prepare } from '../lib/eq.js';
 
 const CURVES = [
     ['measured', '#9e9e9e', []],
     ['goal', '#ffffff', [6, 4]],
     ['eq', '#ffee58', []],
+    ['eq_phase', '#ffee58', [2, 3], DEG_PER_DB],
     ['after', '#69f0ae', []],
     ['verified', '#40c4ff', []],
 ];
@@ -374,13 +375,13 @@ export default class extends Controller {
         g.fillStyle = '#0008';
         g.fillRect(plot.left, plot.top, plot.x(low) - plot.left, plot.height);
         g.fillRect(plot.x(high), plot.top, plot.left + plot.width - plot.x(high), plot.height);
-        for (const [key, color, dash] of CURVES) {
-            const values = fit[key];
+        for (const [key, color, dash, perDb = 1] of CURVES) {
+            const values = fit[key]?.map((v) => v / perDb);
             if (!values) {
                 continue;
             }
             g.strokeStyle = color;
-            g.lineWidth = 'measured' === key ? 1.5 : 2;
+            g.lineWidth = 'measured' === key || 'eq_phase' === key ? 1.5 : 2;
             g.setLineDash(dash);
             g.beginPath();
             fit.freqs.forEach((f, i) => {

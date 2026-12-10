@@ -136,6 +136,13 @@ final class AutoEqControllerTest extends WebTestCase
         self::assertLessThan(-3, $bands[0]['db']);
         self::assertLessThan($fit['result']['rms_before'], $fit['result']['rms_after']);
         self::assertCount(\count($fit['result']['freqs']), $fit['result']['eq']);
+        self::assertCount(\count($fit['result']['freqs']), $fit['result']['eq_phase']);
+        // A cut leads above its centre frequency, so the phase is positive just above 1 kHz and within ±180
+        $above = array_search(true, array_map(static fn (float $f): bool => $f > $bands[0]['hz'] * 1.2, $fit['result']['freqs']), true);
+        self::assertGreaterThan(0, $fit['result']['eq_phase'][$above]);
+        foreach ($fit['result']['eq_phase'] as $degrees) {
+            self::assertLessThanOrEqual(180, abs($degrees));
+        }
 
         self::assertTrue($this->call('POST', '/api/autoeq/apply')['session']['applied']);
         $applied = $this->out1Peq();

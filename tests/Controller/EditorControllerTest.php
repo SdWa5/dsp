@@ -72,11 +72,11 @@ final class EditorControllerTest extends WebTestCase
     {
         $page = self::page();
         self::assertSame('t.racks 8x8 Matrix Editor', $page->filter('title')->text());
-        self::assertCount(25, $page->filter('section.page'));
-        self::assertCount(7, $page->filter('.tab'));
+        self::assertCount(26, $page->filter('section.page'));
+        self::assertCount(8, $page->filter('.tab'));
         // The changed-setting count stays hidden until the state arrives
-        self::assertCount(7, $page->filter('.tab > .tab__count[hidden]'));
-        self::assertCount(7, $page->filter('.tab > .tab__mark'));
+        self::assertCount(8, $page->filter('.tab > .tab__count[hidden]'));
+        self::assertCount(8, $page->filter('.tab > .tab__mark'));
         $changes = $page->filter('[data-display-section=changes] [data-controller=changeview]');
         self::assertCount(1, $changes->filter('input[data-changeview-target=marks]'));
         self::assertCount(1, $changes->filter('input[data-changeview-target=counts]'));

@@ -235,6 +235,9 @@ is the 8x8's own peak at 48 kHz, which the loopback walk of `sdwa5-dsp:filter-sh
 A boost has its poles at the band's frequency with the band's Q, so a band is wider than the RBJ peak of the
 same Q. Measure again after writing to verify the fit.
 
+The fit plot also draws the phase of the fitted bands together (`eq_phase`, degrees, ±180° on the ±18 dB
+scale), so the phase cost of a correction shows next to its magnitude.
+
 ## Measurements: `sdwa5-dsp:measure`
 
 `sdwa5-dsp:measure` plays the device's test tone on some outputs through the bridge, records inputs of the
@@ -413,6 +416,37 @@ own magnitude and phase. Each setting is then compared with the filter model in 
 the groups `timing`, `peq`, `hpf` and `lpf`, or single case ids such as `peak-1k,hpf-lk24`. The tone, the gains and
 every changed filter value are put back afterwards, also after Ctrl+C. The JSON in `var/measure/` keeps the points
 of every setting, and `tests/fixtures/filter-shapes.json` was taken from a walk of Out7 on 2026-09-30.
+
+## Realtime analyzer
+
+The editor tab Analyzer shows the spectrum of the mic input (RTA) and, with a reference input, the live transfer
+function mic/reference: magnitude, phase and coherence, with a delay finder and the polarity. The tuning wizard
+links to it.
+
+Start runs one detached `arecord` on the board into `var/analyzer/live.wav`, for at most 600 s
+(`App\Measurement\Analyzer`, state in `var/analyzer/state.json`). Every other recording stops it first
+(`RecorderFactory::create()`), so a take never finds the interface busy. While it runs, the page polls
+`GET /api/analyzer/frame`. Each poll reads the newest samples (`WavTail`) and returns one frame
+(`AnalyzerFrame`): per fractional-octave band the mic power, the reference power and the cross spectrum
+conj(ref)·mic, plus the delay of the cross correlation peak and its sign. The browser
+(`assets/lib/analyzer.js`) averages these sums and derives the curves, so the averaging changes without a new
+capture and a poll stays at ca. 120 bands. H = Sxy/Sxx, coherence |Sxy|²/(Sxx·Syy).
+
+Find delay takes the delay of the last frame and sends it with every poll; the server takes it out of the cross
+spectrum, so the phase shows what is left after the time of flight. The delay must be below half the FFT size.
+
+| Setting | Where | Values |
+|---|---|---|
+| FFT size, window, bands per octave | server, per poll | 4096 to 65536; hann, blackman-harris, flattop, rect; 1/3 to 1/48 |
+| Averaging | browser | exponential (weight of the newest), fixed count, none |
+| Update interval, frequency and level range, traces | browser | |
+
+| Call | Body | Answer |
+|---|---|---|
+| `GET /api/analyzer` | – | running, device, mic, reference, remaining s, capture devices |
+| `POST /api/analyzer/start` | `{"device", "mic", "reference"}`, reference null for the RTA alone | status |
+| `POST /api/analyzer/stop` | – | status |
+| `GET /api/analyzer/frame?size&window&per_octave&delay` | – | `{"frame": {freqs, mic, ref, re, im, delay, polarity, rms, running}}`, 409 without a capture |
 
 ## System tuning: `sdwa5-dsp:tune`
 
