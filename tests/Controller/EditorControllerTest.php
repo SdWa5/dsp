@@ -648,6 +648,19 @@ final class EditorControllerTest extends WebTestCase
         self::assertGreaterThan(150, $count);
     }
 
+    public function testEveryAnalyzerControlHasATooltip(): void
+    {
+        $page = self::page()->filter('section[data-page=analyzer]');
+        $controls = $page->filter('label, button');
+
+        self::assertGreaterThan(20, $controls->count());
+        $controls->each(function (Crawler $control): void {
+            $title = (string) $control->attr('title');
+            self::assertNotSame('', $title, $control->text());
+            self::assertStringNotContainsString('editor.analyzer.tip', $title);
+        });
+    }
+
     public function testEveryControllerAndActionExists(): void
     {
         $page = self::page();

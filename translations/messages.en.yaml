@@ -128,6 +128,28 @@ editor:
         t_phase: Transfer phase
         t_coh: Coherence
         open: Analyzer
+        tip:
+            device: "The ALSA capture device the analyzer records from. A measurement on the same interface takes it over and the analyzer follows that take."
+            mic: "Input number of the measurement mic, from 1."
+            reference: "Input that carries the played signal, e.g. a loopback of the output. Leave empty for the mic spectrum only."
+            start: "Start recording on the board for at most 10 minutes. Also resumes after a followed measurement ended."
+            stop: "Stop the analyzer's recording and its worker."
+            find_delay: "Remove the delay found between reference and mic, so the transfer phase shows the system rather than the travel time."
+            zero_delay: "Remove no delay."
+            size: "Samples per FFT. Larger gives finer low-frequency detail but reacts more slowly and costs more CPU on the board."
+            window: "Window of each FFT. Hann suits noise and music; flattop reads sine levels exactly; rect only for periodic test signals."
+            resolution: "Fractional-octave bands the spectrum is summed into. More bands show more detail and more noise."
+            averaging: "How frames are averaged in this browser: exponentially, over a fixed number of frames, or not at all."
+            alpha: "Weight of the newest frame in the exponential average. Smaller is calmer and slower."
+            count: "Number of frames in the fixed average."
+            interval: "How often the board computes a frame. Shorter reacts faster and costs more CPU."
+            freq: "Frequency range of both plots."
+            level: "Level range of the spectrum plot. The transfer magnitude has its 0 dB in the upper third."
+            t_mic: "Spectrum of the mic input."
+            t_ref: "Spectrum of the reference input."
+            t_mag: "Level of mic relative to reference: what the system does to the signal."
+            t_phase: "Phase of mic relative to reference, after the removed delay."
+            t_coh: "Coherence from 0 to 1: how much of the mic follows the reference. Below about 0.8 the transfer curves are unreliable."
     tuning:
         setup: Setup
         rig: Rig

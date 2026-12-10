@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.33.3] - 2026-12-10
+
+### Added
+
+- Tooltips on every Analyzer control (en, de).
+
+### Fixed
+
+- Analyzer restart while running: stop waits until the old capture released the interface.
+
 ## [1.33.2] - 2026-12-10
 
 ### Fixed
