@@ -49,3 +49,4 @@ html{scroll-padding-top:56px}
 .md pre:has(> code.language-mermaid){background:none}
 .md h2{margin-top:1.6em}.md > h2:first-child{margin-top:0}
 img{max-width:100%;height:auto}
+.export{display:flex;gap:6px;margin:6px 0 12px;font-size:13px}.export button,.export select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:2px 8px;cursor:pointer}.export button:hover{border-color:var(--acc)}@media print{.export{display:none}}

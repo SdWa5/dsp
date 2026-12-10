@@ -11,10 +11,11 @@ digraph rig {
         "column 3" [label=<<B>Processor</B>>, shape=plaintext, fontsize=12];
         "column 4" [label=<<B>AD/DA converter</B>>, shape=plaintext, fontsize=12];
         "column 5" [label=<<B>Amplifier</B>>, shape=plaintext, fontsize=12];
-        "column 6" [label=<<B>Transducer</B>>, shape=plaintext, fontsize=12];
-        "column 7" [label=<<B>Acoustics</B>>, shape=plaintext, fontsize=12];
+        "column 6" [label=<<B>Speaker crossover</B>>, shape=plaintext, fontsize=12];
+        "column 7" [label=<<B>Transducer</B>>, shape=plaintext, fontsize=12];
+        "column 8" [label=<<B>Acoustics</B>>, shape=plaintext, fontsize=12];
     }
-    "column 0" -> "column 1" -> "column 2" -> "column 3" -> "column 4" -> "column 5" -> "column 6" -> "column 7" [style=invis, weight=1000];
+    "column 0" -> "column 1" -> "column 2" -> "column 3" -> "column 4" -> "column 5" -> "column 6" -> "column 7" -> "column 8" [style=invis, weight=1000];
 
     "vim3" [label=<Khadas VIM3>];
     "xdj" [label=<Pioneer XDJ-RR>];
@@ -31,7 +32,7 @@ digraph rig {
     "flexy" [label=<12 × Flexy<BR/>1.80 kW, 8 Ω each>];
     "skram" [label=<2 × SKRAM<BR/>1.80 kW, 8 Ω each>];
     "a18" [label=<6 × Achenbach 18<BR/>1.00 kW, 8 Ω each>];
-    "tec" [label=<2 × Tecnare M2122<BR/>1.55 kW each<BR/>LF 4 Ω, HF 8 Ω>];
+    "tec" [label=<2 × Tecnare M2122<BR/>1.55 kW each>];
     "mics" [label=<2 × Behringer<BR/>ECM8000>];
     "room" [label=<Room, indoor<BR/>MARK Salzburg>];
 
@@ -44,9 +45,10 @@ digraph rig {
     { rank=same; "column 4"; "umc"; }
     { rank=same; "column 5"; "mm13"; "mm4"; "a18amp"; "tip"; }
     "mm13" -> "mm4" -> "a18amp" -> "tip" [style=invis];
-    { rank=same; "column 6"; "flexy"; "skram"; "a18"; "tec"; "mics"; }
+    { rank=same; "column 6"; }
+    { rank=same; "column 7"; "flexy"; "skram"; "a18"; "tec"; "mics"; }
     "flexy" -> "skram" -> "a18" -> "tec" -> "mics" [style=invis];
-    { rank=same; "column 7"; "room"; }
+    { rank=same; "column 8"; "room"; }
 
     "xdj" -> "mixer" [tailport=e, headport=w];
     "turntables" -> "mixer" [tailport=e, headport=w];

@@ -1,9 +1,10 @@
 # MARK Salzburg patch of 2026-09-19 with the Achenbach 18 on OUT8. Drawn by bin/console sdwa5-dsp:render-routing.
 title: MARK Salzburg
-columns: [Computer, Source, Mixer, Processor, AD/DA converter, Amplifier, Transducer, Acoustics]
+columns: [Computer, Source, Mixer, Processor, AD/DA converter, Amplifier, Speaker crossover, Transducer, Acoustics]
 
 frames:
   vim3: {label: Khadas VIM3, column: Computer}
+  tec: {label: "2 × Tecnare M2122\n1.55 kW each", column: Transducer}
 
 nodes:
   bridge: {label: "sdwa5-dsp\nbridge", column: Computer, frame: vim3}
@@ -22,7 +23,11 @@ nodes:
   flexy: {label: "12 × Flexy\n1.80 kW, 8 Ω each", column: Transducer}
   skram: {label: "2 × SKRAM\n1.80 kW, 8 Ω each", column: Transducer}
   a18: {label: "6 × Achenbach 18\n1.00 kW, 8 Ω each", column: Transducer}
-  tec: {label: "2 × Tecnare M2122\n1.55 kW each\nLF 4 Ω, HF 8 Ω", column: Transducer}
+  tecin: {label: "NL4 input", column: Speaker crossover, frame: tec}
+  tecx: {label: "passive crossover\n6.5 kHz, 8 Ω", column: Speaker crossover, frame: tec}
+  teclf: {label: "LF, 4 Ω", column: Transducer, frame: tec}
+  tecmf: {label: "MF", column: Transducer, frame: tec}
+  techf: {label: "HF", column: Transducer, frame: tec}
   mics: {label: "2 × Behringer\nECM8000", column: Transducer}
   room: {label: "Room, indoor\nMARK Salzburg", column: Acoustics}
 
@@ -43,6 +48,10 @@ links:
   - {from: a18amp, to: a18, label: 6.00 kW}
   - {from: flexy, to: room}
   - {from: skram, to: room}
+  - {from: tecin, to: teclf, label: 1±}
+  - {from: tecin, to: tecx, label: 2±}
+  - {from: tecx, to: tecmf}
+  - {from: tecx, to: techf}
   - {from: tec, to: room}
   - {from: a18, to: room}
   - {from: room, to: mics}

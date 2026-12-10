@@ -1542,7 +1542,8 @@ bins of both solo shots. Its verdict uses third-octave bands in the evaluated ra
 dots against the acceptance band, the prediction ± 1 dB after the band level offset, with a zoom chart.</p>
 <p>The repeatability and cut charts smooth magnitude to 1/12 octave from the 1/48-octave points and fade the range
 outside the evaluation. The zoom charts show the evaluated range. Each chart has a result, a reading guide and
-a folded method. A <code>geometry-&lt;prefix&gt;.json</code> beside the takes provides the tape-measure prediction for that
+a folded method, and a toolbar that downloads it as SVG or PNG, or copies it as PNG, in the light or dark
+theme. A <code>geometry-&lt;prefix&gt;.json</code> beside the takes provides the tape-measure prediction for that
 position, such as <code>geometry-p2.json</code> for <code>p2-*</code>. Arrivals subtracts that prediction from the measurements.</p>
 <p>Regenerate both pages after changing the fixtures or Markdown:</p>
 <pre><code class="language-bash">ddev exec bin/console sdwa5-dsp:session-report tests/fixtures/home-bose tests/fixtures/home-bose-b --out=docs/home-sessions.html

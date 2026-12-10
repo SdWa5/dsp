@@ -12,10 +12,11 @@ digraph rig {
         "column 4" [label=<<B>System processor</B>>, shape=plaintext, fontsize=12];
         "column 5" [label=<<B>AD/DA converter</B>>, shape=plaintext, fontsize=12];
         "column 6" [label=<<B>Amplifier</B>>, shape=plaintext, fontsize=12];
-        "column 7" [label=<<B>Transducer</B>>, shape=plaintext, fontsize=12];
-        "column 8" [label=<<B>Acoustics</B>>, shape=plaintext, fontsize=12];
+        "column 7" [label=<<B>Speaker crossover</B>>, shape=plaintext, fontsize=12];
+        "column 8" [label=<<B>Transducer</B>>, shape=plaintext, fontsize=12];
+        "column 9" [label=<<B>Acoustics</B>>, shape=plaintext, fontsize=12];
     }
-    "column 0" -> "column 1" -> "column 2" -> "column 3" -> "column 4" -> "column 5" -> "column 6" -> "column 7" -> "column 8" [style=invis, weight=1000];
+    "column 0" -> "column 1" -> "column 2" -> "column 3" -> "column 4" -> "column 5" -> "column 6" -> "column 7" -> "column 8" -> "column 9" [style=invis, weight=1000];
 
     "sdwa5" [label=<SdWa5>];
     "psl" [label=<PSL>];
@@ -37,7 +38,8 @@ digraph rig {
     { rank=same; "column 5"; }
     { rank=same; "column 6"; }
     { rank=same; "column 7"; }
-    { rank=same; "column 8"; "room"; }
+    { rank=same; "column 8"; }
+    { rank=same; "column 9"; "room"; }
 
     "sdwa5" -> "djmix" [constraint=false, tailport=w, headport=e];
     "turntables" -> "djmix" [tailport=e, headport=w];

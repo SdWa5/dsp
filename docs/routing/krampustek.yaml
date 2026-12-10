@@ -1,6 +1,6 @@
 # Krampustek 2026-12-19 with PSL and Innschleife. Drawn by bin/console sdwa5-dsp:render-routing.
 title: Krampustek 2026-12-19
-columns: [Computer, Source, Mixer, Processor, System processor, AD/DA converter, Amplifier, Transducer, Acoustics]
+columns: [Computer, Source, Mixer, Processor, System processor, AD/DA converter, Amplifier, Speaker crossover, Transducer, Acoustics]
 
 frames:
   sdwa5: {label: SdWa5, column: System processor, style: system, color: "#257de0"}
@@ -9,6 +9,7 @@ frames:
   soundcraft: {label: "Soundcraft mixer, PSL stagebox", parent: psl, column: Processor}
   pslamps: {label: PSL DSP amplifiers, parent: psl, column: Amplifier}
   inn: {label: Innschleife, column: System processor, style: system}
+  tec: {label: "2 × Tecnare M2122\n1.55 kW each", parent: sdwa5, column: Transducer}
 
 nodes:
   bridge: {label: "sdwa5-dsp\nbridge", column: Computer, frame: vim3}
@@ -36,7 +37,11 @@ nodes:
   psltop: {label: "2 × Concert Audio EF 6\ntop", column: Transducer, frame: psl}
   flexy: {label: "12 × Flexy\n1.80 kW, 8 Ω each", column: Transducer, frame: sdwa5}
   skram: {label: "2 × SKRAM\n1.80 kW, 8 Ω each", column: Transducer, frame: sdwa5}
-  tec: {label: "2 × Tecnare M2122\n1.55 kW each\nLF 4 Ω, HF 8 Ω", column: Transducer, frame: sdwa5}
+  tecin: {label: "NL4 input", column: Speaker crossover, frame: tec}
+  tecx: {label: "passive crossover\n6.5 kHz, 8 Ω", column: Speaker crossover, frame: tec}
+  teclf: {label: "LF, 4 Ω", column: Transducer, frame: tec}
+  tecmf: {label: "MF", column: Transducer, frame: tec}
+  techf: {label: "HF", column: Transducer, frame: tec}
   mics: {label: "2 × Behringer\nECM8000", column: Transducer, frame: sdwa5}
   innsub: {label: "4 × WSX 18, 4 × SBH 18\n4 × EV Kicker 15\nsub", column: Transducer, frame: inn}
   inntop: {label: "2 × Turbosound TMS-2\n1 × TMS-4\ntop", column: Transducer, frame: inn}
@@ -74,6 +79,10 @@ links:
   - {from: tip, to: tec, label: "3.10 kW\nch 1+2 L, 3+4 R\none NL4 each"}
   - {from: flexy, to: room}
   - {from: skram, to: room}
+  - {from: tecin, to: teclf, label: 1±}
+  - {from: tecin, to: tecx, label: 2±}
+  - {from: tecx, to: tecmf}
+  - {from: tecx, to: techf}
   - {from: tec, to: room}
   - {from: room, to: mics}
   - {from: mics, to: umc, label: "IN1, IN2"}

@@ -45,7 +45,7 @@ digraph rig {
 
     "bridge" -> "rig" [tailport=e, headport=w, label=<state>, style=dashed];
     "src" -> "rig" [tailport=e, headport=w];
-    "rig" -> "play" [tailport=e, headport=w, label=<Out1, Out2<BR/>to ch 1, ch 2>];
+    "rig" -> "play" [tailport=e, headport=w, label=<OUT1, OUT2<BR/>to ch 1, ch 2>];
     "play" -> "amp" [tailport=e, headport=w, label=<ch 1, ch 2<BR/>to AV/AUX>];
     "amp" -> "spkl" [tailport=e, headport=w, label=<left>];
     "amp" -> "spkr" [tailport=e, headport=w, label=<right>];

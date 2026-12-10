@@ -762,7 +762,8 @@ dots against the acceptance band, the prediction ± 1 dB after the band level of
 
 The repeatability and cut charts smooth magnitude to 1/12 octave from the 1/48-octave points and fade the range
 outside the evaluation. The zoom charts show the evaluated range. Each chart has a result, a reading guide and
-a folded method. A `geometry-<prefix>.json` beside the takes provides the tape-measure prediction for that
+a folded method, and a toolbar that downloads it as SVG or PNG, or copies it as PNG, in the light or dark
+theme. A `geometry-<prefix>.json` beside the takes provides the tape-measure prediction for that
 position, such as `geometry-p2.json` for `p2-*`. Arrivals subtracts that prediction from the measurements.
 
 Regenerate both pages after changing the fixtures or Markdown:

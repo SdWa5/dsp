@@ -6,7 +6,9 @@ A box is a device or a function, a solid arrow carries audio and a dashed arrow 
 one device type, named under the diagram, so a box of the same purpose sits in the same place in every diagram,
 and the signal goes out along the top and comes back along the bottom. A device whose parts are drawn is a frame
 with its name in italics, a control link ends at the device, and a frame with a bold name holds the devices of
-one system. Each rig comes in one view per frame depth, from all devices to every frame collapsed into one box.
+one system. Arrow labels name the output and input IDs, 8x8 ports in upper case (`OUT3`, `IN5`), and the
+Tecnare frame shows its NL4 input, pins 1± to the woofer and 2± through the passive 6.5 kHz crossover to MF and
+HF. Each rig comes in one view per frame depth, from all devices to every frame collapsed into one box.
 The diagrams are drawn from `docs/routing/<rig>.yaml`; after an edit run
 `ddev exec bin/console sdwa5-dsp:render-routing`, then `ddev exec bin/console sdwa5-dsp:render-docs`, which
 renders this page as `routing.html`. Each view folds; the first of each rig is open, and a click on a diagram
@@ -114,9 +116,9 @@ stays home. The rest is the MARK Salzburg patch above.
 
 ![Krampustek 2026-12-19, all devices](routing/krampustek-full.svg)
 
-#### Khadas VIM3, Soundcraft and PSL DSP amplifiers collapsed
+#### Khadas VIM3, Soundcraft, PSL DSP amplifiers and Tecnare collapsed
 
-![Krampustek 2026-12-19, Khadas VIM3, Soundcraft and PSL DSP amplifiers collapsed](routing/krampustek-level-1.svg)
+![Krampustek 2026-12-19, Khadas VIM3, Soundcraft, PSL DSP amplifiers and Tecnare collapsed](routing/krampustek-level-1.svg)
 
 #### Frames collapsed
 
