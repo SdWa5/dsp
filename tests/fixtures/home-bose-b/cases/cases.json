@@ -1,0 +1,20 @@
+[
+    {
+        "case": "A4",
+        "plant": "Out2 inverted",
+        "align": "a4-align",
+        "verify": "a4-verify"
+    },
+    {
+        "case": "A5",
+        "plant": "Out2 12 samples late",
+        "align": "a5-align",
+        "verify": "a5-verify"
+    },
+    {
+        "case": "A4+A5",
+        "plant": "Out2 inverted and 12 samples late",
+        "align": "a4a5-align",
+        "verify": "a4a5-verify"
+    }
+]

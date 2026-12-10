@@ -45,6 +45,8 @@ final class SessionReportCommand extends Command
             'setup' => $report->setup(),
             'dirs' => (array) $input->getArgument('dirs'),
         ]);
+        // The SVG renderer emits spaces on otherwise empty lines.
+        $html = preg_replace('/^[ \t]+$/m', '', $html) ?? $html;
         if (false === file_put_contents($out, $html)) {
             throw new \RuntimeException(\sprintf('Cannot write %s.', $out));
         }

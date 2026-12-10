@@ -24,7 +24,7 @@ final class SessionReportCommandTest extends KernelTestCase
         }
 
         self::assertSame(Command::SUCCESS, $status);
-        foreach (['A2 repeatability', 'A3 planted cut', 'Arrivals', 'Align per take', 'Mic channels'] as $title) {
+        foreach (['A2 repeatability', 'A3 planted cut', 'Arrivals', 'Fake 2-way', 'Align per take', 'Verify per case', 'Mic channels'] as $title) {
             self::assertStringContainsString($title, $html);
         }
         self::assertStringContainsString('Every take played periodic pink noise', $html);
@@ -33,7 +33,7 @@ final class SessionReportCommandTest extends KernelTestCase
             self::assertStringContainsString($name, $html);
         }
         // A2, A3 and Mic channels draw their zoom chart inside the same SVG
-        self::assertSame(6, substr_count($html, '<svg'));
+        self::assertSame(7, substr_count($html, '<svg'));
         self::assertDoesNotMatchRegularExpression('/\b(NAN|INF)\b/', $html);
         // result lines equal the hand table of docs/measurements.md
         $results = [];
@@ -47,8 +47,8 @@ final class SessionReportCommandTest extends KernelTestCase
         self::assertStringContainsString('within 0.22 dB', $results['cut']);
         self::assertStringContainsString(': pass,', $results['cut']);
         self::assertStringContainsString('headset 0.996 to 0.999', $results['mic-channels']);
-        // the page top and each of the five sections fold their method
-        self::assertSame(6, substr_count($html, '<details class="method">'));
+        // The page top and every section fold their method.
+        self::assertSame(8, substr_count($html, '<details class="method">'));
 
         $align = explode('id="align"', $html)[1];
         $align = explode('<section', $align)[0];
@@ -109,6 +109,7 @@ final class SessionReportCommandTest extends KernelTestCase
         // c1-xo-2 without the onset of Out1, as a shot whose arrival is lost
         $lost = json_decode((string) file_get_contents('tests/fixtures/home-bose/c1-xo-2.json'), true, flags: \JSON_THROW_ON_ERROR);
         $lost['shots'][0]['transfer']['onset'] = null;
+        $lost['align'] = null;
         file_put_contents("$dir/c1-xo-2.json", json_encode($lost, \JSON_THROW_ON_ERROR));
         $out = "$dir/out.html";
 
@@ -124,6 +125,31 @@ final class SessionReportCommandTest extends KernelTestCase
         $align = explode('<section', explode('id="align"', $html)[1])[0];
         self::assertSame(1, substr_count($align, '<circle'));
         self::assertStringContainsString('c1-xo-2: no clear arrival', $align);
+    }
+
+    public function testSessionBUsesStoredSolutionsAndFullBinPredictions(): void
+    {
+        $out = sys_get_temp_dir().'/sdwa5-dsp-session-b-'.bin2hex(random_bytes(4)).'.html';
+
+        try {
+            $status = $this->tester()->execute(['dirs' => ['tests/fixtures/home-bose-b'], '--out' => $out]);
+            $html = (string) file_get_contents($out);
+        } finally {
+            @unlink($out);
+        }
+
+        self::assertSame(Command::SUCCESS, $status);
+        $align = explode('<section', explode('id="align"', $html)[1])[0];
+        self::assertSame(10, substr_count($align, '<circle'));
+        self::assertStringContainsString('of the mean +0.6', $align);
+        self::assertStringContainsString('of the mean −2.1', $align);
+        self::assertStringNotContainsString('fill="#d9822b"', $align);
+
+        $verify = explode('<section', explode('id="verify"', $html)[1])[0];
+        self::assertSame(3, substr_count($verify, '<svg'));
+        self::assertStringContainsString('A4 pass, worst 0.91 dB at 4 kHz', $verify);
+        self::assertStringContainsString('A5 fail, worst 1.34 dB at 1.6 kHz', $verify);
+        self::assertStringContainsString('A4+A5 pass, worst 0.85 dB at 2 kHz', $verify);
     }
 
     public function testDirectoryWithoutTakesFails(): void

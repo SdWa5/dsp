@@ -37,6 +37,14 @@ final class Align
         return self::solve(ComplexResponse::fromTransfer($a), ComplexResponse::fromTransfer($b), (float) ($a->onset - $b->onset), rate: $a->rate);
     }
 
+    /** Sum the two ways after applying the proposed whole-sample shift and polarity to B. */
+    public static function predictedSum(ComplexResponse $a, ComplexResponse $b, int $shift, bool $invert): ComplexResponse
+    {
+        $shifted = $b->delayed($shift);
+
+        return $a->plus($invert ? $shifted->inverted() : $shifted);
+    }
+
     /**
      * @param float $hintSamples where B probably belongs relative to A, e.g. the difference of their arrivals
      *

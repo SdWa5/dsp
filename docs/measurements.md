@@ -738,7 +738,7 @@ the right box, a high-pass, both LK-24 at frequency index 210 (2520 Hz). Only ar
 play, so only there do their delay and polarity decide whether the sum stays flat. The crossover lies inside the
 1 to 8 kHz the headset mic hears.
 
-![Fake 2-way of the home rig: Out1 low-pass and Out2 high-pass, LK-24 at 2520 Hz, both −6 dB there, their sum flat at 0 dB](fake-two-way.svg)
+The [Fake 2-way chart](home-sessions.html#two-way) on Session plots shows both filters and their flat sum.
 
 ```bash
 ddev exec bin/sdwa5-dsp tune set outputs.0.peq.0.type=0 outputs.0.peq.0.freq=210 outputs.0.peq.0.q=10 \
@@ -750,15 +750,21 @@ tools/take-fixture.sh tests/fixtures/home-bose var/tuning/a3-cut.json
 ```
 
 The derived JSON of all 17 takes is in `tests/fixtures/home-bose/`, and `HomeBoseTest` checks it.
-[Session plots](home-sessions.html) plots them: repeatability, the planted cut, the arrivals by onset and
-by peak, and the align solution per take. Frequency responses are smoothed to 1/12 octave from the 1/48-octave
-points of each shot and drawn from 20 Hz to 20 kHz, faded outside the evaluated range; the line is the mean in dB of the takes, the band
-their ±1 SD band (sample standard deviation, n − 1), and a zoom chart under each shows the evaluated range. The
-pass marks stay on third-octave bands. Each chart has its result line above it, computed from the fixtures with the rules of `HomeBoseTest`, a reading guide below it and its method folded. A `geometry-<prefix>.json` beside the takes holds the rig of a second mic position, such as `geometry-p2.json` for the takes `p2-*`, and Arrivals subtracts each take's own prediction. Align draws a 95 % prediction band per take group of three or more runs. It is generated, so it is regenerated after new fixtures instead of
-edited, and so is the HTML of this page after an edit of its source:
+[Session plots](home-sessions.html) shows repeatability, the planted cut, arrivals, the fake 2-way filter
+responses, align solutions, verification by case and microphone coherence. Align uses the solution computed
+from all FFT bins when the take was recorded or re-analysed. Groups of three or more takes get a 95 % prediction
+band. Verification compares the measured sum after applying the correction with the prediction from the full
+bins of both solo shots. Its verdict uses third-octave bands in the evaluated range.
+
+The repeatability and cut charts smooth magnitude to 1/12 octave from the 1/48-octave points and fade the range
+outside the evaluation. The zoom charts show the evaluated range. Each chart has a result, a reading guide and
+a folded method. A `geometry-<prefix>.json` beside the takes provides the tape-measure prediction for that
+position, such as `geometry-p2.json` for `p2-*`. Arrivals subtracts that prediction from the measurements.
+
+Regenerate both pages after changing the fixtures or Markdown:
 
 ```bash
-ddev exec bin/console sdwa5-dsp:session-report tests/fixtures/home-bose --out=docs/home-sessions.html
+ddev exec bin/console sdwa5-dsp:session-report tests/fixtures/home-bose tests/fixtures/home-bose-b --out=docs/home-sessions.html
 ddev exec bin/console sdwa5-dsp:render-docs
 ```
 
@@ -833,5 +839,6 @@ Run 2 (align 1.19.4, mode Q) at R1 (92/86/85) and R2 (88/92/84), night level:
   centres changed by 10 cm. The tape limits the absolute prediction, not align.
 - The silent 0.5 s lead of each take gives the background noise of the same take: 7 to 14 dB per octave at the
   crossing, 5 to 7 dB less at the night level. A bumped boom muted the headset twice, which `check` showed as dead.
-- The session plots re-solve align on the 1/48-octave points of the takes, not on all bins as the wizard does, so
-  there one take per group lands on the inverted near-tie (TODO).
+- The plotted gate delays match the full-bin solutions above. On the 1 dB verification criterion, A4 passed
+  (0.91 dB at 4 kHz), A5 failed (1.34 dB at 1.6 kHz), and A4+A5 passed (0.85 dB at 2 kHz). The Mark column
+  judges whether each case met its own test objective.
