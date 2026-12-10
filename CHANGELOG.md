@@ -17,6 +17,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Analyzer resets the removed delay when the followed take or reference changes.
 
+## [1.35.0] - 2026-12-10
+
+### Added
+
+- Session report section "Crossover and alignment": crossover, planted polarity flip and planted delay with their
+  `phase` and `align` fixes, 3 takes each, mean with ±1 SD band and zoom; fixtures `tests/fixtures/home-crossover/`.
+- TODO items: 4-channel crossover, `tune set` range checks, `tune revert` of `set` values, `check` and `align` at
+  low SNR.
+
+### Changed
+
+- Speaker and mic matrix: ±1 SD band and zoom per mic; Bose and All sets retaken with background noise and SNR;
+  Bose × headset from `bose-headset-1..3`.
+- `docs/measurements.md`: matrix table with SNR at 1 kHz, new crossover and alignment section.
+
 ## [1.34.0] - 2026-12-10
 
 ### Added

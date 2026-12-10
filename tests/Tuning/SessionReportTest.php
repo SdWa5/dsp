@@ -112,9 +112,29 @@ final class SessionReportTest extends TestCase
         self::assertNull($matrix['note']);
         self::assertSame(['Headset mic', 'Built-in mic'], array_column($matrix['panels'] ?? [], 'title'));
         foreach ($matrix['panels'] ?? [] as $panel) {
+            // the main chart and the zoom group below it
             self::assertStringContainsString('<svg', $panel['svg']);
+            self::assertStringContainsString('<g transform="translate(0 ', $panel['svg']);
         }
-        self::assertSame('All speakers over the Bose alone at 1 to 4 kHz: headset mic +8.4 dB, built-in mic +20.0 dB.', $matrix['result']);
+        self::assertSame('All speakers over the Bose alone at 1 to 4 kHz: headset mic +7.7 dB, built-in mic +21.2 dB.', $matrix['result']);
+    }
+
+    public function testCrossoverPlotsOnePanelPerTest(): void
+    {
+        $sections = array_column((new SessionReport([\dirname(__DIR__).'/fixtures/home-crossover']))->sections(), null, 'id');
+        $crossover = $sections['crossover'];
+        self::assertNull($crossover['note']);
+        self::assertSame(['Crossover', 'Polarity', 'Delay'], array_column($crossover['panels'] ?? [], 'title'));
+        foreach ($crossover['panels'] ?? [] as $panel) {
+            self::assertStringContainsString('<g transform="translate(0 ', $panel['svg']);
+        }
+        self::assertSame('Sum at 1 to 4 kHz against the crossover alone: polarity flip −1.8 dB, fixed +0.2 dB; delay −0.2 dB, fixed +0.0 dB.', $crossover['result']);
+    }
+
+    public function testCrossoverNotesMissingTakes(): void
+    {
+        $sections = array_column((new SessionReport([\dirname(__DIR__).'/fixtures/home-matrix']))->sections(), null, 'id');
+        self::assertSame('No crossover takes in these directories.', $sections['crossover']['note']);
     }
 
     public function testSpeakerMicMatrixNotesMissingTakes(): void
