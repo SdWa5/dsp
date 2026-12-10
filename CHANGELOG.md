@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- TODO: realtime analyzer (FFT frequency and phase response, spectrum analyser) raised to a section of its own
+  at very high priority
 - Routing graphs: measurement mics in a Mic column after the amplifiers.
 
 ### Fixed
