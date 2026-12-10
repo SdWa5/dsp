@@ -127,6 +127,7 @@ final class SessionReport
             $this->micChannels(),
             $this->notebookSpeakers(),
             $this->speakerMicMatrix(),
+            SessionNoise::section($this->takes),
         ];
     }
 

@@ -12,11 +12,13 @@ use App\Measurement\Transfer;
 final readonly class TakeSet
 {
     /**
-     * @param non-empty-list<Shot>     $shots
-     * @param non-empty-list<Transfer> $transfers one per shot
-     * @param non-empty-list<Levels>   $levels    the recorded mic channel per shot
-     * @param list<string>             $warnings
-     * @param array<string, string>    $files     recording, playback and JSON paths
+     * @param non-empty-list<Shot>                    $shots
+     * @param non-empty-list<Transfer>                $transfers one per shot
+     * @param non-empty-list<Levels>                  $levels    the recorded mic channel per shot
+     * @param list<string>                            $warnings
+     * @param array<string, string>                   $files     recording, playback and JSON paths
+     * @param list<array{hz: float, db: float}>|null  $noise     octave levels of the silent lead, see Snr; null for takes without
+     * @param list<list<array{hz: float, db: float}>> $snr       per shot, signal minus noise per octave; empty without noise
      */
     public function __construct(
         public array $shots,
@@ -24,6 +26,8 @@ final readonly class TakeSet
         public array $levels,
         public array $warnings = [],
         public array $files = [],
+        public ?array $noise = null,
+        public array $snr = [],
     ) {
     }
 
@@ -46,7 +50,11 @@ final readonly class TakeSet
      */
     public static function fromArray(array $data): self
     {
-        $shots = $transfers = $levels = [];
+        $shots = $transfers = $levels = $snr = [];
+        $octaves = static fn (mixed $list): array => array_map(
+            static fn (array $o): array => ['hz' => (float) $o['hz'], 'db' => (float) $o['db']],
+            array_values(array_filter((array) $list, 'is_array')),
+        );
         foreach ((array) ($data['shots'] ?? []) as $shot) {
             if (!\is_array($shot) || !\is_array($shot['transfer'] ?? null) || !\is_array($shot['points'] ?? null) || !\is_array($shot['levels'] ?? null)) {
                 throw new \InvalidArgumentException('A shot of the take misses its transfer, points or levels.');
@@ -82,6 +90,9 @@ final readonly class TakeSet
                 isset($t['onset']) ? (int) $t['onset'] : null,
             );
             $l = $shot['levels'];
+            if (\is_array($shot['snr'] ?? null)) {
+                $snr[] = $octaves($shot['snr']);
+            }
             $levels[] = new Levels((float) ($l['rms'] ?? Levels::FLOOR), (float) ($l['peak'] ?? Levels::FLOOR), (int) ($l['clipped'] ?? 0), (int) ($l['samples'] ?? 0));
         }
         if ([] === $shots) {
@@ -94,6 +105,8 @@ final readonly class TakeSet
             $levels,
             array_values(array_map(strval(...), (array) ($data['warnings'] ?? []))),
             array_filter((array) ($data['files'] ?? []), 'is_string'),
+            \is_array($data['noise'] ?? null) ? $octaves($data['noise']) : null,
+            \count($snr) === \count($shots) ? $snr : [],
         );
     }
 
@@ -124,9 +137,10 @@ final readonly class TakeSet
                 'relative_delay_ms' => null === ($ms = $this->relativeDelayMs($k)) ? null : round($ms, 4),
                 'transfer' => $this->transfers[$k]->toArray(),
                 'points' => $this->transfers[$k]->points(),
-            ];
+            ] + (isset($this->snr[$k]) ? ['snr' => $this->snr[$k]] : []);
         }
 
-        return ['rate' => $this->transfers[0]->rate, 'shots' => $shots, 'warnings' => $this->warnings, 'files' => $this->files];
+        return ['rate' => $this->transfers[0]->rate, 'shots' => $shots, 'warnings' => $this->warnings, 'files' => $this->files]
+            + (null === $this->noise ? [] : ['noise' => $this->noise]);
     }
 }

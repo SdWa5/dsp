@@ -235,12 +235,13 @@ final class TuneCommand extends Command implements SignalableCommandInterface
             }
         }
         $result = $tuning->check($expect, $progress);
-        $io->table(['Output', 'RMS', 'Coherent', 'Polarity', 'Delay', 'Flags'], array_map(static fn (array $row): array => [
+        $io->table(['Output', 'RMS', 'Coherent', 'Polarity', 'Delay', 'SNR', 'Flags'], array_map(static fn (array $row): array => [
             $row['output'],
             \sprintf('%.1f dBFS', $row['rms']),
             $row['coherent'],
             $row['polarity'],
             null === $row['delayMs'] ? '–' : \sprintf('%.3f ms', $row['delayMs']),
+            null === $row['snr'] ? '–' : \sprintf('%.1f dB', $row['snr']),
             [] === $row['flags'] ? 'ok' : implode(', ', $row['flags']),
         ], $result['rows']));
 

@@ -336,11 +336,6 @@ also postponed. Any additional form proven to need a connection belongs here.
   per-mic traces of the two-mic capture, stored takes and predictions as overlays, and target curves. Everything
   is configurable in the view: FFT size, window, averaging (exponential or fixed count), smoothing, band
   resolution, frequency and level range, and which traces show (ca. 6 Stunden)
-- (proposal) Background noise from every take: the lead before the first shot (`LaptopRig::LEAD`, 0.5 s) is
-  silent, so the noise of the same take and conditions comes for free. Store the SNR per octave or third
-  octave in the take, show it in `check` (warn below ca. 10 dB around a crossing) and on the session plots.
-  Session B run 2 measured 7 to 14 dB per octave at the 2.5 kHz crossing with the headset mic, 5 to 7 dB less at
-  the night level (probe `var/tuning/snr-probe.py`, not committed) (ca. 1 Stunde)
 - (proposal) Generate the home rig drawing from the geometry fixture. `docs/home-rig.html` is drawn by hand on
   2026-12-08 and drifts whenever a reading changes. `sdwa5-dsp:rig-geometry --svg` renders the top and side view
   from `tests/fixtures/home-bose/geometry.json`, and `--sweep` reports the first reflection over a grid of mic

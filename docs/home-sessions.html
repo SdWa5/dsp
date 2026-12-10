@@ -740,6 +740,15 @@
           </details>
   </div>
 </section>
+<section class="band" id="noise">
+  <div class="wrap">
+    <h2>10. Signal to noise</h2>
+                <p class="note">No take stores a noise reading yet; laptop-rig takes do from 1.29.0 on.</p>
+        <details class="method"><summary>Method</summary>
+      <p>Each laptop-rig take starts with 0.5 s of silence before its first shot. Its octave levels from 50 ms in to 100 ms before the first shot are the noise of that take, and each shot&#039;s analysed periods are the signal. The crossings are where the SNR curves of two shots next to each other in frequency meet; check flags them &quot;noisy&quot; below 10 dB. Band = mean ± s, s the sample standard deviation (n − 1). Zoom chart below each: the evaluated range, linked by dashed zoom lines.</p>
+          </details>
+  </div>
+</section>
 <script src="charts.js"></script>
 </body>
 </html>
