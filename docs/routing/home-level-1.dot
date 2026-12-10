@@ -18,33 +18,31 @@ digraph rig {
     "amp" [label=<Rotel<BR/>RA-820AX<BR/>2 × 30 W / 8 Ω>];
     "spkl" [label=<Bose 301 Series II<BR/>left<BR/>8 Ω, 75 W>];
     "spkr" [label=<Bose 301 Series II<BR/>right<BR/>8 Ω, 75 W>];
-    "mic" [label=<JBL gaming<BR/>headset mic<BR/>one capsule>];
+    "mic" [label=<JBL Quantum 200<BR/>headset mic, cardioid<BR/>100 Hz–10 kHz>];
     "room" [label=<Room>];
     subgraph "cluster_notebook" {
         label=<<I>Notebook</I>>; color="#888888"; penwidth=2; fontname="Helvetica"; fontsize=12;
         "software" [label=<sdwa5-dsp>];
-        "play" [label=<Sound card<BR/>playback, PCH>];
+        "soundcard" [label=<Sound card<BR/>Realtek ALC256, ALSA PCH>];
         "rec" [label=<arecord>];
-        "capture" [label=<Sound card<BR/>capture, PCH<BR/>Boost 30 dB>];
     }
 
     { rank=same; "column 0"; "rec"; }
     { rank=same; "column 1"; }
     { rank=same; "column 2"; "software"; }
-    { rank=same; "column 3"; "play"; "capture"; }
-    "capture" -> "play" [style=invis];
+    { rank=same; "column 3"; "soundcard"; }
     { rank=same; "column 4"; "amp"; }
     { rank=same; "column 5"; "spkl"; "spkr"; "mic"; }
     "spkl" -> "spkr" -> "mic" [style=invis];
     { rank=same; "column 6"; "room"; }
 
-    "software" -> "play" [tailport=e, headport=w, label=<OUT1, OUT2<BR/>to ch 1, ch 2>];
-    "play" -> "amp" [tailport=e, headport=w, label=<ch 1, ch 2<BR/>to AV/AUX>];
+    "software" -> "soundcard" [tailport=e, headport=w, label=<OUT1, OUT2<BR/>to ch 1, ch 2>];
+    "soundcard" -> "amp" [tailport=e, headport=w, label=<ch 1, ch 2<BR/>to AV/AUX>];
     "amp" -> "spkl" [tailport=e, headport=w, label=<left>];
     "amp" -> "spkr" [tailport=e, headport=w, label=<right>];
     "spkl" -> "room" [tailport=e, headport=w];
     "spkr" -> "room" [tailport=e, headport=w];
     "room" -> "mic" [constraint=false, tailport=w, headport=e];
-    "mic" -> "capture" [constraint=false, tailport=w, headport=e, label=<Front Mic in>];
-    "capture" -> "rec" [constraint=false, tailport=w, headport=e, label=<channel 1>];
+    "mic" -> "soundcard" [constraint=false, tailport=w, headport=e, label=<Front Mic in>];
+    "soundcard" -> "rec" [constraint=false, tailport=w, headport=e, label=<channel 1>];
 }

@@ -18,18 +18,21 @@ digraph rig {
     "amp" [label=<Rotel<BR/>RA-820AX<BR/>2 × 30 W / 8 Ω>];
     "spkl" [label=<Bose 301 Series II<BR/>left<BR/>8 Ω, 75 W>];
     "spkr" [label=<Bose 301 Series II<BR/>right<BR/>8 Ω, 75 W>];
-    "mic" [label=<JBL gaming<BR/>headset mic<BR/>one capsule>];
+    "mic" [label=<JBL Quantum 200<BR/>headset mic, cardioid<BR/>100 Hz–10 kHz>];
     "room" [label=<Room>];
     subgraph "cluster_notebook" {
         label=<<I>Notebook</I>>; color="#888888"; penwidth=2; fontname="Helvetica"; fontsize=12;
-        "play" [label=<Sound card<BR/>playback, PCH>];
         "rec" [label=<arecord>];
-        "capture" [label=<Sound card<BR/>capture, PCH<BR/>Boost 30 dB>];
         subgraph "cluster_software" {
             label=<<I>sdwa5-dsp</I>>; color="#888888"; penwidth=2; fontname="Helvetica"; fontsize=12;
             "bridge" [label=<sdwa5-dsp<BR/>bridge on Demo<BR/>simulated 8x8>];
             "src" [label=<Pink noise<BR/>Excitation::pinkPeriod<BR/>−20 dBFS RMS>];
             "rig" [label=<LaptopRig<BR/>Chain::output()<BR/>no compressor>];
+        }
+        subgraph "cluster_soundcard" {
+            label=<<I>Sound card<BR/>Realtek ALC256, ALSA PCH</I>>; color="#888888"; penwidth=2; fontname="Helvetica"; fontsize=12;
+            "play" [label=<Playback<BR/>Headphone out>];
+            "capture" [label=<Capture<BR/>Front Mic, Boost 30 dB>];
         }
     }
 
