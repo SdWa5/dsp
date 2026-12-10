@@ -11,11 +11,12 @@ digraph rig {
         "column 3" [label=<<B>Processor</B>>, shape=plaintext, fontsize=12];
         "column 4" [label=<<B>AD/DA converter</B>>, shape=plaintext, fontsize=12];
         "column 5" [label=<<B>Amplifier</B>>, shape=plaintext, fontsize=12];
-        "column 6" [label=<<B>Speaker crossover</B>>, shape=plaintext, fontsize=12];
-        "column 7" [label=<<B>Transducer</B>>, shape=plaintext, fontsize=12];
-        "column 8" [label=<<B>Acoustics</B>>, shape=plaintext, fontsize=12];
+        "column 6" [label=<<B>Mic</B>>, shape=plaintext, fontsize=12];
+        "column 7" [label=<<B>Speaker crossover</B>>, shape=plaintext, fontsize=12];
+        "column 8" [label=<<B>Transducer</B>>, shape=plaintext, fontsize=12];
+        "column 9" [label=<<B>Acoustics</B>>, shape=plaintext, fontsize=12];
     }
-    "column 0" -> "column 1" -> "column 2" -> "column 3" -> "column 4" -> "column 5" -> "column 6" -> "column 7" -> "column 8" [style=invis, weight=1000];
+    "column 0" -> "column 1" -> "column 2" -> "column 3" -> "column 4" -> "column 5" -> "column 6" -> "column 7" -> "column 8" -> "column 9" [style=invis, weight=1000];
 
     "vim3" [label=<Khadas VIM3>];
     "xdj" [label=<Pioneer XDJ-RR>];
@@ -45,10 +46,11 @@ digraph rig {
     { rank=same; "column 4"; "umc"; }
     { rank=same; "column 5"; "mm13"; "mm4"; "a18amp"; "tip"; }
     "mm13" -> "mm4" -> "a18amp" -> "tip" [style=invis];
-    { rank=same; "column 6"; }
-    { rank=same; "column 7"; "flexy"; "skram"; "a18"; "tec"; "mics"; }
-    "flexy" -> "skram" -> "a18" -> "tec" -> "mics" [style=invis];
-    { rank=same; "column 8"; "room"; }
+    { rank=same; "column 6"; "mics"; }
+    { rank=same; "column 7"; }
+    { rank=same; "column 8"; "flexy"; "skram"; "a18"; "tec"; }
+    "flexy" -> "skram" -> "a18" -> "tec" [style=invis];
+    { rank=same; "column 9"; "room"; }
 
     "xdj" -> "mixer" [tailport=e, headport=w];
     "turntables" -> "mixer" [tailport=e, headport=w];
