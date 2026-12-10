@@ -257,6 +257,11 @@ also postponed. Any additional form proven to need a connection belongs here.
 
 ## Automation
 
+- Finish the home takes of the notebook's built-in speakers, plan `~/.claude/plans/sdwa5-dsp-home-laptop-speakers.md`
+  (owner, 2026-12-10). The internal mic takes `internal-1-master0` and `internal-2-master0` are in
+  `files/measurements/2026-12-10-home-laptop-speakers/`; at Master −18 dB the speakers stood only 1.5 to 5 dB
+  over the noise, so the takes need Master 0 dB. Open: the headset take on the Front Mic jack, which recorded
+  −72 dBFS (boom muted or plug loose), then the docs section and the CHANGELOG line (ca. 10 Minuten)
 - (proposal) Report upstream to `maantje/charts` 0.10.0 with a PR: `YAxis` sizes the left margin from the label
   of the maximum only (`src/YAxis.php:44`), so on a 0 to 1 axis the title lands on the label "0.6".
   `SessionReport::labelMargin()` works around it since 1.20.1 and goes once a release fixes it (ca. 15 Minuten)
