@@ -19,22 +19,17 @@ final class AnalyzerFrameTest extends TestCase
         }
     }
 
-    public function testTheDelayFinderAndPolarityAndTheCompensatedPhase(): void
+    public function testTheCrossSpectrumOfAlignedWindows(): void
     {
         $noise = self::noise(16384);
-        $lag = 37;
-        $mic = array_map(static fn (float $v): float => -0.5 * $v, [...array_fill(0, $lag, 0.0), ...\array_slice($noise, 0, -$lag)]);
+        $mic = array_map(static fn (float $v): float => -0.5 * $v, $noise);
 
         $frame = AnalyzerFrame::compute($mic, $noise, 16384);
-        self::assertSame($lag, $frame['delay']);
-        self::assertSame(-1, $frame['polarity']);
-
-        $compensated = AnalyzerFrame::compute($mic, $noise, 16384, delay: $lag);
-        $band = self::band($compensated['freqs'], 1000.0);
-        self::assertNotNull($compensated['re']);
-        self::assertNotNull($compensated['im']);
-        self::assertNotNull($compensated['ref']);
-        [$re, $im, $ref, $micPower] = [$compensated['re'][$band], $compensated['im'][$band], $compensated['ref'][$band], $compensated['mic'][$band]];
+        $band = self::band($frame['freqs'], 1000.0);
+        self::assertNotNull($frame['re']);
+        self::assertNotNull($frame['im']);
+        self::assertNotNull($frame['ref']);
+        [$re, $im, $ref, $micPower] = [$frame['re'][$band], $frame['im'][$band], $frame['ref'][$band], $frame['mic'][$band]];
         // H = -0.5: gain -6 dB, phase 180°, coherence close to 1
         self::assertEqualsWithDelta(-6.02, 10 * log10(($re * $re + $im * $im) / ($ref * $ref)), 0.3);
         self::assertEqualsWithDelta(180.0, abs(rad2deg(atan2($im, $re))), 5.0);

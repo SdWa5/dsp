@@ -7,9 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.37.0] - 2026-12-10
+
 ### Added
 
 - Docs: professional baseline of the realtime analyzer with its gaps; gaps filed as TODOs.
+- Analyzer delay search independent of the FFT size, 0 to 341 ms (117 m), every fourth frame.
+
+### Changed
+
+- Analyzer removes the delay as a delay line on the reference window instead of a phase rotation.
+
+### Removed
+
+- Analyzer hint to use FFT size 16384 or more for the played reference.
 
 ## [1.36.0] - 2026-12-10
 

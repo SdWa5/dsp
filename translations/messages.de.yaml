@@ -135,7 +135,7 @@ editor:
             reference: "Eingang mit dem abgespielten Signal, z. B. ein Loopback des Ausgangs. Leer lassen für nur das Mikrofonspektrum. Beim Mitlesen einer Laptop-Rig-Messung ist das abgespielte Signal die Referenz."
             start: "Startet die Aufnahme auf dem Board für höchstens 10 Minuten. Setzt auch nach einer verfolgten Messung fort."
             stop: "Stoppt die Aufnahme des Analyzers und seinen Worker."
-            find_delay: "Zieht die gefundene Verzögerung zwischen Referenz und Mikrofon ab, damit die Phase das System statt der Laufzeit zeigt."
+            find_delay: "Verzögert die Referenz um die gefundene Verzögerung zum Mikrofon (0 bis 341 ms, 117 m), damit die Phase das System statt der Laufzeit zeigt."
             zero_delay: "Keine Verzögerung abziehen."
             size: "Samples pro FFT. Größer zeigt tiefe Frequenzen feiner, reagiert aber langsamer und kostet mehr CPU auf dem Board."
             window: "Fenster jeder FFT. Hann passt für Rauschen und Musik; Flattop misst Sinuspegel genau; Rect nur für periodische Testsignale."

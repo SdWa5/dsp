@@ -136,7 +136,7 @@ editor:
             reference: "Input that carries the played signal, e.g. a loopback of the output. Leave empty for the mic spectrum only. While following a laptop-rig take, the played signal is the reference."
             start: "Start recording on the board for at most 10 minutes. Also resumes after a followed measurement ended."
             stop: "Stop the analyzer's recording and its worker."
-            find_delay: "Remove the delay found between reference and mic, so the transfer phase shows the system rather than the travel time."
+            find_delay: "Delays the reference by the delay found between reference and mic (0 to 341 ms, 117 m), so the transfer phase shows the system rather than the travel time."
             zero_delay: "Remove no delay."
             size: "Samples per FFT. Larger gives finer low-frequency detail but reacts more slowly and costs more CPU on the board."
             window: "Window of each FFT. Hann suits noise and music; flattop reads sine levels exactly; rect only for periodic test signals."

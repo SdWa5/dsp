@@ -59,12 +59,14 @@ final class WavTail
     }
 
     /**
-     * Frames [$start, $start + $frames) of a finished file as the mono sum of all its channels, or null when the
-     * range lies outside the data.
+     * Frames [$start, $start + $frames) of a finished or growing file as the mono sum of the given 1-based channels,
+     * all channels when null, or null when the range lies outside the data. A channel the file lacks throws.
+     *
+     * @param non-empty-list<int>|null $channels
      *
      * @return array{rate: int, samples: list<float>}|null
      */
-    public static function range(string $path, int $start, int $frames): ?array
+    public static function range(string $path, int $start, int $frames, ?array $channels = null): ?array
     {
         clearstatcache(true, $path);
         $size = @filesize($path);
@@ -84,9 +86,10 @@ final class WavTail
             fclose($file);
         }
         $wav = substr($head, 0, $layout['data']).$body;
-        $first = WavReader::parse($wav, 1);
+        $channels ??= range(1, WavReader::parse($wav, 1)['channels']);
+        $first = WavReader::parse($wav, $channels[0]);
         $sum = $first['samples'];
-        for ($channel = 2; $channel <= $first['channels']; ++$channel) {
+        foreach (\array_slice($channels, 1) as $channel) {
             foreach (WavReader::parse($wav, $channel)['samples'] as $i => $sample) {
                 $sum[$i] += $sample;
             }

@@ -73,7 +73,7 @@ final class AnalyzerControllerTest extends WebTestCase
         self::assertFalse($frame['following']);
         self::assertFalse($frame['ended']);
         self::assertSame(\count($frame['freqs']), \count($frame['re']));
-        self::assertSame(0, $frame['delay']);
+        self::assertNull($frame['delay'], 'The delay search needs 32768 frames');
         self::assertArrayHasKey('error', $this->call('GET', '/api/analyzer/frame?size=1000', expect: 400));
 
         self::assertNotNull($analyzer->step(4), 'A step still computes while the state exists');

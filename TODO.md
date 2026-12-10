@@ -47,8 +47,6 @@ the RTA and the live transfer magnitude, phase, coherence, delay finder and pola
 priority next to the scientific approach: the practice of professional tools such as Smaart and SysTune; the gap
 table is [Professional baseline](docs/automation.md#professional-baseline). Still open:
 
-- Delay line and a delay search apart from the display FFT, range 0 to 341 ms; plan
-  `~/.claude/plans/analyzer-delay-line.md` (ca. 1 Stunde 15 Minuten)
 - (proposal) Multi-time-window: per band a window length that falls with frequency, long at low and short at high
   frequencies (ca. 2 Stunden)
 - (proposal) Live impulse response and ETC view from the averaged cross spectrum (ca. 1 Stunde 30 Minuten)

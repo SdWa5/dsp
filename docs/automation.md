@@ -435,20 +435,27 @@ instead. The tab shows "Following take", shows an error when the take lacks the 
 input, and shows "Take ended" once the file is unchanged for 10 s. It keeps polling, so the next take shows by
 itself; the analyzer's own capture resumes only on Start. A laptop-rig take writes `<name>.play.wav` and has no
 reference input, so while following it the worker uses the same frames of the played signal, summed over its
-channels, as the reference. aplay's start offset of some 0.1 s stays as the delay; Find delay removes it, which
-needs an FFT size of 16384 or more. The played signal already passed the simulated device, so the curves show
+channels, as the reference. aplay's start offset of some 0.1 s stays as the delay; Find delay removes it. The played signal already passed the simulated device, so the curves show
 speaker and room. The
 worker reads the newest samples (`WavTail`) once per interval and writes one frame (`AnalyzerFrame`) to
 `frame.json`: per fractional-octave band the mic power, the reference power and the cross spectrum
-conj(ref)·mic, plus the delay of the cross correlation peak, its sign, a sequence number, the settings it used and
+conj(ref)·mic, plus the last found delay and its sign, a sequence number, the settings it used and
 its compute time. A poll of `GET /api/analyzer/frame` hands its settings to the worker (`settings.json`) and
 returns the newest frame, so any number of browsers costs one FFT per interval; with two browsers the last poll's
 settings win. The browser (`assets/lib/analyzer.js`) skips a frame it has seen or of older settings, averages the
 sums and derives the curves. H = Sxy/Sxx, coherence |Sxy|²/(Sxx·Syy). Load on the VIM3:
 [vim3.md](vim3.md#realtime-analyzer-load).
 
-Find delay takes the delay of the last frame and sends it with every poll; the server takes it out of the cross
-spectrum, so the phase shows what is left after the time of flight. The delay must be below half the FFT size.
+Every fourth frame the worker searches the delay (`DelaySearch`), independent of the FFT size: a linear cross
+correlation of the newest 16384 mic frames against the newest 32768 reference frames. The frames between show the
+last result of the same take and reference. Find delay takes that delay and sends it with every poll; the server
+works as a delay line and reads the reference window that many frames earlier than the mic window. Both windows
+then hold the same content at any FFT size, and the phase shows what is left after the time of flight. A mic
+earlier than its reference is not searched.
+
+| Search range | Delay | Distance at 343 m/s |
+|---|---|---|
+| 0 to 16384 frames at 48 kHz | 0 to 341 ms | 0 to 117 m |
 
 | Setting | Where | Values |
 |---|---|---|
@@ -471,7 +478,7 @@ follows their published feature sets and is not measured here. Open rows are TOD
 | Feature | Professional practice | sdwa5-dsp | State |
 |---|---|---|---|
 | Transfer function, coherence | Averaged cross spectrum (H1), coherence per band | Sxy, Sxx, Syy averaged in the browser | done (1.31.0) |
-| Delay compensation | Reference delay line; delay search separate from the display FFT | Phase rotation only; search range ±FFT size/2 | planned (delay line, 0 to 341 ms) |
+| Delay compensation | Reference delay line; delay search separate from the display FFT | Delay line; search over 0 to 341 ms every fourth frame | done (1.37.0) |
 | Delay tracking | Repeated search, optionally applied by itself | Applied on Find delay | open |
 | Delay resolution | Fractional samples | Whole samples, 20.8 µs at 48 kHz | open |
 | Time windows | Multi-time-window: long windows low, short windows high | One window for all bands | open |

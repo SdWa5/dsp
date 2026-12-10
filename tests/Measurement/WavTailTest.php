@@ -38,6 +38,17 @@ final class WavTailTest extends TestCase
         self::assertEqualsWithDelta([0.45, 0.55], $range['samples'], 1e-5);
     }
 
+    public function testRangeReadsTheGivenChannels(): void
+    {
+        self::assertEqualsWithDelta([0.25, 0.25], WavTail::range($this->path, 1, 2, [2])['samples'] ?? null, 1e-5);
+    }
+
+    public function testRangeOfAMissingChannelThrows(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        WavTail::range($this->path, 0, 2, [3]);
+    }
+
     public function testRangeOutsideTheDataIsNull(): void
     {
         self::assertNull(WavTail::range($this->path, 3, 2));
