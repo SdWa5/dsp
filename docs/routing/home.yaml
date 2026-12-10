@@ -13,11 +13,13 @@ nodes:
   rig: {label: "LaptopRig\nChain::output()\nno compressor", column: Processor, frame: software}
   play: {label: "Playback\nHeadphone out", column: AD/DA converter, frame: soundcard}
   rec: {label: arecord, column: Computer, frame: notebook}
-  capture: {label: "Capture\nFront Mic, Boost 30 dB", column: AD/DA converter, frame: soundcard}
+  capture: {label: "Capture\none source per take", column: AD/DA converter, frame: soundcard}
   amp: {label: "Rotel\nRA-820AX\n2 × 30 W / 8 Ω", column: Amplifier}
   spkl: {label: "Bose 301 Series II\nleft\n8 Ω, 75 W", column: Transducer}
   spkr: {label: "Bose 301 Series II\nright\n8 Ω, 75 W", column: Transducer}
   mic: {label: "JBL Quantum 200\nheadset mic, cardioid\n100 Hz–10 kHz", column: Transducer}
+  nbspk: {label: "Notebook speakers\nbuilt-in, Speaker out", column: Transducer, frame: notebook}
+  intmic: {label: "Notebook mic\nbuilt-in, Internal Mic", column: Transducer, frame: notebook}
   room: {label: Room, column: Acoustics}
 
 links:
@@ -25,10 +27,14 @@ links:
   - {from: src, to: rig}
   - {from: rig, to: play, label: "OUT1, OUT2\nto ch 1, ch 2"}
   - {from: play, to: amp, label: "ch 1, ch 2\nto AV/AUX"}
+  - {from: play, to: nbspk, label: "ch 1, ch 2\nSpeaker out"}
   - {from: amp, to: spkl, label: left}
   - {from: amp, to: spkr, label: right}
   - {from: spkl, to: room}
   - {from: spkr, to: room}
+  - {from: nbspk, to: room}
+  - {from: room, to: intmic}
+  - {from: intmic, to: capture, label: Internal Mic in}
   - {from: room, to: mic}
   - {from: mic, to: capture, label: Front Mic in}
   - {from: capture, to: rec, label: channel 1}

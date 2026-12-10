@@ -36,6 +36,8 @@ digraph rig {
     "amp" -> "spkr" [tailport=e, headport=w, label=<right>];
     "spkl" -> "room" [tailport=e, headport=w];
     "spkr" -> "room" [tailport=e, headport=w];
+    "notebook" -> "room" [tailport=e, headport=w];
+    "room" -> "notebook" [constraint=false, tailport=w, headport=e];
     "room" -> "mic" [constraint=false, tailport=w, headport=e];
     "mic" -> "notebook" [constraint=false, tailport=w, headport=e, label=<Front Mic in>];
 }
