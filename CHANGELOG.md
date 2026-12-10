@@ -9,7 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Routing records PSL's MOTU M2 audio interface for Krampustek; amplifiers and mics still open.
+- Routing records that PSL measures its own Krampustek system with a MOTU M2 and SdWa5 its own; PSL's
+  amplifiers and mics still open.
 
 ## [1.23.1] - 2026-12-10
 
