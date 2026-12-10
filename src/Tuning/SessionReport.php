@@ -42,18 +42,21 @@ final class SessionReport
     /** Fewest runs of a take group that get an align band; with two, t = 12.7 makes it wider than the chart */
     private const MIN_BAND_RUNS = 3;
 
+    private const NOTEBOOK_HEADSET = ['notebook-headset-1', 'notebook-headset-2', 'notebook-headset-3'];
+    private const NOTEBOOK_INTERNAL = ['notebook-internal-1', 'notebook-internal-2', 'notebook-internal-3'];
+
     /**
      * The speaker and mic matrix of 2026-12-10: per mic, per speaker set, the takes averaged into one line.
      */
     private const MATRIX = [
         'Headset mic' => [
             'Bose' => ['d1-full-1', 'd1-full-2', 'd1-full-3'],
-            'Notebook' => ['front-2-master0'],
+            'Notebook' => self::NOTEBOOK_HEADSET,
             'All' => ['all-headset-1', 'all-headset-2', 'all-headset-3'],
         ],
         'Built-in mic' => [
             'Bose' => ['bose-internal-1', 'bose-internal-2', 'bose-internal-3'],
-            'Notebook' => ['internal-1-master0'],
+            'Notebook' => self::NOTEBOOK_INTERNAL,
             'All' => ['all-internal-1', 'all-internal-2', 'all-internal-3'],
         ],
     ];
@@ -200,17 +203,7 @@ final class SessionReport
         if ([] === $names) {
             return [...$section, 'note' => 'No a2-full-* takes in these directories.'];
         }
-        $lines = $bands = $zoomLines = $zoomBands = [];
-        foreach ([0 => SessionCharts::OUT1, 1 => SessionCharts::OUT2] as $k => $color) {
-            $envelope = Statistics::deviation($this->perTake($names, $k));
-            $band = array_map(static fn (array $e): array => [$e[0], $e[1], $e[2]], $envelope);
-            $mean = array_map(static fn (array $e): array => [$e[0], $e[3]], $envelope);
-            array_push($bands, ...SessionCharts::fadedBand($band, $color, self::FROM_HZ, self::TO_HZ));
-            $lines[] = new Line($mean, size: SessionCharts::THIN, color: $color);
-            $zoomBands[] = new Band(SessionCharts::split($band, self::FROM_HZ, self::TO_HZ)[1], $color.SessionCharts::BAND_FILL, $color.SessionCharts::FADED);
-            $zoomLines[] = new Line(SessionCharts::split($mean, self::FROM_HZ, self::TO_HZ)[1], size: SessionCharts::THIN, color: $color);
-        }
-        $svg = SessionCharts::zoomChart(SessionCharts::frequencyPlot($lines, 'dB', SessionCharts::rangeMarks(self::FROM_HZ, self::TO_HZ), bands: $bands), $zoomLines, $zoomBands);
+        $svg = $this->meanBandChart($names);
 
         return [...$section, 'result' => $this->repeatabilityResult($names), 'svg' => $svg, 'legend' => [
             self::key(SessionCharts::OUT1, 'Out1 (low way), mean in dB of the takes'),
@@ -751,30 +744,25 @@ final class SessionReport
     }
 
     /**
-     * The notebook's built-in speakers, one take per mic: internal-1-master0 by the built-in mic and
-     * front-2-master0 by the headset mic on the Front Mic jack, both at Master 0 dB.
+     * The notebook's built-in speakers, three takes per mic at Master 0 dB with the Bose amplifier chain muted:
+     * notebook-headset-1 to 3 by the headset mic on the Front Mic jack and notebook-internal-1 to 3 by the built-in
+     * mic, one panel per mic.
      *
-     * @return array{id: string, title: string, result: string|null, read: string, method: string, svg: string|null, note: string|null, list: list<string>, legend: list<array{color: string, label: string, kind: string}>}
+     * @return array{id: string, title: string, result: string|null, read: string, method: string, svg: string|null, note: string|null, list: list<string>, legend: list<array{color: string, label: string, kind: string}>, panels?: list<array{title: string, svg: string}>}
      */
     private function notebookSpeakers(): array
     {
         $section = self::section(
             'notebook-speakers',
             'Notebook speakers',
-            'Both mics hear the small drivers only from about 1 kHz up; below that the lines are the room floor.',
-            '1/12-octave smoothed |H| of the left (Out1) and right (Out2) built-in speaker, periodic pink noise at Master 0 dB, the Bose amplifier chain silent. Full lines: headset mic 83 cm high, 66 cm from either Bose woofer, the boxes side by side; faded lines: the notebook\'s built-in mic, ch 1.',
+            'Both mics hear the small drivers only from about 1 kHz up; below that the lines are the room floor. A thin band means the takes repeat.',
+            '1/12-octave smoothed |H| of the left (Out1) and right (Out2) built-in speaker, periodic pink noise at Master 0 dB, the Bose amplifier chain muted. Line = mean of three takes, band = mean ± s, s the sample standard deviation (n − 1). Headset mic 83 cm high, 66 and 67 cm from the Bose woofers; built-in mic ch 1. Zoom chart below each panel: 1 to 8 kHz.',
         );
-        $takes = ['front-2-master0' => '', 'internal-1-master0' => SessionCharts::FADED];
-        if ([] !== array_diff(array_keys($takes), array_keys($this->takes))) {
-            return [...$section, 'note' => 'No front-2-master0 and internal-1-master0 takes in these directories.'];
+        $panels = ['Headset mic' => self::NOTEBOOK_HEADSET, 'Built-in mic' => self::NOTEBOOK_INTERNAL];
+        if ([] !== array_diff([...self::NOTEBOOK_HEADSET, ...self::NOTEBOOK_INTERNAL], array_keys($this->takes))) {
+            return [...$section, 'note' => 'No notebook-headset-* and notebook-internal-* takes in these directories.'];
         }
-        $lines = [];
-        foreach ($takes as $name => $fade) {
-            foreach ([0 => SessionCharts::OUT1, 1 => SessionCharts::OUT2] as $k => $color) {
-                $lines[] = new Line($this->perTake([$name], $k)[0], size: SessionCharts::THIN, color: $color.$fade);
-            }
-        }
-        $front = $this->takes['front-2-master0']['shots'];
+        $front = $this->takes[self::NOTEBOOK_HEADSET[0]]['shots'];
         $result = \sprintf(
             'Headset mic: Out1 coherent from %s to %s, Out2 from %s to %s, both together from %s to %s.',
             $front[0]['transfer']['coherent']['from'],
@@ -785,12 +773,40 @@ final class SessionReport
             $front[2]['transfer']['coherent']['to'],
         );
 
-        return [...$section, 'result' => $result, 'svg' => SessionCharts::frequencyPlot($lines, 'dB')->render(), 'legend' => [
-            self::key(SessionCharts::OUT1, 'Out1 (left), headset mic'),
-            self::key(SessionCharts::OUT2, 'Out2 (right), headset mic'),
-            self::key(SessionCharts::OUT1.SessionCharts::FADED, 'Out1 (left), built-in mic', 'faded'),
-            self::key(SessionCharts::OUT2.SessionCharts::FADED, 'Out2 (right), built-in mic', 'faded'),
+        return [...$section, 'result' => $result, 'panels' => array_map(
+            fn (string $mic, array $names): array => ['title' => $mic, 'svg' => $this->meanBandChart($names)],
+            array_keys($panels),
+            array_values($panels),
+        ), 'legend' => [
+            self::key(SessionCharts::OUT1, 'Out1 (left), mean in dB of the takes'),
+            self::key(SessionCharts::OUT1, 'Out1 ±1 SD band of the takes', 'range'),
+            self::key(SessionCharts::OUT2, 'Out2 (right), mean in dB of the takes'),
+            self::key(SessionCharts::OUT2, 'Out2 ±1 SD band of the takes', 'range'),
+            self::key(SessionCharts::OUT1.SessionCharts::FADED, 'band outside the evaluated range', 'faded'),
+            self::key(SessionCharts::MARK, 'evaluated range 1 to 8 kHz', 'dash'),
         ]];
+    }
+
+    /**
+     * Out1 and Out2 of several takes as mean lines with a ±1 SD band, the band faded outside the evaluated range,
+     * and the zoom chart of that range below.
+     *
+     * @param list<string> $names at least two takes
+     */
+    private function meanBandChart(array $names): string
+    {
+        $lines = $bands = $zoomLines = $zoomBands = [];
+        foreach ([0 => SessionCharts::OUT1, 1 => SessionCharts::OUT2] as $k => $color) {
+            $envelope = Statistics::deviation($this->perTake($names, $k));
+            $band = array_map(static fn (array $e): array => [$e[0], $e[1], $e[2]], $envelope);
+            $mean = array_map(static fn (array $e): array => [$e[0], $e[3]], $envelope);
+            array_push($bands, ...SessionCharts::fadedBand($band, $color, self::FROM_HZ, self::TO_HZ));
+            $lines[] = new Line($mean, size: SessionCharts::THIN, color: $color);
+            $zoomBands[] = new Band(SessionCharts::split($band, self::FROM_HZ, self::TO_HZ)[1], $color.SessionCharts::BAND_FILL, $color.SessionCharts::FADED);
+            $zoomLines[] = new Line(SessionCharts::split($mean, self::FROM_HZ, self::TO_HZ)[1], size: SessionCharts::THIN, color: $color);
+        }
+
+        return SessionCharts::zoomChart(SessionCharts::frequencyPlot($lines, 'dB', SessionCharts::rangeMarks(self::FROM_HZ, self::TO_HZ), bands: $bands), $zoomLines, $zoomBands);
     }
 
     /**
@@ -805,7 +821,7 @@ final class SessionReport
             'speaker-mic-matrix',
             'Speaker and mic matrix',
             'Per mic, the Bose alone, the notebook speakers alone and all four together, both channels playing. Compare levels within one panel only: the two mics run at different gains.',
-            '1/12-octave smoothed |H| of the Out1+Out2 shot at Master 0 dB, mean over the takes of a set. Headset mic 83 cm high, 66 and 67 cm from the Bose woofers; built-in mic ch 1. Bose: d1-full-1 to 3 and bose-internal-1 to 3; notebook: front-2-master0 and internal-1-master0; all: all-headset-1 to 3 and all-internal-1 to 3. The smoothing lifts the incoherent built-in Bose line (γ² ca. 0.1) about 2.4 dB above its raw mean, the others about 1 dB.',
+            '1/12-octave smoothed |H| of the Out1+Out2 shot at Master 0 dB, mean over the takes of a set. Headset mic 83 cm high, 66 and 67 cm from the Bose woofers; built-in mic ch 1. Bose: d1-full-1 to 3 and bose-internal-1 to 3; notebook: notebook-headset-1 to 3 and notebook-internal-1 to 3; all: all-headset-1 to 3 and all-internal-1 to 3. The smoothing lifts the incoherent built-in Bose line (γ² ca. 0.1) about 2.4 dB above its raw mean, the others about 1 dB.',
         );
         $names = array_merge(...array_merge(...array_map(array_values(...), array_values(self::MATRIX))));
         if ([] !== array_diff($names, array_keys($this->takes))) {
@@ -817,9 +833,7 @@ final class SessionReport
             $lines = $means = [];
             foreach ($sets as $set => $takes) {
                 $curves = $this->perTake($takes, 2);
-                $mean = 1 === \count($curves)
-                    ? $curves[0]
-                    : array_map(static fn (array $e): array => [$e[0], $e[3]], Statistics::deviation($curves));
+                $mean = array_map(static fn (array $e): array => [$e[0], $e[3]], Statistics::deviation($curves));
                 $means[$set] = self::bandMean($mean, self::FROM_HZ, self::GATE_TO_HZ);
                 $lines[] = new Line($mean, size: SessionCharts::THIN, color: $colors[$set]);
             }

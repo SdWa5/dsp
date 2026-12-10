@@ -889,11 +889,13 @@ Run 2 (align 1.19.4, mode Q) at R1 (92/86/85) and R2 (88/92/84), night level:
 ### Notebook speakers (2026-12-10)
 
 The notebook's built-in speakers played alone (Speaker 0 dB, Headphone muted, Master 0 dB, PipeWire profile off),
-one take per mic, with the Rotel and Bose silent. The left Bose box now stands right next to the right one, touching
+first one take per mic, then three repeats per mic, with the Rotel and Bose silent. The left Bose box now stands right next to the right one, touching
 it, and the headset mic is 83 cm high and 66 cm from either woofer. At Master −18 dB the speakers stood only 1.5 to
-5 dB over the noise, so every kept take runs at Master 0 dB. The takes are in
-`files/measurements/2026-12-10-home-laptop-speakers/`, `internal-1-master0` and `front-2-master0` as fixtures in
-`tests/fixtures/home-laptop-speakers/`; [home sessions](home-sessions.html) plots both.
+5 dB over the noise, so every kept take runs at Master 0 dB. The first takes are in
+`files/measurements/2026-12-10-home-laptop-speakers/`, the repeats `notebook-headset-1` to `3` and
+`notebook-internal-1` to `3` in `files/measurements/2026-12-10-home-notebook-band/` and as fixtures in
+`tests/fixtures/home-laptop-speakers/`; [home sessions](home-sessions.html) plots their mean and ±1 SD band per mic.
+The three repeats of a mic agree within 0.7 dB in every shot at 1 to 4 kHz and lie within 1 dB of the first takes.
 
 | Take | Mic | Out1 coherent | Out2 coherent | Both | Out1 RMS |
 |---|---|---|---|---|---|
@@ -939,16 +941,16 @@ notebook speakers on the same channel at once. |H| compares within one mic only,
 | Mic | Speakers | Takes | Out1 dB | Out2 dB | Both dB | γ² | Spread dB |
 |---|---|---|---|---|---|---|---|
 | Headset | Bose | `d1-full-1..3` | −33.1 | −35.6 | −30.5 | 0.67 | 0.8 |
-| Headset | Notebook | `front-2-master0` | −26.5 | −30.4 | −24.4 | 0.78 | — |
+| Headset | Notebook | `notebook-headset-1..3` | −25.9 | −31.0 | −24.1 | 0.69 | 0.7 |
 | Headset | All | `all-headset-1..3` | −24.7 | −28.9 | −22.7 | 0.79 | 0.2 |
 | Built-in | Bose | `bose-internal-1..3` | −15.2 | −16.4 | −13.9 | 0.12 | 1.3 |
-| Built-in | Notebook | `internal-1-master0` | 5.3 | 0.5 | 7.2 | 0.86 | — |
+| Built-in | Notebook | `notebook-internal-1..3` | 5.7 | 0.6 | 7.4 | 0.85 | 0.4 |
 | Built-in | All | `all-internal-1..3` | 5.3 | 0.7 | 7.4 | 0.84 | 0.3 |
 
-- At the headset, all speakers read 8.4 dB above the Bose alone and within 1.8 dB of the notebook alone, so the
+- At the headset, all speakers read 8.4 dB above the Bose alone and within 2.1 dB of the notebook alone, so the
   notebook speakers dominate the together takes.
 - The built-in mic does not hear the Bose coherently (γ² 0.12 in all three takes) and reads the together takes like
-  the notebook alone (within 0.2 dB); it is no reference for the Bose.
+  the notebook alone (within 0.4 dB); it is no reference for the Bose.
 - One mic per take and shared playback channels keep single speakers inseparable in the together takes.
 
 The nine takes are fixtures in `tests/fixtures/home-matrix/`; [home sessions](home-sessions.html) plots the matrix.
