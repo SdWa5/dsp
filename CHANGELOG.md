@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.23.4] - 2026-12-10
+
+### Changed
+
+- Every docs tab uses one content width, 1400 px (`--text`); charts, diagrams and Mermaid no longer break out.
+- Full-range frequency axes tick at 20, 50, 100, 200, 500 Hz, 1k, 2k, 5k, 10k and 20k (was octaves up to 16k).
+
+### Fixed
+
+- Charts with a given y range, such as Fake 2-way, get round grid steps with a line at 0 dB.
+
 ## [1.23.3] - 2026-12-10
 
 ### Changed

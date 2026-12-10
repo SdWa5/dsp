@@ -106,7 +106,7 @@ final class SessionCharts
      * @param list<YAxisLineAnnotation> $yAnnotations
      * @param list<Band>                $bands        drawn under the lines
      */
-    public static function frequencyPlot(array $lines, string $unit, array $annotations = [], ?float $min = null, ?float $max = null, array $yAnnotations = [], int $height = self::HEIGHT, int $steps = 5, array $bands = [], float $fromHz = SessionReport::PLOT_FROM_HZ, float $toHz = SessionReport::PLOT_TO_HZ): Chart
+    public static function frequencyPlot(array $lines, string $unit, array $annotations = [], ?float $min = null, ?float $max = null, array $yAnnotations = [], int $height = self::HEIGHT, array $bands = [], float $fromHz = SessionReport::PLOT_FROM_HZ, float $toHz = SessionReport::PLOT_TO_HZ): Chart
     {
         [$from, $to] = [log10($fromHz), log10($toHz)];
         $values = array_merge(...array_map(static fn (Line $l): array => $l->yPoints(), $lines));
@@ -116,11 +116,10 @@ final class SessionCharts
         if ([] === $values) {
             $values = [0.0];
         }
-        if (null === $min || null === $max) {
-            [$min, $max, $steps] = self::niceRange(min($values) - 0.2, max($values) + 0.2);
-        }
+        // A nice step (1, 2 or 5 × 10^n) also for a given range, so 0 gets a grid line whenever the range spans it.
+        [$min, $max, $steps] = self::niceRange($min ?? min($values) - 0.2, $max ?? max($values) + 0.2);
         $ticks = array_values(array_filter(
-            array_map('log10', $toHz / $fromHz > 10 ? [20, 50, 100, 200, 500, 1000, 2000, 4000, 8000, 16000] : [1000, 1500, 2000, 2500, 3000, 4000, 5000, 6000, 8000]),
+            array_map('log10', $toHz / $fromHz > 10 ? [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000] : [1000, 1500, 2000, 2500, 3000, 4000, 5000, 6000, 8000]),
             static fn (float $x): bool => $x >= $from - 1e-9 && $x <= $to + 1e-9,
         ));
 

@@ -12,8 +12,8 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-
 .top{background:var(--mint)}
 h1,h2{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.05;text-wrap:balance;margin:0 0 .4em}
 h1{font-size:clamp(30px,4.5vw,46px)}h2{font-size:22px;margin-top:0}
-.wrap{max-width:1800px;margin:0 auto}
-.views{display:grid;grid-template-columns:minmax(0,var(--text));gap:24px}
+.wrap{max-width:var(--text);margin:0 auto}
+.views{display:grid;gap:24px}
 figure{margin:0}figure svg{width:100%;height:auto;display:block;color:var(--ink)}figure svg *{vector-effect:non-scaling-stroke}
 figcaption{color:var(--mute);font-size:14px;margin-top:8px}
 .legend{display:flex;flex-wrap:wrap;gap:4px 20px;list-style:none;margin:0 0 8px;padding:0;font-size:14px}
@@ -26,15 +26,14 @@ figcaption{color:var(--mute);font-size:14px;margin-top:8px}
 @media(min-width:1000px){.views figure{display:grid;grid-template-columns:minmax(0,800px) minmax(240px,1fr);gap:0 24px;align-items:start}.views figcaption{margin-top:0}}
 svg text{font-family:Inter,sans-serif;fill:currentColor}
 svg .m{fill:var(--miss);font-weight:600}
-table{border-collapse:collapse;width:100%;max-width:var(--text);font-size:15px}
+table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-weight:600;color:var(--mute);font-size:14px}
 .miss{color:var(--miss);font-weight:600}
-.note{color:var(--mute);font-size:14px;max-width:var(--text)}
-.result{font-size:16px;max-width:var(--text);margin:0 0 12px}
-details.method{color:var(--mute);font-size:14px;max-width:var(--text);margin-top:8px}
+.note{color:var(--mute);font-size:14px}
+.result{font-size:16px;margin:0 0 12px}
+details.method{color:var(--mute);font-size:14px;margin-top:8px}
 details.method>summary{cursor:pointer}
-.top p{max-width:var(--text)}
 code{font-size:14px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 /* Tabs between the home rig pages */
@@ -43,11 +42,10 @@ html{scroll-padding-top:56px}
 .tabs a{padding:10px 16px;border-radius:8px 8px 0 0;color:var(--ink);text-decoration:none;opacity:.7}
 .tabs a:hover{opacity:1}
 .tabs a[aria-current=page]{background:var(--bg);opacity:1}
-.md > :not(pre:has(> code.language-mermaid)){max-width:var(--text)}
 .md pre{overflow-x:auto;padding:10px;background:var(--line)}
-.md > details.diagram{max-width:none;margin-top:24px;padding-top:14px;border-top:1px solid var(--line)}
+.md > details.diagram{margin-top:24px;padding-top:14px;border-top:1px solid var(--line)}
 .md details.diagram summary{font-size:17px;font-weight:600;cursor:pointer}
 .md details.diagram img{max-width:100%;height:auto;display:block;margin:10px auto 0}
-.md pre:has(> code.language-mermaid){background:none;position:relative;left:50%;transform:translateX(-50%);width:min(1300px,calc(100vw - 60px))}
+.md pre:has(> code.language-mermaid){background:none}
 .md h2{margin-top:1.6em}.md > h2:first-child{margin-top:0}
 img{max-width:100%;height:auto}
