@@ -56,6 +56,34 @@ final class RenderDocsCommandTest extends KernelTestCase
         self::assertSame(1, substr_count($routing, '<h1'));
     }
 
+    public function testRoutingDiagramsFoldWithTheFirstViewPerRigOpen(): void
+    {
+        file_put_contents("$this->dir/folds.md", implode("\n\n", [
+            '# Folds',
+            'Lead.',
+            '## A',
+            '#### View one',
+            '![one](routing/a-1.svg)',
+            '#### View two',
+            '![two](routing/a-2.svg)',
+            '## B',
+            '#### View three',
+            '![three](routing/b-1.svg)',
+            '![plain](other.svg)',
+        ]));
+
+        self::assertSame(Command::SUCCESS, $this->tester('sdwa5-dsp:render-docs')->execute(['pages' => ["$this->dir/folds.md"]]));
+        $html = (string) file_get_contents("$this->dir/folds.html");
+
+        self::assertSame(3, substr_count($html, '<details class="diagram"'));
+        self::assertSame(2, preg_match_all('~<details class="diagram"[^>]* open~', $html));
+        self::assertStringContainsString('<details class="diagram" open="" id="view-one"><summary>View one</summary><a href="routing/a-1.svg" target="_blank" rel="noopener"><img', $html);
+        self::assertStringContainsString('<details class="diagram" id="view-two"><summary>View two</summary>', $html);
+        self::assertStringNotContainsString('<h4', $html);
+        self::assertStringContainsString('<p><img src="other.svg" alt="plain"></p>', $html);
+        self::assertStringNotContainsString('details', $this->render()['measurements']);
+    }
+
     public function testMissingSourceFails(): void
     {
         $tester = $this->tester('sdwa5-dsp:render-docs');

@@ -20,7 +20,8 @@ with its name in italics, a control link ends at the device, and a frame with a 
 one system. Each rig comes in one view per frame depth, from all devices to every frame collapsed into one box.
 The diagrams are drawn from <code>docs/routing/&lt;rig&gt;.yaml</code>; after an edit run
 <code>ddev exec bin/console sdwa5-dsp:render-routing</code>, then <code>ddev exec bin/console sdwa5-dsp:render-docs</code>, which
-renders this page as <code>routing.html</code>.</p>
+renders this page as <code>routing.html</code>. Each view folds; the first of each rig is open, and a click on a diagram
+opens it full size.</p>
 </div></section>
 <main class="band"><div class="wrap md">
 <h2 id="home-laptop-rig">Home laptop rig</h2>
@@ -29,12 +30,12 @@ renders this page as <code>routing.html</code>.</p>
 <code>Chain::output()</code>, without the compressor, and plays and records through the notebook's sound card
 <code>plughw:CARD=PCH,DEV=0</code>. <code>arecord</code> captures both channels of the Front Mic jack; channel 1 is analysed, and
 channel 2 carries the same capsule. The geometry is on the <a href="home-rig.html">Rig geometry</a> tab.</p>
-<h4 id="all-devices">All devices</h4>
-<p><img src="routing/home-full.svg" alt="Home laptop rig, all devices" /></p>
-<h4 id="sdwa5-dsp-collapsed">sdwa5-dsp collapsed</h4>
-<p><img src="routing/home-level-1.svg" alt="Home laptop rig, sdwa5-dsp collapsed" /></p>
-<h4 id="frames-collapsed">Frames collapsed</h4>
-<p><img src="routing/home-overview.svg" alt="Home laptop rig, frames collapsed" /></p>
+
+<details class="diagram" open="" id="all-devices"><summary>All devices</summary><a href="routing/home-full.svg" target="_blank" rel="noopener"><img src="routing/home-full.svg" alt="Home laptop rig, all devices"></a></details>
+
+<details class="diagram" id="sdwa5-dsp-collapsed"><summary>sdwa5-dsp collapsed</summary><a href="routing/home-level-1.svg" target="_blank" rel="noopener"><img src="routing/home-level-1.svg" alt="Home laptop rig, sdwa5-dsp collapsed"></a></details>
+
+<details class="diagram" id="frames-collapsed"><summary>Frames collapsed</summary><a href="routing/home-overview.svg" target="_blank" rel="noopener"><img src="routing/home-overview.svg" alt="Home laptop rig, frames collapsed"></a></details>
 <p>Out1 feeds the left box and Out2 the right one, as seen from the listening spot; a beep on channel 1 confirmed
 it on 2026-12-09.</p>
 <h2 id="bench-rig">Bench rig</h2>
@@ -43,27 +44,27 @@ broken connection, so OUT6 is the reference loopback (B1). The amplifiers were o
 The 8x8 makes its own test tone and converts on its own outputs, so its frame spans the source and processor
 columns. The notes do not say which
 amplifier drove the Achenbach 18 on Out6, most likely a TIP10000q channel.</p>
-<h4 id="all-devices-1">All devices</h4>
-<p><img src="routing/bench-full.svg" alt="Bench rig, all devices" /></p>
-<h4 id="frames-collapsed-1">Frames collapsed</h4>
-<p><img src="routing/bench-overview.svg" alt="Bench rig, frames collapsed" /></p>
+
+<details class="diagram" open="" id="all-devices-1"><summary>All devices</summary><a href="routing/bench-full.svg" target="_blank" rel="noopener"><img src="routing/bench-full.svg" alt="Bench rig, all devices"></a></details>
+
+<details class="diagram" id="frames-collapsed-1"><summary>Frames collapsed</summary><a href="routing/bench-overview.svg" target="_blank" rel="noopener"><img src="routing/bench-overview.svg" alt="Bench rig, frames collapsed"></a></details>
 <h2 id="inside-the-8x8">Inside the 8x8</h2>
 <p>The order of the processing as measured on 2026-09-29; the numbers are in
 <a href="protocol.md#signal-chain">protocol.md</a>. The filters, delay and polarity follow <code>Chain::output()</code>, the model,
 not a measured order of its parts.</p>
-<p><img src="routing/inside-8x8-full.svg" alt="Inside the 8x8, all functions" /></p>
+<details class="diagram" open=""><summary>Inside the 8x8, all functions</summary><a href="routing/inside-8x8-full.svg" target="_blank" rel="noopener"><img src="routing/inside-8x8-full.svg" alt="Inside the 8x8, all functions"></a></details>
 <h2 id="event-rig">Event rig</h2>
 <h3 id="mark-salzburg">MARK Salzburg</h3>
 <p>The patch of each event is in <a href="https://github.com/SdWa5/3d/blob/main/docs/signal-chain.md"><code>signal-chain.md</code></a>
 of sdwa5-3d. MARK Salzburg follows on 2026-12-12, indoors, and Krampustek, together with PSL and Innschleife, on
-2026-12-19, indoors at Gasthof Gut Staudham near Wasserburg. The diagram shows the MARK Salzburg patch of 2026-09-19 with the Achenbach 18 on the spare OUT8.
+2026-12-19, indoors at Gasthof Gut Staudham near Wasserburg. The diagram shows the MARK Salzburg patch of 2026-09-19 with the Achenbach 18 on the spare OUT8. Its panel connection is broken since 2026-09-28 and is repaired before the event (TODO).
 OUT6 feeds the DCX2496, so while tuning OUT7 leaves the video mapping and loops into IN6 of the UMC1820 as the
 reference, the default of <code>sdwa5-dsp:tune --rig=device</code> since 1.18.0. One DJ controller is SdWa5's Pioneer
 XDJ-RR; 2 × Reloop RP-7000 MK2 into an Allen &amp; Heath Xone:92 as the live mixer are possible (owner, 2026-12-09).</p>
-<h4 id="all-devices-2">All devices</h4>
-<p><img src="routing/mark-full.svg" alt="MARK Salzburg, all devices" /></p>
-<h4 id="frames-collapsed-2">Frames collapsed</h4>
-<p><img src="routing/mark-overview.svg" alt="MARK Salzburg, frames collapsed" /></p>
+
+<details class="diagram" open="" id="all-devices-2"><summary>All devices</summary><a href="routing/mark-full.svg" target="_blank" rel="noopener"><img src="routing/mark-full.svg" alt="MARK Salzburg, all devices"></a></details>
+
+<details class="diagram" id="frames-collapsed-2"><summary>Frames collapsed</summary><a href="routing/mark-overview.svg" target="_blank" rel="noopener"><img src="routing/mark-overview.svg" alt="MARK Salzburg, frames collapsed"></a></details>
 <p>Both events run on the VIM3 (<a href="vim3.md">vim3.md</a>), and the editor opens in a browser over the crew wifi. The
 wizard records where it runs, so the UMC1820 hangs on the VIM3 next to the 8x8. The video mapping machine gets
 OUT7 back after the tuning. The counts are the owner's of 2026-12-09: MARK brings 6 Achenbach 18 and Krampustek none; they name no
@@ -90,12 +91,12 @@ Innschleife cabinets are those of the event file
 <a href="https://github.com/SdWa5/3d/blob/main/events/next-event-light.yaml"><code>events/next-event-light.yaml</code></a> of
 sdwa5-3d; the stagebox outputs are not known yet. SdWa5, PSL and Innschleife each have a frame. The Achenbach 18
 stays home. The rest is the MARK Salzburg patch above.</p>
-<h4 id="all-devices-3">All devices</h4>
-<p><img src="routing/krampustek-full.svg" alt="Krampustek 2026-12-19, all devices" /></p>
-<h4 id="khadas-vim3-soundcraft-and-psl-dsp-amplifiers-collapsed">Khadas VIM3, Soundcraft and PSL DSP amplifiers collapsed</h4>
-<p><img src="routing/krampustek-level-1.svg" alt="Krampustek 2026-12-19, Khadas VIM3, Soundcraft and PSL DSP amplifiers collapsed" /></p>
-<h4 id="frames-collapsed-3">Frames collapsed</h4>
-<p><img src="routing/krampustek-overview.svg" alt="Krampustek 2026-12-19, frames collapsed" /></p>
+
+<details class="diagram" open="" id="all-devices-3"><summary>All devices</summary><a href="routing/krampustek-full.svg" target="_blank" rel="noopener"><img src="routing/krampustek-full.svg" alt="Krampustek 2026-12-19, all devices"></a></details>
+
+<details class="diagram" id="khadas-vim3-soundcraft-and-psl-dsp-amplifiers-collapsed"><summary>Khadas VIM3, Soundcraft and PSL DSP amplifiers collapsed</summary><a href="routing/krampustek-level-1.svg" target="_blank" rel="noopener"><img src="routing/krampustek-level-1.svg" alt="Krampustek 2026-12-19, Khadas VIM3, Soundcraft and PSL DSP amplifiers collapsed"></a></details>
+
+<details class="diagram" id="frames-collapsed-3"><summary>Frames collapsed</summary><a href="routing/krampustek-overview.svg" target="_blank" rel="noopener"><img src="routing/krampustek-overview.svg" alt="Krampustek 2026-12-19, frames collapsed"></a></details>
 </div></main>
 </body>
 </html>

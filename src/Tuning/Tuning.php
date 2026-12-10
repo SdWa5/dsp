@@ -616,11 +616,12 @@ final class Tuning
      * centre, less the mean of those differences (a take on another day or at another volume shifts the whole
      * curve). It passes when every band lies within ACCEPT_DB; with fewer than two bands in range, such as a narrow
      * allpass region, pass is null and the point numbers stay the only result. Bands rather than points, because a
-     * headset mic with γ² ≤ 0.89 leaves too few trustworthy points (home session A3).
+     * headset mic with γ² ≤ 0.89 leaves too few trustworthy points (home session A3). bandOffset is the mean band
+     * difference removed before judging.
      *
      * @param list<array{hz: float, label: string, db: float}> $bands
      *
-     * @return array{bands: list<array{label: string, hz: float, deviation: float}>, worst: string|null, limit: float, pass: bool|null}
+     * @return array{bands: list<array{label: string, hz: float, deviation: float}>, worst: string|null, limit: float, pass: bool|null, bandOffset: float}
      */
     public static function bandVerdict(array $bands, Response $predicted, float $from, float $to): array
     {
@@ -642,6 +643,7 @@ final class Tuning
             'worst' => $enough ? $rows[(int) $worst]['label'] : null,
             'limit' => self::ACCEPT_DB,
             'pass' => $enough ? max(array_map(static fn (array $r): float => abs($r['deviation']), $rows)) <= self::ACCEPT_DB : null,
+            'bandOffset' => round($mean, 2),
         ];
     }
 

@@ -242,9 +242,9 @@
       <tr><td>first room mode, width</td><td>35.6</td><td>0.6</td><td>Hz</td><td>c / (2 × width)</td></tr>
       <tr><td>first room mode, depth</td><td>47.7</td><td>0.7</td><td>Hz</td><td>c / (2 × depth)</td></tr>
       <tr><td>first room mode, height</td><td>65.5</td><td>0.8</td><td>Hz</td><td>c / (2 × ceiling)</td></tr>
-      <tr><td>mic readings 3 − 4</td><td>-15</td><td>1</td><td>cm</td><td>mic to Out1 − mic to Out2</td></tr>
-      <tr><td>Out1 arrives later than Out2</td><td>-21</td><td>2</td><td>samples</td><td>(reading 3 − reading 4) / c × 48 kHz</td></tr>
-      <tr><td>mic off-centre toward Out2</td><td>-16</td><td>1</td><td>cm</td><td>(reading 3² − reading 4²) / (2 × spacing)</td></tr>
+      <tr><td>mic to Out1 − mic to Out2</td><td>−15</td><td>1</td><td>cm</td><td>difference of the two taped mic distances</td></tr>
+      <tr><td>Out1 arrives later than Out2</td><td>−21</td><td>2</td><td>samples</td><td>(mic to Out1 − mic to Out2) / c × 48 kHz</td></tr>
+      <tr><td>mic off-centre toward Out2</td><td>−16</td><td>1</td><td>cm</td><td>(mic to Out1² − mic to Out2²) / (2 × spacing)</td></tr>
     </tbody>
   </table>
   <p class="note">From <code>tests/fixtures/home-bose/geometry.json</code>. Regenerate after an edit with <code>bin/console sdwa5-dsp:rig-geometry --page=docs/home-rig.html</code>.</p>
@@ -266,7 +266,7 @@
       <tr><td><b>Session B run 2, R2</b></td><td><b>88</b></td><td><b>92</b></td><td><b>84</b></td><td><b>ca. 63</b></td><td><b>2 toward Out1</b></td><td><b>A7</b></td></tr>
     </tbody>
   </table>
-  <p class="note">Distances are taped from the capsule to each woofer centre; in front and sideways are solved from them and the height. The green zone runs 70 to 110 in front, 80 to 130 high, and sideways as far as the direct sounds of Out1 and Out2 stay within 1 dB; inside it the first reflection, off the bare wall behind the speakers, arrives 2.5 to 2.8 ms after the direct sound. Every session B spot stood ca. 7 to 9 short of it, where the off-axis angle grows (43° at 70) and the headset mic gets more level. A7 compares the gates at R1 and R2: align moved by 2.7 samples, which fits the owner's 3 cm move, while the taped difference changed by 10 cm, so the tape to the woofer centres limits the absolute prediction (<a href="measurements.html">Measurements</a>).</p>
+  <p class="note">Distances are taped from the capsule to each woofer centre; in front and sideways are solved from them and the height. The green zone runs 70 to 110 in front, 80 to 130 high, and sideways as far as the direct sounds of Out1 and Out2 stay within 1 dB; inside it the first reflection, off the bare wall behind the speakers, arrives 2.5 to 2.8 ms after the direct sound. The measuring spots stood ca. 7 to 9 short of it, the 18:50 check spot ca. 2, where the off-axis angle grows (43° at 70) and the headset mic gets more level. A7 compares the gates at R1 and R2: align moved by 2.7 samples, which fits the owner's 3 cm move, while the taped difference changed by 10 cm, so the tape to the woofer centres limits the absolute prediction (<a href="measurements.html">Measurements</a>).</p>
 </div></section>
 
 </body>

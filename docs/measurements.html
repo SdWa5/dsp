@@ -1522,7 +1522,10 @@ Every take played periodic pink noise from <code>Excitation::pinkPeriod</code> (
 the right box, a high-pass, both LK-24 at frequency index 210 (2520 Hz). Only around the crossover do both boxes
 play, so only there do their delay and polarity decide whether the sum stays flat. The crossover lies inside the
 1 to 8 kHz the headset mic hears.</p>
-<p>The <a href="home-sessions.html#two-way">Fake 2-way chart</a> on Session plots shows both filters and their flat sum.</p>
+<p>The <a href="home-sessions.html#two-way">Fake 2-way chart</a> on Session plots shows both filters and their flat sum, and
+each filter and the sum as measured: the mean c1-xo take minus the mean a2-full take, with a ±1 SD band. The
+measured sum compares the c1-xo shot with both outputs to the complex mean of the a2-full solo shots; at 2520 Hz
+it reads +0.1 dB against 0.0 in theory. A zoom chart shows the evaluated range 1 to 8 kHz.</p>
 <pre><code class="language-bash">ddev exec bin/sdwa5-dsp tune set outputs.0.peq.0.type=0 outputs.0.peq.0.freq=210 outputs.0.peq.0.q=10 \
     outputs.0.peq.0.gain=60 outputs.0.peq.0.bypass=false
 ddev exec bin/sdwa5-dsp tune take out1 --rig=laptop --playback=plughw:CARD=PCH,DEV=0 \
@@ -1535,7 +1538,8 @@ tools/take-fixture.sh tests/fixtures/home-bose var/tuning/a3-cut.json
 responses, align solutions, verification by case and microphone coherence. Align uses the solution computed
 from all FFT bins when the take was recorded or re-analysed. Groups of three or more takes get a 95 % prediction
 band. Verification compares the measured sum after applying the correction with the prediction from the full
-bins of both solo shots. Its verdict uses third-octave bands in the evaluated range.</p>
+bins of both solo shots. Its verdict uses third-octave bands in the evaluated range. Each case draws them as
+dots against the acceptance band, the prediction ± 1 dB after the band level offset, with a zoom chart.</p>
 <p>The repeatability and cut charts smooth magnitude to 1/12 octave from the 1/48-octave points and fade the range
 outside the evaluation. The zoom charts show the evaluated range. Each chart has a result, a reading guide and
 a folded method. A <code>geometry-&lt;prefix&gt;.json</code> beside the takes provides the tape-measure prediction for that

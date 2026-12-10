@@ -121,6 +121,7 @@ final class TuningTest extends TestCase
         self::assertSame('2kHz', $verdict['worst']);
         self::assertCount(4, $verdict['bands']);
         self::assertEqualsWithDelta(1.05, $verdict['bands'][3]['deviation'], 1e-9);
+        self::assertEqualsWithDelta(0.35, $verdict['bandOffset'], 1e-9);
     }
 
     public function testBandVerdictPassesSmallDeviations(): void

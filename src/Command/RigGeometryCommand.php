@@ -170,7 +170,7 @@ final class RigGeometryCommand extends Command
 
         return [
             'name' => $name,
-            'value' => \sprintf('%.*f', $decimals, $value),
+            'value' => str_replace('-', '−', \sprintf('%.*f', $decimals, $value)),
             'sigma' => \sprintf('%.*f', $decimals, $uncertainty),
             'unit' => $unit,
             'from' => $from,
