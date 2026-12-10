@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- ddev also serves `https://sdwa5-dsp.ddev.site` when the global `project_tld` names another TLD.
+
 ## [1.33.0] - 2026-12-10
 
 ### Added
