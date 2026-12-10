@@ -32,6 +32,13 @@ final class AnalyzerControllerTest extends WebTestCase
         self::assertSame('default', $status['devices'][0]['id']);
     }
 
+    public function testTheDefaultDeviceHasNoCaptureSource(): void
+    {
+        self::assertSame(['sources' => [], 'source' => null], $this->call('GET', '/api/analyzer/source?device=default'));
+        self::assertArrayHasKey('error', $this->call('POST', '/api/analyzer/source', ['device' => 'default', 'source' => 'Headset Mic'], expect: 400));
+        self::assertArrayHasKey('error', $this->call('POST', '/api/analyzer/source', ['device' => 'default'], expect: 400));
+    }
+
     public function testAFrameNeedsARunningCapture(): void
     {
         self::assertArrayHasKey('error', $this->call('GET', '/api/analyzer/frame', expect: 409));

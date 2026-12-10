@@ -127,8 +127,10 @@ editor:
         t_mag: Transfer magnitude
         t_phase: Transfer phase
         t_coh: Coherence
+        source: Capture source
         open: Analyzer
         tip:
+            source: "Which mic the card records: internal, headset or front. A setting of the whole card, so measurements on it hear the same source."
             device: "The ALSA capture device the analyzer records from. A measurement on the same interface takes it over and the analyzer follows that take."
             mic: "Input number of the measurement mic, from 1."
             reference: "Input that carries the played signal, e.g. a loopback of the output. Leave empty for the mic spectrum only."

@@ -423,6 +423,10 @@ The editor tab Analyzer shows the spectrum of the mic input (RTA) and, with a re
 function mic/reference: magnitude, phase and coherence, with a delay finder and the polarity. The tuning wizard
 links to it.
 
+On a card with a "Capture Source" mixer control, such as a laptop's internal, headset and front mic, the capture
+form selects it (`GET`/`POST /api/analyzer/source`, `App\Measurement\CaptureSource` through `amixer`). It is a
+setting of the whole card, so measurements on that card record the same source.
+
 Start runs one detached `arecord` on the board into `var/analyzer/live.wav`, for at most 600 s, and one frame
 worker `sdwa5-dsp:analyzer-worker` under `nice 10` (`App\Measurement\Analyzer`, files in `var/analyzer/`). Every
 other recording hands the interface over when it starts (`RecorderFactory::create()` → `Analyzer::follow()`): the

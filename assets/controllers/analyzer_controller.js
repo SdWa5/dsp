@@ -19,7 +19,7 @@ const GRID_HZ = [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000];
  * shifted to 0 dB at the top third), the phase and the coherence.
  */
 export default class extends Controller {
-    static targets = ['status', 'capture', 'devices', 'startButton', 'stopButton', 'delay', 'magnitude', 'phase', 'legend', 'view'];
+    static targets = ['status', 'capture', 'devices', 'source', 'sourceLabel', 'startButton', 'stopButton', 'delay', 'magnitude', 'phase', 'legend', 'view'];
 
     connect() {
         this.averager = new Averager();
@@ -42,6 +42,7 @@ export default class extends Controller {
             const data = await api('analyzer', undefined, 'GET');
             this.devicesTarget.replaceChildren(...data.devices.map((d) => new Option(d.name === d.id ? d.id : `${d.name} (${d.id})`, d.id)));
             this.devicesTarget.value = data.device ?? data.default_device;
+            await this.loadSources();
             if (data.running) {
                 this.captureTarget.elements.mic.value = data.mic;
                 this.captureTarget.elements.reference.value = data.reference ?? '';
@@ -50,6 +51,30 @@ export default class extends Controller {
         } catch (error) {
             this.say(error.message);
         }
+    }
+
+    // The card's capture source (internal, headset or front mic): a mixer setting of the whole card
+    async loadSources() {
+        try {
+            const data = await api(`analyzer/source?device=${encodeURIComponent(this.devicesTarget.value)}`, undefined, 'GET');
+            this.showSources(data);
+        } catch (error) {
+            this.say(error.message);
+        }
+    }
+
+    async selectSource() {
+        try {
+            this.showSources(await api('analyzer/source', { device: this.devicesTarget.value, source: this.sourceTarget.value }));
+        } catch (error) {
+            this.say(error.message);
+        }
+    }
+
+    showSources({ sources, source }) {
+        this.sourceTarget.replaceChildren(...sources.map((name) => new Option(name, name)));
+        this.sourceTarget.value = source ?? '';
+        this.sourceLabelTarget.hidden = 0 === sources.length;
     }
 
     async start(event) {

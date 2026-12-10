@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.34.0] - 2026-12-10
+
+### Added
+
+- Analyzer capture source select (internal, headset, front mic) for cards with a "Capture Source" mixer control.
+- `GET`/`POST /api/analyzer/source`, `App\Measurement\CaptureSource`.
+
 ## [1.33.3] - 2026-12-10
 
 ### Added
