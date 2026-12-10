@@ -8,9 +8,9 @@ namespace App\Measurement;
  * cross spectrum conj(ref)·mic, so that the browser averages these sums over frames and derives the spectrum
  * (RTA), the transfer function magnitude and phase, and the coherence |Sxy|²/(Sxx·Syy) from the averages.
  *
- * The delay finder is the peak of the cross correlation, the inverse FFT of the cross spectrum, of this frame.
- * Its sign is the polarity. A given delay is taken out of the cross spectrum before the bands are summed, so the
- * phase shows what is left after the time of flight.
+ * The caller hands in windows that are already aligned: the reference window is read as many frames earlier as
+ * the removed delay (a delay line), so both hold the same content and the phase shows what is left after the time
+ * of flight. The delay itself comes from DelaySearch.
  */
 final class AnalyzerFrame
 {
@@ -23,12 +23,11 @@ final class AnalyzerFrame
 
     /**
      * @param list<float>      $mic       at least $size samples, else padded with silence in front
-     * @param list<float>|null $reference same length as $mic, null for the spectrum alone
-     * @param int              $delay     samples the mic lags the reference, taken out of the phase
+     * @param list<float>|null $reference same length as $mic and aligned with it, null for the spectrum alone
      *
-     * @return array{freqs: list<float>, mic: list<float>, ref: list<float>|null, re: list<float>|null, im: list<float>|null, delay: int|null, polarity: int|null, rms: float}
+     * @return array{freqs: list<float>, mic: list<float>, ref: list<float>|null, re: list<float>|null, im: list<float>|null, rms: float}
      */
-    public static function compute(array $mic, ?array $reference, int $size = 8192, string $window = 'hann', int $perOctave = 12, int $delay = 0, int $rate = Recorder::RATE): array
+    public static function compute(array $mic, ?array $reference, int $size = 8192, string $window = 'hann', int $perOctave = 12, int $rate = Recorder::RATE): array
     {
         if (!\in_array($size, self::SIZES, true)) {
             throw new \InvalidArgumentException(\sprintf('The FFT size must be one of %s.', implode(', ', self::SIZES)));
@@ -51,7 +50,7 @@ final class AnalyzerFrame
         $result = [
             'freqs' => array_map(static fn (float $f): float => round($f, 1), Response::grid(20.0, 20000.0, $perOctave)),
             'mic' => self::sum($micPower, $bins, $scale),
-            'ref' => null, 're' => null, 'im' => null, 'delay' => null, 'polarity' => null,
+            'ref' => null, 're' => null, 'im' => null,
             'rms' => round(Levels::of($mic)->rms, 1),
         ];
         if (null === $reference) {
@@ -59,34 +58,17 @@ final class AnalyzerFrame
         }
         $reference = self::newest($reference, $size);
         [$rr, $ri] = $fft->transform(array_map(static fn (float $x, float $v): float => $x * $v, $reference, $w));
-        // Cross spectrum conj(R)·M over all bins, for the correlation
-        $fr = $fi = [];
-        for ($k = 0; $k < $size; ++$k) {
-            $fr[] = $rr[$k] * $xr[$k] + $ri[$k] * $xi[$k];
-            $fi[] = $rr[$k] * $xi[$k] - $ri[$k] * $xr[$k];
-        }
-        [$corr] = $fft->inverse($fr, $fi);
-        $peak = 0;
-        foreach ($corr as $n => $c) {
-            if (abs($c) > abs($corr[$peak])) {
-                $peak = $n;
-            }
-        }
         for ($k = 0; $k <= $half; ++$k) {
             $refPower[] = $rr[$k] * $rr[$k] + $ri[$k] * $ri[$k];
-            // Multiplied by e^(+i·2πk·delay/N) takes the delay out
-            $a = 2 * M_PI * $k * $delay / $size;
-            [$c, $s] = [cos($a), sin($a)];
-            $cre[] = $fr[$k] * $c - $fi[$k] * $s;
-            $cim[] = $fr[$k] * $s + $fi[$k] * $c;
+            // Cross spectrum conj(R)·M
+            $cre[] = $rr[$k] * $xr[$k] + $ri[$k] * $xi[$k];
+            $cim[] = $rr[$k] * $xi[$k] - $ri[$k] * $xr[$k];
         }
 
         return [
             'ref' => self::sum($refPower, $bins, $scale),
             're' => self::sum($cre, $bins, $scale),
             'im' => self::sum($cim, $bins, $scale),
-            'delay' => $peak > $half ? $peak - $size : $peak,
-            'polarity' => $corr[$peak] < 0 ? -1 : 1,
         ] + $result;
     }
 

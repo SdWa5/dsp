@@ -195,9 +195,6 @@ export default class extends Controller {
         }
         if ('played' === frame.reference_source) {
             parts.push(t("Reference: played signal"));
-            if (frame.settings.size < 16384) {
-                parts.push(t("Set FFT size 16384 or more for the played reference"));
-            }
         }
         return parts.join(' · ');
     }

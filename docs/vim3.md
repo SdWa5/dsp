@@ -131,6 +131,9 @@ and the browser averages and draws on canvas.
 | 32768 | 23.4 ms | ca. 120 ms | ca. 24 % |
 | 65536 | 54.8 ms | ca. 275 ms | ca. 55 % |
 
+The delay search (`DelaySearch`, three FFTs of 32768 on every fourth frame) took 39.2 ms on the x86 desktop in
+ddev (2026-12-10), ca. 200 ms on the VIM3 at 5×, ca. 10 % of one core at 2 frames/s, whatever the FFT size.
+
 The VIM3 column is an estimate until the manual test below measures it; the board has six cores. The status line
 of the Analyzer tab shows the measured `compute_ms` of every frame. A 1/12-octave frame is under 8 kB of JSON
 (test-checked), so at 2 polls/s a client takes under 16 kB/s of the crew wifi.

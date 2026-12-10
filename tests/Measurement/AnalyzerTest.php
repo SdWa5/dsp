@@ -3,6 +3,7 @@
 namespace App\Tests\Measurement;
 
 use App\Measurement\Analyzer;
+use App\Measurement\DelaySearch;
 use App\Measurement\WavWriter;
 use PHPUnit\Framework\TestCase;
 
@@ -102,24 +103,59 @@ final class AnalyzerTest extends TestCase
 
     public function testALaptopRigTakeUsesItsPlayedSignalAsReference(): void
     {
-        mt_srand(7);
-        $noise = [];
-        for ($i = 0; $i < 20000; ++$i) {
-            $noise[] = mt_rand(-1000, 1000) / 4000;
-        }
-        WavWriter::write($this->directory.'/take.play.wav', [$noise, array_fill(0, 20000, 0.0)]);
-        $mic = array_merge(array_fill(0, 100, 0.0), \array_slice($noise, 0, 19900));
-        WavWriter::write($this->directory.'/take.wav', [$mic, array_fill(0, 20000, 0.0)]);
+        $this->playedTake(100);
         file_put_contents($this->directory.'/settings.json', json_encode(['size' => 16384]));
         $this->state(1, 2);
         $analyzer = new Analyzer($this->directory);
 
         $analyzer->follow($this->directory.'/take.wav');
         $frame = $analyzer->step();
+        $next = $analyzer->step(2);
 
         self::assertIsArray($frame);
         self::assertSame('played', $frame['reference_source']);
         self::assertSame(100, $frame['delay']);
+        self::assertSame(1, $frame['polarity']);
+        self::assertIsArray($next);
+        self::assertSame(100, $next['delay'], 'frames between searches show the last result');
+    }
+
+    public function testTheDelayLineAlignsALongDelayAtASmallFftSize(): void
+    {
+        $this->playedTake(7700);
+        $this->state(1, 2);
+        $analyzer = new Analyzer($this->directory);
+        $analyzer->follow($this->directory.'/take.wav');
+
+        file_put_contents($this->directory.'/settings.json', json_encode(['size' => 8192, 'delay' => 7700]));
+        $aligned = $analyzer->step();
+        file_put_contents($this->directory.'/settings.json', json_encode(['size' => 8192, 'delay' => 0]));
+        $unaligned = $analyzer->step(2);
+
+        self::assertIsArray($aligned);
+        self::assertIsArray($unaligned);
+        self::assertSame(7700, $aligned['delay']);
+        $coherence = self::coherence($aligned);
+        self::assertNotEmpty($coherence);
+        self::assertGreaterThan(0.95, min([1.0, ...$coherence]), 'every band 1 to 10 kHz');
+        self::assertLessThan(0.3, array_sum(self::coherence($unaligned)) / \count($coherence));
+    }
+
+    public function testAChangedTakeDropsTheLastSearch(): void
+    {
+        $this->playedTake(100);
+        $this->state(1, 2);
+        $analyzer = new Analyzer($this->directory);
+        $analyzer->follow($this->directory.'/take.wav');
+        $analyzer->step();
+
+        rename($this->directory.'/take.wav', $this->directory.'/other.wav');
+        rename($this->directory.'/take.play.wav', $this->directory.'/other.play.wav');
+        $analyzer->follow($this->directory.'/other.wav');
+        $frame = $analyzer->step(2);
+
+        self::assertIsArray($frame);
+        self::assertNull($frame['delay']);
     }
 
     public function testATakeWithoutAPlayFileUsesTheReferenceInput(): void
@@ -132,6 +168,41 @@ final class AnalyzerTest extends TestCase
 
         self::assertIsArray($frame);
         self::assertSame('input', $frame['reference_source']);
+    }
+
+    /**
+     * A laptop-rig take: noise played into take.play.wav, heard $delay frames later in take.wav.
+     */
+    private function playedTake(int $delay): void
+    {
+        $frames = DelaySearch::SPAN + DelaySearch::RANGE + 8192;
+        mt_srand(7);
+        $noise = [];
+        for ($i = 0; $i < $frames; ++$i) {
+            $noise[] = mt_rand(-1000, 1000) / 4000;
+        }
+        WavWriter::write($this->directory.'/take.play.wav', [$noise, array_fill(0, $frames, 0.0)]);
+        $mic = array_merge(array_fill(0, $delay, 0.0), \array_slice($noise, 0, $frames - $delay));
+        WavWriter::write($this->directory.'/take.wav', [$mic, array_fill(0, $frames, 0.0)]);
+    }
+
+    /**
+     * Coherence |Sxy|²/(Sxx·Syy) of one frame per band from 1 to 10 kHz.
+     *
+     * @param array<string, mixed> $frame
+     *
+     * @return list<float>
+     */
+    private static function coherence(array $frame): array
+    {
+        $coherence = [];
+        foreach ($frame['freqs'] as $i => $hz) {
+            if ($hz >= 1000 && $hz <= 10000) {
+                $coherence[] = ($frame['re'][$i] ** 2 + $frame['im'][$i] ** 2) / ($frame['mic'][$i] * $frame['ref'][$i]);
+            }
+        }
+
+        return $coherence;
     }
 
     /**

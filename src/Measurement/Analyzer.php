@@ -16,6 +16,10 @@ use Symfony\Component\Process\Process;
  * own capture does not resume by itself; the owner presses Start again. A followed take with a <name>.play.wav
  * beside it (a laptop-rig take, whose card has no loopback) uses that played signal as the reference.
  *
+ * The removed delay works as a delay line: the reference window is read that many frames earlier than the mic
+ * window. Every DelaySearch::EVERY-th frame searches the delay over DelaySearch's own, longer windows; the frames
+ * between show the last result of the same take and reference.
+ *
  * Files in $directory: state.json {pid, worker, device, channels, mic, reference, started, seconds, source}, settings.json
  * {size, window, per_octave, delay, interval} as the last poll asked, frame.json the newest frame with its seq and
  * settings.
@@ -29,6 +33,9 @@ class Analyzer
     // Linux signal numbers; the named signal constants come from pcntl, which PHP-FPM does not load
     private const TERM = 15;
     private const KILL = 9;
+
+    /** @var array{origin: string, delay: int, polarity: int}|null the last delay search of this worker */
+    private ?array $search = null;
 
     /**
      * @param string|null $console bin/console that runs the worker, null to compute nothing in the background (tests)
@@ -166,8 +173,32 @@ class Analyzer
         $play = null !== $state['source'] && str_ends_with($state['source'], '.wav') ? substr($state['source'], 0, -4).'.play.wav' : null;
         $play = null !== $play && is_file($play) ? $play : null;
         $channels = null !== $play || null === $state['reference'] ? [$state['mic']] : [$state['mic'], $state['reference']];
+        $file = $state['source'] ?? $this->wav();
+        $started = hrtime(true);
         try {
-            $tail = WavTail::newest($state['source'] ?? $this->wav(), $settings['size'], $channels);
+            $tail = WavTail::newest($file, $settings['size'], $channels);
+            if (null === $tail) {
+                return null;
+            }
+            $mic = $tail['samples'][$state['mic']];
+            $end = $tail['end'];
+            // The reference: the take's played signal (aplay's start offset is part of the delay) or its input
+            $refFile = $play ?? $file;
+            $refChannels = null === $play && null !== $state['reference'] ? [$state['reference']] : null;
+            $source = null !== $play ? 'played' : (null === $state['reference'] ? null : 'input');
+            $reference = null;
+            if (null !== $source) {
+                // Delay line: the reference window ends the removed delay earlier than the mic window
+                $read = WavTail::range($refFile, $end - \count($mic) - $settings['delay'], \count($mic), $refChannels);
+                $reference = null !== $read && $read['rate'] === $tail['rate'] ? $read['samples'] : null;
+            }
+            $origin = $state['source'].'|'.$source;
+            if (null !== $source && 1 === $seq % DelaySearch::EVERY) {
+                $searchMic = WavTail::range($file, $end - DelaySearch::SPAN, DelaySearch::SPAN, [$state['mic']]);
+                $searchRef = WavTail::range($refFile, $end - DelaySearch::SPAN - DelaySearch::RANGE, DelaySearch::SPAN + DelaySearch::RANGE, $refChannels);
+                $found = null !== $searchMic && null !== $searchRef && $searchRef['rate'] === $tail['rate'] ? DelaySearch::find($searchMic['samples'], $searchRef['samples']) : null;
+                $this->search = null === $found ? null : ['origin' => $origin] + $found;
+            }
         } catch (\InvalidArgumentException) {
             $missing = null !== $state['reference'] && $state['reference'] > $state['mic'] ? $state['reference'] : $state['mic'];
             $frame = ['error' => \sprintf('This take records no input %d.', $missing), 'seq' => $seq, 'settings' => $settings];
@@ -175,25 +206,17 @@ class Analyzer
 
             return $frame;
         }
-        if (null === $tail) {
-            return null;
-        }
-        $source = null === $state['reference'] ? null : 'input';
-        $reference = null === $state['reference'] ? null : ($tail['samples'][$state['reference']] ?? []);
-        if (null !== $play) {
-            // The take's played signal; aplay's start offset stays as the delay
-            $played = WavTail::range($play, $tail['end'] - \count($tail['samples'][$state['mic']]), \count($tail['samples'][$state['mic']]));
-            $usable = null !== $played && $played['rate'] === $tail['rate'];
-            $source = $usable ? 'played' : null;
-            $reference = $usable ? $played['samples'] : null;
-        }
-        $started = hrtime(true);
-        $frame = AnalyzerFrame::compute(
-            $tail['samples'][$state['mic']],
-            $reference,
-            $settings['size'], $settings['window'], $settings['per_octave'], $settings['delay'], $tail['rate'],
-        );
-        $frame += ['seq' => $seq, 'settings' => $settings, 'source' => $state['source'], 'reference_source' => $source, 'compute_ms' => round((hrtime(true) - $started) / 1e6, 1)];
+        $search = null !== $this->search && $origin === $this->search['origin'] ? $this->search : null;
+        $frame = AnalyzerFrame::compute($mic, $reference, $settings['size'], $settings['window'], $settings['per_octave'], $tail['rate']);
+        $frame += [
+            'delay' => $search['delay'] ?? null,
+            'polarity' => $search['polarity'] ?? null,
+            'seq' => $seq,
+            'settings' => $settings,
+            'source' => $state['source'],
+            'reference_source' => $source,
+            'compute_ms' => round((hrtime(true) - $started) / 1e6, 1),
+        ];
         self::write($this->path('frame.json'), $frame);
 
         return $frame;
@@ -258,8 +281,8 @@ class Analyzer
         if (!\in_array($settings['per_octave'], AnalyzerFrame::RESOLUTIONS, true)) {
             throw new \InvalidArgumentException(\sprintf('The band resolution must be one of %s per octave.', implode(', ', AnalyzerFrame::RESOLUTIONS)));
         }
-        if (abs($settings['delay']) >= $settings['size'] >> 1) {
-            throw new \InvalidArgumentException('The delay must be below half the FFT size.');
+        if ($settings['delay'] < 0 || $settings['delay'] > DelaySearch::RANGE) {
+            throw new \InvalidArgumentException(\sprintf('The delay must be between 0 and %d samples.', DelaySearch::RANGE));
         }
         $settings['interval'] = max(self::INTERVALS[0], min(self::INTERVALS[1], $settings['interval']));
 
