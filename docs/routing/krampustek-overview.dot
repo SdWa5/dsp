@@ -53,4 +53,5 @@ digraph rig {
     "inn" -> "room" [tailport=e, headport=w];
     "sdwa5" -> "room" [tailport=e, headport=w];
     "room" -> "sdwa5" [constraint=false, tailport=w, headport=e];
+    "room" -> "psl" [constraint=false, tailport=w, headport=e];
 }
