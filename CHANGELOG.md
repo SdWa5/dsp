@@ -7,8 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.28.0] - 2026-12-10
+
 ### Added
 
+- Session report: speaker and mic matrix section, one panel per mic.
+- `tests/fixtures/home-matrix/`: the nine matrix takes of 2026-12-10.
 - `docs/measurements.md`: speaker and mic matrix of 2026-12-10.
 - `docs/measurements.md`: published specs of the Rotel RA-820AX and Bose 301 Series II.
 - Home routing graphs: amplifier power and speaker impedance and power handling in the labels.

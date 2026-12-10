@@ -807,7 +807,7 @@ position, such as `geometry-p2.json` for `p2-*`. Arrivals subtracts that predict
 Regenerate both pages after changing the fixtures or Markdown:
 
 ```bash
-ddev exec bin/console sdwa5-dsp:session-report tests/fixtures/home-bose tests/fixtures/home-bose-b tests/fixtures/home-laptop-speakers tests/fixtures/home-bose-c --out=docs/home-sessions.html
+ddev exec bin/console sdwa5-dsp:session-report tests/fixtures/home-bose tests/fixtures/home-bose-b tests/fixtures/home-laptop-speakers tests/fixtures/home-bose-c tests/fixtures/home-matrix --out=docs/home-sessions.html
 ddev exec bin/console sdwa5-dsp:render-docs
 ```
 
@@ -950,3 +950,5 @@ notebook speakers on the same channel at once. |H| compares within one mic only,
 - The built-in mic does not hear the Bose coherently (γ² 0.12 in all three takes) and reads the together takes like
   the notebook alone (within 0.2 dB); it is no reference for the Bose.
 - One mic per take and shared playback channels keep single speakers inseparable in the together takes.
+
+The nine takes are fixtures in `tests/fixtures/home-matrix/`; [home sessions](home-sessions.html) plots the matrix.

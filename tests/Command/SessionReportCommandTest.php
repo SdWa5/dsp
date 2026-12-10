@@ -49,7 +49,7 @@ final class SessionReportCommandTest extends KernelTestCase
         self::assertStringContainsString('(worst at 1.6 kHz)', $results['cut']);
         self::assertStringContainsString('headset 0.996 to 0.999', $results['mic-channels']);
         // The page top and every section fold their method.
-        self::assertSame(9, substr_count($html, '<details class="method">'));
+        self::assertSame(10, substr_count($html, '<details class="method">'));
 
         $twoWay = explode('<section', explode('id="two-way"', $html)[1])[0];
         self::assertSame(1, substr_count($twoWay, '<svg'));
