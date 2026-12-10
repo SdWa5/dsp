@@ -21,6 +21,10 @@ final class SessionCharts
     public const SMALL_HEIGHT = 220;
     /** Radius of every dot series in px */
     public const DOT = 3;
+    /** Stroke of a main line in px; browsers keep it at this width at any scale (docs.css) */
+    public const THICK = 2;
+    /** Stroke of a reference or theory line in px */
+    public const THIN = 1;
     public const OUT1 = '#2a78b8';
     public const OUT2 = '#d9822b';
     /** Hex alpha of a band's fill inside and outside the evaluated range */
