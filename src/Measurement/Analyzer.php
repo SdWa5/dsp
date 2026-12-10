@@ -82,19 +82,7 @@ class Analyzer
         $source = str_starts_with($wav, '/') ? $wav : getcwd().'/'.$wav;
         @unlink($this->path('frame.json'));
         self::write($this->path('state.json'), ['source' => $source, 'followed' => time()] + $state);
-        if (self::alive($state['pid'], 'arecord')) {
-            posix_kill($state['pid'], self::TERM);
-            for ($wait = 0; $wait < 50 && self::alive($state['pid'], 'arecord'); ++$wait) {
-                usleep(20000);
-            }
-            if (self::alive($state['pid'], 'arecord')) {
-                posix_kill($state['pid'], self::KILL);
-                usleep(50000);
-            }
-            if (self::alive($state['pid'], 'arecord')) {
-                throw new \RuntimeException('The realtime analyzer capture did not stop.');
-            }
-        }
+        self::endCapture($state['pid']);
         if (null === $state['worker'] || !self::alive($state['worker'], 'php')) {
             $this->spawnWorker();
         }
@@ -107,9 +95,8 @@ class Analyzer
     {
         $state = $this->state();
         if (null !== $state) {
-            if (self::alive($state['pid'], 'arecord')) {
-                posix_kill($state['pid'], self::TERM);
-            }
+            // Waits, so a start right after finds the interface free
+            self::endCapture($state['pid']);
             if (null !== $state['worker'] && self::alive($state['worker'], 'php')) {
                 posix_kill($state['worker'], self::TERM);
             }
@@ -281,6 +268,28 @@ class Analyzer
         $state = $this->state();
         if (null !== $state) {
             self::write($this->path('state.json'), ['worker' => $worker] + $state);
+        }
+    }
+
+    /**
+     * Ends an arecord of the analyzer and waits until it is gone: TERM, up to one second, then KILL. Throws when
+     * it still runs, so the caller fails with that reason instead of a busy device.
+     */
+    private static function endCapture(int $pid): void
+    {
+        if (!self::alive($pid, 'arecord')) {
+            return;
+        }
+        posix_kill($pid, self::TERM);
+        for ($wait = 0; $wait < 50 && self::alive($pid, 'arecord'); ++$wait) {
+            usleep(20000);
+        }
+        if (self::alive($pid, 'arecord')) {
+            posix_kill($pid, self::KILL);
+            usleep(50000);
+        }
+        if (self::alive($pid, 'arecord')) {
+            throw new \RuntimeException('The realtime analyzer capture did not stop.');
         }
     }
 

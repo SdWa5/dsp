@@ -127,6 +127,28 @@ editor:
         t_phase: Übertragung Phase
         t_coh: Kohärenz
         open: Analyzer
+        tip:
+            device: "Das ALSA-Aufnahmegerät des Analyzers. Eine Messung auf demselben Interface übernimmt es, der Analyzer folgt dann dieser Messung."
+            mic: "Eingangsnummer des Messmikrofons, ab 1."
+            reference: "Eingang mit dem abgespielten Signal, z. B. ein Loopback des Ausgangs. Leer lassen für nur das Mikrofonspektrum."
+            start: "Startet die Aufnahme auf dem Board für höchstens 10 Minuten. Setzt auch nach einer verfolgten Messung fort."
+            stop: "Stoppt die Aufnahme des Analyzers und seinen Worker."
+            find_delay: "Zieht die gefundene Verzögerung zwischen Referenz und Mikrofon ab, damit die Phase das System statt der Laufzeit zeigt."
+            zero_delay: "Keine Verzögerung abziehen."
+            size: "Samples pro FFT. Größer zeigt tiefe Frequenzen feiner, reagiert aber langsamer und kostet mehr CPU auf dem Board."
+            window: "Fenster jeder FFT. Hann passt für Rauschen und Musik; Flattop misst Sinuspegel genau; Rect nur für periodische Testsignale."
+            resolution: "Oktavbruchteile, in die das Spektrum summiert wird. Mehr Bänder zeigen mehr Details und mehr Unruhe."
+            averaging: "Wie Frames in diesem Browser gemittelt werden: exponentiell, über eine feste Anzahl Frames oder gar nicht."
+            alpha: "Gewicht des neuesten Frames in der exponentiellen Mittelung. Kleiner ist ruhiger und träger."
+            count: "Anzahl Frames der festen Mittelung."
+            interval: "Wie oft das Board einen Frame berechnet. Kürzer reagiert schneller und kostet mehr CPU."
+            freq: "Frequenzbereich beider Diagramme."
+            level: "Pegelbereich des Spektrumdiagramms. Der Übertragungsbetrag hat 0 dB im oberen Drittel."
+            t_mic: "Spektrum des Mikrofoneingangs."
+            t_ref: "Spektrum des Referenzeingangs."
+            t_mag: "Pegel des Mikrofons relativ zur Referenz: was das System mit dem Signal macht."
+            t_phase: "Phase des Mikrofons relativ zur Referenz, nach der abgezogenen Verzögerung."
+            t_coh: "Kohärenz von 0 bis 1: wie viel des Mikrofons der Referenz folgt. Unter etwa 0,8 sind die Übertragungskurven unzuverlässig."
     tuning:
         setup: Einrichtung
         rig: Rig
