@@ -209,6 +209,7 @@
 "Compressor attack": "Kompressor-Ansprechzeit"
 "Compressor release": "Kompressor-Abklingzeit"
 "Compressor ratio": "Kompressor-Verhältnis"
+"SNR": "SNR"
 "Delay": "Verzögerung"
 "Sources": "Quellen"
 "Band %band%": "Band %band%"

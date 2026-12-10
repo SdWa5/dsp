@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.30.1] - 2026-12-10
+
+### Fixed
+
+- Noise window ends before the first shot also when it starts early (negative lag); too short a lead stores no noise.
+- SNR crossings and plot skip shots that play more than one output; legend names the shots.
+- Signal-to-noise plot starts at 20 Hz like the other plots; the zoom chart shows the 10 dB limit too.
+- Web UI check table shows the SNR column.
+
+### Changed
+
+- Tests share the synthetic transfer builder `TransferFixture`.
+
 ## [1.30.0] - 2026-12-10
 
 ### Added
