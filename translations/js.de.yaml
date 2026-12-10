@@ -358,3 +358,4 @@
 "Predicting anew…": "Neue Vorhersage…"
 "RMS %rms% dBFS": "RMS %rms% dBFS"
 "Delay found %found% ms, removed %removed% ms, polarity %polarity%": "Verzögerung gefunden %found% ms, abgezogen %removed% ms, Polarität %polarity%"
+"FFT %ms% ms on the board": "FFT %ms% ms auf dem Board"

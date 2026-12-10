@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.32.0] - 2026-12-10
+
+### Added
+
+- `sdwa5-dsp:analyzer-worker`: one niced worker computes the analyzer frames; status line shows its FFT time.
+- VIM3 load table and manual load test for the analyzer in `docs/vim3.md`.
+
+### Changed
+
+- Analyzer polls only read the newest frame; PHP-FPM no longer runs an FFT per poll and client.
+
 ## [1.31.0] - 2026-12-10
 
 ### Added

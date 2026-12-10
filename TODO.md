@@ -49,7 +49,7 @@ the RTA and the live transfer magnitude, phase, coherence, delay finder and pola
 - Stored takes, predictions and target curves as overlays, chosen in the view (ca. 2 Stunden)
 - The analyzer inside the tuning wizard, with the wizard's capture, mic and reference copied, instead of the link
   to the tab (ca. 45 Minuten)
-- Measure the poll's load on the VIM3 at each FFT size and note the limits in docs/vim3.md (ca. 20 Minuten)
+- Measure the analyzer worker's load on the VIM3 with the test of [docs/vim3.md](docs/vim3.md#realtime-analyzer-load), replace the estimates with the numbers, and add a Fast/Quality setting only if they show lag or xruns (ca. 20 Minuten)
 
 ## Simulation baseline
 

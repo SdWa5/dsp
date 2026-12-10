@@ -2,6 +2,7 @@
 
 namespace App\Tests\Controller;
 
+use App\Measurement\Analyzer;
 use App\Measurement\WavWriter;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -52,13 +53,23 @@ final class AnalyzerControllerTest extends WebTestCase
             'pid' => 999999999, 'device' => 'default', 'channels' => 2, 'mic' => 1, 'reference' => 2, 'started' => time(), 'seconds' => 60,
         ]));
 
+        self::assertNull($this->call('GET', '/api/analyzer/frame?size=8192&window=hann&per_octave=6')['frame'], 'No frame before the worker ran');
+        $analyzer = self::getContainer()->get(Analyzer::class);
+        self::assertInstanceOf(Analyzer::class, $analyzer);
+        self::assertIsArray($analyzer->step(3));
         $frame = $this->call('GET', '/api/analyzer/frame?size=8192&window=hann&per_octave=6')['frame'];
+        self::assertSame(3, $frame['seq']);
+        self::assertSame(6, $frame['settings']['per_octave']);
+        // The frame a crew wifi client gets per poll
+        self::assertLessThan(8000, \strlen((string) $this->browser->getResponse()->getContent()));
         self::assertFalse($frame['running']);
         self::assertSame(\count($frame['freqs']), \count($frame['re']));
         self::assertSame(0, $frame['delay']);
         self::assertArrayHasKey('error', $this->call('GET', '/api/analyzer/frame?size=1000', expect: 400));
 
+        self::assertNotNull($analyzer->step(4), 'A step still computes while the state exists');
         self::assertFalse($this->call('POST', '/api/analyzer/stop')['running']);
+        self::assertFalse($analyzer->step(5), 'The worker ends once the capture is stopped');
         self::assertFileDoesNotExist($this->directory.'/state.json');
     }
 
