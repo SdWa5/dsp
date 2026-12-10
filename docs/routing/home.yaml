@@ -22,7 +22,7 @@ nodes:
 links:
   - {from: bridge, to: rig, label: state, kind: control}
   - {from: src, to: rig}
-  - {from: rig, to: play, label: "Out1, Out2\nto ch 1, ch 2"}
+  - {from: rig, to: play, label: "OUT1, OUT2\nto ch 1, ch 2"}
   - {from: play, to: amp, label: "ch 1, ch 2\nto AV/AUX"}
   - {from: amp, to: spkl, label: left}
   - {from: amp, to: spkr, label: right}

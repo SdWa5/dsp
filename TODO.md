@@ -289,7 +289,10 @@ also postponed. Any additional form proven to need a connection belongs here.
   copy names, counts and RMS ratings that `DeviceSpec` of `sdwa5-3d` holds, and the system frames SdWa5, PSL
   and Innschleife are its `owner` directories; `sdwa5-3d` also has the PSL and Innschleife cabinets, but no
   amplifier, DSP, mixer or XDJ-RR specs (checked 2026-12-09). A `spec:` key per node would derive the labels
-  once dsp can read the specs (ca. 4 Stunden 25 Minuten)
+  once dsp can read the specs (ca. 4 Stunden 25 Minuten). The same model would draw the inside of further
+  devices as the Tecnare frame does since 1.24.0: DCX2496 ways, MM14K channels and link-through, TIP10000q
+  channels and NL4 sockets, 8x8 and UMC1820 ports, Flexy, SKRAM and Achenbach 18 drivers, and the video
+  mapping machine on OUT7 after tuning (ca. 25 Minuten)
 - (proposal) A Markdown version of every docs tab, so GitHub and agents read the same pages as the browser
   (owner, 2026-12-08). `routing.md` and `measurements.md` exist; `home-rig.html` is hand-written and
   `home-sessions.html` comes from `sdwa5-dsp:session-report` without a Markdown twin. Move the two rig SVGs into
@@ -352,11 +355,6 @@ also postponed. Any additional form proven to need a connection belongs here.
   mic point, not the session spots; the generated drawing should derive them per spot.
 - (proposal) Split `src/Tuning/SessionReport.php` (1064 lines, past the 1000-line refactor mark) into one class per
   section behind a shared section interface (ca. 2 Stunden).
-- (proposal) Download and copy each Session plots chart as SVG or PNG in the page's light or dark theme. The
-  charts draw text and the theory lines in `currentColor` and take fonts, dashes and the theme colors from
-  `docs/docs.css`, so a raw SVG copy loses them. `docs/charts.js` would clone the SVG, inline the computed
-  colors and fonts, add a background in the theme's `--bg`, then offer SVG download, PNG download through a
-  canvas and PNG copy through `navigator.clipboard.write` (ca. 45 Minuten).
 - (proposal) The collapsed Krampustek view `docs/routing/krampustek-level-1.svg` (1761 pt) is wider than the full
   view (1687 pt), probably one long label in `docs/routing/krampustek.yaml`; cosmetic, since diagrams now fit
   the window (ca. 10 Minuten).

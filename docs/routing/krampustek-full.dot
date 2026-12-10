@@ -12,10 +12,11 @@ digraph rig {
         "column 4" [label=<<B>System processor</B>>, shape=plaintext, fontsize=12];
         "column 5" [label=<<B>AD/DA converter</B>>, shape=plaintext, fontsize=12];
         "column 6" [label=<<B>Amplifier</B>>, shape=plaintext, fontsize=12];
-        "column 7" [label=<<B>Transducer</B>>, shape=plaintext, fontsize=12];
-        "column 8" [label=<<B>Acoustics</B>>, shape=plaintext, fontsize=12];
+        "column 7" [label=<<B>Speaker crossover</B>>, shape=plaintext, fontsize=12];
+        "column 8" [label=<<B>Transducer</B>>, shape=plaintext, fontsize=12];
+        "column 9" [label=<<B>Acoustics</B>>, shape=plaintext, fontsize=12];
     }
-    "column 0" -> "column 1" -> "column 2" -> "column 3" -> "column 4" -> "column 5" -> "column 6" -> "column 7" -> "column 8" [style=invis, weight=1000];
+    "column 0" -> "column 1" -> "column 2" -> "column 3" -> "column 4" -> "column 5" -> "column 6" -> "column 7" -> "column 8" -> "column 9" [style=invis, weight=1000];
 
     "turntables" [label=<2 × Reloop<BR/>RP-7000 MK2<BR/>possibly>];
     "djother" [label=<Other DJ<BR/>controllers>];
@@ -34,12 +35,19 @@ digraph rig {
         "tip" [label=<Tulun TIP10000q<BR/>26 dB>];
         "flexy" [label=<12 × Flexy<BR/>1.80 kW, 8 Ω each>];
         "skram" [label=<2 × SKRAM<BR/>1.80 kW, 8 Ω each>];
-        "tec" [label=<2 × Tecnare M2122<BR/>1.55 kW each<BR/>LF 4 Ω, HF 8 Ω>];
         "mics" [label=<2 × Behringer<BR/>ECM8000>];
         subgraph "cluster_vim3" {
             label=<<I>Khadas VIM3</I>>; color="#888888"; penwidth=2; fontname="Helvetica"; fontsize=12;
             "bridge" [label=<sdwa5-dsp<BR/>bridge>];
             "rec" [label=<arecord<BR/>48 kHz>];
+        }
+        subgraph "cluster_tec" {
+            label=<<I>2 × Tecnare M2122<BR/>1.55 kW each</I>>; color="#888888"; penwidth=2; fontname="Helvetica"; fontsize=12;
+            "tecin" [label=<NL4 input>];
+            "tecx" [label=<passive crossover<BR/>6.5 kHz, 8 Ω>];
+            "teclf" [label=<LF, 4 Ω>];
+            "tecmf" [label=<MF>];
+            "techf" [label=<HF>];
         }
     }
     subgraph "cluster_psl" {
@@ -77,11 +85,14 @@ digraph rig {
     { rank=same; "column 5"; "umc"; }
     { rank=same; "column 6"; "pslamp"; "mm13"; "mm4"; "tip"; "innamp"; }
     "tip" -> "mm4" -> "mm13" [style=invis];
-    { rank=same; "column 7"; "pslsub"; "psltop"; "flexy"; "skram"; "tec"; "mics"; "innsub"; "inntop"; }
+    { rank=same; "column 7"; "tecin"; "tecx"; }
+    "tecx" -> "tecin" [style=invis];
+    { rank=same; "column 8"; "pslsub"; "psltop"; "flexy"; "skram"; "teclf"; "tecmf"; "techf"; "mics"; "innsub"; "inntop"; }
     "psltop" -> "pslsub" [style=invis];
-    "mics" -> "tec" -> "skram" -> "flexy" [style=invis];
+    "mics" -> "skram" -> "flexy" [style=invis];
+    "techf" -> "tecmf" -> "teclf" [style=invis];
     "inntop" -> "innsub" [style=invis];
-    { rank=same; "column 8"; "room"; }
+    { rank=same; "column 9"; "room"; }
 
     "xdj" -> "djmix" [tailport=e, headport=w];
     "turntables" -> "djmix" [tailport=e, headport=w];
@@ -111,10 +122,14 @@ digraph rig {
     "dcx" -> "tip" [tailport=e, headport=w, label=<OUT1 to OUT4<BR/>to channels 1 to 4>];
     "mm13" -> "flexy" [tailport=e, headport=w, label=<21.60 kW<BR/>6 channels × 2<BR/>4 Ω each>];
     "mm4" -> "skram" [tailport=e, headport=w, label=<3.60 kW<BR/>2 channels × 1<BR/>8 Ω each>];
-    "tip" -> "tec" [tailport=e, headport=w, label=<3.10 kW<BR/>ch 1+2 L, 3+4 R<BR/>one NL4 each>];
+    "tip" -> "tecin" [lhead="cluster_tec", tailport=e, headport=w, label=<3.10 kW<BR/>ch 1+2 L, 3+4 R<BR/>one NL4 each>];
     "flexy" -> "room" [tailport=e, headport=w];
     "skram" -> "room" [tailport=e, headport=w];
-    "tec" -> "room" [tailport=e, headport=w];
+    "tecin" -> "teclf" [tailport=e, headport=w, label=<1±>];
+    "tecin" -> "tecx" [label=<2±>];
+    "tecx" -> "tecmf" [tailport=e, headport=w];
+    "tecx" -> "techf" [tailport=e, headport=w];
+    "tecin" -> "room" [ltail="cluster_tec", tailport=e, headport=w];
     "room" -> "mics" [constraint=false, tailport=w, headport=e];
     "mics" -> "umc" [constraint=false, tailport=w, headport=e, label=<IN1, IN2>];
     "dsp" -> "umc" [tailport=e, headport=w, label=<OUT7 to IN6<BR/>while tuning>];

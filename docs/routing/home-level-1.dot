@@ -38,7 +38,7 @@ digraph rig {
     "spkl" -> "spkr" -> "mic" [style=invis];
     { rank=same; "column 6"; "room"; }
 
-    "software" -> "play" [tailport=e, headport=w, label=<Out1, Out2<BR/>to ch 1, ch 2>];
+    "software" -> "play" [tailport=e, headport=w, label=<OUT1, OUT2<BR/>to ch 1, ch 2>];
     "play" -> "amp" [tailport=e, headport=w, label=<ch 1, ch 2<BR/>to AV/AUX>];
     "amp" -> "spkl" [tailport=e, headport=w, label=<left>];
     "amp" -> "spkr" [tailport=e, headport=w, label=<right>];

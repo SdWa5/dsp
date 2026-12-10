@@ -12,10 +12,11 @@ digraph rig {
         "column 4" [label=<<B>System processor</B>>, shape=plaintext, fontsize=12];
         "column 5" [label=<<B>AD/DA converter</B>>, shape=plaintext, fontsize=12];
         "column 6" [label=<<B>Amplifier</B>>, shape=plaintext, fontsize=12];
-        "column 7" [label=<<B>Transducer</B>>, shape=plaintext, fontsize=12];
-        "column 8" [label=<<B>Acoustics</B>>, shape=plaintext, fontsize=12];
+        "column 7" [label=<<B>Speaker crossover</B>>, shape=plaintext, fontsize=12];
+        "column 8" [label=<<B>Transducer</B>>, shape=plaintext, fontsize=12];
+        "column 9" [label=<<B>Acoustics</B>>, shape=plaintext, fontsize=12];
     }
-    "column 0" -> "column 1" -> "column 2" -> "column 3" -> "column 4" -> "column 5" -> "column 6" -> "column 7" -> "column 8" [style=invis, weight=1000];
+    "column 0" -> "column 1" -> "column 2" -> "column 3" -> "column 4" -> "column 5" -> "column 6" -> "column 7" -> "column 8" -> "column 9" [style=invis, weight=1000];
 
     "turntables" [label=<2 × Reloop<BR/>RP-7000 MK2<BR/>possibly>];
     "djother" [label=<Other DJ<BR/>controllers>];
@@ -35,7 +36,7 @@ digraph rig {
         "tip" [label=<Tulun TIP10000q<BR/>26 dB>];
         "flexy" [label=<12 × Flexy<BR/>1.80 kW, 8 Ω each>];
         "skram" [label=<2 × SKRAM<BR/>1.80 kW, 8 Ω each>];
-        "tec" [label=<2 × Tecnare M2122<BR/>1.55 kW each<BR/>LF 4 Ω, HF 8 Ω>];
+        "tec" [label=<2 × Tecnare M2122<BR/>1.55 kW each>];
         "mics" [label=<2 × Behringer<BR/>ECM8000>];
     }
     subgraph "cluster_psl" {
@@ -64,11 +65,12 @@ digraph rig {
     { rank=same; "column 5"; "umc"; }
     { rank=same; "column 6"; "pslamps"; "mm13"; "mm4"; "tip"; "innamp"; }
     "tip" -> "mm4" -> "mm13" [style=invis];
-    { rank=same; "column 7"; "pslsub"; "psltop"; "flexy"; "skram"; "tec"; "mics"; "innsub"; "inntop"; }
+    { rank=same; "column 7"; }
+    { rank=same; "column 8"; "pslsub"; "psltop"; "flexy"; "skram"; "tec"; "mics"; "innsub"; "inntop"; }
     "psltop" -> "pslsub" [style=invis];
     "mics" -> "tec" -> "skram" -> "flexy" [style=invis];
     "inntop" -> "innsub" [style=invis];
-    { rank=same; "column 8"; "room"; }
+    { rank=same; "column 9"; "room"; }
 
     "xdj" -> "djmix" [tailport=e, headport=w];
     "turntables" -> "djmix" [tailport=e, headport=w];

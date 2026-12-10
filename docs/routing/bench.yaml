@@ -1,10 +1,11 @@
 # Bench rig of the measurements of 2026-09-28 and 29. Drawn by bin/console sdwa5-dsp:render-routing.
 title: Bench rig
-columns: [Computer, Source, Processor, AD/DA converter, Amplifier, Transducer, Acoustics]
+columns: [Computer, Source, Processor, AD/DA converter, Amplifier, Speaker crossover, Transducer, Acoustics]
 
 frames:
   computer: {label: Notebook, column: Computer}
   box8x8: {label: t.racks 8x8 Matrix, column: Processor}
+  tec: {label: "Tecnare L", column: Transducer}
 
 nodes:
   bridge: {label: "sdwa5-dsp\nbridge in ddev", column: Computer, frame: computer}
@@ -16,7 +17,11 @@ nodes:
   mm1: {label: "GISEN MM14K #1", column: Amplifier}
   mm4: {label: "GISEN MM14K #4", column: Amplifier}
   a18amp: {label: "Amplifier\nnot noted", column: Amplifier}
-  tec: {label: "Tecnare L\nwoofer, horn", column: Transducer}
+  tecin: {label: "NL4 input", column: Speaker crossover, frame: tec}
+  tecx: {label: "passive crossover\n6.5 kHz, 8 Ω", column: Speaker crossover, frame: tec}
+  teclf: {label: "LF, 4 Ω", column: Transducer, frame: tec}
+  tecmf: {label: "MF", column: Transducer, frame: tec}
+  techf: {label: "HF", column: Transducer, frame: tec}
   flexy: {label: Flexy, column: Transducer}
   skram: {label: SKRAM, column: Transducer}
   a18: {label: Achenbach 18, column: Transducer}
@@ -26,19 +31,23 @@ nodes:
 links:
   - {from: bridge, to: box8x8, label: USB, kind: control}
   - {from: tone, to: dsp}
-  - {from: dsp, to: tip, label: "Out1, Out2"}
-  - {from: dsp, to: mm1, label: Out3}
-  - {from: dsp, to: mm4, label: Out4}
-  - {from: dsp, to: a18amp, label: Out6}
+  - {from: dsp, to: tip, label: "OUT1 to ch 1\nOUT2 to ch 2"}
+  - {from: dsp, to: mm1, label: OUT3 to channel A}
+  - {from: dsp, to: mm4, label: OUT4}
+  - {from: dsp, to: a18amp, label: OUT6}
   - {from: tip, to: tec, label: "ch 1 woofer\nch 2 horn"}
   - {from: mm1, to: flexy, label: channel A}
   - {from: mm4, to: skram}
   - {from: a18amp, to: a18}
+  - {from: tecin, to: teclf, label: 1±}
+  - {from: tecin, to: tecx, label: 2±}
+  - {from: tecx, to: tecmf}
+  - {from: tecx, to: techf}
   - {from: tec, to: room}
   - {from: flexy, to: room}
   - {from: skram, to: room}
   - {from: a18, to: room}
   - {from: room, to: mics}
-  - {from: mics, to: umc, label: "IN1, IN2"}
+  - {from: mics, to: umc, label: "mic 1 to IN1\nmic 2 to IN2"}
   - {from: dsp, to: umc, label: "OUT7 to IN5\nOUT6 to IN6"}
   - {from: umc, to: rec, label: USB}

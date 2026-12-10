@@ -7,9 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.24.0] - 2026-12-10
+
 ### Added
 
-- TODO proposal: download and copy charts in the page theme.
+- Session plots: each chart downloads as SVG or PNG (2×) or copies as PNG, in the light or dark theme.
+- Routing: the Tecnare is a frame with NL4 input, passive 6.5 kHz crossover, LF, MF and HF, in a new column
+  Speaker crossover.
+- Routing: bench arrows name 8x8 outputs and amplifier and UMC1820 inputs.
+
+### Changed
+
+- Routing: 8x8 ports in upper case (`OUT1`) on every rig.
 
 ## [1.23.4] - 2026-12-10
 
