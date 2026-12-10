@@ -65,13 +65,23 @@ final class AnalyzerTest extends TestCase
         self::assertSame('This take records no input 3.', $frame['error']);
     }
 
-    public function testATakeEndsWhenItsFileStopsGrowing(): void
+    public function testATakeIsFollowedBeforeItsFileExists(): void
     {
         $this->state(1, 2);
+        $analyzer = new Analyzer($this->directory);
+
+        $analyzer->follow($this->directory.'/not-yet.wav');
+
+        self::assertTrue($analyzer->status()['following']);
+        self::assertNull($analyzer->step());
+    }
+
+    public function testATakeEndsWhenItsFileStopsGrowing(): void
+    {
         $take = $this->take(2);
         touch($take, time() - Analyzer::FOLLOW_IDLE - 5);
+        $this->state(1, 2, ['source' => $take, 'followed' => time() - Analyzer::FOLLOW_IDLE - 5]);
         $analyzer = new Analyzer($this->directory);
-        $analyzer->follow($take);
         $slept = 0;
 
         $analyzer->run(static function () use (&$slept): void {
@@ -85,9 +95,12 @@ final class AnalyzerTest extends TestCase
         self::assertTrue($status['ended']);
     }
 
-    private function state(int $mic, ?int $reference): void
+    /**
+     * @param array<string, mixed> $extra
+     */
+    private function state(int $mic, ?int $reference, array $extra = []): void
     {
-        file_put_contents($this->directory.'/state.json', json_encode([
+        file_put_contents($this->directory.'/state.json', json_encode($extra + [
             'pid' => self::DEAD_PID, 'worker' => null, 'device' => 'default', 'channels' => 2, 'mic' => $mic,
             'reference' => $reference, 'started' => time(), 'seconds' => 60,
         ]));

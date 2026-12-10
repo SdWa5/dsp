@@ -7,8 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.33.1] - 2026-12-10
+
 ### Fixed
 
+- Analyzer worker no longer ends during the hand-over to a take; follows a take before its file exists.
 - ddev also serves `https://sdwa5-dsp.ddev.site` when the global `project_tld` names another TLD.
 
 ## [1.33.0] - 2026-12-10
