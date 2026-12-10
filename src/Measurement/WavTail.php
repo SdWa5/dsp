@@ -11,11 +11,12 @@ final class WavTail
     private const HEADER = 4096;
 
     /**
-     * The newest $frames frames of the given 1-based channels, or null while the file has no data yet.
+     * The newest $frames frames of the given 1-based channels, or null while the file has no data yet. $end is the
+     * frame index after the newest frame.
      *
      * @param non-empty-list<int> $channels
      *
-     * @return array{rate: int, samples: array<int, list<float>>}|null
+     * @return array{rate: int, samples: array<int, list<float>>, end: int}|null
      */
     public static function newest(string $path, int $frames, array $channels): ?array
     {
@@ -54,7 +55,44 @@ final class WavTail
             $rate = $read['rate'];
         }
 
-        return ['rate' => $rate, 'samples' => $samples];
+        return ['rate' => $rate, 'samples' => $samples, 'end' => $available];
+    }
+
+    /**
+     * Frames [$start, $start + $frames) of a finished file as the mono sum of all its channels, or null when the
+     * range lies outside the data.
+     *
+     * @return array{rate: int, samples: list<float>}|null
+     */
+    public static function range(string $path, int $start, int $frames): ?array
+    {
+        clearstatcache(true, $path);
+        $size = @filesize($path);
+        $file = false === $size || $start < 0 || $frames < 1 ? false : @fopen($path, 'r');
+        if (false === $file) {
+            return null;
+        }
+        try {
+            $head = (string) fread($file, self::HEADER);
+            $layout = self::layout($head);
+            if (null === $layout || $layout['data'] + ($start + $frames) * $layout['align'] > $size) {
+                return null;
+            }
+            fseek($file, $layout['data'] + $start * $layout['align']);
+            $body = (string) fread($file, max(1, $frames * $layout['align']));
+        } finally {
+            fclose($file);
+        }
+        $wav = substr($head, 0, $layout['data']).$body;
+        $first = WavReader::parse($wav, 1);
+        $sum = $first['samples'];
+        for ($channel = 2; $channel <= $first['channels']; ++$channel) {
+            foreach (WavReader::parse($wav, $channel)['samples'] as $i => $sample) {
+                $sum[$i] += $sample;
+            }
+        }
+
+        return ['rate' => $first['rate'], 'samples' => array_values($sum)];
     }
 
     /**

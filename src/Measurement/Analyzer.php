@@ -13,7 +13,8 @@ use Symfony\Component\Process\Process;
  * frame.json; a poll only reads that file, so any number of browsers costs one FFT per interval. Every other
  * recording hands over the interface when it starts (RecorderFactory::create() → follow()): the analyzer's own
  * arecord ends and the worker reads the take's WAV file until it stays unchanged for FOLLOW_IDLE seconds. The
- * own capture does not resume by itself; the owner presses Start again.
+ * own capture does not resume by itself; the owner presses Start again. A followed take with a <name>.play.wav
+ * beside it (a laptop-rig take, whose card has no loopback) uses that played signal as the reference.
  *
  * Files in $directory: state.json {pid, worker, device, channels, mic, reference, started, seconds, source}, settings.json
  * {size, window, per_octave, delay, interval} as the last poll asked, frame.json the newest frame with its seq and
@@ -162,7 +163,9 @@ class Analyzer
             return false;
         }
         $settings = self::settings($this->readJson('settings.json') ?? []);
-        $channels = null === $state['reference'] ? [$state['mic']] : [$state['mic'], $state['reference']];
+        $play = null !== $state['source'] && str_ends_with($state['source'], '.wav') ? substr($state['source'], 0, -4).'.play.wav' : null;
+        $play = null !== $play && is_file($play) ? $play : null;
+        $channels = null !== $play || null === $state['reference'] ? [$state['mic']] : [$state['mic'], $state['reference']];
         try {
             $tail = WavTail::newest($state['source'] ?? $this->wav(), $settings['size'], $channels);
         } catch (\InvalidArgumentException) {
@@ -175,13 +178,22 @@ class Analyzer
         if (null === $tail) {
             return null;
         }
+        $source = null === $state['reference'] ? null : 'input';
+        $reference = null === $state['reference'] ? null : ($tail['samples'][$state['reference']] ?? []);
+        if (null !== $play) {
+            // The take's played signal; aplay's start offset stays as the delay
+            $played = WavTail::range($play, $tail['end'] - \count($tail['samples'][$state['mic']]), \count($tail['samples'][$state['mic']]));
+            $usable = null !== $played && $played['rate'] === $tail['rate'];
+            $source = $usable ? 'played' : null;
+            $reference = $usable ? $played['samples'] : null;
+        }
         $started = hrtime(true);
         $frame = AnalyzerFrame::compute(
             $tail['samples'][$state['mic']],
-            null === $state['reference'] ? null : ($tail['samples'][$state['reference']] ?? []),
+            $reference,
             $settings['size'], $settings['window'], $settings['per_octave'], $settings['delay'], $tail['rate'],
         );
-        $frame += ['seq' => $seq, 'settings' => $settings, 'compute_ms' => round((hrtime(true) - $started) / 1e6, 1)];
+        $frame += ['seq' => $seq, 'settings' => $settings, 'source' => $state['source'], 'reference_source' => $source, 'compute_ms' => round((hrtime(true) - $started) / 1e6, 1)];
         self::write($this->path('frame.json'), $frame);
 
         return $frame;

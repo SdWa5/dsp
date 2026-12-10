@@ -25,6 +25,7 @@ export default class extends Controller {
         this.averager = new Averager();
         this.curves = null;
         this.delaySamples = 0;
+        this.origin = null;
         this.lastDelay = null;
         this.configure();
         this.resize = new ResizeObserver(() => this.draw());
@@ -149,6 +150,12 @@ export default class extends Controller {
         const s = this.settings;
         try {
             const data = await api(`analyzer/frame?size=${s.size}&window=${s.window}&per_octave=${s.perOctave}&delay=${this.delaySamples}&interval=${s.interval / 1000}`, undefined, 'GET');
+            const origin = data.frame ? `${data.frame.source}|${data.frame.reference_source}` : this.origin;
+            if (origin !== this.origin) {
+                // aplay starts each take at another offset: a delay found before does not apply
+                this.origin = origin;
+                this.zeroDelay();
+            }
             if (data.frame?.error) {
                 // A followed take that lacks the analyzer's inputs
                 this.say(data.frame.error);
@@ -185,6 +192,12 @@ export default class extends Controller {
                 removed: delayMs(this.delaySamples).toFixed(2),
                 polarity: frame.polarity > 0 ? '+' : '−',
             }));
+        }
+        if ('played' === frame.reference_source) {
+            parts.push(t("Reference: played signal"));
+            if (frame.settings.size < 16384) {
+                parts.push(t("Set FFT size 16384 or more for the played reference"));
+            }
         }
         return parts.join(' · ');
     }

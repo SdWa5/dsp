@@ -433,7 +433,11 @@ other recording hands the interface over when it starts (`RecorderFactory::creat
 analyzer's `arecord` ends, so a take never finds the interface busy, and the worker reads the take's WAV file
 instead. The tab shows "Following take", shows an error when the take lacks the analyzer's mic or reference
 input, and shows "Take ended" once the file is unchanged for 10 s. It keeps polling, so the next take shows by
-itself; the analyzer's own capture resumes only on Start. The
+itself; the analyzer's own capture resumes only on Start. A laptop-rig take writes `<name>.play.wav` and has no
+reference input, so while following it the worker uses the same frames of the played signal, summed over its
+channels, as the reference. aplay's start offset of some 0.1 s stays as the delay; Find delay removes it, which
+needs an FFT size of 16384 or more. The played signal already passed the simulated device, so the curves show
+speaker and room. The
 worker reads the newest samples (`WavTail`) once per interval and writes one frame (`AnalyzerFrame`) to
 `frame.json`: per fractional-octave band the mic power, the reference power and the cross spectrum
 conj(ref)·mic, plus the delay of the cross correlation peak, its sign, a sequence number, the settings it used and

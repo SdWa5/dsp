@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.36.0] - 2026-12-10
+
+### Added
+
+- Analyzer uses a followed laptop-rig take's played signal as reference, with a hint for FFT sizes below 16384.
+
+### Changed
+
+- Analyzer resets the removed delay when the followed take or reference changes.
+
 ## [1.34.0] - 2026-12-10
 
 ### Added
