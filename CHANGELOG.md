@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `docs/measurements.md`: speaker and mic matrix of 2026-12-10.
+- `docs/measurements.md`: published specs of the Rotel RA-820AX and Bose 301 Series II.
 
 ## [1.27.1] - 2026-12-10
 
