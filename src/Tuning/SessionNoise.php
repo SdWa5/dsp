@@ -8,7 +8,7 @@ use Maantje\Charts\Line\Line;
 /**
  * The session report's SNR section: signal minus the background noise of the take's silent lead per octave,
  * per take group as mean ± 1 SD with the evaluated range and a zoom chart like the other plots (Snr, takes from
- * 1.29.0 on).
+ * 1.30.0 on).
  */
 final class SessionNoise
 {
@@ -44,7 +44,7 @@ final class SessionNoise
             $rows[] = $name.': '.([] === $crossings ? 'no crossing' : 'crossing '.implode(', ', $crossings));
         }
         if ([] === $groups) {
-            return [...$section, 'note' => 'No take stores a noise reading yet; laptop-rig takes do from 1.29.0 on.'];
+            return [...$section, 'note' => 'No take stores a noise reading yet; laptop-rig takes do from 1.30.0 on.'];
         }
         $panels = [];
         foreach ($groups as $group => $sets) {

@@ -91,8 +91,17 @@ final class SessionReportTest extends TestCase
     public function testNotebookSpeakersReportTheCoherentRangePerSpeaker(): void
     {
         $sections = array_column((new SessionReport([\dirname(__DIR__).'/fixtures/home-laptop-speakers']))->sections(), null, 'id');
-        self::assertSame('Headset mic: Out1 coherent from 1kHz to 12.5kHz, Out2 from 630Hz to 5kHz, both together from 800Hz to 16kHz.', $sections['notebook-speakers']['result']);
-        self::assertStringContainsString('<svg', (string) $sections['notebook-speakers']['svg']);
+        self::assertSame('Headset mic: Out1 coherent from 1kHz to 5kHz, Out2 from 800Hz to 2kHz, both together from 800Hz to 5kHz.', $sections['notebook-speakers']['result']);
+        self::assertSame(['Headset mic', 'Built-in mic'], array_column($sections['notebook-speakers']['panels'] ?? [], 'title'));
+        foreach ($sections['notebook-speakers']['panels'] ?? [] as $panel) {
+            self::assertStringContainsString('<g transform="translate(0 ', $panel['svg'], 'zoom chart under the plot');
+        }
+    }
+
+    public function testNotebookSpeakersNoteMissingTakes(): void
+    {
+        $sections = array_column((new SessionReport([\dirname(__DIR__).'/fixtures/home-matrix']))->sections(), null, 'id');
+        self::assertSame('No notebook-headset-* and notebook-internal-* takes in these directories.', $sections['notebook-speakers']['note']);
     }
 
     public function testSpeakerMicMatrixPlotsOnePanelPerMic(): void

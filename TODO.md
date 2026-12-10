@@ -39,6 +39,17 @@ intact Bose 301 Series II pair on the Rotel RA-820AX, driven by the notebook's s
    UMC1820, with a second bridge on the same unit or a second 8x8: check, apply and revert over both sockets
    (ca. 30 minutes). The DCX2496 joins as a further `BridgeApi` backend after item 8.
 
+## Realtime analyzer
+
+Very high priority, set by the owner on 2026-12-10, second only to the event items above. A realtime FFT display
+of frequency and phase response plus a spectrum analyser, in the tuning wizard and as an editor page or tab of its
+own. It grows from `LiveSpectrum` (today one Hann FFT summed into 1/12-octave bands for `Tuning/Live`) into a
+dual-channel analyser with everything the wizard already computes: magnitude and phase of the transfer function
+against the reference, coherence, the delay finder, polarity, per-mic traces of the two-mic capture, stored takes
+and predictions as overlays, and target curves. A single-channel spectrum (RTA) view works without a reference.
+Everything is configurable in the view: FFT size, window, averaging (exponential or fixed count), smoothing, band
+resolution, frequency and level range, and which traces show (ca. 6 Stunden)
+
 ## Simulation baseline
 
 High priority, set by the owner on 2026-11-05, and second to the event of 2026-12-19 since 2026-11-18. Before the
@@ -330,12 +341,6 @@ also postponed. Any additional form proven to need a connection belongs here.
   mic distance to 1 m. It reuses the transfer function of `check` and `align` and
   stores the result with the take, so the Simulation baseline measurements above use it as well
   (ca. 3 Stunden 30 Minuten)
-- (proposal) A realtime FFT graph in the browser that grows from `LiveSpectrum` (today one Hann FFT summed into
-  1/12-octave bands for `Tuning/Live`) into a dual-channel analyser with everything the wizard already computes:
-  magnitude and phase of the transfer function against the reference, coherence, the delay finder, polarity,
-  per-mic traces of the two-mic capture, stored takes and predictions as overlays, and target curves. Everything
-  is configurable in the view: FFT size, window, averaging (exponential or fixed count), smoothing, band
-  resolution, frequency and level range, and which traces show (ca. 6 Stunden)
 - (proposal) Generate the home rig drawing from the geometry fixture. `docs/home-rig.html` is drawn by hand on
   2026-12-08 and drifts whenever a reading changes. `sdwa5-dsp:rig-geometry --svg` renders the top and side view
   from `tests/fixtures/home-bose/geometry.json`, and `--sweep` reports the first reflection over a grid of mic
