@@ -15,6 +15,8 @@ nodes:
   bridge: {label: "sdwa5-dsp\nbridge", column: Computer, frame: vim3}
   rec: {label: "arecord\n48 kHz", column: Computer, frame: vim3}
   pslpc: {label: "PSL control\ncomputer", column: Computer, frame: psl}
+  m2: {label: "MOTU M2\nmeasuring", column: AD/DA converter, frame: psl}
+  pslmic: {label: "PSL measurement mic\nmodel not known", column: Transducer, frame: psl}
   xdj: {label: Pioneer XDJ-RR, column: Source, frame: sdwa5}
   turntables: {label: "2 × Reloop\nRP-7000 MK2\npossibly", column: Source}
   djother: {label: "Other DJ\ncontrollers", column: Source}
@@ -88,3 +90,6 @@ links:
   - {from: mics, to: umc, label: "IN1, IN2"}
   - {from: dsp, to: umc, label: "OUT7 to IN6\nwhile tuning"}
   - {from: umc, to: rec, label: USB}
+  - {from: room, to: pslmic}
+  - {from: pslmic, to: m2}
+  - {from: m2, to: pslpc, label: "USB\nprobably"}

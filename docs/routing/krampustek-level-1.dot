@@ -42,6 +42,8 @@ digraph rig {
     subgraph "cluster_psl" {
         label=<<B>PSL</B>>; color="#888888"; penwidth=2; fontname="Helvetica"; fontsize=12;
         "pslpc" [label=<PSL control<BR/>computer>];
+        "m2" [label=<MOTU M2<BR/>measuring>];
+        "pslmic" [label=<PSL measurement mic<BR/>model not known>];
         "soundcraft" [label=<Soundcraft mixer, PSL stagebox>];
         "pslamps" [label=<PSL DSP amplifiers>];
         "pslsub" [label=<9 × Concert Audio ESX<BR/>sub>];
@@ -62,12 +64,12 @@ digraph rig {
     { rank=same; "column 3"; "soundcraft"; }
     { rank=same; "column 4"; "dsp"; "dcx"; "innmix"; }
     "dcx" -> "dsp" [style=invis];
-    { rank=same; "column 5"; "umc"; }
+    { rank=same; "column 5"; "m2"; "umc"; }
     { rank=same; "column 6"; "pslamps"; "mm13"; "mm4"; "tip"; "innamp"; }
     "tip" -> "mm4" -> "mm13" [style=invis];
     { rank=same; "column 7"; }
-    { rank=same; "column 8"; "pslsub"; "psltop"; "flexy"; "skram"; "tec"; "mics"; "innsub"; "inntop"; }
-    "psltop" -> "pslsub" [style=invis];
+    { rank=same; "column 8"; "pslmic"; "pslsub"; "psltop"; "flexy"; "skram"; "tec"; "mics"; "innsub"; "inntop"; }
+    "psltop" -> "pslsub" -> "pslmic" [style=invis];
     "mics" -> "tec" -> "skram" -> "flexy" [style=invis];
     "inntop" -> "innsub" [style=invis];
     { rank=same; "column 9"; "room"; }
@@ -106,4 +108,7 @@ digraph rig {
     "mics" -> "umc" [constraint=false, tailport=w, headport=e, label=<IN1, IN2>];
     "dsp" -> "umc" [tailport=e, headport=w, label=<OUT7 to IN6<BR/>while tuning>];
     "umc" -> "vim3" [constraint=false, tailport=w, headport=e, label=<USB>];
+    "room" -> "pslmic" [constraint=false, tailport=w, headport=e];
+    "pslmic" -> "m2" [constraint=false, tailport=w, headport=e];
+    "m2" -> "pslpc" [constraint=false, tailport=w, headport=e, label=<USB<BR/>probably>];
 }
