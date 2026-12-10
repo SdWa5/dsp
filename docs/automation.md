@@ -471,7 +471,9 @@ bin/console sdwa5-dsp:tune start --rig=device --reference-input=6 --dsp=var/brid
 applied proposal or a revert to its own DSP. Every DSP plays its own test tone into its own reference loopback, so
 a shot stays on one DSP: a group may span DSPs for check, EQ and system, but a step that plays two groups together
 (align, phase, verify of level) needs both on one DSP. Start writes `backup-<id>.json` for revert and one
-`backup-<id>-dsp<n>.json` per DSP that the editor restores by hand. The laptop rig plays one DSP only.
+`backup-<id>-dsp<n>.json` per DSP, with that DSP's riders, that the editor restores by hand. When a later DSP
+refuses a write, the earlier DSPs are rolled back, and start refuses a group on a DSP the session lacks. The
+laptop rig plays one DSP only.
 
 Every take writes `<name>.json` with the rig, the settings of the played outputs, the transfer summary of every
 shot and its response on 1/48-octave points. The laptop rig also keeps `<name>.play.wav` and `<name>.wav`, the

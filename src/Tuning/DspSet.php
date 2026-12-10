@@ -10,7 +10,8 @@ use App\Bridge\BridgeException;
  * Several DSPs, one bridge each, behind one merged state, so a tuning session covers the outputs of all of them.
  * DSP n's output k sits at "outputs.(n - 1) * 16 + k" of the merged state (see Dsp), everything else is DSP 1's.
  * "history" splits its changes by output path onto the bridges, "status" waits for all of them, "refresh" goes
- * to all, any other request to DSP 1.
+ * to all, any other request to DSP 1. "history" writes DSP after DSP and undoes the written ones when a later DSP
+ * refuses.
  *
  * A DCX2496 joins later as a further BridgeApi backend that answers state, status, history and refresh the same way.
  */
@@ -128,6 +129,9 @@ final class DspSet implements BridgeApi
      */
     private function history(array $params): array
     {
+        if (isset($params['guards']) || isset($params['riders'])) {
+            throw new \InvalidArgumentException('Several DSPs take plain changes only, no guards or riders.');
+        }
         $split = [];
         foreach ((array) ($params['changes'] ?? []) as $change) {
             if (!\is_array($change) || !\is_string($change['path'] ?? null)) {
@@ -137,11 +141,50 @@ final class DspSet implements BridgeApi
             $split[$n][] = $change;
         }
         $answers = [];
+        $applied = [];
         foreach ($split as $n => $changes) {
-            $answers[] = $this->device($n + 1)->request('history', ['changes' => $changes] + $params);
+            try {
+                $answers[] = $this->device($n + 1)->request('history', ['changes' => $changes]);
+            } catch (BridgeException $e) {
+                $this->rollBack($applied, $e);
+            }
+            $applied[$n] = $changes;
         }
 
         return $answers;
+    }
+
+    /**
+     * Undoes the changes already written to earlier DSPs, newest first, then rethrows the refusal.
+     *
+     * @param array<int, list<array<string, mixed>>> $applied
+     */
+    private function rollBack(array $applied, BridgeException $e): never
+    {
+        $kept = [];
+        foreach (array_reverse($applied, true) as $m => $done) {
+            try {
+                Settle::wait($this->device($m + 1));
+                $this->device($m + 1)->request('history', ['changes' => array_map(self::inverse(...), $done)]);
+            } catch (BridgeException) {
+                $kept[] = sprintf('DSP %d kept %s', $m + 1, implode(', ', array_column($done, 'path')));
+            }
+        }
+        if ([] === $kept) {
+            throw $e;
+        }
+
+        throw new BridgeException(sprintf('%s Rolling back failed: %s. Restore by hand from the per-DSP backup.', $e->getMessage(), implode('; ', $kept)), 500, $e);
+    }
+
+    /**
+     * @param array<string, mixed> $change
+     *
+     * @return array<string, mixed>
+     */
+    private static function inverse(array $change): array
+    {
+        return ['before' => $change['after'] ?? null, 'after' => $change['before'] ?? null] + $change;
     }
 
     /**
