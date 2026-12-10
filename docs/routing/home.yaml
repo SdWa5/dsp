@@ -5,18 +5,19 @@ columns: [Computer, Source, Processor, AD/DA converter, Amplifier, Transducer, A
 frames:
   notebook: {label: Notebook, column: Computer}
   software: {label: sdwa5-dsp, parent: notebook, column: Processor}
+  soundcard: {label: "Sound card\nRealtek ALC256, ALSA PCH", parent: notebook, column: AD/DA converter}
 
 nodes:
   bridge: {label: "sdwa5-dsp\nbridge on Demo\nsimulated 8x8", column: Computer, frame: software}
   src: {label: "Pink noise\nExcitation::pinkPeriod\n−20 dBFS RMS", column: Source, frame: software}
   rig: {label: "LaptopRig\nChain::output()\nno compressor", column: Processor, frame: software}
-  play: {label: "Sound card\nplayback, PCH", column: AD/DA converter, frame: notebook}
+  play: {label: "Playback\nHeadphone out", column: AD/DA converter, frame: soundcard}
   rec: {label: arecord, column: Computer, frame: notebook}
-  capture: {label: "Sound card\ncapture, PCH\nBoost 30 dB", column: AD/DA converter, frame: notebook}
+  capture: {label: "Capture\nFront Mic, Boost 30 dB", column: AD/DA converter, frame: soundcard}
   amp: {label: "Rotel\nRA-820AX\n2 × 30 W / 8 Ω", column: Amplifier}
   spkl: {label: "Bose 301 Series II\nleft\n8 Ω, 75 W", column: Transducer}
   spkr: {label: "Bose 301 Series II\nright\n8 Ω, 75 W", column: Transducer}
-  mic: {label: "JBL gaming\nheadset mic\none capsule", column: Transducer}
+  mic: {label: "JBL Quantum 200\nheadset mic, cardioid\n100 Hz–10 kHz", column: Transducer}
   room: {label: Room, column: Acoustics}
 
 links:

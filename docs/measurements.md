@@ -715,6 +715,17 @@ Bose 301 Series II, Direct/Reflecting speaker ([Hi-Fi Database](https://www.hifi
 | Crossover | 1.5 kHz and 2.5 kHz |
 | Recommended amplifier | 10–120 W per channel; the Series V manual states 10–150 W |
 
+Headset mic, most likely a JBL Quantum 200 (owner's identification, 2026-12-10;
+[JBL](https://global.jbl.com/QUANTUM200.html)):
+
+| Attribute | Value |
+|---|---|
+| Mic pattern | directional, cardioid per one retailer |
+| Mic frequency response | 100 Hz–10 kHz |
+| Mic sensitivity | −40 dBV at 1 kHz/Pa |
+| Drivers | 50 mm dynamic, 20 Hz–20 kHz, 32 Ω, 100 dB at 1 kHz/1 mW, 30 mW max |
+| Cable | 1.2 m headset cable plus 1.5 m PC splitter |
+
 The owner's guides may hold the missing values: [Bose 301 Series II](https://manualsnet.com/bose/301-series-ii-loudspeaker-system).
 
 ## Home rig geometry

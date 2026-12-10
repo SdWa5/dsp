@@ -12,6 +12,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `docs/measurements.md`: speaker and mic matrix of 2026-12-10.
 - `docs/measurements.md`: published specs of the Rotel RA-820AX and Bose 301 Series II.
 - Home routing graphs: amplifier power and speaker impedance and power handling in the labels.
+- Headset mic identified as JBL Quantum 200, with its specs in `docs/measurements.md`, `docs/home-rig.html` and the routing label.
+- Home routing graph: notebook sound card (Realtek ALC256) as a frame around playback and capture.
 
 ## [1.27.1] - 2026-12-10
 

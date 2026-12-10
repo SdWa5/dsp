@@ -19,7 +19,7 @@ digraph rig {
     "amp" [label=<Rotel<BR/>RA-820AX<BR/>2 × 30 W / 8 Ω>];
     "spkl" [label=<Bose 301 Series II<BR/>left<BR/>8 Ω, 75 W>];
     "spkr" [label=<Bose 301 Series II<BR/>right<BR/>8 Ω, 75 W>];
-    "mic" [label=<JBL gaming<BR/>headset mic<BR/>one capsule>];
+    "mic" [label=<JBL Quantum 200<BR/>headset mic, cardioid<BR/>100 Hz–10 kHz>];
     "room" [label=<Room>];
 
     { rank=same; "column 0"; "notebook"; }
