@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [1.26.0] - 2026-12-10
+## [1.27.0] - 2026-12-10
 
 ### Added
 
@@ -21,6 +21,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `SessionReport`: arrivals plot every `<prefix>-full-<n>` take, not only `a2-full-*`.
 - `docs/home-rig.html`: mic of 2026-12-10 at 66/67 cm.
 - `docs/home-sessions.html` includes `tests/fixtures/home-bose-c`.
+
+## [1.26.0] - 2026-12-10
+
+### Added
+
+- `sdwa5-dsp:tune`: one session over several DSPs (`--dsp=<socket>,<reference input>[,<reference output>]`, API rig key `dsps`), outputs named `dsp2:out1`.
+- `App\Tuning\Dsp`, `App\Tuning\DspSet`: DSP-qualified output indices and a merged state over one bridge per DSP.
+- `App\Bridge\BridgeApi`: request interface of `BridgeClient` and `DspSet`.
+- Per-DSP backup presets `backup-<id>-dsp<n>.json`.
+
+### Changed
+
+- The device rig plays each shot on its own DSP and refuses a shot over several DSPs.
 
 ## [1.25.0] - 2026-12-10
 

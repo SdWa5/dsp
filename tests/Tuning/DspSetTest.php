@@ -1,0 +1,93 @@
+<?php
+
+namespace App\Tests\Tuning;
+
+use App\Bridge\BridgeClient;
+use App\Bridge\HistoryPatch;
+use App\Measurement\RecorderFactory;
+use App\Tests\Support\BridgeProcess;
+use App\Tests\Support\FakeDuplex;
+use App\Tests\Support\FakeRecorderFactory;
+use App\Tuning\DeviceRig;
+use App\Tuning\Dsp;
+use App\Tuning\DspSet;
+use App\Tuning\RigFactory;
+use App\Tuning\Settle;
+use App\Tuning\Shot;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * Two simulated devices, each behind its own bridge, as one merged state.
+ */
+final class DspSetTest extends TestCase
+{
+    private BridgeProcess $first;
+    private BridgeProcess $second;
+    private DspSet $set;
+
+    protected function setUp(): void
+    {
+        $this->first = new BridgeProcess();
+        $this->second = new BridgeProcess();
+        $this->set = new DspSet([new BridgeClient($this->first->socket), new BridgeClient($this->second->socket)]);
+    }
+
+    protected function tearDown(): void
+    {
+        $this->first->stop();
+        $this->second->stop();
+    }
+
+    public function testMergesTheOutputsOfBothDsps(): void
+    {
+        $state = $this->set->request('state');
+
+        self::assertIsArray($state);
+        $index = Dsp::parse('dsp2:out3') - 8;
+        self::assertArrayHasKey($index, $state['outputs']);
+        self::assertSame(HistoryPatch::get($this->set->device(2)->request('state'), 'outputs.2.delay'), $state['outputs'][$index]['delay']);
+    }
+
+    public function testRoutesEachChangeToItsDsp(): void
+    {
+        $state = $this->set->request('state');
+        self::assertIsArray($state);
+        $second = 'outputs.'.(Dsp::parse('dsp2:out2') - 8).'.delay';
+        $this->set->request('history', ['changes' => HistoryPatch::changes($state, ['outputs.0.delay' => 11, $second => 22])]);
+        Settle::wait($this->set);
+
+        self::assertSame(11, HistoryPatch::get($this->set->device(1)->request('state'), 'outputs.0.delay'));
+        self::assertSame(22, HistoryPatch::get($this->set->device(2)->request('state'), 'outputs.1.delay'));
+        self::assertNotSame(22, HistoryPatch::get($this->set->device(1)->request('state'), 'outputs.1.delay'));
+        self::assertSame(22, HistoryPatch::get($this->set->request('state'), $second));
+    }
+
+    public function testRouteMapsMergedPaths(): void
+    {
+        self::assertSame([0, 'outputs.3.gain'], DspSet::route('outputs.3.gain'));
+        self::assertSame([1, 'outputs.3.peq.0.freq'], DspSet::route('outputs.19.peq.0.freq'));
+        self::assertSame([0, 'inputs.1.gain'], DspSet::route('inputs.1.gain'));
+    }
+
+    public function testFromRigKeepsOneBridgeWithoutFurtherDsps(): void
+    {
+        $primary = new BridgeClient($this->first->socket);
+
+        self::assertSame($primary, DspSet::fromRig($primary, ['rig' => 'device']));
+        self::assertInstanceOf(DspSet::class, DspSet::fromRig($primary, ['dsps' => [['socket' => $this->second->socket]]]));
+    }
+
+    public function testDeviceRigRefusesAShotOverTwoDsps(): void
+    {
+        $rig = new DeviceRig($this->set, new FakeRecorderFactory(), sys_get_temp_dir(), 'fake', 1, 2, 15, references: [2 => [2, 15]]);
+
+        $this->expectExceptionMessage('plays on several DSPs');
+        $rig->take([Shot::parse('out1,dsp2:out1')], 'cross-'.bin2hex(random_bytes(4)));
+    }
+
+    public function testTheLaptopRigRefusesFurtherDsps(): void
+    {
+        $this->expectExceptionMessage('one DSP only');
+        (new RigFactory(new FakeDuplex(new RecorderFactory())))->create(['rig' => 'laptop'], $this->set, sys_get_temp_dir());
+    }
+}

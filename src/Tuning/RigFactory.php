@@ -2,6 +2,7 @@
 
 namespace App\Tuning;
 
+use App\Bridge\BridgeApi;
 use App\Bridge\BridgeClient;
 use App\Measurement\Duplex;
 use App\Measurement\Interrupt;
@@ -23,10 +24,14 @@ final class RigFactory
     /**
      * @param array<string, mixed> $config laptop: rig, playback, capture, mic_channel, map (out1 => 1), level, periods,
      *                                     seed. device: rig, capture, mic_channel, mic_map (out5 => 7),
-     *                                     reference_input, reference_output, trim, seconds, settle
+     *                                     reference_input, reference_output, trim, seconds, settle, dsps (DSP 2
+     *                                     on: socket, reference_input, reference_output; see DspSet)
      */
-    public function create(array $config, BridgeClient $bridge, string $directory): Rig
+    public function create(array $config, BridgeApi $bridge, string $directory): Rig
     {
+        if ('laptop' === ($config['rig'] ?? null) && !$bridge instanceof BridgeClient) {
+            throw new \InvalidArgumentException('The laptop rig plays one DSP only. Drop the further DSPs or use the device rig.');
+        }
         $trim = (float) ($config['trim'] ?? -20.0);
         if ('device' === ($config['rig'] ?? null) && $trim > 0) {
             throw new \InvalidArgumentException(\sprintf('The trim must not be positive, got %s dB.', $trim));
@@ -34,7 +39,7 @@ final class RigFactory
 
         return match ($config['rig'] ?? null) {
             'laptop' => new LaptopRig(
-                $bridge,
+                $bridge instanceof BridgeClient ? $bridge : throw new \LogicException('Checked above.'),
                 null === $this->interrupt ? $this->duplex : $this->duplex->interruptible($this->interrupt),
                 $directory,
                 (string) ($config['playback'] ?? 'default'),
@@ -58,6 +63,7 @@ final class RigFactory
                 (float) ($config['settle'] ?? 2.0),
                 self::outputs((array) ($config['mic_map'] ?? [])),
                 $this->interrupt,
+                self::references((array) ($config['dsps'] ?? [])),
             ),
             default => throw new \InvalidArgumentException(\sprintf('Unknown rig "%s", expected laptop or device.', \is_string($config['rig'] ?? null) ? $config['rig'] : '')),
         };
@@ -72,9 +78,28 @@ final class RigFactory
     {
         $outputs = [];
         foreach ($map as $output => $number) {
-            $outputs[Channel::parse((string) $output)] = (int) $number;
+            $outputs[Dsp::parse((string) $output)] = (int) $number;
         }
 
         return $outputs;
+    }
+
+    /**
+     * @param array<mixed> $dsps the rig's further DSPs, DSP 2 first
+     *
+     * @return array<int, array{int, int}> DSP number => reference input of the interface and reference output
+     */
+    private static function references(array $dsps): array
+    {
+        $references = [];
+        foreach (array_values($dsps) as $n => $dsp) {
+            $dsp = (array) $dsp;
+            $references[$n + 2] = [
+                (int) ($dsp['reference_input'] ?? throw new \InvalidArgumentException(\sprintf('DSP %d names no reference_input.', $n + 2))),
+                Channel::parse((string) ($dsp['reference_output'] ?? DeviceRig::REFERENCE_OUTPUT)),
+            ];
+        }
+
+        return $references;
     }
 }

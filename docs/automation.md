@@ -455,6 +455,24 @@ not emulated and gets a warning. A headset mic only shows differences at one pos
 At the event OUT6 feeds the DCX2496 and OUT8 the Achenbach, so OUT7, borrowed from the video mapping, carries the
 reference; on the bench pass `--reference-output=out6` when Out7 is a measured way.
 
+#### Several DSPs
+
+One session covers the outputs of up to four DSPs on the device rig, one bridge per DSP with its own socket.
+`--dsp=<socket>,<reference input>[,<reference output>]` adds DSP 2, DSP 3 and so on, in the API the rig key
+`dsps` with `socket`, `reference_input` and `reference_output`. Their outputs are named `dsp2:out1` and so on
+in `--group`, `--mic-map` and `--expect`, and labelled `DSP2 Out1`; DSP 1 keeps `out1`.
+
+```bash
+bin/console sdwa5-dsp:tune start --rig=device --reference-input=6 --dsp=var/bridge-rack2.sock,8,out7 \
+    --group=low:out1,dsp2:out1 --group=high:out2
+```
+
+`DspSet` merges the states, with DSP n's Out k at `outputs.(n - 1) * 16 + k - 1`, and sends each change of an
+applied proposal or a revert to its own DSP. Every DSP plays its own test tone into its own reference loopback, so
+a shot stays on one DSP: a group may span DSPs for check, EQ and system, but a step that plays two groups together
+(align, phase, verify of level) needs both on one DSP. Start writes `backup-<id>.json` for revert and one
+`backup-<id>-dsp<n>.json` per DSP that the editor restores by hand. The laptop rig plays one DSP only.
+
 Every take writes `<name>.json` with the rig, the settings of the played outputs, the transfer summary of every
 shot and its response on 1/48-octave points. The laptop rig also keeps `<name>.play.wav` and `<name>.wav`, the
 device rig one recording per shot. Takes share the measurement lock with `sdwa5-dsp:measure` and the auto EQ.

@@ -329,7 +329,7 @@ bin/console sdwa5-dsp:measure --restore                             # put the de
 bin/console sdwa5-dsp:filter-shapes out7 -i 5 -r 6                 # measure the PEQ, HPF and LPF shapes against the model
 bin/console sdwa5-dsp:bench                                         # bench checks B0 to B6 of the device rig on loopbacks
 bin/console sdwa5-dsp:tune take out1 out2 --rig=laptop --playback=plughw:CARD=PCH,DEV=0   # home rig, simulated device
-bin/console sdwa5-dsp:tune start --group=low:out1 --group=high:out2  # then check, gains, eq, level, align, phase, system, edit, apply, verify, revert
+bin/console sdwa5-dsp:tune start --group=low:out1 --group=high:out2  # --dsp=<socket>,<ref input> adds a DSP (dsp2:out1); then check, gains, eq, level, align, phase, system, edit, apply, verify, revert
 bin/console sdwa5-dsp:rig-geometry                                  # home rig geometry, derived values with uncertainty, checks
 bin/console sdwa5-dsp:rig-geometry --page=docs/home-rig.html        # the same values as the table of the Rig geometry tab
 bin/console sdwa5-dsp:session-report tests/fixtures/home-bose tests/fixtures/home-bose-b tests/fixtures/home-laptop-speakers tests/fixtures/home-bose-c  # Session plots, including verification

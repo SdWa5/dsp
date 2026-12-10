@@ -13,6 +13,7 @@ use App\Measurement\RecorderFactory;
 use App\Measurement\Transfer;
 use App\Protocol\Channel;
 use App\Tuning\DeviceRig;
+use App\Tuning\Dsp;
 use App\Tuning\RigFactory;
 use App\Tuning\Settle;
 use App\Tuning\Shot;
@@ -73,13 +74,14 @@ final class TuneCommand extends Command implements SignalableCommandInterface
             ->addOption('target', null, InputOption::VALUE_REQUIRED, 'start: target curve, flat, tilt:<dB per octave> or file:<path>', 'flat')
             ->addOption('offset', null, InputOption::VALUE_REQUIRED, 'level: dB of the second group against the first', '0')
             ->addOption('runs', null, InputOption::VALUE_REQUIRED, 'align: takes to solve; above 1 the proposal gets a repeatability gate', '1')
-            ->addOption('group', null, InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'start: a group of outputs as <name>:<outputs>, e.g. low:out1 or high:out2,out4 (repeatable)')
+            ->addOption('group', null, InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'start: a group of outputs as <name>:<outputs>, e.g. low:out1 or high:out2,dsp2:out4 (repeatable)')
             ->addOption('expect', null, InputOption::VALUE_REQUIRED, 'check: the band each output should play, e.g. out1:low,out2:high')
             ->addOption('yes', 'y', InputOption::VALUE_NONE, 'apply: write without asking')
             ->addOption('rig', null, InputOption::VALUE_REQUIRED, 'Rig: laptop (software outputs of the simulated device on a sound card) or device (the DSP with a reference loopback)', 'laptop')
             ->addOption('playback', null, InputOption::VALUE_REQUIRED, 'ALSA playback device of the laptop rig', 'default')
             ->addOption('device', 'd', InputOption::VALUE_REQUIRED, 'ALSA capture device', $this->recorders->defaultDevice())
             ->addOption('mic-channel', null, InputOption::VALUE_REQUIRED, 'Captured channel of the mic (1-based)', '1')
+            ->addOption('dsp', null, InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'start, device rig: a further DSP as <socket>,<reference input>[,<reference output>], DSP 2 first; its outputs are dsp2:out1 and so on (repeatable)')
             ->addOption('map', null, InputOption::VALUE_REQUIRED, 'Laptop rig: DSP outputs to laptop playback channels', 'out1:1,out2:2')
             ->addOption('level', null, InputOption::VALUE_REQUIRED, 'Laptop rig: excitation level in dBFS RMS', '-20')
             ->addOption('periods', null, InputOption::VALUE_REQUIRED, 'Laptop rig: analysed periods of 1.37 s per shot', '3')
@@ -211,7 +213,7 @@ final class TuneCommand extends Command implements SignalableCommandInterface
         }
         $session = $tuning->start(self::rig($input), $groups, [(int) $split[0], (int) $split[1], (int) $split[2]], (string) self::optional($input, 'target'));
         $io->success(\sprintf('Session %s with %s. Backup in %s.', $session->id, implode(', ', array_map(
-            static fn (string $name, array $outputs): string => $name.' = '.implode('+', array_map(Channel::label(...), $outputs)),
+            static fn (string $name, array $outputs): string => $name.' = '.implode('+', array_map(Dsp::label(...), $outputs)),
             array_keys($session->groups), $session->groups,
         )), $session->backup));
 
@@ -226,10 +228,10 @@ final class TuneCommand extends Command implements SignalableCommandInterface
         $expect = [];
         if (null !== ($value = self::optional($input, 'expect'))) {
             foreach (explode(',', $value) as $pair) {
-                if (!preg_match('/^\s*(out[1-8]):(low|high)\s*$/i', $pair, $m)) {
+                if (!preg_match('/^\s*((?:dsp\d+:)?out[1-8]):(low|high)\s*$/i', $pair, $m)) {
                     throw new \InvalidArgumentException(\sprintf('--expect takes pairs such as out1:low, got "%s".', $pair));
                 }
-                $expect[Channel::label(Channel::parse($m[1]))] = 'low' === strtolower($m[2]) ? 'low' : 'high';
+                $expect[Dsp::label(Dsp::parse($m[1]))] = 'low' === strtolower($m[2]) ? 'low' : 'high';
             }
         }
         $result = $tuning->check($expect, $progress);
@@ -470,11 +472,11 @@ final class TuneCommand extends Command implements SignalableCommandInterface
                 'rig' => 'device',
                 'capture' => (string) self::optional($input, 'device'),
                 'mic_channel' => self::integer($input, 'mic-channel'),
-                'mic_map' => null === ($value = self::optional($input, 'mic-map')) ? [] : $names(Channel::map($value, '--mic-map', 64)),
+                'mic_map' => null === ($value = self::optional($input, 'mic-map')) ? [] : self::micMap($value),
                 'reference_input' => self::integer($input, 'reference-input'),
                 'reference_output' => Channel::name(Channel::parse((string) self::optional($input, 'reference-output'))),
                 'trim' => self::number($input, 'trim'),
-            ];
+            ] + self::dsps($input);
         }
 
         return [
@@ -487,6 +489,47 @@ final class TuneCommand extends Command implements SignalableCommandInterface
             'periods' => self::integer($input, 'periods'),
             'seed' => self::integer($input, 'seed'),
         ];
+    }
+
+    /**
+     * "out5:7,dsp2:out1:8" as output name => interface input, see Dsp.
+     *
+     * @return array<string, int>
+     */
+    private static function micMap(string $value): array
+    {
+        $map = [];
+        foreach (explode(',', $value) as $pair) {
+            if (!preg_match('/^\s*((?:dsp\d+:)?out[1-8]):(\d+)\s*$/i', $pair, $m) || (int) $m[2] < 1 || (int) $m[2] > 64) {
+                throw new \InvalidArgumentException(\sprintf('--mic-map takes pairs such as out1:1 or dsp2:out1:7, got "%s".', $pair));
+            }
+            $map[Dsp::name(Dsp::parse($m[1]))] = (int) $m[2];
+        }
+
+        return $map;
+    }
+
+    /**
+     * The further DSPs of --dsp, see DspSet::fromRig() and RigFactory::create().
+     *
+     * @return array{dsps?: list<array{socket: string, reference_input: int, reference_output: string}>}
+     */
+    private static function dsps(InputInterface $input): array
+    {
+        $dsps = [];
+        foreach ((array) $input->getOption('dsp') as $value) {
+            $parts = array_map('trim', explode(',', \is_string($value) ? $value : ''));
+            if (\count($parts) < 2 || \count($parts) > 3 || '' === $parts[0] || !ctype_digit($parts[1])) {
+                throw new \InvalidArgumentException(\sprintf('--dsp takes <socket>,<reference input>[,<reference output>], e.g. var/bridge-rack2.sock,8,out7, got "%s".', \is_string($value) ? $value : ''));
+            }
+            $dsps[] = [
+                'socket' => $parts[0],
+                'reference_input' => (int) $parts[1],
+                'reference_output' => Channel::name(Channel::parse($parts[2] ?? DeviceRig::REFERENCE_OUTPUT)),
+            ];
+        }
+
+        return [] === $dsps ? [] : ['dsps' => $dsps];
     }
 
     private static function report(TakeSet $set, SymfonyStyle $io): void

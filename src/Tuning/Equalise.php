@@ -54,7 +54,7 @@ final class Equalise
         $first = $state['outputs'][$outputs[0] - 8];
         foreach (\array_slice($outputs, 1) as $channel) {
             if (self::ownedSettings($state['outputs'][$channel - 8], $owned) !== self::ownedSettings($first, $owned)) {
-                $warnings[] = \sprintf('The group EQ bands of %s differ from %s, so the fit starts from those of %s.', Channel::label($channel), Channel::label($outputs[0]), Channel::label($outputs[0]));
+                $warnings[] = \sprintf('The group EQ bands of %s differ from %s, so the fit starts from those of %s.', Dsp::label($channel), Dsp::label($outputs[0]), Dsp::label($outputs[0]));
             }
         }
         $current = self::bands($first, $owned);
