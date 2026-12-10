@@ -4,7 +4,7 @@ namespace App\Tests\Tuning;
 
 use App\Measurement\Levels;
 use App\Measurement\Polarity;
-use App\Measurement\Transfer;
+use App\Tests\Support\TransferFixture;
 use App\Tuning\Check;
 use App\Tuning\SessionNoise;
 use App\Tuning\SessionReport;
@@ -41,18 +41,37 @@ final class SnrTest extends TestCase
         return $samples;
     }
 
-    public function testNoiseFromTheLeadAndRatioOfAShot(): void
+    public function testNoiseFromTheLeadAndSnrOfAShot(): void
     {
         $lead = self::noise(24000, 0.001, 1);
         $noise = Snr::noise($lead);
+        self::assertNotNull($noise);
         self::assertCount(8, $noise);
         self::assertEqualsWithDelta(1000.0, $noise[3]['hz'], 1.0);
 
         // 40 dB louder white noise reads ca. 40 dB SNR in every octave
-        $ratio = Snr::ratio($noise, self::noise(65536, 0.1, 2));
+        $ratio = Snr::subtract(Snr::octaves(self::noise(65536, 0.1, 2)), $noise);
         foreach ($ratio as $octave) {
             self::assertEqualsWithDelta(40.0, $octave['db'], 2.0);
         }
+    }
+
+    public function testNoiseWindowEndsBeforeAnEarlyShot(): void
+    {
+        $recording = self::noise(24000, 0.001, 3);
+        self::assertNull(Snr::noise($recording, lag: -10000));
+        self::assertEquals(Snr::octaves(\array_slice($recording, 2400, 24000 - 2000 - 4800 - 2400)), Snr::noise($recording, lag: -2000));
+        self::assertEquals(Snr::noise($recording), Snr::noise($recording, lag: 500));
+    }
+
+    public function testCombinedShotIsNoNeighbour(): void
+    {
+        $low = self::curve([30, 30, 28, 20, 8, -2, -10, -20]);
+        $high = self::curve([-20, -10, 0, 6, 12, 30, 30, 30]);
+        $both = self::curve(array_fill(0, 8, 30.0));
+        $crossings = Snr::crossings([0 => $low, 1 => $high, 2 => $both], [0 => 500.0, 1 => 4000.0, 2 => null]);
+        self::assertCount(1, $crossings);
+        self::assertSame([0, 1], [$crossings[0]['low'], $crossings[0]['high']]);
     }
 
     public function testCrossingOfNeighboursByCentre(): void
@@ -111,19 +130,9 @@ final class SnrTest extends TestCase
      */
     private static function set(array $snr): TakeSet
     {
-        $transfer = static function (float $from, float $to): Transfer {
-            $bands = [];
-            foreach ([20, 25, 31.5, 40, 50, 63, 80, 100, 125, 160, 200, 250, 315, 400, 500, 630, 800, 1000, 1250, 1600, 2000, 2500, 3150, 4000, 5000, 6300, 8000, 10000, 12500, 16000, 20000] as $hz) {
-                $inside = $hz >= $from && $hz <= $to;
-                $bands[] = ['hz' => (float) $hz, 'label' => $hz.'Hz', 'db' => $inside ? 0.0 : -40.0, 'phase' => null, 'coherence' => $inside ? 0.99 : 0.1];
-            }
-
-            return new Transfer(48000, 100, 100.0, 100.0, Polarity::Normal, 0.0, 40.0, 16, [0.0, 2.93], [0.0, 0.0], [0.0, 0.0], [1.0, 1.0], $bands, [], 100);
-        };
-
         return new TakeSet(
             [new Shot('Out1', [8]), new Shot('Out2', [9])],
-            [$transfer(40, 2000), $transfer(2000, 16000)],
+            [TransferFixture::coherent(Polarity::Normal, 100.0, 40, 2000), TransferFixture::coherent(Polarity::Normal, 100.0, 2000, 16000)],
             [new Levels(-20.0, -8.0, 0, 1), new Levels(-20.0, -8.0, 0, 1)],
             noise: [] === $snr ? null : self::curve(array_fill(0, 8, -80.0)),
             snr: $snr,

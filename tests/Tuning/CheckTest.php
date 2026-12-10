@@ -4,7 +4,7 @@ namespace App\Tests\Tuning;
 
 use App\Measurement\Levels;
 use App\Measurement\Polarity;
-use App\Measurement\Transfer;
+use App\Tests\Support\TransferFixture;
 use App\Tuning\Check;
 use App\Tuning\Shot;
 use App\Tuning\TakeSet;
@@ -15,26 +15,15 @@ final class CheckTest extends TestCase
     /**
      * A transfer coherent between $low and $high Hz.
      */
-    private static function transfer(Polarity $polarity, float $delay, float $low, float $high, ?int $onset = null): Transfer
-    {
-        $bands = [];
-        foreach ([20, 25, 31.5, 40, 50, 63, 80, 100, 125, 160, 200, 250, 315, 400, 500, 630, 800, 1000, 1250, 1600, 2000, 2500, 3150, 4000, 5000, 6300, 8000, 10000, 12500, 16000, 20000] as $hz) {
-            $inside = $hz >= $low && $hz <= $high;
-            $bands[] = ['hz' => (float) $hz, 'label' => $hz.'Hz', 'db' => $inside ? 0.0 : -40.0, 'phase' => null, 'coherence' => $inside ? 0.99 : 0.1];
-        }
-
-        return new Transfer(48000, (int) $delay, $delay, $delay, $polarity, Polarity::Inverted === $polarity ? 180.0 : 0.0, 40.0, 16, [0.0, 2.93], [0.0, 0.0], [0.0, 0.0], [1.0, 1.0], $bands, [], $onset);
-    }
-
     public function testFlagsInversionLatenessDeadWaysAndSwaps(): void
     {
         $set = new TakeSet(
             [new Shot('Out1', [8]), new Shot('Out2', [9]), new Shot('Out3', [10]), new Shot('Out4', [11])],
             [
-                self::transfer(Polarity::Normal, 100.0, 1000, 16000),
-                self::transfer(Polarity::Inverted, 100.0, 40, 1000),
-                self::transfer(Polarity::Normal, 300.0, 40, 16000),
-                self::transfer(Polarity::Normal, 100.0, 1000, 1250),
+                TransferFixture::coherent(Polarity::Normal, 100.0, 1000, 16000),
+                TransferFixture::coherent(Polarity::Inverted, 100.0, 40, 1000),
+                TransferFixture::coherent(Polarity::Normal, 300.0, 40, 16000),
+                TransferFixture::coherent(Polarity::Normal, 100.0, 1000, 1250),
             ],
             [new Levels(-20.0, -8.0, 0, 1), new Levels(-21.0, -8.0, 0, 1), new Levels(-20.0, -8.0, 0, 1), new Levels(-45.0, -30.0, 0, 1)],
         );
@@ -52,14 +41,14 @@ final class CheckTest extends TestCase
         $levels = [new Levels(-20.0, -8.0, 0, 1), new Levels(-20.0, -8.0, 0, 1), new Levels(-20.0, -8.0, 0, 1)];
         // 240 samples are 5 ms at 48 kHz
         $reflection = new TakeSet($shots, [
-            self::transfer(Polarity::Normal, 100.0, 40, 16000, 100),
-            self::transfer(Polarity::Normal, 100.0, 40, 16000, 100),
-            self::transfer(Polarity::Normal, 340.0, 40, 16000, 100),
+            TransferFixture::coherent(Polarity::Normal, 100.0, 40, 16000, 100),
+            TransferFixture::coherent(Polarity::Normal, 100.0, 40, 16000, 100),
+            TransferFixture::coherent(Polarity::Normal, 340.0, 40, 16000, 100),
         ], $levels);
         $late = new TakeSet($shots, [
-            self::transfer(Polarity::Normal, 100.0, 40, 16000, 100),
-            self::transfer(Polarity::Normal, 100.0, 40, 16000, 100),
-            self::transfer(Polarity::Normal, 340.0, 40, 16000, 340),
+            TransferFixture::coherent(Polarity::Normal, 100.0, 40, 16000, 100),
+            TransferFixture::coherent(Polarity::Normal, 100.0, 40, 16000, 100),
+            TransferFixture::coherent(Polarity::Normal, 340.0, 40, 16000, 340),
         ], $levels);
 
         self::assertSame([], array_column(Check::report($reflection), 'flags', 'output')['Out3']);

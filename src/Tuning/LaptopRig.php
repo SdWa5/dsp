@@ -166,8 +166,7 @@ final class LaptopRig implements Rig
         $recording = WavReader::read($files['recording'], $this->micChannel)['samples'];
         $reference = Excitation::tile($period, $length, self::GUARD % Excitation::PERIOD);
         $function = new TransferFunction();
-        $transfers = $levels = $snr = [];
-        $noise = Snr::noise($recording);
+        $transfers = $levels = $signal = [];
         foreach ($shots as $k => $shot) {
             $measured = \array_slice($recording, $starts[$k] + self::GUARD, $length);
             if (\count($measured) < $length) {
@@ -175,13 +174,15 @@ final class LaptopRig implements Rig
             }
             $progress(\sprintf('Analysing %s…', $shot->label));
             $levels[] = Levels::of($measured);
-            $snr[] = Snr::ratio($noise, $measured);
+            $signal[] = Snr::octaves($measured);
             $transfers[] = $transfer = $function->analyse($reference, $measured, Scale::SAMPLE_RATE);
             $live?->shot($shot->label, $k, $transfer);
             if (0 === $k && ($transfer->lag < 0 || $transfer->lag > self::GUARD / 2)) {
                 $warnings[] = \sprintf('Shot %s arrives %d samples after its playback, outside 0 to %d. The shots may overlap, check the recording.', $shot->label, $transfer->lag, self::GUARD / 2);
             }
         }
+        $noise = Snr::noise($recording, lag: $transfers[0]->lag);
+        $snr = null === $noise ? [] : array_map(static fn (array $s): array => Snr::subtract($s, $noise), $signal);
         unset($recording);
         $set = new TakeSet($shots, $transfers, $levels, $warnings, $files, $noise, $snr);
         $json = $this->describe() + [

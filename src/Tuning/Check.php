@@ -34,7 +34,7 @@ final class Check
         sort($arrivals);
         $median = [] === $arrivals ? null : $arrivals[intdiv(\count($arrivals), 2)];
         $snr = [];
-        foreach ([] === $set->snr ? [] : Snr::crossings($set->snr, array_map(self::centre(...), $set->transfers)) as $crossing) {
+        foreach ([] === $set->snr ? [] : Snr::crossings($set->snr, Snr::centres($set)) as $crossing) {
             foreach ([$crossing['low'], $crossing['high']] as $k) {
                 $snr[$k] = min($snr[$k] ?? \INF, $crossing['db']);
             }

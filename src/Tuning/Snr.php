@@ -3,6 +3,7 @@
 namespace App\Tuning;
 
 use App\Measurement\Spectrum;
+use App\Measurement\Transfer;
 use App\Protocol\Scale;
 
 /**
@@ -21,16 +22,23 @@ final class Snr
     private const SEGMENT = 8192;
 
     /**
-     * Octave levels in dBFS of the lead of a recording.
+     * Octave levels in dBFS of the lead of a recording, null when the lead is too short for one segment.
+     *
+     * The shots start in the recording at $lead + $lag (the start offset of aplay and arecord), so a negative lag
+     * of the first shot ends the window earlier, which keeps the first shot out of the noise.
      *
      * @param list<float> $recording the mic channel from sample 0
+     * @param int         $lag       whole-sample lag of the first shot, see Transfer::$lag
      *
-     * @return list<array{hz: float, db: float}>
+     * @return list<array{hz: float, db: float}>|null
      */
-    public static function noise(array $recording, int $lead = LaptopRig::LEAD): array
+    public static function noise(array $recording, int $lead = LaptopRig::LEAD, int $lag = 0): ?array
     {
         $from = (int) (0.05 * Scale::SAMPLE_RATE);
-        $to = $lead - (int) (0.1 * Scale::SAMPLE_RATE);
+        $to = min(\count($recording), $lead + min(0, $lag) - (int) (0.1 * Scale::SAMPLE_RATE));
+        if ($to - $from < self::SEGMENT) {
+            return null;
+        }
 
         return self::octaves(\array_slice($recording, $from, $to - $from));
     }
@@ -60,17 +68,32 @@ final class Snr
     /**
      * Signal minus noise per octave.
      *
+     * @param list<array{hz: float, db: float}> $signal octave levels of one shot, see octaves()
      * @param list<array{hz: float, db: float}> $noise
-     * @param list<float>                       $measured the analysed samples of one shot
      *
      * @return list<array{hz: float, db: float}>
      */
-    public static function ratio(array $noise, array $measured): array
+    public static function subtract(array $signal, array $noise): array
     {
         return array_map(
             static fn (array $s, array $n): array => ['hz' => $s['hz'], 'db' => round($s['db'] - $n['db'], 2)],
-            self::octaves($measured),
+            $signal,
             $noise,
+        );
+    }
+
+    /**
+     * The centre frequency of every shot that plays one output alone, null for shots of several outputs, whose
+     * curves are no way of a crossing.
+     *
+     * @return array<int, float|null>
+     */
+    public static function centres(TakeSet $set): array
+    {
+        return array_map(
+            static fn (Shot $shot, Transfer $t): ?float => 1 === \count($shot->outputs) ? Check::centre($t) : null,
+            $set->shots,
+            $set->transfers,
         );
     }
 
@@ -79,7 +102,7 @@ final class Snr
      * falls below the higher one's, and the lowest SNR of both shots in the two octaves around it.
      *
      * @param array<int, list<array{hz: float, db: float}>> $snr     per shot index, shots without a reading left out
-     * @param array<int, float|null>                        $centres per shot index, see Check::centre()
+     * @param array<int, float|null>                        $centres per shot index, see centres()
      *
      * @return list<array{low: int, high: int, hz: float, db: float}>
      */

@@ -39,7 +39,7 @@ final class SessionNoise
             $groups[preg_replace('/-\d+$/', '', $name) ?? $name][] = $set;
             $crossings = array_map(
                 static fn (array $c): string => \sprintf('%s/%s %s Hz %.1f dB', $set->shots[$c['low']]->label, $set->shots[$c['high']]->label, SessionReport::hz(log10($c['hz'])), $c['db']),
-                Snr::crossings($set->snr, array_map(Check::centre(...), $set->transfers)),
+                Snr::crossings($set->snr, Snr::centres($set)),
             );
             $rows[] = $name.': '.([] === $crossings ? 'no crossing' : 'crossing '.implode(', ', $crossings));
         }
@@ -47,6 +47,8 @@ final class SessionNoise
             return [...$section, 'note' => 'No take stores a noise reading yet; laptop-rig takes do from 1.30.0 on.'];
         }
         $panels = [];
+        $first = reset($groups)[0];
+        [$a, $b] = [$first->shots[0]->label, $first->shots[1]->label ?? 'second shot'];
         foreach ($groups as $group => $sets) {
             $panels[] = ['title' => \sprintf('%s (%d %s)', $group, \count($sets), 1 === \count($sets) ? 'take' : 'takes'), 'svg' => self::chart($sets)];
         }
@@ -56,10 +58,10 @@ final class SessionNoise
             'panels' => $panels,
             'list' => $rows,
             'legend' => [
-                ['color' => SessionCharts::OUT1, 'label' => 'first shot (Out1), mean SNR in dB of the takes', 'kind' => 'line'],
-                ['color' => SessionCharts::OUT1, 'label' => 'first shot ±1 SD band of the takes', 'kind' => 'range'],
-                ['color' => SessionCharts::OUT2, 'label' => 'second shot (Out2), mean SNR in dB of the takes', 'kind' => 'line'],
-                ['color' => SessionCharts::OUT2, 'label' => 'second shot ±1 SD band of the takes', 'kind' => 'range'],
+                ['color' => SessionCharts::OUT1, 'label' => $a.', mean SNR in dB of the takes', 'kind' => 'line'],
+                ['color' => SessionCharts::OUT1, 'label' => $a.' ±1 SD band of the takes', 'kind' => 'range'],
+                ['color' => SessionCharts::OUT2, 'label' => $b.', mean SNR in dB of the takes', 'kind' => 'line'],
+                ['color' => SessionCharts::OUT2, 'label' => $b.' ±1 SD band of the takes', 'kind' => 'range'],
                 ['color' => SessionCharts::OUT1.SessionCharts::FADED, 'label' => 'outside the evaluated range', 'kind' => 'faded'],
                 ['color' => SessionCharts::MARK, 'label' => 'evaluated range 1 to 8 kHz, warning limit 10 dB', 'kind' => 'dash'],
             ],
@@ -67,7 +69,7 @@ final class SessionNoise
     }
 
     /**
-     * Mean ± 1 SD of the first two shots over the takes of one group, faded outside the evaluated range, with
+     * Mean ± 1 SD of the first two shots, if each plays one output, over the takes of one group, faded outside the evaluated range, with
      * the 10 dB limit and a zoom chart of the evaluated range.
      *
      * @param non-empty-list<TakeSet> $sets
@@ -79,7 +81,7 @@ final class SessionNoise
         $lines = $bands = $zoomLines = $zoomBands = [];
         foreach ([0 => SessionCharts::OUT1, 1 => SessionCharts::OUT2] as $k => $color) {
             $perTake = array_values(array_filter(array_map(
-                static fn (TakeSet $set): ?array => isset($set->snr[$k]) ? array_map(static fn (array $o): array => [log10($o['hz']), $o['db']], $set->snr[$k]) : null,
+                static fn (TakeSet $set): ?array => isset($set->snr[$k]) && 1 === \count($set->shots[$k]->outputs) ? array_map(static fn (array $o): array => [log10($o['hz']), $o['db']], $set->snr[$k]) : null,
                 $sets,
             )));
             if ([] === $perTake) {
@@ -93,8 +95,8 @@ final class SessionNoise
             $zoomBands[] = new Band(SessionCharts::split($band, $from, $to)[1], $color.SessionCharts::BAND_FILL, $color.SessionCharts::FADED);
             $zoomLines[] = new Line(SessionCharts::split($mean, $from, $to)[1], size: SessionCharts::THIN, color: $color);
         }
-        $upper = SessionCharts::frequencyPlot($lines, 'dB', SessionCharts::rangeMarks($from, $to), yAnnotations: [$limit()], bands: $bands, fromHz: 100.0);
+        $upper = SessionCharts::frequencyPlot($lines, 'dB', SessionCharts::rangeMarks($from, $to), yAnnotations: [$limit()], bands: $bands);
 
-        return SessionCharts::zoomChart($upper, $zoomLines, $zoomBands);
+        return SessionCharts::zoomChart($upper, $zoomLines, $zoomBands, yAnnotations: [$limit()]);
     }
 }

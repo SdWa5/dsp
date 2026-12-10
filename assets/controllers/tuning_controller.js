@@ -79,8 +79,8 @@ export default class extends Controller {
     async check() {
         const data = await this.measure(t("Checking every output…"), 'tuning/check', {});
         if (data) {
-            this.showTable([t("Output"), t("RMS"), t("Coherent"), t("Polarity"), t("Delay"), t("Flags")], data.rows.map((r) => [
-                r.output, `${r.rms.toFixed(1)} dBFS`, r.coherent, r.polarity, null === r.delayMs ? '–' : `${r.delayMs.toFixed(2)} ms`, r.flags.join(', ') || '–',
+            this.showTable([t("Output"), t("RMS"), t("Coherent"), t("Polarity"), t("Delay"), t("SNR"), t("Flags")], data.rows.map((r) => [
+                r.output, `${r.rms.toFixed(1)} dBFS`, r.coherent, r.polarity, null === r.delayMs ? '–' : `${r.delayMs.toFixed(2)} ms`, null == r.snr ? '–' : `${r.snr.toFixed(1)} dB`, r.flags.join(', ') || '–',
             ]));
         }
     }

@@ -137,11 +137,12 @@ final class SessionCharts
      * to what is drawn there, in one SVG. Two dashed zoom lines run from FROM_HZ and TO_HZ on the lower edge of the upper plot to the
      * upper corners of the lower plot.
      *
-     * @param list<Line>                $lines       points as [log10(Hz), value], inside the band
+     * @param list<Line>                $lines        points as [log10(Hz), value], inside the band
      * @param list<Band>                $bands
      * @param list<XAxisLineAnnotation> $annotations
+     * @param list<YAxisLineAnnotation> $yAnnotations horizontal limits, as in the upper chart
      */
-    public static function zoomChart(Chart $upper, array $lines, array $bands, array $annotations = [], string $unit = 'dB', float $fromHz = SessionReport::FROM_HZ, float $toHz = SessionReport::TO_HZ, ?float $min = null, ?float $max = null): string
+    public static function zoomChart(Chart $upper, array $lines, array $bands, array $annotations = [], string $unit = 'dB', float $fromHz = SessionReport::FROM_HZ, float $toHz = SessionReport::TO_HZ, ?float $min = null, ?float $max = null, array $yAnnotations = []): string
     {
         $clipped = [];
         foreach ($bands as $band) {
@@ -169,7 +170,7 @@ final class SessionCharts
         $upperSvg = $upper->render();
         // The upper chart's own height, whatever height frequencyPlot() built it with; the zoom gets the same.
         $offset = (int) round($upper->bottom()) + self::BOTTOM_MARGIN;
-        $lower = self::frequencyPlot($kept, $unit, $annotations, $min, $max, height: $offset, bands: $clipped, fromHz: $fromHz, toHz: $toHz);
+        $lower = self::frequencyPlot($kept, $unit, $annotations, $min, $max, height: $offset, yAnnotations: $yAnnotations, bands: $clipped, fromHz: $fromHz, toHz: $toHz);
         $lowerSvg = $lower->render();
         $links = '';
         foreach ([[$fromHz, $lower->left()], [$toHz, $lower->right()]] as [$hz, $to]) {
