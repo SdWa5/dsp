@@ -274,6 +274,23 @@ also postponed. Any additional form proven to need a connection belongs here.
 
 ## Automation
 
+- (proposal) Crossover across 4 speaker channels with at least 3 bands (owner, 2026-12-10), e.g. low on the Bose
+  pair, mid and high on further drivers, measured 3 times each with `check`, `align` and `phase` between
+  neighbouring bands. The home rig cannot do it: the ALC256 plays one stereo pair, and the headphone jack and the
+  notebook speakers get the same two signals (`--map` reaches channels 1 and 2 only). Needs a multichannel
+  interface or the device rig at the event (ca. 1 Stunde)
+- (proposal) `tune set` writes raw values without range checks: it accepted `lpf.slope=24` and `lpf.freq=2000`,
+  and only the next take refused them ("Slope 24 is not one of 0..20"). Validate against the state model and name
+  the units (freq is a `Scale` index, slope a `Labels::SLOPES` index, delay samples at 48 kHz) in `--help`
+  (measured 2026-12-10, ca. 15 Minuten)
+- (proposal) `tune revert` restores only the values its steps applied, not those written with `tune set` during
+  the session, although its message says "Reverted to the backup": the crossover filters stayed until set back by
+  hand (measured 2026-12-10, ca. 25 Minuten)
+- (proposal) `tune check` and `tune align` at low SNR on the home rig (Bose × headset mic, −54 dBFS): `check`
+  flagged Out1 "dead", polarity unclear, SNR 1.7 dB, while 3-period takes were coherent; `align --runs=3` missed
+  the repeatability gate (± 31 samples, gate ± 3), though its applied proposal verified within 0.83 dB. Look at
+  the excitation length of `check` and `align` against `take` (measured 2026-12-10, ca. 30 Minuten)
+
 - (proposal) Report upstream to `maantje/charts` 0.10.0 with a PR: `YAxis` sizes the left margin from the label
   of the maximum only (`src/YAxis.php:44`), so on a 0 to 1 axis the title lands on the label "0.6".
   `SessionReport::labelMargin()` works around it since 1.20.1 and goes once a release fixes it (ca. 15 Minuten)
@@ -353,7 +370,7 @@ also postponed. Any additional form proven to need a connection belongs here.
   The notebook mic marker was added by hand on 2026-12-09 (ca. 1 hour 45 minutes). The five session B mic
   spots were added by hand on 2026-12-09 (ca. 10 Minuten). The Values table's reflections still assume the planned
   mic point, not the session spots; the generated drawing should derive them per spot.
-- (proposal) Split `src/Tuning/SessionReport.php` (1188 lines, past the 1000-line refactor mark) into one class per
+- (proposal) Split `src/Tuning/SessionReport.php` (1276 lines, past the 1000-line refactor mark) into one class per
   section behind a shared section interface (ca. 2 Stunden).
 - (proposal) The collapsed Krampustek view `docs/routing/krampustek-level-1.svg` (1761 pt) is wider than the full
   view (1687 pt), probably one long label in `docs/routing/krampustek.yaml`; cosmetic, since diagrams now fit

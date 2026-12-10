@@ -50,7 +50,7 @@ final class SessionReport
      */
     private const MATRIX = [
         'Headset mic' => [
-            'Bose' => ['d1-full-1', 'd1-full-2', 'd1-full-3'],
+            'Bose' => ['bose-headset-1', 'bose-headset-2', 'bose-headset-3'],
             'Notebook' => self::NOTEBOOK_HEADSET,
             'All' => ['all-headset-1', 'all-headset-2', 'all-headset-3'],
         ],
@@ -59,6 +59,17 @@ final class SessionReport
             'Notebook' => self::NOTEBOOK_INTERNAL,
             'All' => ['all-internal-1', 'all-internal-2', 'all-internal-3'],
         ],
+    ];
+
+    /**
+     * The crossover and alignment takes of 2026-12-10: LK −24 at 2 kHz, low on Out1, high on Out2.
+     */
+    private const CROSSOVER = [
+        'xo' => ['xo-1', 'xo-2', 'xo-3'],
+        'flip' => ['xo-flip-1', 'xo-flip-2', 'xo-flip-3'],
+        'fixed-flip' => ['xo-fixed-flip-1', 'xo-fixed-flip-2', 'xo-fixed-flip-3'],
+        'delay' => ['xo-delay-1', 'xo-delay-2', 'xo-delay-3'],
+        'fixed-delay' => ['xo-fixed-delay-1', 'xo-fixed-delay-2', 'xo-fixed-delay-3'],
     ];
 
     /** @var array<string, array<string, mixed>> raw take JSON by name, in directory and name order */
@@ -130,6 +141,7 @@ final class SessionReport
             $this->micChannels(),
             $this->notebookSpeakers(),
             $this->speakerMicMatrix(),
+            $this->crossover(),
             SessionNoise::section($this->takes),
         ];
     }
@@ -796,8 +808,19 @@ final class SessionReport
      */
     private function meanBandChart(array $names): string
     {
+        return $this->bandChart([[$names, 0, SessionCharts::OUT1], [$names, 1, SessionCharts::OUT2]]);
+    }
+
+    /**
+     * One mean line with a ±1 SD band per series, the band faded outside the evaluated range, and the zoom chart of
+     * that range below.
+     *
+     * @param list<array{list<string>, int, string}> $series takes (at least two), shot index and colour
+     */
+    private function bandChart(array $series): string
+    {
         $lines = $bands = $zoomLines = $zoomBands = [];
-        foreach ([0 => SessionCharts::OUT1, 1 => SessionCharts::OUT2] as $k => $color) {
+        foreach ($series as [$names, $k, $color]) {
             $envelope = Statistics::deviation($this->perTake($names, $k));
             $band = array_map(static fn (array $e): array => [$e[0], $e[1], $e[2]], $envelope);
             $mean = array_map(static fn (array $e): array => [$e[0], $e[3]], $envelope);
@@ -822,7 +845,7 @@ final class SessionReport
             'speaker-mic-matrix',
             'Speaker and mic matrix',
             'Per mic, the Bose alone, the notebook speakers alone and all four together, both channels playing. Compare levels within one panel only: the two mics run at different gains.',
-            '1/12-octave smoothed |H| of the Out1+Out2 shot at Master 0 dB, mean over the takes of a set. Headset mic 83 cm high, 66 and 67 cm from the Bose woofers; built-in mic ch 1. Bose: d1-full-1 to 3 and bose-internal-1 to 3; notebook: notebook-headset-1 to 3 and notebook-internal-1 to 3; all: all-headset-1 to 3 and all-internal-1 to 3. The smoothing lifts the incoherent built-in Bose line (γ² ca. 0.1) about 2.4 dB above its raw mean, the others about 1 dB.',
+            '1/12-octave smoothed |H| of the Out1+Out2 shot at Master 0 dB, mean over the takes of a set with a ±1 SD band, zoom on 1 to 8 kHz below. Headset mic 83 cm high, 66 and 67 cm from the Bose woofers; built-in mic ch 1. Bose: bose-headset-1 to 3 and bose-internal-1 to 3; notebook: notebook-headset-1 to 3 and notebook-internal-1 to 3; all: all-headset-1 to 3 and all-internal-1 to 3.',
         );
         $names = array_merge(...array_merge(...array_map(array_values(...), array_values(self::MATRIX))));
         if ([] !== array_diff($names, array_keys($this->takes))) {
@@ -831,15 +854,13 @@ final class SessionReport
         $colors = ['Bose' => SessionCharts::OUT1, 'Notebook' => SessionCharts::OUT2, 'All' => SessionCharts::MARK];
         $panels = $gains = [];
         foreach (self::MATRIX as $mic => $sets) {
-            $lines = $means = [];
+            $means = $series = [];
             foreach ($sets as $set => $takes) {
-                $curves = $this->perTake($takes, 2);
-                $mean = array_map(static fn (array $e): array => [$e[0], $e[3]], Statistics::deviation($curves));
-                $means[$set] = self::bandMean($mean, self::FROM_HZ, self::GATE_TO_HZ);
-                $lines[] = new Line($mean, size: SessionCharts::THIN, color: $colors[$set]);
+                $means[$set] = $this->sumMean($takes);
+                $series[] = [$takes, 2, $colors[$set]];
             }
             $gains[] = ($means['All'] ?? throw new \LogicException('MATRIX lacks an All set.')) - ($means['Bose'] ?? throw new \LogicException('MATRIX lacks a Bose set.'));
-            $panels[] = ['title' => $mic, 'svg' => SessionCharts::frequencyPlot($lines, 'dB')->render()];
+            $panels[] = ['title' => $mic, 'svg' => $this->bandChart($series)];
         }
         $result = \sprintf(
             'All speakers over the Bose alone at 1 to 4 kHz: headset mic %s dB, built-in mic %s dB.',
@@ -852,6 +873,58 @@ final class SessionReport
             self::key(SessionCharts::OUT2, 'Notebook speakers'),
             self::key(SessionCharts::MARK, 'All four together'),
         ]];
+    }
+
+    /**
+     * A 2 kHz crossover between the Bose boxes, then a planted polarity flip and a planted delay on the high side,
+     * each fixed by the step's own proposal: one panel per test, 3 takes per set.
+     *
+     * @return array{id: string, title: string, result: string|null, read: string, method: string, svg: string|null, note: string|null, list: list<string>, legend: list<array{color: string, label: string, kind: string}>, panels?: list<array{title: string, svg: string}>}
+     */
+    private function crossover(): array
+    {
+        $section = self::section(
+            'crossover',
+            'Crossover and alignment',
+            'The crossover panel shows low falling and high rising through 2 kHz. In the polarity and delay panels the fixed sum should lie on the crossover sum, the planted error below it.',
+            'Bose pair at the headset mic, Master 0 dB. LK −24 at 2 kHz: lpf on Out1 (left box), hpf on Out2 (right box), written with tune set; the boxes stand 1 m apart, so this tests the filters and the steps, not one two-way speaker. Polarity: Out2 inverted, then tune phase and apply. Delay: Out2 48 samples (1.0 ms) late, then tune align --runs=3 and apply. 1/12-octave smoothed |H|, mean over 3 takes with a ±1 SD band, zoom on 1 to 8 kHz below. Takes xo, xo-flip, xo-fixed-flip, xo-delay, xo-fixed-delay, 1 to 3 each.',
+        );
+        $names = array_merge(...array_values(self::CROSSOVER));
+        if ([] !== array_diff($names, array_keys($this->takes))) {
+            return [...$section, 'note' => 'No crossover takes in these directories.'];
+        }
+        $sets = self::CROSSOVER;
+        $panels = [
+            ['title' => 'Crossover', 'svg' => $this->bandChart([[$sets['xo'], 0, SessionCharts::OUT1], [$sets['xo'], 1, SessionCharts::OUT2], [$sets['xo'], 2, SessionCharts::MARK]])],
+            ['title' => 'Polarity', 'svg' => $this->bandChart([[$sets['xo'], 2, SessionCharts::MARK], [$sets['flip'], 2, SessionCharts::OUT2], [$sets['fixed-flip'], 2, SessionCharts::OUT1]])],
+            ['title' => 'Delay', 'svg' => $this->bandChart([[$sets['xo'], 2, SessionCharts::MARK], [$sets['delay'], 2, SessionCharts::OUT2], [$sets['fixed-delay'], 2, SessionCharts::OUT1]])],
+        ];
+        $base = $this->sumMean($sets['xo']);
+        $result = \sprintf(
+            'Sum at 1 to 4 kHz against the crossover alone: polarity flip %s dB, fixed %s dB; delay %s dB, fixed %s dB.',
+            self::signed($this->sumMean($sets['flip']) - $base),
+            self::signed($this->sumMean($sets['fixed-flip']) - $base),
+            self::signed($this->sumMean($sets['delay']) - $base),
+            self::signed($this->sumMean($sets['fixed-delay']) - $base),
+        );
+
+        return [...$section, 'result' => $result, 'panels' => $panels, 'legend' => [
+            self::key(SessionCharts::MARK, 'Crossover sum (polarity, delay: reference)'),
+            self::key(SessionCharts::OUT1, 'Low alone (Out1) / fixed'),
+            self::key(SessionCharts::OUT2, 'High alone (Out2) / planted error'),
+        ]];
+    }
+
+    /**
+     * The mean level at 1 to 4 kHz of the Out1+Out2 shot, averaged over takes.
+     *
+     * @param list<string> $names at least two takes
+     */
+    private function sumMean(array $names): float
+    {
+        $mean = array_map(static fn (array $e): array => [$e[0], $e[3]], Statistics::deviation($this->perTake($names, 2)));
+
+        return self::bandMean($mean, self::FROM_HZ, self::GATE_TO_HZ);
     }
 
     /**

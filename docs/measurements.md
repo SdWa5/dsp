@@ -808,7 +808,7 @@ position, such as `geometry-p2.json` for `p2-*`. Arrivals subtracts that predict
 Regenerate both pages after changing the fixtures or Markdown:
 
 ```bash
-ddev exec bin/console sdwa5-dsp:session-report tests/fixtures/home-bose tests/fixtures/home-bose-b tests/fixtures/home-laptop-speakers tests/fixtures/home-bose-c tests/fixtures/home-matrix --out=docs/home-sessions.html
+ddev exec bin/console sdwa5-dsp:session-report tests/fixtures/home-bose tests/fixtures/home-bose-b tests/fixtures/home-laptop-speakers tests/fixtures/home-bose-c tests/fixtures/home-matrix tests/fixtures/home-crossover --out=docs/home-sessions.html
 ddev exec bin/console sdwa5-dsp:render-docs
 ```
 
@@ -936,22 +936,50 @@ with Out2's. The headset mic stood 66 cm from Out1 and 67 cm from Out2, 83 cm hi
 ### Speaker and mic matrix (2026-12-10)
 
 Same layout as the Bose pair side by side, Master 0 dB, `--mic-channel=1`, archive
-`files/measurements/2026-12-10-home-matrix/`. Values are means over 1–4 kHz and over the takes; "all" plays Bose and
-notebook speakers on the same channel at once. |H| compares within one mic only, because the mic gains differ.
+`files/measurements/2026-12-10-home-matrix-noise/` (notebook rows: `2026-12-10-home-notebook-band/`). Values are
+means over 1–4 kHz and over the takes; "all" plays Bose and notebook speakers on the same channel at once. |H|
+compares within one mic only, because the mic gains differ. Spread is the widest range over the takes of one
+shot; SNR is the Out1+Out2 shot at 1 kHz.
 
-| Mic | Speakers | Takes | Out1 dB | Out2 dB | Both dB | γ² | Spread dB |
-|---|---|---|---|---|---|---|---|
-| Headset | Bose | `d1-full-1..3` | −33.1 | −35.6 | −30.5 | 0.67 | 0.8 |
-| Headset | Notebook | `notebook-headset-1..3` | −25.9 | −31.0 | −24.1 | 0.69 | 0.7 |
-| Headset | All | `all-headset-1..3` | −24.7 | −28.9 | −22.7 | 0.79 | 0.2 |
-| Built-in | Bose | `bose-internal-1..3` | −15.2 | −16.4 | −13.9 | 0.12 | 1.3 |
-| Built-in | Notebook | `notebook-internal-1..3` | 5.7 | 0.6 | 7.4 | 0.85 | 0.4 |
-| Built-in | All | `all-internal-1..3` | 5.3 | 0.7 | 7.4 | 0.84 | 0.3 |
+| Mic | Speakers | Takes | Out1 dB | Out2 dB | Both dB | γ² | Spread dB | SNR 1 kHz dB |
+|---|---|---|---|---|---|---|---|---|
+| Headset | Bose | `bose-headset-1..3` | −33.0 | −35.7 | −30.3 | 0.74 | 0.9 | 8.1 |
+| Headset | Notebook | `notebook-headset-1..3` | −25.9 | −31.0 | −24.1 | 0.69 | 0.7 | 18.2 |
+| Headset | All | `all-headset-1..3` | −25.4 | −28.3 | −23.1 | 0.80 | 0.8 | 21.0 |
+| Built-in | Bose | `bose-internal-1..3` | −15.9 | −17.0 | −14.6 | 0.26 | 1.4 | 37.2 |
+| Built-in | Notebook | `notebook-internal-1..3` | 5.7 | 0.6 | 7.4 | 0.85 | 0.4 | 22.9 (2 takes) |
+| Built-in | All | `all-internal-1..3` | 5.4 | 0.7 | 7.8 | 0.90 | 0.9 | 22.3 |
 
-- At the headset, all speakers read 8.4 dB above the Bose alone and within 2.1 dB of the notebook alone, so the
+- At the headset, all speakers read 7.7 dB above the Bose alone (smoothed, as the report plots it), so the
   notebook speakers dominate the together takes.
-- The built-in mic does not hear the Bose coherently (γ² 0.12 in all three takes) and reads the together takes like
-  the notebook alone (within 0.4 dB); it is no reference for the Bose.
+- The built-in mic hears the Bose with 37 dB SNR but γ² 0.26: the incoherence is not background noise but the
+  room, so the built-in mic is no reference for the Bose. Its takes spread 1.4 dB, also in a second set of three.
+- The Bose at the headset has the lowest SNR, 8 dB at 1 kHz.
 - One mic per take and shared playback channels keep single speakers inseparable in the together takes.
 
-The nine takes are fixtures in `tests/fixtures/home-matrix/`; [home sessions](home-sessions.html) plots the matrix.
+The twelve takes are fixtures in `tests/fixtures/home-matrix/`; [home sessions](home-sessions.html) plots the
+matrix with a ±1 SD band and a zoom per mic.
+
+### Crossover and alignment (2026-12-10)
+
+Bose pair at the headset mic, mixer as Bose × headset, archive `files/measurements/2026-12-10-home-matrix-noise/`,
+3 takes per set, fixtures in `tests/fixtures/home-crossover/`. The boxes stand 1 m apart, so this tests the filters
+and the tuning steps, not a two-way speaker. Session groups `low:out1`, `high:out2`. Values in `tune set` are raw
+state indices: freq 200 is 2 kHz (`Scale::hzToIndex`), slope 10 is LK −24 (`Labels::SLOPES`), delay is samples at
+48 kHz.
+
+| Set | Change | Sum 1–4 kHz dB | Step result |
+|---|---|---|---|
+| `xo` | lpf on Out1, hpf on Out2, LK −24 at 2 kHz | −35.7 | Out1 −18 dB at 4–8 kHz, Out2 −16 dB at 0.5–1 kHz against no filter; `check --expect` fails (SNR 1.7 dB, Out1 "dead") |
+| `xo-flip` | Out2 inverted | −37.8 | `phase`: Allpass2 2.3 kHz Q 0.75 on low, sum loss 11.0 → 0.5 dB predicted |
+| `xo-fixed-flip` | phase proposal applied | −35.3 | `verify phase` pass, worst band 0.93 dB |
+| `xo-delay` | Out2 48 samples (1.0 ms) late | −35.7 | `align --runs=3`: Out2 −58.6 samples and inverted, sum loss 3.1 → 1.5 dB predicted; repeatability gate missed (± 31 samples, gate ± 3) |
+| `xo-fixed-delay` | align proposal applied | −35.6 | `verify align` pass, worst band 0.83 dB |
+
+- Report (smoothed) against `xo`: flip −1.8 dB, fixed +0.2 dB; delay −0.2 dB, fixed 0.0 dB. A 1 ms delay averages
+  out over 1–4 kHz, so only the plot shows its comb.
+- `tune revert` undid the applied steps but not the values written with `tune set`; the filters were set back by
+  hand and the state compared equal to the session backup.
+- A crossover over 4 channels with 3 bands needs more than the ALC256's one stereo pair (TODO).
+
+[Home sessions](home-sessions.html) plots crossover, polarity and delay with a ±1 SD band and a zoom.
