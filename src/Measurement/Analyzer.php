@@ -25,6 +25,9 @@ class Analyzer
     public const NICE = 10;
     public const INTERVALS = [0.25, 5.0];
     public const FOLLOW_IDLE = 10;
+    // Linux signal numbers; the named signal constants come from pcntl, which PHP-FPM does not load
+    private const TERM = 15;
+    private const KILL = 9;
 
     /**
      * @param string|null $console bin/console that runs the worker, null to compute nothing in the background (tests)
@@ -80,12 +83,12 @@ class Analyzer
         @unlink($this->path('frame.json'));
         self::write($this->path('state.json'), ['source' => $source, 'followed' => time()] + $state);
         if (self::alive($state['pid'], 'arecord')) {
-            posix_kill($state['pid'], \SIGTERM);
+            posix_kill($state['pid'], self::TERM);
             for ($wait = 0; $wait < 50 && self::alive($state['pid'], 'arecord'); ++$wait) {
                 usleep(20000);
             }
             if (self::alive($state['pid'], 'arecord')) {
-                posix_kill($state['pid'], \SIGKILL);
+                posix_kill($state['pid'], self::KILL);
                 usleep(50000);
             }
             if (self::alive($state['pid'], 'arecord')) {
@@ -105,10 +108,10 @@ class Analyzer
         $state = $this->state();
         if (null !== $state) {
             if (self::alive($state['pid'], 'arecord')) {
-                posix_kill($state['pid'], \SIGTERM);
+                posix_kill($state['pid'], self::TERM);
             }
             if (null !== $state['worker'] && self::alive($state['worker'], 'php')) {
-                posix_kill($state['worker'], \SIGTERM);
+                posix_kill($state['worker'], self::TERM);
             }
         }
         @unlink($this->path('state.json'));
