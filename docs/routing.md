@@ -4,7 +4,7 @@ The signal paths of the rigs this repository measures with, drawn after the
 [diagram conventions of the SdWa5 docs](https://github.com/SdWa5/docs/blob/main/docs/sound-reinforcement/01-signals-and-systems.md#diagram-conventions-in-this-book).
 A box is a device or a function, a solid arrow carries audio and a dashed arrow carries control. Each column holds
 one device type, named under the diagram, so a box of the same purpose sits in the same place in every diagram,
-and the signal goes out along the top and comes back along the bottom. A device whose parts are drawn is a frame
+and the signal goes out along the top and comes back along the bottom. Measurement mics have a Mic column of their own after the amplifiers, next to the speakers they hear. A device whose parts are drawn is a frame
 with its name in italics, a control link ends at the device, and a frame with a bold name holds the devices of
 one system. Arrow labels name the output and input IDs, 8x8 ports in upper case (`OUT3`, `IN5`), and the
 Tecnare frame shows its NL4 input, pins 1± to the woofer and 2± through the passive 6.5 kHz crossover to MF and

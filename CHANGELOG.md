@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Routing graphs: measurement mics in a Mic column after the amplifiers.
+
 ### Added
 
 - Krampustek routing graph: PSL measurement mic and MOTU M2, probably on the PSL control computer.

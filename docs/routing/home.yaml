@@ -1,6 +1,6 @@
 # Home laptop rig of the tuning plan, sessions A and B. Drawn by bin/console sdwa5-dsp:render-routing.
 title: Home laptop rig
-columns: [Computer, Source, Processor, AD/DA converter, Amplifier, Transducer, Acoustics]
+columns: [Computer, Source, Processor, AD/DA converter, Amplifier, Mic, Transducer, Acoustics]
 
 frames:
   notebook: {label: Notebook, column: Computer}
@@ -17,9 +17,9 @@ nodes:
   amp: {label: "Rotel\nRA-820AX\n2 × 30 W / 8 Ω", column: Amplifier}
   spkl: {label: "Bose 301 Series II\nleft\n8 Ω, 75 W", column: Transducer}
   spkr: {label: "Bose 301 Series II\nright\n8 Ω, 75 W", column: Transducer}
-  mic: {label: "JBL Quantum 200\nheadset mic, cardioid\n100 Hz–10 kHz", column: Transducer}
+  mic: {label: "JBL Quantum 200\nheadset mic, cardioid\n100 Hz–10 kHz", column: Mic}
   nbspk: {label: "Notebook speakers\nbuilt-in, Speaker out", column: Transducer, frame: notebook}
-  intmic: {label: "Notebook mic\nbuilt-in, Internal Mic", column: Transducer, frame: notebook}
+  intmic: {label: "Notebook mic\nbuilt-in, Internal Mic", column: Mic, frame: notebook}
   room: {label: Room, column: Acoustics}
 
 links:

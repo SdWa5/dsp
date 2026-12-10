@@ -10,11 +10,12 @@ digraph rig {
         "column 2" [label=<<B>Processor</B>>, shape=plaintext, fontsize=12];
         "column 3" [label=<<B>AD/DA converter</B>>, shape=plaintext, fontsize=12];
         "column 4" [label=<<B>Amplifier</B>>, shape=plaintext, fontsize=12];
-        "column 5" [label=<<B>Speaker crossover</B>>, shape=plaintext, fontsize=12];
-        "column 6" [label=<<B>Transducer</B>>, shape=plaintext, fontsize=12];
-        "column 7" [label=<<B>Acoustics</B>>, shape=plaintext, fontsize=12];
+        "column 5" [label=<<B>Mic</B>>, shape=plaintext, fontsize=12];
+        "column 6" [label=<<B>Speaker crossover</B>>, shape=plaintext, fontsize=12];
+        "column 7" [label=<<B>Transducer</B>>, shape=plaintext, fontsize=12];
+        "column 8" [label=<<B>Acoustics</B>>, shape=plaintext, fontsize=12];
     }
-    "column 0" -> "column 1" -> "column 2" -> "column 3" -> "column 4" -> "column 5" -> "column 6" -> "column 7" [style=invis, weight=1000];
+    "column 0" -> "column 1" -> "column 2" -> "column 3" -> "column 4" -> "column 5" -> "column 6" -> "column 7" -> "column 8" [style=invis, weight=1000];
 
     "umc" [label=<Behringer UMC1820>];
     "tip" [label=<Tulun TIP10000q>];
@@ -52,12 +53,13 @@ digraph rig {
     { rank=same; "column 3"; "umc"; }
     { rank=same; "column 4"; "tip"; "mm1"; "mm4"; "a18amp"; }
     "tip" -> "mm1" -> "mm4" -> "a18amp" [style=invis];
-    { rank=same; "column 5"; "tecin"; "tecx"; }
+    { rank=same; "column 5"; "mics"; }
+    { rank=same; "column 6"; "tecin"; "tecx"; }
     "tecx" -> "tecin" [style=invis];
-    { rank=same; "column 6"; "teclf"; "tecmf"; "techf"; "flexy"; "skram"; "a18"; "mics"; }
+    { rank=same; "column 7"; "teclf"; "tecmf"; "techf"; "flexy"; "skram"; "a18"; }
     "techf" -> "tecmf" -> "teclf" [style=invis];
-    "flexy" -> "skram" -> "a18" -> "mics" [style=invis];
-    { rank=same; "column 7"; "room"; }
+    "flexy" -> "skram" -> "a18" [style=invis];
+    { rank=same; "column 8"; "room"; }
 
     "bridge" -> "tone" [lhead="cluster_box8x8", tailport=e, headport=w, label=<USB>, style=dashed];
     "tone" -> "dsp" [tailport=e, headport=w];

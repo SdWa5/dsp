@@ -1,6 +1,6 @@
 # Krampustek 2026-12-19 with PSL and Innschleife. Drawn by bin/console sdwa5-dsp:render-routing.
 title: Krampustek 2026-12-19
-columns: [Computer, Source, Mixer, Processor, System processor, AD/DA converter, Amplifier, Speaker crossover, Transducer, Acoustics]
+columns: [Computer, Source, Mixer, Processor, System processor, AD/DA converter, Amplifier, Mic, Speaker crossover, Transducer, Acoustics]
 
 frames:
   sdwa5: {label: SdWa5, column: System processor, style: system, color: "#257de0"}
@@ -16,7 +16,7 @@ nodes:
   rec: {label: "arecord\n48 kHz", column: Computer, frame: vim3}
   pslpc: {label: "PSL control\ncomputer", column: Computer, frame: psl}
   m2: {label: "MOTU M2\nmeasuring", column: AD/DA converter, frame: psl}
-  pslmic: {label: "PSL measurement mic\nmodel not known", column: Transducer, frame: psl}
+  pslmic: {label: "PSL measurement mic\nmodel not known", column: Mic, frame: psl}
   xdj: {label: Pioneer XDJ-RR, column: Source, frame: sdwa5}
   turntables: {label: "2 × Reloop\nRP-7000 MK2\npossibly", column: Source}
   djother: {label: "Other DJ\ncontrollers", column: Source}
@@ -44,7 +44,7 @@ nodes:
   teclf: {label: "LF, 4 Ω", column: Transducer, frame: tec}
   tecmf: {label: "MF", column: Transducer, frame: tec}
   techf: {label: "HF", column: Transducer, frame: tec}
-  mics: {label: "2 × Behringer\nECM8000", column: Transducer, frame: sdwa5}
+  mics: {label: "2 × Behringer\nECM8000", column: Mic, frame: sdwa5}
   innsub: {label: "4 × WSX 18, 4 × SBH 18\n4 × EV Kicker 15\nsub", column: Transducer, frame: inn}
   inntop: {label: "2 × Turbosound TMS-2\n1 × TMS-4\ntop", column: Transducer, frame: inn}
   room: {label: "Room, indoor\nGasthof Gut Staudham", column: Acoustics}

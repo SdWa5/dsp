@@ -10,10 +10,11 @@ digraph rig {
         "column 2" [label=<<B>Processor</B>>, shape=plaintext, fontsize=12];
         "column 3" [label=<<B>AD/DA converter</B>>, shape=plaintext, fontsize=12];
         "column 4" [label=<<B>Amplifier</B>>, shape=plaintext, fontsize=12];
-        "column 5" [label=<<B>Transducer</B>>, shape=plaintext, fontsize=12];
-        "column 6" [label=<<B>Acoustics</B>>, shape=plaintext, fontsize=12];
+        "column 5" [label=<<B>Mic</B>>, shape=plaintext, fontsize=12];
+        "column 6" [label=<<B>Transducer</B>>, shape=plaintext, fontsize=12];
+        "column 7" [label=<<B>Acoustics</B>>, shape=plaintext, fontsize=12];
     }
-    "column 0" -> "column 1" -> "column 2" -> "column 3" -> "column 4" -> "column 5" -> "column 6" [style=invis, weight=1000];
+    "column 0" -> "column 1" -> "column 2" -> "column 3" -> "column 4" -> "column 5" -> "column 6" -> "column 7" [style=invis, weight=1000];
 
     "notebook" [label=<Notebook>];
     "amp" [label=<Rotel<BR/>RA-820AX<BR/>2 × 30 W / 8 Ω>];
@@ -27,9 +28,10 @@ digraph rig {
     { rank=same; "column 2"; }
     { rank=same; "column 3"; }
     { rank=same; "column 4"; "amp"; }
-    { rank=same; "column 5"; "spkl"; "spkr"; "mic"; }
-    "spkl" -> "spkr" -> "mic" [style=invis];
-    { rank=same; "column 6"; "room"; }
+    { rank=same; "column 5"; "mic"; }
+    { rank=same; "column 6"; "spkl"; "spkr"; }
+    "spkl" -> "spkr" [style=invis];
+    { rank=same; "column 7"; "room"; }
 
     "notebook" -> "amp" [tailport=e, headport=w, label=<ch 1, ch 2<BR/>to AV/AUX>];
     "amp" -> "spkl" [tailport=e, headport=w, label=<left>];

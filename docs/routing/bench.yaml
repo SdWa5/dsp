@@ -1,6 +1,6 @@
 # Bench rig of the measurements of 2026-09-28 and 29. Drawn by bin/console sdwa5-dsp:render-routing.
 title: Bench rig
-columns: [Computer, Source, Processor, AD/DA converter, Amplifier, Speaker crossover, Transducer, Acoustics]
+columns: [Computer, Source, Processor, AD/DA converter, Amplifier, Mic, Speaker crossover, Transducer, Acoustics]
 
 frames:
   computer: {label: Notebook, column: Computer}
@@ -25,7 +25,7 @@ nodes:
   flexy: {label: Flexy, column: Transducer}
   skram: {label: SKRAM, column: Transducer}
   a18: {label: Achenbach 18, column: Transducer}
-  mics: {label: "2 × Behringer\nECM8000", column: Transducer}
+  mics: {label: "2 × Behringer\nECM8000", column: Mic}
   room: {label: Room, column: Acoustics}
 
 links:

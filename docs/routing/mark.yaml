@@ -1,6 +1,6 @@
 # MARK Salzburg patch of 2026-09-19 with the Achenbach 18 on OUT8. Drawn by bin/console sdwa5-dsp:render-routing.
 title: MARK Salzburg
-columns: [Computer, Source, Mixer, Processor, AD/DA converter, Amplifier, Speaker crossover, Transducer, Acoustics]
+columns: [Computer, Source, Mixer, Processor, AD/DA converter, Amplifier, Mic, Speaker crossover, Transducer, Acoustics]
 
 frames:
   vim3: {label: Khadas VIM3, column: Computer}
@@ -28,7 +28,7 @@ nodes:
   teclf: {label: "LF, 4 Ω", column: Transducer, frame: tec}
   tecmf: {label: "MF", column: Transducer, frame: tec}
   techf: {label: "HF", column: Transducer, frame: tec}
-  mics: {label: "2 × Behringer\nECM8000", column: Transducer}
+  mics: {label: "2 × Behringer\nECM8000", column: Mic}
   room: {label: "Room, indoor\nMARK Salzburg", column: Acoustics}
 
 links:
