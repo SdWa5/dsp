@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.27.0] - 2026-12-10
+
+### Added
+
+- `RigGeometry`: optional taped `woofer.spacing` for boxes outside the table corners.
+- `tests/fixtures/home-bose-c/`: Bose takes `d1-full-1` to `3` in the side-by-side layout with `geometry-d1.json`.
+- `docs/measurements.md`: Bose pair side by side of 2026-12-10.
+
+### Changed
+
+- `RigGeometry`: side-wall reflections follow the pair's offset from the table centre.
+- `SessionReport`: arrivals plot every `<prefix>-full-<n>` take, not only `a2-full-*`.
+- `docs/home-rig.html`: mic of 2026-12-10 at 66/67 cm.
+- `docs/home-sessions.html` includes `tests/fixtures/home-bose-c`.
+
 ## [1.26.0] - 2026-12-10
 
 ### Added

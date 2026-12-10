@@ -769,7 +769,7 @@ position, such as `geometry-p2.json` for `p2-*`. Arrivals subtracts that predict
 Regenerate both pages after changing the fixtures or Markdown:
 
 ```bash
-ddev exec bin/console sdwa5-dsp:session-report tests/fixtures/home-bose tests/fixtures/home-bose-b tests/fixtures/home-laptop-speakers --out=docs/home-sessions.html
+ddev exec bin/console sdwa5-dsp:session-report tests/fixtures/home-bose tests/fixtures/home-bose-b tests/fixtures/home-laptop-speakers tests/fixtures/home-bose-c --out=docs/home-sessions.html
 ddev exec bin/console sdwa5-dsp:render-docs
 ```
 
@@ -867,3 +867,27 @@ it, and the headset mic is 83 cm high and 66 cm from either woofer. At Master �
   for Out1 and 24.1 ms for Out2, while the onsets lie 49 samples (1 ms) apart, so the strongest peak of Out1 is
   likely a reflection, as with the Bose boxes in session A.
 - The first headset take recorded −72 dBFS with the boom muted; with the boom on and the plug seated it worked.
+
+### Bose pair side by side (2026-12-10)
+
+Out1 moved beside Out2, touching it, with Out2 still in the right front corner; Out1's front is assumed flush
+with Out2's. The headset mic stood 66 cm from Out1 and 67 cm from Out2, 83 cm high. `geometry-d1.json` in
+`tests/fixtures/home-bose-c/` holds the layout, with the woofer spacing of 29.3 cm from the box width as
+`woofer.spacing`, and predicts Out1 1.4 ± 2 samples earlier than Out2. The takes are in
+`files/measurements/2026-12-10-home-bose-moved/`, `d1-full-1` to `3` as fixtures.
+
+| Take | Out1 \|H\| 1–4 kHz | Out2 \|H\| 1–4 kHz | Out1 mean γ² | Out2 mean γ² | Onset Out2 − Out1 |
+|---|---|---|---|---|---|
+| d1-full-1 | −33.6 dB | −35.9 dB | 0.74 | 0.68 | 1 sample |
+| d1-full-2 | −32.8 dB | −35.5 dB | 0.64 | 0.58 | 1 sample |
+| d1-full-3 | −33.0 dB | −35.3 dB | 0.60 | 0.52 | 1 sample |
+
+- Notebook Master ran at 0 dB. The first two takes at Master −18 dB stayed incoherent and are kept as
+  `d1-quiet-*` in the archive only.
+- The three takes agree within 0.8 dB in 1 to 4 kHz, and their mean γ² there beats session B's (0.57 and
+  0.45). The shot summaries "coherent from/to" read as narrow as 315 to 630 Hz on single shots, because they
+  report the widest unbroken stretch above the threshold; the band means above are the better reading.
+- A noise burst of −41 to −44 dBFS lies in the Out2 shot of d1-full-2 and raises its broadband RMS above
+  Out1's. The start offset of capture against playback differs by ca. 4000 samples between takes; within a take
+  all shots share it.
+- Out1's polarity reads "unclear" in every take, Out2's "normal".

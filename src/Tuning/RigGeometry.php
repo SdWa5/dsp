@@ -84,7 +84,7 @@ final readonly class RigGeometry
     public function derived(): array
     {
         $rows = [];
-        foreach (self::definitions() as [$name, $unit, $formula, $keys, $f]) {
+        foreach (self::definitions(isset($this->measured['woofer.spacing'])) as [$name, $unit, $formula, $keys, $f]) {
             $result = $this->propagate($f, $keys);
             if (null !== $result) {
                 $rows[] = ['name' => $name, 'value' => $result[0], 'uncertainty' => $result[1], 'unit' => $unit, 'formula' => $formula];
@@ -173,12 +173,16 @@ final readonly class RigGeometry
     /**
      * Name, unit, formula text, readings and function of every derived value.
      *
+     * @param bool $taped the geometry has a taped woofer.spacing (boxes not in the table corners); Out2 stays in
+     *                    the right front corner and the pair centre moves toward it
+     *
      * @return list<array{string, string, string, list<string>, \Closure(array<string, float>): float}>
      */
-    private static function definitions(): array
+    private static function definitions(bool $taped = false): array
     {
         $fromSide = static fn (array $v): float => $v['box.width'] - $v['woofer.from_inner_side_inside'] - $v['box.side_wall'];
-        $spacing = static fn (array $v): float => $v['table.width'] - 2 * $fromSide($v);
+        $spacing = static fn (array $v): float => $taped ? $v['woofer.spacing'] : $v['table.width'] - 2 * $fromSide($v);
+        $offset = static fn (array $v): float => $v['table.width'] / 2 - $fromSide($v) - $spacing($v) / 2;
         $front = static fn (array $v): float => ($v['wall_to_box_front.left'] + $v['wall_to_box_front.right']) / 2;
         $height = static fn (array $v): float => $v['table.height'] + $v['woofer.above_table'];
         $direct = static fn (array $v): float => hypot($v['mic.in_front'], $spacing($v) / 2);
@@ -187,7 +191,7 @@ final readonly class RigGeometry
         $mode = static fn (string $key): \Closure => static fn (array $v): float => $speed($v) * 1000 / (2 * $v[$key] / 100) / 100;
 
         $side = ['box.width', 'woofer.from_inner_side_inside', 'box.side_wall'];
-        $span = [...$side, 'table.width'];
+        $span = $taped ? [...$side, 'table.width', 'woofer.spacing'] : [...$side, 'table.width'];
         $fronts = ['wall_to_box_front.left', 'wall_to_box_front.right'];
         $heights = ['table.height', 'woofer.above_table'];
         $path = [...$span, 'mic.in_front'];
@@ -197,11 +201,11 @@ final readonly class RigGeometry
         $behindSpeakers = static fn (array $v): float => hypot($v['mic.in_front'] + 2 * $front($v), $spacing($v) / 2) - $direct($v);
         $behindMic = static fn (array $v): float => hypot($v['mic.in_front'] + 2 * ($v['room.depth'] - $front($v) - $v['mic.in_front']), $spacing($v) / 2) - $direct($v);
         $rightWall = static fn (array $v): float => hypot(
-            2 * $v['table_side_to_wall.right'] + $v['table.width'] / 2 + $fromSide($v),
+            2 * $v['table_side_to_wall.right'] + $v['table.width'] - 2 * $offset($v) - $spacing($v) / 2,
             $v['mic.in_front'],
         ) - $direct($v);
         $leftWall = static fn (array $v): float => hypot(
-            2 * $v['table_side_to_wall.left'] + $v['table.width'] / 2 + $fromSide($v),
+            2 * $v['table_side_to_wall.left'] + $v['table.width'] + 2 * $offset($v) - $spacing($v) / 2,
             $v['mic.in_front'],
         ) - $direct($v);
         $width = static fn (array $v): float => $v['table_side_to_wall.left'] + $v['table.width'] + $v['table_side_to_wall.right'];
@@ -212,7 +216,7 @@ final readonly class RigGeometry
             ['box bottom wall', 'cm', 'woofer above table − woofer from inside bottom', ['woofer.above_table', 'woofer.from_bottom_inside'],
                 static fn (array $v): float => $v['woofer.above_table'] - $v['woofer.from_bottom_inside']],
             ['woofer from table side edge', 'cm', 'box width − woofer from inside inner side − side wall', $side, $fromSide],
-            ['woofer spacing', 'cm', 'table width − 2 × woofer from table side edge', $span, $spacing],
+            ['woofer spacing', 'cm', $taped ? 'taped woofer centre to centre' : 'table width − 2 × woofer from table side edge', $span, $spacing],
             ['woofer height above floor', 'cm', 'table height + woofer above table', $heights, $height],
             ['box front from wall behind, mean', 'cm', '(left + right) / 2', $fronts, $front],
             ['box fronts, right behind left', 'cm', 'left − right', $fronts,

@@ -106,6 +106,15 @@ final class RigGeometryTest extends TestCase
         RigGeometry::fromArray(['measured' => ['a' => ['value' => 1, 'uncertainty' => 0.1, 'basis' => 'guess']]]);
     }
 
+    public function testTapedWooferSpacingReplacesTheCornerLayout(): void
+    {
+        $derived = self::byName(RigGeometry::fromFile(__DIR__.'/../fixtures/home-bose-c/geometry-d1.json')->derived());
+
+        self::assertEqualsWithDelta(29.3, $derived['woofer spacing']['value'], 1e-6);
+        self::assertSame('taped woofer centre to centre', $derived['woofer spacing']['formula']);
+        self::assertEqualsWithDelta(-1.4, $derived['Out1 arrives later than Out2']['value'], 0.1);
+    }
+
     /**
      * @param array<string, array{?float, float}> $readings
      */

@@ -95,6 +95,13 @@ final class SessionReportTest extends TestCase
         self::assertStringContainsString('<svg', (string) $sections['notebook-speakers']['svg']);
     }
 
+    public function testFullTakesOfAnotherSpotPlotAsArrivals(): void
+    {
+        $sections = array_column((new SessionReport([\dirname(__DIR__).'/fixtures/home-bose-c']))->sections(), null, 'id');
+        self::assertNull($sections['arrivals']['note']);
+        self::assertStringContainsString('<svg', (string) $sections['arrivals']['svg']);
+    }
+
     public function testLegacyTakeWithoutAnAlignSolutionIsOmitted(): void
     {
         $dir = sys_get_temp_dir().'/sdwa5-dsp-legacy-align-'.bin2hex(random_bytes(4));
