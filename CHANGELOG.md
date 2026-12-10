@@ -7,9 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.23.1] - 2026-12-10
+
 ### Changed
 
 - Docs pages use up to 1800 px width, text blocks up to 1400 px (was 1240 and 860).
+- Session plots draw every dot with radius 3 px (`SessionCharts::DOT`, was 5 and 6).
+
+### Fixed
+
+- Rig geometry drawings and text use the full page width (was capped at 860 px).
 
 ## [1.23.0] - 2026-12-10
 

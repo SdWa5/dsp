@@ -13,7 +13,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-
 h1,h2{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.05;text-wrap:balance;margin:0 0 .4em}
 h1{font-size:clamp(30px,4.5vw,46px)}h2{font-size:22px;margin-top:0}
 .wrap{max-width:1800px;margin:0 auto}
-.views{display:grid;grid-template-columns:minmax(0,860px);gap:24px}
+.views{display:grid;grid-template-columns:minmax(0,var(--text));gap:24px}
 figure{margin:0}figure svg{width:100%;height:auto;display:block;color:var(--ink)}
 figcaption{color:var(--mute);font-size:14px;margin-top:8px}
 .legend{display:flex;flex-wrap:wrap;gap:4px 20px;list-style:none;margin:0 0 8px;padding:0;font-size:14px}
@@ -23,7 +23,7 @@ figcaption{color:var(--mute);font-size:14px;margin-top:8px}
 .legend .sw.dot{width:10px;height:10px;border:0;border-radius:50%;background:var(--c)}
 #verify svg path[stroke="#7a7a7a"],#verify svg path[stroke="#7a7a7a40"]{stroke-dasharray:6 3}
 .views svg .t-name{font-size:10px;font-weight:600}.views svg .t-dim{font-size:9px}.views svg .t-note{font-size:7px;opacity:.75}
-@media(min-width:1000px){.views figure{display:grid;grid-template-columns:minmax(0,540px) minmax(240px,1fr);gap:0 24px;align-items:start}.views figcaption{margin-top:0}}
+@media(min-width:1000px){.views figure{display:grid;grid-template-columns:minmax(0,800px) minmax(240px,1fr);gap:0 24px;align-items:start}.views figcaption{margin-top:0}}
 svg text{font-family:Inter,sans-serif;fill:currentColor}
 svg .m{fill:var(--miss);font-weight:600}
 table{border-collapse:collapse;width:100%;max-width:var(--text);font-size:15px}

@@ -19,6 +19,8 @@ final class SessionCharts
     public const WIDTH = 860;
     public const HEIGHT = 360;
     public const SMALL_HEIGHT = 220;
+    /** Radius of every dot series in px */
+    public const DOT = 3;
     public const OUT1 = '#2a78b8';
     public const OUT2 = '#d9822b';
     /** Hex alpha of a band's fill inside and outside the evaluated range */

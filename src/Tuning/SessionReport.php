@@ -549,7 +549,7 @@ final class SessionReport
             }
             $groups[self::group($name)][\count($names)] = (float) $solution['delay'];
             $answers[self::group($name)][] = \sprintf('%s (%s)', self::signed((float) $solution['delay'], 0), $solution['invert'] ? 'shift and invert' : 'shift');
-            $points[] = new Point(\count($names), $solution['delay'], $solution['invert'] ? SessionCharts::OUT2 : SessionCharts::OUT1, 6);
+            $points[] = new Point(\count($names), $solution['delay'], $solution['invert'] ? SessionCharts::OUT2 : SessionCharts::OUT1, SessionCharts::DOT);
             $names[] = $name;
         }
         $note = [] === $missing ? null : 'No align solution in '.implode(', ', $missing).'. Re-analyse these takes with tools/reanalyse-take.php.';
@@ -643,7 +643,7 @@ final class SessionReport
             // A dot outside the band is a band the verdict fails.
             $dots = [];
             foreach ($verdict['bands'] as $row) {
-                $dots[] = new Point(log10($row['hz']), $predicted->at($row['hz']) + $shift + $row['deviation'], SessionCharts::OUT1, 5);
+                $dots[] = new Point(log10($row['hz']), $predicted->at($row['hz']) + $shift + $row['deviation'], SessionCharts::OUT1, SessionCharts::DOT);
             }
 
             $lines = [
@@ -1010,7 +1010,7 @@ final class SessionReport
             }
             $dots = [];
             foreach ($values as $k => $value) {
-                $dots[] = new Point($value, $y + 0.05 + (\count($values) > 1 ? ($k / (\count($values) - 1) - 0.5) * 0.24 : 0.0), $color, 6);
+                $dots[] = new Point($value, $y + 0.05 + (\count($values) > 1 ? ($k / (\count($values) - 1) - 0.5) * 0.24 : 0.0), $color, SessionCharts::DOT);
             }
             $lines[] = new Line($dots, size: 0);
             array_push($series, ...$values);
