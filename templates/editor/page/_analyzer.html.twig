@@ -1,0 +1,60 @@
+{#
+ # The realtime analyzer: spectrum (RTA) of the mic, and with a reference input the transfer function magnitude,
+ # phase and coherence. The capture runs on the board (/api/analyzer), the averaging and the view here.
+ #}
+<div class="autoeq analyzer" data-controller="analyzer">
+    <p class="autoeq__status" data-analyzer-target="status" role="status" hidden></p>
+
+    <section class="card">
+        <h2 class="card__title">{{ 'editor.analyzer.capture'|trans }}</h2>
+        <form class="card__body" data-analyzer-target="capture" data-action="analyzer#start">
+            <div class="form-grid">
+                <label>{{ 'editor.analyzer.device'|trans }} <select name="device" data-analyzer-target="devices"><option value="default">default</option></select></label>
+                <label>{{ 'editor.analyzer.mic'|trans }} <input type="number" name="mic" min="1" max="32" value="1" required></label>
+                <label>{{ 'editor.analyzer.reference'|trans }} <input type="number" name="reference" min="1" max="32" value="6" placeholder="{{ 'editor.analyzer.reference_hint'|trans }}"></label>
+            </div>
+            <div class="dialog__buttons">
+                <button type="submit" class="big" data-analyzer-target="startButton">{{ 'editor.analyzer.start'|trans }}</button>
+                <button type="button" class="toggle" data-analyzer-target="stopButton" data-action="analyzer#stop" disabled>{{ 'editor.analyzer.stop'|trans }}</button>
+                <span data-analyzer-target="delay"></span>
+                <button type="button" class="toggle" data-action="analyzer#findDelay">{{ 'editor.analyzer.find_delay'|trans }}</button>
+                <button type="button" class="toggle" data-action="analyzer#zeroDelay">{{ 'editor.analyzer.zero_delay'|trans }}</button>
+            </div>
+        </form>
+    </section>
+
+    <section class="card">
+        <div class="card__body">
+            <canvas class="autoeq__plot" data-analyzer-target="magnitude"></canvas>
+            <canvas class="autoeq__plot analyzer__phase" data-analyzer-target="phase"></canvas>
+            <ul class="legend" data-analyzer-target="legend"></ul>
+        </div>
+    </section>
+
+    <section class="card" data-controller="collapse" data-collapse-key-value="analyzer.view">
+        <h2 class="card__title"><button type="button" title="{{ 'editor.tip.panel.analyzer_view'|trans }}" class="fold" data-collapse-target="toggle" data-action="collapse#toggle" aria-expanded="true">{{ 'editor.analyzer.view'|trans }}</button></h2>
+        <form class="card__body" data-analyzer-target="view" data-action="change->analyzer#configure submit->analyzer#noop">
+            <div class="form-grid">
+                <label>{{ 'editor.analyzer.size'|trans }} <select name="size">{% for size in constant('App\\Measurement\\AnalyzerFrame::SIZES') %}<option value="{{ size }}"{{ 8192 == size ? ' selected' }}>{{ size }}</option>{% endfor %}</select></label>
+                <label>{{ 'editor.analyzer.window'|trans }} <select name="window">{% for window in constant('App\\Measurement\\AnalyzerFrame::WINDOWS') %}<option value="{{ window }}">{{ window }}</option>{% endfor %}</select></label>
+                <label>{{ 'editor.analyzer.resolution'|trans }} <select name="per_octave">{% for n in constant('App\\Measurement\\AnalyzerFrame::RESOLUTIONS') %}<option value="{{ n }}"{{ 12 == n ? ' selected' }}>1/{{ n }}</option>{% endfor %}</select></label>
+                <label>{{ 'editor.analyzer.averaging'|trans }} <select name="mode">
+                    <option value="exp">{{ 'editor.analyzer.avg_exp'|trans }}</option>
+                    <option value="fixed">{{ 'editor.analyzer.avg_fixed'|trans }}</option>
+                    <option value="none">{{ 'editor.analyzer.avg_none'|trans }}</option>
+                </select></label>
+                <label>{{ 'editor.analyzer.alpha'|trans }} <input type="number" name="alpha" min="0.01" max="1" step="0.01" value="0.3"></label>
+                <label>{{ 'editor.analyzer.count'|trans }} <input type="number" name="count" min="1" max="64" value="8"></label>
+                <label>{{ 'editor.analyzer.interval'|trans }} <span class="unit-input"><input type="number" name="interval" min="0.25" max="5" step="0.25" value="0.5">s</span></label>
+                <label>{{ 'editor.analyzer.freq'|trans }} <span class="unit-input"><input type="number" name="f_low" min="10" max="20000" value="20">–<input type="number" name="f_high" min="20" max="24000" value="20000">Hz</span></label>
+                <label>{{ 'editor.analyzer.level'|trans }} <span class="unit-input"><input type="number" name="v_low" min="-200" max="50" value="-100">–<input type="number" name="v_high" min="-150" max="50" value="0">dB</span></label>
+            </div>
+            <fieldset>
+                <legend>{{ 'editor.analyzer.traces'|trans }}</legend>
+                {% for key in ['mic', 'ref', 'mag', 'phase', 'coh'] %}
+                    <label><input type="checkbox" name="trace_{{ key }}" checked> {{ ('editor.analyzer.t_' ~ key)|trans }}</label>
+                {% endfor %}
+            </fieldset>
+        </form>
+    </section>
+</div>

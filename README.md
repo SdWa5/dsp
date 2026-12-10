@@ -95,7 +95,7 @@ although the device answers ping. Close the vendor editor first.
 
 ### Browser editor
 
-`https://sdwa5-dsp.ddev.site` in ddev. It has the Gain, Gate, Comp, Delay, Matrix, Aux, Auto EQ and Tuning pages, a tab per
+`https://sdwa5-dsp.ddev.site` in ddev. It has the Gain, Gate, Comp, Delay, Matrix, Aux, Auto EQ, Tuning and Analyzer pages, a tab per
 input and output with the EQ curve, live meters and the File, Edit, Device, Channels, Tools and Help menus. The Comp page
 also holds the Aux compressor, after the outputs, and Sub Control on the Gain page and in its dialog holds the Aux
 gain, mute and separate input/output routing selectors between its input and output strip. An input's tab also carries its gate, and an

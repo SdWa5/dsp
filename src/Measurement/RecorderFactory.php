@@ -18,11 +18,17 @@ class RecorderFactory
     public function __construct(
         #[Autowire('%env(legacy:SDWA5_DSP_CAPTURE_DEVICE)%')]
         private readonly string $defaultDevice = 'default',
+        private readonly ?Analyzer $analyzer = null,
     ) {
     }
 
+    /**
+     * A recorder for a measurement. A running realtime analyzer stops first, because it holds the interface.
+     */
     public function create(string $device, int $channels): Recorder
     {
+        $this->analyzer?->stop();
+
         return new Recorder($device, $channels);
     }
 

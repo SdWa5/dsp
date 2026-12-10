@@ -1,0 +1,251 @@
+import { t } from '../lib/i18n.js';
+import { Controller } from '@hotwired/stimulus';
+import { api } from '../lib/device.js';
+import { prepare } from '../lib/eq.js';
+import { Averager, Axes, delayMs, derive, ticks } from '../lib/analyzer.js';
+
+const TRACES = [
+    ['mic', 'mic', '#ffee58', 'magnitude'],
+    ['ref', 'ref', '#9e9e9e', 'magnitude'],
+    ['mag', 'magnitude', '#40c4ff', 'magnitude'],
+    ['phase', 'phase', '#ff8a65', 'phase'],
+    ['coh', 'coherence', '#69f0ae', 'phase'],
+];
+const GRID_HZ = [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000];
+
+/**
+ * The realtime analyzer page. Start runs the capture on the board; then the page polls /api/analyzer/frame,
+ * averages the band sums and draws the spectrum, and with a reference the transfer magnitude (on the level axis
+ * shifted to 0 dB at the top third), the phase and the coherence.
+ */
+export default class extends Controller {
+    static targets = ['status', 'capture', 'devices', 'startButton', 'stopButton', 'delay', 'magnitude', 'phase', 'legend', 'view'];
+
+    connect() {
+        this.averager = new Averager();
+        this.curves = null;
+        this.delaySamples = 0;
+        this.lastDelay = null;
+        this.configure();
+        this.resize = new ResizeObserver(() => this.draw());
+        this.resize.observe(this.magnitudeTarget);
+        this.load();
+    }
+
+    disconnect() {
+        this.resize?.disconnect();
+        clearTimeout(this.timer);
+    }
+
+    async load() {
+        try {
+            const data = await api('analyzer', undefined, 'GET');
+            this.devicesTarget.replaceChildren(...data.devices.map((d) => new Option(d.name === d.id ? d.id : `${d.name} (${d.id})`, d.id)));
+            this.devicesTarget.value = data.device ?? data.default_device;
+            if (data.running) {
+                this.captureTarget.elements.mic.value = data.mic;
+                this.captureTarget.elements.reference.value = data.reference ?? '';
+                this.running(true);
+            }
+        } catch (error) {
+            this.say(error.message);
+        }
+    }
+
+    async start(event) {
+        event.preventDefault();
+        const form = this.captureTarget.elements;
+        try {
+            await api('analyzer/start', {
+                device: form.device.value,
+                mic: Number(form.mic.value),
+                reference: '' === form.reference.value ? null : Number(form.reference.value),
+            });
+            this.averager.reset();
+            this.running(true);
+        } catch (error) {
+            this.say(error.message);
+        }
+    }
+
+    async stop() {
+        this.running(false);
+        await api('analyzer/stop').catch((error) => this.say(error.message));
+    }
+
+    findDelay() {
+        if (null !== this.lastDelay) {
+            this.delaySamples = this.lastDelay;
+            this.averager.reset();
+        }
+    }
+
+    zeroDelay() {
+        this.delaySamples = 0;
+        this.averager.reset();
+    }
+
+    noop(event) {
+        event.preventDefault();
+    }
+
+    /** Reads the view form. A changed FFT setting restarts the averaging. */
+    configure() {
+        const f = this.viewTarget.elements;
+        const fft = `${f.size.value}/${f.window.value}/${f.per_octave.value}`;
+        this.settings = {
+            size: Number(f.size.value), window: f.window.value, perOctave: Number(f.per_octave.value),
+            interval: Math.max(0.25, Number(f.interval.value)) * 1000,
+            fLow: Number(f.f_low.value), fHigh: Number(f.f_high.value), vLow: Number(f.v_low.value), vHigh: Number(f.v_high.value),
+            traces: new Set(TRACES.map(([key]) => key).filter((key) => f[`trace_${key}`].checked)),
+        };
+        Object.assign(this.averager, { mode: f.mode.value, alpha: Number(f.alpha.value), count: Number(f.count.value) });
+        if (fft !== this.fft) {
+            this.fft = fft;
+            this.averager.reset();
+        }
+        this.draw();
+    }
+
+    running(on) {
+        this.active = on;
+        this.startButtonTarget.disabled = on;
+        this.stopButtonTarget.disabled = !on;
+        clearTimeout(this.timer);
+        if (on) {
+            this.poll();
+        }
+    }
+
+    async poll() {
+        if (!this.active) {
+            return;
+        }
+        const s = this.settings;
+        try {
+            const data = await api(`analyzer/frame?size=${s.size}&window=${s.window}&per_octave=${s.perOctave}&delay=${this.delaySamples}`, undefined, 'GET');
+            if (data.frame) {
+                this.curves = derive(this.averager.add(data.frame));
+                this.lastDelay = data.frame.delay;
+                this.say(this.text(data.frame));
+                if (!data.frame.running) {
+                    this.running(false);
+                    return;
+                }
+            }
+            this.draw();
+        } catch (error) {
+            this.say(error.message);
+            this.running(false);
+            return;
+        }
+        this.timer = setTimeout(() => this.poll(), this.settings.interval);
+    }
+
+    text(frame) {
+        const parts = [t("RMS %rms% dBFS", { rms: frame.rms })];
+        if (null !== frame.delay) {
+            parts.push(t("Delay found %found% ms, removed %removed% ms, polarity %polarity%", {
+                found: delayMs(frame.delay).toFixed(2),
+                removed: delayMs(this.delaySamples).toFixed(2),
+                polarity: frame.polarity > 0 ? '+' : '−',
+            }));
+        }
+        return parts.join(' · ');
+    }
+
+    say(text) {
+        this.statusTarget.hidden = !text;
+        this.statusTarget.textContent = text;
+    }
+
+    draw() {
+        const s = this.settings;
+        const magnitude = prepare(this.magnitudeTarget);
+        const phase = prepare(this.phaseTarget);
+        if (null === magnitude || null === phase) {
+            return;
+        }
+        // The transfer magnitude sits in the upper third of the level range: 0 dB there
+        const transferOffset = s.vHigh - (s.vHigh - s.vLow) / 3;
+        const views = {
+            magnitude: { canvas: magnitude, axes: this.axes(magnitude, s.vLow, s.vHigh), step: niceStep(s.vHigh - s.vLow), unit: 'dB' },
+            phase: { canvas: phase, axes: this.axes(phase, -180, 180), step: 90, unit: '°' },
+        };
+        for (const view of Object.values(views)) {
+            grid(view.canvas.g, view.axes, view.step, view.unit);
+        }
+        const shown = [];
+        for (const [key, field, color, target] of TRACES) {
+            const values = this.curves?.[field];
+            if (!s.traces.has(key) || !values) {
+                continue;
+            }
+            const { g } = views[target].canvas;
+            const axes = views[target].axes;
+            const map = { magnitude: (v) => v + transferOffset, coherence: (v) => -180 + 360 * v }[field] ?? ((v) => v);
+            g.strokeStyle = color;
+            g.lineWidth = 'phase' === field ? 1 : 2;
+            g.beginPath();
+            let pen = false;
+            this.curves.freqs.forEach((f, i) => {
+                if (f < s.fLow || f > s.fHigh) {
+                    return;
+                }
+                const [x, y] = [axes.x(f), axes.y(map(values[i]))];
+                if ('phase' === field) {
+                    // No line across a wrap from +180 to −180
+                    const jump = i > 0 && Math.abs(values[i] - values[i - 1]) > 180;
+                    jump || !pen ? g.moveTo(x, y) : g.lineTo(x, y);
+                } else {
+                    pen ? g.lineTo(x, y) : g.moveTo(x, y);
+                }
+                pen = true;
+            });
+            g.stroke();
+            shown.push([key, color]);
+        }
+        this.legendTarget.replaceChildren(...shown.map(([key, color]) => {
+            const item = document.createElement('li');
+            item.textContent = this.element.querySelector(`input[name="trace_${key}"]`)?.parentElement?.textContent.trim() ?? key;
+            item.style.setProperty('--c', color);
+            return item;
+        }));
+    }
+
+    axes({ width, height }, low, high) {
+        const s = this.settings;
+        return new Axes(48, 10, width - 60, height - 32, s.fLow, Math.max(s.fLow * 2, s.fHigh), low, high);
+    }
+}
+
+function niceStep(span) {
+    return span > 80 ? 20 : span > 40 ? 10 : span > 20 ? 6 : 3;
+}
+
+function grid(g, axes, step, unit) {
+    g.strokeStyle = '#ffffff22';
+    g.fillStyle = '#bdbdbd';
+    g.lineWidth = 1;
+    g.font = '11px sans-serif';
+    g.textAlign = 'right';
+    g.textBaseline = 'middle';
+    for (const v of ticks(axes.vLow, axes.vHigh, step)) {
+        const y = axes.y(v);
+        g.beginPath();
+        g.moveTo(axes.left, y);
+        g.lineTo(axes.left + axes.width, y);
+        g.stroke();
+        g.fillText(`${v}${unit}`, axes.left - 4, y);
+    }
+    g.textAlign = 'center';
+    g.textBaseline = 'top';
+    for (const f of GRID_HZ.filter((hz) => hz >= axes.fLow && hz <= axes.fHigh)) {
+        const x = axes.x(f);
+        g.beginPath();
+        g.moveTo(x, axes.top);
+        g.lineTo(x, axes.top + axes.height);
+        g.stroke();
+        g.fillText(f >= 1000 ? `${f / 1000}k` : String(f), x, axes.top + axes.height + 4);
+    }
+}

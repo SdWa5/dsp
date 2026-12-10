@@ -1,0 +1,46 @@
+import assert from 'node:assert/strict';
+import { test } from 'node:test';
+import { Averager, Axes, delayMs, derive, ticks } from '../lib/analyzer.js';
+
+const frame = (scale, extra = {}) => ({ freqs: [100, 1000], mic: [scale, scale], ref: [1, 1], re: [-0.5 * 1, -0.5], im: [0, 0], ...extra });
+
+test('exponential averaging weights the newest frame with alpha', () => {
+    const averager = new Averager('exp', 0.5);
+    averager.add(frame(1));
+    assert.deepEqual(averager.add(frame(3)).mic, [2, 2]);
+});
+
+test('fixed averaging is the mean of the last count frames', () => {
+    const averager = new Averager('fixed', 0.3, 2);
+    averager.add(frame(1));
+    averager.add(frame(3));
+    assert.deepEqual(averager.add(frame(5)).mic, [4, 4]);
+});
+
+test('a new band grid starts the average over', () => {
+    const averager = new Averager('exp', 0.5);
+    averager.add(frame(1));
+    assert.deepEqual(averager.add({ freqs: [100], mic: [9], ref: null, re: null, im: null }).mic, [9]);
+});
+
+test('derive gives magnitude, phase and coherence of H = -0.5', () => {
+    const curves = derive(frame(0.25));
+    assert.ok(Math.abs(curves.magnitude[0] + 6.02) < 0.01);
+    assert.equal(Math.abs(curves.phase[0]), 180);
+    assert.equal(curves.coherence[0], 1);
+});
+
+test('without a reference only the spectrum is derived', () => {
+    const curves = derive({ freqs: [100], mic: [1], ref: null, re: null, im: null });
+    assert.deepEqual(curves.mic, [0]);
+    assert.equal(curves.magnitude, null);
+});
+
+test('axes, ticks and delay', () => {
+    const axes = new Axes(0, 0, 100, 100, 20, 20000, -60, 0);
+    assert.equal(axes.x(20), 0);
+    assert.equal(axes.x(20000), 100);
+    assert.equal(axes.y(-90), 100);
+    assert.deepEqual(ticks(-60, 0, 20), [-60, -40, -20, 0]);
+    assert.equal(delayMs(48), 1);
+});

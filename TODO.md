@@ -41,14 +41,15 @@ intact Bose 301 Series II pair on the Rotel RA-820AX, driven by the notebook's s
 
 ## Realtime analyzer
 
-Very high priority, set by the owner on 2026-12-10, second only to the event items above. A realtime FFT display
-of frequency and phase response plus a spectrum analyser, in the tuning wizard and as an editor page or tab of its
-own. It grows from `LiveSpectrum` (today one Hann FFT summed into 1/12-octave bands for `Tuning/Live`) into a
-dual-channel analyser with everything the wizard already computes: magnitude and phase of the transfer function
-against the reference, coherence, the delay finder, polarity, per-mic traces of the two-mic capture, stored takes
-and predictions as overlays, and target curves. A single-channel spectrum (RTA) view works without a reference.
-Everything is configurable in the view: FFT size, window, averaging (exponential or fixed count), smoothing, band
-resolution, frequency and level range, and which traces show (ca. 6 Stunden)
+Very high priority, set by the owner on 2026-12-10, second only to the event items above. The MVP of 1.31.0 has
+the RTA and the live transfer magnitude, phase, coherence, delay finder and polarity on the Analyzer tab
+([docs/automation.md](docs/automation.md#realtime-analyzer)). Still open:
+
+- Per-mic traces of the two-mic capture: a second mic input and its own curves (ca. 1 Stunde)
+- Stored takes, predictions and target curves as overlays, chosen in the view (ca. 2 Stunden)
+- The analyzer inside the tuning wizard, with the wizard's capture, mic and reference copied, instead of the link
+  to the tab (ca. 45 Minuten)
+- Measure the poll's load on the VIM3 at each FFT size and note the limits in docs/vim3.md (ca. 20 Minuten)
 
 ## Simulation baseline
 
@@ -306,7 +307,6 @@ also postponed. Any additional form proven to need a connection belongs here.
   `home-sessions.md` with each chart as an SVG file. Optionally one combined page of all four (ca. 1 Stunde)
 - Measure the 8x8's PEQ shapes against the RBJ filters the fitter assumes. Include the allpass types and the
   phase of the HPF and LPF types, because the phase step of the system tuning predicts with them
-- Show the phase of the transfer function in the fit plot of the Auto EQ page
 - (proposal) A calibration file per mic for the two-mic Auto EQ: `--cal` per mic channel, a calibration slot per
   mic on the Auto EQ page, spectra kept per mic so the calibration applies before the average (owner chose one
   shared file on 2026-12-09) (ca. 25 minutes)

@@ -262,6 +262,8 @@ final class AutoEq
         $goal = $target->on($grid);
         $offset = $goal->mean($settings->low, $settings->high) - $measured->mean($settings->low, $settings->high);
         $eq = array_map(static fn (float $f): float => array_sum(array_map(static fn (FittedBand $b): float => $b->responseAt($f), $result->bands)), $grid);
+        // Phase of the fitted bands together, wrapped to -180..180
+        $phase = array_map(static fn (float $f): float => fmod(fmod(array_sum(array_map(static fn (FittedBand $b): float => $b->phaseAt($f), $result->bands)) + 180, 360) + 360, 360) - 180, $grid);
         $round = static fn (array $values): array => array_map(static fn (float $v): float => round($v, 2), $values);
 
         return [
@@ -271,6 +273,7 @@ final class AutoEq
             'measured' => $round(array_map(static fn (float $v): float => $v + $offset, $measured->db)),
             'goal' => $round($goal->db),
             'eq' => $round($eq),
+            'eq_phase' => array_map(static fn (float $v): float => round($v, 1), $phase),
             'after' => $round(array_map(static fn (float $v, float $e): float => $v + $offset + $e, $measured->db, $eq)),
             'rms_before' => round(FitResult::rms($result->before), 2),
             'peak_before' => round(FitResult::peak($result->before), 2),

@@ -118,6 +118,10 @@ ssh khadas@sdwa5-dsp.local 'journalctl -u sdwa5-dsp-bridge -f'
 
 The login banner shows the state of the bridge and the web server and every editor address.
 
+The realtime analyzer computes two FFTs per poll in PHP-FPM on the board. Its load on the VIM3 is not measured
+yet; with a slow board or crew wifi, raise the update interval or lower the FFT size. A frame is ca. 120 bands of
+five numbers, so the wifi carries a few kB per poll.
+
 ## Network
 
 Off grid the Deco X50 has no uplink. Its wifi works without one, but it bridges its wired LAN port only after

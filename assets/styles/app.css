@@ -607,6 +607,8 @@ details.card[open] > summary { border-bottom: 1px solid var(--panel-edge); }
 .legend__measured { --c: #9e9e9e; }
 .legend__goal { --c: repeating-linear-gradient(to right, #888 0 5px, transparent 5px 8px); }
 .legend__eq { --c: #ffee58; }
+.legend__eq-phase { --c: repeating-linear-gradient(to right, #ffee58 0 2px, transparent 2px 5px); }
+.analyzer__phase { margin-top: 8px; }
 .legend__after { --c: #69f0ae; }
 .legend__verified { --c: #40c4ff; }
 .legend li[hidden] { display: none; }
