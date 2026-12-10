@@ -4,7 +4,7 @@
    PICTURE: top view and side view to scale in centimetres, mic and woofers marked, missing values numbered in red
    COLOUR and TYPE: black and white plus one mint field, missing values in a strong accent; Space Grotesk + Inter
    LAYOUT: finding band, the two stacked views, then the missing list and the command for derived values */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0f0e);--ink:light-dark(#111,#eaeaea);--mute:light-dark(#666,#9a9a9a);--mint:light-dark(#b8f5d0,#1f4a33);--acc:light-dark(#0a7a45,#7fe3aa);--miss:light-dark(#c0392b,#ff8a7a);--line:light-dark(#d8d8d8,#2c2f2d)}
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0f0e);--ink:light-dark(#111,#eaeaea);--mute:light-dark(#666,#9a9a9a);--mint:light-dark(#b8f5d0,#1f4a33);--acc:light-dark(#0a7a45,#7fe3aa);--miss:light-dark(#c0392b,#ff8a7a);--line:light-dark(#d8d8d8,#2c2f2d);--text:1400px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
@@ -12,7 +12,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-
 .top{background:var(--mint)}
 h1,h2{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.05;text-wrap:balance;margin:0 0 .4em}
 h1{font-size:clamp(30px,4.5vw,46px)}h2{font-size:22px;margin-top:0}
-.wrap{max-width:1240px;margin:0 auto}
+.wrap{max-width:1800px;margin:0 auto}
 .views{display:grid;grid-template-columns:minmax(0,860px);gap:24px}
 figure{margin:0}figure svg{width:100%;height:auto;display:block;color:var(--ink)}
 figcaption{color:var(--mute);font-size:14px;margin-top:8px}
@@ -26,15 +26,15 @@ figcaption{color:var(--mute);font-size:14px;margin-top:8px}
 @media(min-width:1000px){.views figure{display:grid;grid-template-columns:minmax(0,540px) minmax(240px,1fr);gap:0 24px;align-items:start}.views figcaption{margin-top:0}}
 svg text{font-family:Inter,sans-serif;fill:currentColor}
 svg .m{fill:var(--miss);font-weight:600}
-table{border-collapse:collapse;width:100%;max-width:860px;font-size:15px}
+table{border-collapse:collapse;width:100%;max-width:var(--text);font-size:15px}
 th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-weight:600;color:var(--mute);font-size:14px}
 .miss{color:var(--miss);font-weight:600}
-.note{color:var(--mute);font-size:14px;max-width:860px}
-.result{font-size:16px;max-width:860px;margin:0 0 12px}
-details.method{color:var(--mute);font-size:14px;max-width:860px;margin-top:8px}
+.note{color:var(--mute);font-size:14px;max-width:var(--text)}
+.result{font-size:16px;max-width:var(--text);margin:0 0 12px}
+details.method{color:var(--mute);font-size:14px;max-width:var(--text);margin-top:8px}
 details.method>summary{cursor:pointer}
-.top p{max-width:860px}
+.top p{max-width:var(--text)}
 code{font-size:14px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 /* Tabs between the home rig pages */
@@ -43,7 +43,7 @@ html{scroll-padding-top:56px}
 .tabs a{padding:10px 16px;border-radius:8px 8px 0 0;color:var(--ink);text-decoration:none;opacity:.7}
 .tabs a:hover{opacity:1}
 .tabs a[aria-current=page]{background:var(--bg);opacity:1}
-.md > :not(pre:has(> code.language-mermaid)){max-width:860px}
+.md > :not(pre:has(> code.language-mermaid)){max-width:var(--text)}
 .md pre{overflow-x:auto;padding:10px;background:var(--line)}
 .md > details.diagram{max-width:none;margin-top:24px;padding-top:14px;border-top:1px solid var(--line)}
 .md details.diagram summary{font-size:17px;font-weight:600;cursor:pointer}
