@@ -7,19 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.29.0] - 2026-12-10
+
+### Added
+
+- `tests/fixtures/home-laptop-speakers/`: three repeat takes per mic, `notebook-headset-1` to `3` and `notebook-internal-1` to `3`.
+- Krampustek routing graph: PSL measurement mic and MOTU M2, probably on the PSL control computer.
+
 ### Changed
 
+- Session report, notebook speakers: one panel per mic with mean, ±1 SD band and zoom chart.
+- Session report, speaker and mic matrix: notebook lines are the mean of the repeat takes.
 - TODO: realtime analyzer (FFT frequency and phase response, spectrum analyser) raised to a section of its own
   at very high priority
 - Routing graphs: measurement mics in a Mic column after the amplifiers.
 
+### Removed
+
+- `tests/fixtures/home-laptop-speakers/`: the single takes `front-2-master0` and `internal-1-master0`.
+
 ### Fixed
 
 - `RigLoaderTest`: Krampustek has 11 columns with the Mic column.
-
-### Added
-
-- Krampustek routing graph: PSL measurement mic and MOTU M2, probably on the PSL control computer.
 
 ## [1.28.0] - 2026-12-10
 
