@@ -62,6 +62,10 @@ final class SessionReportCommandTest extends KernelTestCase
         // the zoom chart as high as the chart above it, 360 + 360
         self::assertStringContainsString('height="720" viewBox="0 0 860 720"', $twoWay);
         self::assertStringContainsString('<script src="charts.js"></script>', $html);
+        // the full-range axis ends at 20k, and the given y range −40 to 6 gets nice steps with a grid line at 0
+        self::assertMatchesRegularExpression('~>\s*20k\s*<~', $twoWay);
+        self::assertMatchesRegularExpression('~text-anchor="end"[^>]*>\s*0\s*<~', $twoWay);
+        self::assertMatchesRegularExpression('~text-anchor="end"[^>]*>\s*10\s*<~', $twoWay);
         self::assertSame(7, substr_count($html, '<svg'));
 
         $align = explode('id="align"', $html)[1];

@@ -352,6 +352,11 @@ also postponed. Any additional form proven to need a connection belongs here.
   mic point, not the session spots; the generated drawing should derive them per spot.
 - (proposal) Split `src/Tuning/SessionReport.php` (1064 lines, past the 1000-line refactor mark) into one class per
   section behind a shared section interface (ca. 2 Stunden).
+- (proposal) Download and copy each Session plots chart as SVG or PNG in the page's light or dark theme. The
+  charts draw text and the theory lines in `currentColor` and take fonts, dashes and the theme colors from
+  `docs/docs.css`, so a raw SVG copy loses them. `docs/charts.js` would clone the SVG, inline the computed
+  colors and fonts, add a background in the theme's `--bg`, then offer SVG download, PNG download through a
+  canvas and PNG copy through `navigator.clipboard.write` (ca. 45 Minuten).
 - (proposal) The collapsed Krampustek view `docs/routing/krampustek-level-1.svg` (1761 pt) is wider than the full
   view (1687 pt), probably one long label in `docs/routing/krampustek.yaml`; cosmetic, since diagrams now fit
   the window (ca. 10 Minuten).
