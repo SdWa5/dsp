@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.27.1] - 2026-12-10
+
+### Fixed
+
+- Several DSPs: a write refused by a later DSP is rolled back on the earlier ones, so revert misses nothing
+- Per-DSP backups keep each DSP's gain riders
+- Start refuses groups on DSPs the session does not have
+- Several DSPs refuse history guards and riders
+
 ## [1.27.0] - 2026-12-10
 
 ### Added

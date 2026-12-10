@@ -61,6 +61,14 @@ final class Tuning
             throw new BridgeException('The running session changed settings. Revert or discard it first.', 409);
         }
         $bridge = DspSet::fromRig($this->primary, $rig);
+        $count = $bridge instanceof DspSet ? $bridge->count() : 1;
+        foreach ($groups as $name => $outputs) {
+            foreach ($outputs as $ch) {
+                if (Dsp::dsp($ch) > $count) {
+                    throw new \InvalidArgumentException(\sprintf('Group %s names %s, but the session has %d DSP%s.', $name, Dsp::label($ch), $count, 1 === $count ? '' : 's'));
+                }
+            }
+        }
         $this->rigs->create($rig, $bridge, $this->directory);
         TargetCurve::parse($target);
         $state = $bridge->request('state');
@@ -76,7 +84,9 @@ final class Tuning
             // The merged backup serves revert; each DSP also gets a preset of its own that the editor restores by hand
             for ($n = 1; $n <= $bridge->count(); ++$n) {
                 $own = $bridge->device($n)->request('state');
-                self::write($this->path(\sprintf('backup-%s-dsp%d.json', $id, $n)), ['device' => $own, 'riders' => []] + $preset);
+                $ownStatus = $bridge->device($n)->request('status');
+                $riders = \is_array($ownStatus) && \is_array($ownStatus['riders'] ?? null) ? $ownStatus['riders'] : [];
+                self::write($this->path(\sprintf('backup-%s-dsp%d.json', $id, $n)), ['device' => $own, 'riders' => $riders] + $preset);
             }
         }
         $session = new Session($id, $rig, $groups, $backup, bands: $bands, target: $target);
