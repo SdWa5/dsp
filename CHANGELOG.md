@@ -18,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - `docs/home-sessions.html` includes `tests/fixtures/home-laptop-speakers`.
+- `docs/home-rig.html`: Out1 moved beside Out2 and the headset mic of 2026-12-10 (66/66 cm, 83 cm high) as current spot; R2 dashed.
 
 ## [1.24.0] - 2026-12-10
 
