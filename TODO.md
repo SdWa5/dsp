@@ -8,9 +8,9 @@ comes before it on 2026-12-12, indoors as well (owner, 2026-12-09). Both run on 
 Set by the owner on 2026-11-18. The system tuning (`sdwa5-dsp:tune` and the editor's Tuning page, see
 [docs/automation.md](docs/automation.md)) is to measure and tune the whole rig at the event on 2026-12-19, and
 it goes before the simulation baseline. The rig is one 8x8, 12 Flexy, 2 SKRAM, 2 Tecnare M2122 and the
-UMC1820, without Achenbach 18; MARK Salzburg on 2026-12-12 adds 6 Achenbach 18 (owner, 2026-12-09). The DCX2496 stays out of the wizard, so the tops behind it are tuned as one group per 8x8 output. Its remote control
+UMC1820, without Achenbach 18; MARK Salzburg on 2026-12-12 adds 6 Achenbach 18 (owner, 2026-12-09). The DCX2496 is not in the wizard yet; until item 8 its tops are tuned as one group per 8x8 output. Its remote control
 over RS-232 joins the editor before the event (item 8), set by the owner on 2026-12-02. The items are in working
-order and add up to ca. 5 hours 5 minutes.
+order and add up to ca. 8 hours 35 minutes.
 
 There is no van trip before the departure on 2026-12-10 (owner, 2026-12-07). Until then the home rig is the
 intact Bose 301 Series II pair on the Rotel RA-820AX, driven by the notebook's sound card with a headset mic
@@ -32,8 +32,12 @@ intact Bose 301 Series II pair on the Rotel RA-820AX, driven by the notebook's s
    Start from the verified connection and readback described in [the field measurement](docs/measurements.md#field-measurement-2026-11-27-and-28).
    Use the PowerShell diffs and DuinoDCX definitions to verify parameter mappings and restoration.
    Confirm the USB-to-RS-232 adapter for the bridge: SdWa5 ordered two generic ones, probably from Amazon
-   (owner, 2026-12-09), so the bench reads their chip on Linux first. Obtain Sepp's original scripts, SysEx snapshots
-   and write journals if available.
+   (owner, 2026-12-09), so the bench reads their chip on Linux first. Collect from Sepp, by stick or a shared
+   folder: his scripts, `part0.syx`, `part1.syx`, `snapshot.json`, the decoder script, the write journals and his
+   Codex sessions.
+9. Multi-DSP session: tune all channels of several DSPs in one wizard session, as soon as possible, planned by
+   Claude (owner decision, 2026-12-10). The core assumes one DSP (`DeviceRig`, `Solo`, the `OutputChange` paths
+   `outputs.(ch-8)`). Ca. 3 hours of code and ca. 30 minutes on the bench, after item 8.
 
 ## Simulation baseline
 
@@ -253,6 +257,11 @@ also postponed. Any additional form proven to need a connection belongs here.
 
 ## Automation
 
+- Finish the home takes of the notebook's built-in speakers, plan `~/.claude/plans/sdwa5-dsp-home-laptop-speakers.md`
+  (owner, 2026-12-10). The internal mic takes `internal-1-master0` and `internal-2-master0` are in
+  `files/measurements/2026-12-10-home-laptop-speakers/`; at Master −18 dB the speakers stood only 1.5 to 5 dB
+  over the noise, so the takes need Master 0 dB. Open: the headset take on the Front Mic jack, which recorded
+  −72 dBFS (boom muted or plug loose), then the docs section and the CHANGELOG line (ca. 10 Minuten)
 - (proposal) Report upstream to `maantje/charts` 0.10.0 with a PR: `YAxis` sizes the left margin from the label
   of the maximum only (`src/YAxis.php:44`), so on a 0 to 1 axis the title lands on the label "0.6".
   `SessionReport::labelMargin()` works around it since 1.20.1 and goes once a release fixes it (ca. 15 Minuten)
@@ -342,10 +351,13 @@ also postponed. Any additional form proven to need a connection belongs here.
   octave in the take, show it in `check` (warn below ca. 10 dB around a crossing) and on the session plots.
   Session B run 2 measured 7 to 14 dB per octave at the 2.5 kHz crossing with the headset mic, 5 to 7 dB less at
   the night level (probe `var/tuning/snr-probe.py`, not committed) (ca. 1 Stunde)
-- (proposal) Split `src/Tuning/SessionReport.php`, 1006 lines after 1.15.0. Move the chart helpers
-  (`frequencyPlot()`, `zoomChart()`, `takeChart()`, `fadedBand()`, `split()`, `rangeMarks()`, `chart()`,
-  `render()`, `inner()`, `niceRange()`) into a `SessionCharts` class; the statistics already live in
-  `App\Tuning\Statistics` (ca. 20 Minuten)
+- Session plots of session B, important (owner, 2026-12-10), plan `~/.claude/plans/sdwa5-dsp-session-plots-b.md`.
+  The align chart re-solves on the thinned 1/48-octave points and shows wrong values for session B (A4+A5
+  −3.61 instead of the live −20.05 samples, false inversions in the R1 and R2 gates), so each take keeps its
+  live align solution and the report reads it. The fake 2-way chart moves from `docs/fake-two-way.svg` onto the
+  Session plots tab, generated from `App\Filter\Crossover`, and a verify-per-case chart adds the run 2 cases
+  A4, A5 and A4+A5. The chart helpers of `src/Tuning/SessionReport.php` (1016 lines) move into
+  `SessionCharts` first (ca. 1 Stunde 25 Minuten)
 - (proposal) Generate the home rig drawing from the geometry fixture. `docs/home-rig.html` is drawn by hand on
   2026-12-08 and drifts whenever a reading changes. `sdwa5-dsp:rig-geometry --svg` renders the top and side view
   from `tests/fixtures/home-bose/geometry.json`, and `--sweep` reports the first reflection over a grid of mic

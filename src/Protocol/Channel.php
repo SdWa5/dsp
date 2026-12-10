@@ -55,6 +55,25 @@ final class Channel
     }
 
     /**
+     * "out1:1,out2:2" as output channel index => a 1-based channel up to $highest, such as a laptop playback
+     * channel or an interface input. $option names the option in the error.
+     *
+     * @return array<int, int>
+     */
+    public static function map(string $value, string $option = '--map', int $highest = 8): array
+    {
+        $map = [];
+        foreach (explode(',', $value) as $pair) {
+            if (!preg_match('/^\s*(out[1-8]):(\d+)\s*$/i', $pair, $m) || (int) $m[2] < 1 || (int) $m[2] > $highest) {
+                throw new \InvalidArgumentException(\sprintf('%s takes pairs such as out1:1, got "%s".', $option, $pair));
+            }
+            $map[self::parse($m[1])] = (int) $m[2];
+        }
+
+        return $map;
+    }
+
+    /**
      * Lower-case CLI name ("in1", "out3", "aux").
      */
     public static function name(int $index): string

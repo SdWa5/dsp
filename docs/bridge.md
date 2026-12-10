@@ -90,6 +90,7 @@ One JSON object per line in each direction.
 | `ping` | – | `"pong"` |
 | `status` | – | `connected`, `target`, `demo` (the target is the simulated device), `transport`, `info`, `error`, `queued`, `resync` (progress 0..1 of a running re-read, else `null`), `clients`, `riders` (list of rider settings) |
 | `state` | – | the device as `Device::toArray()`, the `device` object of a preset file plus `preset_stored` (20 × bool, which user slots hold a stored preset, `null` before the first read) |
+| `config` | – | the raw configuration (1277 bytes) as hex, as the last read and the writes since left it; after `refresh` it is what `dump` reads |
 | `write` | `frames`: list of hex strings, command byte followed by the data | `{"queued": n}` |
 | `connect` | `target` (optional, the current one otherwise) | status |
 | `disconnect` | – | status |

@@ -563,3 +563,32 @@ of their chain after the change divided by their chain before, with delay, polar
 HPF and LPF as the laptop rig plays them and the compressor left out. Steps 3, 4 and 7 add its magnitude to the
 measured curve; steps 5 and 6 rebuild the sum of both groups from the step's last take. `edit <step>` without
 values restores the proposal as it was made. Apply, verify and revert work on the edited proposal as on any other.
+
+### Bench run: `sdwa5-dsp:bench`
+
+```bash
+SDWA5_DSP_CAPTURE_DEVICE=plughw:CARD=UMC1820,DEV=0 bin/console sdwa5-dsp:bench
+bin/console sdwa5-dsp:bench --mic-map=out7:5,out5:7 --reference-output=out6 --reference-input=6 --skip-shapes -y
+```
+
+The command runs the bench checks of the device rig on loopbacks in one go. Output A and output B of `--mic-map`
+each play into the input named after them, and `--reference-output` plays into `--reference-input`. B gets the
+planted errors. The first failing check stops the run, and the device is put back in every case, also after an
+error or Ctrl+C. The reference output must not be linked with A or B.
+
+| Check | Measures | Passes when |
+|---|---|---|
+| B0 | the raw configuration through the bridge's `config` op | it is read |
+| B1 | A and B with polarity, phase, delay, filters, EQ and compressor neutral | each normal, third octaves 100 Hz to 10 kHz within ±0.2 dB of their mean, mean γ² ≥ 0.98; B − A within ±0.1 sample |
+| B2 | B inverted and 12 samples late | the device reads both back; only B inverted; B − A 12 ± 0.1 samples |
+| B3 | A low-passed, B high-passed at 1 kHz LK -24, B still inverted and late | align proposes invert and −12 ± 0.1 samples, changes only B's phase and delay, apply reads them back; the sum of both solos 500 Hz to 2 kHz within ±0.2 dB |
+| B4 | revert and the planted values written back | the configuration equals B0 |
+| B5 | a `sdwa5-dsp:tune take` killed by SIGKILL during its recording | it leaves the restore file, the replay works, the configuration equals B0 |
+| B6 | `sdwa5-dsp:filter-shapes` on A, all cases (ca. 4 minutes, `--skip-shapes` skips it) | every case fits the model |
+
+The bench works around three limits of the single commands. `dump` cannot open the device while the bridge holds
+it, so the configuration comes from the bridge. `revert` puts back only what `apply` wrote, so the bench notes the
+value of every path before it plants it and writes them back itself. `verify` records a sum shot on the input of
+its first output only, so the bench sums the two solos numerically. The run directory `<dir>/bench-<time>/` keeps
+the takes, the session backup, `before.bin`, `after.bin`, `shapes.json` and `bench.md`, the report table for
+[docs/measurements.md](measurements.md).
