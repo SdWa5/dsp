@@ -9,7 +9,8 @@
         <h2 class="card__title">{{ 'editor.analyzer.capture'|trans }}</h2>
         <form class="card__body" data-analyzer-target="capture" data-action="analyzer#start">
             <div class="form-grid">
-                <label title="{{ 'editor.analyzer.tip.device'|trans }}">{{ 'editor.analyzer.device'|trans }} <select name="device" data-analyzer-target="devices"><option value="default">default</option></select></label>
+                <label title="{{ 'editor.analyzer.tip.device'|trans }}">{{ 'editor.analyzer.device'|trans }} <select name="device" data-analyzer-target="devices" data-action="analyzer#loadSources"><option value="default">default</option></select></label>
+                <label title="{{ 'editor.analyzer.tip.source'|trans }}" data-analyzer-target="sourceLabel" hidden>{{ 'editor.analyzer.source'|trans }} <select name="source" data-analyzer-target="source" data-action="analyzer#selectSource"></select></label>
                 <label title="{{ 'editor.analyzer.tip.mic'|trans }}">{{ 'editor.analyzer.mic'|trans }} <input type="number" name="mic" min="1" max="32" value="1" required></label>
                 <label title="{{ 'editor.analyzer.tip.reference'|trans }}">{{ 'editor.analyzer.reference'|trans }} <input type="number" name="reference" min="1" max="32" value="6" placeholder="{{ 'editor.analyzer.reference_hint'|trans }}"></label>
             </div>

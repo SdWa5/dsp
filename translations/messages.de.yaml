@@ -126,8 +126,10 @@ editor:
         t_mag: Übertragung Betrag
         t_phase: Übertragung Phase
         t_coh: Kohärenz
+        source: Aufnahmequelle
         open: Analyzer
         tip:
+            source: "Welches Mikrofon die Karte aufnimmt: intern, Headset oder vorne. Gilt für die ganze Karte, Messungen darauf hören dieselbe Quelle."
             device: "Das ALSA-Aufnahmegerät des Analyzers. Eine Messung auf demselben Interface übernimmt es, der Analyzer folgt dann dieser Messung."
             mic: "Eingangsnummer des Messmikrofons, ab 1."
             reference: "Eingang mit dem abgespielten Signal, z. B. ein Loopback des Ausgangs. Leer lassen für nur das Mikrofonspektrum."

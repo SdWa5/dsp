@@ -3,6 +3,7 @@
 namespace App\Controller;
 
 use App\Measurement\Analyzer;
+use App\Measurement\CaptureSource;
 use App\Measurement\RecorderFactory;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -20,6 +21,7 @@ final class AnalyzerController
     public function __construct(
         private readonly Analyzer $analyzer,
         private readonly RecorderFactory $recorders,
+        private readonly CaptureSource $sources,
     ) {
     }
 
@@ -52,6 +54,35 @@ final class AnalyzerController
                 $body['reference'] ?? null,
                 \is_int($body['seconds'] ?? null) ? $body['seconds'] : Analyzer::MAX_SECONDS,
             ));
+        } catch (\InvalidArgumentException $e) {
+            return new JsonResponse(['error' => $e->getMessage()], 400);
+        } catch (\RuntimeException $e) {
+            return new JsonResponse(['error' => $e->getMessage()], 500);
+        }
+    }
+
+    /**
+     * ?device=plughw:CARD=PCH,DEV=0: {"sources": [...], "source": "Internal Mic"} of the device's card, empty
+     * sources when it has no capture source control.
+     */
+    #[Route('/source', methods: ['GET'])]
+    public function source(Request $request): JsonResponse
+    {
+        return new JsonResponse($this->sources->get($request->query->getString('device', $this->recorders->defaultDevice())));
+    }
+
+    /**
+     * {"device": "plughw:…", "source": "Headset Mic"}: selects the capture source of the whole card.
+     */
+    #[Route('/source', methods: ['POST'])]
+    public function selectSource(Request $request): JsonResponse
+    {
+        $body = json_decode($request->getContent(), true);
+        if (!\is_array($body) || !\is_string($body['device'] ?? null) || !\is_string($body['source'] ?? null)) {
+            return new JsonResponse(['error' => 'Send {"device", "source"}.'], 400);
+        }
+        try {
+            return new JsonResponse($this->sources->set($body['device'], $body['source']));
         } catch (\InvalidArgumentException $e) {
             return new JsonResponse(['error' => $e->getMessage()], 400);
         } catch (\RuntimeException $e) {
