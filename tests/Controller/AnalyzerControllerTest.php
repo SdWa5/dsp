@@ -63,6 +63,8 @@ final class AnalyzerControllerTest extends WebTestCase
         // The frame a crew wifi client gets per poll
         self::assertLessThan(8000, \strlen((string) $this->browser->getResponse()->getContent()));
         self::assertFalse($frame['running']);
+        self::assertFalse($frame['following']);
+        self::assertFalse($frame['ended']);
         self::assertSame(\count($frame['freqs']), \count($frame['re']));
         self::assertSame(0, $frame['delay']);
         self::assertArrayHasKey('error', $this->call('GET', '/api/analyzer/frame?size=1000', expect: 400));

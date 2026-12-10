@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.33.0] - 2026-12-10
+
+### Added
+
+- Analyzer follows every take live: status "Following take", "Take ended", and an error for missing inputs.
+- `Recorder` takes an `onStart` closure, called with the WAV path before `arecord` starts.
+
+### Changed
+
+- Recordings no longer stop the analyzer; it hands over the interface and reads the take's WAV file.
+
 ## [1.32.0] - 2026-12-10
 
 ### Added

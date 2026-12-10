@@ -359,3 +359,5 @@
 "RMS %rms% dBFS": "RMS %rms% dBFS"
 "Delay found %found% ms, removed %removed% ms, polarity %polarity%": "Delay found %found% ms, removed %removed% ms, polarity %polarity%"
 "FFT %ms% ms on the board": "FFT %ms% ms on the board"
+"Following take": "Following take"
+"Take ended. Start to resume.": "Take ended. Start to resume."

@@ -2,6 +2,7 @@
 
 namespace App\Tests\Measurement;
 
+use App\Measurement\Analyzer;
 use App\Measurement\Recorder;
 use App\Measurement\RecorderFactory;
 use PHPUnit\Framework\TestCase;
@@ -29,6 +30,34 @@ final class RecorderTest extends TestCase
         );
         self::assertSame('6', (new Recorder('default', 6))->command(0, 'm.wav')[5]);
         self::assertSame('1', (new Recorder('default', 6))->command(0, 'm.wav')[13]);
+    }
+
+    public function testCallsOnStartWithThePathBeforeArecord(): void
+    {
+        $seen = [];
+        $recorder = new Recorder('sdwa5-dsp-test-none', 2, static function (string $path) use (&$seen): void {
+            $seen[] = $path;
+        });
+
+        $recorder->start(1, '/nonexistent/take.wav')->wait();
+
+        self::assertSame(['/nonexistent/take.wav'], $seen);
+    }
+
+    public function testFactoryHandsOverToTheAnalyzer(): void
+    {
+        $directory = sys_get_temp_dir().'/sdwa5-dsp-recorder-'.getmypid();
+        @mkdir($directory);
+        file_put_contents($directory.'/state.json', json_encode(['pid' => 999999999, 'device' => 'default', 'mic' => 1]));
+        $factory = new RecorderFactory('default', new Analyzer($directory));
+
+        $factory->create('sdwa5-dsp-test-none', 2)->start(1, $directory.'/take.wav')->wait();
+
+        $state = json_decode((string) file_get_contents($directory.'/state.json'), true);
+        self::assertIsArray($state);
+        self::assertSame($directory.'/take.wav', $state['source']);
+        array_map('unlink', glob($directory.'/*') ?: []);
+        rmdir($directory);
     }
 
     public function testNeedsOneChannel(): void

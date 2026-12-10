@@ -13,12 +13,15 @@ class Recorder
     public const RATE = 48000;
 
     /**
-     * @param string $device   ALSA device, e.g. "plughw:CARD=UMC1820,DEV=0" or "default"
-     * @param int    $channels channels to capture, at least the mic's input number. arecord captures two at least
+     * @param string                        $device   ALSA device, e.g. "plughw:CARD=UMC1820,DEV=0" or "default"
+     * @param int                           $channels channels to capture, at least the mic's input number. arecord captures two at least
+     * @param (\Closure(string): void)|null $onStart  called with the WAV path before arecord starts; a running
+     *                                                analyzer hands over the interface there
      */
     public function __construct(
         private readonly string $device = 'default',
         private readonly int $channels = 1,
+        private readonly ?\Closure $onStart = null,
     ) {
         if ($channels < 1) {
             throw new \InvalidArgumentException('Record at least one channel.');
@@ -42,6 +45,9 @@ class Recorder
      */
     public function start(int $seconds, string $path): Process
     {
+        if (null !== $this->onStart) {
+            ($this->onStart)($path);
+        }
         $process = new Process($this->command($seconds, $path));
         $process->setTimeout($seconds + 30);
         $process->start();

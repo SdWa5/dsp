@@ -425,7 +425,11 @@ links to it.
 
 Start runs one detached `arecord` on the board into `var/analyzer/live.wav`, for at most 600 s, and one frame
 worker `sdwa5-dsp:analyzer-worker` under `nice 10` (`App\Measurement\Analyzer`, files in `var/analyzer/`). Every
-other recording stops both first (`RecorderFactory::create()`), so a take never finds the interface busy. The
+other recording hands the interface over when it starts (`RecorderFactory::create()` → `Analyzer::follow()`): the
+analyzer's `arecord` ends, so a take never finds the interface busy, and the worker reads the take's WAV file
+instead. The tab shows "Following take", shows an error when the take lacks the analyzer's mic or reference
+input, and shows "Take ended" once the file is unchanged for 10 s. It keeps polling, so the next take shows by
+itself; the analyzer's own capture resumes only on Start. The
 worker reads the newest samples (`WavTail`) once per interval and writes one frame (`AnalyzerFrame`) to
 `frame.json`: per fractional-octave band the mic power, the reference power and the cross spectrum
 conj(ref)·mic, plus the delay of the cross correlation peak, its sign, a sequence number, the settings it used and
