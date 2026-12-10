@@ -25,6 +25,8 @@ digraph rig {
         "software" [label=<sdwa5-dsp>];
         "soundcard" [label=<Sound card<BR/>Realtek ALC256, ALSA PCH>];
         "rec" [label=<arecord>];
+        "nbspk" [label=<Notebook speakers<BR/>built-in, Speaker out>];
+        "intmic" [label=<Notebook mic<BR/>built-in, Internal Mic>];
     }
 
     { rank=same; "column 0"; "rec"; }
@@ -32,16 +34,21 @@ digraph rig {
     { rank=same; "column 2"; "software"; }
     { rank=same; "column 3"; "soundcard"; }
     { rank=same; "column 4"; "amp"; }
-    { rank=same; "column 5"; "spkl"; "spkr"; "mic"; }
+    { rank=same; "column 5"; "spkl"; "spkr"; "mic"; "nbspk"; "intmic"; }
     "spkl" -> "spkr" -> "mic" [style=invis];
+    "intmic" -> "nbspk" [style=invis];
     { rank=same; "column 6"; "room"; }
 
     "software" -> "soundcard" [tailport=e, headport=w, label=<OUT1, OUT2<BR/>to ch 1, ch 2>];
     "soundcard" -> "amp" [tailport=e, headport=w, label=<ch 1, ch 2<BR/>to AV/AUX>];
+    "soundcard" -> "nbspk" [tailport=e, headport=w, label=<ch 1, ch 2<BR/>Speaker out>];
     "amp" -> "spkl" [tailport=e, headport=w, label=<left>];
     "amp" -> "spkr" [tailport=e, headport=w, label=<right>];
     "spkl" -> "room" [tailport=e, headport=w];
     "spkr" -> "room" [tailport=e, headport=w];
+    "nbspk" -> "room" [tailport=e, headport=w];
+    "room" -> "intmic" [constraint=false, tailport=w, headport=e];
+    "intmic" -> "soundcard" [constraint=false, tailport=w, headport=e, label=<Internal Mic in>];
     "room" -> "mic" [constraint=false, tailport=w, headport=e];
     "mic" -> "soundcard" [constraint=false, tailport=w, headport=e, label=<Front Mic in>];
     "soundcard" -> "rec" [constraint=false, tailport=w, headport=e, label=<channel 1>];

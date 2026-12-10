@@ -23,6 +23,8 @@ digraph rig {
     subgraph "cluster_notebook" {
         label=<<I>Notebook</I>>; color="#888888"; penwidth=2; fontname="Helvetica"; fontsize=12;
         "rec" [label=<arecord>];
+        "nbspk" [label=<Notebook speakers<BR/>built-in, Speaker out>];
+        "intmic" [label=<Notebook mic<BR/>built-in, Internal Mic>];
         subgraph "cluster_software" {
             label=<<I>sdwa5-dsp</I>>; color="#888888"; penwidth=2; fontname="Helvetica"; fontsize=12;
             "bridge" [label=<sdwa5-dsp<BR/>bridge on Demo<BR/>simulated 8x8>];
@@ -32,7 +34,7 @@ digraph rig {
         subgraph "cluster_soundcard" {
             label=<<I>Sound card<BR/>Realtek ALC256, ALSA PCH</I>>; color="#888888"; penwidth=2; fontname="Helvetica"; fontsize=12;
             "play" [label=<Playback<BR/>Headphone out>];
-            "capture" [label=<Capture<BR/>Front Mic, Boost 30 dB>];
+            "capture" [label=<Capture<BR/>one source per take>];
         }
     }
 
@@ -42,18 +44,23 @@ digraph rig {
     { rank=same; "column 3"; "play"; "capture"; }
     "capture" -> "play" [style=invis];
     { rank=same; "column 4"; "amp"; }
-    { rank=same; "column 5"; "spkl"; "spkr"; "mic"; }
+    { rank=same; "column 5"; "spkl"; "spkr"; "mic"; "nbspk"; "intmic"; }
     "spkl" -> "spkr" -> "mic" [style=invis];
+    "intmic" -> "nbspk" [style=invis];
     { rank=same; "column 6"; "room"; }
 
     "bridge" -> "rig" [tailport=e, headport=w, label=<state>, style=dashed];
     "src" -> "rig" [tailport=e, headport=w];
     "rig" -> "play" [tailport=e, headport=w, label=<OUT1, OUT2<BR/>to ch 1, ch 2>];
     "play" -> "amp" [tailport=e, headport=w, label=<ch 1, ch 2<BR/>to AV/AUX>];
+    "play" -> "nbspk" [tailport=e, headport=w, label=<ch 1, ch 2<BR/>Speaker out>];
     "amp" -> "spkl" [tailport=e, headport=w, label=<left>];
     "amp" -> "spkr" [tailport=e, headport=w, label=<right>];
     "spkl" -> "room" [tailport=e, headport=w];
     "spkr" -> "room" [tailport=e, headport=w];
+    "nbspk" -> "room" [tailport=e, headport=w];
+    "room" -> "intmic" [constraint=false, tailport=w, headport=e];
+    "intmic" -> "capture" [constraint=false, tailport=w, headport=e, label=<Internal Mic in>];
     "room" -> "mic" [constraint=false, tailport=w, headport=e];
     "mic" -> "capture" [constraint=false, tailport=w, headport=e, label=<Front Mic in>];
     "capture" -> "rec" [constraint=false, tailport=w, headport=e, label=<channel 1>];
