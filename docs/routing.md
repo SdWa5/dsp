@@ -101,8 +101,10 @@ SdWa5, possibly 2 × Reloop RP-7000 MK2, other DJ controllers, the Korg Electrib
 sources play into the DJ mixers at the booth, possibly an Allen & Heath Xone:92. Their two L, R pairs run as
 4 × XLR over a CAT core to PSL's Soundcraft mixer, which stands behind at the amplifiers and is PSL's stagebox
 and only DSP (PSL, 2026-12-09). PSL controls it wirelessly from a computer of its own; the VIM3 does not control
-it. The Soundcraft feeds the 8x8 of SdWa5, PSL's DSP amplifiers and the Innschleife DSP. Which amplifiers PSL
-brings, and whether they take a digital input, is open, so their frame has no AD/DA part yet. The PSL and
+it. The Soundcraft feeds the 8x8 of SdWa5, PSL's DSP amplifiers and the Innschleife DSP. PSL brings a MOTU M2
+audio interface, 2 in and 2 out over USB (PSL, 2026-12-10); its place in the signal path is open, so it is not
+drawn yet. Which amplifiers and mics PSL brings, and whether the amplifiers take a digital input, is open, so
+their frame has no AD/DA part yet. The PSL and
 Innschleife cabinets are those of the event file
 [`events/next-event-light.yaml`](https://github.com/SdWa5/3d/blob/main/events/next-event-light.yaml) of
 sdwa5-3d; the stagebox outputs are not known yet. SdWa5, PSL and Innschleife each have a frame. The Achenbach 18
