@@ -286,7 +286,7 @@ final class SessionReport
     {
         $measured = null !== $this->geometryOffset || [] !== array_filter($this->offsets, 'is_float');
         $section = self::section('arrivals', 'Arrivals', 'One dot per take; 0 means the sound arrives when the tape measure says. Upper chart: first sound, lower chart: loudest moment.', \sprintf(
-            'Each take plays Out1 alone, then Out2 alone, and times when the sound of each box reaches the mic. A dot is how much later Out2 arrived than Out1, minus what the tape measure predicts for the take\'s mic position (%s). The time is read two ways, one chart each: the first sound of the box (upper chart, what align uses since 1.6.0) and its loudest moment (lower chart), which for Out1 is a wall reflection ca. 7 ms after its direct sound. 48 samples are 1 ms. One row per take group; the dots of a row are nudged up or down only so they do not hide each other, and the bar under them spans their mean ± s, s the sample standard deviation, its end ticks meeting when s is 0. Crossover takes (c1-xo) add the delay of the 2520 Hz filters.',
+            'Each take plays Out1 alone, then Out2 alone, and times when the sound of each box reaches the mic. A dot is how much later Out2 arrived than Out1, minus what the tape measure predicts for the take\'s mic position (%s). The time is read two ways, one chart each: the first sound of the box (upper chart, what align uses since 1.6.0) and its loudest moment (lower chart), which for Out1 is a wall reflection ca. 7 ms after its direct sound. 48 samples are 1 ms. One row per take group; the dots of a row are nudged up or down only so they do not hide each other, and the bar under them spans their mean ± s, s the sample standard deviation, its end ticks meeting when s is 0. Crossover takes (c1-xo) add the delay of the 2520 Hz filters. p1-align-* stood at R1 and p2-align-* at R2 of session B run 2 (Rig geometry); a2-full, a3-cut and c1-xo are session A.',
             $measured ? $this->predictions() : 'no geometry reading yet, so 0',
         ));
         $rows = $missing = $groups = [];
@@ -304,11 +304,11 @@ final class SessionReport
             $reference = $this->offsets[(string) strstr($name, '-', true)] ?? $this->geometryOffset ?? 0.0;
             $onset = $b['onset'] - $a['onset'] - $reference;
             $groups[$group]['first sound'][] = $onset;
-            $row = \sprintf('%s: first sound %+.0f', $name, $onset);
+            $row = \sprintf('%s: first sound %s', $name, self::signed($onset, 0));
             if (isset($a['delay'], $b['delay'])) {
                 $peak = $b['delay'] - $a['delay'] - $reference;
                 $groups[$group]['loudest'][] = $peak;
-                $row .= \sprintf(', loudest %+.0f', $peak);
+                $row .= \sprintf(', loudest %s', self::signed($peak, 0));
             }
             $rows[] = $row;
         }
@@ -360,8 +360,8 @@ final class SessionReport
         $section = self::section(
             'two-way',
             'Fake 2-way',
-            'The filters used in the align tests: Out1 low-pass and Out2 high-pass. The ways overlap near 2520 Hz, where their relative delay and polarity determine how they sum.',
-            'LK-24 at frequency index 210, computed with App\\Filter\\Crossover at 48 kHz. The sum adds the complex responses before converting to dB.',
+            'The filters used in the align tests: Out1 low-pass and Out2 high-pass. The ways overlap near 2520 Hz, where their relative delay and polarity determine how they sum. The thick lines are the filters as measured, the thin ones theory.',
+            'LK-24 at frequency index 210, computed with App\\Filter\\Crossover at 48 kHz. The sum adds the complex responses before converting to dB. Measured filter = mean crossover take (c1-xo) minus mean full-range take (a2-full), same rig, 1/12 octave; band ± √(s_xo² + s_full²), the scatter of one take pair. The measured sum is the c1-xo shot with both outputs minus the complex mean of the a2-full Out1 and Out2 shots (one full-range box); combining separate shots holds because their timing repeats within 0.5 samples (A2). The headset mic is deaf below ca. 200 Hz.',
         );
         $corner = Scale::indexToHz(210);
         $lowPass = new Crossover(10, $corner, high: false);
@@ -382,20 +382,144 @@ final class SessionReport
         }
         $deviation = max(0.01, ceil(100 * $deviation) / 100);
         $cornerMark = new XAxisLineAnnotation(x: log10($corner), color: SessionCharts::MARK, size: 1, dash: '4 4', labelBackgroundColor: 'none');
+        $result = \sprintf('Each way −%.1f dB at %.0f Hz. The sum stays within ±%.2f dB of 0 dB from 20 Hz to 20 kHz.', abs($lowPass->db($corner)), $corner, $deviation);
+        $theory = [
+            new Line($low, size: 1, color: SessionCharts::OUT1),
+            new Line($high, size: 1, color: SessionCharts::OUT2),
+            new Line($sum, size: 2, color: SessionCharts::MARK),
+        ];
+        $legend = [
+            self::key(SessionCharts::OUT1, 'Out1 low-pass, theory'),
+            self::key(SessionCharts::OUT2, 'Out2 high-pass, theory'),
+            self::key(SessionCharts::MARK, 'Sum, theory'),
+        ];
+
+        $measured = $this->measuredFilters();
+        if (\is_string($measured)) {
+            return [...$section,
+                'result' => $result,
+                'note' => $measured,
+                'svg' => SessionCharts::frequencyPlot($theory, 'dB', [$cornerMark], min: -40.0, max: 6.0)->render(),
+                'legend' => $legend,
+            ];
+        }
+
+        $lines = $bands = $atCorner = [];
+        foreach ([SessionCharts::OUT1, SessionCharts::OUT2, SessionCharts::MARK] as $k => $color) {
+            [$mean, $band] = $measured[$k];
+            array_push($bands, ...SessionCharts::fadedBand($band, $color, self::FROM_HZ, self::TO_HZ));
+            $lines[] = new Line($mean, size: 3, color: $color);
+            $atCorner[] = self::signed(self::at($mean, log10($corner)));
+        }
+        $result .= \sprintf(' Measured c1-xo minus a2-full at %.0f Hz: Out1 %s dB, Out2 %s dB, sum %s dB (theory −6.0, −6.0, 0.0).', $corner, ...$atCorner);
+        $annotations = [$cornerMark, ...SessionCharts::rangeMarks(self::FROM_HZ, self::TO_HZ)];
+        $upper = SessionCharts::frequencyPlot([...$lines, ...$theory], 'dB', $annotations, min: -40.0, max: 6.0, bands: $bands);
 
         return [...$section,
-            'result' => \sprintf('Each way −%.1f dB at %.0f Hz. The sum stays within ±%.2f dB of 0 dB from 20 Hz to 20 kHz.', abs($lowPass->db($corner)), $corner, $deviation),
-            'svg' => SessionCharts::frequencyPlot([
-                new Line($low, size: 2, color: SessionCharts::OUT1),
-                new Line($high, size: 2, color: SessionCharts::OUT2),
-                new Line($sum, size: 2, color: SessionCharts::MARK),
-            ], 'dB', [$cornerMark], min: -40.0, max: 6.0)->render(),
+            'read' => $section['read'].' Zoom chart below: the evaluated range.',
+            'result' => $result,
+            'svg' => SessionCharts::zoomChart($upper, [...$lines, ...$theory], $bands, [$cornerMark], 'dB', self::FROM_HZ, self::TO_HZ),
             'legend' => [
-                self::key(SessionCharts::OUT1, 'Out1 low-pass'),
-                self::key(SessionCharts::OUT2, 'Out2 high-pass'),
-                self::key(SessionCharts::MARK, 'Sum'),
+                self::key(SessionCharts::OUT1, 'Out1 measured'),
+                self::key(SessionCharts::OUT1, 'Out1 ±1 SD band', 'range'),
+                self::key(SessionCharts::OUT2, 'Out2 measured'),
+                self::key(SessionCharts::OUT2, 'Out2 ±1 SD band', 'range'),
+                self::key(SessionCharts::MARK, 'Sum measured'),
+                self::key(SessionCharts::MARK, 'Sum ±1 SD band', 'range'),
+                ...$legend,
+                self::key(SessionCharts::MARK, 'outside the evaluated range', 'faded'),
+                self::key(SessionCharts::MARK, 'evaluated range 1 to 8 kHz', 'dash'),
             ],
         ];
+    }
+
+    /**
+     * Index 0 Out1, 1 Out2, 2 sum: the mean c1-xo take minus the mean a2-full take as [log10(Hz), dB], and its band
+     * ± √(s_xo² + s_full²). The sum compares the c1-xo shot with both outputs to the complex mean of the a2-full solo
+     * shots. A note instead when the takes or the sum shot are missing or the grids differ.
+     *
+     * @return list<array{list<array{float, float}>, list<array{float, float, float}>}>|string
+     */
+    private function measuredFilters(): array|string
+    {
+        $full = $this->named('/^a2-full-\d+$/');
+        $crossover = $this->named('/^c1-xo-\d+$/');
+        if (\count($full) < 2 || \count($crossover) < 2) {
+            return 'No c1-xo and a2-full takes for a measured line.';
+        }
+        foreach ($crossover as $name) {
+            if (\count($this->takes[$name]['shots']) < 3) {
+                return 'No c1-xo and a2-full takes for a measured line.';
+            }
+        }
+        $ways = [];
+        foreach ([[[0], [0]], [[1], [1]], [[0, 1], [2]]] as [$fullShots, $crossoverShots]) {
+            $f = Statistics::deviation($this->complexPerTake($full, $fullShots));
+            $c = Statistics::deviation($this->complexPerTake($crossover, $crossoverShots));
+            if (array_column($f, 0) !== array_column($c, 0)) {
+                return 'Take grids differ; no measured line.';
+            }
+            $mean = $band = [];
+            foreach ($c as $i => [$x, $cLow, , $cMean]) {
+                $difference = $cMean - $f[$i][3];
+                $sd = sqrt(($cMean - $cLow) ** 2 + ($f[$i][3] - $f[$i][1]) ** 2);
+                $mean[] = [$x, $difference];
+                $band[] = [$x, $difference - $sd, $difference + $sd];
+            }
+            $ways[] = [$mean, $band];
+        }
+
+        return $ways;
+    }
+
+    /**
+     * Per named take the complex mean of the listed shots with their aligned delay put back, 1/12-octave smoothed,
+     * as [log10(Hz), dB] within the plot range. The mean, not the sum, so two full-range solo shots stand for one
+     * box and compare to a crossover sum shot at 0 dB.
+     *
+     * @param list<string>        $names
+     * @param non-empty-list<int> $shots
+     *
+     * @return list<list<array{float, float}>>
+     */
+    private function complexPerTake(array $names, array $shots): array
+    {
+        $lines = [];
+        foreach ($names as $name) {
+            $transfers = TakeSet::fromArray($this->takes[$name])->transfers;
+            $sum = ComplexResponse::fromTransfer($transfers[$shots[0]]);
+            foreach (\array_slice($shots, 1) as $k) {
+                $sum = $sum->plus(ComplexResponse::fromTransfer($transfers[$k]));
+            }
+            $smoothed = $sum->scaled(-20 * log10(\count($shots)))->smoothed(1 / 12);
+            $line = [];
+            foreach ($smoothed->freqs as $i => $hz) {
+                if ($hz >= self::PLOT_FROM_HZ && $hz <= self::PLOT_TO_HZ) {
+                    $line[] = [log10($hz), $smoothed->db[$i]];
+                }
+            }
+            $lines[] = $line;
+        }
+
+        return $lines;
+    }
+
+    /**
+     * The y at $x, interpolated linearly between the neighbouring points; NAN outside the points.
+     *
+     * @param list<array{float, float}> $points
+     */
+    private static function at(array $points, float $x): float
+    {
+        foreach ($points as $i => [$x1, $y1]) {
+            if ($i > 0 && $x1 >= $x) {
+                [$x0, $y0] = $points[$i - 1];
+
+                return $y0 + ($y1 - $y0) * ($x - $x0) / ($x1 - $x0);
+            }
+        }
+
+        return \NAN;
     }
 
     /**
@@ -407,7 +531,7 @@ final class SessionReport
             'align',
             'Align per take',
             'One dot per take: the shift align would give Out2. A mic that can judge alignment puts the dots of a group close together, inside their band.',
-            'What align would do for each crossover take with nothing planted: shift Out2 by S samples (y) so both ways add up best at the crossover, keeping or also inverting its polarity. Inverting and shifting half a period (ca. 10 samples at 2.5 kHz) sound nearly the same, so two dots that far apart in different colours are one answer the mic cannot tell apart. A group of three or more runs gets a band where a further run of the same group lands with 95 % probability; session B\'s mode Q needs it at most ±3 samples wide at P1.',
+            'What align would do for each crossover take with nothing planted: shift Out2 by S samples (y) so both ways add up best at the crossover, keeping or also inverting its polarity. Inverting and shifting half a period (ca. 10 samples at 2.5 kHz) sound nearly the same, so two dots that far apart in different colours are one answer the mic cannot tell apart. A group of three or more runs gets a band where a further run of the same group lands with 95 % probability; session B\'s mode Q needs it at most ±3 samples wide at R1. p1-align-* stood at R1 and p2-align-* at R2 of session B run 2 (Rig geometry); a2-full, a3-cut and c1-xo are session A.',
         );
         $names = $points = $refused = $groups = $answers = $missing = [];
         foreach ($this->named(self::ALIGN_TAKES) as $name) {
@@ -451,6 +575,13 @@ final class SessionReport
             $legend[] = self::key(SessionCharts::MARK, '95 % prediction band of one more run, per take group', 'range');
         }
 
+        $atR1 = array_values($groups['p1-align'] ?? []);
+        $atR2 = array_values($groups['p2-align'] ?? []);
+        if ([] !== $atR1 && [] !== $atR2) {
+            [$r1] = Statistics::meanAndSigma($atR1);
+            [$r2] = Statistics::meanAndSigma($atR2);
+            $results[] = \sprintf('R1 → R2 moved the mean by %s samples (A7).', self::signed($r2 - $r1));
+        }
         if ([] !== $refused) {
             $results[] = 'No answer for '.implode('; ', $refused).'.';
         }
@@ -466,8 +597,8 @@ final class SessionReport
         $section = self::section(
             'verify',
             'Verify per case',
-            'Each chart compares the measured sum after applying the correction with the predicted sum. Faded curves lie outside the evaluated range.',
-            'The prediction is made from the full FFT bins of both solo shots with the proposed delay and polarity applied. The verdict compares third-octave bands after removing the mean level difference.',
+            'Each chart compares the measured sum after applying the correction with the predicted sum. Dots are the third-octave band levels the verdict judges; a dot outside the band fails. The curve may leave the band between bands. Faded curves lie outside the evaluated range. Zoom chart below: the evaluated range.',
+            'The prediction is made from the full FFT bins of both solo shots with the proposed delay and polarity applied. The verdict compares third-octave bands after removing the mean level difference; the acceptance band is the prediction ± 1 dB shifted by that difference.',
         );
         if ([] === $this->cases) {
             return [...$section, 'note' => 'No verification cases in these directories.'];
@@ -481,7 +612,8 @@ final class SessionReport
             $sum = TakeSet::read($case['verifyPath'])->transfers[2];
             $measured = Tuning::curve(ComplexResponse::fromTransfer($sum));
             [$from, $to] = [(float) $solution['from'], (float) $solution['to']];
-            $verdict = Tuning::bandVerdict($sum->bands, new Response($prediction['freqs'], $prediction['db']), $from, $to);
+            $predicted = new Response($prediction['freqs'], $prediction['db']);
+            $verdict = Tuning::bandVerdict($sum->bands, $predicted, $from, $to);
             $worst = $verdict['worst'];
             if (null === $worst) {
                 $results[] = $case['case'].' has too few bands for a verdict.';
@@ -497,19 +629,44 @@ final class SessionReport
                 );
             }
 
+            $shift = $verdict['bandOffset'];
+            $limit = $verdict['limit'];
+            $band = [];
+            foreach ($prediction['freqs'] as $i => $hz) {
+                if ($hz >= $from && $hz <= $to) {
+                    $level = $prediction['db'][$i] + $shift;
+                    $band[] = [log10($hz), $level - $limit, $level + $limit];
+                }
+            }
+            $bands = \count($band) > 1 ? [new Band($band, SessionCharts::MARK.SessionCharts::BAND_FILL, SessionCharts::MARK.SessionCharts::FADED)] : [];
+
+            // A dot outside the band is a band the verdict fails.
+            $dots = [];
+            foreach ($verdict['bands'] as $row) {
+                $dots[] = new Point(log10($row['hz']), $predicted->at($row['hz']) + $shift + $row['deviation'], SessionCharts::OUT1, 5);
+            }
+
             $lines = [
                 ...self::verificationLines($prediction, SessionCharts::MARK, $from, $to),
                 ...self::verificationLines($measured, SessionCharts::OUT1, $from, $to),
             ];
+            if ([] !== $dots) {
+                $lines[] = new Line($dots, size: 0);
+            }
+            $upper = SessionCharts::frequencyPlot($lines, 'dB', SessionCharts::rangeMarks($from, $to), height: SessionCharts::SMALL_HEIGHT, bands: $bands);
             $panels[] = [
                 'title' => $case['case'].' · '.$case['plant'],
-                'svg' => SessionCharts::frequencyPlot($lines, 'dB', SessionCharts::rangeMarks($from, $to), height: SessionCharts::SMALL_HEIGHT)->render(),
+                'svg' => SessionCharts::zoomChart($upper, $lines, $bands, [], 'dB', $from, $to),
             ];
         }
 
         return [...$section, 'result' => implode(' ', $results), 'panels' => $panels, 'legend' => [
             self::key(SessionCharts::OUT1, 'Measured sum'),
-            self::key(SessionCharts::MARK, 'Predicted sum', 'dash'),
+            self::key(SessionCharts::MARK, 'Predicted sum'),
+            self::key(SessionCharts::MARK, 'acceptance band: prediction ± 1 dB after the band level offset', 'range'),
+            self::key(SessionCharts::OUT1, 'measured third-octave band level, as judged', 'dot'),
+            self::key(SessionCharts::MARK, 'outside the evaluated range', 'faded'),
+            self::key(SessionCharts::MARK, 'evaluated range', 'dash'),
         ]];
     }
 
@@ -667,8 +824,8 @@ final class SessionReport
         return \sprintf(
             'The measured change stays within %.2f dB of the prediction in every third-octave band from 1 to 8 kHz (worst at %s): %s, limit 1 dB.',
             $worst,
-            $at,
-            $worst > self::A3_LIMIT ? "fail at $at" : 'pass',
+            str_replace('kHz', ' kHz', $at),
+            $worst > self::A3_LIMIT ? 'fail at '.str_replace('kHz', ' kHz', $at) : 'pass',
         );
     }
 
@@ -809,11 +966,11 @@ final class SessionReport
     {
         $parts = [];
         if (null !== $this->geometryOffset) {
-            $parts[] = \sprintf('Out2 is farther from the mic, %+.0f samples', $this->geometryOffset);
+            $parts[] = \sprintf('Out2 is farther from the mic, %s samples', self::signed($this->geometryOffset, 0));
         }
         foreach ($this->offsets as $prefix => $offset) {
             if (null !== $offset) {
-                $parts[] = \sprintf('%s-* takes %+.0f samples', $prefix, $offset);
+                $parts[] = \sprintf('%s-* takes %s samples', $prefix, self::signed($offset, 0));
             }
         }
 

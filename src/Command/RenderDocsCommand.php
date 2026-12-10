@@ -20,7 +20,7 @@ use Twig\Environment;
 /**
  * Renders Markdown pages of docs/ as standalone HTML next to their source, with the docs tab bar and GitHub's
  * heading ids. A link to another page rendered in the same run points at its HTML; Mermaid fences are drawn in
- * the browser by Mermaid from a CDN.
+ * the browser by Mermaid from a CDN. Routing diagrams fold, see collapseDiagrams().
  */
 #[AsCommand('sdwa5-dsp:render-docs', 'Render Markdown pages of docs/ as HTML with the docs tabs')]
 final class RenderDocsCommand extends Command
@@ -59,7 +59,7 @@ final class RenderDocsCommand extends Command
         foreach ($sources as $source) {
             $markdown = (string) file_get_contents($source);
             $name = basename($source, '.md');
-            $body = $converter->convert($markdown)->getContent();
+            $body = self::collapseDiagrams($converter->convert($markdown)->getContent());
             [$lead, $rest] = self::lead($body);
             $html = $this->twig->render('report/markdown.html.twig', [
                 'name' => $name,
@@ -91,6 +91,61 @@ final class RenderDocsCommand extends Command
         }
 
         return [trim($match[1]), ltrim($match[2])];
+    }
+
+    /**
+     * Folds every routing diagram, a paragraph holding only an <img src="routing/…">, into a <details class="diagram">
+     * that links the image to its full-size SVG. The summary is the h4 right before it, whose id moves onto the fold
+     * so links keep working, or else the image's alt. Only the first diagram after each h2 or h3, the first view of
+     * a rig, starts open. A page without routing diagrams comes back unchanged.
+     */
+    private static function collapseDiagrams(string $html): string
+    {
+        $document = \Dom\HTMLDocument::createFromString('<!DOCTYPE html><body>'.$html, \LIBXML_NOERROR);
+        $body = $document->body;
+        if (null === $body || null === $body->querySelector('p > img[src^="routing/"]')) {
+            return $html;
+        }
+
+        $first = true;
+        foreach ($document->querySelectorAll('body > *') as $element) {
+            if (\in_array($element->localName, ['h2', 'h3'], true)) {
+                $first = true;
+                continue;
+            }
+            $image = $element->firstElementChild;
+            if ('p' !== $element->localName || 1 !== $element->childElementCount || null === $image
+                || 'img' !== $image->localName || !str_starts_with((string) $image->getAttribute('src'), 'routing/')) {
+                continue;
+            }
+
+            $details = $document->createElement('details');
+            $details->setAttribute('class', 'diagram');
+            if ($first) {
+                $details->setAttribute('open', '');
+                $first = false;
+            }
+            $summary = $document->createElement('summary');
+            $heading = $element->previousElementSibling;
+            if (null !== $heading && 'h4' === $heading->localName) {
+                $summary->textContent = $heading->textContent;
+                if ($heading->hasAttribute('id')) {
+                    $details->setAttribute('id', (string) $heading->getAttribute('id'));
+                }
+                $heading->remove();
+            } else {
+                $summary->textContent = (string) $image->getAttribute('alt');
+            }
+            $link = $document->createElement('a');
+            $link->setAttribute('href', (string) $image->getAttribute('src'));
+            $link->setAttribute('target', '_blank');
+            $link->setAttribute('rel', 'noopener');
+            $link->append($image);
+            $details->append($summary, $link);
+            $element->replaceWith($details);
+        }
+
+        return $body->innerHTML;
     }
 
     /**

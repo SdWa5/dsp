@@ -46,9 +46,20 @@ final class SessionReportCommandTest extends KernelTestCase
         }
         self::assertStringContainsString('within 0.22 dB', $results['cut']);
         self::assertStringContainsString(': pass,', $results['cut']);
+        self::assertStringContainsString('(worst at 1.6 kHz)', $results['cut']);
         self::assertStringContainsString('headset 0.996 to 0.999', $results['mic-channels']);
         // The page top and every section fold their method.
         self::assertSame(8, substr_count($html, '<details class="method">'));
+
+        $twoWay = explode('<section', explode('id="two-way"', $html)[1])[0];
+        self::assertSame(1, substr_count($twoWay, '<svg'));
+        self::assertStringContainsString('±1 SD band', $twoWay);
+        self::assertStringContainsString('Measured c1-xo minus a2-full', $twoWay);
+        self::assertStringContainsString('Sum ±1 SD band', $twoWay);
+        self::assertStringContainsString('sum +0.1 dB (theory', $twoWay);
+        // the corner mark in both charts and two zoom links
+        self::assertSame(4, substr_count($twoWay, 'stroke-dasharray="4 4"'));
+        self::assertSame(7, substr_count($html, '<svg'));
 
         $align = explode('id="align"', $html)[1];
         $align = explode('<section', $align)[0];
@@ -60,6 +71,7 @@ final class SessionReportCommandTest extends KernelTestCase
         $arrivals = explode('<section', explode('id="arrivals"', $html)[1])[0];
         // a2-full-1 to 5 and c1-xo-1 to 3, by onset and by peak
         self::assertSame(16, substr_count($arrivals, '<circle'));
+        self::assertStringNotContainsString('first sound -', $arrivals);
     }
 
     public function testTakesUseTheirPositionsGeometry(): void
@@ -93,8 +105,8 @@ final class SessionReportCommandTest extends KernelTestCase
         self::assertMatchesRegularExpression('/p2-align [+−]\d+\.\d ± \d+\.\d samples \(3 takes\)/u', $arrivals);
         self::assertStringContainsString('p2-* takes +0 samples', $arrivals);
         foreach ($raw as $run => $onset) {
-            self::assertSame(1, preg_match("/p2-align-$run: first sound ([+-]\\d+)/", $arrivals, $match));
-            self::assertEqualsWithDelta($onset, (float) $match[1], 2.0);
+            self::assertSame(1, preg_match("/p2-align-$run: first sound ([+−]\\d+)/u", $arrivals, $match));
+            self::assertEqualsWithDelta($onset, (float) str_replace('−', '-', $match[1]), 2.0);
         }
         // three runs solve, so their group gets one prediction band
         $align = explode('<section', explode('id="align"', $html)[1])[0];
@@ -143,6 +155,7 @@ final class SessionReportCommandTest extends KernelTestCase
         self::assertSame(10, substr_count($align, '<circle'));
         self::assertStringContainsString('of the mean +0.6', $align);
         self::assertStringContainsString('of the mean −2.1', $align);
+        self::assertStringContainsString('R1 → R2 moved the mean by −2.7 samples (A7).', $align);
         self::assertStringNotContainsString('fill="#d9822b"', $align);
 
         $verify = explode('<section', explode('id="verify"', $html)[1])[0];
@@ -150,6 +163,10 @@ final class SessionReportCommandTest extends KernelTestCase
         self::assertStringContainsString('A4 pass, worst 0.91 dB at 4 kHz', $verify);
         self::assertStringContainsString('A5 fail, worst 1.34 dB at 1.6 kHz', $verify);
         self::assertStringContainsString('A4+A5 pass, worst 0.85 dB at 2 kHz', $verify);
+        // two zoom links per panel, and each panel 220 + 220 high
+        self::assertSame(6, substr_count($verify, 'stroke-dasharray="4 4"'));
+        self::assertSame(3, substr_count($verify, 'height="440"'));
+        self::assertStringContainsString('acceptance band', $verify);
     }
 
     public function testDirectoryWithoutTakesFails(): void

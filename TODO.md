@@ -348,7 +348,13 @@ also postponed. Any additional form proven to need a connection belongs here.
   from `tests/fixtures/home-bose/geometry.json`, and `--sweep` reports the first reflection over a grid of mic
   positions, so the mic zone of the drawing comes from `App\Tuning\RigGeometry` rather than a one-off script.
   The notebook mic marker was added by hand on 2026-12-09 (ca. 1 hour 45 minutes). The five session B mic
-  spots were added by hand on 2026-12-09 (ca. 10 Minuten)
+  spots were added by hand on 2026-12-09 (ca. 10 Minuten). The Values table's reflections still assume the planned
+  mic point, not the session spots; the generated drawing should derive them per spot.
+- (proposal) Split `src/Tuning/SessionReport.php` (1064 lines, past the 1000-line refactor mark) into one class per
+  section behind a shared section interface (ca. 2 Stunden).
+- (proposal) The collapsed Krampustek view `docs/routing/krampustek-level-1.svg` (1761 pt) is wider than the full
+  view (1687 pt), probably one long label in `docs/routing/krampustek.yaml`; cosmetic, since diagrams now fit
+  the window (ca. 10 Minuten).
 
 ## Rig import
 

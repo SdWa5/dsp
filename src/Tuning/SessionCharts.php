@@ -26,6 +26,7 @@ final class SessionCharts
     public const BAND_FILL_FADED = '1a';
     public const MARK = '#7a7a7a';
     public const GRID_LINES = 6;
+    private const BOTTOM_MARGIN = 55;
     /** Hex alpha appended to a colour for the parts outside the evaluated range */
     public const FADED = '40';
 
@@ -144,11 +145,26 @@ final class SessionCharts
                 $clipped[] = new Band($inside, $band->fill, $band->stroke, $band->size);
             }
         }
-        $lines = array_map(static fn (Line $line): Line => new Line(self::split(array_values(array_map(static fn (Point|array $p): array => \is_array($p) ? $p : [$p->x, $p->y], $line->points)), $fromHz, $toHz)[1], size: $line->size, color: $line->color, curve: $line->curve), $lines);
-        $lower = self::frequencyPlot($lines, $unit, $annotations, $min, $max, height: self::SMALL_HEIGHT, bands: $clipped, fromHz: $fromHz, toHz: $toHz);
+        // Clipped by x alone, so Point dots keep their color and size.
+        $low = log10($fromHz) - 1e-9;
+        $high = log10($toHz) + 1e-9;
+        $inRange = static function (Point|array $point) use ($low, $high): bool {
+            $x = \is_array($point) ? $point[0] : $point->x;
+
+            return $x >= $low && $x <= $high;
+        };
+        $kept = [];
+        foreach ($lines as $line) {
+            $points = array_values(array_filter($line->points, $inRange));
+            if ([] !== $points) {
+                $kept[] = new Line($points, size: $line->size, color: $line->color, curve: $line->curve);
+            }
+        }
+        $lower = self::frequencyPlot($kept, $unit, $annotations, $min, $max, height: self::SMALL_HEIGHT, bands: $clipped, fromHz: $fromHz, toHz: $toHz);
         // Margins are final only after render(), which widens the left one for the y labels.
         [$upperSvg, $lowerSvg] = [$upper->render(), $lower->render()];
-        $offset = self::HEIGHT;
+        // The upper chart's own height, whatever height frequencyPlot() built it with.
+        $offset = (int) round($upper->bottom()) + self::BOTTOM_MARGIN;
         $links = '';
         foreach ([[$fromHz, $lower->left()], [$toHz, $lower->right()]] as [$hz, $to]) {
             $links .= \sprintf(
@@ -232,7 +248,7 @@ final class SessionCharts
             yAxis: $y,
             xAxis: $x,
             series: $series,
-            bottomMargin: 55,
+            bottomMargin: self::BOTTOM_MARGIN,
         );
     }
 

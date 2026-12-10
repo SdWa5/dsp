@@ -9,7 +9,8 @@ with its name in italics, a control link ends at the device, and a frame with a 
 one system. Each rig comes in one view per frame depth, from all devices to every frame collapsed into one box.
 The diagrams are drawn from `docs/routing/<rig>.yaml`; after an edit run
 `ddev exec bin/console sdwa5-dsp:render-routing`, then `ddev exec bin/console sdwa5-dsp:render-docs`, which
-renders this page as `routing.html`.
+renders this page as `routing.html`. Each view folds; the first of each rig is open, and a click on a diagram
+opens it full size.
 
 ## Home laptop rig
 
@@ -64,7 +65,7 @@ not a measured order of its parts.
 
 The patch of each event is in [`signal-chain.md`](https://github.com/SdWa5/3d/blob/main/docs/signal-chain.md)
 of sdwa5-3d. MARK Salzburg follows on 2026-12-12, indoors, and Krampustek, together with PSL and Innschleife, on
-2026-12-19, indoors at Gasthof Gut Staudham near Wasserburg. The diagram shows the MARK Salzburg patch of 2026-09-19 with the Achenbach 18 on the spare OUT8.
+2026-12-19, indoors at Gasthof Gut Staudham near Wasserburg. The diagram shows the MARK Salzburg patch of 2026-09-19 with the Achenbach 18 on the spare OUT8. Its panel connection is broken since 2026-09-28 and is repaired before the event (TODO).
 OUT6 feeds the DCX2496, so while tuning OUT7 leaves the video mapping and loops into IN6 of the UMC1820 as the
 reference, the default of `sdwa5-dsp:tune --rig=device` since 1.18.0. One DJ controller is SdWa5's Pioneer
 XDJ-RR; 2 × Reloop RP-7000 MK2 into an Allen & Heath Xone:92 as the live mixer are possible (owner, 2026-12-09).

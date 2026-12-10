@@ -237,11 +237,11 @@ final readonly class RigGeometry
                 static fn (array $v): float => $speed($v) * 1000 / (2 * $width($v) / 100) / 100],
             ['first room mode, depth', 'Hz', 'c / (2 × depth)', ['room.depth', 'room.temperature'], $mode('room.depth')],
             ['first room mode, height', 'Hz', 'c / (2 × ceiling)', ['room.ceiling', 'room.temperature'], $mode('room.ceiling')],
-            ['mic readings 3 − 4', 'cm', 'mic to Out1 − mic to Out2', $mics,
+            ['mic to Out1 − mic to Out2', 'cm', 'difference of the two taped mic distances', $mics,
                 static fn (array $v): float => $v['mic.to_woofer.out1'] - $v['mic.to_woofer.out2']],
-            ['Out1 arrives later than Out2', 'samples', '(reading 3 − reading 4) / c × 48 kHz', [...$mics, 'room.temperature'],
+            ['Out1 arrives later than Out2', 'samples', '(mic to Out1 − mic to Out2) / c × 48 kHz', [...$mics, 'room.temperature'],
                 static fn (array $v): float => ($v['mic.to_woofer.out1'] - $v['mic.to_woofer.out2']) / $speed($v) * self::SAMPLE_RATE / 1000],
-            ['mic off-centre toward Out2', 'cm', '(reading 3² − reading 4²) / (2 × spacing)', [...$mics, ...$span],
+            ['mic off-centre toward Out2', 'cm', '(mic to Out1² − mic to Out2²) / (2 × spacing)', [...$mics, ...$span],
                 static fn (array $v): float => ($v['mic.to_woofer.out1'] ** 2 - $v['mic.to_woofer.out2'] ** 2) / (2 * $spacing($v))],
         ];
     }

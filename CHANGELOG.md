@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.23.0] - 2026-12-10
+
+### Added
+
+- Verify per case draws the acceptance band, the judged third-octave band levels and a zoom chart.
+- Fake 2-way draws the measured filters and their sum (c1-xo against a2-full) with ±1 SD bands and a zoom chart.
+- Align per take states the R1 → R2 shift of session B (A7).
+
+### Changed
+
+- `Tuning::bandVerdict()` returns `bandOffset`, the band level offset removed before judging.
+- Rig geometry row `mic to Out1 − mic to Out2` (was `mic readings 3 − 4`).
+- Routing diagrams fit the window, fold per view with the first view of each rig open, and open full size on
+  click.
+
+### Fixed
+
+- Zoom charts place the lower chart below upper charts of any height.
+- Zoom charts keep dot series.
+- A3 band label spacing (`1.6 kHz`).
+- Verify legend keys the predicted sum as a solid line and lists the faded range.
+- Real minus signs in Arrivals and the Rig geometry values.
+- Session B spot names on Session plots (R1, R2).
+- Routing notes the broken OUT8 panel connection.
+
 ## [1.22.0] - 2026-12-10
 
 ### Added
