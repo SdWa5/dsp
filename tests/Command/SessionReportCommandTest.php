@@ -59,6 +59,9 @@ final class SessionReportCommandTest extends KernelTestCase
         self::assertStringContainsString('sum +0.1 dB (theory', $twoWay);
         // the corner mark in both charts and two zoom links
         self::assertSame(4, substr_count($twoWay, 'stroke-dasharray="4 4"'));
+        // the zoom chart as high as the chart above it, 360 + 360
+        self::assertStringContainsString('height="720" viewBox="0 0 860 720"', $twoWay);
+        self::assertStringContainsString('<script src="charts.js"></script>', $html);
         self::assertSame(7, substr_count($html, '<svg'));
 
         $align = explode('id="align"', $html)[1];

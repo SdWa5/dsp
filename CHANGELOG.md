@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.23.3] - 2026-12-10
+
+### Changed
+
+- Zoom charts are as high as the chart above them (was 220 px under 360).
+- Session plots keep chart text at its drawn pixel size when a chart scales with the page (`docs/charts.js`).
+
 ## [1.23.2] - 2026-12-10
 
 ### Changed

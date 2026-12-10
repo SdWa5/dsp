@@ -134,8 +134,8 @@ final class SessionCharts
     }
 
     /**
-     * $upper with a zoom chart of its evaluated range FROM_HZ to TO_HZ under it, the y range fitted to what is drawn
-     * there, in one SVG. Two dashed zoom lines run from FROM_HZ and TO_HZ on the lower edge of the upper plot to the
+     * $upper with a zoom chart of its evaluated range FROM_HZ to TO_HZ under it, as high as $upper, the y range fitted
+     * to what is drawn there, in one SVG. Two dashed zoom lines run from FROM_HZ and TO_HZ on the lower edge of the upper plot to the
      * upper corners of the lower plot.
      *
      * @param list<Line>                $lines       points as [log10(Hz), value], inside the band
@@ -166,11 +166,12 @@ final class SessionCharts
                 $kept[] = new Line($points, size: $line->size, color: $line->color, curve: $line->curve);
             }
         }
-        $lower = self::frequencyPlot($kept, $unit, $annotations, $min, $max, height: self::SMALL_HEIGHT, bands: $clipped, fromHz: $fromHz, toHz: $toHz);
         // Margins are final only after render(), which widens the left one for the y labels.
-        [$upperSvg, $lowerSvg] = [$upper->render(), $lower->render()];
-        // The upper chart's own height, whatever height frequencyPlot() built it with.
+        $upperSvg = $upper->render();
+        // The upper chart's own height, whatever height frequencyPlot() built it with; the zoom gets the same.
         $offset = (int) round($upper->bottom()) + self::BOTTOM_MARGIN;
+        $lower = self::frequencyPlot($kept, $unit, $annotations, $min, $max, height: $offset, bands: $clipped, fromHz: $fromHz, toHz: $toHz);
+        $lowerSvg = $lower->render();
         $links = '';
         foreach ([[$fromHz, $lower->left()], [$toHz, $lower->right()]] as [$hz, $to]) {
             $links .= \sprintf(
@@ -187,7 +188,7 @@ final class SessionCharts
             '<svg xmlns="http://www.w3.org/2000/svg" width="%2$d" height="%3$d" viewBox="0 0 %2$d %3$d">%1$s<g transform="translate(0 %4$d)">%5$s</g>%6$s</svg>',
             self::inner($upperSvg),
             self::WIDTH,
-            $offset + self::SMALL_HEIGHT,
+            2 * $offset,
             $offset,
             self::inner($lowerSvg),
             $links,
