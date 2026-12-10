@@ -463,6 +463,23 @@ spectrum, so the phase shows what is left after the time of flight. The delay mu
 | `POST /api/analyzer/stop` | – | status |
 | `GET /api/analyzer/frame?size&window&per_octave&delay&interval` | – | `{"frame": {freqs, mic, ref, re, im, delay, polarity, rms, seq, settings, compute_ms, running}}`, null before the first, 409 without a capture |
 
+### Professional baseline
+
+The analyzer aims at the practice of professional dual-channel tools such as Smaart and SysTune. The pro column
+follows their published feature sets and is not measured here. Open rows are TODOs under "Realtime analyzer".
+
+| Feature | Professional practice | sdwa5-dsp | State |
+|---|---|---|---|
+| Transfer function, coherence | Averaged cross spectrum (H1), coherence per band | Sxy, Sxx, Syy averaged in the browser | done (1.31.0) |
+| Delay compensation | Reference delay line; delay search separate from the display FFT | Phase rotation only; search range ±FFT size/2 | planned (delay line, 0 to 341 ms) |
+| Delay tracking | Repeated search, optionally applied by itself | Applied on Find delay | open |
+| Delay resolution | Fractional samples | Whole samples, 20.8 µs at 48 kHz | open |
+| Time windows | Multi-time-window: long windows low, short windows high | One window for all bands | open |
+| Impulse response | Live impulse response and ETC view | none | open |
+| Coherence blanking | Magnitude hidden below a coherence threshold | none | open |
+| Spectrograph | RTA over time | none | open |
+| Several measurements | Several mic/reference pairs, stored traces as overlays | One pair, no overlays | open |
+
 ## System tuning: `sdwa5-dsp:tune`
 
 ```bash

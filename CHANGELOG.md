@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Docs: professional baseline of the realtime analyzer with its gaps; gaps filed as TODOs.
+
 ## [1.36.0] - 2026-12-10
 
 ### Added
