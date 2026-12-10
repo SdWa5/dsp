@@ -8,7 +8,7 @@ namespace App\Bridge;
  * Errors are BridgeException with an HTTP-like code: 503 bridge not reachable, 409 device not connected,
  * 400 request rejected, 504 no answer in time.
  */
-final class BridgeClient
+final class BridgeClient implements BridgeApi
 {
     private int $nextId = 1;
 

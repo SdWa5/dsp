@@ -6,7 +6,7 @@ use App\Bridge\BridgeClient;
 use App\Bridge\BridgeException;
 use App\Measurement\Duplex;
 use App\Measurement\RecorderFactory;
-use App\Protocol\Channel;
+use App\Tuning\Dsp;
 use App\Tuning\Live;
 use App\Tuning\RigFactory;
 use App\Tuning\Shot;
@@ -59,7 +59,8 @@ final class TuningController
     /**
      * {"rig": {"rig": "laptop", "playback": …, "capture": …, "mic_channel": 1, "map": {"out1": 1}}, "groups":
      * {"low": "out1", "high": "out2,out3"}, "bands": [3, 2, 2], "target": "flat"}. The rig keys are those of
-     * RigFactory::create(). Backs up the device and replaces a session that changed nothing.
+     * RigFactory::create(); "dsps" adds DSPs from DSP 2, each {"socket", "reference_input",
+     * "reference_output"}, whose outputs groups name as "dsp2:out1". Backs up the device and replaces a session that changed nothing.
      */
     #[Route('/start', methods: ['POST'])]
     public function start(Request $request): JsonResponse
@@ -106,7 +107,7 @@ final class TuningController
                 if (!\is_string($output) || !\in_array($side, ['low', 'high'], true)) {
                     throw new \InvalidArgumentException('"expect" maps outputs such as Out1 to low or high.');
                 }
-                $expect[Channel::label(Channel::parse($output))] = $side;
+                $expect[Dsp::label(Dsp::parse($output))] = $side;
             }
             $result = $this->tuning->check($expect);
 

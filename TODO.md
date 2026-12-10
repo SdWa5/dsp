@@ -10,7 +10,7 @@ Set by the owner on 2026-11-18. The system tuning (`sdwa5-dsp:tune` and the edit
 it goes before the simulation baseline. The rig is one 8x8, 12 Flexy, 2 SKRAM, 2 Tecnare M2122 and the
 UMC1820, without Achenbach 18; MARK Salzburg on 2026-12-12 adds 6 Achenbach 18 (owner, 2026-12-09). The DCX2496 is not in the wizard yet; until item 8 its tops are tuned as one group per 8x8 output. Its remote control
 over RS-232 joins the editor before the event (item 8), set by the owner on 2026-12-02. The items are in working
-order and add up to ca. 8 hours 35 minutes.
+order and add up to ca. 5 hours 35 minutes.
 
 There is no van trip before the departure on 2026-12-10 (owner, 2026-12-07). Until then the home rig is the
 intact Bose 301 Series II pair on the Rotel RA-820AX, driven by the notebook's sound card with a headset mic
@@ -35,9 +35,9 @@ intact Bose 301 Series II pair on the Rotel RA-820AX, driven by the notebook's s
    (owner, 2026-12-09), so the bench reads their chip on Linux first. Collect from Sepp, by stick or a shared
    folder: his scripts, `part0.syx`, `part1.syx`, `snapshot.json`, the decoder script, the write journals and his
    Codex sessions.
-9. Multi-DSP session: tune all channels of several DSPs in one wizard session, as soon as possible, planned by
-   Claude (owner decision, 2026-12-10). The core assumes one DSP (`DeviceRig`, `Solo`, the `OutputChange` paths
-   `outputs.(ch-8)`). Ca. 3 hours of code and ca. 30 minutes on the bench, after item 8.
+9. Bench check of the multi-DSP session (1.26.0, `--dsp`, docs/automation.md "Several DSPs") on the 8x8 and the
+   UMC1820, with a second bridge on the same unit or a second 8x8: check, apply and revert over both sockets
+   (ca. 30 minutes). The DCX2496 joins as a further `BridgeApi` backend after item 8.
 
 ## Simulation baseline
 

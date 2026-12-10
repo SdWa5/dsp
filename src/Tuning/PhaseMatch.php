@@ -42,7 +42,7 @@ final class PhaseMatch
         foreach ([...$groupA, ...$groupB] as $channel) {
             $current = $state['outputs'][$channel - 8]['peq'][$band];
             if (AutoEq::kept($current) && \in_array($current['type'], [3, 4], true)) {
-                throw new \RuntimeException(\sprintf('Band %d of %s holds a %s. Choose a band split whose allpass band holds no pass filter.', $band + 1, Channel::label($channel), AutoEq::KEPT_TYPES[$current['type']]));
+                throw new \RuntimeException(\sprintf('Band %d of %s holds a %s. Choose a band split whose allpass band holds no pass filter.', $band + 1, Dsp::label($channel), AutoEq::KEPT_TYPES[$current['type']]));
             }
         }
         $warnings = self::crossoverWarnings($state, $groupA, $groupB);
@@ -106,7 +106,7 @@ final class PhaseMatch
             $output = $state['outputs'][$outputs[0] - 8];
             $old = $output['peq'][$band];
             if (!$old['bypass'] && !($output['eq_bypass'] ?? false) && $old['type'] <= 2 && Scale::PEQ_GAIN_UNITY !== $old['gain']) {
-                $warnings[] = \sprintf('Band %d of %s holds a %s of %+.1f dB, which the allpass replaces.', $band + 1, Channel::label($outputs[0]), Labels::PEQ_TYPES[$old['type']], Scale::peqGainToDb($old['gain']));
+                $warnings[] = \sprintf('Band %d of %s holds a %s of %+.1f dB, which the allpass replaces.', $band + 1, Dsp::label($outputs[0]), Labels::PEQ_TYPES[$old['type']], Scale::peqGainToDb($old['gain']));
             }
             $allpass = self::allpass($type, $freq, $q);
             $predicted = 'a' === $side
