@@ -690,6 +690,33 @@ ddev exec bin/sdwa5-dsp measure -c 1,2,5 --reference=5 --wav=var/measure/s4-s2-t
 - The table is not an alignment yet. Every delay includes any delay set on the output, and the rig's crossover
   in the DCX2496 was not in the chain.
 
+## Home rig devices
+
+Published specs, gathered 2026-12-10. No manufacturer sheet was found for either model, so each value names its
+source; frequency response, S/N, input impedance, gain and sensitivity were not published in the sources found.
+
+Rotel RA-820AX, stereo integrated amplifier ([Radiomuseum](https://radiomuseum.org/r/rotel_stereo_integrated_amplifier_ra_820ax.html)):
+
+| Attribute | Value |
+|---|---|
+| Output, 8 Ω, 20 Hz–20 kHz | ca. 30 W RMS per channel, THD < 0.08 % |
+| Output, 4 Ω, 1 kHz | ca. 50 W RMS per channel, THD < 1 % |
+| Music power, 4 Ω | 55 W |
+| Total rating | 100 W, 110 W max |
+| Year | 1986, unconfirmed by the source |
+
+Bose 301 Series II, Direct/Reflecting speaker ([Hi-Fi Database](https://www.hifidatabase.com/Bose_301%20Series%20II_2501.php)):
+
+| Attribute | Value |
+|---|---|
+| Design | 2-way bass reflex |
+| Nominal impedance | 8 Ω |
+| Power handling | 75 W RMS |
+| Crossover | 1.5 kHz and 2.5 kHz |
+| Recommended amplifier | 10–120 W per channel; the Series V manual states 10–150 W |
+
+The owner's guides may hold the missing values: [Bose 301 Series II](https://manualsnet.com/bose/301-series-ii-loudspeaker-system).
+
 ## Home rig geometry
 
 The home rig of the tuning plan (two Bose 301 Series II on a table, the mic about 100 cm in front) is
