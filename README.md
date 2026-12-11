@@ -56,6 +56,13 @@ sudo udevadm control --reload-rules && sudo udevadm trigger
 Remove an older copy named `99-trackdsp.rules` first. Its number came after systemd's `73-seat-late.rules`, so
 the desktop user never got access, only the group `plugdev`.
 
+Every 8x8 has the same VID/PID, and `hidrawN` follows the plug order. With several units, name each by its USB
+port: `bin/console sdwa5-dsp:udev-names` lists the connected units with their port's `ID_PATH`, and
+`bin/console sdwa5-dsp:udev-names rack1=/dev/hidraw0 rack2=/dev/hidraw1 --write=71-sdwa5-dsp-names.rules` writes
+the rule that links `/dev/sdwa5-dsp-rack1` and so on (example:
+[udev/71-sdwa5-dsp-names.rules.example](udev/71-sdwa5-dsp-names.rules.example)). Install it like the rule
+above; the target is then `usb:/dev/sdwa5-dsp-rack1`.
+
 ddev reaches an 8x8 on the laptop's USB through [.ddev/docker-compose.hidraw.yaml](.ddev/docker-compose.hidraw.yaml).
 It mounts the host's `/dev` at `/run/host-dev`, so a replugged device shows up without a restart, and allows
 the hidraw devices only. The container runs as the desktop user, so the udev rule above is all it needs. The

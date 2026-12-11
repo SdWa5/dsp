@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.63.0] - 2026-12-11
+
+### Added
+
+- `sdwa5-dsp:udev-names`: lists the connected 8x8 with their USB port's `ID_PATH` and writes the udev rule that
+  names each by port (`/dev/sdwa5-dsp-<name>`, `App\Transport\UdevNames`); example rule
+  `udev/71-sdwa5-dsp-names.rules.example`. Installs nothing.
+
 ## [1.62.0] - 2026-12-11
 
 ### Added

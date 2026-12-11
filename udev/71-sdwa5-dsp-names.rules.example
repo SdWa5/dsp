@@ -1,0 +1,8 @@
+# Stable names per USB port for the t.racks 8x8 Matrix, written by bin/console sdwa5-dsp:udev-names.
+# Every unit has the same VID/PID and hidrawN follows the plug order; ID_PATH names the physical port.
+# Install next to 70-sdwa5-dsp.rules, which grants the access:
+#   sudo install -m 644 71-sdwa5-dsp-names.rules /etc/udev/rules.d/
+#   sudo udevadm control --reload-rules && sudo udevadm trigger
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="0168", ATTRS{idProduct}=="0821", IMPORT{builtin}="path_id"
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="0168", ATTRS{idProduct}=="0821", ENV{ID_PATH}=="ID_PATH-of-the-first-USB-port", SYMLINK+="sdwa5-dsp-rack1"
+SUBSYSTEM=="hidraw", ATTRS{idVendor}=="0168", ATTRS{idProduct}=="0821", ENV{ID_PATH}=="ID_PATH-of-the-second-USB-port", SYMLINK+="sdwa5-dsp-rack2"

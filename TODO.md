@@ -251,8 +251,9 @@ also postponed. Any additional form proven to need a connection belongs here.
 - Control at least two 8x8 at once. With two connected, the editor shows both control sets side by side, so
   both are controlled at the same time without switching between them. Needs a multi-device bridge (or one
   bridge per device with its own socket) and a device key in the API and the event stream
-- Stable USB names per physical port through a udev symlink on `ENV{ID_PATH}` (e.g. `/dev/sdwa5-dsp-rack1`),
-  since the units share VID/PID and `hidrawN` follows the plug order
+- Stable USB names per port on the VIM3: run `sdwa5-dsp:udev-names` there with both units plugged, write and
+  install `71-sdwa5-dsp-names.rules` (generator since 1.63.0, not run on hardware yet), and check that
+  `/dev/sdwa5-dsp-rack1` survives a replug in the other order (ca. 15 Minuten)
 - VIM3: the second 8x8 goes on the second USB port of the board, a third device on the Deco LAN port over TCP
   (port plan in `docs/vim3.md`). One bridge unit per device as a template (`sdwa5-dsp-bridge@rack1.service`)
   with its own socket and target, `usb:/dev/sdwa5-dsp-rack1` for USB and the fixed address for the network device
