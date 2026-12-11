@@ -90,7 +90,7 @@
                 <button type="button" class="online" data-editor-target="online" data-action="editor#open" data-editor-dialog-param="connect" title="{{ 'editor.tip.bar.online'|trans }}">{{ 'editor.bar.offline'|trans }}</button>
             </div>
             <div class="tabs" role="tablist" aria-label="{{ 'editor.tabs.pages'|trans }}">
-                {% for page in ['gain', 'gate', 'comp', 'delay', 'matrix', 'autoeq', 'tuning', 'analyzer'] %}
+                {% for page in ['gain', 'gate', 'comp', 'delay', 'matrix', 'autoeq', 'tuning', 'analyzer', 'dcx'] %}
                     <button type="button" role="tab" class="tab" data-editor-target="tab" data-page="{{ page }}"
                             data-action="editor#tab" data-editor-page-param="{{ page }}"><span class="tab__mark" aria-hidden="true"></span>{{ ('editor.tabs.' ~ page)|trans }}<span class="tab__count" hidden></span></button>
                 {% endfor %}
@@ -135,6 +135,7 @@
             <section class="page" data-editor-target="page" data-page="autoeq" hidden>{{ include('editor/page/_autoeq.html.twig') }}</section>
             <section class="page" data-editor-target="page" data-page="tuning" hidden>{{ include('editor/page/_tuning.html.twig') }}</section>
             <section class="page" data-editor-target="page" data-page="analyzer" hidden>{{ include('editor/page/_analyzer.html.twig') }}</section>
+            <section class="page" data-editor-target="page" data-page="dcx" hidden>{{ include('editor/page/_dcx.html.twig') }}</section>
             <section class="page" data-editor-target="page" data-page="display" hidden>{{ include('editor/page/_display.html.twig') }}</section>
             {% for side in ['inputs', 'outputs'] %}
                 {% for i in 0..7 %}

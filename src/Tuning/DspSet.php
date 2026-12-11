@@ -5,6 +5,9 @@ namespace App\Tuning;
 use App\Bridge\BridgeApi;
 use App\Bridge\BridgeClient;
 use App\Bridge\BridgeException;
+use App\Dcx\Dcx;
+use App\Dcx\DcxBridge;
+use App\Dcx\TtyPort;
 
 /**
  * Several DSPs, one bridge each, behind one merged state, so a tuning session covers the outputs of all of them.
@@ -13,12 +16,12 @@ use App\Bridge\BridgeException;
  * to all, any other request to DSP 1. "history" writes DSP after DSP and undoes the written ones when a later DSP
  * refuses.
  *
- * A DCX2496 joins later as a further BridgeApi backend that answers state, status, history and refresh the same way.
+ * A DCX2496 joins as a DcxBridge, which answers state, status, history and refresh the same way.
  */
 final class DspSet implements BridgeApi
 {
     /**
-     * @param non-empty-list<BridgeClient> $bridges DSP 1 first
+     * @param non-empty-list<BridgeApi> $bridges DSP 1 first
      */
     public function __construct(private readonly array $bridges)
     {
@@ -29,7 +32,7 @@ final class DspSet implements BridgeApi
 
     /**
      * The bridge a session's rig names: $primary alone, or a DspSet when the rig lists further DSPs under "dsps",
-     * each with its "socket".
+     * each with its "socket", or a DCX2496 with its serial port under "dcx" and its device "id" (default 0).
      *
      * @param array<string, mixed> $rig
      */
@@ -41,6 +44,10 @@ final class DspSet implements BridgeApi
         }
         $bridges = [$primary];
         foreach (array_values($dsps) as $n => $dsp) {
+            if (\is_array($dsp) && \is_string($dsp['dcx'] ?? null) && '' !== $dsp['dcx']) {
+                $bridges[] = new DcxBridge(new Dcx(new TtyPort($dsp['dcx'], TtyPort::lockDirectory()), (int) ($dsp['id'] ?? 0)));
+                continue;
+            }
             $socket = \is_array($dsp) ? ($dsp['socket'] ?? null) : null;
             if (!\is_string($socket) || '' === $socket) {
                 throw new \InvalidArgumentException(\sprintf('DSP %d names no bridge socket.', $n + 2));
@@ -54,7 +61,7 @@ final class DspSet implements BridgeApi
     /**
      * The bridge of the 1-based DSP $dsp.
      */
-    public function device(int $dsp): BridgeClient
+    public function device(int $dsp): BridgeApi
     {
         return $this->bridges[$dsp - 1] ?? throw new \InvalidArgumentException(\sprintf('The session has no DSP %d.', $dsp));
     }
@@ -70,7 +77,7 @@ final class DspSet implements BridgeApi
             'state' => $this->state(),
             'status' => $this->status(),
             'history' => $this->history($params),
-            'refresh' => array_map(static fn (BridgeClient $bridge): mixed => $bridge->request('refresh', $params), $this->bridges),
+            'refresh' => array_map(static fn (BridgeApi $bridge): mixed => $bridge->request('refresh', $params), $this->bridges),
             default => $this->bridges[0]->request($op, $params),
         };
     }

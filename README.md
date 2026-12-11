@@ -262,7 +262,8 @@ talks to the bridge through the JSON API below. A ddev with another `project_tld
   starting, changing or stopping it on any member does so for the whole group. A user preset stores the running
   riders and brings them back on recall, and the factory default runs with none.
   The Auto EQ page leads through measure, fit, apply and verify, and the Tuning page through the steps of
-  `sdwa5-dsp:tune` with a live spectrum while it records. See [docs/automation.md](docs/automation.md).
+  `sdwa5-dsp:tune` with a live spectrum while it records. The DCX2496 page reads a DCX2496 on the server's
+  RS-232 adapter. See [docs/automation.md](docs/automation.md).
 - The matrix and the routing graph each fold under their own title. The matrix includes Aux as both a source
   and a destination, last on both axes. Its corner button swaps rows and columns and keeps the choice in the
   browser. Eight input-to-Aux cells use Aux's input selection; Aux-to-output cells use each output's Aux source
@@ -340,7 +341,8 @@ bin/console sdwa5-dsp:bench                                         # bench chec
 tools/home-rig/take.sh <name> plughw:CARD=PCH,DEV=0 -15 out1 out2 out1,out2   # home rig take into the archive, see tools/home-rig/README.md
 bin/console sdwa5-dsp:tune take out1 out2 --rig=laptop --playback=plughw:CARD=PCH,DEV=0   # home rig, simulated device; warns per shot below 10 dB SNR, exit 1 when no shot reaches 3 dB
 bin/console sdwa5-dsp:tune run out1 out2 --save='dev-{speakers}-{mic}-{seed}' --floor=headset:<take>   # take series over speaker × mic cells, retakes on room noise
-bin/console sdwa5-dsp:tune start --group=low:out1 --group=high:out2  # --dsp=<socket>,<ref input> adds a DSP (dsp2:out1); then check, gains, eq, level, align, phase, system, edit, apply, verify, revert
+bin/console sdwa5-dsp:tune start --group=low:out1 --group=high:out2  # --dsp=<socket>,<ref input> adds a DSP (dsp2:out1), --dsp=dcx:/dev/ttyUSB0 a DCX2496; then check, gains, eq, level, align, phase, system, edit, apply, verify, revert
+bin/console sdwa5-dsp:dcx state --save=var/dcx/now.json           # DCX2496 over RS-232: search, ping, state, set out2.gain=-3, restore <file>
 bin/console sdwa5-dsp:rig-geometry                                  # home rig geometry, derived values with uncertainty, checks
 bin/console sdwa5-dsp:rig-geometry --page=docs/home-rig.html        # the same values as the table of the Rig geometry tab
 bin/console sdwa5-dsp:session-report tests/fixtures/home-bose tests/fixtures/home-bose-b tests/fixtures/home-laptop-speakers tests/fixtures/home-bose-c tests/fixtures/home-matrix tests/fixtures/home-crossover  # Session plots, including verification
@@ -452,5 +454,8 @@ structures read from the vendor editor (`captures/page_tour.json`, `captures/dia
 `captures/dialogs_open.json`, `captures/aux_dialogs.json` and `captures/editor_hidden_windows.txt`) and the factory
 configuration read from the device (`resources/factory_config.bin`). They are kept as interoperability evidence, and
 the MIT license does not cover them.
+
+`src/Dcx/Tables.php` is generated from [DuinoDCX](https://github.com/lasselukkari/DuinoDCX) and
+[dcx-ui](https://github.com/lasselukkari/dcx-ui), both MIT, Copyright (c) 2018 Lasse Lukkari.
 
 sdwa5-dsp is not affiliated with or endorsed by Thomann. The product names only say which device it works with.

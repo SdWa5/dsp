@@ -7,6 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.50.0] - 2026-12-11
+
+### Added
+
+- `sdwa5-dsp:dcx`: a Behringer DCX2496 over RS-232 (`search`, `ping`, `state`, `set`, `restore`); readback twice
+  byte-equal, writes verified by readback, a backup and its undo command before every write.
+- `App\Dcx`: SysEx frames, dump decoding and patching, `TtyPort` (stty, lock file), `Dcx` (device operations);
+  `Tables` generated from DuinoDCX and dcx-ui by `tools/dcx2496-tables.mjs`.
+- `DcxBridge`: the DCX2496 as a further DSP of a tuning session in the 8x8 output schema; `tune start
+  --dsp=dcx:<port>[,<id>]` and the rig key `{dcx, id}`.
+- Editor: DCX2496 page with a read-only readback (`GET /api/dcx`).
+
+### Changed
+
+- `DspSet` takes any `BridgeApi`; `DeviceRig` refuses shots on a DSP without a test tone.
+- TODO: item 8 is the DCX2496 bench test.
+
 ## [1.49.1] - 2026-12-11
 
 ### Changed

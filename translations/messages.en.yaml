@@ -89,6 +89,7 @@ editor:
         autoeq: Auto EQ
         tuning: Tuning
         analyzer: Analyzer
+        dcx: DCX2496
     foot:
         number: Number
         name: Name
@@ -163,6 +164,19 @@ editor:
             t_mag: "Level of mic relative to reference: what the system does to the signal."
             t_phase: "Phase of mic relative to reference, after the removed delay."
             t_coh: "Coherence from 0 to 1: how much of the mic follows the reference. Below about 0.8 the transfer curves are unreliable."
+    dcx:
+        title: Behringer DCX2496
+        note: "Reads the DCX2496 on the server's RS-232 adapter (SDWA5_DSP_DCX_PORT, default /dev/ttyUSB0). Read only; set and restore values with bin/console sdwa5-dsp:dcx."
+        read: Read the DCX2496
+        output: Output
+        source: Source
+        gain: Gain
+        mute: Mute
+        polarity: Polarity
+        delay: Delay
+        hpf: High-pass
+        lpf: Low-pass
+        eq: EQ
     tuning:
         setup: Setup
         rig: Rig

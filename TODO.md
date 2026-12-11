@@ -8,9 +8,10 @@ comes before it on 2026-12-12, indoors as well (owner, 2026-12-09). Both run on 
 Set by the owner on 2026-11-18. The system tuning (`sdwa5-dsp:tune` and the editor's Tuning page, see
 [docs/automation.md](docs/automation.md)) is to measure and tune the whole rig at the event on 2026-12-19, and
 it goes before the simulation baseline. The rig is one 8x8, 12 Flexy, 2 SKRAM, 2 Tecnare M2122 and the
-UMC1820, without Achenbach 18; MARK Salzburg on 2026-12-12 adds 6 Achenbach 18 (owner, 2026-12-09). The DCX2496 is not in the wizard yet; until item 8 its tops are tuned as one group per 8x8 output. Its remote control
-over RS-232 joins the editor before the event (item 8), set by the owner on 2026-12-02. The items are in working
-order and add up to ca. 5 hours 35 minutes.
+UMC1820, without Achenbach 18; MARK Salzburg on 2026-12-12 adds 6 Achenbach 18 (owner, 2026-12-09). The DCX2496 joins the
+wizard as a further DSP (`--dsp=dcx:<port>`, 1.50.0) once its bench test passed (item 8); until then its tops are
+tuned as one group per 8x8 output. Its remote control over RS-232 was set by the owner on 2026-12-02. The items
+are in working order and add up to ca. 3 hours 15 minutes.
 
 There is no van trip before the departure on 2026-12-10 (owner, 2026-12-07). Until then the home rig is the
 intact Bose 301 Series II pair on the Rotel RA-820AX, driven by the notebook's sound card with a headset mic
@@ -27,17 +28,16 @@ intact Bose 301 Series II pair on the Rotel RA-820AX, driven by the notebook's s
    2026-12-10 checks writes, filters, routing and restore on the 8x8 over loopbacks, and the PA follows at MARK
    Salzburg on 2026-12-12 if time allows,
    with the browser wizard's live view timed on the laptop and on the VIM3 over the crew WiFi.
-8. DCX2496 remote control over RS-232 in the editor (Protocol and Rewrite, ca. 3 hours). Implement and
-   bench-test connection, state readback, gain, mute, delay, polarity, crossover, PEQ and preset recall.
-   Start from the verified connection and readback described in [the field measurement](docs/measurements.md#field-measurement-2026-11-27-and-28).
-   Use the PowerShell diffs and DuinoDCX definitions to verify parameter mappings and restoration.
-   Confirm the USB-to-RS-232 adapter for the bridge: SdWa5 ordered two generic ones, probably from Amazon
-   (owner, 2026-12-09), so the bench reads their chip on Linux first. Collect from Sepp, by stick or a shared
-   folder: his scripts, `part0.syx`, `part1.syx`, `snapshot.json`, the decoder script, the write journals and his
-   Codex sessions.
+8. Bench test of the DCX2496 over RS-232 (Protocol, ca. 40 minutes): read the chip of the USB-to-RS-232 adapter
+   (SdWa5 ordered two generic ones, owner 2026-12-09), then search, readback, one write and restore with
+   `sdwa5-dsp:dcx` as in [docs/automation.md](docs/automation.md#bench-test). ddev opens no tty yet, so run it on
+   the host or give `.ddev/docker-compose.hidraw.yaml` the USB serial major. Settle the open questions listed
+   there, and preset recall, which no FOSS source covers. Collect from Sepp, by stick or a shared folder: his
+   scripts, `part0.syx`, `part1.syx` (into `files/dcx2496/`, a test then checks them), `snapshot.json`, the
+   decoder script, the write journals and his Codex sessions.
 9. Bench check of the multi-DSP session (1.26.0, `--dsp`, docs/automation.md "Several DSPs") on the 8x8 and the
    UMC1820, with a second bridge on the same unit or a second 8x8: check, apply and revert over both sockets
-   (ca. 30 minutes). The DCX2496 joins as a further `BridgeApi` backend after item 8.
+   (ca. 30 minutes). A DCX2496 joins as `--dsp=dcx:<port>` once item 8 passed.
 
 ## Realtime analyzer
 

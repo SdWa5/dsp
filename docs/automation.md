@@ -599,7 +599,9 @@ a shot stays on one DSP: a group may span DSPs for check, EQ and system, but a s
 (align, phase, verify of level) needs both on one DSP. Start writes `backup-<id>.json` for revert and one
 `backup-<id>-dsp<n>.json` per DSP, with that DSP's riders, that the editor restores by hand. When a later DSP
 refuses a write, the earlier DSPs are rolled back, and start refuses a group on a DSP the session lacks. The
-laptop rig plays one DSP only.
+laptop rig plays one DSP only. A DCX2496 joins as `--dsp=dcx:<serial port>[,<device id>]` (rig key
+`{dcx, id}`), see [DCX2496](#dcx2496-over-rs-232-sdwa5-dspdcx). It has no test tone, so its outputs are set by
+the session but not measured on their own.
 
 Every take writes `<name>.json` with the rig, the settings of the played outputs, the transfer summary of every
 shot and its response on 1/48-octave points. The laptop rig also keeps `<name>.play.wav` and `<name>.wav`, the
@@ -741,3 +743,59 @@ value of every path before it plants it and writes them back itself. `verify` re
 its first output only, so the bench sums the two solos numerically. The run directory `<dir>/bench-<time>/` keeps
 the takes, the session backup, `before.bin`, `after.bin`, `shapes.json` and `bench.md`, the report table for
 [docs/measurements.md](measurements.md).
+
+## DCX2496 over RS-232: `sdwa5-dsp:dcx`
+
+The Behringer DCX2496 is read and set over a USB-to-RS-232 adapter at 38400 baud 8N1 without flow control, as in
+the field session (docs/measurements.md "DCX2496 serial control"). Framing, dump layout and parameter numbers come
+from [DuinoDCX](https://github.com/lasselukkari/DuinoDCX) `Ultradrive.cpp` and its UI
+[dcx-ui](https://github.com/lasselukkari/dcx-ui) `src/dcx2496/`; both sources agree on all 707 parameter
+locations. `tools/dcx2496-tables.mjs` regenerates `src/Dcx/Tables.php` from them.
+
+```bash
+bin/console sdwa5-dsp:dcx search                       # every DCX2496 on the line: id, firmware, name
+bin/console sdwa5-dsp:dcx ping                         # level LEDs, proof that device id 0 answers
+bin/console sdwa5-dsp:dcx state --save=var/dcx/a.json  # readback (twice, byte-equal) as a table; --json for every value
+bin/console sdwa5-dsp:dcx set out2.gain=-3 out2.mute=off out1.eq2.frequency=12000
+bin/console sdwa5-dsp:dcx restore var/dcx/a.json       # writes every differing value back and checks the readback
+```
+
+`--port` names the adapter (default `$SDWA5_DSP_DCX_PORT`, else `/dev/ttyUSB0`), `--id` the device id set on the
+DCX2496 (0 in the field). A path is `setup.<name>`, `inA`…`inC`, `inSum` or `out1`…`out6`, then `.eq<n>.` for EQ n
+and the parameter in snake case as `state --json` lists it: `gain` (dB), `mute`, `delay_on`, `long_delay` (cm),
+`short_delay` (mm, outputs), `polarity`, `source`, `highpass_filter` (`off`, `but6`…`lr48`),
+`highpass_frequency` (Hz, nearest step), `eq_on`, `eq_number`, `eq2.gain`, `eq2.q` and so on. The delay in ms is
+the distance divided by the speed of sound, 331.3 + 0.606 · T m/s with the set air temperature when delay
+correction is on, else 20 °C.
+
+`set` and `restore` show every change and ask before writing unless `--yes`. They save the state before to
+`var/dcx/before-<time>.json` and print the `restore` command that undoes them. A write sends at most 8 changes per
+direct command, reads back and fails when a value reads back differently. `restore` also takes the per-DSP backup
+`backup-<id>-dsp<n>.json` of a tuning session. A lock file in `/run/lock` keeps the editor and the CLI from using
+the adapter at the same time. Preset recall is not implemented: neither source covers it.
+
+In a tuning session the DCX2496 shows its six outputs in the output schema of the 8x8: gain (shown up to +12 dB),
+mute, phase as polarity, delay in samples, HPF and LPF as frequency index and slope (BW -6/-12/-18/-24/-48,
+BL -12/-24, LK -12/-24/-48), `eq_bypass` and nine PEQ bands (Peak, Low Shelf, High Shelf). A band is active while
+its number is below the DCX's EQ number, so only the last bands can be bypassed. Other changes are refused. The
+editor's DCX2496 page reads the device on request and lists its outputs; it does not write.
+
+### Bench test
+
+Neither the adapter model nor the cable is known. ddev's web container opens hidraw devices only
+(`.ddev/docker-compose.hidraw.yaml`), so the bench runs `bin/console` on the host or the VIM3, or the compose file
+first gets the USB serial major (`c 188:* rmw`) and the node's group.
+
+```bash
+lsusb                                                  # the adapter's chip: pl2303, ch341, ftdi or cp210x
+sudo dmesg | grep -i tty                               # its node, e.g. ttyUSB0; the user needs the dialout group
+bin/console sdwa5-dsp:dcx search --port=/dev/ttyUSB0
+bin/console sdwa5-dsp:dcx state --save=var/dcx/bench.json
+bin/console sdwa5-dsp:dcx set out6.mute=on             # one write; prints its undo command
+bin/console sdwa5-dsp:dcx restore var/dcx/bench.json
+bin/console sdwa5-dsp:dcx state                        # sha256 equal to the first readback
+```
+
+Open for the bench: whether the DCX minds the DTR and RTS that Linux raises on open, whether a dump right after a
+direct command already shows it, the most changes per direct command, whether raising the EQ number activates EQ
+slots as DCX Remote's "add EQ" does, and whether answers carry the device id.
