@@ -362,3 +362,5 @@
 "Following take": "Folge der Messung"
 "Take ended. Start to resume.": "Messung beendet. Starten zum Fortsetzen."
 "Reference: played signal": "Referenz: abgespieltes Signal"
+"Measuring: keep quiet (%n% capture)": "Messung läuft: bitte ruhig sein (%n% Aufnahme)"
+"No measurement running": "Keine Messung"

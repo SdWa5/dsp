@@ -20,6 +20,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   data model extensions, device page with QR pairing (proposals).
 - TODO: capture and store all take context (high), thermal-log backfill, quiet fan mode, measurement database (proposals).
 
+## [1.39.0] - 2026-12-11
+
+### Added
+
+- Analyzer card "Level to target": live band level against a target with deviation, direction arrow and OK zone.
+- Measurement state light in the editor head, red while any `arecord` runs; `GET /api/measuring`.
+
 ## [1.38.0] - 2026-12-11
 
 ### Added

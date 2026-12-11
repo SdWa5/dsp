@@ -487,6 +487,20 @@ follows their published feature sets and is not measured here. Open rows are TOD
 | Spectrograph | RTA over time | none | open |
 | Several measurements | Several mic/reference pairs, stored traces as overlays | One pair, no overlays | open |
 
+### Level to target
+
+The Analyzer card "Level to target" sums the averaged mic power over a band (default 500 to 4000 Hz, above the
+fan noise) and shows it against a target in dBFS: the deviation in dB, ▼ to turn down, ▲ to turn up, and ✓ in
+green inside the OK zone (± tolerance). It reads while the analyzer runs, for turning an amp knob or TV volume to
+a level (`bandLevel()` and `meterReading()` in `assets/lib/analyzer.js`).
+
+## Measurement state light
+
+A round light right of the editor menu is red and pulses while anything records, green when idle and grey while
+the board does not answer. It polls `GET /api/measuring` once a second, which lists every `arecord` process from
+`/proc` (`App\Measurement\MeasurementState`): takes, noise captures, Auto EQ shots and the analyzer, started from
+the editor or the CLI. A take with a dead speaker or amp still shows red, so nobody talks into a noise take.
+
 ## System tuning: `sdwa5-dsp:tune`
 
 ```bash

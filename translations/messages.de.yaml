@@ -96,6 +96,10 @@ editor:
 
     # Tooltips. A widget looks its own up by its state path without side and index, e.g. comp.ratio
     analyzer:
+        meter: "Pegel zum Ziel"
+        meter_band: "Band"
+        target: "Ziel"
+        tolerance: "OK-Bereich"
         capture: Aufnahme
         device: Aufnahmegerät
         mic: Mikrofon an Eingang
@@ -129,6 +133,10 @@ editor:
         source: Aufnahmequelle
         open: Analyzer
         tip:
+            meter: "Live-Mikrofonpegel in einem Band gegen ein Ziel, während jemand einen analogen Regler dreht (Verstärker, TV-Lautstärke). ▼ leiser, ▲ lauter, ✓ im OK-Bereich."
+            meter_band: "Frequenzband, über das der Pegel summiert wird; über dem Lüfterrauschen, z. B. 500 bis 4000 Hz."
+            target: "Mikrofonpegel, den der Regler erreichen soll, in dBFS."
+            tolerance: "Abweichung, die noch als Ziel gilt."
             source: "Welches Mikrofon die Karte aufnimmt: intern, Headset oder vorne. Gilt für die ganze Karte, Messungen darauf hören dieselbe Quelle."
             device: "Das ALSA-Aufnahmegerät des Analyzers. Eine Messung auf demselben Interface übernimmt es, der Analyzer folgt dann dieser Messung."
             mic: "Eingangsnummer des Messmikrofons, ab 1."

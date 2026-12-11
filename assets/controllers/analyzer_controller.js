@@ -2,7 +2,7 @@ import { t } from '../lib/i18n.js';
 import { Controller } from '@hotwired/stimulus';
 import { api } from '../lib/device.js';
 import { prepare } from '../lib/eq.js';
-import { Averager, Axes, delayMs, derive, ticks } from '../lib/analyzer.js';
+import { Averager, Axes, bandLevel, delayMs, derive, meterReading, ticks } from '../lib/analyzer.js';
 
 const TRACES = [
     ['mic', 'mic', '#ffee58', 'magnitude'],
@@ -19,7 +19,7 @@ const GRID_HZ = [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000];
  * shifted to 0 dB at the top third), the phase and the coherence.
  */
 export default class extends Controller {
-    static targets = ['status', 'capture', 'devices', 'source', 'sourceLabel', 'startButton', 'stopButton', 'delay', 'magnitude', 'phase', 'legend', 'view'];
+    static targets = ['status', 'capture', 'devices', 'source', 'sourceLabel', 'startButton', 'stopButton', 'delay', 'magnitude', 'phase', 'legend', 'view', 'meter', 'meterLevel', 'meterDeviation'];
 
     connect() {
         this.averager = new Averager();
@@ -162,7 +162,9 @@ export default class extends Controller {
             } else if (data.frame && current(data.frame, s, this.delaySamples) && data.frame.seq !== this.seq) {
                 // The worker computes once per interval for every browser: skip a frame seen before or of older settings
                 this.seq = data.frame.seq;
-                this.curves = derive(this.averager.add(data.frame));
+                const average = this.averager.add(data.frame);
+                this.curves = derive(average);
+                this.meter(average);
                 this.lastDelay = data.frame.delay;
                 this.say((data.frame.following ? `${t("Following take")} · ` : '') + this.text(data.frame));
                 this.startButtonTarget.disabled = true;
@@ -197,6 +199,22 @@ export default class extends Controller {
             parts.push(t("Reference: played signal"));
         }
         return parts.join(' · ');
+    }
+
+    /** The level-to-target meter: mic level in its band against the target, while someone turns a gain. */
+    meter(average) {
+        const f = this.meterTarget.elements;
+        const level = bandLevel(average, Number(f.m_low.value), Number(f.m_high.value));
+        if (null === level) {
+            this.meterLevelTarget.textContent = '–';
+            this.meterDeviationTarget.textContent = '';
+            delete this.meterDeviationTarget.dataset.ok;
+            return;
+        }
+        const reading = meterReading(level, Number(f.target.value), Number(f.tolerance.value));
+        this.meterLevelTarget.textContent = `${level.toFixed(1)} dBFS`;
+        this.meterDeviationTarget.textContent = `${reading.arrow} ${reading.deviation > 0 ? '+' : ''}${reading.deviation.toFixed(1)} dB`;
+        this.meterDeviationTarget.dataset.ok = String(reading.ok);
     }
 
     say(text) {
