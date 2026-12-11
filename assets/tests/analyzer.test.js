@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Averager, Axes, bandLevel, blank, delayMs, derive, meterReading, removeFraction, takeOptions, ticks } from '../lib/analyzer.js';
+import { Averager, Axes, bandLevel, blank, delayMs, derive, meterReading, removeFraction, takeOptions, ticks, tracked } from '../lib/analyzer.js';
 
 const frame = (scale, extra = {}) => ({ freqs: [100, 1000], mic: [scale, scale], ref: [1, 1], re: [-0.5 * 1, -0.5], im: [0, 0], ...extra });
 
@@ -102,4 +102,12 @@ test('a residual half sample is removed from the phase and wrapped', () => {
     assert.ok(Math.abs(phase[2] - 0.375) < 1e-9);
     assert.deepEqual(removeFraction([10, 20], [100, 200], 0), [10, 20]);
     assert.equal(removeFraction(null, [100], 0.5), null);
+});
+
+test('delay tracking resets only on a new whole-sample delay and keeps the fraction', () => {
+    assert.deepEqual(tracked({ delay: 140, delay_fine: 140.25 }, 0), { delay: 140, fraction: 0.25, reset: true });
+    assert.deepEqual(tracked({ delay: 140, delay_fine: 139.75 }, 140), { delay: 140, fraction: -0.25, reset: false });
+    assert.deepEqual(tracked({ delay: 7 }, 7), { delay: 7, fraction: 0, reset: false });
+    assert.equal(tracked({ delay: null }, 0), null);
+    assert.equal(tracked({}, 0), null);
 });

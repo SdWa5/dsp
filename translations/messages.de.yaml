@@ -127,6 +127,7 @@ editor:
         delay: Verzögerung
         find_delay: Verzögerung finden
         zero_delay: Verzögerung 0
+        track: Verzögerung nachführen
         t_mic: Mikrofonspektrum
         t_ref: Referenzspektrum
         t_mag: Übertragung Betrag
@@ -147,6 +148,7 @@ editor:
             stop: "Stoppt die Aufnahme des Analyzers und seinen Worker."
             find_delay: "Verzögert die Referenz um die gefundene Verzögerung zum Mikrofon (0 bis 341 ms, 117 m), damit die Phase das System statt der Laufzeit zeigt."
             zero_delay: "Keine Verzögerung abziehen."
+            track: "Übernimmt jede Verzögerungssuche selbst, etwa alle 2 s; die Mittelung beginnt nur neu, wenn sich die Verzögerung um ein ganzes Sample ändert."
             follow: "Startet von selbst mit jeder Messung und zeigt deren Mikrofon und Referenz. 5 s nach der letzten Messung setzt er die eigene Aufnahme fort oder stoppt, wenn er keine hatte."
             take: "Gezeigte Messung und Mikrofon; die neueste Messung, solange keine andere gewählt ist."
             size: "Samples pro FFT. Größer zeigt tiefe Frequenzen feiner, reagiert aber langsamer und kostet mehr CPU auf dem Board."

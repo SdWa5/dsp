@@ -2,7 +2,7 @@ import { t } from '../lib/i18n.js';
 import { Controller } from '@hotwired/stimulus';
 import { api } from '../lib/device.js';
 import { prepare } from '../lib/eq.js';
-import { Averager, Axes, bandLevel, blank, delayMs, derive, meterReading, removeFraction, takeOptions, ticks } from '../lib/analyzer.js';
+import { Averager, Axes, bandLevel, blank, delayMs, derive, meterReading, removeFraction, takeOptions, ticks, tracked } from '../lib/analyzer.js';
 
 const TRACES = [
     ['mic', 'mic', '#ffee58', 'magnitude'],
@@ -22,7 +22,7 @@ const GRID_HZ = [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000];
  * watches /api/analyzer every WATCH ms and shows the analyzer as soon as a take starts it.
  */
 export default class extends Controller {
-    static targets = ['status', 'follow', 'take', 'capture', 'devices', 'source', 'sourceLabel', 'startButton', 'stopButton', 'delay', 'magnitude', 'phase', 'legend', 'view', 'meter', 'meterLevel', 'meterDeviation'];
+    static targets = ['status', 'follow', 'take', 'capture', 'devices', 'source', 'sourceLabel', 'startButton', 'stopButton', 'delay', 'track', 'magnitude', 'phase', 'legend', 'view', 'meter', 'meterLevel', 'meterDeviation'];
 
     connect() {
         this.averager = new Averager();
@@ -171,6 +171,19 @@ export default class extends Controller {
         }
     }
 
+    // Delay tracking: with the toggle on, every search result is applied as Find delay would
+    track(frame) {
+        const next = this.trackTarget.checked ? tracked(frame, this.delaySamples) : null;
+        if (null === next) {
+            return;
+        }
+        this.fraction = next.fraction;
+        if (next.reset) {
+            this.delaySamples = next.delay;
+            this.averager.reset();
+        }
+    }
+
     zeroDelay() {
         this.delaySamples = 0;
         this.fraction = 0;
@@ -236,6 +249,7 @@ export default class extends Controller {
                 this.meter(average);
                 this.lastDelay = data.frame.delay;
                 this.lastFine = data.frame.delay_fine ?? null;
+                this.track(data.frame);
                 this.say((data.frame.following ? `${t("Following take")} · ` : '') + this.text(data.frame));
                 this.startButtonTarget.disabled = true;
                 this.draw();

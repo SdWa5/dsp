@@ -149,6 +149,18 @@ export function removeFraction(phase, freqs, fraction, rate = 48000) {
     });
 }
 
+/**
+ * Delay tracking: what a frame's delay search means for the removed delay. The whole frames go to the board's
+ * delay line, which resets the average only when they change; the fraction is a browser phase correction and
+ * follows every search. Null without a search result.
+ */
+export function tracked(frame, delaySamples) {
+    if (null === (frame.delay ?? null)) {
+        return null;
+    }
+    return { delay: frame.delay, fraction: (frame.delay_fine ?? frame.delay) - frame.delay, reset: frame.delay !== delaySamples };
+}
+
 /** Samples to milliseconds at the capture rate. */
 export function delayMs(samples, rate = 48000) {
     return (1000 * samples) / rate;

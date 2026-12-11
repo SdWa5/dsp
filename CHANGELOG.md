@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.53.0] - 2026-12-11
+
+### Added
+
+- Analyzer: "Track delay" toggle that applies every delay search by itself; the average restarts only when the
+  whole-frame delay changes (`tracked()`).
+
 ## [1.52.0] - 2026-12-11
 
 ### Added

@@ -128,6 +128,7 @@ editor:
         delay: Delay
         find_delay: Find delay
         zero_delay: Delay 0
+        track: Track delay
         t_mic: Mic spectrum
         t_ref: Reference spectrum
         t_mag: Transfer magnitude
@@ -148,6 +149,7 @@ editor:
             stop: "Stop the analyzer's recording and its worker."
             find_delay: "Delays the reference by the delay found between reference and mic (0 to 341 ms, 117 m), so the transfer phase shows the system rather than the travel time."
             zero_delay: "Remove no delay."
+            track: "Applies every delay search by itself, about every 2 s; the average restarts only when the delay changes by a whole sample."
             follow: "Starts by itself with every measurement and shows its mic and reference. 5 s after the last measurement it resumes its own recording, or stops when it had none."
             take: "The take and mic shown; the newest take unless another is chosen."
             size: "Samples per FFT. Larger gives finer low-frequency detail but reacts more slowly and costs more CPU on the board."
