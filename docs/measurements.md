@@ -1141,3 +1141,16 @@ re full scale of the FFT band sum, the same scale for every row.
   low SNR above 1 kHz. A quiet mode at 40 % during takes (TODO in clevo-fan-control) is the cheapest SNR gain.
 - The 40 % step lasted 11 s, and the CPU reached 92 to 97 °C in short spikes during the 60 and 100 % steps.
 - Raw data: `fan-sweep.wav`, `fan-sweep.times`, `fan-sweep-thermal.txt` in the room-level folder above.
+
+### Flagged takes (2026-12-11)
+
+Archive `files/measurements/2026-12-11-home-all-devices/`. Flagged takes stay in the archive and are left out of
+comparisons; the causes are logged in its `context-device-takes.txt`.
+
+| Takes | Flag | Cause |
+|---|---|---|
+| `dev-bose-headset-rotel10-{1,2,3}` and all mic takes 04:55–08:12 | invalid | Mic arm muted the measurement mic, flat −72 dBFS (codec floor), best octave SNR 0.4–2.0 dB |
+| `dev-bose-headset-rotel10-fan40-1` (05:19) | doubtful | Inside the muted window, yet best octave SNR 20 dB; not explained |
+| `rotel-check-day/day-pink40-a3-{1,2,3}.INVALID-signal-ended` | invalid | `pink-40.wav` ended after 2 s, mostly silence |
+| `gate-bose-headset-a3-m20-fan40-{1,2,3}.INVALID-no-bridge` | invalid | Worktree without `var/bridge.sock`, nothing played |
+| all `gate-*` | disturbed | Neighbour's Bluetooth speaker and typing during the run; valid only as a test of the low-SNR gate |

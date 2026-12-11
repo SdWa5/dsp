@@ -2524,6 +2524,45 @@ low SNR above 1 kHz. A quiet mode at 40 % during takes (TODO in clevo-fan-contro
 <li>The 40 % step lasted 11 s, and the CPU reached 92 to 97 °C in short spikes during the 60 and 100 % steps.</li>
 <li>Raw data: <code>fan-sweep.wav</code>, <code>fan-sweep.times</code>, <code>fan-sweep-thermal.txt</code> in the room-level folder above.</li>
 </ul>
+<h3 id="flagged-takes-2026-12-11">Flagged takes (2026-12-11)</h3>
+<p>Archive <code>files/measurements/2026-12-11-home-all-devices/</code>. Flagged takes stay in the archive and are left out of
+comparisons; the causes are logged in its <code>context-device-takes.txt</code>.</p>
+<table>
+<thead>
+<tr>
+<th>Takes</th>
+<th>Flag</th>
+<th>Cause</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>dev-bose-headset-rotel10-{1,2,3}</code> and all mic takes 04:55–08:12</td>
+<td>invalid</td>
+<td>Mic arm muted the measurement mic, flat −72 dBFS (codec floor), best octave SNR 0.4–2.0 dB</td>
+</tr>
+<tr>
+<td><code>dev-bose-headset-rotel10-fan40-1</code> (05:19)</td>
+<td>doubtful</td>
+<td>Inside the muted window, yet best octave SNR 20 dB; not explained</td>
+</tr>
+<tr>
+<td><code>rotel-check-day/day-pink40-a3-{1,2,3}.INVALID-signal-ended</code></td>
+<td>invalid</td>
+<td><code>pink-40.wav</code> ended after 2 s, mostly silence</td>
+</tr>
+<tr>
+<td><code>gate-bose-headset-a3-m20-fan40-{1,2,3}.INVALID-no-bridge</code></td>
+<td>invalid</td>
+<td>Worktree without <code>var/bridge.sock</code>, nothing played</td>
+</tr>
+<tr>
+<td>all <code>gate-*</code></td>
+<td>disturbed</td>
+<td>Neighbour's Bluetooth speaker and typing during the run; valid only as a test of the low-SNR gate</td>
+</tr>
+</tbody>
+</table>
 </div></main>
 </body>
 </html>
