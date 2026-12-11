@@ -1067,3 +1067,44 @@ floor.
   alone would give 74 dB).
 - The raw data (screenshots, recordings, `context-thermal.txt`) is in
   `files/measurements/2026-12-11-home-all-devices/room-level/` of the main checkout, which git does not track.
+
+#### Rotel turned down 10 dB (2026-12-11)
+
+Instead of playing 10 dB less digitally, the owner turned the Rotel down by 10 dB, guided by a live meter
+(`level-meter.py` in the room-level folder). It loops the −20.5 dBFS pink and reads the headset every 0.5 s in
+100–200 Hz, the only band with enough SNR (14.5 dB at the old setting; above 500 Hz the headset hears only fan
+noise). It subtracts the noise power measured with the Rotel at zero, and its target is the A2 swap runs at the old
+setting minus 10 dB. A first attempt ended 15.8 dB low, because another session's PHPStan run had the fans at ca.
+7000 RPM and raised the noise while the owner turned the knob. Before every run a gate (`fan-gate.sh`) now waits
+for both fans below 5200 RPM and the package below 80 °C.
+
+| Check, −20.5 dBFS pink | Headset 100–200 Hz | Redmi at A2, AVG | Poco on the floor, AVG | Fans RPM |
+|---|---|---|---|---|
+| Target, old setting −10 dB | 30.1 | — | — | — |
+| New setting, 3 runs | 30.4 / 31.1 / 30.8 | 50.1 / 50.0 / 49.7 | 38.8 / 38.3 / 38.5 | 4770–4900 / 4980–5183 |
+| Old setting at −30.5 dBFS pink | — | 50.0 / 50.0 / 49.9 | 38.3 / 38.4 / 38.5 | ca. 4800 / 5000 |
+
+The new setting is 9.3 dB below the old one by the headset, and both phones match the old setting's −10 dB digital
+runs within 0.5 dB. Takes use the plan's digital levels again.
+
+#### Notebook fan noise at the headset (2026-12-11)
+
+With clevo-fan-guard stopped, both fans were held at fixed duties (`AcpiFan.set_raw` of
+`bestcodename/clevo-fan-control`) while the headset at A2 recorded without any test signal. Octave levels are dB
+re full scale of the FFT band sum, the same scale for every row.
+
+| Duty | RPM fan 1 / 2 | 125 Hz | 500 Hz | 1 kHz | 2 kHz | 4 kHz | 8 kHz | 16 kHz |
+|---|---|---|---|---|---|---|---|---|
+| 100 % | 7211 / 7619 | 24.0 | 30.6 | 35.0 | 38.0 | 40.0 | 46.3 | 41.3 |
+| 80 % | 5973 / 6305 | 22.0 | 26.8 | 31.9 | 34.3 | 35.9 | 39.5 | 34.5 |
+| guard curve, 67 % | 5146 / 5364 | 20.9 | 23.8 | 28.0 | 29.9 | 30.1 | 31.7 | 28.0 |
+| 60 % | 4718 / 4912 | 18.3 | 24.0 | 27.3 | 29.0 | 28.7 | 27.8 | 23.1 |
+| 40 % | 3277 / 3433 | 19.4 | 20.1 | 21.0 | 18.9 | 15.7 | 16.5 | 18.6 |
+
+- The fans set the headset's noise floor from ca. 500 Hz up. From the guard's usual ca. 60 to 67 % down to 40 %
+  the floor drops by 7 to 15 dB at 1 to 8 kHz; at 100 % it rises by 7 to 15 dB, with tonal peaks at 10.9 to
+  11.5 kHz.
+- This explains why the headset heard only noise above 500 Hz in the room level runs, and why takes at night have
+  low SNR above 1 kHz. A quiet mode at 40 % during takes (TODO in clevo-fan-control) is the cheapest SNR gain.
+- The 40 % step lasted 11 s, and the CPU reached 92 to 97 °C in short spikes during the 60 and 100 % steps.
+- Raw data: `fan-sweep.wav`, `fan-sweep.times`, `fan-sweep-thermal.txt` in the room-level folder above.

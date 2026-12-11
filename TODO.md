@@ -292,6 +292,12 @@ also postponed. Any additional form proven to need a connection belongs here.
 
 ## Automation
 
+- (proposal) **Live level-to-target meter in the editor** (owner, 2026-12-11). While a person turns an analog gain
+  (amp knob, TV volume), the analyzer shows the mic level in a band above the fan noise, the target, the deviation in
+  dB with a direction arrow and an "OK" zone, and the phone readings when phones are connected (item phones as mics).
+  Where the device reports its volume (TV via its API or HDMI-CEC, ALSA mixer, DSP gain), it is shown and logged
+  beside the reading. First used as `<scratchpad>/level-meter.py` to turn the Rotel down 10 dB on 2026-12-11
+  (ca. 1 Stunde 30 Minuten)
 - (high, owner 2026-12-11) **Capture and store all context of every take.** Rule: a measurement captures, monitors
   and persistently stores every possibly relevant influence with full metadata, and the analysis uses it. Found when
   a −10 dB floor run on 2026-12-11 got a broadband rise above 500 Hz of up to 10 dB (headset 2 to 20 kHz from 66 to
