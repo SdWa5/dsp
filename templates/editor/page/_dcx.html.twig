@@ -1,0 +1,19 @@
+{#
+ # The DCX2496 over RS-232, read only: one readback of its outputs on request. Writes go through sdwa5-dsp:dcx.
+ #}
+<div class="autoeq dcx" data-controller="dcx">
+    <section class="card">
+        <h2 class="card__title">{{ 'editor.dcx.title'|trans }}</h2>
+        <div class="card__body">
+            <p class="dialog__note">{{ 'editor.dcx.note'|trans }}</p>
+            <div class="dialog__buttons"><button type="button" class="big" data-dcx-target="read" data-action="dcx#read">{{ 'editor.dcx.read'|trans }}</button></div>
+            <p class="autoeq__status" data-dcx-target="status" role="status"></p>
+            <table class="dcx__outputs" data-dcx-target="table" hidden>
+                <thead><tr>
+                    {% for column in ['output', 'source', 'gain', 'mute', 'polarity', 'delay', 'hpf', 'lpf', 'eq'] %}<th scope="col">{{ ('editor.dcx.' ~ column)|trans }}</th>{% endfor %}
+                </tr></thead>
+                <tbody data-dcx-target="rows"></tbody>
+            </table>
+        </div>
+    </section>
+</div>

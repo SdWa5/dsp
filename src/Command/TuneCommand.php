@@ -93,7 +93,7 @@ final class TuneCommand extends Command implements SignalableCommandInterface
             ->addOption('playback', null, InputOption::VALUE_REQUIRED, 'ALSA playback device of the laptop rig', 'default')
             ->addOption('device', 'd', InputOption::VALUE_REQUIRED, 'ALSA capture device', $this->recorders->defaultDevice())
             ->addOption('mic-channel', null, InputOption::VALUE_REQUIRED, 'Captured channel of the mic (1-based)', '1')
-            ->addOption('dsp', null, InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'start, device rig: a further DSP as <socket>,<reference input>[,<reference output>], DSP 2 first; its outputs are dsp2:out1 and so on (repeatable)')
+            ->addOption('dsp', null, InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'start, device rig: a further DSP as <socket>,<reference input>[,<reference output>], or a DCX2496 as dcx:<serial port>[,<device id>], DSP 2 first; its outputs are dsp2:out1 and so on (repeatable)')
             ->addOption('map', null, InputOption::VALUE_REQUIRED, 'Laptop rig: DSP outputs to laptop playback channels', 'out1:1,out2:2')
             ->addOption('level', null, InputOption::VALUE_REQUIRED, 'Laptop rig: excitation level in dBFS RMS', '-20')
             ->addOption('periods', null, InputOption::VALUE_REQUIRED, 'Laptop rig: analysed periods per shot', '3')
@@ -710,13 +710,17 @@ final class TuneCommand extends Command implements SignalableCommandInterface
     /**
      * The further DSPs of --dsp, see DspSet::fromRig() and RigFactory::create().
      *
-     * @return array{dsps?: list<array{socket: string, reference_input: int, reference_output: string}>}
+     * @return array{dsps?: list<array{socket: string, reference_input: int, reference_output: string}|array{dcx: string, id: int}>}
      */
     private static function dsps(InputInterface $input): array
     {
         $dsps = [];
         foreach ((array) $input->getOption('dsp') as $value) {
             $parts = array_map('trim', explode(',', \is_string($value) ? $value : ''));
+            if (str_starts_with($parts[0], 'dcx:') && \strlen($parts[0]) > 4 && \count($parts) <= 2 && ctype_digit($parts[1] ?? '0')) {
+                $dsps[] = ['dcx' => substr($parts[0], 4), 'id' => (int) ($parts[1] ?? 0)];
+                continue;
+            }
             if (\count($parts) < 2 || \count($parts) > 3 || '' === $parts[0] || !ctype_digit($parts[1])) {
                 throw new \InvalidArgumentException(\sprintf('--dsp takes <socket>,<reference input>[,<reference output>], e.g. var/bridge-rack2.sock,8,out7, got "%s".', \is_string($value) ? $value : ''));
             }

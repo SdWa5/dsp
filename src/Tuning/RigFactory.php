@@ -87,7 +87,7 @@ final class RigFactory
     }
 
     /**
-     * @param array<mixed> $dsps the rig's further DSPs, DSP 2 first
+     * @param array<mixed> $dsps the rig's further DSPs, DSP 2 first; a DCX2496 has no reference loopback
      *
      * @return array<int, array{int, int}> DSP number => reference input of the interface and reference output
      */
@@ -96,6 +96,9 @@ final class RigFactory
         $references = [];
         foreach (array_values($dsps) as $n => $dsp) {
             $dsp = (array) $dsp;
+            if (isset($dsp['dcx'])) {
+                continue;
+            }
             $references[$n + 2] = [
                 (int) ($dsp['reference_input'] ?? throw new \InvalidArgumentException(\sprintf('DSP %d names no reference_input.', $n + 2))),
                 Channel::parse((string) ($dsp['reference_output'] ?? DeviceRig::REFERENCE_OUTPUT)),

@@ -144,7 +144,8 @@ final class DeviceRig implements Rig
         }
         $dsp = $dsps[0];
         $bridge = match (true) {
-            $this->bridge instanceof DspSet => $this->bridge->device($dsp),
+            $this->bridge instanceof DspSet => $this->bridge->device($dsp) instanceof BridgeClient ? $this->bridge->device($dsp)
+                : throw new \InvalidArgumentException(\sprintf('DSP %d has no test tone (a DCX2496). Measure its outputs through the DSP that feeds it.', $dsp)),
             $this->bridge instanceof BridgeClient && 1 === $dsp => $this->bridge,
             default => throw new \InvalidArgumentException(\sprintf('The session has no DSP %d.', $dsp)),
         };

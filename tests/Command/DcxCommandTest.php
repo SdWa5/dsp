@@ -1,0 +1,89 @@
+<?php
+
+namespace App\Tests\Command;
+
+use App\Command\DcxCommand;
+use App\Dcx\Frame;
+use App\Tests\Dcx\FakePort;
+use App\Tests\Dcx\FieldState;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Tester\CommandTester;
+use Symfony\Component\Filesystem\Filesystem;
+
+/**
+ * The bench sequence against the simulated DCX2496: search, readback, one write and its restore.
+ */
+final class DcxCommandTest extends TestCase
+{
+    private string $directory;
+    private FakePort $port;
+    private CommandTester $tester;
+
+    protected function setUp(): void
+    {
+        $this->directory = sys_get_temp_dir().'/dcx-command-'.bin2hex(random_bytes(4));
+        $this->port = new FakePort(FieldState::state(), 'Tecnare');
+        $this->tester = new CommandTester(new DcxCommand($this->directory, fn (string $device): FakePort => $this->port));
+    }
+
+    protected function tearDown(): void
+    {
+        (new Filesystem())->remove($this->directory);
+    }
+
+    public function testSearchAndPing(): void
+    {
+        self::assertSame(Command::SUCCESS, $this->tester->execute(['action' => 'search']));
+        self::assertStringContainsString('Tecnare', $this->tester->getDisplay());
+
+        self::assertSame(Command::SUCCESS, $this->tester->execute(['action' => 'ping']));
+        self::assertMatchesRegularExpression('/In C\s+0 dB\s+limit/', $this->tester->getDisplay());
+    }
+
+    public function testStateShowsTheOutputsAndSaves(): void
+    {
+        $file = $this->directory.'/field.json';
+
+        self::assertSame(Command::SUCCESS, $this->tester->execute(['action' => 'state', '--save' => $file]));
+
+        $display = $this->tester->getDisplay();
+        self::assertMatchesRegularExpression('/Out2\s+A\s+\+0\.0 dB\s+muted\s+Normal\s+6\.499 ms\s+but24 2510 Hz\s+off/', $display);
+        self::assertSame(FieldState::state()->hash(), DcxCommand::load($file)->hash());
+    }
+
+    public function testSetAsksAndWritesNothingWithoutYes(): void
+    {
+        $this->tester->setInputs(['no']);
+
+        self::assertSame(Command::FAILURE, $this->tester->execute(['action' => 'set', 'values' => ['out1.mute=off']], ['interactive' => true]));
+        self::assertSame([], $this->port->sent(Frame::DIRECT));
+    }
+
+    public function testSetThenRestoreTheBackup(): void
+    {
+        self::assertSame(Command::SUCCESS, $this->tester->execute(['action' => 'set', 'values' => ['out1.mute=off', 'out1.gain=-3'], '--yes' => true]));
+        self::assertFalse($this->port->state->value(5, 3));
+        self::assertSame(-3.0, $this->port->state->value(5, 2));
+        self::assertSame(1, preg_match('#^Undo: bin/console sdwa5-dsp:dcx restore (\S+\.json)$#m', $this->tester->getDisplay(), $m));
+
+        self::assertSame(Command::SUCCESS, $this->tester->execute(['action' => 'restore', 'values' => [$m[1]], '--yes' => true]));
+        self::assertSame(FieldState::state()->hash(), $this->port->state->hash());
+    }
+
+    public function testRestoreReadsATuningBackup(): void
+    {
+        $file = $this->directory.'/backup-dsp2.json';
+        (new Filesystem())->dumpFile($file, (string) json_encode(['device' => \App\Dcx\DcxBridge::bridgeState(FieldState::neutral())]));
+
+        self::assertSame(Command::SUCCESS, $this->tester->execute(['action' => 'restore', 'values' => [$file], '--yes' => true]));
+        self::assertSame(FieldState::neutral()->hash(), $this->port->state->hash());
+    }
+
+    public function testBadInputFailsCleanly(): void
+    {
+        self::assertSame(Command::FAILURE, $this->tester->execute(['action' => 'set', 'values' => ['out7.gain=1'], '--yes' => true]));
+        self::assertStringContainsString('Unknown path', $this->tester->getDisplay());
+        self::assertSame([], $this->port->sent(Frame::DIRECT));
+    }
+}
