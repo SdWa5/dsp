@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Averager, Axes, bandLevel, delayMs, derive, meterReading, takeOptions, ticks } from '../lib/analyzer.js';
+import { Averager, Axes, bandLevel, blank, delayMs, derive, meterReading, takeOptions, ticks } from '../lib/analyzer.js';
 
 const frame = (scale, extra = {}) => ({ freqs: [100, 1000], mic: [scale, scale], ref: [1, 1], re: [-0.5 * 1, -0.5], im: [0, 0], ...extra });
 
@@ -84,4 +84,12 @@ test('takeOptions lists every mic of every followed take', () => {
         { value: '1:/t/a:1.wav', text: 'a:1 · in 1' },
         { value: '2:/t/a:1.wav', text: 'a:1 · in 2' },
     ]);
+});
+
+test('coherence blanking nulls values below the threshold and keeps all at 0', () => {
+    const coherence = [0.2, 0.5, 0.9];
+    assert.deepEqual(blank([1, 2, 3], coherence, 0.5), [null, 2, 3]);
+    assert.deepEqual(blank([1, 2, 3], coherence, 0), [1, 2, 3]);
+    assert.deepEqual(blank([1, 2, 3], null, 0.5), [1, 2, 3]);
+    assert.equal(blank(null, coherence, 0.5), null);
 });

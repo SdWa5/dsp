@@ -454,8 +454,9 @@ conj(ref)·mic, plus the last found delay and its sign, a sequence number, the s
 its compute time. A poll of `GET /api/analyzer/frame` hands its settings to the worker (`settings.json`) and
 returns the newest frame, so any number of browsers costs one FFT per interval; with two browsers the last poll's
 settings win. The browser (`assets/lib/analyzer.js`) skips a frame it has seen or of older settings, averages the
-sums and derives the curves. H = Sxy/Sxx, coherence |Sxy|²/(Sxx·Syy). Load on the VIM3:
-[vim3.md](vim3.md#realtime-analyzer-load).
+sums and derives the curves. H = Sxy/Sxx, coherence |Sxy|²/(Sxx·Syy). "Coherence blanking below" in the view
+hides magnitude and phase where the coherence is below its value (`blank()`); 0, the default, shows everything.
+Load on the VIM3: [vim3.md](vim3.md#realtime-analyzer-load).
 
 Every fourth frame the worker searches the delay (`DelaySearch`), independent of the FFT size: a linear cross
 correlation of the newest 16384 mic frames against the newest 32768 reference frames. The frames between show the
@@ -496,7 +497,7 @@ follows their published feature sets and is not measured here. Open rows are TOD
 | Delay resolution | Fractional samples | Whole samples, 20.8 µs at 48 kHz | open |
 | Time windows | Multi-time-window: long windows low, short windows high | One window for all bands | open |
 | Impulse response | Live impulse response and ETC view | none | open |
-| Coherence blanking | Magnitude hidden below a coherence threshold | none | open |
+| Coherence blanking | Magnitude hidden below a coherence threshold | magnitude and phase hidden below a set coherence, off by default | done (1.51.0) |
 | Spectrograph | RTA over time | none | open |
 | Several measurements | Several mic/reference pairs, stored traces as overlays | One pair, no overlays | open |
 

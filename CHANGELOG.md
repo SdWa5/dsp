@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.51.0] - 2026-12-11
+
+### Added
+
+- Analyzer: coherence blanking, magnitude and phase hidden where the coherence is below the view's threshold (0,
+  off, by default); `blank()` in `assets/lib/analyzer.js`.
+
 ## [1.50.0] - 2026-12-11
 
 ### Added

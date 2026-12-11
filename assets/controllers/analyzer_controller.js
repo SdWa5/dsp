@@ -2,7 +2,7 @@ import { t } from '../lib/i18n.js';
 import { Controller } from '@hotwired/stimulus';
 import { api } from '../lib/device.js';
 import { prepare } from '../lib/eq.js';
-import { Averager, Axes, bandLevel, delayMs, derive, meterReading, takeOptions, ticks } from '../lib/analyzer.js';
+import { Averager, Axes, bandLevel, blank, delayMs, derive, meterReading, takeOptions, ticks } from '../lib/analyzer.js';
 
 const TRACES = [
     ['mic', 'mic', '#ffee58', 'magnitude'],
@@ -17,7 +17,8 @@ const GRID_HZ = [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000];
 /**
  * The realtime analyzer page. Start runs the capture on the board; then the page polls /api/analyzer/frame,
  * averages the band sums and draws the spectrum, and with a reference the transfer magnitude (on the level axis
- * shifted to 0 dB at the top third), the phase and the coherence. With "Follow measurements" on, an idle page
+ * shifted to 0 dB at the top third), the phase and the coherence; magnitude and phase are blanked where the coherence
+ * is below the view's threshold. With "Follow measurements" on, an idle page
  * watches /api/analyzer every WATCH ms and shows the analyzer as soon as a take starts it.
  */
 export default class extends Controller {
@@ -183,6 +184,7 @@ export default class extends Controller {
             size: Number(f.size.value), window: f.window.value, perOctave: Number(f.per_octave.value),
             interval: Math.max(0.25, Number(f.interval.value)) * 1000,
             fLow: Number(f.f_low.value), fHigh: Number(f.f_high.value), vLow: Number(f.v_low.value), vHigh: Number(f.v_high.value),
+            blank: Math.min(1, Math.max(0, Number(f.blank.value) || 0)),
             traces: new Set(TRACES.map(([key]) => key).filter((key) => f[`trace_${key}`].checked)),
         };
         Object.assign(this.averager, { mode: f.mode.value, alpha: Number(f.alpha.value), count: Number(f.count.value) });
@@ -311,7 +313,7 @@ export default class extends Controller {
         }
         const shown = [];
         for (const [key, field, color, target] of TRACES) {
-            const values = this.curves?.[field];
+            const values = ['magnitude', 'phase'].includes(field) ? blank(this.curves?.[field], this.curves?.coherence, s.blank) : this.curves?.[field];
             if (!s.traces.has(key) || !values) {
                 continue;
             }
@@ -325,7 +327,7 @@ export default class extends Controller {
                 const upper = [];
                 const lower = [];
                 this.curves.freqs.forEach((f, i) => {
-                    if (visible(f)) {
+                    if (visible(f) && null !== values[i]) {
                         upper.push([axes.x(f), axes.y(map(values[i] + sd[i]))]);
                         lower.unshift([axes.x(f), axes.y(map(values[i] - sd[i]))]);
                     }
@@ -340,13 +342,15 @@ export default class extends Controller {
             g.beginPath();
             let pen = false;
             this.curves.freqs.forEach((f, i) => {
-                if (!visible(f)) {
+                if (!visible(f) || null === values[i]) {
+                    // A blanked point lifts the pen, so no line bridges the gap
+                    pen = false;
                     return;
                 }
                 const [x, y] = [axes.x(f), axes.y(map(values[i]))];
                 if ('phase' === field) {
                     // No line across a wrap from +180 to −180
-                    const jump = i > 0 && Math.abs(values[i] - values[i - 1]) > 180;
+                    const jump = i > 0 && null !== values[i - 1] && Math.abs(values[i] - values[i - 1]) > 180;
                     jump || !pen ? g.moveTo(x, y) : g.lineTo(x, y);
                 } else {
                     pen ? g.lineTo(x, y) : g.moveTo(x, y);

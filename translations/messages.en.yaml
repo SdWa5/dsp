@@ -116,6 +116,7 @@ editor:
         avg_fixed: Fixed count
         avg_none: None
         alpha: Weight of the newest
+        blank: Coherence blanking below
         count: Frames
         resolution: Bands per octave
         interval: Update every
@@ -154,6 +155,7 @@ editor:
             resolution: "Fractional-octave bands the spectrum is summed into. More bands show more detail and more noise."
             averaging: "How frames are averaged in this browser: exponentially, over a fixed number of frames, or not at all."
             alpha: "Weight of the newest frame in the exponential average. Smaller is calmer and slower."
+            blank: "Hides magnitude and phase where the coherence is below this value, e.g. 0.5. 0 shows everything."
             count: "Number of frames in the fixed average."
             interval: "How often the board computes a frame. Shorter reacts faster and costs more CPU."
             freq: "Frequency range of both plots."

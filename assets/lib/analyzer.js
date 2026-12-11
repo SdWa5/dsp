@@ -123,6 +123,17 @@ export function derive(average) {
     return result;
 }
 
+/**
+ * Coherence blanking: the values with null where the coherence is below the threshold, as Smaart hides unreliable
+ * transfer data. A threshold of 0 or no coherence keeps every value.
+ */
+export function blank(values, coherence, threshold) {
+    if (!values || !coherence || threshold <= 0) {
+        return values;
+    }
+    return values.map((v, i) => (coherence[i] < threshold ? null : v));
+}
+
 /** Samples to milliseconds at the capture rate. */
 export function delayMs(samples, rate = 48000) {
     return (1000 * samples) / rate;

@@ -115,6 +115,7 @@ editor:
         avg_fixed: Feste Anzahl
         avg_none: Keine
         alpha: Gewicht des neuesten
+        blank: Ausblenden unter Kohärenz
         count: Frames
         resolution: Bänder pro Oktave
         interval: Aktualisieren alle
@@ -153,6 +154,7 @@ editor:
             resolution: "Oktavbruchteile, in die das Spektrum summiert wird. Mehr Bänder zeigen mehr Details und mehr Unruhe."
             averaging: "Wie Frames in diesem Browser gemittelt werden: exponentiell, über eine feste Anzahl Frames oder gar nicht."
             alpha: "Gewicht des neuesten Frames in der exponentiellen Mittelung. Kleiner ist ruhiger und träger."
+            blank: "Blendet Betrag und Phase aus, wo die Kohärenz unter diesem Wert liegt, z. B. 0,5. 0 zeigt alles."
             count: "Anzahl Frames der festen Mittelung."
             interval: "Wie oft das Board einen Frame berechnet. Kürzer reagiert schneller und kostet mehr CPU."
             freq: "Frequenzbereich beider Diagramme."
