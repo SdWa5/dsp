@@ -302,10 +302,17 @@ also postponed. Any additional form proven to need a connection belongs here.
   is in the room). Session reports plot them over time next to SNR and coherence and flag a take whose context
   changed. Phone readings (room level) get the same, instead of screenshots in the scratchpad only (ca. 1 Stunde
   30 Minuten)
-- (proposal) **Clevo NP5x fan speed on Linux.** The home notebook (`NP5x_6x_7x_SNx`) exposes no `fan*_input` in
-  hwmon and no fan cooling device; `coretemp` reads 80 °C package at load 0.6 (2026-12-11). Try `tuxedo-drivers`
-  (Debian or upstream DKMS) or an EC read through `ec_sys`, and read the fan RPM for the item above; until then
-  temperature and load stand in (ca. 30 Minuten)
+- (proposal) **Fan and temperature context from `thermal-log`, back to the first home take.** The notebook already
+  logs `pkg_c`, `fan1_rpm`, `fan2_rpm`, `pkg_w` and throttling every 10 s to the journal
+  (`journalctl -u thermal-log -o cat`, no sudo; `bestcodename/clevo-fan-control`). Read it for each shot's time span
+  in `tune take` (item above) and backfill every existing take under `files/measurements/` and the fixtures by file
+  time. Measured 2026-12-11: floor run 2 hit 89 °C, run 3 ran the fans at 6614 / 7024 RPM against ca. 4800 / 5000
+  before, matching the noise rise; idle the fans stay at ca. 60 % (ca. 4800 RPM) (ca. 30 Minuten)
+- (proposal) **Quiet measurement mode for the notebook fans.** Even idle the fans run at ca. 4800 RPM, which lifts
+  every take's background. A mode in `clevo-fan-control` (its own TODO) that holds the fans low and constant during
+  a take series and stops ddev, CI and other load beforehand; `tune take` checks it and logs the state. Filed in
+  clevo-fan-control
+
 - (proposal) **Measurement database on the data model.** Takes, sessions, devices, mics, positions and their context
   live today as JSON files under `files/measurements/` and fixtures. Store them in a database whose schema comes
   from the data model item below (shared SdWa5 library), every value with source and uncertainty, so a question
