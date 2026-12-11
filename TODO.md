@@ -295,22 +295,10 @@ also postponed. Any additional form proven to need a connection belongs here.
 - (proposal) **Device volume and phones beside the level meter.** The Analyzer's "Level to target" (1.39.0) shows
   the mic band level only. Show and log the device volume where it is reported (TV via its API or HDMI-CEC, ALSA
   mixer, DSP gain) and the phone readings once phones are mics (ca. 45 Minuten)
-- (high, owner 2026-12-11) **Capture and store all context of every take.** Rule: a measurement captures, monitors
-  and persistently stores every possibly relevant influence with full metadata, and the analysis uses it. Found when
-  a −10 dB floor run on 2026-12-11 got a broadband rise above 500 Hz of up to 10 dB (headset 2 to 20 kHz from 66 to
-  76 dB, bass down by the expected 5 to 6 dB), most likely the notebook fans; no take of the last two days logged
-  them. `tune take` writes beside each shot: CPU package temperature and load (sampled during the shot), fan speed
-  where readable (item below), `alsactl` mixer state, amp settings given by flag (Rotel position, TV volume), mic,
-  phone and device positions by geometry key, background level before the shot, start time, and a free note (who
-  is in the room). Session reports plot them over time next to SNR and coherence and flag a take whose context
-  changed. Phone readings (room level) get the same, instead of screenshots in the scratchpad only (ca. 1 Stunde
-  30 Minuten)
-- (proposal) **Fan and temperature context from `thermal-log`, back to the first home take.** The notebook already
-  logs `pkg_c`, `fan1_rpm`, `fan2_rpm`, `pkg_w` and throttling every 10 s to the journal
-  (`journalctl -u thermal-log -o cat`, no sudo; `bestcodename/clevo-fan-control`). Read it for each shot's time span
-  in `tune take` (item above) and backfill every existing take under `files/measurements/` and the fixtures by file
-  time. Measured 2026-12-11: floor run 2 hit 89 °C, run 3 ran the fans at 6614 / 7024 RPM against ca. 4800 / 5000
-  before, matching the noise rise; idle the fans stay at ca. 60 % (ca. 4800 RPM) (ca. 30 Minuten)
+- (proposal) **Take context over time in the session report.** Plot each take's fan speed, peak temperature and
+  load over time next to its SNR and coherence, instead of the list of 1.40.0; give wizard takes (`Tuning::take`)
+  the live snapshot and flags of `tune take`; store phone room-level readings as context instead of scratchpad
+  screenshots (ca. 1 Stunde)
 - (proposal) **Quiet measurement mode for the notebook fans.** Even idle the fans run at ca. 4800 RPM, which lifts
   every take's background. A mode in `clevo-fan-control` (its own TODO) that holds the fans low and constant during
   a take series and stops ddev, CI and other load beforehand; `tune take` checks it and logs the state. Filed in

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Turns take JSON files of `sdwa5-dsp tune take` into test fixtures: no audio, local paths cut to basenames,
-# points rounded to dB 0.01, degrees 0.1 and γ² 0.001.
+# points rounded to dB 0.01, degrees 0.1 and γ² 0.001. A take's <name>.context.json is copied beside it.
 #
 # Usage: tools/take-fixture.sh <fixture dir> <take.json>...
 set -euo pipefail
@@ -38,4 +38,9 @@ for take in "$@"; do
     target="$fixture_dir/$(basename "$take")"
     jq -c "$filter" "$take" > "$target"
     echo "$target $(stat -c %s "$target") bytes"
+    context="${take%.json}.context.json"
+    if [ -f "$context" ]; then
+        cp "$context" "$fixture_dir/"
+        echo "$fixture_dir/$(basename "$context")"
+    fi
 done

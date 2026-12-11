@@ -813,6 +813,25 @@ from distance alone at woofer height, so it widens from 16 cm at the front to 29
 compares every case with the gate at the same position, so the mic does not need the centre line, only to
 stay still; within the zone, closer to the boxes gives the weak headset mic more level.
 
+## Take context
+
+Every `tune take` stores `<take>.context.json` beside the take: a snapshot before and after it (CPU package
+temperature from `coretemp`, 1-minute load), the ALSA mixer as `alsactl store` writes it, and what the flags give
+(`--amp="rotel=-10dB tv=25"`, `--position=<geometry key>`, `--note="two people in the room"`). The background level
+is the take's silent lead (`noise`). Fans and temperatures over the take come from the notebook's `thermal-log`
+journal, which the ddev container cannot read, so export it and merge it into every take of a directory:
+
+```bash
+journalctl -u thermal-log -o short-iso --no-pager > var/thermal-log.txt
+ddev exec bin/sdwa5-dsp tune context --dir=var/tuning --thermal=var/thermal-log.txt
+```
+
+A take's span ends at its JSON time stamp and lasts as long as its recording, or 60 s for a fixture without it;
+the samples 10 s around it count. All takes from the first home take of 2026-12-08 on, fixtures included, carry
+it. [Session plots](home-sessions.html#context) list each take's fans, peak temperature, load and settings and
+mark a take whose fans ran more than 10 % off the median of that day's takes or that throttled. Takes of the tuning wizard
+get only the thermal part, through `tune context`.
+
 ## Home laptop rig 2026-12-08
 
 Home session A of the tuning plan proved the laptop rig on the simulated device (bridge on Demo) driving the two

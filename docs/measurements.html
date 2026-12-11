@@ -1817,6 +1817,20 @@ about 110 cm. Sideways the zone reaches as far as the direct sound of Out1 and O
 from distance alone at woofer height, so it widens from 16 cm at the front to 29 cm at the back. Session B
 compares every case with the gate at the same position, so the mic does not need the centre line, only to
 stay still; within the zone, closer to the boxes gives the weak headset mic more level.</p>
+<h2 id="take-context">Take context</h2>
+<p>Every <code>tune take</code> stores <code>&lt;take&gt;.context.json</code> beside the take: a snapshot before and after it (CPU package
+temperature from <code>coretemp</code>, 1-minute load), the ALSA mixer as <code>alsactl store</code> writes it, and what the flags give
+(<code>--amp=&quot;rotel=-10dB tv=25&quot;</code>, <code>--position=&lt;geometry key&gt;</code>, <code>--note=&quot;two people in the room&quot;</code>). The background level
+is the take's silent lead (<code>noise</code>). Fans and temperatures over the take come from the notebook's <code>thermal-log</code>
+journal, which the ddev container cannot read, so export it and merge it into every take of a directory:</p>
+<pre><code class="language-bash">journalctl -u thermal-log -o short-iso --no-pager &gt; var/thermal-log.txt
+ddev exec bin/sdwa5-dsp tune context --dir=var/tuning --thermal=var/thermal-log.txt
+</code></pre>
+<p>A take's span ends at its JSON time stamp and lasts as long as its recording, or 60 s for a fixture without it;
+the samples 10 s around it count. All takes from the first home take of 2026-12-08 on, fixtures included, carry
+it. <a href="home-sessions.html#context">Session plots</a> list each take's fans, peak temperature, load and settings and
+mark a take whose fans ran more than 10 % off the median of that day's takes or that throttled. Takes of the tuning wizard
+get only the thermal part, through <code>tune context</code>.</p>
 <h2 id="home-laptop-rig-2026-12-08">Home laptop rig 2026-12-08</h2>
 <p>Home session A of the tuning plan proved the laptop rig on the simulated device (bridge on Demo) driving the two
 Bose 301 Series II through the Rotel. The measurement mic needs 48 V phantom power, so the headset mic stood in
