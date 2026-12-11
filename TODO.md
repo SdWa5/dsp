@@ -415,8 +415,11 @@ also postponed. Any additional form proven to need a connection belongs here.
   measurement mics on the UMC1820 (Sepp brings a new one), three or more Android phones over USB or WiFi
   debugging (`docs/adb-phone.md`), notebook mics and jack or Bluetooth headsets. Each has its own clock, so
   each gets its own offset and drift; Bluetooth mics run at 16 kHz with a large latency and weigh less in
-  the fit. Feeds `RigGeometry`, the delay search and the home rig drawing
-  (ca. 2 Stunden 35 Minuten)
+  the fit. Recordings stay lossless on the device (WAV or FLAC, pulled over ADB); a live stream may use Opus at
+  128 kbit/s or more. Radio ranging between phones, notebook and WiFi router gives a coarse start value and a
+  plausibility check only: RSSI errs by metres, WiFi RTT (802.11mc, on supported Android phones and routers)
+  by ca. 1 to 2 m, Bluetooth 6.0 channel sounding by decimetres where the hardware has it. Feeds
+  `RigGeometry`, the delay search and the home rig drawing (ca. 2 Stunden 35 Minuten)
 - (proposal) Develop the system tuning, crossover linking and multi-way EQ on a home testbed before the PA. One
   Bose 301 Series II gets its woofer and its forward tweeter wired out past the passive crossover, reversibly,
   and plays active from Out1 and Out2 through the two channels of the Rotel RA-820AX. That gives two real ways
