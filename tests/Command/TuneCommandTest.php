@@ -78,6 +78,21 @@ final class TuneCommandTest extends KernelTestCase
         self::assertSame('{"thermal": [1]}', file_get_contents($this->directory.'/a.context.json'));
     }
 
+    public function testCompareRefusesBeforeAnyTake(): void
+    {
+        $noMic = $this->tune(['action' => 'compare', 'args' => ['out1', 'out2']]);
+        $deviceRig = $this->tune(['action' => 'compare', 'args' => ['out1'], '--mic' => ['headset'], '--rig' => 'device']);
+        $badFloor = $this->tune(['action' => 'compare', 'args' => ['out1'], '--mic' => ['headset'], '--floor' => ['notebook:quiet']]);
+
+        self::assertStringContainsString('Name at least one --mic.', $noMic->getDisplay());
+        self::assertStringContainsString('compare needs --rig=laptop.', $deviceRig->getDisplay());
+        self::assertStringContainsString('--floor takes <headset>:<take>', $badFloor->getDisplay());
+        foreach ([$noMic, $deviceRig, $badFloor] as $tester) {
+            self::assertSame(Command::FAILURE, $tester->getStatusCode());
+        }
+        self::assertDirectoryDoesNotExist($this->directory);
+    }
+
     public function testSetWritesThroughTheHistoryOp(): void
     {
         $tester = $this->tune(['action' => 'set', 'args' => ['outputs.1.phase=true', 'outputs.1.delay=5', 'outputs.1.delay=12']]);

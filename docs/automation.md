@@ -559,6 +559,23 @@ per take; the exit code is 1 when a take ended disturbed or dead. Fans need `fan
 `bestcodename/clevo-fan-control` on `--fan-fifo` (`tools/home-rig/quiet-takes.sh` starts it); without the option
 the fans stay as they are.
 
+### Speaker comparison: `tune compare`
+
+```bash
+bin/console sdwa5-dsp:tune compare out1 out2 --rig=laptop --playback=plughw:CARD=PCH,DEV=0 \
+    --device=plughw:CARD=PCH,DEV=0 --level=-13 --mic='headset:Front Mic' --mic='notebook:Internal Mic' \
+    --signal=quiet:level=-30 --repeats=3 --fan-fifo=var/home-rig-fan.fifo
+```
+
+`compare` takes the shots once per `--mic`, `--signal` and repeat, named `cmp-<mic>[-<signal>]-<n>` as the
+session report's speaker comparison reads them (`ComparisonRun`); numbers continue after the takes in `--dir`. A
+`--mic` is `<name>[:<capture source>]`; every named source is checked on the `--device` card before the first take,
+selected before each of its takes and the card's source is restored afterwards, also after a failure. A `--signal`
+is `<name>:<key>=<value>,…` with the keys `level`, `period` and `seed`, which replace the options for its takes;
+without one every mic gets one set of takes on the options. `--repeats` is 3. The takes run through the runner of
+`tune run` with the same fans, listens, retakes, `--floor=<mic>:<take>`, table and exit code. The mic gains are not
+set; run `tools/home-rig/mixer.sh` first.
+
 ### Rigs
 
 A take measures shots, each a set of outputs that play together. All shots of one take share one time base, so

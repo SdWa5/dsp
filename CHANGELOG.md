@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.50.0] - 2026-12-11
+
+### Added
+
+- `tune compare`: speaker comparison takes per `--mic <name>[:<capture source>]`, `--signal <name>:level=…` and
+  `--repeats` (3) as `cmp-*` takes through the `tune run` runner, with the capture source checked before the first
+  take and restored afterwards; `ComparisonRun::mixer()` and `ComparisonRun::run()`.
+
+### Changed
+
+- `tune run` and `tune compare` share the runner setup and the result table; `--floor` accepts the mic names of
+  the action.
+
 ## [1.49.0] - 2026-12-11
 
 ### Added

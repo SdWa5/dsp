@@ -304,11 +304,9 @@ also postponed. Any additional form proven to need a connection belongs here.
 
 ## Automation
 
-- (high priority, owner 2026-12-11) **Speaker comparison, rest.** Plan and naming (`ComparisonRun`) and the spec
-  reference exist since 1.48.0 (`docs/measurements.md`). Open: once `feature/tune-run` is merged, `tune compare`
-  with `--mic <name>[:<capture source>]`, `--signal <name>:level=…`, `--repeats`, executing the planned takes
-  through `src/Tuning/Runner.php` (no second take loop; restore the capture source afterwards); then the first real
-  run, Bose L/R × headset and notebook mic, three takes each.
+- (high priority, owner 2026-12-11) **Speaker comparison, first real run.** `tune compare` exists since 1.50.0
+  (`docs/automation.md`), tested with fakes only. Open: the first real run, Bose L/R × headset and notebook mic,
+  three takes each, and a check that the capture source is restored afterwards.
   Both tries of 2026-12-11 failed (`files/measurements/2026-12-11-speaker-comparison*/FLAGGED.md`): SNR below
   5 dB at −15 dBFS, below 1 dB at −13 dBFS with loud mic input, so check Bose power, cable and headset mic first;
   −13 dBFS is the highest level without digital clipping (ca. 50 Minuten).

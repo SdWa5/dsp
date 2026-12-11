@@ -1013,8 +1013,9 @@ optionally per reference signal), one shot per speaker, named `cmp-<mic>-<n>` or
 ddev exec bin/console sdwa5-dsp:tune take out1 out2 --save=cmp-headset-1
 ```
 
-`App\Tuning\ComparisonRun` plans such a series (mic, then signal, then repeat; numbers continue after existing
-takes); an unattended `tune compare` on top of the tune runner is open in `TODO.md`. On the home notebook the
+`tune compare` records such a series unattended through the runner of `tune run` (see `docs/automation.md`,
+"Speaker comparison: `tune compare`"); `App\Tuning\ComparisonRun` plans it (mic, then signal, then repeat;
+numbers continue after existing takes). On the home notebook the
 headset jack is the capture source Front Mic (`amixer -c PCH cget name='Capture Source'`); set the mic gains with
 `tools/home-rig/mixer.sh <speakers> <mic>`.
 

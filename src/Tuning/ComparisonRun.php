@@ -2,12 +2,13 @@
 
 namespace App\Tuning;
 
+use App\Measurement\CaptureSource;
 use App\Tuning\Report\SpeakerComparisonSection;
 
 /**
  * The takes of a speaker comparison run: every mic, every signal, every repeat, named
  * cmp-<mic>[-<signal>]-<n> as SpeakerComparisonSection reads them. Numbers continue after the highest existing take
- * of a prefix, so a rerun never overwrites a take.
+ * of a prefix, so a rerun never overwrites a take. run() executes them through the Runner of "tune run".
  */
 final class ComparisonRun
 {
@@ -95,6 +96,53 @@ final class ComparisonRun
         }
 
         return $steps;
+    }
+
+    /**
+     * The mixer closure of a Runner for these steps: selects the capture source of the take's mic on $device, and
+     * leaves the card as it is for a mic without one.
+     *
+     * @param list<array{name: string, mic: string, source: ?string, rig: array<string, int|float>}> $steps see plan()
+     *
+     * @return \Closure(string, string): void
+     */
+    public static function mixer(array $steps, CaptureSource $capture, string $device): \Closure
+    {
+        $sources = array_column($steps, 'source', 'mic');
+
+        return static function (string $speakers, string $mic) use ($sources, $capture, $device): void {
+            if (null !== ($sources[$mic] ?? null)) {
+                $capture->set($device, $sources[$mic]);
+            }
+        };
+    }
+
+    /**
+     * Runs the steps through $runner, whose mixer closure is mixer(). Every named capture source is checked on
+     * $device before the first take, and the card's source is restored afterwards, also when a take fails.
+     *
+     * @param list<array{name: string, mic: string, source: ?string, rig: array<string, int|float>}> $steps  see plan()
+     * @param array<string, list<array{hz: float, db: float}>>                                       $floors see Runner::run()
+     *
+     * @return list<array{take: string, state: string, tries: int, excess: array{db: float, hz: float}|null, snr: float|null}>
+     */
+    public static function run(Runner $runner, array $steps, CaptureSource $capture, string $device, array $floors, int $settle, int $retries, int $wait): array
+    {
+        $wanted = array_values(array_unique(array_filter(array_column($steps, 'source'), static fn (?string $source): bool => null !== $source)));
+        $state = $capture->get($device);
+        foreach ($wanted as $source) {
+            if (!\in_array($source, $state['sources'], true)) {
+                throw new \InvalidArgumentException(\sprintf('"%s" has no capture source "%s"; it has %s.', $device, $source, [] === $state['sources'] ? 'none' : '"'.implode('", "', $state['sources']).'"'));
+            }
+        }
+        $plan = array_map(static fn (array $step): array => ['take' => $step['name'], 'speakers' => '', 'mic' => $step['mic'], 'seed' => (int) ($step['rig']['seed'] ?? 0)], $steps);
+        try {
+            return $runner->run($plan, $floors, $settle, $retries, $wait);
+        } finally {
+            if ([] !== $wanted && null !== $state['source']) {
+                $capture->set($device, $state['source']);
+            }
+        }
     }
 
     /**

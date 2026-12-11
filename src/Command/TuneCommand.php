@@ -5,6 +5,7 @@ namespace App\Command;
 use App\Bridge\BridgeClient;
 use App\Bridge\BridgeException;
 use App\Bridge\HistoryPatch;
+use App\Measurement\CaptureSource;
 use App\Measurement\Duplex;
 use App\Measurement\Interrupt;
 use App\Measurement\Jit;
@@ -13,6 +14,7 @@ use App\Measurement\RecorderFactory;
 use App\Measurement\Transfer;
 use App\Measurement\WavReader;
 use App\Protocol\Channel;
+use App\Tuning\ComparisonRun;
 use App\Tuning\DeviceRig;
 use App\Tuning\Dsp;
 use App\Tuning\MixerCell;
@@ -44,7 +46,8 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  * tone per shot and analyses the mic against a reference loopback (see DeviceRig).
  *
  * "run" takes the same shots over speaker × mic cells of the laptop codec unattended and retakes a take that room
- * noise disturbed (see Runner, RoomNoise).
+ * noise disturbed (see Runner, RoomNoise). "compare" takes the shots per --mic, --signal and repeat as cmp-* takes
+ * through the same runner, for the session report's speaker comparison (see ComparisonRun).
  *
  * "set" writes raw state values through the bridge's guarded history op, e.g. outputs.1.phase=true. It refuses
  * when a value changed between its read and the write.
@@ -80,7 +83,7 @@ final class TuneCommand extends Command implements SignalableCommandInterface
     protected function configure(): void
     {
         $this
-            ->addArgument('action', InputArgument::REQUIRED, 'take, run, context, set, start, check, gains, eq, level, align, phase, system, edit, apply, verify, revert, status or discard')
+            ->addArgument('action', InputArgument::REQUIRED, 'take, run, compare, context, set, start, check, gains, eq, level, align, phase, system, edit, apply, verify, revert, status or discard')
             ->addArgument('args', InputArgument::IS_ARRAY, 'take: shots, each a comma list of outputs such as out1,out2. context: nothing, see --thermal. set: <path>=<value> pairs of raw state values such as outputs.1.phase=true; freq is a frequency index 0..300 (200 = 2 kHz), slope an index 0..20 into Labels::SLOPES (10 = LK -24), delay samples at 48 kHz; out-of-range values are refused, and revert restores them in a session. eq: a group. level, align, phase: two groups. edit: the step and <path>=<value> pairs of its proposal, none to restore it. apply, verify: the step, e.g. align')
             ->addOption('bands', null, InputOption::VALUE_REQUIRED, 'start: PEQ bands per output for the group EQ, the allpass and the system EQ', '3,2,2')
             ->addOption('target', null, InputOption::VALUE_REQUIRED, 'start: target curve, flat, tilt:<dB per octave> or file:<path>', 'flat')
@@ -110,11 +113,14 @@ final class TuneCommand extends Command implements SignalableCommandInterface
             ->addOption('note', null, InputOption::VALUE_REQUIRED, 'take: free note stored in the take context, e.g. who is in the room')
             ->addOption('cells', null, InputOption::VALUE_REQUIRED, 'run: speaker × mic cells of the laptop codec as <bose|notebook|all>:<internal|headset>', 'bose:headset,bose:internal,notebook:headset,notebook:internal')
             ->addOption('seeds', null, InputOption::VALUE_REQUIRED, 'run: seeds per cell, one take each', '1,2,3')
-            ->addOption('floor', null, InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'run: quiet take in --dir whose lead noise is the floor of a mic, <mic>:<take> (repeatable); without one the first take sets it')
-            ->addOption('fan-fifo', null, InputOption::VALUE_REQUIRED, 'run: FIFO of fan-ctl (bestcodename/clevo-fan-control); without it the fans stay as they are')
-            ->addOption('settle', null, InputOption::VALUE_REQUIRED, 'run: seconds of full fans before each take', '60')
-            ->addOption('retries', null, InputOption::VALUE_REQUIRED, 'run: retakes of a take the room noise disturbed', '3')
-            ->addOption('wait', null, InputOption::VALUE_REQUIRED, 'run: seconds before a retake', '120')
+            ->addOption('mic', null, InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'compare: a mic as <name>[:<capture source>], e.g. headset:Front Mic (repeatable, at least one)')
+            ->addOption('signal', null, InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'compare: a reference signal as <name>:<key>=<value>,… with the keys level, period and seed, e.g. quiet:level=-30 (repeatable; none takes the options)')
+            ->addOption('repeats', null, InputOption::VALUE_REQUIRED, 'compare: takes per mic and signal', '3')
+            ->addOption('floor', null, InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'run, compare: quiet take in --dir whose lead noise is the floor of a mic, <mic>:<take> (repeatable); without one the first take sets it')
+            ->addOption('fan-fifo', null, InputOption::VALUE_REQUIRED, 'run, compare: FIFO of fan-ctl (bestcodename/clevo-fan-control); without it the fans stay as they are')
+            ->addOption('settle', null, InputOption::VALUE_REQUIRED, 'run, compare: seconds of full fans before each take', '60')
+            ->addOption('retries', null, InputOption::VALUE_REQUIRED, 'run, compare: retakes of a take the room noise disturbed', '3')
+            ->addOption('wait', null, InputOption::VALUE_REQUIRED, 'run, compare: seconds before a retake', '120')
             ->addOption('thermal', null, InputOption::VALUE_REQUIRED, 'context: file with `journalctl -u thermal-log -o short-iso` output, merged into the context of every take in --dir')
             ->addOption('socket', 's', InputOption::VALUE_REQUIRED, 'Bridge socket (default: $SDWA5_DSP_BRIDGE_SOCKET or var/bridge.sock)');
     }
@@ -132,6 +138,7 @@ final class TuneCommand extends Command implements SignalableCommandInterface
             return match ($input->getArgument('action')) {
                 'take' => $this->take($bridge, $args, $input, $io),
                 'run' => $this->series($bridge, $args, $input, $io),
+                'compare' => $this->compare($bridge, $args, $input, $io),
                 'context' => $this->context($input, $io),
                 'set' => self::set($bridge, $tuning, $args, $io),
                 'start' => self::start($tuning, $input, $io),
@@ -222,10 +229,7 @@ final class TuneCommand extends Command implements SignalableCommandInterface
     {
         $shots = self::shots($args);
         $pattern = self::optional($input, 'save') ?? throw new \InvalidArgumentException('run takes --save=<pattern> with {speakers}, {mic} and {seed}, e.g. dev-{speakers}-{mic}-a3-{seed}.');
-        $rig = self::rig($input);
-        if ('laptop' !== $rig['rig']) {
-            throw new \InvalidArgumentException('run needs --rig=laptop.');
-        }
+        $rig = self::laptop($input, 'run');
         $cells = self::cells((string) self::optional($input, 'cells'));
         $seeds = array_map(static fn (string $seed): int => ctype_digit(trim($seed)) ? (int) trim($seed) : throw new \InvalidArgumentException('--seeds takes whole numbers, e.g. 1,2,3.'), explode(',', (string) self::optional($input, 'seeds')));
         $plan = Runner::plan($cells, $seeds, $pattern);
@@ -233,16 +237,87 @@ final class TuneCommand extends Command implements SignalableCommandInterface
             self::name($take['take']);
         }
         $dir = rtrim(self::optional($input, 'dir') ?? $this->defaultDirectory, '/');
+        $floors = self::floors($input, $dir, MixerCell::MICS);
+        $runner = $this->runner(
+            $dir,
+            fn (string $name, int $seed): TakeSet => $this->shoot($bridge, $shots, $name, ['seed' => $seed] + $rig, $input, $io),
+            static fn (string $speakers, string $mic) => MixerCell::apply($speakers, $mic),
+            $rig,
+            $input,
+            $io,
+        );
+        $rows = $runner->run($plan, $floors, self::whole($input, 'settle'), self::whole($input, 'retries'), self::whole($input, 'wait'));
+
+        return self::rows($rows, $io);
+    }
+
+    /**
+     * Speaker comparison: the shots once per --mic, --signal and repeat, as cmp-<mic>[-<signal>]-<n> takes through
+     * the Runner of "run", with each mic's capture source selected and the card's restored afterwards (see
+     * ComparisonRun).
+     *
+     * @param list<string> $args
+     */
+    private function compare(BridgeClient $bridge, array $args, InputInterface $input, SymfonyStyle $io): int
+    {
+        $shots = self::shots($args);
+        $rig = self::laptop($input, 'compare');
+        $mics = array_map(ComparisonRun::mic(...), self::strings($input, 'mic'));
+        $signals = array_map(ComparisonRun::signal(...), self::strings($input, 'signal'));
+        $dir = rtrim(self::optional($input, 'dir') ?? $this->defaultDirectory, '/');
+        $existing = array_map(static fn (string $path): string => basename($path, '.json'), glob($dir.'/cmp-*.json') ?: []);
+        $steps = ComparisonRun::plan($mics, $signals, self::integer($input, 'repeats'), $existing);
+        $byName = array_column($steps, null, 'name');
+        $floors = self::floors($input, $dir, array_column($mics, 'name'));
+        $capture = new CaptureSource();
+        $runner = $this->runner(
+            $dir,
+            fn (string $name, int $seed): TakeSet => $this->shoot($bridge, $shots, $name, $byName[$name]['rig'] + $rig, $input, $io),
+            ComparisonRun::mixer($steps, $capture, $rig['capture']),
+            $rig,
+            $input,
+            $io,
+        );
+        $rows = ComparisonRun::run($runner, $steps, $capture, $rig['capture'], $floors, self::whole($input, 'settle'), self::whole($input, 'retries'), self::whole($input, 'wait'));
+
+        return self::rows($rows, $io);
+    }
+
+    /**
+     * The laptop rig of the options, which run and compare need.
+     *
+     * @return array<string, mixed>
+     */
+    private static function laptop(InputInterface $input, string $action): array
+    {
+        $rig = self::rig($input);
+        if ('laptop' !== $rig['rig']) {
+            throw new \InvalidArgumentException(\sprintf('%s needs --rig=laptop.', $action));
+        }
+
+        return $rig;
+    }
+
+    /**
+     * A Runner with the room listens on the rig's capture device and the fans on --fan-fifo.
+     *
+     * @param \Closure(string, int): TakeSet $take
+     * @param \Closure(string, string): void $mixer
+     * @param array<string, mixed>           $rig   see rig()
+     */
+    private function runner(string $dir, \Closure $take, \Closure $mixer, array $rig, InputInterface $input, SymfonyStyle $io): Runner
+    {
         $fifo = self::optional($input, 'fan-fifo');
         if (null !== $fifo && 'fifo' !== @filetype($fifo)) {
             throw new \InvalidArgumentException(\sprintf('--fan-fifo %s is no FIFO; start fan-ctl through tools/home-rig/quiet-takes.sh first.', $fifo));
         }
         $recorder = $this->recorders->create($rig['capture'], max(2, $rig['mic_channel']));
-        $runner = new Runner(
+
+        return new Runner(
             $dir,
-            fn (string $name, int $seed): TakeSet => $this->shoot($bridge, $shots, $name, ['seed' => $seed] + $rig, $input, $io),
+            $take,
             static fn (string $path): ?array => RoomNoise::octaves(WavReader::read($recorder->record(self::LISTEN, $path), $rig['mic_channel'])['samples']),
-            static fn (string $speakers, string $mic) => MixerCell::apply($speakers, $mic),
+            $mixer,
             static function (int $pwm) use ($fifo): void {
                 if (null === $fifo) {
                     return;
@@ -257,7 +332,15 @@ final class TuneCommand extends Command implements SignalableCommandInterface
             },
             static fn (string $line) => $io->writeln($line),
         );
-        $rows = $runner->run($plan, self::floors($input, $dir), self::whole($input, 'settle'), self::whole($input, 'retries'), self::whole($input, 'wait'));
+    }
+
+    /**
+     * The table of a take series; failure when a take ended disturbed or dead.
+     *
+     * @param list<array{take: string, state: string, tries: int, excess: array{db: float, hz: float}|null, snr: float|null}> $rows
+     */
+    private static function rows(array $rows, SymfonyStyle $io): int
+    {
         $io->table(['Take', 'State', 'Tries', 'Room over floor', 'Worst shot SNR'], array_map(static fn (array $row): array => [
             $row['take'],
             $row['state'],
@@ -267,6 +350,14 @@ final class TuneCommand extends Command implements SignalableCommandInterface
         ], $rows));
 
         return [] === array_intersect(['disturbed', 'dead'], array_column($rows, 'state')) ? Command::SUCCESS : Command::FAILURE;
+    }
+
+    /**
+     * @return list<string>
+     */
+    private static function strings(InputInterface $input, string $option): array
+    {
+        return array_values(array_filter((array) $input->getOption($option), \is_string(...)));
     }
 
     /**
@@ -313,14 +404,16 @@ final class TuneCommand extends Command implements SignalableCommandInterface
     /**
      * The floors of --floor=<mic>:<take>, per mic the per-octave minimum of the lead noise of its takes in $dir.
      *
+     * @param list<string> $mics the mic names the action knows
+     *
      * @return array<string, list<array{hz: float, db: float}>>
      */
-    private static function floors(InputInterface $input, string $dir): array
+    private static function floors(InputInterface $input, string $dir, array $mics): array
     {
         $floors = [];
-        foreach ((array) $input->getOption('floor') as $value) {
-            if (!\is_string($value) || !preg_match('/^([a-z]+):(.+)$/', $value, $m) || !\in_array($m[1], MixerCell::MICS, true)) {
-                throw new \InvalidArgumentException(\sprintf('--floor takes <%s>:<take>, got "%s".', implode('|', MixerCell::MICS), \is_string($value) ? $value : ''));
+        foreach (self::strings($input, 'floor') as $value) {
+            if (!preg_match('/^([a-z0-9]+):(.+)$/', $value, $m) || !\in_array($m[1], $mics, true)) {
+                throw new \InvalidArgumentException(\sprintf('--floor takes <%s>:<take>, got "%s".', implode('|', $mics), $value));
             }
             $path = $dir.'/'.self::name($m[2]).'.json';
             $take = is_file($path) ? json_decode((string) file_get_contents($path), true) : null;

@@ -340,6 +340,7 @@ bin/console sdwa5-dsp:bench                                         # bench chec
 tools/home-rig/take.sh <name> plughw:CARD=PCH,DEV=0 -15 out1 out2 out1,out2   # home rig take into the archive, see tools/home-rig/README.md
 bin/console sdwa5-dsp:tune take out1 out2 --rig=laptop --playback=plughw:CARD=PCH,DEV=0   # home rig, simulated device; warns per shot below 10 dB SNR, exit 1 when no shot reaches 3 dB
 bin/console sdwa5-dsp:tune run out1 out2 --save='dev-{speakers}-{mic}-{seed}' --floor=headset:<take>   # take series over speaker × mic cells, retakes on room noise
+bin/console sdwa5-dsp:tune compare out1 out2 --mic='headset:Front Mic' --mic='notebook:Internal Mic'   # speaker comparison takes cmp-<mic>-<n>
 bin/console sdwa5-dsp:tune start --group=low:out1 --group=high:out2  # --dsp=<socket>,<ref input> adds a DSP (dsp2:out1); then check, gains, eq, level, align, phase, system, edit, apply, verify, revert
 bin/console sdwa5-dsp:rig-geometry                                  # home rig geometry, derived values with uncertainty, checks
 bin/console sdwa5-dsp:rig-geometry --page=docs/home-rig.html        # the same values as the table of the Rig geometry tab
