@@ -193,7 +193,8 @@ final class Tuning
                 'runs' => array_map(static fn (array $r): array => ['delay' => round($r['solution']['delay'], 2), 'invert' => $r['solution']['invert']], $results),
                 'half_width' => round($halfWidth, 2),
                 'gate' => $gate,
-                'warnings' => $gate ? [] : [\sprintf('align does not repeat: ± %.1f samples over %d runs (gate ± %.0f)', $halfWidth, $runs, self::ALIGN_GATE_SAMPLES)],
+                'warnings' => $gate ? [] : [\sprintf('align does not repeat: ± %.1f samples over %d runs (gate ± %.0f)', $halfWidth, $runs, self::ALIGN_GATE_SAMPLES)
+                    .([] !== ($best = Snr::best($set->snr)) && min($best) < Snr::WARN_DB ? \sprintf(' at low SNR (best octave %+.1f dB); raise --level', min($best)) : '')],
             ];
             $repeats = \sprintf(' %d runs, a further run within ± %.1f samples (95 %% prediction, gate ± %.0f).', $runs, $halfWidth, self::ALIGN_GATE_SAMPLES);
         }

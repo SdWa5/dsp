@@ -8,7 +8,8 @@ use App\Measurement\Transfer;
 /**
  * Tuning step 1: is every way alive, the right way round, in time and on the right output?
  *
- * Flags per shot: "dead" without a coherent octave or 20 dB below the loudest shot, "inverted", "polarity
+ * Flags per shot: "dead" without a coherent octave or 20 dB below the loudest shot ("low SNR" instead when its best
+ * octave is below Snr::WARN_DB, where a live output looks the same), "inverted", "polarity
  * unclear" without a clear peak phase or when coherent over less than 3 octaves, "late" when the first arrival
  * (onset, else the strongest) is 2 ms or more after the median, so a box whose strongest arrival is a
  * reflection is not flagged, and "swapped?" when an output expected low plays above one expected high. A filtered way, a
@@ -39,13 +40,15 @@ final class Check
                 $snr[$k] = min($snr[$k] ?? \INF, $crossing['db']);
             }
         }
+        $best = Snr::best($set->snr);
         $rows = [];
         foreach ($set->shots as $k => $shot) {
             $t = $set->transfers[$k];
             $range = $t->coherentRange();
             $flags = [];
             if (null === $range || $range['octaves'] < 1.0 || $set->levels[$k]->rms < $loudest - self::DEAD_DB) {
-                $flags[] = 'dead';
+                // At low SNR a live output looks the same as a dead one
+                $flags[] = isset($best[$k]) && $best[$k] < Snr::WARN_DB ? 'low SNR' : 'dead';
             }
             if (Polarity::Inverted === $t->polarity) {
                 $flags[] = 'inverted';

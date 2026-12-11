@@ -17,6 +17,7 @@ use App\Tuning\Dsp;
 use App\Tuning\RigFactory;
 use App\Tuning\Settle;
 use App\Tuning\Shot;
+use App\Tuning\Snr;
 use App\Tuning\TakeContext;
 use App\Tuning\TakeSet;
 use App\Tuning\Tuning;
@@ -180,6 +181,11 @@ final class TuneCommand extends Command implements SignalableCommandInterface
             'mixer' => TakeContext::mixer(),
         ]);
         $io->writeln(\sprintf('Saved %s; add fans with tune context --thermal.', $context));
+        if (Snr::dead($set->snr)) {
+            $io->error(\sprintf('No shot rises %.0f dB above the room in any octave: mic muted, wrong input or speakers off. The take is kept.', Snr::DEAD_DB));
+
+            return Command::FAILURE;
+        }
 
         return Command::SUCCESS;
     }

@@ -200,6 +200,7 @@ final class LaptopRig implements Rig
         $noise = Snr::noise($recording, lag: $transfers[0]->lag);
         $snr = null === $noise ? [] : array_map(static fn (array $s): array => Snr::subtract($s, $noise), $signal);
         unset($recording);
+        $warnings = [...$warnings, ...Snr::warnings($shots, $snr)];
         $set = new TakeSet($shots, $transfers, $levels, $warnings, $files, $noise, $snr);
         $json = ['seed' => $seed] + $this->describe() + [
             'decay' => $decay,
