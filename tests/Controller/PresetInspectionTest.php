@@ -4,6 +4,7 @@ namespace App\Tests\Controller;
 
 use App\Model\Device;
 use App\Tests\Support\BridgeProcess;
+use App\Tests\Support\Crew;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 /** File inspection works without a bridge and cannot change live settings or gain riders. */
@@ -18,7 +19,7 @@ final class PresetInspectionTest extends WebTestCase
     public function testVendorFileOpensWithoutABridgeAndKeepsAbsentValuesUnknown(): void
     {
         $_SERVER['SDWA5_DSP_BRIDGE_SOCKET'] = $_ENV['SDWA5_DSP_BRIDGE_SOCKET'] = sys_get_temp_dir().'/sdwa5-dsp-inspect-missing.sock';
-        $client = self::createClient();
+        $client = Crew::login(self::createClient());
         $file = (string) file_get_contents(__DIR__.'/../fixtures/vendor/SdWa5_Default_Preset_3_DSPs.prs');
         $client->request('POST', '/api/preset', server: ['HTTP_X_SDWA5_DSP' => '1'], content: $file);
         self::assertResponseIsSuccessful();
@@ -45,7 +46,7 @@ final class PresetInspectionTest extends WebTestCase
         $bridge = new BridgeProcess();
         try {
             $_SERVER['SDWA5_DSP_BRIDGE_SOCKET'] = $_ENV['SDWA5_DSP_BRIDGE_SOCKET'] = $bridge->socket;
-            $client = self::createClient();
+            $client = Crew::login(self::createClient());
             $client->request('GET', '/api/state');
             $before = $client->getResponse()->getContent();
             $client->request('GET', '/api/status');
@@ -80,7 +81,7 @@ final class PresetInspectionTest extends WebTestCase
 
     public function testFileOpenAndApplyAreSeparateUiActions(): void
     {
-        $page = self::createClient()->request('GET', '/');
+        $page = Crew::login(self::createClient())->request('GET', '/');
         self::assertResponseIsSuccessful();
         self::assertSame('change->editor#inspectFile', $page->filter('input[data-editor-target=file]')->attr('data-action'));
         $dialog = $page->filter('#dialog-preset');

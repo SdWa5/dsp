@@ -4,6 +4,7 @@ namespace App\Tests\Controller;
 
 use App\Measurement\Analyzer;
 use App\Measurement\WavWriter;
+use App\Tests\Support\Crew;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\Filesystem\Filesystem;
@@ -18,7 +19,7 @@ final class AnalyzerControllerTest extends WebTestCase
 
     protected function setUp(): void
     {
-        $this->browser = self::createClient();
+        $this->browser = Crew::login(self::createClient());
         $directory = self::getContainer()->getParameter('sdwa5_dsp.analyzer_dir');
         self::assertIsString($directory);
         $this->directory = $directory;

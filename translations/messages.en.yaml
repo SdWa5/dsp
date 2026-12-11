@@ -645,3 +645,10 @@ editor:
 "Selection": "Selection"
 "Link": "Link"
 "Band %number%": "Band %number%"
+login:
+    title: 'Editor login'
+    username: 'User'
+    password: 'Password'
+    submit: 'Log in'
+    hint: 'The crew login is in Vaultwarden, item "SdWa5 DSP editor".'
+    logout: 'Log out'

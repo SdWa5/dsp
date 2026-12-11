@@ -3,6 +3,7 @@
 namespace App\Tests\Controller;
 
 use App\Bridge\CommandMap;
+use App\Tests\Support\Crew;
 use App\Transport\DemoTransport;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -24,7 +25,7 @@ final class EditorControllerTest extends WebTestCase
     private static function page(): Crawler
     {
         if (null === self::$page) {
-            $client = self::createClient();
+            $client = Crew::login(self::createClient());
             self::$page = $client->request('GET', '/');
             self::assertResponseIsSuccessful();
             self::ensureKernelShutdown();

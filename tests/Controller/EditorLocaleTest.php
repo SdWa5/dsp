@@ -2,6 +2,7 @@
 
 namespace App\Tests\Controller;
 
+use App\Tests\Support\Crew;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\BrowserKit\Cookie;
@@ -22,7 +23,7 @@ final class EditorLocaleTest extends WebTestCase
     #[DataProvider('locales')]
     public function testEditorUsesTheRequestLanguage(?string $cookie, ?string $browser, string $locale): void
     {
-        $client = self::createClient();
+        $client = Crew::login(self::createClient());
         if (null !== $cookie) {
             $client->getCookieJar()->set(new Cookie('sdwa5_dsp_locale', $cookie));
         }

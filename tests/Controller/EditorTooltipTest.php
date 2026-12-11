@@ -2,6 +2,7 @@
 
 namespace App\Tests\Controller;
 
+use App\Tests\Support\Crew;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\BrowserKit\Cookie;
@@ -138,7 +139,7 @@ final class EditorTooltipTest extends WebTestCase
 
     private function page(string $locale): Crawler
     {
-        $client = self::createClient();
+        $client = Crew::login(self::createClient());
         $client->getCookieJar()->set(new Cookie('sdwa5_dsp_locale', $locale));
         $page = $client->request('GET', '/');
         self::assertResponseIsSuccessful();

@@ -8,6 +8,7 @@ use App\Measurement\Playback;
 use App\Protocol\Commands;
 use App\Protocol\Scale;
 use App\Tests\Support\BridgeProcess;
+use App\Tests\Support\Crew;
 use App\Tests\Support\FakeRecorderFactory;
 use App\Tests\Support\Signals;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -40,7 +41,7 @@ final class AutoEqControllerTest extends WebTestCase
     {
         \assert(null !== self::$bridge);
         $_SERVER['SDWA5_DSP_BRIDGE_SOCKET'] = $_ENV['SDWA5_DSP_BRIDGE_SOCKET'] = self::$bridge->socket;
-        $this->browser = self::createClient();
+        $this->browser = Crew::login(self::createClient());
         $directory = self::getContainer()->getParameter('sdwa5_dsp.autoeq_dir');
         self::assertIsString($directory);
         $this->directory = $directory;

@@ -140,13 +140,13 @@ The speaker side, meaning the cabinet models and their inputs, is SPEC-22 in sdw
   to 2.4.0, PHPUnit 13.3.4 to 13.5.2, PHP CS Fixer and `ergebnis/agent-detector` 1.2.0 to 3.0.0, a major
   version (`composer update --dry-run` of 2026-12-09). Add a `.github/dependabot.yml` that groups Composer
   updates into one weekly pull request (ca. 25 Minuten).
-- Network access and login. Today any client that reaches the editor can control the DSP, so on a shared
-  festival or crew WiFi everybody on that network can change the PA. Proposal: a configurable list of crew
-  networks that work without a login, and a configured login for every other client, which otherwise gets a
-  denial. It covers the editor, the API, the event stream and uploads. Verify on the appliance with the Matrix
-  DSP, the Deco WiFi and the VIM3, none of which were at hand on 2026-10-15 and 2026-10-16 (ca. 4 Stunden).
-  The owner moved it after the event on 2026-12-09, because the crew WiFi `SdWa5` uses WPA2 and normally only
-  the crew has its key from Vaultwarden.
+- (proposal) VIM3 rollout of the login, HTTPS and firewall before 2026-12-19, needs the board (ca. 1 Stunde):
+  run `deploy/vim3/sdwa5-cert.sh init` and `install`, set `SDWA5_DSP_PASSWORD_HASH`, check `ss -tulpn`, apply
+  the firewall with rollback (docs/vim3.md#firewall), then on the crew wifi from a phone and a laptop: login,
+  editor, event stream, tuning wizard, analyzer, upload, logout, and `curl` without login gives 401. Check that
+  Firefox accepts the certificate without a common name.
+- (proposal) Personal logins through SSO (Authentik or Vaultwarden SSO) once a second person needs own rights.
+  Today one crew account (ca. 4 Stunden)
 - Browser editor: check every page and dialog against the device, with a harmless round trip per control
 - PHPUnit group `device` with read-only checks and reversible writes over LAN and USB
 - Packaging: `sdwa5-dsp:serve`, FrankenPHP static binary, installer, desktop entry

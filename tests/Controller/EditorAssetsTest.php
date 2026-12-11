@@ -2,6 +2,7 @@
 
 namespace App\Tests\Controller;
 
+use App\Tests\Support\Crew;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\AssetMapper\AssetMapperInterface;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
@@ -10,7 +11,7 @@ final class EditorAssetsTest extends WebTestCase
 {
     public function testBrowserAssetsCompileAndNodeTestsStayPrivate(): void
     {
-        $client = self::createClient();
+        $client = Crew::login(self::createClient());
         $mapper = self::getContainer()->get(AssetMapperInterface::class);
         self::assertInstanceOf(AssetMapperInterface::class, $mapper);
         self::assertNull($mapper->getAsset('tests/i18n.test.js'));

@@ -2,6 +2,7 @@
 
 namespace App\Tests\Controller;
 
+use App\Tests\Support\Crew;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
@@ -10,7 +11,7 @@ final class AuxRoutingTest extends WebTestCase
 {
     public function testMatrixAuxCellsUseExistingMasksAndCommands(): void
     {
-        $page = self::createClient()->request('GET', '/');
+        $page = Crew::login(self::createClient())->request('GET', '/');
         self::assertResponseIsSuccessful();
         foreach ($page->filter('section[data-page=matrix] table.matrix') as $table) {
             $matrix = new \Symfony\Component\DomCrawler\Crawler($table);
@@ -37,7 +38,7 @@ final class AuxRoutingTest extends WebTestCase
     #[DataProvider('locales')]
     public function testSharedAuxSelectorsHaveSeparateLabelledColumns(string $locale, string $input, string $output, string $selfRoute): void
     {
-        $page = self::createClient()->request('GET', '/', server: ['HTTP_ACCEPT_LANGUAGE' => $locale]);
+        $page = Crew::login(self::createClient())->request('GET', '/', server: ['HTTP_ACCEPT_LANGUAGE' => $locale]);
         self::assertResponseIsSuccessful();
         foreach (['section[data-page=gain] .strips[data-collapse-key-value="gain.sub"] .aux-routes', 'dialog#dialog-sub .aux-routes', 'section[data-page=aux] fieldset[data-collapse-key-value="aux.select"]'] as $scope) {
             $aux = $page->filter($scope);

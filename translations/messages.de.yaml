@@ -644,3 +644,10 @@ editor:
 "Selection": "Auswahl"
 "Link": "Verknüpfung"
 "Band %number%": "Band %number%"
+login:
+    title: 'Editor-Anmeldung'
+    username: 'Benutzer'
+    password: 'Passwort'
+    submit: 'Anmelden'
+    hint: 'Die Crew-Anmeldung steht in Vaultwarden, Eintrag „SdWa5 DSP editor“.'
+    logout: 'Abmelden'
