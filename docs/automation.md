@@ -537,6 +537,28 @@ bin/console sdwa5-dsp:tune revert
 The command tunes groups of outputs in steps. Every step measures, proposes changes with their predicted effect,
 writes them only after a confirmation (`--yes` skips it), and measures again against the prediction.
 
+### Take series: `tune run`
+
+```bash
+bin/console sdwa5-dsp:tune run out1 out2 out1,out2 --rig=laptop --playback=plughw:CARD=PCH,DEV=0 \
+    --device=plughw:CARD=PCH,DEV=0 --level=-15 --save='dev-{speakers}-{mic}-a3-{seed}' \
+    --cells=bose:headset,notebook:internal --seeds=1,2,3 --floor=headset:<quiet take> \
+    --fan-fifo=var/home-rig-fan.fifo
+```
+
+`run` takes the same shots in every speaker × mic cell of the laptop codec (`MixerCell`, card `PCH`) and seed,
+unattended. Per take it runs the fans at full for `--settle` seconds (60), then low, sets the cell, listens to the
+room for 3 s, takes, listens again and returns the fans to full. The loudest 0.5 s block per octave of both listens
+and the take's lead noise are compared with the mic's floor, the per-octave minimum of the `--floor` takes and of
+every clean take so far; without `--floor` the first take sets it. More than 6 dB in one octave from 250 Hz to
+4 kHz is disturbed (`RoomNoise::DISTURBED_DB`, provisional): the take's files are kept with the suffix
+`.DISTURBED-room-noise-<try>` and the take runs again after `--wait` seconds (120), at most `--retries` times (3).
+The listens are stored as `<take>.room-before.wav` and `.room-after.wav`, the readings and the verdict under `room`
+in the take context. A take that exists is skipped, a dead take is logged and the run goes on. The end is a table
+per take; the exit code is 1 when a take ended disturbed or dead. Fans need `fan-ctl` of
+`bestcodename/clevo-fan-control` on `--fan-fifo` (`tools/home-rig/quiet-takes.sh` starts it); without the option
+the fans stay as they are.
+
 ### Rigs
 
 A take measures shots, each a set of outputs that play together. All shots of one take share one time base, so
