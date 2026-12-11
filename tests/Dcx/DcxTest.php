@@ -29,6 +29,89 @@ final class DcxTest extends TestCase
         (new Dcx(new FakePort(FieldState::neutral()), 1, 0.05))->ping();
     }
 
+    public function testPingRefusesTheAnswerOfAnotherUnit(): void
+    {
+        $port = new FakePort(FieldState::neutral());
+        $port->answerAs = 3;
+
+        $this->expectException(DcxException::class);
+        $this->expectExceptionMessage('answers came from device id 3');
+
+        (new Dcx($port, 0, 0.05))->ping();
+    }
+
+    public function testReadRefusesDumpsOfAnotherUnit(): void
+    {
+        $port = new FakePort(FieldState::state());
+        $port->answerAs = 2;
+
+        $this->expectException(DcxException::class);
+        $this->expectExceptionMessage('answers came from device id 2');
+
+        (new Dcx($port, 0, 0.05, 2, 0.0))->read();
+    }
+
+    public function testAStaleAnswerOnTheLineIsDrainedBeforeTheRequest(): void
+    {
+        $port = new FakePort(FieldState::neutral());
+        $port->queue(FakePort::pingAnswer(0, 0x07));
+
+        $levels = $this->dcx($port)->ping();
+
+        self::assertSame(-40, $levels['outputs'][1]['level'], 'the fresh answer, not the stale 0 dB one');
+    }
+
+    public function testReadTakesAnswersInFragments(): void
+    {
+        $port = new FakePort(FieldState::state());
+        $port->chunk = 7;
+        $port->noise = "\x00";
+
+        self::assertSame(FieldState::state()->hash(), $this->dcx($port)->read()->hash());
+    }
+
+    public function testAnUnmuteWaitsUntilTheOtherChangesReadBackRight(): void
+    {
+        $port = new FakePort(FieldState::state());
+        $dcx = $this->dcx($port);
+
+        $dcx->write([[5, 3, 0], [5, 2, 100], [6, 3, 1]]);
+
+        $direct = $port->sent(Frame::DIRECT);
+        self::assertCount(2, $direct);
+        self::assertSame("\x02\x06\x03\x00\x01\x05\x02\x00\x64", substr($direct[0], 7, 9), 'the mute first, then the gain');
+        self::assertSame("\x01\x05\x03\x00\x00", substr($direct[1], 7, 5), 'the unmute alone, last');
+    }
+
+    public function testNoUnmuteWhenAnotherChangeFailed(): void
+    {
+        $port = new FakePort(FieldState::state());
+        $port->ignored = ['5:2'];
+
+        try {
+            $this->dcx($port)->write([[5, 3, 0], [5, 2, 100]]);
+            self::fail('The ignored gain must throw.');
+        } catch (DcxException) {
+        }
+
+        self::assertCount(1, $port->sent(Frame::DIRECT));
+        self::assertTrue($port->state->value(5, 3), 'Out1 stays muted');
+    }
+
+    public function testRestoreRefusesADeviceThatChangedSinceItWasShown(): void
+    {
+        $port = new FakePort(FieldState::state());
+        $shown = FieldState::state()->with(5, 2, 100);
+
+        try {
+            $this->dcx($port)->restore(FieldState::neutral(), $shown);
+            self::fail('A changed device must throw.');
+        } catch (DcxException $e) {
+            self::assertStringContainsString('changed since its state was shown', $e->getMessage());
+        }
+        self::assertSame([], $port->sent(Frame::DIRECT));
+    }
+
     public function testReadIsStableAndSendsTransmitModeFirst(): void
     {
         $port = new FakePort(FieldState::state());
@@ -90,7 +173,7 @@ final class DcxTest extends TestCase
 
         $state = $dcx->write($changes)->toArray();
 
-        self::assertCount(2, $port->sent(Frame::DIRECT), '12 changes in frames of 8');
+        self::assertCount(3, $port->sent(Frame::DIRECT), '11 changes in frames of 8, then the unmute alone');
         self::assertSame(-3.5, $state['outputs'][1]['gain']);
         self::assertFalse($state['outputs'][1]['mute']);
         self::assertEqualsWithDelta(1500 / 343.42, $state['outputs'][2]['delay_ms'], 0.001);

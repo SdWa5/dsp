@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.51.0] - 2026-12-11
+
+### Added
+
+- `sdwa5-dsp:dcx restore --any-target` writes a file saved from another port or device id, which is refused
+  otherwise.
+
+### Fixed
+
+- DCX2496 review findings (Codex review of 1.50.0):
+  - A failed DCX write in a tuning session is undone natively, `tune apply` counts its paths as touched before
+    writing, and `tune revert` puts DCX paths back from the native per-DSP backup instead of the lossy 8x8 schema
+    (`DspSet::revertNative()`, `DcxBridge::revert()`).
+  - Ping and dump answers must carry the asked device id.
+  - The undo command carries `--port` and `--id`, shell-quoted, and is printed before the write.
+  - `restore` writes only the difference it showed and refuses a changed device; mutes go first and unmutes last,
+    after the other changes read back right.
+  - Frame splitting resyncs at a nested `F0` and drops overlong frames; stale input is drained before a request.
+  - A write that the line does not take within 2 s fails, read errors and an unplugged adapter are no longer
+    timeouts, and the port lock is named after the resolved device.
+- Tests: fragmented answers, answers of another unit and stale queued answers in `FakePort`.
+
 ## [1.50.0] - 2026-12-11
 
 ### Added

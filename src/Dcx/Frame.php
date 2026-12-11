@@ -36,6 +36,9 @@ final class Frame
     public const COMMAND_BYTE = 6;
     public const PART_BYTE = 12;
 
+    /** Longest frame taken; a dump part is the longest answer (1015 bytes), anything longer is line noise */
+    public const MAX_LENGTH = 2048;
+
     /** Most parameter changes in one direct command; neither source names a limit, 8 stays far below a dump's size */
     public const MAX_CHANGES = 8;
 
@@ -90,7 +93,9 @@ final class Frame
 
     /**
      * Cuts the complete frames off the front of $buffer and returns them. Bytes before an F0 are dropped, an
-     * incomplete frame stays in $buffer.
+     * incomplete frame stays in $buffer. SysEx data bytes stay below 0x80, so an F0 inside a frame means its F7 got
+     * lost: the cut frame is dropped and the next one starts at that F0. An unfinished frame longer than
+     * MAX_LENGTH is dropped as well, so noise without F7 cannot grow the buffer.
      *
      * @return list<string>
      */
@@ -105,12 +110,19 @@ final class Frame
                 return $frames;
             }
             $end = strpos($buffer, self::END, $start);
+            $next = strpos($buffer, "\xF0", $start + 1);
+            if (false !== $next && (false === $end || $next < $end)) {
+                $buffer = (string) substr($buffer, $next);
+                continue;
+            }
             if (false === $end) {
-                $buffer = substr($buffer, $start);
+                $buffer = \strlen($buffer) - $start > self::MAX_LENGTH ? '' : substr($buffer, $start);
 
                 return $frames;
             }
-            $frames[] = substr($buffer, $start, $end - $start + 1);
+            if ($end - $start + 1 <= self::MAX_LENGTH) {
+                $frames[] = substr($buffer, $start, $end - $start + 1);
+            }
             $buffer = (string) substr($buffer, $end + 1);
         }
     }

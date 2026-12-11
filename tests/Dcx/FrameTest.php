@@ -55,6 +55,28 @@ final class FrameTest extends TestCase
         self::assertSame("\xF0\x00\x20", $buffer);
     }
 
+    public function testSplitResyncsWhenAFrameLostItsEnd(): void
+    {
+        $truncated = substr(Frame::dump(0, 0), 0, -1);
+        $buffer = $truncated.Frame::ping(0).$truncated;
+
+        $frames = Frame::split($buffer);
+
+        self::assertSame([Frame::ping(0)], $frames);
+        self::assertSame($truncated, $buffer);
+    }
+
+    public function testSplitDropsOverlongFrames(): void
+    {
+        $long = "\xF0".str_repeat("\x01", Frame::MAX_LENGTH);
+        $buffer = $long."\xF7".Frame::ping(0).$long;
+
+        $frames = Frame::split($buffer);
+
+        self::assertSame([Frame::ping(0)], $frames);
+        self::assertSame('', $buffer);
+    }
+
     public function testParseSearchAndPing(): void
     {
         $port = new FakePort(FieldState::neutral(), 'Tecnare');

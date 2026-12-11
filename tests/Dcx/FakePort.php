@@ -8,7 +8,9 @@ use App\Dcx\SerialPort;
 
 /**
  * A simulated DCX2496 behind a serial port. It answers search, ping and dump requests from its state and patches
- * its state on direct commands, as the DuinoDCX sources describe the device. Faults can be planted.
+ * its state on direct commands, as the DuinoDCX sources describe the device. Faults can be planted: dropped or
+ * flickering dumps, ignored parameters, line noise, answers in fragments, answers that carry another unit's id and
+ * stale bytes still queued on the line.
  */
 final class FakePort implements SerialPort
 {
@@ -22,6 +24,10 @@ final class FakePort implements SerialPort
     public array $ignored = [];
     /** Bytes sent before every answer, as line noise */
     public string $noise = '';
+    /** Most bytes one read returns, 0 for all; a USB adapter hands a frame over in pieces */
+    public int $chunk = 0;
+    /** Device id the answers carry, null for the own id; a second unit answering for this one */
+    public ?int $answerAs = null;
 
     private string $out = '';
 
@@ -40,10 +46,27 @@ final class FakePort implements SerialPort
 
     public function read(float $timeout): string
     {
-        $out = $this->out;
-        $this->out = '';
+        $size = $this->chunk > 0 ? $this->chunk : \strlen($this->out);
+        $out = substr($this->out, 0, $size);
+        $this->out = (string) substr($this->out, $size);
 
         return $out;
+    }
+
+    /**
+     * Puts bytes on the line as if they arrived before the next request, such as a late answer.
+     */
+    public function queue(string $bytes): void
+    {
+        $this->out .= $bytes;
+    }
+
+    /**
+     * A ping answer: inputs A -10 dB, B none, C 0 dB limited; outputs 1..6 at the given LED byte; 25 bytes.
+     */
+    public static function pingAnswer(int $id, int $outputs = 0x01): string
+    {
+        return Frame::HEADER.\chr($id)."\x0E\x04\x00\x04\x00\x27".str_repeat(\chr($outputs), 6).str_repeat("\x00", 7).Frame::END;
     }
 
     public function close(): void
@@ -78,8 +101,7 @@ final class FakePort implements SerialPort
             return;
         }
         if (Frame::PING === $command) {
-            // inputs A -10 dB, B none, C 0 dB limited; outputs 1..6 -40 dB; padding to 25 bytes
-            $this->out .= $this->noise.Frame::HEADER.\chr($this->id)."\x0E\x04\x00\x04\x00\x27".str_repeat("\x01", 6).str_repeat("\x00", 7).Frame::END;
+            $this->out .= $this->noise.self::pingAnswer($this->answerAs ?? $this->id);
 
             return;
         }
@@ -94,7 +116,11 @@ final class FakePort implements SerialPort
                 --$this->flickerDumps;
                 $state = $state->with(5, 2, ($state->raw(5, 2) + 1) % 300);
             }
-            $this->out .= $this->noise.$state->part(\ord($frame[9]));
+            $part = $state->part(\ord($frame[9]));
+            if (null !== $this->answerAs) {
+                $part[Frame::ID_BYTE] = \chr($this->answerAs);
+            }
+            $this->out .= $this->noise.$part;
 
             return;
         }

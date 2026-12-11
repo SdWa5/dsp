@@ -34,7 +34,9 @@ intact Bose 301 Series II pair on the Rotel RA-820AX, driven by the notebook's s
    the host or give `.ddev/docker-compose.hidraw.yaml` the USB serial major. Settle the open questions listed
    there, and preset recall, which no FOSS source covers. Collect from Sepp, by stick or a shared folder: his
    scripts, `part0.syx`, `part1.syx` (into `files/dcx2496/`, a test then checks them), `snapshot.json`, the
-   decoder script, the write journals and his Codex sessions.
+   decoder script, the write journals and his Codex sessions. Also capture raw ping and dump answers, ideally of a
+   unit set to a nonzero id, as byte fixtures for `tests/Dcx/FakePort.php`, which packs its dumps with the
+   production code.
 9. Bench check of the multi-DSP session (1.26.0, `--dsp`, docs/automation.md "Several DSPs") on the 8x8 and the
    UMC1820, with a second bridge on the same unit or a second 8x8: check, apply and revert over both sockets
    (ca. 30 minutes). A DCX2496 joins as `--dsp=dcx:<port>` once item 8 passed.

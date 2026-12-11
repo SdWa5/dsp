@@ -7,6 +7,8 @@ use App\Bridge\BridgeApi;
 use App\Bridge\BridgeClient;
 use App\Bridge\BridgeException;
 use App\Bridge\HistoryPatch;
+use App\Command\DcxCommand;
+use App\Dcx\DcxState;
 use App\Measurement\Response;
 use App\Measurement\TransferFunction;
 use App\Model\Device;
@@ -428,17 +430,24 @@ final class Tuning
         if ([] === $changes) {
             throw new \RuntimeException('The proposal changes nothing.');
         }
+        // Touched before the write: a write that lands partly, such as on a DCX2496 that fails its readback, must
+        // still be reverted. revert() writes nothing for a path that holds its backup value.
+        $paths = array_values(array_map(static fn (array $change): string => (string) $change['path'], array_filter($changes, 'is_array')));
+        $touched = $session->touched;
+        $session->touched = array_values(array_unique([...$touched, ...$paths]));
+        $this->save($session);
         Settle::wait($this->bridge());
         try {
             $this->bridge()->request('history', ['changes' => $changes]);
         } catch (BridgeException $e) {
             if (409 === $e->getCode()) {
+                // A conflict writes nothing
+                $session->touched = $touched;
+                $this->save($session);
                 throw new BridgeException(\sprintf('The settings changed since the proposal, run %s again. (%s)', $step, $e->getMessage()), 409, $e);
             }
             throw $e;
         }
-        $paths = array_values(array_map(static fn (array $change): string => (string) $change['path'], array_filter($changes, 'is_array')));
-        $session->touched = array_values(array_unique([...$session->touched, ...$paths]));
         self::restartPositions($session);
         $this->save($session);
         Settle::wait($this->bridge());
@@ -684,6 +693,7 @@ final class Tuning
 
     /**
      * Puts every touched path back to its backup value. Returns the changes written, none when nothing was touched.
+     * Paths on a DCX2496 go back natively from its per-DSP backup (DspSet::revertNative()) and are not in the list.
      *
      * @return list<array{path: string, before: mixed, after: mixed}>
      */
@@ -697,12 +707,21 @@ final class Tuning
         if (!\is_array($backup) || !\is_array($backup['device'] ?? null)) {
             throw new \RuntimeException(\sprintf('Cannot read the backup %s. Upload it in the editor to restore by hand.', $session->backup));
         }
+        $bridge = $this->bridge($session);
+        $paths = $session->touched;
+        $native = [];
+        if ($bridge instanceof DspSet) {
+            ['rest' => $paths, 'native' => $native] = $bridge->revertNative($paths, fn (int $dsp): DcxState => DcxCommand::load($this->path(\sprintf('backup-%s-dsp%d.json', $session->id, $dsp))));
+        }
         $after = [];
-        foreach ($session->touched as $path) {
+        foreach ($paths as $path) {
             $after[$path] = HistoryPatch::get($backup['device'], $path);
         }
         Settle::wait($this->bridge());
-        $changes = HistoryPatch::changes($this->state(), $after);
+        $changes = [] === $after ? [] : HistoryPatch::changes($this->state(), $after);
+        if ([] !== array_filter($native)) {
+            self::restartPositions($session);
+        }
         if ([] !== $changes) {
             $this->bridge()->request('history', ['changes' => $changes]);
             Settle::wait($this->bridge());

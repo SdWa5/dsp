@@ -21,7 +21,10 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  *
  * search and ping find the device, state reads it back (twice, byte-equal) and can save it, set writes values by
  * path (out2.gain=-3, out1.mute=on, out2.eq2.frequency=12000) and restore writes a saved state back. Every write
- * saves the state before it to var/dcx/ first and reads back afterwards; it asks before writing unless --yes.
+ * saves the state before it to var/dcx/ first and prints the undo command for this port and id before it writes,
+ * so a failed write still leaves the way back; it reads back afterwards and asks before writing unless --yes.
+ * restore refuses a file saved from another port or id unless --any-target, and writes only the difference that
+ * was shown: a device changed since then is refused.
  */
 #[AsCommand('sdwa5-dsp:dcx', 'Read and set a DCX2496 over RS-232: search, ping, state, set, restore')]
 final class DcxCommand extends Command
@@ -48,7 +51,8 @@ final class DcxCommand extends Command
             ->addOption('id', null, InputOption::VALUE_REQUIRED, 'Device id set on the DCX2496', '0')
             ->addOption('save', 's', InputOption::VALUE_REQUIRED, 'state: save the readback to this file')
             ->addOption('json', null, InputOption::VALUE_NONE, 'state: print every value as JSON')
-            ->addOption('yes', 'y', InputOption::VALUE_NONE, 'Write without asking');
+            ->addOption('yes', 'y', InputOption::VALUE_NONE, 'Write without asking')
+            ->addOption('any-target', null, InputOption::VALUE_NONE, 'restore: write a file saved from another port or device id');
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -155,6 +159,7 @@ final class DcxCommand extends Command
     {
         $file = (string) (((array) $input->getArgument('values'))[0] ?? throw new \InvalidArgumentException('Name the saved file.'));
         $target = self::load($file);
+        $this->checkTarget($file, $dcx, (bool) $input->getOption('any-target'));
         $current = $dcx->read();
         $changes = $current->diff($target);
         if ([] === $changes) {
@@ -181,11 +186,36 @@ final class DcxCommand extends Command
         }
         $backup = \sprintf('%s/before-%s.json', $this->directory, date('Ymd-His'));
         $this->save($current, $dcx, $backup);
-        $state = null === $target ? $dcx->write($changes) : $dcx->restore($target)['state'];
+        $io->writeln(\sprintf('Saved the state before the write. Undo: %s', self::undo($dcx, $backup)));
+        $state = null === $target ? $dcx->write($changes) : $dcx->restore($target, $current)['state'];
         $io->success(\sprintf('Wrote and read back %d value(s), now sha256 %s.', \count($changes), $state->hash()));
-        $io->writeln('Undo: bin/console sdwa5-dsp:dcx restore '.$backup);
 
         return Command::SUCCESS;
+    }
+
+    /**
+     * The command that writes $backup back to this very device, quoted for a shell.
+     */
+    public static function undo(Dcx $dcx, string $backup): string
+    {
+        return \sprintf('bin/console sdwa5-dsp:dcx restore %s --port=%s --id=%d', escapeshellarg($backup), escapeshellarg($dcx->port()->describe()), $dcx->id());
+    }
+
+    /**
+     * Refuses a file saved from another device id or port, unless $any. A file without them, such as a tuning
+     * session's per-DSP backup, passes. Ports compare by the device they resolve to.
+     */
+    private function checkTarget(string $file, Dcx $dcx, bool $any): void
+    {
+        $data = json_decode((string) file_get_contents($file), true);
+        $savedId = \is_array($data) && \is_int($data['id'] ?? null) ? $data['id'] : null;
+        $savedPort = \is_array($data) && \is_string($data['port'] ?? null) ? $data['port'] : null;
+        $port = $dcx->port()->describe();
+        $other = (null !== $savedId && $savedId !== $dcx->id())
+            || (null !== $savedPort && TtyPort::lockName($savedPort) !== TtyPort::lockName($port));
+        if ($other && !$any) {
+            throw new \InvalidArgumentException(\sprintf('"%s" was saved from DCX2496 %s on %s, this is %d on %s. Name its --port and --id, or pass --any-target to write it here.', $file, $savedId ?? '?', $savedPort ?? '?', $dcx->id(), $port));
+        }
     }
 
     private static function show(bool|float|string $value): string

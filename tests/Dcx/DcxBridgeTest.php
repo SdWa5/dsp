@@ -174,6 +174,65 @@ final class DcxBridgeTest extends TestCase
         self::assertSame($this->bridge, $set->device(2));
     }
 
+    public function testAWriteThatDoesNotReadBackIsUndoneNatively(): void
+    {
+        $before = $this->port->state;
+        $this->port->ignored = ['5:2'];
+
+        try {
+            $this->bridge->request('history', ['changes' => [
+                ['path' => 'outputs.0.mute', 'before' => true, 'after' => false],
+                ['path' => 'outputs.1.phase', 'before' => false, 'after' => true],
+                ['path' => 'outputs.0.gain', 'before' => Scale::GAIN_UNITY, 'after' => Scale::dbToGain(-3.0)],
+            ]]);
+            self::fail('The ignored gain must throw.');
+        } catch (BridgeException $e) {
+            self::assertSame(502, $e->getCode());
+            self::assertStringContainsString('The values before the write are back.', $e->getMessage());
+        }
+        self::assertSame($before->hash(), $this->port->state->hash(), 'Out2 phase written, then put back');
+    }
+
+    /**
+     * +15 dB reads as +12 dB in the 8x8 schema; the native revert puts the device's own value back.
+     */
+    public function testRevertNativeRestoresWhatTheSchemaLoses(): void
+    {
+        $backup = $this->port->state->with(5, 2, DcxState::toRaw(5, 2, 15.0))->with(6, 67, DcxState::toRaw(6, 67, 2510.0));
+        $primary = new class implements \App\Bridge\BridgeApi {
+            public function request(string $op, array $params = []): mixed
+            {
+                return ['queued' => 0, 'resync' => null];
+            }
+        };
+        $set = new DspSet([$primary, $this->bridge]);
+
+        $result = $set->revertNative(['outputs.3.gain', 'outputs.16.gain', 'outputs.17.hpf.freq'], static fn (int $dsp): DcxState => $backup);
+
+        self::assertSame(['outputs.3.gain'], $result['rest']);
+        self::assertSame([2 => [[5, 2, DcxState::toRaw(5, 2, 15.0)]]], $result['native'], 'the unchanged frequency is not written');
+        self::assertSame(15.0, $this->port->state->value(5, 2));
+    }
+
+    /**
+     * Every parameter translate() writes for a path is one that revert() puts back.
+     */
+    public function testAddressesCoverWhatTranslateWrites(): void
+    {
+        $state = FieldState::state();
+        $values = [
+            'gain' => Scale::dbToGain(-3.0), 'mute' => false, 'phase' => true, 'eq_bypass' => true, 'delay' => 480,
+            'hpf.freq' => 100, 'lpf.freq' => 200, 'hpf.slope' => 10, 'lpf.slope' => 8,
+            'peq.2.gain' => 10, 'peq.2.freq' => 100, 'peq.2.q' => 20, 'peq.2.type' => 1, 'peq.8.bypass' => true,
+        ];
+        foreach ($values as $field => $value) {
+            $path = 'outputs.2.'.$field;
+            $written = array_map(static fn (array $c): array => [$c[0], $c[1]], DcxBridge::translate($state, [$path => $value]));
+
+            self::assertSame([], array_diff(array_map('json_encode', $written), array_map('json_encode', DcxBridge::addresses($path))), $path);
+        }
+    }
+
     public function testDspSetBuildsTheDcxFromTheRig(): void
     {
         $set = DspSet::fromRig(new \App\Bridge\BridgeClient('/nonexistent.sock'), ['dsps' => [['dcx' => '/dev/ttyUSB7', 'id' => 0]]]);

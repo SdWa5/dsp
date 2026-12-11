@@ -65,9 +65,35 @@ final class DcxCommandTest extends TestCase
         self::assertSame(Command::SUCCESS, $this->tester->execute(['action' => 'set', 'values' => ['out1.mute=off', 'out1.gain=-3'], '--yes' => true]));
         self::assertFalse($this->port->state->value(5, 3));
         self::assertSame(-3.0, $this->port->state->value(5, 2));
-        self::assertSame(1, preg_match('#^Undo: bin/console sdwa5-dsp:dcx restore (\S+\.json)$#m', $this->tester->getDisplay(), $m));
+        self::assertSame(1, preg_match("#Undo: bin/console sdwa5-dsp:dcx restore '(\\S+\\.json)' --port='fake' --id=0\$#m", $this->tester->getDisplay(), $m));
 
         self::assertSame(Command::SUCCESS, $this->tester->execute(['action' => 'restore', 'values' => [$m[1]], '--yes' => true]));
+        self::assertSame(FieldState::state()->hash(), $this->port->state->hash());
+    }
+
+    public function testAFailedWriteStillPrintsTheUndo(): void
+    {
+        $this->port->ignored = ['5:2'];
+
+        self::assertSame(Command::FAILURE, $this->tester->execute(['action' => 'set', 'values' => ['out1.gain=-3'], '--yes' => true]));
+        $display = $this->tester->getDisplay();
+        self::assertStringContainsString("Undo: bin/console sdwa5-dsp:dcx restore '", $display);
+        self::assertStringContainsString('did not take every write', $display);
+    }
+
+    public function testRestoreRefusesAFileOfAnotherUnitUnlessAsked(): void
+    {
+        $file = $this->directory.'/other.json';
+        self::assertSame(Command::SUCCESS, $this->tester->execute(['action' => 'state', '--save' => $file]));
+        $saved = (array) json_decode((string) file_get_contents($file), true);
+        (new Filesystem())->dumpFile($file, (string) json_encode(['id' => 4] + $saved));
+        $this->port->state = FieldState::neutral();
+
+        self::assertSame(Command::FAILURE, $this->tester->execute(['action' => 'restore', 'values' => [$file], '--yes' => true]));
+        self::assertStringContainsString('--any-target', $this->tester->getDisplay());
+        self::assertSame([], $this->port->sent(Frame::DIRECT));
+
+        self::assertSame(Command::SUCCESS, $this->tester->execute(['action' => 'restore', 'values' => [$file], '--yes' => true, '--any-target' => true]));
         self::assertSame(FieldState::state()->hash(), $this->port->state->hash());
     }
 
