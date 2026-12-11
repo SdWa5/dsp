@@ -1581,6 +1581,215 @@ source; frequency response, S/N, input impedance, gain and sensitivity were not 
 </tbody>
 </table>
 <p>The owner's guides may hold the missing values: <a href="https://manualsnet.com/bose/301-series-ii-loudspeaker-system">Bose 301 Series II</a>.</p>
+<h3 id="mics-compared">Mics compared</h3>
+<p>Four mics are at hand: the Behringer ECM8000 on the UMC1820, the headset mic, a phone (Redmi Note 11) through
+<code>scrcpy --audio-source=mic</code>, and the notebook's built-in mic. The notebook's webcam has no mic (<code>arecord -l</code>
+lists only the ALC256, 2026-12-10). A Bluetooth headset was left out, since HFP carries at most 8 kHz.</p>
+<p>Markers: 🟢 no limit for the purpose, 🟡 a real limit, 🔴 not possible or poor, ⚪ not measured yet. In the
+spec table <strong>bold</strong> is measured here, plain is a spec sheet, <em>italic</em> is an estimate.</p>
+<p>What each mic can do:</p>
+<table>
+<thead>
+<tr>
+<th>Capability</th>
+<th>ECM8000 (UMC1820)</th>
+<th>Headset (PCH; UMC)</th>
+<th>Phone (USB; Wi-Fi)</th>
+<th>Notebook mic</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Wizard steps usable (check, eq, level, align, phase, system)</td>
+<td>🟢 all</td>
+<td>🟡 all, above 100 Hz</td>
+<td>🟡 USB: check, eq, level, system; Wi-Fi: eq, level</td>
+<td>🔴 none at night levels</td>
+</tr>
+<tr>
+<td>Transfer function (magnitude, phase, coherence; RTA on every mic)</td>
+<td>🟢 full with a loopback reference</td>
+<td>🟢 same clock as the playback</td>
+<td>🟡 USB: within one run; 🔴 Wi-Fi: jitter</td>
+<td>🟡 low SNR</td>
+</tr>
+<tr>
+<td>Delay between shots and speakers (align)</td>
+<td>🟢 absolute with the loopback</td>
+<td>🟢 the start offset cancels</td>
+<td>🔴 latency varies per start</td>
+<td>🟡 if the SNR allows</td>
+</tr>
+<tr>
+<td>Impulse response, RT60</td>
+<td>🟢</td>
+<td>🟡 band-limited</td>
+<td>🟡 USB within one run; 🔴 Wi-Fi</td>
+<td>🔴</td>
+</tr>
+<tr>
+<td>Subwoofers and room modes (below 100 Hz)</td>
+<td>🟢</td>
+<td>🔴</td>
+<td>🔴</td>
+<td>⚪</td>
+</tr>
+<tr>
+<td>Absolute dB SPL</td>
+<td>🟡 needs a calibrator or a known sensitivity</td>
+<td>🔴 ±6 dB from the datasheet sensitivity</td>
+<td>🟡 ±3 dB through a sound level app</td>
+<td>🔴</td>
+</tr>
+<tr>
+<td>Repeatability, 3 takes within 1 dB</td>
+<td>⚪</td>
+<td>🟢 <strong>yes, at A2</strong></td>
+<td>⚪</td>
+<td>🔴 noise-limited</td>
+</tr>
+<tr>
+<td>Two mics at once</td>
+<td>🟢 8 inputs</td>
+<td>🔴 on PCH: one input selector with the notebook mic; 🟢 on UMC</td>
+<td>🟡 own stream, needs multi-mic code</td>
+<td>🔴 shares the selector</td>
+</tr>
+<tr>
+<td>Other rooms</td>
+<td>🔴</td>
+<td>🔴</td>
+<td>🟡 USB: no; 🟢 Wi-Fi: yes</td>
+<td>🔴</td>
+</tr>
+<tr>
+<td>At the event</td>
+<td>🟢</td>
+<td>🟡 spare</td>
+<td>🟡 extra spot</td>
+<td>🔴</td>
+</tr>
+</tbody>
+</table>
+<p>Specs:</p>
+<table>
+<thead>
+<tr>
+<th>Spec</th>
+<th>ECM8000 (UMC1820)</th>
+<th>Headset (PCH; UMC)</th>
+<th>Phone (USB; Wi-Fi)</th>
+<th>Notebook mic</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Type and power</td>
+<td>🟢 electret, phantom 15 to 48 V</td>
+<td>🟡 electret; PCH gives plug-in power, 🔴 the UMC does not</td>
+<td>🟡 <em>MEMS, 2 mics, one usable channel</em></td>
+<td>🟡 <em>MEMS or electret</em></td>
+</tr>
+<tr>
+<td>Pattern</td>
+<td>🟢 omni</td>
+<td>🟡 directional, cardioid per one retailer</td>
+<td>🟡 <em>omni with body shading</em></td>
+<td>⚪</td>
+</tr>
+<tr>
+<td>Frequency response (kHz)</td>
+<td>🟢 0.015–20 (sheet 2000), 0.02–20 (later sheet), deviation below 2 dB</td>
+<td>🟡 0.1–10</td>
+<td>🟡 <em>ca. 0.1–8</em></td>
+<td>⚪</td>
+</tr>
+<tr>
+<td>Sensitivity (as given)</td>
+<td>🟡 −60 dB (sheet 2000, likely re 1 V/µbar, i.e. −40 dBV/Pa), 70 dB (later sheet, reference not given)</td>
+<td>🟡 −40 dBV/Pa</td>
+<td>🟡 <em>ca. −38 dBFS/Pa</em></td>
+<td>⚪</td>
+</tr>
+<tr>
+<td>Impedance (Ω)</td>
+<td>600 (sheet 2000), 200 (later sheet)</td>
+<td>⚪</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>Self-noise (dB(A))</td>
+<td>🟡 <em>ca. 25–30</em></td>
+<td>⚪</td>
+<td>🟡 <em>ca. 30–35</em></td>
+<td>🔴 <strong>the fans dominate</strong></td>
+</tr>
+<tr>
+<td>Max SPL (dB SPL)</td>
+<td>🟢 <em>ca. 120 or more</em></td>
+<td>🟡 <em>ca. 110</em></td>
+<td>🟡 <em>ca. 120, AGC earlier</em></td>
+<td>⚪</td>
+</tr>
+<tr>
+<td>Calibration</td>
+<td>🟡 no cal file, units spread <em>1 to 2 dB</em></td>
+<td>🔴 none</td>
+<td>🔴 none</td>
+<td>🔴 none</td>
+</tr>
+<tr>
+<td>Inputs (count)</td>
+<td>🟢 8 on the UMC1820</td>
+<td>🔴 PCH: 1, selector; 🟢 UMC: 8</td>
+<td>🟡 1 stream</td>
+<td>🔴 1, selector</td>
+</tr>
+<tr>
+<td>Preamp gain as set here (dB)</td>
+<td>🟢 <em>ca. 0–56 available</em></td>
+<td>🟡 <strong>PCH: Front Mic Boost 30, Capture 0</strong></td>
+<td>🟡 <em>fixed or AGC</em></td>
+<td>🟡 <strong>Internal Mic Boost 0, Capture +30</strong></td>
+</tr>
+<tr>
+<td>Sample rate and depth (kHz, bit)</td>
+<td>🟢 up to 96, 24</td>
+<td>🟢 <strong>PCH: 48, 16 used</strong></td>
+<td>🟢 <em>48, 16 (scrcpy raw)</em></td>
+<td>🟢 <strong>48, 16 used</strong></td>
+</tr>
+<tr>
+<td>Latency (ms)</td>
+<td>🟢 <em>a few, constant</em></td>
+<td>🟢 <strong>PCH: constant within a take, the aplay offset 117–123 varies per take</strong></td>
+<td>🟡 <em>USB: tens, stable</em>; 🔴 <em>Wi-Fi: tens to hundreds, jitter</em></td>
+<td>🟢 as the headset on PCH</td>
+</tr>
+<tr>
+<td>Clock drift against the playback (ppm)</td>
+<td>🟢 0 with UMC playback</td>
+<td>🟢 0 on PCH</td>
+<td>🔴 <em>own clock, ca. 10–50</em></td>
+<td>🟢 0</td>
+</tr>
+<tr>
+<td>Reach (m)</td>
+<td>🟡 XLR, <em>10 or more</em></td>
+<td>🟡 1.2 plus 1.5 splitter</td>
+<td>🟡 USB <em>1–2</em>; 🟢 Wi-Fi: the apartment</td>
+<td>🔴 fixed</td>
+</tr>
+</tbody>
+</table>
+<p>Measured at night with the Bose at −20 dBFS RMS (takes <code>dev-bose-a2-*</code> of 2026-12-10, headset mic 10 cm in
+front of the left Bose): headset SNR at 1 kHz 10 to 16 dB, mic RMS −48.2 dBFS; notebook mic at the notebook 0
+to 6 dB.</p>
+<p>ECM8000 sources: <a href="https://static.rapidonline.com/pdf/35-4212.pdf">Behringer sheet 2000</a>,
+<a href="https://manualmachine.com/behringer/ecm8000/1943058-specification-sheet">later sheet</a>,
+<a href="https://www.thomann.de/be/behringer_ecm_8000.htm">Thomann</a>. No source found for the number of mics of the
+Redmi Note 11.</p>
 <h2 id="home-rig-geometry">Home rig geometry</h2>
 <p>The home rig of the tuning plan (two Bose 301 Series II on a table, the mic about 100 cm in front) is
 measured by tape. Every reading lives in <a href="../tests/fixtures/home-bose/geometry.json"><code>tests/fixtures/home-bose/geometry.json</code></a>
