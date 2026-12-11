@@ -398,6 +398,13 @@ also postponed. Any additional form proven to need a connection belongs here.
   calibration file for a mic without one, by comparing it against a reference (calibrated mic or known
   speaker response) at the same position, plus a level step with a calibrator for absolute SPL. Writes the
   file the Auto EQ and the analyzer already load (ca. 35 Minuten)
+- (medium priority, owner 2026-12-11) Measurement state light: a clear indicator in the editor and the wizard
+  of whether a measurement runs, such as red while a take, noise capture or analyzer capture records and green
+  when idle. Background noise takes need silence, and with a dead speaker or amp the lack of sound alone does
+  not show that a take runs (ca. 30 Minuten)
+- (low priority, owner 2026-12-11) Measurement signal outside the editor, built on the state light: a large
+  warning light at events, lights at the doorways, or Bluetooth speakers outside the closed doors announcing a
+  running measurement (ca. 55 Minuten)
 - (proposal) Develop the system tuning, crossover linking and multi-way EQ on a home testbed before the PA. One
   Bose 301 Series II gets its woofer and its forward tweeter wired out past the passive crossover, reversibly,
   and plays active from Out1 and Out2 through the two channels of the Rotel RA-820AX. That gives two real ways
