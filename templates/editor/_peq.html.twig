@@ -76,6 +76,17 @@
                         </label>
                         <button type="button" class="toggle toggle--bypass" data-peq-target="filterBypass" data-action="peq#filter" data-peq-kind-param="{{ kind }}" data-peq-field-param="bypass">{{ "Bypass"|trans }}</button>
                     </div>
+                    {% if p starts with 'outputs.' %}
+                    <div class="group__row" title="{{ ('editor.tip.crossover_' ~ kind)|trans }}">
+                        <label>{{ "Crossover with"|trans }}
+                            <select data-peq-target="crossover" data-action="peq#crossover" data-peq-kind-param="{{ kind }}">
+                                <option value="">–</option>
+                                {% for o in 0..7 %}<option value="{{ o }}">Out{{ o + 1 }}</option>{% endfor %}
+                            </select>
+                        </label>
+                        <label><input type="checkbox" data-peq-target="crossoverSlope" data-action="peq#crossover" data-peq-kind-param="{{ kind }}"> {{ "Slope too"|trans }}</label>
+                    </div>
+                    {% endif %}
                 </fieldset>
             {% endfor %}
         </div>

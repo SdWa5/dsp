@@ -313,6 +313,8 @@ editor:
         hpf_freq: "Frequenz des Hochpassfilters, in Hz. Alles darunter wird abgeschnitten."
         lpf_freq: "Frequenz des Tiefpassfilters, in Hz. Alles darüber wird abgeschnitten."
         slope: "Wie steil der Filter abschneidet, in dB pro Oktave. BW ist Butterworth, BL Bessel und LK Linkwitz-Riley."
+        crossover_hpf: "Koppelt diesen Hochpass an den Tiefpass eines anderen Ausgangs: eine Frequenz an einem landet an beiden, mit \"Flanke auch\" auch die Flankensteilheit. Keine Link-Gruppe; alle anderen Einstellungen bleiben je Ausgang. In diesem Browser gespeichert."
+        crossover_lpf: "Koppelt diesen Tiefpass an den Hochpass eines anderen Ausgangs: eine Frequenz an einem landet an beiden, mit \"Flanke auch\" auch die Flankensteilheit. Keine Link-Gruppe; alle anderen Einstellungen bleiben je Ausgang. In diesem Browser gespeichert."
         panel:
             preset_file: "Ein gespeichertes Preset ansehen, ohne Live-Einstellungen zu verändern. Anwenden sendet es erst nach Bestätigung."
             peq: "Parametrischer EQ (PEQ). Jedes Band hebt oder senkt den Bereich um seine Frequenz."
@@ -543,6 +545,7 @@ editor:
 "Setup": "Einrichtung"
 "Sine frequency": "Sinusfrequenz"
 "Slope": "Flankensteilheit"
+"Slope too": "Flanke auch"
 "Slot": "Speicherplatz"
 "Solid: inputs, dashed: outputs, dotted: the Aux. Linked channels share a colour. Point at a curve or a switch to pick it out. A switch only shows or hides a curve, the EQ of the channel stays as it is.": "Durchgezogene Linien zeigen Eingänge. Gestrichelte Linien zeigen Ausgänge. Die gepunktete Linie zeigt den Aux. Gekoppelte Kanäle teilen sich eine Farbe. Wer auf eine Kurve oder einen Schalter zeigt, hebt sie hervor. Ein Schalter zeigt oder verbirgt nur eine Kurve. Der EQ des Kanals bleibt unverändert."
 "Source": "Quelle"
@@ -684,3 +687,4 @@ login:
     submit: 'Anmelden'
     hint: 'Die Crew-Anmeldung steht in Vaultwarden, Eintrag „SdWa5 DSP editor“.'
     logout: 'Abmelden'
+"Crossover with": "Übergang mit"

@@ -314,6 +314,8 @@ editor:
         hpf_freq: "Frequency of the high-pass filter, in Hz. Everything below it is cut."
         lpf_freq: "Frequency of the low-pass filter, in Hz. Everything above it is cut."
         slope: "How steeply the filter cuts, in dB per octave. BW is Butterworth, BL Bessel and LK Linkwitz-Riley."
+        crossover_hpf: "Pairs this HighPass with the LowPass of another output: a frequency set on either lands on both, with \"Slope too\" also the slope. Not a link group; every other setting stays each output's own. Kept in this browser."
+        crossover_lpf: "Pairs this LowPass with the HighPass of another output: a frequency set on either lands on both, with \"Slope too\" also the slope. Not a link group; every other setting stays each output's own. Kept in this browser."
         panel:
             preset_file: "Inspect a saved preset without changing live settings. Apply sends it only after confirmation."
             peq: "Parametric EQ (PEQ). Every band raises or lowers the range around its frequency."
@@ -544,6 +546,7 @@ editor:
 "Setup": "Setup"
 "Sine frequency": "Sine frequency"
 "Slope": "Slope"
+"Slope too": "Slope too"
 "Slot": "Slot"
 "Solid: inputs, dashed: outputs, dotted: the Aux. Linked channels share a colour. Point at a curve or a switch to pick it out. A switch only shows or hides a curve, the EQ of the channel stays as it is.": "Solid: inputs, dashed: outputs, dotted: the Aux. Linked channels share a colour. Point at a curve or a switch to pick it out. A switch only shows or hides a curve, the EQ of the channel stays as it is."
 "Source": "Source"
@@ -685,3 +688,4 @@ login:
     submit: 'Log in'
     hint: 'The crew login is in Vaultwarden, item "SdWa5 DSP editor".'
     logout: 'Log out'
+"Crossover with": "Crossover with"

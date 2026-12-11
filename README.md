@@ -177,6 +177,9 @@ talks to the bridge through the JSON API below. A ddev with another `project_tld
   enabled, visibility and overview selection show one toggle per group, and Channel EQ plots show one mixed-state
   set of preferences per group. Hidden members remain included. Turning grouping off restores individual controls
   without changing stored choices.
+- An output's LowPass can be paired with another output's HighPass under "Crossover with": a frequency set on
+  either lands on both, with "Slope too" also the slope, and a partner in a link group takes it with its group.
+  It is not a link group, so every other setting stays each output's own. The pairs are kept in the browser.
 - One control per link group shows the lowest visible member's processing strip, header tab and Gain EQ switch,
   labelled with group members. There it takes the place of the placement, and a note below the placement options
   says so, since the placement then orders only the Matrix, the routing graph and the selector lists. Matrix and routing graph keep individual visible channels. Routing and membership

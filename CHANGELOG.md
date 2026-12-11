@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.65.0] - 2026-12-11
+
+### Added
+
+- Editor: crossover pairs. An output's LowPass pairs with another output's HighPass ("Crossover with", "Slope
+  too"); a frequency set on either lands on both, with the slope when linked, and a partner in a link group takes
+  it with its group. Kept per browser (`crossover-pairs`, `assets/lib/crossover.js`).
+
 ## [1.64.0] - 2026-12-11
 
 ### Added

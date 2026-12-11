@@ -4,7 +4,8 @@ import { isChanged } from '../lib/defaults.js';
 import { getDefaults, getLabels, send, store, history } from '../lib/device.js';
 import { linkedMembers } from '../lib/link.js';
 import { faderDefault, paintRange } from '../lib/range.js';
-import { onPref } from '../lib/prefs.js';
+import { onPref, readPref, writePref } from '../lib/prefs.js';
+import { crossoverChanges, partnerOf, setPartner } from '../lib/crossover.js';
 import { filterLabels, setFilterLabels } from '../lib/displayprefs.js';
 import { getPath } from '../lib/store.js';
 import { bandBypassed, bandIdle, bandPlotLabels, crossoverPlotLabels, curveRuns, drawFilterLabels, filterIdle, drawGrid, eqView, loadEqView, plotFor, plotHit, prepare, resetEqBands, response, saveEqView, singleFilter, stepFilterType } from '../lib/eq.js';
@@ -37,7 +38,7 @@ export default class extends Controller {
     static values = { path: String, channel: Number };
     static targets = ['canvas', 'row', 'freq', 'q', 'gain', 'type', 'bypass', 'select', 'paramFreq', 'paramQ', 'paramGain',
         'paramFreqLabel', 'paramQLabel', 'paramGainLabel', 'filterFreq', 'filterFreqLabel', 'filterSlope', 'filterBypass',
-        'eqBypass', 'mag', 'phase', 'labels'];
+        'eqBypass', 'mag', 'phase', 'labels', 'crossover', 'crossoverSlope'];
 
     connect() {
         this.selected = 0;
@@ -47,7 +48,7 @@ export default class extends Controller {
         this.pressed = null;
         this.slopes = {};
         this.showPreferences();
-        this.offPrefs = onPref(['eq-view', 'eq-filter-labels'], () => { this.showPreferences(); this.draw(); });
+        this.offPrefs = onPref(['eq-view', 'eq-filter-labels', 'crossover-pairs'], () => { this.showPreferences(); this.refresh(); this.draw(); });
         this.unsubscribe = store.subscribe(() => this.refresh());
         // A press anywhere else lets go of the filter a press here held, which a touch needs (see press())
         this.outside = (event) => {
@@ -105,12 +106,51 @@ export default class extends Controller {
 
     sendFilter(kind) {
         const filter = this.channel[kind];
-        const commands = this.members().map(({ path, channel }) => {
+        const members = this.members();
+        const commands = members.map(({ path, channel }) => {
             store.set(`${path}.${kind}`, { ...filter });
             return { command: 'hpf' === kind ? 'highPass' : 'lowPass', args: { channel, freqIndex: filter.freq, slope: filter.slope } };
         });
+        commands.push(...this.partnerCommands(members, kind, filter));
         send(commands);
         store.notify();
+    }
+
+    /**
+     * The crossover partners' filters take the frequency (and with "slope too" the slope) of this filter, each with
+     * its own link group, as if it had been edited there.
+     */
+    partnerCommands(members, kind, filter) {
+        if (!this.pathValue.startsWith('outputs.')) {
+            return [];
+        }
+        const outputs = store.get('outputs') ?? [];
+        const indices = members.map(({ path }) => Number(path.split('.')[1]));
+        const commands = [];
+        for (const change of crossoverChanges(readPref('crossover-pairs', []), indices, kind, filter)) {
+            for (const i of linkedMembers(outputs, change.index)) {
+                const current = store.get(`outputs.${i}.${change.kind}`);
+                if (!current) {
+                    continue;
+                }
+                const next = { ...current, freq: change.freq, ...(undefined === change.slope ? {} : { slope: change.slope }) };
+                store.set(`outputs.${i}.${change.kind}`, next);
+                commands.push({ command: 'hpf' === change.kind ? 'highPass' : 'lowPass', args: { channel: 8 + i, freqIndex: next.freq, slope: next.slope } });
+            }
+        }
+        return commands;
+    }
+
+    /** Pairs this output's filter with another output's opposite filter and matches the partner at once. */
+    crossover(event) {
+        const kind = event.params.kind;
+        const k = this.crossoverTargets.findIndex((el) => el.dataset.peqKindParam === kind);
+        const value = this.crossoverTargets[k].value;
+        const index = Number(this.pathValue.split('.')[1]);
+        writePref('crossover-pairs', setPartner(readPref('crossover-pairs', []), index, kind, '' === value ? null : Number(value), this.crossoverSlopeTargets[k].checked));
+        if ('' !== value && this.channel?.[kind]) {
+            this.sendFilter(kind);
+        }
     }
 
     // --- table and faders -----------------------------------------------------------------------
@@ -544,6 +584,16 @@ export default class extends Controller {
             mark(this.filterFreqLabelTargets[k], `${kind}.freq`);
             mark(this.filterSlopeTargets[k], `${kind}.slope`);
         });
+        if (this.hasCrossoverTarget) {
+            const index = Number(this.pathValue.split('.')[1]);
+            const pairs = readPref('crossover-pairs', []);
+            this.crossoverTargets.forEach((select, k) => {
+                const partner = partnerOf(pairs, index, select.dataset.peqKindParam);
+                select.value = partner ? String(partner.index) : '';
+                this.crossoverSlopeTargets[k].checked = Boolean(partner?.slope);
+                this.crossoverSlopeTargets[k].disabled = !partner;
+            });
+        }
         if (this.hasEqBypassTarget) {
             this.eqBypassTarget.classList.toggle('is-on', Boolean(channel.eq_bypass));
             mark(this.eqBypassTarget, 'eq_bypass');

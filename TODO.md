@@ -195,15 +195,11 @@ also postponed. Any additional form proven to need a connection belongs here.
   event stream state stays on the elements. Add `symfony/ux-turbo` once page-like parts arrive that need no live device state, such as a preset library,
   measurement reports or one page per device (Several devices); those become routes and Turbo Drive or a lazy
   Turbo Frame loads them without a full reload (ca. 1 Stunde)
-- Link crossover points between outputs, so that a frequency set on one filter also lands on its partner, for
-  example the HighPass of Out1 on the LowPass of Out2. Every pair links the frequency, and optionally the slope
-  as well, which keeps the two sides of a crossover the same type and order, for example Linkwitz-Riley 24 on
-  both. This is not a link group, because the two outputs keep every other setting of their own, and a link
-  group mirrors the HighPass onto the HighPass. The configuration probably has no place for such a pairing, so
-  decide where it lives, for example in the bridge next to the gain riders and in the saved preset file. Show
-  the pairing on both filters, and decide what happens when one partner is in a link group, where the change
-  then reaches every channel of that group. The system tuning (Automation, step 6) needs matching crossover
-  filters as well and could set them through such a pair
+- Crossover pairs, rest: since 1.65.0 the editor pairs a LowPass with another output's HighPass per browser
+  (pref `crossover-pairs`, `assets/lib/crossover.js`), and a partner in a link group takes the change with its
+  whole group. Open: keep the pairs in the bridge next to the gain riders and in the saved preset file, so every
+  browser and the CLI share them; let the system tuning (Automation, step 6) set crossover filters through a
+  pair (ca. 2 Stunden)
 - Let the plots switch between dark and light on their own, separately from the rest of the UI. That covers the
   EQ curves, the gate and compressor curves, the Auto EQ fit and the routing graph. A per-browser display setting
   next to the theme, with "follow the UI" as the default, so a dark plot on a light page (or the reverse) is a
