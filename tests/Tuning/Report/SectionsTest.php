@@ -1,0 +1,90 @@
+<?php
+
+namespace App\Tests\Tuning\Report;
+
+use App\Tuning\Report\Sections;
+use PHPUnit\Framework\TestCase;
+
+final class SectionsTest extends TestCase
+{
+    public function testFlatPointsStayFlat(): void
+    {
+        foreach (Sections::smoothed(self::shot(static fn (int $i): float => 0.0)) as [, $db]) {
+            self::assertEqualsWithDelta(0.0, $db, 1e-9);
+        }
+    }
+
+    public function testOnePeakIsPowerAveragedOverFivePoints(): void
+    {
+        $peak = 300;
+        $smoothed = Sections::smoothed(self::shot(static fn (int $i): float => $i === $peak ? 10.0 : 0.0));
+        $x = log10(self::hz($peak));
+        $at = array_values(array_filter($smoothed, static fn (array $p): bool => abs($p[0] - $x) < 1e-9));
+
+        self::assertCount(1, $at);
+        self::assertEqualsWithDelta(10 * log10((4 + 10) / 5), $at[0][1], 1e-9);
+        self::assertEqualsWithDelta(4.47, $at[0][1], 0.01);
+
+        $neighbour = log10(self::hz($peak + 3));
+        $outside = array_values(array_filter($smoothed, static fn (array $p): bool => abs($p[0] - $neighbour) < 1e-9));
+        self::assertEqualsWithDelta(0.0, $outside[0][1], 1e-9);
+    }
+
+    public function testKeepsOnlyOneToEightKilohertz(): void
+    {
+        $smoothed = Sections::smoothed(self::shot(static fn (int $i): float => 0.0));
+        $xs = array_column($smoothed, 0);
+        self::assertNotEmpty($xs);
+
+        self::assertGreaterThanOrEqual(log10(990), min($xs));
+        self::assertLessThanOrEqual(log10(8080), max($xs));
+        self::assertCount(145, $smoothed);
+    }
+
+    public function testShotWithoutPointsFallsBackToBands(): void
+    {
+        $bands = [];
+        foreach ([800, 1000, 1250, 1600, 2000, 2500, 3150, 4000, 5000, 6300, 8000, 10000] as $hz) {
+            $bands[] = ['hz' => (float) $hz, 'label' => (string) $hz, 'db' => -1.0];
+        }
+
+        $smoothed = Sections::smoothed(['transfer' => ['bands' => $bands]]);
+
+        self::assertCount(10, $smoothed);
+        self::assertSame([log10(1000), -1.0], $smoothed[0]);
+    }
+
+    public function testSignedUsesARealMinus(): void
+    {
+        self::assertSame('+1.5', Sections::signed(1.5));
+        self::assertSame('−2', Sections::signed(-2.0, 0));
+    }
+
+    public function testGroupDropsTheRunNumber(): void
+    {
+        self::assertSame('c1-xo', Sections::group('c1-xo-3'));
+        self::assertSame('a3-cut', Sections::group('a3-cut'));
+    }
+
+    /**
+     * A shot on the 1/48-octave grid from ca. 20 Hz to 20 kHz, dB by point index.
+     *
+     * @param \Closure(int): float $db
+     *
+     * @return array{points: list<array{float, float, float, float}>}
+     */
+    private static function shot(\Closure $db): array
+    {
+        $points = [];
+        for ($i = 0; $i < 480; ++$i) {
+            $points[] = [self::hz($i), $db($i), 0.0, 1.0];
+        }
+
+        return ['points' => $points];
+    }
+
+    private static function hz(int $i): float
+    {
+        return 19.6875 * 2 ** ($i / 48);
+    }
+}
