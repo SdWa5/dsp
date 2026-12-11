@@ -1160,4 +1160,4 @@ comparisons; the causes are logged in its `context-device-takes.txt`.
 | `dev-bose-headset-rotel10-fan40-1` (05:19) | doubtful | Inside the muted window, yet best octave SNR 20 dB; not explained |
 | `rotel-check-day/day-pink40-a3-{1,2,3}.INVALID-signal-ended` | invalid | `pink-40.wav` ended after 2 s, mostly silence |
 | `gate-bose-headset-a3-m20-fan40-{1,2,3}.INVALID-no-bridge` | invalid | Worktree without `var/bridge.sock`, nothing played |
-| all `gate-*` | disturbed | Neighbour's Bluetooth speaker and typing during the run; valid only as a test of the low-SNR gate |
+| all `gate-*` | disturbed | Bluetooth speaker of another person in the flat, in the room behind the door, and typing during the run; valid only as a test of the low-SNR gate |

@@ -11,10 +11,14 @@ use App\Measurement\Jit;
 use App\Measurement\Levels;
 use App\Measurement\RecorderFactory;
 use App\Measurement\Transfer;
+use App\Measurement\WavReader;
 use App\Protocol\Channel;
 use App\Tuning\DeviceRig;
 use App\Tuning\Dsp;
+use App\Tuning\MixerCell;
 use App\Tuning\RigFactory;
+use App\Tuning\RoomNoise;
+use App\Tuning\Runner;
 use App\Tuning\Settle;
 use App\Tuning\Shot;
 use App\Tuning\Snr;
@@ -39,6 +43,9 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  * delays, polarity and response differences between the shots of one take. The device rig plays the DSP's test
  * tone per shot and analyses the mic against a reference loopback (see DeviceRig).
  *
+ * "run" takes the same shots over speaker × mic cells of the laptop codec unattended and retakes a take that room
+ * noise disturbed (see Runner, RoomNoise).
+ *
  * "set" writes raw state values through the bridge's guarded history op, e.g. outputs.1.phase=true. It refuses
  * when a value changed between its read and the write.
  *
@@ -53,6 +60,9 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 #[AsCommand('sdwa5-dsp:tune', 'System tuning: measure shots on a rig and write settings (needs a running bridge)')]
 final class TuneCommand extends Command implements SignalableCommandInterface
 {
+    /** run: seconds of each room listen before and after a take */
+    private const LISTEN = 3;
+
     private readonly Interrupt $interrupt;
 
     public function __construct(
@@ -70,7 +80,7 @@ final class TuneCommand extends Command implements SignalableCommandInterface
     protected function configure(): void
     {
         $this
-            ->addArgument('action', InputArgument::REQUIRED, 'take, context, set, start, check, gains, eq, level, align, phase, system, edit, apply, verify, revert, status or discard')
+            ->addArgument('action', InputArgument::REQUIRED, 'take, run, context, set, start, check, gains, eq, level, align, phase, system, edit, apply, verify, revert, status or discard')
             ->addArgument('args', InputArgument::IS_ARRAY, 'take: shots, each a comma list of outputs such as out1,out2. context: nothing, see --thermal. set: <path>=<value> pairs of raw state values such as outputs.1.phase=true; freq is a frequency index 0..300 (200 = 2 kHz), slope an index 0..20 into Labels::SLOPES (10 = LK -24), delay samples at 48 kHz; out-of-range values are refused, and revert restores them in a session. eq: a group. level, align, phase: two groups. edit: the step and <path>=<value> pairs of its proposal, none to restore it. apply, verify: the step, e.g. align')
             ->addOption('bands', null, InputOption::VALUE_REQUIRED, 'start: PEQ bands per output for the group EQ, the allpass and the system EQ', '3,2,2')
             ->addOption('target', null, InputOption::VALUE_REQUIRED, 'start: target curve, flat, tilt:<dB per octave> or file:<path>', 'flat')
@@ -98,6 +108,13 @@ final class TuneCommand extends Command implements SignalableCommandInterface
             ->addOption('amp', null, InputOption::VALUE_REQUIRED, 'take: amp settings stored in the take context, e.g. "rotel=-10dB tv=25"')
             ->addOption('position', null, InputOption::VALUE_REQUIRED, 'take: geometry key of the mic, phone and device positions, e.g. p2')
             ->addOption('note', null, InputOption::VALUE_REQUIRED, 'take: free note stored in the take context, e.g. who is in the room')
+            ->addOption('cells', null, InputOption::VALUE_REQUIRED, 'run: speaker × mic cells of the laptop codec as <bose|notebook|all>:<internal|headset>', 'bose:headset,bose:internal,notebook:headset,notebook:internal')
+            ->addOption('seeds', null, InputOption::VALUE_REQUIRED, 'run: seeds per cell, one take each', '1,2,3')
+            ->addOption('floor', null, InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'run: quiet take in --dir whose lead noise is the floor of a mic, <mic>:<take> (repeatable); without one the first take sets it')
+            ->addOption('fan-fifo', null, InputOption::VALUE_REQUIRED, 'run: FIFO of fan-ctl (bestcodename/clevo-fan-control); without it the fans stay as they are')
+            ->addOption('settle', null, InputOption::VALUE_REQUIRED, 'run: seconds of full fans before each take', '60')
+            ->addOption('retries', null, InputOption::VALUE_REQUIRED, 'run: retakes of a take the room noise disturbed', '3')
+            ->addOption('wait', null, InputOption::VALUE_REQUIRED, 'run: seconds before a retake', '120')
             ->addOption('thermal', null, InputOption::VALUE_REQUIRED, 'context: file with `journalctl -u thermal-log -o short-iso` output, merged into the context of every take in --dir')
             ->addOption('socket', 's', InputOption::VALUE_REQUIRED, 'Bridge socket (default: $SDWA5_DSP_BRIDGE_SOCKET or var/bridge.sock)');
     }
@@ -114,6 +131,7 @@ final class TuneCommand extends Command implements SignalableCommandInterface
         try {
             return match ($input->getArgument('action')) {
                 'take' => $this->take($bridge, $args, $input, $io),
+                'run' => $this->series($bridge, $args, $input, $io),
                 'context' => $this->context($input, $io),
                 'set' => self::set($bridge, $tuning, $args, $io),
                 'start' => self::start($tuning, $input, $io),
@@ -159,15 +177,25 @@ final class TuneCommand extends Command implements SignalableCommandInterface
      */
     private function take(BridgeClient $bridge, array $args, InputInterface $input, SymfonyStyle $io): int
     {
-        if ([] === $args) {
-            throw new \InvalidArgumentException('Name at least one shot, e.g. out1 out2 out1,out2.');
+        $set = $this->shoot($bridge, self::shots($args), self::name(self::optional($input, 'save') ?? 'take-'.date('Ymd-His')), self::rig($input), $input, $io);
+        if (Snr::dead($set->snr)) {
+            $io->error(\sprintf('No shot rises %.0f dB above the room in any octave: mic muted, wrong input or speakers off. The take is kept.', Snr::DEAD_DB));
+
+            return Command::FAILURE;
         }
-        $shots = array_map(Shot::parse(...), $args);
-        $name = self::optional($input, 'save') ?? 'take-'.date('Ymd-His');
-        if (!preg_match('/^[A-Za-z0-9][A-Za-z0-9._-]*$/', $name)) {
-            throw new \InvalidArgumentException('--save takes a file name without a directory, of letters, digits, dot, dash and underscore.');
-        }
-        $rig = (new RigFactory($this->duplex, $this->interrupt, $this->recorders))->create(self::rig($input), $bridge, self::optional($input, 'dir') ?? $this->defaultDirectory);
+
+        return Command::SUCCESS;
+    }
+
+    /**
+     * Measures one take, reports it and stores its context; shared by take and run.
+     *
+     * @param non-empty-list<Shot> $shots
+     * @param array<string, mixed> $rig   see rig()
+     */
+    private function shoot(BridgeClient $bridge, array $shots, string $name, array $rig, InputInterface $input, SymfonyStyle $io): TakeSet
+    {
+        $rig = (new RigFactory($this->duplex, $this->interrupt, $this->recorders))->create($rig, $bridge, self::optional($input, 'dir') ?? $this->defaultDirectory);
         $before = TakeContext::snapshot();
         $set = $rig->take($shots, $name, static fn (string $line) => $io->writeln($line));
         self::report($set, $io);
@@ -181,13 +209,128 @@ final class TuneCommand extends Command implements SignalableCommandInterface
             'mixer' => TakeContext::mixer(),
         ]);
         $io->writeln(\sprintf('Saved %s; add fans with tune context --thermal.', $context));
-        if (Snr::dead($set->snr)) {
-            $io->error(\sprintf('No shot rises %.0f dB above the room in any octave: mic muted, wrong input or speakers off. The take is kept.', Snr::DEAD_DB));
 
-            return Command::FAILURE;
+        return $set;
+    }
+
+    /**
+     * Take series over speaker × mic cells with room-noise retakes, see Runner.
+     *
+     * @param list<string> $args
+     */
+    private function series(BridgeClient $bridge, array $args, InputInterface $input, SymfonyStyle $io): int
+    {
+        $shots = self::shots($args);
+        $pattern = self::optional($input, 'save') ?? throw new \InvalidArgumentException('run takes --save=<pattern> with {speakers}, {mic} and {seed}, e.g. dev-{speakers}-{mic}-a3-{seed}.');
+        $rig = self::rig($input);
+        if ('laptop' !== $rig['rig']) {
+            throw new \InvalidArgumentException('run needs --rig=laptop.');
+        }
+        $cells = self::cells((string) self::optional($input, 'cells'));
+        $seeds = array_map(static fn (string $seed): int => ctype_digit(trim($seed)) ? (int) trim($seed) : throw new \InvalidArgumentException('--seeds takes whole numbers, e.g. 1,2,3.'), explode(',', (string) self::optional($input, 'seeds')));
+        $plan = Runner::plan($cells, $seeds, $pattern);
+        foreach ($plan as $take) {
+            self::name($take['take']);
+        }
+        $dir = rtrim(self::optional($input, 'dir') ?? $this->defaultDirectory, '/');
+        $fifo = self::optional($input, 'fan-fifo');
+        if (null !== $fifo && 'fifo' !== @filetype($fifo)) {
+            throw new \InvalidArgumentException(\sprintf('--fan-fifo %s is no FIFO; start fan-ctl through tools/home-rig/quiet-takes.sh first.', $fifo));
+        }
+        $recorder = $this->recorders->create($rig['capture'], max(2, $rig['mic_channel']));
+        $runner = new Runner(
+            $dir,
+            fn (string $name, int $seed): TakeSet => $this->shoot($bridge, $shots, $name, ['seed' => $seed] + $rig, $input, $io),
+            static fn (string $path): ?array => RoomNoise::octaves(WavReader::read($recorder->record(self::LISTEN, $path), $rig['mic_channel'])['samples']),
+            static fn (string $speakers, string $mic) => MixerCell::apply($speakers, $mic),
+            static function (int $pwm) use ($fifo): void {
+                if (null === $fifo) {
+                    return;
+                }
+                // r+ never blocks on Linux, also while fan-ctl reopens its end
+                $handle = fopen($fifo, 'r+') ?: throw new \RuntimeException(\sprintf('Cannot open the fan FIFO %s.', $fifo));
+                fwrite($handle, $pwm."\n");
+                fclose($handle);
+            },
+            static function (int $seconds): void {
+                sleep($seconds);
+            },
+            static fn (string $line) => $io->writeln($line),
+        );
+        $rows = $runner->run($plan, self::floors($input, $dir), self::whole($input, 'settle'), self::whole($input, 'retries'), self::whole($input, 'wait'));
+        $io->table(['Take', 'State', 'Tries', 'Room over floor', 'Worst shot SNR'], array_map(static fn (array $row): array => [
+            $row['take'],
+            $row['state'],
+            $row['tries'],
+            null === $row['excess'] ? '-' : \sprintf('%+.1f dB at %.0f Hz', $row['excess']['db'], $row['excess']['hz']),
+            null === $row['snr'] ? '-' : \sprintf('%.1f dB', $row['snr']),
+        ], $rows));
+
+        return [] === array_intersect(['disturbed', 'dead'], array_column($rows, 'state')) ? Command::SUCCESS : Command::FAILURE;
+    }
+
+    /**
+     * @param list<string> $args
+     *
+     * @return non-empty-list<Shot>
+     */
+    private static function shots(array $args): array
+    {
+        if ([] === $args) {
+            throw new \InvalidArgumentException('Name at least one shot, e.g. out1 out2 out1,out2.');
         }
 
-        return Command::SUCCESS;
+        return array_map(Shot::parse(...), $args);
+    }
+
+    private static function name(string $name): string
+    {
+        if (!preg_match('/^[A-Za-z0-9][A-Za-z0-9._-]*$/', $name)) {
+            throw new \InvalidArgumentException(\sprintf('A take name is a file name without a directory, of letters, digits, dot, dash and underscore, got "%s".', $name));
+        }
+
+        return $name;
+    }
+
+    /**
+     * "bose:headset,notebook:internal" as speakers and mic per cell, see MixerCell.
+     *
+     * @return list<array{0: string, 1: string}>
+     */
+    private static function cells(string $value): array
+    {
+        return array_map(static function (string $cell): array {
+            $parts = explode(':', trim($cell));
+            if (2 !== \count($parts)) {
+                throw new \InvalidArgumentException(\sprintf('--cells takes <speakers>:<mic> pairs, got "%s".', $cell));
+            }
+            MixerCell::commands($parts[0], $parts[1]);
+
+            return [$parts[0], $parts[1]];
+        }, explode(',', $value));
+    }
+
+    /**
+     * The floors of --floor=<mic>:<take>, per mic the per-octave minimum of the lead noise of its takes in $dir.
+     *
+     * @return array<string, list<array{hz: float, db: float}>>
+     */
+    private static function floors(InputInterface $input, string $dir): array
+    {
+        $floors = [];
+        foreach ((array) $input->getOption('floor') as $value) {
+            if (!\is_string($value) || !preg_match('/^([a-z]+):(.+)$/', $value, $m) || !\in_array($m[1], MixerCell::MICS, true)) {
+                throw new \InvalidArgumentException(\sprintf('--floor takes <%s>:<take>, got "%s".', implode('|', MixerCell::MICS), \is_string($value) ? $value : ''));
+            }
+            $path = $dir.'/'.self::name($m[2]).'.json';
+            $take = is_file($path) ? json_decode((string) file_get_contents($path), true) : null;
+            if (!\is_array($take) || !\is_array($take['noise'] ?? null)) {
+                throw new \InvalidArgumentException(\sprintf('--floor: %s has no noise reading.', $path));
+            }
+            $floors[$m[1]] = RoomNoise::floor($floors[$m[1]] ?? null, TakeSet::fromArray($take)->noise ?? []);
+        }
+
+        return $floors;
     }
 
     /**

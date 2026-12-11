@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.49.0] - 2026-12-11
+
+### Added
+
+- `tune run`: take series over speaker × mic cells of the laptop codec with fan pacing through `fan-ctl`, a room
+  listen before and after each take, and retakes of a take that room noise disturbed (kept as
+  `.DISTURBED-room-noise-<try>`); `MixerCell`, `RoomNoise`, `Runner` (runs any plan of named takes).
+
+### Changed
+
+- `tools/home-rig/run-devices.sh` calls `tune run` and adds the thermal context afterwards; the Redmi screenshot
+  is dropped; `quiet-takes.sh` puts the fan FIFO into the checkout's `var/`.
+- `tune take` and `tune run` share one take path.
+
+### Fixed
+
+- Docs: the speaker that disturbed the `gate-*` takes of 2026-12-11 was in the flat, not at a neighbour.
+
 ## [1.48.0] - 2026-12-11
 
 ### Added
