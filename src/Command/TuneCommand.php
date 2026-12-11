@@ -70,7 +70,7 @@ final class TuneCommand extends Command implements SignalableCommandInterface
     {
         $this
             ->addArgument('action', InputArgument::REQUIRED, 'take, context, set, start, check, gains, eq, level, align, phase, system, edit, apply, verify, revert, status or discard')
-            ->addArgument('args', InputArgument::IS_ARRAY, 'take: shots, each a comma list of outputs such as out1,out2. context: nothing, see --thermal. set: <path>=<value> pairs such as outputs.1.phase=true. eq: a group. level, align, phase: two groups. edit: the step and <path>=<value> pairs of its proposal, none to restore it. apply, verify: the step, e.g. align')
+            ->addArgument('args', InputArgument::IS_ARRAY, 'take: shots, each a comma list of outputs such as out1,out2. context: nothing, see --thermal. set: <path>=<value> pairs of raw state values such as outputs.1.phase=true; freq is a frequency index 0..300 (200 = 2 kHz), slope an index 0..20 into Labels::SLOPES (10 = LK -24), delay samples at 48 kHz; out-of-range values are refused, and revert restores them in a session. eq: a group. level, align, phase: two groups. edit: the step and <path>=<value> pairs of its proposal, none to restore it. apply, verify: the step, e.g. align')
             ->addOption('bands', null, InputOption::VALUE_REQUIRED, 'start: PEQ bands per output for the group EQ, the allpass and the system EQ', '3,2,2')
             ->addOption('target', null, InputOption::VALUE_REQUIRED, 'start: target curve, flat, tilt:<dB per octave> or file:<path>', 'flat')
             ->addOption('offset', null, InputOption::VALUE_REQUIRED, 'level: dB of the second group against the first', '0')
@@ -114,7 +114,7 @@ final class TuneCommand extends Command implements SignalableCommandInterface
             return match ($input->getArgument('action')) {
                 'take' => $this->take($bridge, $args, $input, $io),
                 'context' => $this->context($input, $io),
-                'set' => self::set($bridge, $args, $io),
+                'set' => self::set($bridge, $tuning, $args, $io),
                 'start' => self::start($tuning, $input, $io),
                 'check' => self::check($tuning, $input, $io, $progress),
                 'gains' => self::gains($tuning, $io),
@@ -214,7 +214,7 @@ final class TuneCommand extends Command implements SignalableCommandInterface
     /**
      * @param list<string> $args
      */
-    private static function set(BridgeClient $bridge, array $args, SymfonyStyle $io): int
+    private static function set(BridgeClient $bridge, Tuning $tuning, array $args, SymfonyStyle $io): int
     {
         if ([] === $args) {
             throw new \InvalidArgumentException('Name at least one <path>=<value>, e.g. outputs.1.phase=true.');
@@ -230,7 +230,10 @@ final class TuneCommand extends Command implements SignalableCommandInterface
 
             return Command::SUCCESS;
         }
+        // Builds the frames locally first, so a value out of the device range fails before any write
+        HistoryPatch::frames($state, $changes);
         $bridge->request('history', ['changes' => $changes]);
+        $tuning->touch(array_column($changes, 'path'));
         Settle::wait($bridge);
         $now = $bridge->request('state');
         $io->table(['Setting', 'Before', 'After'], array_map(static fn (array $change): array => [

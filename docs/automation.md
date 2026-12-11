@@ -619,7 +619,10 @@ A take answers 409 while another measurement or an Auto EQ recording runs on the
 
 `start` saves the whole state as a preset file (`var/tuning/backup-<id>.json`, the format of `/api/download`,
 restorable with the editor's upload) and the session in `var/tuning/session.json`. `apply` waits for the
-writes, refreshes the device, reads the changed paths back and lists every path it changed as touched. A step
+writes, refreshes the device, reads the changed paths back and lists every path it changed as touched; `set` during a session adds its paths too. `set` builds the
+frames locally before it writes, so a value outside the device range (freq index 0..300, slope index into
+`Labels::SLOPES` 0..20, delay 0..32640 samples at 48 kHz, PEQ gain 0..240, Q 0..100, type 0..6) fails with
+nothing written. A step
 that is applied already is refused with a 409 until it is proposed again or reverted. `revert` writes the backup
 value of every touched path. `discard` refuses while something is touched.
 

@@ -98,6 +98,34 @@ final class TuneCommandTest extends KernelTestCase
         self::assertStringContainsString('Unknown setting', $tester->getDisplay());
     }
 
+    public function testSetRefusesValuesOutOfTheDeviceRange(): void
+    {
+        foreach (['outputs.0.lpf.slope=24' => 'Slope must be 0..20', 'outputs.0.lpf.freq=2000' => 'Frequency index must be 0..300', 'outputs.0.peq.0.type=9' => 'PEQ type must be 0..6', 'outputs.0.delay=40000' => 'Delay must be 0..32640'] as $arg => $message) {
+            $tester = $this->tune(['action' => 'set', 'args' => [$arg]]);
+
+            self::assertSame(Command::FAILURE, $tester->getStatusCode(), $arg);
+            self::assertStringContainsString($message, $tester->getDisplay(), $arg);
+        }
+        $state = $this->client->request('state');
+        self::assertIsArray($state);
+        self::assertSame(0, $state['outputs'][0]['lpf']['slope']);
+        self::assertSame(0, $state['outputs'][0]['delay']);
+    }
+
+    public function testRevertRestoresValuesWrittenWithSet(): void
+    {
+        self::assertSame(Command::SUCCESS, $this->tune(['action' => 'start', '--group' => ['low:out1', 'high:out2']])->getStatusCode());
+        $this->tune(['action' => 'set', 'args' => ['outputs.0.lpf.freq=170', 'outputs.0.lpf.slope=10']]);
+
+        $revert = $this->tune(['action' => 'revert']);
+
+        self::assertSame(Command::SUCCESS, $revert->getStatusCode(), $revert->getDisplay());
+        $state = $this->client->request('state');
+        self::assertIsArray($state);
+        self::assertSame(0, $state['outputs'][0]['lpf']['slope']);
+        self::assertStringContainsString('outputs.0.lpf.slope', $revert->getDisplay());
+    }
+
     public function testEditChangesAProposal(): void
     {
         FakeDuplex::$delays = [1 => 140.0, 2 => 140.0];
