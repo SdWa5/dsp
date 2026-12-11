@@ -361,6 +361,8 @@
 "FFT %ms% ms on the board": "FFT %ms% ms on the board"
 "Following take": "Following take"
 "Take ended. Start to resume.": "Take ended. Start to resume."
+"Take ended. The analyzer goes on %gap% s after the last measurement.": "Take ended. The analyzer goes on %gap% s after the last measurement."
+"input": "input"
 "Reference: played signal": "Reference: played signal"
 "Measuring: keep quiet (%n% capture)": "Measuring: keep quiet (%n% capture)"
 "No measurement running": "No measurement running"

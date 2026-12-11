@@ -24,13 +24,16 @@ class RecorderFactory
 
     /**
      * A recorder for a measurement. When it starts, a running realtime analyzer hands over the interface and
-     * follows the take's WAV file.
+     * follows the take's WAV file; with "Follow measurements" on, an idle one starts on the take's mic and reference.
+     *
+     * @param list<int> $mics      the inputs of the take that record a mic, empty when unknown
+     * @param int|null  $reference the input that records the reference, if any
      */
-    public function create(string $device, int $channels): Recorder
+    public function create(string $device, int $channels, array $mics = [], ?int $reference = null): Recorder
     {
         $analyzer = $this->analyzer;
 
-        return new Recorder($device, $channels, null === $analyzer ? null : static fn (string $path) => $analyzer->follow($path));
+        return new Recorder($device, $channels, null === $analyzer ? null : static fn (string $path) => $analyzer->follow($path, $device, $mics, $reference));
     }
 
     /**

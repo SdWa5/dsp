@@ -433,7 +433,18 @@ other recording hands the interface over when it starts (`RecorderFactory::creat
 analyzer's `arecord` ends, so a take never finds the interface busy, and the worker reads the take's WAV file
 instead. The tab shows "Following take", shows an error when the take lacks the analyzer's mic or reference
 input, and shows "Take ended" once the file is unchanged for 10 s. It keeps polling, so the next take shows by
-itself; the analyzer's own capture resumes only on Start. A laptop-rig take writes `<name>.play.wav` and has no
+itself; the analyzer's own capture resumes only on Start.
+
+"Follow measurements" (`POST /api/analyzer/follow`, kept in `var/analyzer/follow.json` across Stop) makes the
+analyzer follow every take: an idle analyzer starts by itself with the take's device, mic and reference
+(`RecorderFactory::create()` passes them), and an idle tab watches `GET /api/analyzer` every 2 s and shows it. It
+shows the newest take; the take list chooses another take and mic (`POST /api/analyzer/select`). Once no
+`*.measure.lock` next to the bridge socket is held (read from `/proc/locks`, never taken) and the newest take has
+not grown for 5 s, longer than the 1 s between the shots of a laptop-rig run, it resumes its own capture of Start,
+or ends when it had none. A phone capture joins by calling `Analyzer::follow()` once it records under the
+measurement lock.
+
+A laptop-rig take writes `<name>.play.wav` and has no
 reference input, so while following it the worker uses the same frames of the played signal, summed over its
 channels, as the reference. aplay's start offset of some 0.1 s stays as the delay; Find delay removes it. The played signal already passed the simulated device, so the curves show
 speaker and room. The
@@ -468,7 +479,9 @@ earlier than its reference is not searched.
 | `GET /api/analyzer` | – | running, device, mic, reference, remaining s, capture devices |
 | `POST /api/analyzer/start` | `{"device", "mic", "reference"}`, reference null for the RTA alone | status |
 | `POST /api/analyzer/stop` | – | status |
-| `GET /api/analyzer/frame?size&window&per_octave&delay&interval` | – | `{"frame": {freqs, mic, ref, re, im, delay, polarity, rms, seq, settings, compute_ms, running}}`, null before the first, 409 without a capture |
+| `POST /api/analyzer/follow` | `{"on": true}` | status with follow, takes, selected, shot_gap |
+| `POST /api/analyzer/select` | `{"source", "mic"}` of a listed take | status, 400 for another take or input |
+| `GET /api/analyzer/frame?size&window&per_octave&delay&interval` | – | `{"frame": {freqs, mic, ref, re, im, delay, polarity, rms, seq, settings, compute_ms, running}}`, null before the first, and `status`; 409 without a capture |
 
 ### Professional baseline
 

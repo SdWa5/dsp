@@ -37,13 +37,13 @@ class Duplex
 
     /**
      * Records $channels channels of $captureDevice into $recordPath while $playPath plays on $playbackDevice,
-     * and returns $recordPath.
+     * and returns $recordPath. The highest channel records the mic, which a following analyzer shows.
      *
      * @param (\Closure(float): void)|null $tick called every 0.1 s during the playback with the elapsed seconds
      */
     public function run(string $playPath, float $playSeconds, string $playbackDevice, string $captureDevice, int $channels, string $recordPath, ?\Closure $tick = null): string
     {
-        $recorder = $this->recorders->create($captureDevice, $channels);
+        $recorder = $this->recorders->create($captureDevice, $channels, [$channels]);
         $recording = $recorder->start((int) ceil($playSeconds + self::PAD), $recordPath);
         usleep((int) (1e6 * self::SLICE));
         if (!$recording->isRunning()) {

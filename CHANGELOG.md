@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.47.0] - 2026-12-11
+
+### Added
+
+- Analyzer "Follow measurements": an idle analyzer starts with any take on the take's device, mic and reference,
+  lists the takes with a choice of take and mic, and resumes its own capture or ends 5 s after the measurement
+  lock is free; `POST /api/analyzer/follow`, `POST /api/analyzer/select`, status in the frame response.
+- `RecorderFactory::create()` passes the take's mic and reference inputs to `Analyzer::follow()`.
+
 ## [1.46.0] - 2026-12-11
 
 ### Added

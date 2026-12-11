@@ -205,6 +205,125 @@ final class AnalyzerTest extends TestCase
         return $coherence;
     }
 
+    public function testFollowOffKeepsTheShownInputs(): void
+    {
+        $this->state(1, 3);
+        $analyzer = new Analyzer($this->directory);
+
+        $analyzer->follow($this->take(2), 'default', [2], null);
+
+        self::assertFalse($analyzer->status()['follow']);
+        self::assertSame(1, $analyzer->status()['mic']);
+        self::assertSame(3, $analyzer->status()['reference']);
+    }
+
+    public function testFollowOnStartsAnIdleAnalyzerWithTheTakesInputs(): void
+    {
+        $analyzer = new Analyzer($this->directory);
+        $analyzer->setFollow(true);
+
+        $analyzer->follow($this->take(3), 'hw:take', [2], 3);
+        $status = $analyzer->status();
+
+        self::assertTrue($status['follow']);
+        self::assertTrue($status['following']);
+        self::assertSame('hw:take', $status['device']);
+        self::assertSame(2, $status['mic']);
+        self::assertSame(3, $status['reference']);
+        self::assertSame('take', $status['takes'][0]['name']);
+        self::assertIsArray($analyzer->step());
+    }
+
+    public function testFollowOnWithoutADeviceStaysIdle(): void
+    {
+        $analyzer = new Analyzer($this->directory);
+        $analyzer->setFollow(true);
+
+        $analyzer->follow($this->take(2));
+
+        self::assertFileDoesNotExist($this->directory.'/state.json');
+    }
+
+    public function testTheNewestTakeIsShownUnlessAnotherIsSelected(): void
+    {
+        $analyzer = new Analyzer($this->directory);
+        $analyzer->setFollow(true);
+        $first = $this->take(2);
+        $second = $this->directory.'/second.wav';
+        copy($first, $second);
+
+        $analyzer->follow($first, 'default', [1, 2], null);
+        $analyzer->follow($second, 'default', [1], 2);
+        self::assertSame($second, $analyzer->status()['selected']['source']);
+        self::assertSame(2, $analyzer->status()['reference']);
+
+        $status = $analyzer->select($first, 2);
+        self::assertSame(['source' => $first, 'mic' => 2], $status['selected']);
+        self::assertNull($status['reference']);
+        self::assertCount(2, $status['takes']);
+
+        $this->expectException(\InvalidArgumentException::class);
+        $analyzer->select($first, 3);
+    }
+
+    public function testResumesOnlyAfterTheShotGap(): void
+    {
+        $take = $this->take(2);
+        touch($take, time() - Analyzer::SHOT_GAP - 2);
+        $own = ['device' => 'default', 'mic' => 1, 'reference' => null, 'seconds' => 60];
+        $this->state(1, null, ['source' => $take, 'followed' => time() - Analyzer::SHOT_GAP - 2, 'own' => $own]);
+        $analyzer = new Analyzer($this->directory);
+        $analyzer->setFollow(true);
+        $now = microtime(true);
+
+        self::assertNull($analyzer->resume(null, $now), 'A held lock keeps the take');
+        self::assertNull($analyzer->resume($now - 1, $now), 'A gap between shots keeps the take');
+        self::assertSame('resume', $analyzer->resume($now - Analyzer::SHOT_GAP - 1, $now));
+
+        $this->state(1, null, ['source' => $take, 'followed' => time() - Analyzer::SHOT_GAP - 2]);
+        self::assertSame('stop', $analyzer->resume($now - Analyzer::SHOT_GAP - 1, $now), 'Without an own capture the analyzer ends');
+
+        touch($take);
+        self::assertNull($analyzer->resume($now - Analyzer::SHOT_GAP - 1, $now), 'A growing take keeps it');
+    }
+
+    public function testAnEndedTakeWithoutAnOwnCaptureEndsTheAnalyzer(): void
+    {
+        $take = $this->take(2);
+        touch($take, time() - Analyzer::SHOT_GAP - 2);
+        $this->state(1, null, ['source' => $take, 'followed' => time() - Analyzer::SHOT_GAP - 2]);
+        $analyzer = new Analyzer($this->directory);
+        $analyzer->setFollow(true);
+        $clock = 0;
+
+        // The first step only notes the free lock; the sleeps stand in for the shot gap
+        $analyzer->run(static function () use (&$clock): void {
+            ++$clock;
+            if ($clock > 1) {
+                throw new \LogicException('The analyzer kept running.');
+            }
+            usleep((int) ((Analyzer::SHOT_GAP + 0.2) * 1e6));
+        });
+
+        self::assertFileDoesNotExist($this->directory.'/state.json');
+        self::assertTrue($analyzer->following(), 'The toggle stays');
+    }
+
+    public function testSeesAMeasurementLockWithoutTakingIt(): void
+    {
+        $socket = $this->directory.'/bridge.sock';
+        $lock = fopen($this->directory.'/bridge.measure.lock', 'c');
+        self::assertNotFalse($lock);
+        $analyzer = new Analyzer($this->directory, socket: $socket);
+
+        self::assertFalse($analyzer->lockHeld());
+        flock($lock, \LOCK_EX);
+        self::assertTrue($analyzer->lockHeld());
+        flock($lock, \LOCK_UN);
+        fclose($lock);
+        self::assertFalse((new Analyzer($this->directory))->lockHeld(), 'No socket, no probe');
+    }
+
     /**
      * @param array<string, mixed> $extra
      */

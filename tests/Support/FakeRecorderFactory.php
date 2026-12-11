@@ -30,7 +30,7 @@ final class FakeRecorderFactory extends RecorderFactory
     /** @var (\Closure(int, list<float>): list<float>)|null */
     public static ?\Closure $shape = null;
 
-    public function create(string $device, int $channels): Recorder
+    public function create(string $device, int $channels, array $mics = [], ?int $reference = null): Recorder
     {
         return new class($device, $channels) extends Recorder {
             public function __construct(private readonly string $name, private readonly int $count)

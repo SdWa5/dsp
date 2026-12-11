@@ -361,6 +361,8 @@
 "FFT %ms% ms on the board": "FFT %ms% ms auf dem Board"
 "Following take": "Folge der Messung"
 "Take ended. Start to resume.": "Messung beendet. Starten zum Fortsetzen."
+"Take ended. The analyzer goes on %gap% s after the last measurement.": "Messung beendet. Der Analyzer macht %gap% s nach der letzten Messung weiter."
+"input": "Eingang"
 "Reference: played signal": "Referenz: abgespieltes Signal"
 "Measuring: keep quiet (%n% capture)": "Messung läuft: bitte ruhig sein (%n% Aufnahme)"
 "No measurement running": "Keine Messung"

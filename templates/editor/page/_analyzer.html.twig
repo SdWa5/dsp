@@ -13,6 +13,8 @@
                 <label title="{{ 'editor.analyzer.tip.source'|trans }}" data-analyzer-target="sourceLabel" hidden>{{ 'editor.analyzer.source'|trans }} <select name="source" data-analyzer-target="source" data-action="analyzer#selectSource"></select></label>
                 <label title="{{ 'editor.analyzer.tip.mic'|trans }}">{{ 'editor.analyzer.mic'|trans }} <input type="number" name="mic" min="1" max="32" value="1" required></label>
                 <label title="{{ 'editor.analyzer.tip.reference'|trans }}">{{ 'editor.analyzer.reference'|trans }} <input type="number" name="reference" min="1" max="32" value="6" placeholder="{{ 'editor.analyzer.reference_hint'|trans }}"></label>
+                <label title="{{ 'editor.analyzer.tip.follow'|trans }}"><input type="checkbox" name="follow" data-analyzer-target="follow" data-action="analyzer#toggleFollow"> {{ 'editor.analyzer.follow'|trans }}</label>
+                <select name="take" title="{{ 'editor.analyzer.tip.take'|trans }}" data-analyzer-target="take" data-action="analyzer#selectTake" hidden></select>
             </div>
             <div class="dialog__buttons">
                 <button type="submit" class="big" data-analyzer-target="startButton" title="{{ 'editor.analyzer.tip.start'|trans }}">{{ 'editor.analyzer.start'|trans }}</button>

@@ -105,6 +105,7 @@ editor:
         mic: Mikrofon an Eingang
         reference: Referenzeingang
         reference_hint: "leer: nur Spektrum"
+        follow: Messungen folgen
         start: Starten
         stop: Stoppen
         size: FFT-Größe
@@ -145,6 +146,8 @@ editor:
             stop: "Stoppt die Aufnahme des Analyzers und seinen Worker."
             find_delay: "Verzögert die Referenz um die gefundene Verzögerung zum Mikrofon (0 bis 341 ms, 117 m), damit die Phase das System statt der Laufzeit zeigt."
             zero_delay: "Keine Verzögerung abziehen."
+            follow: "Startet von selbst mit jeder Messung und zeigt deren Mikrofon und Referenz. 5 s nach der letzten Messung setzt er die eigene Aufnahme fort oder stoppt, wenn er keine hatte."
+            take: "Gezeigte Messung und Mikrofon; die neueste Messung, solange keine andere gewählt ist."
             size: "Samples pro FFT. Größer zeigt tiefe Frequenzen feiner, reagiert aber langsamer und kostet mehr CPU auf dem Board."
             window: "Fenster jeder FFT. Hann passt für Rauschen und Musik; Flattop misst Sinuspegel genau; Rect nur für periodische Testsignale."
             resolution: "Oktavbruchteile, in die das Spektrum summiert wird. Mehr Bänder zeigen mehr Details und mehr Unruhe."

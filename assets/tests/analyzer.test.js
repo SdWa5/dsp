@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Averager, Axes, bandLevel, delayMs, derive, meterReading, ticks } from '../lib/analyzer.js';
+import { Averager, Axes, bandLevel, delayMs, derive, meterReading, takeOptions, ticks } from '../lib/analyzer.js';
 
 const frame = (scale, extra = {}) => ({ freqs: [100, 1000], mic: [scale, scale], ref: [1, 1], re: [-0.5 * 1, -0.5], im: [0, 0], ...extra });
 
@@ -76,4 +76,12 @@ test('meter reading points down when too loud and is OK within tolerance', () =>
     assert.deepEqual(meterReading(-10, -20, 1), { deviation: 10, ok: false, arrow: '▼' });
     assert.deepEqual(meterReading(-25, -20, 1), { deviation: -5, ok: false, arrow: '▲' });
     assert.equal(meterReading(-20.5, -20, 1).ok, true);
+});
+
+test('takeOptions lists every mic of every followed take', () => {
+    const takes = [{ source: '/t/a:1.wav', name: 'a:1', mics: [1, 2] }, { source: '/t/b.wav', name: 'b', mics: [] }];
+    assert.deepEqual(takeOptions(takes, 'in'), [
+        { value: '1:/t/a:1.wav', text: 'a:1 · in 1' },
+        { value: '2:/t/a:1.wav', text: 'a:1 · in 2' },
+    ]);
 });

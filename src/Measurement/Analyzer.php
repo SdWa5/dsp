@@ -16,11 +16,19 @@ use Symfony\Component\Process\Process;
  * own capture does not resume by itself; the owner presses Start again. A followed take with a <name>.play.wav
  * beside it (a laptop-rig take, whose card has no loopback) uses that played signal as the reference.
  *
+ * "Follow measurements" (follow.json, kept across stop()) goes further: an idle analyzer starts with any take, the
+ * analyzer shows the take's device, mic and reference, lists every take since, shows the newest unless one is
+ * selected, and once no measurement lock (Playback::lockPath(), probed in /proc/locks, never taken) has been held
+ * and the newest take has not grown for SHOT_GAP seconds it restarts its own capture, or ends when it had none.
+ * SHOT_GAP lies above the free time between the shots of one run (1 s on the laptop rig, measured; analysis and
+ * settle on the device rig, estimated at 3 s).
+ *
  * The removed delay works as a delay line: the reference window is read that many frames earlier than the mic
  * window. Every DelaySearch::EVERY-th frame searches the delay over DelaySearch's own, longer windows; the frames
  * between show the last result of the same take and reference.
  *
- * Files in $directory: state.json {pid, worker, device, channels, mic, reference, started, seconds, source}, settings.json
+ * Files in $directory: state.json {pid, worker, device, channels, mic, reference, started, seconds, source, followed,
+ * own, takes, selected} with the effective inputs, own the settings of Start, follow.json {on}, settings.json
  * {size, window, per_octave, delay, interval} as the last poll asked, frame.json the newest frame with its seq and
  * settings.
  */
@@ -30,6 +38,8 @@ class Analyzer
     public const NICE = 10;
     public const INTERVALS = [0.25, 5.0];
     public const FOLLOW_IDLE = 10;
+    public const SHOT_GAP = 5;
+    public const TAKES = 8;
     // Linux signal numbers; the named signal constants come from pcntl, which PHP-FPM does not load
     private const TERM = 15;
     private const KILL = 9;
@@ -39,8 +49,9 @@ class Analyzer
 
     /**
      * @param string|null $console bin/console that runs the worker, null to compute nothing in the background (tests)
+     * @param string|null $socket  the bridge socket, whose directory holds the measurement locks; null probes none
      */
-    public function __construct(private readonly string $directory, private readonly ?string $console = null)
+    public function __construct(private readonly string $directory, private readonly ?string $console = null, private readonly ?string $socket = null)
     {
     }
 
@@ -69,6 +80,7 @@ class Analyzer
         self::write($this->path('state.json'), [
             'pid' => $pid, 'worker' => null, 'device' => $device, 'channels' => max(2, $channels), 'mic' => $mic,
             'reference' => $reference, 'started' => time(), 'seconds' => $seconds, 'source' => null,
+            'own' => ['device' => $device, 'mic' => $mic, 'reference' => $reference, 'seconds' => $seconds], 'takes' => [], 'selected' => null,
         ]);
         $this->spawnWorker();
 
@@ -77,23 +89,129 @@ class Analyzer
 
     /**
      * Hands the interface to a take that starts recording into $wav: the own arecord ends (SIGKILL after one
-     * second) and the worker reads $wav instead. Nothing happens while no analyzer runs. Throws when the own
-     * arecord cannot be stopped, so the take fails with that reason instead of a busy device.
+     * second) and the worker reads $wav instead. Nothing happens while no analyzer runs, unless "Follow
+     * measurements" is on: then an idle analyzer starts, and the take's mic and reference replace the shown ones.
+     * Throws when the own arecord cannot be stopped, so the take fails with that reason instead of a busy device.
+     * This is the hook of every capture under the measurement lock (RecorderFactory::create()); a phone capture
+     * calls it the same way once it records under that lock.
+     *
+     * @param list<int> $mics      the take's mic inputs, empty when unknown (the shown inputs stay)
+     * @param int|null  $reference the take's reference input
      */
-    public function follow(string $wav): void
+    public function follow(string $wav, ?string $device = null, array $mics = [], ?int $reference = null): void
     {
         $state = $this->state();
-        if (null === $state) {
+        $auto = $this->following();
+        if (null === $state && (!$auto || null === $device)) {
             return;
         }
+        if (!is_dir($this->directory)) {
+            @mkdir($this->directory, 0o775, true);
+        }
+        $state ??= [
+            'pid' => 0, 'worker' => null, 'device' => $device, 'channels' => max(2, $reference ?? 0, ...$mics), 'mic' => $mics[0] ?? 1,
+            'reference' => $reference, 'started' => time(), 'seconds' => self::MAX_SECONDS, 'source' => null, 'followed' => 0,
+            'own' => null, 'takes' => [], 'selected' => null,
+        ];
         // The source first: a worker step that sees the own arecord gone must already find the take
         $source = str_starts_with($wav, '/') ? $wav : getcwd().'/'.$wav;
+        if ($auto) {
+            $takes = array_filter($state['takes'], static fn (array $take): bool => $take['source'] !== $source);
+            $takes[] = ['source' => $source, 'device' => $device ?? $state['device'], 'mics' => $mics, 'reference' => $reference];
+            $state = self::apply(['takes' => \array_slice(array_values($takes), -self::TAKES)] + $state);
+        }
         @unlink($this->path('frame.json'));
         self::write($this->path('state.json'), ['source' => $source, 'followed' => time()] + $state);
         self::endCapture($state['pid']);
         if (null === $state['worker'] || !self::alive($state['worker'], 'php')) {
             $this->spawnWorker();
         }
+    }
+
+    /**
+     * Switches "Follow measurements" on or off; it stays across stop().
+     *
+     * @return array<string, mixed> the status
+     */
+    public function setFollow(bool $on): array
+    {
+        if (!is_dir($this->directory) && !@mkdir($this->directory, 0o775, true) && !is_dir($this->directory)) {
+            throw new \RuntimeException(\sprintf('Cannot create "%s".', $this->directory));
+        }
+        self::write($this->path('follow.json'), ['on' => $on]);
+
+        return $this->status();
+    }
+
+    /**
+     * Whether "Follow measurements" is on.
+     */
+    public function following(): bool
+    {
+        return true === ($this->readJson('follow.json')['on'] ?? null);
+    }
+
+    /**
+     * Shows $mic of a followed take instead of the newest take. Throws InvalidArgumentException for a take or
+     * input not in the list.
+     *
+     * @return array<string, mixed> the status
+     */
+    public function select(string $source, int $mic): array
+    {
+        $state = $this->state();
+        $take = null === $state ? null : self::take($state['takes'], $source);
+        if (null === $state || null === $take || !\in_array($mic, $take['mics'], true)) {
+            throw new \InvalidArgumentException('Choose an input of a followed take.');
+        }
+        @unlink($this->path('frame.json'));
+        self::write($this->path('state.json'), self::apply(['selected' => ['source' => $source, 'mic' => $mic]] + $state));
+
+        return $this->status();
+    }
+
+    /**
+     * What the worker does after a followed take in follow mode: "resume" the own capture, "stop" when there was
+     * none, or null to keep showing the take. Both only once no measurement lock has been held since $freeSince
+     * for SHOT_GAP seconds and the newest take has not grown for as long, so the shots of one run stay followed.
+     */
+    public function resume(?float $freeSince, float $now): ?string
+    {
+        $state = $this->state();
+        if (null === $state || null === $state['source'] || !$this->following() || null === $freeSince || $now - $freeSince <= self::SHOT_GAP) {
+            return null;
+        }
+        $newest = [] === $state['takes'] ? $state['source'] : $state['takes'][\count($state['takes']) - 1]['source'];
+        if (!$this->idle($newest, $state['followed'], self::SHOT_GAP)) {
+            return null;
+        }
+
+        return null === $state['own'] ? 'stop' : 'resume';
+    }
+
+    /**
+     * Whether a measurement holds a lock next to the bridge socket (Playback::lockPath() of any DSP), read from
+     * /proc/locks so the analyzer never blocks a measurement itself.
+     */
+    public function lockHeld(): bool
+    {
+        $locks = null === $this->socket ? false : @file_get_contents('/proc/locks');
+        if (false === $locks) {
+            return false;
+        }
+        foreach (glob(\dirname((string) $this->socket).'/*.measure.lock') ?: [] as $file) {
+            $stat = @stat($file);
+            if (false === $stat) {
+                continue;
+            }
+            $dev = $stat['dev'];
+            $id = \sprintf(' %02x:%02x:%d ', ($dev >> 8) & 0xFFF, ($dev & 0xFF) | (($dev >> 12) & 0xFFF00), $stat['ino']);
+            if (str_contains($locks, $id)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
@@ -113,15 +231,18 @@ class Analyzer
     }
 
     /**
-     * {running, following, ended, device, mic, reference, remaining} of the last capture, running false when none
-     * runs. following: a take's WAV is read; ended: that take stopped writing it.
+     * {running, following, ended, device, mic, reference, remaining, follow, takes, selected, shot_gap} of the last
+     * capture, running false when none runs. following: a take's WAV is read; ended: the newest take stopped writing
+     * it; follow: "Follow measurements" is on; takes: the followed takes, oldest first; selected: the shown take
+     * and input while takes are listed.
      *
      * @return array<string, mixed>
      */
     public function status(): array
     {
         $state = $this->state();
-        $following = null !== $state && null !== $state['source'] && !$this->idle($state['source'], $state['followed']);
+        $newest = null === $state || [] === $state['takes'] ? $state['source'] ?? null : $state['takes'][\count($state['takes']) - 1]['source'];
+        $following = null !== $state && null !== $newest && !$this->idle($newest, $state['followed']);
         $capturing = null !== $state && null === $state['source'] && self::alive($state['pid'], 'arecord');
         $running = $following || $capturing;
 
@@ -133,6 +254,10 @@ class Analyzer
             'mic' => $state['mic'] ?? null,
             'reference' => $state['reference'] ?? null,
             'remaining' => $capturing ? max(0, $state['started'] + $state['seconds'] - time()) : 0,
+            'follow' => $this->following(),
+            'takes' => array_map(static fn (array $take): array => ['name' => basename($take['source'], '.wav')] + $take, $state['takes'] ?? []),
+            'selected' => null === $state || [] === $state['takes'] ? null : ['source' => $state['source'], 'mic' => $state['mic']],
+            'shot_gap' => self::SHOT_GAP,
         ];
     }
 
@@ -228,6 +353,7 @@ class Analyzer
     public function run(?\Closure $sleep = null): void
     {
         $sleep ??= static fn (float $seconds) => usleep((int) ($seconds * 1e6));
+        $freeSince = null;
         for ($seq = 1;; ++$seq) {
             $began = microtime(true);
             $frame = $this->step($seq);
@@ -235,7 +361,15 @@ class Analyzer
             if (false === $frame || null === $state) {
                 return;
             }
-            if (null !== $state['source']) {
+            if (null !== $state['source'] && $this->following()) {
+                $freeSince = $this->lockHeld() ? null : $freeSince ?? microtime(true);
+                $next = $this->resume($freeSince, microtime(true));
+                if ('stop' === $next || ('resume' === $next && !$this->restartOwn($state))) {
+                    @unlink($this->path('state.json'));
+
+                    return;
+                }
+            } elseif (null !== $state['source']) {
                 // A take may outlast the own capture window; it ends when its file stops growing
                 if ($this->idle($state['source'], $state['followed'])) {
                     return;
@@ -290,6 +424,67 @@ class Analyzer
     }
 
     /**
+     * Restarts the own capture of Start after followed takes; false when arecord does not start.
+     *
+     * @param array<string, mixed> $state
+     */
+    private function restartOwn(array $state): bool
+    {
+        $own = $state['own'];
+        @unlink($this->wav());
+        @unlink($this->path('frame.json'));
+        $channels = max($own['mic'], $own['reference'] ?? 0);
+        $pid = self::detach((new Recorder($own['device'], $channels))->command($own['seconds'], $this->wav()));
+        if (null === $pid) {
+            return false;
+        }
+        self::write($this->path('state.json'), [
+            'pid' => $pid, 'device' => $own['device'], 'channels' => max(2, $channels), 'mic' => $own['mic'], 'reference' => $own['reference'],
+            'started' => time(), 'seconds' => $own['seconds'], 'source' => null, 'takes' => [], 'selected' => null,
+        ] + $state);
+
+        return true;
+    }
+
+    /**
+     * The state showing the selected take and input, else the newest take's first mic; a take without known mics
+     * keeps the shown inputs.
+     *
+     * @param array<string, mixed> $state
+     *
+     * @return array<string, mixed>
+     */
+    private static function apply(array $state): array
+    {
+        $selected = $state['selected'];
+        $take = null === $selected ? null : self::take($state['takes'], $selected['source']);
+        if (null === $take) {
+            $selected = null;
+            $take = $state['takes'][\count($state['takes']) - 1];
+        }
+        $mic = $selected['mic'] ?? $take['mics'][0] ?? null;
+        $inputs = null === $mic ? [] : ['mic' => $mic, 'reference' => $take['reference'] === $mic ? null : $take['reference']];
+
+        return ['source' => $take['source'], 'device' => $take['device'], 'selected' => $selected] + $inputs + $state;
+    }
+
+    /**
+     * @param list<array{source: string, device: string, mics: list<int>, reference: int|null}> $takes
+     *
+     * @return array{source: string, device: string, mics: list<int>, reference: int|null}|null
+     */
+    private static function take(array $takes, string $source): ?array
+    {
+        foreach ($takes as $take) {
+            if ($take['source'] === $source) {
+                return $take;
+            }
+        }
+
+        return null;
+    }
+
+    /**
      * Starts the niced worker and records its pid in the state; nothing without a console (tests).
      */
     private function spawnWorker(): void
@@ -329,15 +524,14 @@ class Analyzer
     }
 
     /**
-     * Whether a followed take's file is unchanged, or still or again missing, for FOLLOW_IDLE seconds since the
-     * hand-over.
+     * Whether a followed take's file is unchanged, or still or again missing, for $seconds since the hand-over.
      */
-    private function idle(string $source, int $followed): bool
+    private function idle(string $source, int $followed, int $seconds = self::FOLLOW_IDLE): bool
     {
         clearstatcache(true, $source);
         $changed = @filemtime($source);
 
-        return time() - max(false === $changed ? 0 : $changed, $followed) > self::FOLLOW_IDLE;
+        return time() - max(false === $changed ? 0 : $changed, $followed) > $seconds;
     }
 
     private function path(string $name): string
@@ -385,7 +579,7 @@ class Analyzer
     }
 
     /**
-     * @return array{pid: int, worker: int|null, device: string, channels: int, mic: int, reference: int|null, started: int, seconds: int, source: string|null, followed: int}|null
+     * @return array{pid: int, worker: int|null, device: string, channels: int, mic: int, reference: int|null, started: int, seconds: int, source: string|null, followed: int, own: array{device: string, mic: int, reference: int|null, seconds: int}|null, takes: list<array{source: string, device: string, mics: list<int>, reference: int|null}>, selected: array{source: string, mic: int}|null}|null
      */
     private function state(): ?array
     {
@@ -395,6 +589,23 @@ class Analyzer
         }
         $reference = $state['reference'] ?? null;
         $worker = $state['worker'] ?? null;
+        $own = $state['own'] ?? null;
+        $own = \is_array($own) && \is_string($own['device'] ?? null) && \is_int($own['mic'] ?? null) ? [
+            'device' => $own['device'], 'mic' => $own['mic'], 'reference' => \is_int($own['reference'] ?? null) ? $own['reference'] : null,
+            'seconds' => \is_int($own['seconds'] ?? null) ? $own['seconds'] : self::MAX_SECONDS,
+        ] : null;
+        $takes = [];
+        foreach (\is_array($state['takes'] ?? null) ? $state['takes'] : [] as $take) {
+            if (\is_array($take) && \is_string($take['source'] ?? null) && \is_string($take['device'] ?? null)) {
+                $takes[] = [
+                    'source' => $take['source'], 'device' => $take['device'],
+                    'mics' => array_values(array_filter(\is_array($take['mics'] ?? null) ? $take['mics'] : [], 'is_int')),
+                    'reference' => \is_int($take['reference'] ?? null) ? $take['reference'] : null,
+                ];
+            }
+        }
+        $selected = $state['selected'] ?? null;
+        $selected = \is_array($selected) && \is_string($selected['source'] ?? null) && \is_int($selected['mic'] ?? null) ? ['source' => $selected['source'], 'mic' => $selected['mic']] : null;
 
         return [
             'pid' => $state['pid'],
@@ -407,6 +618,9 @@ class Analyzer
             'seconds' => \is_int($state['seconds'] ?? null) ? $state['seconds'] : 0,
             'source' => \is_string($state['source'] ?? null) ? $state['source'] : null,
             'followed' => \is_int($state['followed'] ?? null) ? $state['followed'] : 0,
+            'own' => $own,
+            'takes' => $takes,
+            'selected' => $selected,
         ];
     }
 

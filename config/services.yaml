@@ -58,6 +58,7 @@ services:
         arguments:
             $directory: '%sdwa5_dsp.analyzer_dir%'
             $console: '%kernel.project_dir%/bin/console'
+            $socket: '%sdwa5_dsp.bridge_socket%'
 
 when@test:
     parameters:

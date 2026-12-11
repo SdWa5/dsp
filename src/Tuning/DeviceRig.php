@@ -79,7 +79,7 @@ final class DeviceRig implements Rig
             $mic = $this->micMap[$shot->outputs[0]] ?? $this->micChannel;
             $wav = $this->directory.\sprintf('/%s-%d.wav', $name, $k + 1);
             $files['recording-'.($k + 1)] = $wav;
-            $recorder = $this->recorders->create($this->captureDevice, max($mic, $referenceInput));
+            $recorder = $this->recorders->create($this->captureDevice, max($mic, $referenceInput), [$mic], $referenceInput);
             $progress(\sprintf('Playing %s, recording input %d against input %d…', $shot->label, $mic, $referenceInput));
             (new Playback($bridge, interrupt: $this->interrupt))->run(
                 $solo->setup,

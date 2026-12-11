@@ -202,7 +202,7 @@ final class AutoEq
      */
     public function record(array $state, array $outputs, int $bands, string $device, array $micChannels, int $seconds, float $settle, string $path): string
     {
-        $recorder = $this->recorders->create($device, max($micChannels));
+        $recorder = $this->recorders->create($device, max($micChannels), $micChannels);
         $bypass = [];
         foreach ($outputs as $channel) {
             foreach (self::free($state, $channel, $bands) as $n => $band) {
