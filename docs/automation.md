@@ -460,7 +460,7 @@ earlier than its reference is not searched.
 | Setting | Where | Values |
 |---|---|---|
 | FFT size, window, bands per octave | server, per poll | 4096 to 65536; hann, blackman-harris, flattop, rect; 1/3 to 1/48 |
-| Averaging | browser | exponential (weight of the newest), fixed count, none |
+| Averaging | browser | exponential (weight of the newest), fixed count, none; mic, reference and transfer magnitude show mean ± SD of the averaged frames as a shaded band (weighted SD for exponential) |
 | Update interval, frequency and level range, traces | browser | |
 
 | Call | Body | Answer |

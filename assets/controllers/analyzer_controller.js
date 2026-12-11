@@ -164,6 +164,7 @@ export default class extends Controller {
                 this.seq = data.frame.seq;
                 const average = this.averager.add(data.frame);
                 this.curves = derive(average);
+                this.spread = this.averager.spread;
                 this.meter(average);
                 this.lastDelay = data.frame.delay;
                 this.say((data.frame.following ? `${t("Following take")} · ` : '') + this.text(data.frame));
@@ -247,12 +248,29 @@ export default class extends Controller {
             const { g } = views[target].canvas;
             const axes = views[target].axes;
             const map = { magnitude: (v) => v + transferOffset, coherence: (v) => -180 + 360 * v }[field] ?? ((v) => v);
+            const visible = (f) => f >= s.fLow && f <= s.fHigh;
+            const sd = this.spread?.[field];
+            if (sd) {
+                // Mean ± SD of the averaged frames, shaded behind the trace like the take plots
+                const upper = [];
+                const lower = [];
+                this.curves.freqs.forEach((f, i) => {
+                    if (visible(f)) {
+                        upper.push([axes.x(f), axes.y(map(values[i] + sd[i]))]);
+                        lower.unshift([axes.x(f), axes.y(map(values[i] - sd[i]))]);
+                    }
+                });
+                g.fillStyle = `${color}33`;
+                g.beginPath();
+                [...upper, ...lower].forEach(([x, y], n) => (n ? g.lineTo(x, y) : g.moveTo(x, y)));
+                g.fill();
+            }
             g.strokeStyle = color;
             g.lineWidth = 'phase' === field ? 1 : 2;
             g.beginPath();
             let pen = false;
             this.curves.freqs.forEach((f, i) => {
-                if (f < s.fLow || f > s.fHigh) {
+                if (!visible(f)) {
                     return;
                 }
                 const [x, y] = [axes.x(f), axes.y(map(values[i]))];
