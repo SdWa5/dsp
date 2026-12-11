@@ -39,6 +39,13 @@ ddev start
 ddev composer install
 ```
 
+The editor and the API need the crew login (user `crew`). Set a local password hash once:
+
+```bash
+ddev exec bin/console security:hash-password
+echo "SDWA5_DSP_PASSWORD_HASH='<hash>'" >> .env.local
+```
+
 For USB, install the udev rule once:
 
 ```bash
@@ -62,7 +69,7 @@ restart. Inside ddev `default` is the laptop's own codec, so name the interface 
 desktop stream uses it, so hand the interface to ALSA before measuring with `pactl set-card-profile <card> off`
 (`pactl list cards short` names the card) and switch its profile back on afterwards.
 
-The appliance setup on a Khadas VIM3 (bridge, PHP-FPM, Caddy, systemd units) is described in
+The appliance setup on a Khadas VIM3 (bridge, PHP-FPM, Caddy with HTTPS, login, firewall, systemd units) is described in
 [docs/vim3.md](docs/vim3.md), the configuration files are in [deploy/vim3/](deploy/vim3/).
 
 ## Usage
@@ -293,6 +300,8 @@ talks to the bridge through the JSON API below. A ddev with another `project_tld
 - The theme button switches between auto, light and dark. The choice is kept in the browser.
 
 ### Bridge and JSON API
+
+Every endpoint needs the crew login ([docs/vim3.md](docs/vim3.md#login)) and answers `401` without one. Writes also need the header `X-Sdwa5-Dsp`.
 
 The web editor reaches the device through `sdwa5-dsp:bridge`, which owns the connection, merges fast writes and
 publishes state and meters. In ddev it runs by itself, the first time on the simulated device. The connect

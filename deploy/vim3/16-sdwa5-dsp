@@ -1,8 +1,22 @@
 #!/bin/sh
-# SdWa5 sdwa5-dsp: editor addresses and service state for the login banner
+# SdWa5 sdwa5-dsp: editor addresses, service state and certificate lifetime for the login banner
 state() { systemctl is-active "$1" 2>/dev/null; }
-printf '\n SdWa5 sdwa5-dsp   bridge %s · web %s\n' "$(state sdwa5-dsp-bridge)" "$(state caddy)"
+printf '\n SdWa5 sdwa5-dsp   bridge %s · web %s · firewall %s\n' \
+	"$(state sdwa5-dsp-bridge)" "$(state caddy)" "$(state nftables)"
 for ip in $(hostname -I); do
-	case "$ip" in *:*) ;; *) printf ' Editor           http://%s/\n' "$ip" ;; esac
+	case "$ip" in *:*) ;; *) printf ' Editor           https://%s/\n' "$ip" ;; esac
 done
-printf ' Editor           http://%s.local/\n' "$(hostname)"
+printf ' Editor           https://%s.local/\n' "$(hostname)"
+
+# Days until the HTTPS certificate expires; renew with deploy/vim3/sdwa5-cert.sh before it reaches 0
+end=$(openssl x509 -in /etc/caddy/sdwa5-dsp.crt -noout -enddate 2>/dev/null | cut -d= -f2)
+if [ -n "$end" ]; then
+	days=$(( ($(date -d "$end" +%s) - $(date +%s)) / 86400 ))
+	if [ "$days" -lt 60 ]; then
+		printf ' Certificate      %s days left, RENEW (docs/vim3.md#certificates)\n' "$days"
+	else
+		printf ' Certificate      %s days left\n' "$days"
+	fi
+else
+	printf ' Certificate      missing, see docs/vim3.md#certificates\n'
+fi

@@ -5,6 +5,7 @@ namespace App\Tests\Controller;
 use App\Bridge\BridgeClient;
 use App\Measurement\Playback;
 use App\Tests\Support\BridgeProcess;
+use App\Tests\Support\Crew;
 use App\Tests\Support\FakeDuplex;
 use App\Tests\Support\TuningBase;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
@@ -37,7 +38,7 @@ final class TuningControllerTest extends WebTestCase
     {
         \assert(null !== self::$bridge);
         $_SERVER['SDWA5_DSP_BRIDGE_SOCKET'] = $_ENV['SDWA5_DSP_BRIDGE_SOCKET'] = self::$bridge->socket;
-        $this->browser = self::createClient();
+        $this->browser = Crew::login(self::createClient());
         $directory = self::getContainer()->getParameter('sdwa5_dsp.tuning_dir');
         self::assertIsString($directory);
         $this->directory = $directory;

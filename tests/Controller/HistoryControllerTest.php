@@ -3,6 +3,7 @@
 namespace App\Tests\Controller;
 
 use App\Tests\Support\BridgeProcess;
+use App\Tests\Support\Crew;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 /** Guarded requests use a private simulated bridge; no shared demo or hardware is contacted. */
@@ -21,7 +22,7 @@ final class HistoryControllerTest extends WebTestCase
     {
         $this->bridge = new BridgeProcess();
         $_SERVER['SDWA5_DSP_BRIDGE_SOCKET'] = $_ENV['SDWA5_DSP_BRIDGE_SOCKET'] = $this->bridge->socket;
-        $browser = self::createClient();
+        $browser = Crew::login(self::createClient());
         $browser->request('GET', '/api/state');
         $state = json_decode((string) $browser->getResponse()->getContent(), true);
         $changes = [
@@ -43,7 +44,7 @@ final class HistoryControllerTest extends WebTestCase
     {
         $this->bridge = new BridgeProcess();
         $_SERVER['SDWA5_DSP_BRIDGE_SOCKET'] = $_ENV['SDWA5_DSP_BRIDGE_SOCKET'] = $this->bridge->socket;
-        $browser = self::createClient();
+        $browser = Crew::login(self::createClient());
         $commands = array_map(static fn (int $i): array => ['command' => 'link', 'args' => ['channel' => $i, 'flags' => 1 << $i]], range(0, 7));
         $browser->request('POST', '/api/write', server: ['HTTP_X_SDWA5_DSP' => '1'], content: json_encode(['commands' => $commands], \JSON_THROW_ON_ERROR));
         self::assertResponseIsSuccessful();
@@ -66,7 +67,7 @@ final class HistoryControllerTest extends WebTestCase
 
     public function testHistoryControlsAndRegistryAreRenderedInBothLanguages(): void
     {
-        $browser = self::createClient();
+        $browser = Crew::login(self::createClient());
         foreach (['en', 'de'] as $locale) {
             $crawler = $browser->request('GET', '/', server: ['HTTP_ACCEPT_LANGUAGE' => $locale]);
             self::assertSame(1, $crawler->filter('[data-controller="editor history changes"]')->count());
