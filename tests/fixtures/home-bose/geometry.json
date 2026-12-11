@@ -47,7 +47,7 @@
         "notebook_mic.from_step_left": {"value": 13.5, "uncertainty": 1.5, "basis": "stated", "how": "owner 2026-12-09: tape, notebook built-in mic where it stood for internal.wav on 2026-12-08, left of the table, out from the left side of the table's step; the outer step edge assumed, the top surface edge lies 2.9 further in"},
         "notebook_mic.below_table_top": {"value": 5, "uncertainty": 1, "basis": "stated", "how": "owner 2026-12-09: tape, notebook built-in mic where it stood for internal.wav on 2026-12-08, below the table surface"},
         "a2_mic.in_front": {"value": 10, "uncertainty": 1, "basis": "stated", "how": "owner 2026-12-10: headset mic A2, 10 in front of the front left edge of Out1 (the left box)"},
-        "a2_mic.height": {"value": 83, "uncertainty": 1, "basis": "stated", "how": "owner 2026-12-10: same height as the 12-10 mic, floor to capsule"},
+        "a2_mic.height": {"value": 80, "uncertainty": 1, "basis": "stated", "how": "owner 2026-12-11 04:40: tape, floor to capsule at A2"},
         "a2_mic.to_woofer.out1": {"value": 17, "uncertainty": 1, "basis": "stated", "how": "owner 2026-12-11: tape, A2 headset capsule to the Out1 (left) woofer centre"},
         "a2_mic.to_woofer.out2": {"value": 38, "uncertainty": 1, "basis": "stated", "how": "owner 2026-12-11: tape, A2 headset capsule to the Out2 (right) woofer centre"},
         "redmi_mic.beside_a2": {"value": 5, "uncertainty": 2, "basis": "planned", "how": "room level 2026-12-11: Redmi on USB as reference, 5 left of the A2 headset mic at its height, bottom mic toward Out1"},
