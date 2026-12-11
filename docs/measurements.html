@@ -2288,6 +2288,90 @@ hand and the state compared equal to the session backup.</li>
 <li>A crossover over 4 channels with 3 bands needs more than the ALC256's one stereo pair (TODO).</li>
 </ul>
 <p><a href="home-sessions.html">Home sessions</a> plots crossover, polarity and delay with a ±1 SD band and a zoom.</p>
+<h3 id="room-level-for-the-neighbours-2026-12-11">Room level for the neighbours (2026-12-11)</h3>
+<p>The room level was measured with two phones before more sound was played at night. Both ran the same app, KTW Sound
+Meter (dB-A, AVG over each reading). The Redmi Note 11 was on USB as the reference at A2, and the Poco F7 was on
+Wi-Fi adb, paired by QR code with <code>adb-phone pair</code>. The headset mic recorded each reading at the same time. Each AVG
+covers ca. 3 s of silence and 10 s of pink, so the pink alone is ca. 1 dB higher. Fan speed and package temperature
+come from <code>thermal-log</code> for each run. Neighbours live behind the wall behind the couch, above and below the wooden
+floor.</p>
+<table>
+<thead>
+<tr>
+<th>Reading</th>
+<th>Pink</th>
+<th>Redmi AVG</th>
+<th>Poco AVG</th>
+<th>Headset RMS dBFS</th>
+<th>Fans RPM</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>A2, Redmi left, Poco right, background</td>
+<td>—</td>
+<td>45.2</td>
+<td>40.7</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>same, 3 runs</td>
+<td>−20.5 dBFS</td>
+<td>56.3 / 56.5 / 57.2</td>
+<td>52.6 / 52.8 / 53.8</td>
+<td>−30.1 / −29.0 / −28.6</td>
+<td>4792 to 5404</td>
+</tr>
+<tr>
+<td>A2 swapped, background</td>
+<td>—</td>
+<td>41.4</td>
+<td>33.3</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td>same, 3 runs</td>
+<td>−20.5 dBFS</td>
+<td>59.2 / 58.2 / 57.8</td>
+<td>49.4 / 49.8 / 49.9</td>
+<td>−30.8 / −31.3 / −31.1</td>
+<td>4770 to 4792</td>
+</tr>
+<tr>
+<td>Poco on the floor, background</td>
+<td>—</td>
+<td>41.0</td>
+<td>31.2</td>
+<td>—</td>
+<td>ca. 4800</td>
+</tr>
+<tr>
+<td>same, 3 runs</td>
+<td>−30.5 dBFS</td>
+<td>50.0 / 50.0 / 49.9</td>
+<td>38.3 / 38.4 / 38.5</td>
+<td>−33.6 / −34.4 / −33.7</td>
+<td>4781 to 4835</td>
+</tr>
+</tbody>
+</table>
+<ul>
+<li>The Redmi reads ca. 6 dB higher than the Poco, from the mean of both orders (3.6 and 8.7 dB). The spot right of
+the headset gets ca. 2.5 dB more than the spot left of it, 10 cm from the box. Neither phone is calibrated
+(±3–5 dB), so the absolute level is open and ca. 3 dB below the Redmi is the working midpoint.</li>
+<li>On the Redmi's scale the floor at the couch got ca. 44 dB(A) at −30.5 dBFS pink. The earlier −20.5 dBFS level thus
+gave ca. 54 dB(A) there, above the cap of ca. 50 dB(A) estimated for the neighbour below (25 dB(A) at night
+through an old wooden joist ceiling of ca. 35 dB effective insulation, with 10 dB margin). Night takes use
+−30.5 dBFS from now on.</li>
+<li>A first floor run was void. The CPU reached 89 °C and the fans ramped up from ca. 4800 to 6614 and 7024 RPM. That
+raised the headset by up to 10 dB above 500 Hz and both phones with it. Even at a steady ca. 4800 RPM the fans
+carry much of the headset's 8–20 kHz band (64 dB at −30.5 dBFS pink against 69.5 dB at −20.5 dBFS, where pink
+alone would give 74 dB).</li>
+<li>The raw data (screenshots, recordings, <code>context-thermal.txt</code>) is in
+<code>files/measurements/2026-12-11-home-all-devices/room-level/</code> of the main checkout, which git does not track.</li>
+</ul>
 </div></main>
 </body>
 </html>

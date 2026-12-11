@@ -1035,3 +1035,35 @@ state indices: freq 200 is 2 kHz (`Scale::hzToIndex`), slope 10 is LK −24 (`La
 - A crossover over 4 channels with 3 bands needs more than the ALC256's one stereo pair (TODO).
 
 [Home sessions](home-sessions.html) plots crossover, polarity and delay with a ±1 SD band and a zoom.
+
+### Room level for the neighbours (2026-12-11)
+
+The room level was measured with two phones before more sound was played at night. Both ran the same app, KTW Sound
+Meter (dB-A, AVG over each reading). The Redmi Note 11 was on USB as the reference at A2, and the Poco F7 was on
+Wi-Fi adb, paired by QR code with `adb-phone pair`. The headset mic recorded each reading at the same time. Each AVG
+covers ca. 3 s of silence and 10 s of pink, so the pink alone is ca. 1 dB higher. Fan speed and package temperature
+come from `thermal-log` for each run. Neighbours live behind the wall behind the couch, above and below the wooden
+floor.
+
+| Reading | Pink | Redmi AVG | Poco AVG | Headset RMS dBFS | Fans RPM |
+|---|---|---|---|---|---|
+| A2, Redmi left, Poco right, background | — | 45.2 | 40.7 | — | — |
+| same, 3 runs | −20.5 dBFS | 56.3 / 56.5 / 57.2 | 52.6 / 52.8 / 53.8 | −30.1 / −29.0 / −28.6 | 4792 to 5404 |
+| A2 swapped, background | — | 41.4 | 33.3 | — | — |
+| same, 3 runs | −20.5 dBFS | 59.2 / 58.2 / 57.8 | 49.4 / 49.8 / 49.9 | −30.8 / −31.3 / −31.1 | 4770 to 4792 |
+| Poco on the floor, background | — | 41.0 | 31.2 | — | ca. 4800 |
+| same, 3 runs | −30.5 dBFS | 50.0 / 50.0 / 49.9 | 38.3 / 38.4 / 38.5 | −33.6 / −34.4 / −33.7 | 4781 to 4835 |
+
+- The Redmi reads ca. 6 dB higher than the Poco, from the mean of both orders (3.6 and 8.7 dB). The spot right of
+  the headset gets ca. 2.5 dB more than the spot left of it, 10 cm from the box. Neither phone is calibrated
+  (±3–5 dB), so the absolute level is open and ca. 3 dB below the Redmi is the working midpoint.
+- On the Redmi's scale the floor at the couch got ca. 44 dB(A) at −30.5 dBFS pink. The earlier −20.5 dBFS level thus
+  gave ca. 54 dB(A) there, above the cap of ca. 50 dB(A) estimated for the neighbour below (25 dB(A) at night
+  through an old wooden joist ceiling of ca. 35 dB effective insulation, with 10 dB margin). Night takes use
+  −30.5 dBFS from now on.
+- A first floor run was void. The CPU reached 89 °C and the fans ramped up from ca. 4800 to 6614 and 7024 RPM. That
+  raised the headset by up to 10 dB above 500 Hz and both phones with it. Even at a steady ca. 4800 RPM the fans
+  carry much of the headset's 8–20 kHz band (64 dB at −30.5 dBFS pink against 69.5 dB at −20.5 dBFS, where pink
+  alone would give 74 dB).
+- The raw data (screenshots, recordings, `context-thermal.txt`) is in
+  `files/measurements/2026-12-11-home-all-devices/room-level/` of the main checkout, which git does not track.

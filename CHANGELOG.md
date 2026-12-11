@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Docs: mic capability and spec tables (headset, notebook, phones, ECM8000) in measurements.md.
 - Docs: home rig drawing with mic position A2 and the planned phone spots; geometry readings for them.
 - Docs: home rig walls (brick behind the speakers, double window, door) and the wooden floor.
+- Docs: room level for the neighbours with two phones and fan context; carpet and floor spot in the drawing.
 - TODO: excitation variety and length (high priority), room level for the neighbours, phones as mics,
   data model extensions, device page with QR pairing (proposals).
 - TODO: capture and store all take context (high), thermal-log backfill, quiet fan mode, measurement database (proposals).
