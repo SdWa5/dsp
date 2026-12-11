@@ -448,6 +448,12 @@ also postponed. Any additional form proven to need a connection belongs here.
   The notebook mic marker was added by hand on 2026-12-09 (ca. 1 hour 45 minutes). The five session B mic
   spots were added by hand on 2026-12-09 (ca. 10 Minuten). The Values table's reflections still assume the planned
   mic point, not the session spots; the generated drawing should derive them per spot.
+  Blocker found 2026-12-11: `--svg` and `--sweep` do not exist yet, and the fixture's mic distances contradict
+  its box layout. A3 reads 15 and 40 cm to the Out1 and Out2 woofers (14.2 and 39.7 cm horizontally at 86 cm
+  against woofers at 90.7 cm), A2 17 and 38 cm (13.2 and 36.4 cm), but the woofers stand 128.6 cm apart
+  (table width 152.5 − 2 × 11.95), so neither mic can be placed; the hand drawing puts A3 ca. 14 cm from Out1
+  only. Owner to decide: per-session box layouts in the fixture (`woofer.spacing` taped per session) or which
+  reading is wrong; then the generator can place every mic by its two distances
 - (proposal) The collapsed Krampustek view `docs/routing/krampustek-level-1.svg` (1761 pt) is wider than the full
   view (1687 pt), probably one long label in `docs/routing/krampustek.yaml`; cosmetic, since diagrams now fit
   the window (ca. 10 Minuten).
