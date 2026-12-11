@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.46.0] - 2026-12-11
+
+### Added
+
+- `tools/home-rig/`: take, mixer, device-run, root fan wrapper, Redmi screenshot and level meter scripts of the
+  home rig, parameterised; `take.sh` stops when the checkout's bridge socket is missing.
+- Docs: flagged takes of 2026-12-11.
+
+### Fixed
+
+- CHANGELOG: blank line inside the 1.44.0 list.
+
 ## [1.45.0] - 2026-12-11
 
 ### Added
@@ -27,7 +39,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   exits 1, take kept, when no shot reaches 3 dB (muted mic, wrong input, speakers off).
 - `check` flags "low SNR" instead of "dead" below 10 dB; a failed `align` repeatability gate names a low SNR.
 - Tests on real home-rig takes in `tests/fixtures/low-snr/`.
-
 - TODO: speaker comparison mode, high priority
 - Docs: home rig mic position A3 (86 high, 15 to Out1, 40 to Out2) drawn, A2 dashed; geometry readings.
 - TODO: semantic zoom for the routing graph and rig drawing, phones as a second take mic, take start countdown.
