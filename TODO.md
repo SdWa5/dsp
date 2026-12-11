@@ -16,13 +16,6 @@ There is no van trip before the departure on 2026-12-10 (owner, 2026-12-07). Unt
 intact Bose 301 Series II pair on the Rotel RA-820AX, driven by the notebook's sound card with a headset mic
 (`sdwa5-dsp:tune --rig=laptop`). The 8x8, the UMC1820 and the measurement mic join on the bench from 2026-12-10.
 
-1. Excitation variety and length (owner, 2026-12-10: very high priority; Automation, ca. 55 Minuten). Every
-   laptop-rig take plays the same 65536-sample periodic pink noise (`Excitation::pinkPeriod`, seed 1 by
-   default), so a realisation's spectral dips and distortion products repeat identically and the 3-take spread
-   overstates precision. Rotate `--seed` per take (at least 3 seeds per take set, or a fresh random seed per
-   session, stored in the take JSON). The period of 1.37 s must exceed the room's impulse response, else it
-   time-aliases: fine at home, too short for a hall with RT60 near 1.5 s at the event, so make the period a
-   parameter (131072 samples, 2.73 s) and warn when the measured decay reaches it.
 3. Measure the 8x8's PEQ, allpass, HPF and LPF shapes on the bench with `sdwa5-dsp:filter-shapes` (Automation,
    ca. 45 minutes).
 4. Auto EQ with two mics: bench test with two mics on the UMC1820 (`--mic-channel=5,6`) (Automation, ca. 10
@@ -68,9 +61,6 @@ table is [Professional baseline](docs/automation.md#professional-baseline). Stil
 - The analyzer inside the tuning wizard, with the wizard's capture, mic and reference copied, instead of the link
   to the tab (ca. 45 Minuten)
 - Measure the analyzer worker's load on the VIM3 with the test of [docs/vim3.md](docs/vim3.md#realtime-analyzer-load), replace the estimates with the numbers, and add a Fast/Quality setting only if they show lag or xruns (ca. 20 Minuten)
-- (medium priority, owner 2026-12-10) Show the averaging spread as a band, like the take plots: mean ± SD per
-  band of the averaged frames (`Averager` in `assets/lib/analyzer.js`; fixed count over its N frames, exponential
-  with an exponentially weighted variance), shaded behind each trace (ca. 30 Minuten)
 - (proposal) Resume the analyzer's own capture by itself after a followed take, once the measurement lock has been
   free longer than the device rig's gap between shots; today the owner presses Start (ca. 30 Minuten)
 
@@ -316,28 +306,22 @@ also postponed. Any additional form proven to need a connection belongs here.
 
 ## Automation
 
-- (proposal) **Live level-to-target meter in the editor** (owner, 2026-12-11). While a person turns an analog gain
-  (amp knob, TV volume), the analyzer shows the mic level in a band above the fan noise, the target, the deviation in
-  dB with a direction arrow and an "OK" zone, and the phone readings when phones are connected (item phones as mics).
-  Where the device reports its volume (TV via its API or HDMI-CEC, ALSA mixer, DSP gain), it is shown and logged
-  beside the reading. First used as `<scratchpad>/level-meter.py` to turn the Rotel down 10 dB on 2026-12-11
-  (ca. 1 Stunde 30 Minuten)
-- (high, owner 2026-12-11) **Capture and store all context of every take.** Rule: a measurement captures, monitors
-  and persistently stores every possibly relevant influence with full metadata, and the analysis uses it. Found when
-  a −10 dB floor run on 2026-12-11 got a broadband rise above 500 Hz of up to 10 dB (headset 2 to 20 kHz from 66 to
-  76 dB, bass down by the expected 5 to 6 dB), most likely the notebook fans; no take of the last two days logged
-  them. `tune take` writes beside each shot: CPU package temperature and load (sampled during the shot), fan speed
-  where readable (item below), `alsactl` mixer state, amp settings given by flag (Rotel position, TV volume), mic,
-  phone and device positions by geometry key, background level before the shot, start time, and a free note (who
-  is in the room). Session reports plot them over time next to SNR and coherence and flag a take whose context
-  changed. Phone readings (room level) get the same, instead of screenshots in the scratchpad only (ca. 1 Stunde
-  30 Minuten)
-- (proposal) **Fan and temperature context from `thermal-log`, back to the first home take.** The notebook already
-  logs `pkg_c`, `fan1_rpm`, `fan2_rpm`, `pkg_w` and throttling every 10 s to the journal
-  (`journalctl -u thermal-log -o cat`, no sudo; `bestcodename/clevo-fan-control`). Read it for each shot's time span
-  in `tune take` (item above) and backfill every existing take under `files/measurements/` and the fixtures by file
-  time. Measured 2026-12-11: floor run 2 hit 89 °C, run 3 ran the fans at 6614 / 7024 RPM against ca. 4800 / 5000
-  before, matching the noise rise; idle the fans stay at ca. 60 % (ca. 4800 RPM) (ca. 30 Minuten)
+- (high priority, owner 2026-12-11) **Speaker comparison mode.** An automated measurement matrix over at least
+  two speakers of the same model and two mics, every speaker against every mic, optionally with several
+  reference signals. The result is a table of all takes. Once the matrix holds enough data (speakers, mics or
+  reference signals), the table sorts the speakers by how true each is to its model: the reference is the
+  model's spec where one exists, otherwise the average of all measured speakers, and a speaker sinks lower the
+  further it lies outside. Mic differences cancel out across the matrix rather than counting against a
+  speaker. Builds on the take context and excitation variety of 1.39.0 to 1.41.0; the general multi-speaker
+  wizard below (multi-speaker and multi-system measurement) can reuse the matrix runner (ca. 1 Stunde
+  15 Minuten).
+- (proposal) **Device volume and phones beside the level meter.** The Analyzer's "Level to target" (1.39.0) shows
+  the mic band level only. Show and log the device volume where it is reported (TV via its API or HDMI-CEC, ALSA
+  mixer, DSP gain) and the phone readings once phones are mics (ca. 45 Minuten)
+- (proposal) **Take context over time in the session report.** Plot each take's fan speed, peak temperature and
+  load over time next to its SNR and coherence, instead of the list of 1.40.0; give wizard takes (`Tuning::take`)
+  the live snapshot and flags of `tune take`; store phone room-level readings as context instead of scratchpad
+  screenshots (ca. 1 Stunde)
 - (proposal) **Quiet measurement mode for the notebook fans.** Even idle the fans run at ca. 4800 RPM, which lifts
   every take's background. A mode in `clevo-fan-control` (its own TODO) that holds the fans low and constant during
   a take series and stops ddev, CI and other load beforehand; `tune take` checks it and logs the state. Filed in
@@ -354,13 +338,6 @@ also postponed. Any additional form proven to need a connection belongs here.
   neighbouring bands. The home rig cannot do it: the ALC256 plays one stereo pair, and the headphone jack and the
   notebook speakers get the same two signals (`--map` reaches channels 1 and 2 only). Needs a multichannel
   interface or the device rig at the event (ca. 1 Stunde)
-- (proposal) `tune set` writes raw values without range checks: it accepted `lpf.slope=24` and `lpf.freq=2000`,
-  and only the next take refused them ("Slope 24 is not one of 0..20"). Validate against the state model and name
-  the units (freq is a `Scale` index, slope a `Labels::SLOPES` index, delay samples at 48 kHz) in `--help`
-  (measured 2026-12-10, ca. 15 Minuten)
-- (proposal) `tune revert` restores only the values its steps applied, not those written with `tune set` during
-  the session, although its message says "Reverted to the backup": the crossover filters stayed until set back by
-  hand (measured 2026-12-10, ca. 25 Minuten)
 - (proposal) `tune check` and `tune align` at low SNR on the home rig (Bose × headset mic, −54 dBFS): `check`
   flagged Out1 "dead", polarity unclear, SNR 1.7 dB, while 3-period takes were coherent; `align --runs=3` missed
   the repeatability gate (± 31 samples, gate ± 3), though its applied proposal verified within 0.83 dB. Look at
@@ -422,13 +399,24 @@ also postponed. Any additional form proven to need a connection belongs here.
   calibration file for a mic without one, by comparing it against a reference (calibrated mic or known
   speaker response) at the same position, plus a level step with a calibrator for absolute SPL. Writes the
   file the Auto EQ and the analyzer already load (ca. 35 Minuten)
-- (medium priority, owner 2026-12-11) Measurement state light: a clear indicator in the editor and the wizard
-  of whether a measurement runs, such as red while a take, noise capture or analyzer capture records and green
-  when idle. Background noise takes need silence, and with a dead speaker or amp the lack of sound alone does
-  not show that a take runs (ca. 30 Minuten)
-- (low priority, owner 2026-12-11) Measurement signal outside the editor, built on the state light: a large
+- (low priority, owner 2026-12-11) Measurement signal outside the editor, built on the state light (`GET /api/measuring`, 1.39.0): a large
   warning light at events, lights at the doorways, or Bluetooth speakers outside the closed doors announcing a
   running measurement (ca. 55 Minuten)
+- (medium to high priority, owner 2026-12-11) Spatial self-calibration with sound and radio. At least four mics (five
+  for redundancy) and three or more phones, each phone both source and mic, all positions taped into
+  `geometry.json` first. Every device plays a known signal in turn, every mic records it, and the arrival time
+  from each impulse response gives a distance (one sample at 48 kHz is ca. 7 mm). A joint least-squares fit
+  then refines all mic, phone and speaker positions, with unknown latency and clock offset per device as extra
+  unknowns and the taped positions as anchors. Once set up, any new source is located from the mics alone and
+  checked against the tape, which gives the localization error. Mics come from every device at hand: the
+  measurement mics on the UMC1820 (Sepp brings a new one), three or more Android phones over USB or WiFi
+  debugging (`docs/adb-phone.md`), notebook mics and jack or Bluetooth headsets. Each has its own clock, so
+  each gets its own offset and drift; Bluetooth mics run at 16 kHz with a large latency and weigh less in
+  the fit. Recordings stay lossless on the device (WAV or FLAC, pulled over ADB); a live stream may use Opus at
+  128 kbit/s or more. Radio ranging between phones, notebook and WiFi router gives a coarse start value and a
+  plausibility check only: RSSI errs by metres, WiFi RTT (802.11mc, on supported Android phones and routers)
+  by ca. 1 to 2 m, Bluetooth 6.0 channel sounding by decimetres where the hardware has it. Feeds
+  `RigGeometry`, the delay search and the home rig drawing (ca. 2 Stunden 35 Minuten)
 - (proposal) Develop the system tuning, crossover linking and multi-way EQ on a home testbed before the PA. One
   Bose 301 Series II gets its woofer and its forward tweeter wired out past the passive crossover, reversibly,
   and plays active from Out1 and Out2 through the two channels of the Rotel RA-820AX. That gives two real ways

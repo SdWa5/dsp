@@ -460,7 +460,7 @@ earlier than its reference is not searched.
 | Setting | Where | Values |
 |---|---|---|
 | FFT size, window, bands per octave | server, per poll | 4096 to 65536; hann, blackman-harris, flattop, rect; 1/3 to 1/48 |
-| Averaging | browser | exponential (weight of the newest), fixed count, none |
+| Averaging | browser | exponential (weight of the newest), fixed count, none; mic, reference and transfer magnitude show mean ± SD of the averaged frames as a shaded band (weighted SD for exponential) |
 | Update interval, frequency and level range, traces | browser | |
 
 | Call | Body | Answer |
@@ -486,6 +486,20 @@ follows their published feature sets and is not measured here. Open rows are TOD
 | Coherence blanking | Magnitude hidden below a coherence threshold | none | open |
 | Spectrograph | RTA over time | none | open |
 | Several measurements | Several mic/reference pairs, stored traces as overlays | One pair, no overlays | open |
+
+### Level to target
+
+The Analyzer card "Level to target" sums the averaged mic power over a band (default 500 to 4000 Hz, above the
+fan noise) and shows it against a target in dBFS: the deviation in dB, ▼ to turn down, ▲ to turn up, and ✓ in
+green inside the OK zone (± tolerance). It reads while the analyzer runs, for turning an amp knob or TV volume to
+a level (`bandLevel()` and `meterReading()` in `assets/lib/analyzer.js`).
+
+## Measurement state light
+
+A round light right of the editor menu is red and pulses while anything records, green when idle and grey while
+the board does not answer. It polls `GET /api/measuring` once a second, which lists every `arecord` process from
+`/proc` (`App\Measurement\MeasurementState`): takes, noise captures, Auto EQ shots and the analyzer, started from
+the editor or the CLI. A take with a dead speaker or amp still shows red, so nobody talks into a noise take.
 
 ## System tuning: `sdwa5-dsp:tune`
 
@@ -517,11 +531,15 @@ differences of delay and phase between them are meaningful.
 
 | Rig | Plays | Timing reference | Options |
 |---|---|---|---|
-| `laptop` | the outputs of the simulated device, rendered in software (`SoftwareOutputs`) on a sound card | none: one recording holds every shot, and the unknown start offset of `aplay` and `arecord` cancels in every difference | `--playback`, `--device`, `--mic-channel`, `--map=out1:1,out2:2`, `--level=-20`, `--periods=3`, `--seed=1` |
+| `laptop` | the outputs of the simulated device, rendered in software (`SoftwareOutputs`) on a sound card | none: one recording holds every shot, and the unknown start offset of `aplay` and `arecord` cancels in every difference | `--playback`, `--device`, `--mic-channel`, `--map=out1:1,out2:2`, `--level=-20`, `--periods=3`, `--seed`, `--period=65536` |
 | `device` | the DSP's pink test tone on the shot's outputs alone (`Solo`) | the reference output's loopback into an input of the interface, per shot | `--device`, `--mic-channel`, `--mic-map=out7:5,out5:7`, `--reference-output=out7`, `--reference-input=6`, `--trim=-20` |
 
 The laptop rig runs on the simulated device only and never writes during a take. Its excitation is periodic pink
-noise of 65536 samples (1.37 s), and every shot plays a guard of 32768 samples before its analysed periods, which
+noise of 65536 samples (1.37 s) by default. Without `--seed` every take draws a fresh seed, stored in its JSON,
+so the dips and distortion products of one noise realisation do not repeat across a take set; `--seed` fixes it
+for a reproducible take. The period must outlast the room's decay, else the response time-aliases: pass
+`--period=131072` (2.73 s) in a hall with an RT60 near 1.5 s. The silent tail after the last shot lasts one
+period, and a decay that reaches 90 % of it gets a warning. Every shot plays a guard of 32768 samples before its analysed periods, which
 covers the start offset of up to ±682 ms, the travel to the mic and the decay of the shot before. A compressor is
 not emulated and gets a warning. A headset mic only shows differences at one position, never an absolute response.
 
@@ -601,7 +619,10 @@ A take answers 409 while another measurement or an Auto EQ recording runs on the
 
 `start` saves the whole state as a preset file (`var/tuning/backup-<id>.json`, the format of `/api/download`,
 restorable with the editor's upload) and the session in `var/tuning/session.json`. `apply` waits for the
-writes, refreshes the device, reads the changed paths back and lists every path it changed as touched. A step
+writes, refreshes the device, reads the changed paths back and lists every path it changed as touched; `set` during a session adds its paths too. `set` builds the
+frames locally before it writes, so a value outside the device range (freq index 0..300, slope index into
+`Labels::SLOPES` 0..20, delay 0..32640 samples at 48 kHz, PEQ gain 0..240, Q 0..100, type 0..6) fails with
+nothing written. A step
 that is applied already is refused with a 409 until it is proposed again or reverted. `revert` writes the backup
 value of every touched path. `discard` refuses while something is touched.
 

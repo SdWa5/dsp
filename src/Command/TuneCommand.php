@@ -17,6 +17,7 @@ use App\Tuning\Dsp;
 use App\Tuning\RigFactory;
 use App\Tuning\Settle;
 use App\Tuning\Shot;
+use App\Tuning\TakeContext;
 use App\Tuning\TakeSet;
 use App\Tuning\Tuning;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -68,8 +69,8 @@ final class TuneCommand extends Command implements SignalableCommandInterface
     protected function configure(): void
     {
         $this
-            ->addArgument('action', InputArgument::REQUIRED, 'take, set, start, check, gains, eq, level, align, phase, system, edit, apply, verify, revert, status or discard')
-            ->addArgument('args', InputArgument::IS_ARRAY, 'take: shots, each a comma list of outputs such as out1,out2. set: <path>=<value> pairs such as outputs.1.phase=true. eq: a group. level, align, phase: two groups. edit: the step and <path>=<value> pairs of its proposal, none to restore it. apply, verify: the step, e.g. align')
+            ->addArgument('action', InputArgument::REQUIRED, 'take, context, set, start, check, gains, eq, level, align, phase, system, edit, apply, verify, revert, status or discard')
+            ->addArgument('args', InputArgument::IS_ARRAY, 'take: shots, each a comma list of outputs such as out1,out2. context: nothing, see --thermal. set: <path>=<value> pairs of raw state values such as outputs.1.phase=true; freq is a frequency index 0..300 (200 = 2 kHz), slope an index 0..20 into Labels::SLOPES (10 = LK -24), delay samples at 48 kHz; out-of-range values are refused, and revert restores them in a session. eq: a group. level, align, phase: two groups. edit: the step and <path>=<value> pairs of its proposal, none to restore it. apply, verify: the step, e.g. align')
             ->addOption('bands', null, InputOption::VALUE_REQUIRED, 'start: PEQ bands per output for the group EQ, the allpass and the system EQ', '3,2,2')
             ->addOption('target', null, InputOption::VALUE_REQUIRED, 'start: target curve, flat, tilt:<dB per octave> or file:<path>', 'flat')
             ->addOption('offset', null, InputOption::VALUE_REQUIRED, 'level: dB of the second group against the first', '0')
@@ -84,14 +85,19 @@ final class TuneCommand extends Command implements SignalableCommandInterface
             ->addOption('dsp', null, InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'start, device rig: a further DSP as <socket>,<reference input>[,<reference output>], DSP 2 first; its outputs are dsp2:out1 and so on (repeatable)')
             ->addOption('map', null, InputOption::VALUE_REQUIRED, 'Laptop rig: DSP outputs to laptop playback channels', 'out1:1,out2:2')
             ->addOption('level', null, InputOption::VALUE_REQUIRED, 'Laptop rig: excitation level in dBFS RMS', '-20')
-            ->addOption('periods', null, InputOption::VALUE_REQUIRED, 'Laptop rig: analysed periods of 1.37 s per shot', '3')
-            ->addOption('seed', null, InputOption::VALUE_REQUIRED, 'Laptop rig: seed of the excitation', '1')
+            ->addOption('periods', null, InputOption::VALUE_REQUIRED, 'Laptop rig: analysed periods per shot', '3')
+            ->addOption('seed', null, InputOption::VALUE_REQUIRED, 'Laptop rig: seed of the excitation (default: a fresh one per take)')
+            ->addOption('period', null, InputOption::VALUE_REQUIRED, 'Laptop rig: period of the excitation in samples, 65536 (1.37 s), 131072 (2.73 s) for a hall or 262144 (5.46 s); it must outlast the room\'s decay', '65536')
             ->addOption('reference-output', null, InputOption::VALUE_REQUIRED, 'Device rig: output that plays into the loopback; out7 at the event, where OUT6 feeds the DCX2496', DeviceRig::REFERENCE_OUTPUT)
             ->addOption('reference-input', null, InputOption::VALUE_REQUIRED, 'Device rig: input of the interface that records the loopback', '6')
             ->addOption('trim', null, InputOption::VALUE_REQUIRED, 'Device rig: dB added to the gain of every played output except the reference', '-20')
             ->addOption('mic-map', null, InputOption::VALUE_REQUIRED, 'Device rig: inputs per output where they differ from --mic-channel, e.g. out7:5,out5:7')
             ->addOption('save', null, InputOption::VALUE_REQUIRED, 'Base name of the take files in --dir (default: take-<time>)')
             ->addOption('dir', null, InputOption::VALUE_REQUIRED, 'Directory for takes (default: var/tuning)')
+            ->addOption('amp', null, InputOption::VALUE_REQUIRED, 'take: amp settings stored in the take context, e.g. "rotel=-10dB tv=25"')
+            ->addOption('position', null, InputOption::VALUE_REQUIRED, 'take: geometry key of the mic, phone and device positions, e.g. p2')
+            ->addOption('note', null, InputOption::VALUE_REQUIRED, 'take: free note stored in the take context, e.g. who is in the room')
+            ->addOption('thermal', null, InputOption::VALUE_REQUIRED, 'context: file with `journalctl -u thermal-log -o short-iso` output, merged into the context of every take in --dir')
             ->addOption('socket', 's', InputOption::VALUE_REQUIRED, 'Bridge socket (default: $SDWA5_DSP_BRIDGE_SOCKET or var/bridge.sock)');
     }
 
@@ -107,7 +113,8 @@ final class TuneCommand extends Command implements SignalableCommandInterface
         try {
             return match ($input->getArgument('action')) {
                 'take' => $this->take($bridge, $args, $input, $io),
-                'set' => self::set($bridge, $args, $io),
+                'context' => $this->context($input, $io),
+                'set' => self::set($bridge, $tuning, $args, $io),
                 'start' => self::start($tuning, $input, $io),
                 'check' => self::check($tuning, $input, $io, $progress),
                 'gains' => self::gains($tuning, $io),
@@ -160,9 +167,46 @@ final class TuneCommand extends Command implements SignalableCommandInterface
             throw new \InvalidArgumentException('--save takes a file name without a directory, of letters, digits, dot, dash and underscore.');
         }
         $rig = (new RigFactory($this->duplex, $this->interrupt, $this->recorders))->create(self::rig($input), $bridge, self::optional($input, 'dir') ?? $this->defaultDirectory);
+        $before = TakeContext::snapshot();
         $set = $rig->take($shots, $name, static fn (string $line) => $io->writeln($line));
         self::report($set, $io);
         $io->writeln(\sprintf('Saved %s.', $set->files['json']));
+        $context = TakeContext::merge($set->files['json'], [
+            'before' => $before,
+            'after' => TakeContext::snapshot(),
+            'amp' => self::optional($input, 'amp'),
+            'position' => self::optional($input, 'position'),
+            'note' => self::optional($input, 'note'),
+            'mixer' => TakeContext::mixer(),
+        ]);
+        $io->writeln(\sprintf('Saved %s; add fans with tune context --thermal.', $context));
+
+        return Command::SUCCESS;
+    }
+
+    /**
+     * Merges the thermal-log samples of each take's time span into its context file.
+     */
+    private function context(InputInterface $input, SymfonyStyle $io): int
+    {
+        $file = self::optional($input, 'thermal') ?? throw new \InvalidArgumentException('context takes --thermal=<file> with `journalctl -u thermal-log -o short-iso` output.');
+        $journal = is_readable($file) ? file_get_contents($file) : false;
+        if (false === $journal) {
+            throw new \InvalidArgumentException(\sprintf('Cannot read the thermal journal %s.', $file));
+        }
+        $dir = rtrim(self::optional($input, 'dir') ?? $this->defaultDirectory, '/');
+        $rows = [];
+        foreach (glob($dir.'/*.json') ?: [] as $path) {
+            $take = json_decode((string) file_get_contents($path), true);
+            if (!\is_array($take) || !isset($take['shots']) || null === ($window = TakeContext::window($take, $dir))) {
+                continue;
+            }
+            $samples = TakeContext::thermal($journal, $window['from'], $window['to']);
+            $summary = TakeContext::summary($samples);
+            TakeContext::merge($path, ['span' => ['from' => date(\DATE_ATOM, $window['from']), 'to' => date(\DATE_ATOM, $window['to']), 'length' => $window['length']], 'thermal' => $samples, 'thermal_summary' => $summary]);
+            $rows[] = [basename($path, '.json'), \count($samples), null === $summary['fan_rpm'] ? '-' : round($summary['fan_rpm']), $summary['pkg_c_max'] ?? '-'];
+        }
+        $io->table(['Take', 'Samples', 'Mean fan RPM', 'Max pkg °C'], $rows);
 
         return Command::SUCCESS;
     }
@@ -170,7 +214,7 @@ final class TuneCommand extends Command implements SignalableCommandInterface
     /**
      * @param list<string> $args
      */
-    private static function set(BridgeClient $bridge, array $args, SymfonyStyle $io): int
+    private static function set(BridgeClient $bridge, Tuning $tuning, array $args, SymfonyStyle $io): int
     {
         if ([] === $args) {
             throw new \InvalidArgumentException('Name at least one <path>=<value>, e.g. outputs.1.phase=true.');
@@ -186,7 +230,10 @@ final class TuneCommand extends Command implements SignalableCommandInterface
 
             return Command::SUCCESS;
         }
+        // Builds the frames locally first, so a value out of the device range fails before any write
+        HistoryPatch::frames($state, $changes);
         $bridge->request('history', ['changes' => $changes]);
+        $tuning->touch(array_column($changes, 'path'));
         Settle::wait($bridge);
         $now = $bridge->request('state');
         $io->table(['Setting', 'Before', 'After'], array_map(static fn (array $change): array => [
@@ -488,7 +535,8 @@ final class TuneCommand extends Command implements SignalableCommandInterface
             'map' => $names(Channel::map((string) self::optional($input, 'map'))),
             'level' => self::number($input, 'level'),
             'periods' => self::integer($input, 'periods'),
-            'seed' => self::integer($input, 'seed'),
+            'seed' => null === self::optional($input, 'seed') ? null : self::integer($input, 'seed'),
+            'period' => self::integer($input, 'period'),
         ];
     }
 

@@ -97,6 +97,10 @@ editor:
 
     # Tooltips. A widget looks its own up by its state path without side and index, e.g. comp.ratio
     analyzer:
+        meter: "Level to target"
+        meter_band: "Band"
+        target: "Target"
+        tolerance: "OK zone"
         capture: Capture
         device: Capture device
         mic: Mic on input
@@ -130,6 +134,10 @@ editor:
         source: Capture source
         open: Analyzer
         tip:
+            meter: "Live mic level in a band against a target while someone turns an analog gain (amp knob, TV volume). ▼ turn down, ▲ turn up, ✓ inside the OK zone."
+            meter_band: "Frequency band the level is summed over; above the fan noise, e.g. 500 to 4000 Hz."
+            target: "Mic level the gain should reach, in dBFS."
+            tolerance: "Deviation still counted as on target."
             source: "Which mic the card records: internal, headset or front. A setting of the whole card, so measurements on it hear the same source."
             device: "The ALSA capture device the analyzer records from. A measurement on the same interface takes it over and the analyzer follows that take."
             mic: "Input number of the measurement mic, from 1."

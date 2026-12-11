@@ -9,6 +9,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- TODO: speaker comparison mode, high priority
+
+## [1.43.0] - 2026-12-11
+
+### Added
+
+- `tune revert` also restores values written with `tune set` during the session.
+
+### Changed
+
+- `tune set` refuses values outside the device range before writing; high pass, low pass and PEQ frame builders check
+  frequency, slope, Q, gain and type indices. `--help` names the raw units.
+
+## [1.42.1] - 2026-12-11
+
+### Fixed
+
+- `tune context --thermal` refuses a missing or unreadable journal instead of emptying the thermal data of every take.
+- Review of 1.39.0 to 1.41.0 done; level meter docblocks split per function.
+
+## [1.42.0] - 2026-12-11
+
+### Added
+
+- Analyzer: mean ± SD band of the averaged frames behind the mic, reference and transfer magnitude traces.
 - Docs: mic capability and spec tables (headset, notebook, phones, ECM8000) in measurements.md.
 - Docs: home rig drawing with mic position A2 and the planned phone spots; geometry readings for them.
 - Docs: home rig walls (brick behind the speakers, double window, door) and the wooden floor.
@@ -21,6 +46,45 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - TODO: excitation variety and length (high priority), room level for the neighbours, phones as mics,
   data model extensions, device page with QR pairing (proposals).
 - TODO: capture and store all take context (high), thermal-log backfill, quiet fan mode, measurement database (proposals).
+
+## [1.41.0] - 2026-12-11
+
+### Added
+
+- Laptop rig: `--period` sets the excitation period to 65536, 131072 or 262144 samples; the take JSON stores it.
+- Laptop rig: warning when the room's decay after the last shot reaches the period (`Decay`), with the
+  period to pass instead.
+
+### Changed
+
+- Laptop rig: without `--seed` every take plays a fresh random seed, stored in the take JSON.
+- Laptop rig: the silent tail after the last shot lasts one period at least.
+
+### Removed
+
+- TODO: excitation variety and length (done).
+
+## [1.40.0] - 2026-12-11
+
+### Added
+
+- `tune take` stores `<take>.context.json`: temperature and load before and after, ALSA mixer, `--amp`,
+  `--position` and `--note`.
+- `tune context --thermal=<file>` merges the `thermal-log` fans and temperatures of each take's span into its context.
+- Session report section "Take context" with fans, temperature, load and settings per take, flagging changed context.
+- Thermal context backfilled for every take fixture.
+- `tools/take-fixture.sh` copies a take's context file.
+
+### Removed
+
+- TODO: take context and thermal-log backfill items (done).
+
+## [1.39.0] - 2026-12-11
+
+### Added
+
+- Analyzer card "Level to target": live band level against a target with deviation, direction arrow and OK zone.
+- Measurement state light in the editor head, red while any `arecord` runs; `GET /api/measuring`.
 
 ## [1.38.0] - 2026-12-11
 

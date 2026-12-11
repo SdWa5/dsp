@@ -72,7 +72,7 @@ final class TuningTest extends TestCase
 
     public function testAlignsAppliesVerifiesAndReverts(): void
     {
-        $this->tuning->start(['rig' => 'laptop'], ['low' => [8], 'high' => [9]]);
+        $this->tuning->start(['rig' => 'laptop', 'seed' => 1], ['low' => [8], 'high' => [9]]);
         $this->set(['outputs.1.phase' => true, 'outputs.1.delay' => 12]);
 
         $rows = array_column($this->tuning->check()['rows'], 'flags', 'output');
@@ -167,7 +167,7 @@ final class TuningTest extends TestCase
 
     public function testAlignRefusesAGroupWithoutAClearArrival(): void
     {
-        $this->tuning->start(['rig' => 'laptop'], ['low' => [8], 'high' => [9]]);
+        $this->tuning->start(['rig' => 'laptop', 'seed' => 1], ['low' => [8], 'high' => [9]]);
         FakeDuplex::$gains = [1 => 0.0, 2 => 1.0];
 
         try {
@@ -183,7 +183,7 @@ final class TuningTest extends TestCase
 
     public function testRepeatedAlignPassesTheGate(): void
     {
-        $this->tuning->start(['rig' => 'laptop'], ['low' => [8], 'high' => [9]]);
+        $this->tuning->start(['rig' => 'laptop', 'seed' => 1], ['low' => [8], 'high' => [9]]);
         $this->set(['outputs.1.phase' => true, 'outputs.1.delay' => 12]);
 
         $proposal = $this->tuning->align('low', 'high', runs: 3);
@@ -199,7 +199,7 @@ final class TuningTest extends TestCase
 
     public function testAlignWithChangingPolarityFailsTheGate(): void
     {
-        $this->tuning->start(['rig' => 'laptop'], ['low' => [8], 'high' => [9]]);
+        $this->tuning->start(['rig' => 'laptop', 'seed' => 1], ['low' => [8], 'high' => [9]]);
         $this->set(['outputs.1.phase' => true, 'outputs.1.delay' => 12]);
         // The second take onward hears Out2 flipped back, as if a cable were swapped between runs
         $plays = 0;
@@ -220,7 +220,7 @@ final class TuningTest extends TestCase
 
     public function testAlignWithSpreadDelaysFailsTheGate(): void
     {
-        $this->tuning->start(['rig' => 'laptop'], ['low' => [8], 'high' => [9]]);
+        $this->tuning->start(['rig' => 'laptop', 'seed' => 1], ['low' => [8], 'high' => [9]]);
         $this->set(['outputs.1.phase' => true, 'outputs.1.delay' => 12]);
         // Out2 arrives 6 samples later with every run, as if the mic moved between takes
         $plays = 0;
@@ -244,7 +244,7 @@ final class TuningTest extends TestCase
 
     public function testAlignNamesTheRunWithoutAClearArrival(): void
     {
-        $this->tuning->start(['rig' => 'laptop'], ['low' => [8], 'high' => [9]]);
+        $this->tuning->start(['rig' => 'laptop', 'seed' => 1], ['low' => [8], 'high' => [9]]);
         $plays = 0;
         $progress = static function (string $line) use (&$plays): void {
             if (str_starts_with($line, 'Playing') && 2 === ++$plays) {
@@ -265,7 +265,7 @@ final class TuningTest extends TestCase
 
     public function testAlignRefusesRunsOutsideOneToTen(): void
     {
-        $this->tuning->start(['rig' => 'laptop'], ['low' => [8], 'high' => [9]]);
+        $this->tuning->start(['rig' => 'laptop', 'seed' => 1], ['low' => [8], 'high' => [9]]);
 
         foreach ([0, Tuning::ALIGN_MAX_RUNS + 1] as $runs) {
             try {
@@ -280,7 +280,7 @@ final class TuningTest extends TestCase
 
     public function testApplyRefusesAValueChangedSinceTheProposal(): void
     {
-        $this->tuning->start(['rig' => 'laptop'], ['low' => [8], 'high' => [9]]);
+        $this->tuning->start(['rig' => 'laptop', 'seed' => 1], ['low' => [8], 'high' => [9]]);
         $this->set(['outputs.1.delay' => 12]);
         $this->tuning->align('low', 'high');
         $this->set(['outputs.1.delay' => 3]);
@@ -315,7 +315,7 @@ final class TuningTest extends TestCase
 
     public function testEditsAProposalBeforeApply(): void
     {
-        $this->tuning->start(['rig' => 'laptop'], ['low' => [8], 'high' => [9]]);
+        $this->tuning->start(['rig' => 'laptop', 'seed' => 1], ['low' => [8], 'high' => [9]]);
         $this->set(['outputs.1.phase' => true, 'outputs.1.delay' => 12]);
         $proposal = $this->tuning->align('low', 'high');
 
@@ -347,7 +347,7 @@ final class TuningTest extends TestCase
 
     public function testEditRefusals(): void
     {
-        $this->tuning->start(['rig' => 'laptop'], ['low' => [8], 'high' => [9]]);
+        $this->tuning->start(['rig' => 'laptop', 'seed' => 1], ['low' => [8], 'high' => [9]]);
         $this->set(['outputs.1.delay' => 12]);
         $this->tuning->align('low', 'high');
         // As the session file holds it, where 20.0 Hz reads back as 20
@@ -375,7 +375,7 @@ final class TuningTest extends TestCase
 
     public function testApplyRefusesASecondApply(): void
     {
-        $this->tuning->start(['rig' => 'laptop'], ['low' => [8], 'high' => [9]]);
+        $this->tuning->start(['rig' => 'laptop', 'seed' => 1], ['low' => [8], 'high' => [9]]);
         $this->set(['outputs.1.delay' => 12]);
         $this->tuning->align('low', 'high');
         $this->tuning->apply('align');

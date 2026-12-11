@@ -110,6 +110,13 @@ input[type=text], input[type=number], select { background: var(--field); color: 
 
 /* --- head: menu bar, page tabs, channel tabs --- */
 .editor__head { position: sticky; top: 0; z-index: 20; box-shadow: 0 2px 6px #0003; }
+.analyzer__meter output { display: inline-block; margin: 6px 16px 0 0; font-size: 2em; font-variant-numeric: tabular-nums; }
+.analyzer__deviation[data-ok="true"] { color: #69f0ae; }
+.analyzer__deviation[data-ok="false"] { color: #ff8a65; }
+.measuring { width: 14px; height: 14px; border-radius: 50%; flex: none; background: #777; box-shadow: 0 0 0 1px #0006; }
+.measuring[data-state="off"] { background: #2e7d32; }
+.measuring[data-state="on"] { background: #e53935; box-shadow: 0 0 8px 2px #e53935; animation: measuring 1s ease-in-out infinite alternate; }
+@keyframes measuring { to { opacity: .55; } }
 .bar { display: flex; align-items: center; gap: 8px; padding: 2px 8px; background: var(--panel); border-bottom: 1px solid var(--panel-edge); }
 .menu { display: flex; flex-wrap: wrap; gap: 2px; margin-right: auto; }
 .menu__title { background: none; border: 0; padding: 5px 10px; border-radius: 3px; cursor: pointer; }

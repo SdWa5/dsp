@@ -16,6 +16,8 @@ use App\Protocol\Scale;
 final class Excitation
 {
     public const PERIOD = 65536;
+    /** Allowed period lengths: 1.37 s, 2.73 s and 5.46 s at 48 kHz */
+    public const PERIODS = [65536, 131072, 262144];
     private const LOW = 20.0;
     private const HIGH = 20000.0;
     private const OUTSIDE_DB = -30.0;
