@@ -11,6 +11,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - TODO: speaker comparison mode, high priority
 
+## [1.43.0] - 2026-12-11
+
+### Added
+
+- `tune revert` also restores values written with `tune set` during the session.
+
+### Changed
+
+- `tune set` refuses values outside the device range before writing; high pass, low pass and PEQ frame builders check
+  frequency, slope, Q, gain and type indices. `--help` names the raw units.
+
 ## [1.42.1] - 2026-12-11
 
 ### Fixed

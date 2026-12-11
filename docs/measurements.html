@@ -2298,7 +2298,7 @@ state indices: freq 200 is 2 kHz (<code>Scale::hzToIndex</code>), slope 10 is LK
 <li>Report (smoothed) against <code>xo</code>: flip −1.8 dB, fixed +0.2 dB; delay −0.2 dB, fixed 0.0 dB. A 1 ms delay averages
 out over 1–4 kHz, so only the plot shows its comb.</li>
 <li><code>tune revert</code> undid the applied steps but not the values written with <code>tune set</code>; the filters were set back by
-hand and the state compared equal to the session backup.</li>
+hand and the state compared equal to the session backup. Since 1.43.0 revert restores them too.</li>
 <li>A crossover over 4 channels with 3 bands needs more than the ALC256's one stereo pair (TODO).</li>
 </ul>
 <p><a href="home-sessions.html">Home sessions</a> plots crossover, polarity and delay with a ±1 SD band and a zoom.</p>

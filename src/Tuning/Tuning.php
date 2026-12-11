@@ -666,6 +666,22 @@ final class Tuning
     }
 
     /**
+     * Records settings written outside a step, such as by `tune set`, so revert() restores them too.
+     * Without a session it does nothing.
+     *
+     * @param list<string> $paths
+     */
+    public function touch(array $paths): void
+    {
+        $session = $this->session();
+        if (null === $session) {
+            return;
+        }
+        $session->touched = array_values(array_unique([...$session->touched, ...$paths]));
+        $this->save($session);
+    }
+
+    /**
      * Puts every touched path back to its backup value. Returns the changes written, none when nothing was touched.
      *
      * @return list<array{path: string, before: mixed, after: mixed}>

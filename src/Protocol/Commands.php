@@ -61,6 +61,8 @@ final class Commands
      */
     public static function highPass(int $channel, int $freqIndex, int $slope): Frame
     {
+        self::filter($freqIndex, $slope);
+
         return Frame::request(Opcode::HighPass, \chr($channel).self::u16($freqIndex).\chr($slope));
     }
 
@@ -69,6 +71,8 @@ final class Commands
      */
     public static function lowPass(int $channel, int $freqIndex, int $slope): Frame
     {
+        self::filter($freqIndex, $slope);
+
         return Frame::request(Opcode::LowPass, \chr($channel).self::u16($freqIndex).\chr($slope));
     }
 
@@ -77,6 +81,11 @@ final class Commands
      */
     public static function peq(int $channel, int $band, int $gainRaw, int $freqIndex, int $qIndex, int $type, bool $bypass): Frame
     {
+        self::range('PEQ gain raw value', $gainRaw, Scale::PEQ_GAIN_MAX);
+        self::range('Frequency index', $freqIndex, Scale::FREQ_STEPS);
+        self::range('Q index', $qIndex, Scale::Q_STEPS);
+        self::range('PEQ type', $type, \count(Labels::PEQ_TYPES) - 1);
+
         return Frame::request(
             Opcode::Peq,
             \chr($channel).\chr($band).self::u16($gainRaw).self::u16($freqIndex).\chr($qIndex).\chr($type).\chr((int) $bypass),
@@ -281,6 +290,27 @@ final class Commands
     public static function setPin(string $pin): Frame
     {
         return Frame::request(Opcode::SetPin, self::pin($pin));
+    }
+
+    /**
+     * Frequency index 0..Scale::FREQ_STEPS and slope index into Labels::SLOPES of a high or low pass.
+     *
+     * @throws \OutOfRangeException
+     */
+    private static function filter(int $freqIndex, int $slope): void
+    {
+        self::range('Frequency index', $freqIndex, Scale::FREQ_STEPS);
+        self::range('Slope', $slope, \count(Labels::SLOPES) - 1);
+    }
+
+    /**
+     * @throws \OutOfRangeException
+     */
+    private static function range(string $name, int $value, int $max): void
+    {
+        if ($value < 0 || $value > $max) {
+            throw new \OutOfRangeException(\sprintf('%s must be 0..%d, got %d.', $name, $max, $value));
+        }
     }
 
     public static function u16(int $value): string

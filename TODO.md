@@ -314,13 +314,6 @@ also postponed. Any additional form proven to need a connection belongs here.
   neighbouring bands. The home rig cannot do it: the ALC256 plays one stereo pair, and the headphone jack and the
   notebook speakers get the same two signals (`--map` reaches channels 1 and 2 only). Needs a multichannel
   interface or the device rig at the event (ca. 1 Stunde)
-- (proposal) `tune set` writes raw values without range checks: it accepted `lpf.slope=24` and `lpf.freq=2000`,
-  and only the next take refused them ("Slope 24 is not one of 0..20"). Validate against the state model and name
-  the units (freq is a `Scale` index, slope a `Labels::SLOPES` index, delay samples at 48 kHz) in `--help`
-  (measured 2026-12-10, ca. 15 Minuten)
-- (proposal) `tune revert` restores only the values its steps applied, not those written with `tune set` during
-  the session, although its message says "Reverted to the backup": the crossover filters stayed until set back by
-  hand (measured 2026-12-10, ca. 25 Minuten)
 - (proposal) `tune check` and `tune align` at low SNR on the home rig (Bose × headset mic, −54 dBFS): `check`
   flagged Out1 "dead", polarity unclear, SNR 1.7 dB, while 3-period takes were coherent; `align --runs=3` missed
   the repeatability gate (± 31 samples, gate ± 3), though its applied proposal verified within 0.83 dB. Look at
