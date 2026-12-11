@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.45.0] - 2026-12-11
+
+### Added
+
+- Speaker comparison: `cmp-<mic>[-<signal>]-<n>` takes, one shot per speaker, give a session report section
+  with a per-take level table and a ranking by RMS deviation from the speaker average per mic
+  (`SpeakerComparison`, `SpeakerComparisonSection`).
+
+### Changed
+
+- TODO: speaker comparison mode shrunk to the matrix runner, model spec reference and a real home-rig run.
+
 ## [1.44.0] - 2026-12-11
 
 ### Added

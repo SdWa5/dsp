@@ -2147,6 +2147,15 @@ Out1's. The start offset of capture against playback differs by ca. 4000 samples
 all shots share it.</li>
 <li>Out1's polarity reads &quot;unclear&quot; in every take, Out2's &quot;normal&quot;.</li>
 </ul>
+<h3 id="speaker-comparison">Speaker comparison</h3>
+<p>Compares speakers of one model and ranks them by how true each is to the model. Record one take per mic (and
+optionally per reference signal), one shot per speaker, named <code>cmp-&lt;mic&gt;-&lt;n&gt;</code> or <code>cmp-&lt;mic&gt;-&lt;signal&gt;-&lt;n&gt;</code>:</p>
+<pre><code class="language-bash">ddev exec bin/console sdwa5-dsp:tune take out1 out2 --save=cmp-headset-1
+</code></pre>
+<p>The session report's &quot;Speaker comparison&quot; section lists each take's speaker levels at 1 to 4 kHz against the
+take mean. With two speakers in two conditions it ranks them by the RMS deviation from the speaker average,
+1 to 8 kHz; the average per condition cancels the mic's own response (<code>App\Tuning\SpeakerComparison</code>). A
+model spec as reference is not implemented yet.</p>
 <h3 id="speaker-and-mic-matrix-2026-12-10">Speaker and mic matrix (2026-12-10)</h3>
 <p>Same layout as the Bose pair side by side, Master 0 dB, <code>--mic-channel=1</code>, archive
 <code>files/measurements/2026-12-10-home-matrix-noise/</code> (notebook rows: <code>2026-12-10-home-notebook-band/</code>). Values are
