@@ -728,6 +728,58 @@ Headset mic, most likely a JBL Quantum 200 (owner's identification, 2026-12-10;
 
 The owner's guides may hold the missing values: [Bose 301 Series II](https://manualsnet.com/bose/301-series-ii-loudspeaker-system).
 
+### Mics compared
+
+Four mics are at hand: the Behringer ECM8000 on the UMC1820, the headset mic, a phone (Redmi Note 11) through
+`scrcpy --audio-source=mic`, and the notebook's built-in mic. The notebook's webcam has no mic (`arecord -l`
+lists only the ALC256, 2026-12-10). A Bluetooth headset was left out, since HFP carries at most 8 kHz.
+
+Markers: 🟢 no limit for the purpose, 🟡 a real limit, 🔴 not possible or poor, ⚪ not measured yet. In the
+spec table **bold** is measured here, plain is a spec sheet, *italic* is an estimate.
+
+What each mic can do:
+
+| Capability | ECM8000 (UMC1820) | Headset (PCH; UMC) | Phone (USB; Wi-Fi) | Notebook mic |
+|---|---|---|---|---|
+| Wizard steps usable (check, eq, level, align, phase, system) | 🟢 all | 🟡 all, above 100 Hz | 🟡 USB: check, eq, level, system; Wi-Fi: eq, level | 🔴 none at night levels |
+| Transfer function (magnitude, phase, coherence; RTA on every mic) | 🟢 full with a loopback reference | 🟢 same clock as the playback | 🟡 USB: within one run; 🔴 Wi-Fi: jitter | 🟡 low SNR |
+| Delay between shots and speakers (align) | 🟢 absolute with the loopback | 🟢 the start offset cancels | 🔴 latency varies per start | 🟡 if the SNR allows |
+| Impulse response, RT60 | 🟢 | 🟡 band-limited | 🟡 USB within one run; 🔴 Wi-Fi | 🔴 |
+| Subwoofers and room modes (below 100 Hz) | 🟢 | 🔴 | 🔴 | ⚪ |
+| Absolute dB SPL | 🟡 needs a calibrator or a known sensitivity | 🔴 ±6 dB from the datasheet sensitivity | 🟡 ±3 dB through a sound level app | 🔴 |
+| Repeatability, 3 takes within 1 dB | ⚪ | 🟢 **yes, at A2** | ⚪ | 🔴 noise-limited |
+| Two mics at once | 🟢 8 inputs | 🔴 on PCH: one input selector with the notebook mic; 🟢 on UMC | 🟡 own stream, needs multi-mic code | 🔴 shares the selector |
+| Other rooms | 🔴 | 🔴 | 🟡 USB: no; 🟢 Wi-Fi: yes | 🔴 |
+| At the event | 🟢 | 🟡 spare | 🟡 extra spot | 🔴 |
+
+Specs:
+
+| Spec | ECM8000 (UMC1820) | Headset (PCH; UMC) | Phone (USB; Wi-Fi) | Notebook mic |
+|---|---|---|---|---|
+| Type and power | 🟢 electret, phantom 15 to 48 V | 🟡 electret; PCH gives plug-in power, 🔴 the UMC does not | 🟡 *MEMS, 2 mics, one usable channel* | 🟡 *MEMS or electret* |
+| Pattern | 🟢 omni | 🟡 directional, cardioid per one retailer | 🟡 *omni with body shading* | ⚪ |
+| Frequency response (kHz) | 🟢 0.015–20 (sheet 2000), 0.02–20 (later sheet), deviation below 2 dB | 🟡 0.1–10 | 🟡 *ca. 0.1–8* | ⚪ |
+| Sensitivity (as given) | 🟡 −60 dB (sheet 2000, likely re 1 V/µbar, i.e. −40 dBV/Pa), 70 dB (later sheet, reference not given) | 🟡 −40 dBV/Pa | 🟡 *ca. −38 dBFS/Pa* | ⚪ |
+| Impedance (Ω) | 600 (sheet 2000), 200 (later sheet) | ⚪ | — | — |
+| Self-noise (dB(A)) | 🟡 *ca. 25–30* | ⚪ | 🟡 *ca. 30–35* | 🔴 **the fans dominate** |
+| Max SPL (dB SPL) | 🟢 *ca. 120 or more* | 🟡 *ca. 110* | 🟡 *ca. 120, AGC earlier* | ⚪ |
+| Calibration | 🟡 no cal file, units spread *1 to 2 dB* | 🔴 none | 🔴 none | 🔴 none |
+| Inputs (count) | 🟢 8 on the UMC1820 | 🔴 PCH: 1, selector; 🟢 UMC: 8 | 🟡 1 stream | 🔴 1, selector |
+| Preamp gain as set here (dB) | 🟢 *ca. 0–56 available* | 🟡 **PCH: Front Mic Boost 30, Capture 0** | 🟡 *fixed or AGC* | 🟡 **Internal Mic Boost 0, Capture +30** |
+| Sample rate and depth (kHz, bit) | 🟢 up to 96, 24 | 🟢 **PCH: 48, 16 used** | 🟢 *48, 16 (scrcpy raw)* | 🟢 **48, 16 used** |
+| Latency (ms) | 🟢 *a few, constant* | 🟢 **PCH: constant within a take, the aplay offset 117–123 varies per take** | 🟡 *USB: tens, stable*; 🔴 *Wi-Fi: tens to hundreds, jitter* | 🟢 as the headset on PCH |
+| Clock drift against the playback (ppm) | 🟢 0 with UMC playback | 🟢 0 on PCH | 🔴 *own clock, ca. 10–50* | 🟢 0 |
+| Reach (m) | 🟡 XLR, *10 or more* | 🟡 1.2 plus 1.5 splitter | 🟡 USB *1–2*; 🟢 Wi-Fi: the apartment | 🔴 fixed |
+
+Measured at night with the Bose at −20 dBFS RMS (takes `dev-bose-a2-*` of 2026-12-10, headset mic 10 cm in
+front of the left Bose): headset SNR at 1 kHz 10 to 16 dB, mic RMS −48.2 dBFS; notebook mic at the notebook 0
+to 6 dB.
+
+ECM8000 sources: [Behringer sheet 2000](https://static.rapidonline.com/pdf/35-4212.pdf),
+[later sheet](https://manualmachine.com/behringer/ecm8000/1943058-specification-sheet),
+[Thomann](https://www.thomann.de/be/behringer_ecm_8000.htm). No source found for the number of mics of the
+Redmi Note 11.
+
 ## Home rig geometry
 
 The home rig of the tuning plan (two Bose 301 Series II on a table, the mic about 100 cm in front) is
@@ -983,3 +1035,76 @@ state indices: freq 200 is 2 kHz (`Scale::hzToIndex`), slope 10 is LK −24 (`La
 - A crossover over 4 channels with 3 bands needs more than the ALC256's one stereo pair (TODO).
 
 [Home sessions](home-sessions.html) plots crossover, polarity and delay with a ±1 SD band and a zoom.
+
+### Room level for the neighbours (2026-12-11)
+
+The room level was measured with two phones before more sound was played at night. Both ran the same app, KTW Sound
+Meter (dB-A, AVG over each reading). The Redmi Note 11 was on USB as the reference at A2, and the Poco F7 was on
+Wi-Fi adb, paired by QR code with `adb-phone pair`. The headset mic recorded each reading at the same time. Each AVG
+covers ca. 3 s of silence and 10 s of pink, so the pink alone is ca. 1 dB higher. Fan speed and package temperature
+come from `thermal-log` for each run. Neighbours live behind the wall behind the couch, above and below the wooden
+floor.
+
+| Reading | Pink | Redmi AVG | Poco AVG | Headset RMS dBFS | Fans RPM |
+|---|---|---|---|---|---|
+| A2, Redmi left, Poco right, background | — | 45.2 | 40.7 | — | — |
+| same, 3 runs | −20.5 dBFS | 56.3 / 56.5 / 57.2 | 52.6 / 52.8 / 53.8 | −30.1 / −29.0 / −28.6 | 4792 to 5404 |
+| A2 swapped, background | — | 41.4 | 33.3 | — | — |
+| same, 3 runs | −20.5 dBFS | 59.2 / 58.2 / 57.8 | 49.4 / 49.8 / 49.9 | −30.8 / −31.3 / −31.1 | 4770 to 4792 |
+| Poco on the floor, background | — | 41.0 | 31.2 | — | ca. 4800 |
+| same, 3 runs | −30.5 dBFS | 50.0 / 50.0 / 49.9 | 38.3 / 38.4 / 38.5 | −33.6 / −34.4 / −33.7 | 4781 to 4835 |
+
+- The Redmi reads ca. 6 dB higher than the Poco, from the mean of both orders (3.6 and 8.7 dB). The spot right of
+  the headset gets ca. 2.5 dB more than the spot left of it, 10 cm from the box. Neither phone is calibrated
+  (±3–5 dB), so the absolute level is open and ca. 3 dB below the Redmi is the working midpoint.
+- On the Redmi's scale the floor at the couch got ca. 44 dB(A) at −30.5 dBFS pink. The earlier −20.5 dBFS level thus
+  gave ca. 54 dB(A) there, above the cap of ca. 50 dB(A) estimated for the neighbour below (25 dB(A) at night
+  through an old wooden joist ceiling of ca. 35 dB effective insulation, with 10 dB margin). Night takes use
+  −30.5 dBFS from now on.
+- A first floor run was void. The CPU reached 89 °C and the fans ramped up from ca. 4800 to 6614 and 7024 RPM. That
+  raised the headset by up to 10 dB above 500 Hz and both phones with it. Even at a steady ca. 4800 RPM the fans
+  carry much of the headset's 8–20 kHz band (64 dB at −30.5 dBFS pink against 69.5 dB at −20.5 dBFS, where pink
+  alone would give 74 dB).
+- The raw data (screenshots, recordings, `context-thermal.txt`) is in
+  `files/measurements/2026-12-11-home-all-devices/room-level/` of the main checkout, which git does not track.
+
+#### Rotel turned down 10 dB (2026-12-11)
+
+Instead of playing 10 dB less digitally, the owner turned the Rotel down by 10 dB, guided by a live meter
+(`level-meter.py` in the room-level folder). It loops the −20.5 dBFS pink and reads the headset every 0.5 s in
+100–200 Hz, the only band with enough SNR (14.5 dB at the old setting; above 500 Hz the headset hears only fan
+noise). It subtracts the noise power measured with the Rotel at zero, and its target is the A2 swap runs at the old
+setting minus 10 dB. A first attempt ended 15.8 dB low, because another session's PHPStan run had the fans at ca.
+7000 RPM and raised the noise while the owner turned the knob. Before every run a gate (`fan-gate.sh`) now waits
+for both fans below 5200 RPM and the package below 80 °C.
+
+| Check, −20.5 dBFS pink | Headset 100–200 Hz | Redmi at A2, AVG | Poco on the floor, AVG | Fans RPM |
+|---|---|---|---|---|
+| Target, old setting −10 dB | 30.1 | — | — | — |
+| New setting, 3 runs | 30.4 / 31.1 / 30.8 | 50.1 / 50.0 / 49.7 | 38.8 / 38.3 / 38.5 | 4770–4900 / 4980–5183 |
+| Old setting at −30.5 dBFS pink | — | 50.0 / 50.0 / 49.9 | 38.3 / 38.4 / 38.5 | ca. 4800 / 5000 |
+
+The new setting is 9.3 dB below the old one by the headset, and both phones match the old setting's −10 dB digital
+runs within 0.5 dB. Takes use the plan's digital levels again.
+
+#### Notebook fan noise at the headset (2026-12-11)
+
+With clevo-fan-guard stopped, both fans were held at fixed duties (`AcpiFan.set_raw` of
+`bestcodename/clevo-fan-control`) while the headset at A2 recorded without any test signal. Octave levels are dB
+re full scale of the FFT band sum, the same scale for every row.
+
+| Duty | RPM fan 1 / 2 | 125 Hz | 500 Hz | 1 kHz | 2 kHz | 4 kHz | 8 kHz | 16 kHz |
+|---|---|---|---|---|---|---|---|---|
+| 100 % | 7211 / 7619 | 24.0 | 30.6 | 35.0 | 38.0 | 40.0 | 46.3 | 41.3 |
+| 80 % | 5973 / 6305 | 22.0 | 26.8 | 31.9 | 34.3 | 35.9 | 39.5 | 34.5 |
+| guard curve, 67 % | 5146 / 5364 | 20.9 | 23.8 | 28.0 | 29.9 | 30.1 | 31.7 | 28.0 |
+| 60 % | 4718 / 4912 | 18.3 | 24.0 | 27.3 | 29.0 | 28.7 | 27.8 | 23.1 |
+| 40 % | 3277 / 3433 | 19.4 | 20.1 | 21.0 | 18.9 | 15.7 | 16.5 | 18.6 |
+
+- The fans set the headset's noise floor from ca. 500 Hz up. From the guard's usual ca. 60 to 67 % down to 40 %
+  the floor drops by 7 to 15 dB at 1 to 8 kHz; at 100 % it rises by 7 to 15 dB, with tonal peaks at 10.9 to
+  11.5 kHz.
+- This explains why the headset heard only noise above 500 Hz in the room level runs, and why takes at night have
+  low SNR above 1 kHz. A quiet mode at 40 % during takes (TODO in clevo-fan-control) is the cheapest SNR gain.
+- The 40 % step lasted 11 s, and the CPU reached 92 to 97 °C in short spikes during the 60 and 100 % steps.
+- Raw data: `fan-sweep.wav`, `fan-sweep.times`, `fan-sweep-thermal.txt` in the room-level folder above.
