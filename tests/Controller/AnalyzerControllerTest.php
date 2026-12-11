@@ -33,6 +33,13 @@ final class AnalyzerControllerTest extends WebTestCase
         self::assertSame('default', $status['devices'][0]['id']);
     }
 
+    public function testMeasuringStateHasTheLightShape(): void
+    {
+        $state = $this->call('GET', '/api/measuring');
+        self::assertIsBool($state['measuring']);
+        self::assertSame($state['measuring'], [] !== $state['captures']);
+    }
+
     public function testTheDefaultDeviceHasNoCaptureSource(): void
     {
         self::assertSame(['sources' => [], 'source' => null], $this->call('GET', '/api/analyzer/source?device=default'));

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Averager, Axes, delayMs, derive, ticks } from '../lib/analyzer.js';
+import { Averager, Axes, bandLevel, delayMs, derive, meterReading, ticks } from '../lib/analyzer.js';
 
 const frame = (scale, extra = {}) => ({ freqs: [100, 1000], mic: [scale, scale], ref: [1, 1], re: [-0.5 * 1, -0.5], im: [0, 0], ...extra });
 
@@ -43,4 +43,16 @@ test('axes, ticks and delay', () => {
     assert.equal(axes.y(-90), 100);
     assert.deepEqual(ticks(-60, 0, 20), [-60, -40, -20, 0]);
     assert.equal(delayMs(48), 1);
+});
+
+test('band level sums the mic power of the bands in range', () => {
+    const average = { freqs: [50, 500, 1000, 5000], mic: [1, 0.5, 0.5, 1] };
+    assert.ok(Math.abs(bandLevel(average, 400, 2000)) < 1e-9);
+    assert.equal(bandLevel(average, 20000, 22000), null);
+});
+
+test('meter reading points down when too loud and is OK within tolerance', () => {
+    assert.deepEqual(meterReading(-10, -20, 1), { deviation: 10, ok: false, arrow: '▼' });
+    assert.deepEqual(meterReading(-25, -20, 1), { deviation: -5, ok: false, arrow: '▲' });
+    assert.equal(meterReading(-20.5, -20, 1).ok, true);
 });

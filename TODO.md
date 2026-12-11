@@ -292,12 +292,9 @@ also postponed. Any additional form proven to need a connection belongs here.
 
 ## Automation
 
-- (proposal) **Live level-to-target meter in the editor** (owner, 2026-12-11). While a person turns an analog gain
-  (amp knob, TV volume), the analyzer shows the mic level in a band above the fan noise, the target, the deviation in
-  dB with a direction arrow and an "OK" zone, and the phone readings when phones are connected (item phones as mics).
-  Where the device reports its volume (TV via its API or HDMI-CEC, ALSA mixer, DSP gain), it is shown and logged
-  beside the reading. First used as `<scratchpad>/level-meter.py` to turn the Rotel down 10 dB on 2026-12-11
-  (ca. 1 Stunde 30 Minuten)
+- (proposal) **Device volume and phones beside the level meter.** The Analyzer's "Level to target" (1.39.0) shows
+  the mic band level only. Show and log the device volume where it is reported (TV via its API or HDMI-CEC, ALSA
+  mixer, DSP gain) and the phone readings once phones are mics (ca. 45 Minuten)
 - (high, owner 2026-12-11) **Capture and store all context of every take.** Rule: a measurement captures, monitors
   and persistently stores every possibly relevant influence with full metadata, and the analysis uses it. Found when
   a −10 dB floor run on 2026-12-11 got a broadband rise above 500 Hz of up to 10 dB (headset 2 to 20 kHz from 66 to
@@ -398,11 +395,7 @@ also postponed. Any additional form proven to need a connection belongs here.
   calibration file for a mic without one, by comparing it against a reference (calibrated mic or known
   speaker response) at the same position, plus a level step with a calibrator for absolute SPL. Writes the
   file the Auto EQ and the analyzer already load (ca. 35 Minuten)
-- (medium priority, owner 2026-12-11) Measurement state light: a clear indicator in the editor and the wizard
-  of whether a measurement runs, such as red while a take, noise capture or analyzer capture records and green
-  when idle. Background noise takes need silence, and with a dead speaker or amp the lack of sound alone does
-  not show that a take runs (ca. 30 Minuten)
-- (low priority, owner 2026-12-11) Measurement signal outside the editor, built on the state light: a large
+- (low priority, owner 2026-12-11) Measurement signal outside the editor, built on the state light (`GET /api/measuring`, 1.39.0): a large
   warning light at events, lights at the doorways, or Bluetooth speakers outside the closed doors announcing a
   running measurement (ca. 55 Minuten)
 - (medium to high priority, owner 2026-12-11) Spatial self-calibration with sound and radio. At least four mics (five
