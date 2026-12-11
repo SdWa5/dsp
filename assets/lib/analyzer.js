@@ -104,9 +104,8 @@ export function ticks(low, high, step) {
 }
 
 /**
- * The live level-to-target meter: the mic power summed over the bands from fLow to fHigh in dBFS (null without a
- * band in range), and the deviation from the target with the direction to turn the gain. Within the tolerance the
- * reading is OK.
+ * The live level-to-target meter's level: the mic power summed over the bands from fLow to fHigh in dBFS, null
+ * without a band in range.
  */
 export function bandLevel(average, fLow, fHigh) {
     let sum = 0;
@@ -120,6 +119,9 @@ export function bandLevel(average, fLow, fHigh) {
     return bands ? db(sum) : null;
 }
 
+/**
+ * The meter's deviation from the target and the direction to turn the gain; within the tolerance the reading is OK.
+ */
 export function meterReading(level, target, tolerance) {
     const deviation = level - target;
     const ok = Math.abs(deviation) <= tolerance;

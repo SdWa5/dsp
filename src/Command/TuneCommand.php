@@ -190,7 +190,10 @@ final class TuneCommand extends Command implements SignalableCommandInterface
     private function context(InputInterface $input, SymfonyStyle $io): int
     {
         $file = self::optional($input, 'thermal') ?? throw new \InvalidArgumentException('context takes --thermal=<file> with `journalctl -u thermal-log -o short-iso` output.');
-        $journal = (string) @file_get_contents($file);
+        $journal = is_readable($file) ? file_get_contents($file) : false;
+        if (false === $journal) {
+            throw new \InvalidArgumentException(\sprintf('Cannot read the thermal journal %s.', $file));
+        }
         $dir = rtrim(self::optional($input, 'dir') ?? $this->defaultDirectory, '/');
         $rows = [];
         foreach (glob($dir.'/*.json') ?: [] as $path) {
