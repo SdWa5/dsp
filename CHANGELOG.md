@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.62.0] - 2026-12-11
+
+### Added
+
+- `tune take --lead=<s> --cue=beep|speech`: a countdown before the take, a chime, then a cue every 10 s and each
+  of the last 5 seconds, as a beep or spoken by espeak-ng or spd-say (`App\Tuning\Countdown`).
+
 ## [1.61.0] - 2026-12-11
 
 ### Added

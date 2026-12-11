@@ -93,6 +93,15 @@ final class TuneCommandTest extends KernelTestCase
         self::assertDirectoryDoesNotExist($this->directory);
     }
 
+    public function testTakeRefusesABadLeadBeforeAnyTake(): void
+    {
+        $tester = $this->tune(['action' => 'take', 'args' => ['out1'], '--lead' => '-5']);
+
+        self::assertSame(Command::FAILURE, $tester->getStatusCode());
+        self::assertStringContainsString('--lead takes 0 to 600 seconds.', $tester->getDisplay());
+        self::assertDirectoryDoesNotExist($this->directory);
+    }
+
     public function testSetWritesThroughTheHistoryOp(): void
     {
         $tester = $this->tune(['action' => 'set', 'args' => ['outputs.1.phase=true', 'outputs.1.delay=5', 'outputs.1.delay=12']]);

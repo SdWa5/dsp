@@ -15,6 +15,7 @@ use App\Measurement\Transfer;
 use App\Measurement\WavReader;
 use App\Protocol\Channel;
 use App\Tuning\ComparisonRun;
+use App\Tuning\Countdown;
 use App\Tuning\DeviceRig;
 use App\Tuning\Dsp;
 use App\Tuning\MixerCell;
@@ -111,6 +112,8 @@ final class TuneCommand extends Command implements SignalableCommandInterface
             ->addOption('amp', null, InputOption::VALUE_REQUIRED, 'take: amp settings stored in the take context, e.g. "rotel=-10dB tv=25"')
             ->addOption('position', null, InputOption::VALUE_REQUIRED, 'take: geometry key of the mic, phone and device positions, e.g. p2')
             ->addOption('note', null, InputOption::VALUE_REQUIRED, 'take: free note stored in the take context, e.g. who is in the room')
+            ->addOption('lead', null, InputOption::VALUE_REQUIRED, 'take: seconds of countdown before the take, a chime first, then a cue every 10 s and each of the last 5', '0')
+            ->addOption('cue', null, InputOption::VALUE_REQUIRED, 'take: countdown cue, beep or speech (espeak-ng or spd-say, else a beep), played on --playback', 'beep')
             ->addOption('cells', null, InputOption::VALUE_REQUIRED, 'run: speaker × mic cells of the laptop codec as <bose|notebook|all>:<internal|headset>', 'bose:headset,bose:internal,notebook:headset,notebook:internal')
             ->addOption('seeds', null, InputOption::VALUE_REQUIRED, 'run: seeds per cell, one take each', '1,2,3')
             ->addOption('mic', null, InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'compare: a mic as <name>[:<capture source>], e.g. headset:Front Mic (repeatable, at least one)')
@@ -184,7 +187,27 @@ final class TuneCommand extends Command implements SignalableCommandInterface
      */
     private function take(BridgeClient $bridge, array $args, InputInterface $input, SymfonyStyle $io): int
     {
-        $set = $this->shoot($bridge, self::shots($args), self::name(self::optional($input, 'save') ?? 'take-'.date('Ymd-His')), self::rig($input), $input, $io);
+        $lead = filter_var(self::optional($input, 'lead') ?? '0', \FILTER_VALIDATE_INT);
+        if (false === $lead || $lead < 0 || $lead > 600) {
+            throw new \InvalidArgumentException('--lead takes 0 to 600 seconds.');
+        }
+        $shots = self::shots($args);
+        if ($lead > 0) {
+            $countdown = new Countdown(
+                Countdown::player(
+                    (string) self::optional($input, 'playback'),
+                    \dirname(__DIR__, 2).'/tools/home-rig/chime.wav',
+                    (string) self::optional($input, 'cue'),
+                    (self::optional($input, 'dir') ?? $this->defaultDirectory).'/countdown-beep.wav',
+                ),
+                static function (int $seconds): void {
+                    sleep($seconds);
+                },
+            );
+            $io->writeln(\sprintf('The take starts in %d s.', $lead));
+            $countdown->run($lead);
+        }
+        $set = $this->shoot($bridge, $shots, self::name(self::optional($input, 'save') ?? 'take-'.date('Ymd-His')), self::rig($input), $input, $io);
         if (Snr::dead($set->snr)) {
             $io->error(\sprintf('No shot rises %.0f dB above the room in any octave: mic muted, wrong input or speakers off. The take is kept.', Snr::DEAD_DB));
 

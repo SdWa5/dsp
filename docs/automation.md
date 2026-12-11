@@ -579,6 +579,12 @@ bin/console sdwa5-dsp:tune revert
 The command tunes groups of outputs in steps. Every step measures, proposes changes with their predicted effect,
 writes them only after a confirmation (`--yes` skips it), and measures again against the prediction.
 
+`take --lead=30` counts down before the take, so the person measuring can leave the room: a chime
+(`tools/home-rig/chime.wav`) when the lead begins, then a cue every 10 s and each of the last 5 seconds
+(`App\Tuning\Countdown`), played on `--playback`. `--cue=beep` (default) plays a short 1 kHz beep
+(`countdown-beep.wav` in `--dir`), `--cue=speech` speaks the remaining seconds with `espeak-ng` or `spd-say`, a
+beep when neither is installed. The shots are checked before the countdown starts.
+
 ### Take series: `tune run`
 
 ```bash

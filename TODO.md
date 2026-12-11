@@ -220,11 +220,8 @@ also postponed. Any additional form proven to need a connection belongs here.
   later. `RoutingGesture` maps pointers through `getScreenCTM()`, so editing works under a zoom transform. Cytoscape's expand-collapse
   draws on canvas and would cost the SVG accessibility and the `RoutingGesture` editing. Requested by the user
   on 2026-12-11 (ca. 3 Stunden)
-- (proposal) Start cue and countdown for takes: `tune take` (and the Tuning page's take) gets an option such as
-  `--lead=30` that plays a chime, then counts down by beeps (one per 10 s, then one per second for the last 5) or
-  by speech (`espeak-ng` or `spd-say`, if installed), so the owner can leave the room and knows when the
-  measurement starts. Today the scratchpad runner `run-devices-a3.sh` plays only a chime, waits 30 s, and chimes
-  twice at the end. Requested by the user on 2026-12-11 (ca. 45 Minuten)
+- (proposal) Start cue and countdown for the Tuning page's take, as `tune take --lead` and `--cue` do since 1.62.0
+  (`App\Tuning\Countdown`), and for `tune run` and `tune compare` before their first take (ca. 30 Minuten)
 - (proposal) Phones as second measurement mic in a take. Partial: the phone records a WAV with the
   `UNPROCESSED` audio source (no AGC, no noise suppression; check that the phone supports it) during a
   `tune take`; pull it with adb, trim it by cross-correlation with `<name>.play.wav` and run
