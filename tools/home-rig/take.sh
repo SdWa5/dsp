@@ -21,7 +21,7 @@ playback=$2
 level=$3
 shift 3
 
-cd "$main"
+cd "$main" || exit 2
 mkdir -p "$archive"
 
 # A worktree without the bridge socket plays nothing (2026-12-11, three takes lost)
