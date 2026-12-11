@@ -74,6 +74,10 @@ final class SessionReport
 
     /** @var array<string, array<string, mixed>> raw take JSON by name, in directory and name order */
     private array $takes = [];
+
+    /** @var array<string, array<string, mixed>> context JSON by take name, see TakeContext */
+    private array $contexts = [];
+
     /** @var list<array{case: string, plant: string, alignPath: string, verifyPath: string}> */
     private array $cases = [];
     private ?float $geometryOffset = null;
@@ -96,7 +100,9 @@ final class SessionReport
             foreach (glob($dir.'/*.json') ?: [] as $path) {
                 $name = basename($path, '.json');
                 $data = json_decode((string) file_get_contents($path), true, flags: \JSON_THROW_ON_ERROR);
-                if ('geometry' === $name) {
+                if (str_ends_with($path, TakeContext::SUFFIX)) {
+                    $this->contexts[basename($path, TakeContext::SUFFIX)] = $data;
+                } elseif ('geometry' === $name) {
                     $this->geometryOffset ??= self::offset(RigGeometry::fromFile($path));
                 } elseif (str_starts_with($name, 'geometry-')) {
                     $this->offsets[substr($name, \strlen('geometry-'))] ??= self::offset(RigGeometry::fromFile($path));
@@ -143,6 +149,7 @@ final class SessionReport
             $this->speakerMicMatrix(),
             $this->crossover(),
             SessionNoise::section($this->takes),
+            SessionContext::section($this->contexts),
         ];
     }
 

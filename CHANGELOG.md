@@ -20,6 +20,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   data model extensions, device page with QR pairing (proposals).
 - TODO: capture and store all take context (high), thermal-log backfill, quiet fan mode, measurement database (proposals).
 
+## [1.40.0] - 2026-12-11
+
+### Added
+
+- `tune take` stores `<take>.context.json`: temperature and load before and after, ALSA mixer, `--amp`,
+  `--position` and `--note`.
+- `tune context --thermal=<file>` merges the `thermal-log` fans and temperatures of each take's span into its context.
+- Session report section "Take context" with fans, temperature, load and settings per take, flagging changed context.
+- Thermal context backfilled for every take fixture.
+- `tools/take-fixture.sh` copies a take's context file.
+
+### Removed
+
+- TODO: take context and thermal-log backfill items (done).
+
 ## [1.39.0] - 2026-12-11
 
 ### Added

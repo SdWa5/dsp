@@ -17,6 +17,7 @@ use App\Tuning\Dsp;
 use App\Tuning\RigFactory;
 use App\Tuning\Settle;
 use App\Tuning\Shot;
+use App\Tuning\TakeContext;
 use App\Tuning\TakeSet;
 use App\Tuning\Tuning;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -68,8 +69,8 @@ final class TuneCommand extends Command implements SignalableCommandInterface
     protected function configure(): void
     {
         $this
-            ->addArgument('action', InputArgument::REQUIRED, 'take, set, start, check, gains, eq, level, align, phase, system, edit, apply, verify, revert, status or discard')
-            ->addArgument('args', InputArgument::IS_ARRAY, 'take: shots, each a comma list of outputs such as out1,out2. set: <path>=<value> pairs such as outputs.1.phase=true. eq: a group. level, align, phase: two groups. edit: the step and <path>=<value> pairs of its proposal, none to restore it. apply, verify: the step, e.g. align')
+            ->addArgument('action', InputArgument::REQUIRED, 'take, context, set, start, check, gains, eq, level, align, phase, system, edit, apply, verify, revert, status or discard')
+            ->addArgument('args', InputArgument::IS_ARRAY, 'take: shots, each a comma list of outputs such as out1,out2. context: nothing, see --thermal. set: <path>=<value> pairs such as outputs.1.phase=true. eq: a group. level, align, phase: two groups. edit: the step and <path>=<value> pairs of its proposal, none to restore it. apply, verify: the step, e.g. align')
             ->addOption('bands', null, InputOption::VALUE_REQUIRED, 'start: PEQ bands per output for the group EQ, the allpass and the system EQ', '3,2,2')
             ->addOption('target', null, InputOption::VALUE_REQUIRED, 'start: target curve, flat, tilt:<dB per octave> or file:<path>', 'flat')
             ->addOption('offset', null, InputOption::VALUE_REQUIRED, 'level: dB of the second group against the first', '0')
@@ -92,6 +93,10 @@ final class TuneCommand extends Command implements SignalableCommandInterface
             ->addOption('mic-map', null, InputOption::VALUE_REQUIRED, 'Device rig: inputs per output where they differ from --mic-channel, e.g. out7:5,out5:7')
             ->addOption('save', null, InputOption::VALUE_REQUIRED, 'Base name of the take files in --dir (default: take-<time>)')
             ->addOption('dir', null, InputOption::VALUE_REQUIRED, 'Directory for takes (default: var/tuning)')
+            ->addOption('amp', null, InputOption::VALUE_REQUIRED, 'take: amp settings stored in the take context, e.g. "rotel=-10dB tv=25"')
+            ->addOption('position', null, InputOption::VALUE_REQUIRED, 'take: geometry key of the mic, phone and device positions, e.g. p2')
+            ->addOption('note', null, InputOption::VALUE_REQUIRED, 'take: free note stored in the take context, e.g. who is in the room')
+            ->addOption('thermal', null, InputOption::VALUE_REQUIRED, 'context: file with `journalctl -u thermal-log -o short-iso` output, merged into the context of every take in --dir')
             ->addOption('socket', 's', InputOption::VALUE_REQUIRED, 'Bridge socket (default: $SDWA5_DSP_BRIDGE_SOCKET or var/bridge.sock)');
     }
 
@@ -107,6 +112,7 @@ final class TuneCommand extends Command implements SignalableCommandInterface
         try {
             return match ($input->getArgument('action')) {
                 'take' => $this->take($bridge, $args, $input, $io),
+                'context' => $this->context($input, $io),
                 'set' => self::set($bridge, $args, $io),
                 'start' => self::start($tuning, $input, $io),
                 'check' => self::check($tuning, $input, $io, $progress),
@@ -160,9 +166,43 @@ final class TuneCommand extends Command implements SignalableCommandInterface
             throw new \InvalidArgumentException('--save takes a file name without a directory, of letters, digits, dot, dash and underscore.');
         }
         $rig = (new RigFactory($this->duplex, $this->interrupt, $this->recorders))->create(self::rig($input), $bridge, self::optional($input, 'dir') ?? $this->defaultDirectory);
+        $before = TakeContext::snapshot();
         $set = $rig->take($shots, $name, static fn (string $line) => $io->writeln($line));
         self::report($set, $io);
         $io->writeln(\sprintf('Saved %s.', $set->files['json']));
+        $context = TakeContext::merge($set->files['json'], [
+            'before' => $before,
+            'after' => TakeContext::snapshot(),
+            'amp' => self::optional($input, 'amp'),
+            'position' => self::optional($input, 'position'),
+            'note' => self::optional($input, 'note'),
+            'mixer' => TakeContext::mixer(),
+        ]);
+        $io->writeln(\sprintf('Saved %s; add fans with tune context --thermal.', $context));
+
+        return Command::SUCCESS;
+    }
+
+    /**
+     * Merges the thermal-log samples of each take's time span into its context file.
+     */
+    private function context(InputInterface $input, SymfonyStyle $io): int
+    {
+        $file = self::optional($input, 'thermal') ?? throw new \InvalidArgumentException('context takes --thermal=<file> with `journalctl -u thermal-log -o short-iso` output.');
+        $journal = (string) @file_get_contents($file);
+        $dir = rtrim(self::optional($input, 'dir') ?? $this->defaultDirectory, '/');
+        $rows = [];
+        foreach (glob($dir.'/*.json') ?: [] as $path) {
+            $take = json_decode((string) file_get_contents($path), true);
+            if (!\is_array($take) || !isset($take['shots']) || null === ($window = TakeContext::window($take, $dir))) {
+                continue;
+            }
+            $samples = TakeContext::thermal($journal, $window['from'], $window['to']);
+            $summary = TakeContext::summary($samples);
+            TakeContext::merge($path, ['span' => ['from' => date(\DATE_ATOM, $window['from']), 'to' => date(\DATE_ATOM, $window['to']), 'length' => $window['length']], 'thermal' => $samples, 'thermal_summary' => $summary]);
+            $rows[] = [basename($path, '.json'), \count($samples), null === $summary['fan_rpm'] ? '-' : round($summary['fan_rpm']), $summary['pkg_c_max'] ?? '-'];
+        }
+        $io->table(['Take', 'Samples', 'Mean fan RPM', 'Max pkg °C'], $rows);
 
         return Command::SUCCESS;
     }
