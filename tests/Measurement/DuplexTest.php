@@ -36,7 +36,7 @@ final class DuplexTest extends TestCase
                 parent::__construct();
             }
 
-            public function create(string $device, int $channels): Recorder
+            public function create(string $device, int $channels, array $mics = [], ?int $reference = null): Recorder
             {
                 return new class($this->code) extends Recorder {
                     public function __construct(private readonly string $code)

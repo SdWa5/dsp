@@ -52,6 +52,16 @@ final class AnalyzerControllerTest extends WebTestCase
         self::assertArrayHasKey('error', $this->call('GET', '/api/analyzer/frame', expect: 409));
     }
 
+    public function testFollowToggleAndTakeChoice(): void
+    {
+        self::assertTrue($this->call('POST', '/api/analyzer/follow', ['on' => true])['follow']);
+        self::assertTrue($this->call('GET', '/api/analyzer')['follow']);
+        self::assertFalse($this->call('POST', '/api/analyzer/follow', ['on' => false])['follow']);
+        self::assertArrayHasKey('error', $this->call('POST', '/api/analyzer/follow', ['on' => 'yes'], 400));
+        self::assertArrayHasKey('error', $this->call('POST', '/api/analyzer/select', ['source' => '/x.wav', 'mic' => 1], 400));
+        self::assertArrayHasKey('error', $this->call('POST', '/api/analyzer/select', ['source' => '/x.wav'], 400));
+    }
+
     public function testStartRefusesTheSameInputTwice(): void
     {
         self::assertArrayHasKey('error', $this->call('POST', '/api/analyzer/start', ['mic' => 2, 'reference' => 2], 400));

@@ -177,3 +177,14 @@ export function meterReading(level, target, tolerance) {
     const ok = Math.abs(deviation) <= tolerance;
     return { deviation, ok, arrow: ok ? '✓' : deviation > 0 ? '▼' : '▲' };
 }
+
+/**
+ * The choices of the followed takes: one per take and mic input, value "mic:source", newest take last.
+ *
+ * @param {Array<{source: string, name: string, mics: number[]}>} takes
+ * @param {string} input the word for an input
+ * @returns {Array<{value: string, text: string}>}
+ */
+export function takeOptions(takes, input = 'input') {
+    return takes.flatMap((take) => take.mics.map((mic) => ({ value: `${mic}:${take.source}`, text: `${take.name} · ${input} ${mic}` })));
+}

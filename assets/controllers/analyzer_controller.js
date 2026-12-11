@@ -2,7 +2,7 @@ import { t } from '../lib/i18n.js';
 import { Controller } from '@hotwired/stimulus';
 import { api } from '../lib/device.js';
 import { prepare } from '../lib/eq.js';
-import { Averager, Axes, bandLevel, delayMs, derive, meterReading, ticks } from '../lib/analyzer.js';
+import { Averager, Axes, bandLevel, delayMs, derive, meterReading, takeOptions, ticks } from '../lib/analyzer.js';
 
 const TRACES = [
     ['mic', 'mic', '#ffee58', 'magnitude'],
@@ -11,15 +11,17 @@ const TRACES = [
     ['phase', 'phase', '#ff8a65', 'phase'],
     ['coh', 'coherence', '#69f0ae', 'phase'],
 ];
+const WATCH = 2000;
 const GRID_HZ = [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000];
 
 /**
  * The realtime analyzer page. Start runs the capture on the board; then the page polls /api/analyzer/frame,
  * averages the band sums and draws the spectrum, and with a reference the transfer magnitude (on the level axis
- * shifted to 0 dB at the top third), the phase and the coherence.
+ * shifted to 0 dB at the top third), the phase and the coherence. With "Follow measurements" on, an idle page
+ * watches /api/analyzer every WATCH ms and shows the analyzer as soon as a take starts it.
  */
 export default class extends Controller {
-    static targets = ['status', 'capture', 'devices', 'source', 'sourceLabel', 'startButton', 'stopButton', 'delay', 'magnitude', 'phase', 'legend', 'view', 'meter', 'meterLevel', 'meterDeviation'];
+    static targets = ['status', 'follow', 'take', 'capture', 'devices', 'source', 'sourceLabel', 'startButton', 'stopButton', 'delay', 'magnitude', 'phase', 'legend', 'view', 'meter', 'meterLevel', 'meterDeviation'];
 
     connect() {
         this.averager = new Averager();
@@ -36,6 +38,7 @@ export default class extends Controller {
     disconnect() {
         this.resize?.disconnect();
         clearTimeout(this.timer);
+        clearTimeout(this.watcher);
     }
 
     async load() {
@@ -44,10 +47,12 @@ export default class extends Controller {
             this.devicesTarget.replaceChildren(...data.devices.map((d) => new Option(d.name === d.id ? d.id : `${d.name} (${d.id})`, d.id)));
             this.devicesTarget.value = data.device ?? data.default_device;
             await this.loadSources();
+            this.followTarget.checked = data.follow;
+            this.showTakes(data);
             if (data.running) {
-                this.captureTarget.elements.mic.value = data.mic;
-                this.captureTarget.elements.reference.value = data.reference ?? '';
                 this.running(true);
+            } else {
+                this.watch();
             }
         } catch (error) {
             this.say(error.message);
@@ -92,6 +97,61 @@ export default class extends Controller {
         } catch (error) {
             this.say(error.message);
         }
+    }
+
+    async toggleFollow() {
+        try {
+            this.showTakes(await api('analyzer/follow', { on: this.followTarget.checked }));
+            this.watch();
+        } catch (error) {
+            this.say(error.message);
+        }
+    }
+
+    async selectTake() {
+        const value = this.takeTarget.value;
+        const split = value.indexOf(':');
+        try {
+            this.showTakes(await api('analyzer/select', { source: value.slice(split + 1), mic: Number(value.slice(0, split)) }));
+            this.averager.reset();
+        } catch (error) {
+            this.say(error.message);
+        }
+    }
+
+    /** The followed takes to choose from and the shown inputs. */
+    showTakes(status) {
+        const options = takeOptions(status.takes ?? [], t("input"));
+        this.takeTarget.replaceChildren(...options.map((o) => new Option(o.text, o.value)));
+        this.takeTarget.hidden = 0 === options.length;
+        if (status.selected) {
+            this.takeTarget.value = `${status.selected.mic}:${status.selected.source}`;
+        }
+        if (status.running) {
+            const form = this.captureTarget.elements;
+            form.mic.value = status.mic;
+            form.reference.value = status.reference ?? '';
+        }
+    }
+
+    /** While idle with "Follow measurements" on: shows the analyzer once a take starts it. */
+    async watch() {
+        clearTimeout(this.watcher);
+        if (this.active || !this.followTarget.checked) {
+            return;
+        }
+        try {
+            const data = await api('analyzer', undefined, 'GET');
+            if (data.running && !this.active) {
+                this.showTakes(data);
+                this.averager.reset();
+                this.running(true);
+                return;
+            }
+        } catch {
+            // The next look tries again
+        }
+        this.watcher = setTimeout(() => this.watch(), WATCH);
     }
 
     async stop() {
@@ -171,17 +231,27 @@ export default class extends Controller {
                 this.startButtonTarget.disabled = true;
                 this.draw();
             }
-            if (data.frame?.ended) {
+            if (data.status) {
+                this.showTakes(data.status);
+            }
+            if (data.frame?.ended && this.followTarget.checked) {
+                this.say(t("Take ended. The analyzer goes on %gap% s after the last measurement.", { gap: data.status?.shot_gap ?? 5 }));
+            } else if (data.frame?.ended) {
                 // Keep polling: the next take is followed again without a click
                 this.say(t("Take ended. Start to resume."));
                 this.startButtonTarget.disabled = false;
             } else if (data.frame && !data.frame.running) {
                 this.running(false);
+                this.watch();
                 return;
             }
         } catch (error) {
-            this.say(error.message);
+            // With "Follow measurements" on, an analyzer that ended after its takes waits for the next one
+            if (!this.followTarget.checked) {
+                this.say(error.message);
+            }
             this.running(false);
+            this.watch();
             return;
         }
         this.timer = setTimeout(() => this.poll(), this.settings.interval);

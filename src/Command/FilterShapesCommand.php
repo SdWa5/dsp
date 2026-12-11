@@ -185,7 +185,7 @@ final class FilterShapesCommand extends Command implements SignalableCommandInte
      */
     private function walk(BridgeClient $bridge, Solo $solo, array $set, int $channel, array $cases, string $device, int $channels, int $recorded, int $reference, int $seconds, float $settle, string $wav, SymfonyStyle $io): array
     {
-        $recorder = $this->recorders->create($device, $channels);
+        $recorder = $this->recorders->create($device, $channels, [$recorded], $reference);
         $function = new TransferFunction();
         $playback = new Playback($bridge, interrupt: $this->interrupt);
         $restore = [...FilterCase::restore($set, $channel, $cases), ...$solo->restore];

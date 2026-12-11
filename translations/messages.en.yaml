@@ -106,6 +106,7 @@ editor:
         mic: Mic on input
         reference: Reference input
         reference_hint: "empty: spectrum only"
+        follow: Follow measurements
         start: Start
         stop: Stop
         size: FFT size
@@ -146,6 +147,8 @@ editor:
             stop: "Stop the analyzer's recording and its worker."
             find_delay: "Delays the reference by the delay found between reference and mic (0 to 341 ms, 117 m), so the transfer phase shows the system rather than the travel time."
             zero_delay: "Remove no delay."
+            follow: "Starts by itself with every measurement and shows its mic and reference. 5 s after the last measurement it resumes its own recording, or stops when it had none."
+            take: "The take and mic shown; the newest take unless another is chosen."
             size: "Samples per FFT. Larger gives finer low-frequency detail but reacts more slowly and costs more CPU on the board."
             window: "Window of each FFT. Hann suits noise and music; flattop reads sine levels exactly; rect only for periodic test signals."
             resolution: "Fractional-octave bands the spectrum is summed into. More bands show more detail and more noise."
