@@ -4,6 +4,7 @@ namespace App\AutoEq;
 
 use App\Bridge\BridgeClient;
 use App\Bridge\BridgeException;
+use App\I18n\Message;
 use App\Measurement\Interrupt;
 use App\Measurement\Playback;
 use App\Measurement\RecorderFactory;
@@ -82,16 +83,29 @@ final class AutoEq
      */
     public static function warnings(array $state, array $outputs, int $bands = 0): array
     {
+        return array_map(static fn (Message $m): string => $m->text(), self::warningMessages($state, $outputs, $bands));
+    }
+
+    /**
+     * warnings() as Messages, which the API sends so the browser translates them.
+     *
+     * @param array<mixed> $state
+     * @param list<int>    $outputs
+     *
+     * @return list<Message>
+     */
+    public static function warningMessages(array $state, array $outputs, int $bands = 0): array
+    {
         $warnings = [];
         foreach ($outputs as $channel) {
             $output = $state['outputs'][$channel - Channel::INPUTS] ?? null;
-            if (\is_array($output) && null !== ($warning = Solo::exaggeratedGain($channel, $output))) {
-                $warnings[] = $warning.' Set Limit, or 1:1.1 from +20 dB, before measuring.';
+            if (\is_array($output) && null !== ($warning = Solo::exaggeratedGainMessage($channel, $output))) {
+                $warnings[] = $warning->append(' Set Limit, or 1:1.1 from +20 dB, before measuring.');
             }
             if ($bands > 0 && \is_array($output)) {
                 foreach (\array_slice(self::bands($state, $channel), 0, $bands, true) as $n => $band) {
                     if (self::kept($band)) {
-                        $warnings[] = self::keptWarning($channel, $n, $band['type']);
+                        $warnings[] = self::keptMessage($channel, $n, $band['type']);
                     }
                 }
             }
@@ -113,7 +127,12 @@ final class AutoEq
 
     public static function keptWarning(int $channel, int $n, int $type): string
     {
-        return \sprintf('Band %d of %s holds a %s and stays as it is.', $n + 1, Channel::label($channel), self::KEPT_TYPES[$type] ?? 'filter');
+        return self::keptMessage($channel, $n, $type)->text();
+    }
+
+    public static function keptMessage(int $channel, int $n, int $type): Message
+    {
+        return new Message('Band %band% of %channel% holds a %filter% and stays as it is.', ['band' => $n + 1, 'channel' => Channel::label($channel), 'filter' => self::KEPT_TYPES[$type] ?? 'filter']);
     }
 
     /**

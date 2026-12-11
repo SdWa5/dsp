@@ -130,8 +130,8 @@ The speaker side, meaning the cabinet models and their inputs, is SPEC-22 in sdw
   stay unchanged. Decided on 2026-10-04 that sdwa5-dsp writes `.prs`. The work waits for a session with the
   DSP. Check every generated file by loading it in the offline vendor editor and comparing all represented settings.
 - Localization of the CLI. The browser editor has English and German catalogues in `translations/`
-- Localization of messages returned by the bridge and API, including Auto EQ warnings and recording names.
-  Return message codes and parameters so the browser can translate them without changing CLI output
+- Localization of the other messages returned by the bridge and API, such as tuning warnings, bridge errors and
+  device notes, the way the Auto EQ warnings and recording names do since 1.64.0 (`App\I18n\Message`)
 - Remove `legacy/python/` once the rewrite has reached parity
 - The meters light their red top at 0 dB, which on the calibrated scale lies 12.5 to 14.8 dB below the output
   ceiling. For programme with a crest factor of 12 to 15 dB that is about where its peaks reach the ceiling,

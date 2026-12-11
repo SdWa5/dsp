@@ -371,3 +371,7 @@
 "Nothing to store yet: start the analyzer first.": "Nothing to store yet: start the analyzer first."
 "Delete this stored trace": "Delete this stored trace"
 "Target %target%": "Target %target%"
+"%channel% is set to %gain% dB with its compressor at 1:1.0, where the 8x8 exaggerates every gain but 0 dB and adds the spectrum mirrored at 24 kHz. Set Limit, or 1:1.1 from +20 dB, before measuring.": "%channel% is set to %gain% dB with its compressor at 1:1.0, where the 8x8 exaggerates every gain but 0 dB and adds the spectrum mirrored at 24 kHz. Set Limit, or 1:1.1 from +20 dB, before measuring."
+"Band %band% of %channel% holds a %filter% and stays as it is.": "Band %band% of %channel% holds a %filter% and stays as it is."
+"Position %n%": "Position %n%"
+"Verify %n%": "Verify %n%"

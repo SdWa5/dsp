@@ -9,6 +9,7 @@ use App\AutoEq\PeqFitter;
 use App\AutoEq\Session;
 use App\AutoEq\TargetCurve;
 use App\Bridge\BridgeException;
+use App\I18n\Message;
 use App\Measurement\Calibration;
 use App\Measurement\Response as Spectrum;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -70,7 +71,7 @@ final class AutoEqController
             $this->autoEq->backup($state, $outputs, $stamp);
             $this->autoEq->saveSession($session);
 
-            return ['session' => $session->toPublic(), 'warnings' => AutoEq::warnings($state, $outputs, $session->bands)];
+            return ['session' => $session->toPublic(), ...self::warnings(AutoEq::warningMessages($state, $outputs, $session->bands))];
         });
     }
 
@@ -90,7 +91,7 @@ final class AutoEqController
             $state = $this->autoEq->state();
             $this->autoEq->record($state, $session->outputs, $verify ? 0 : $session->bands, $session->device, $session->micChannels, $session->seconds, $session->settle, $path);
 
-            return [...$this->add($session, $path, ($verify ? 'Verify ' : 'Position ').$n, $verify), 'warnings' => AutoEq::warnings($state, $session->outputs, $session->bands)];
+            return [...$this->add($session, $path, ($verify ? 'Verify ' : 'Position ').$n, $verify), ...self::warnings(AutoEq::warningMessages($state, $session->outputs, $session->bands))];
         });
     }
 
@@ -285,6 +286,18 @@ final class AutoEqController
         $this->autoEq->saveSession($session);
 
         return ['session' => $session->toPublic()];
+    }
+
+    /**
+     * "warnings" as English texts, as before, and "messages" with key and params for the browser's translation.
+     *
+     * @param list<Message> $messages
+     *
+     * @return array{warnings: list<string>, messages: list<Message>}
+     */
+    private static function warnings(array $messages): array
+    {
+        return ['warnings' => array_map(static fn (Message $m): string => $m->text(), $messages), 'messages' => $messages];
     }
 
     private function discardFiles(): void

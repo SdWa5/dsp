@@ -119,13 +119,14 @@ final class AutoEqControllerTest extends WebTestCase
 
         $start = $this->call('POST', '/api/autoeq/start', ['outputs' => [8], 'bands' => 5, 'seconds' => 2, 'settle' => 0]);
         self::assertSame([], $start['warnings']);
+        self::assertSame([], $start['messages']);
         $session = $start['session'];
         self::assertSame(['Out1'], $session['labels']);
         self::assertSame('default', $session['device']);
         self::assertMatchesRegularExpression('/^backup-\d{8}-\d{6}\.json$/', $session['backup']);
 
         $session = $this->call('POST', '/api/autoeq/record')['session'];
-        self::assertSame([['name' => 'Position 1', 'file' => $session['recordings'][0]['file'], 'verify' => false]], $session['recordings']);
+        self::assertSame([['name' => 'Position 1', 'label' => ['key' => 'Position %n%', 'params' => ['n' => 1], 'text' => 'Position 1'], 'file' => $session['recordings'][0]['file'], 'verify' => false]], $session['recordings']);
         self::assertSame($before, $this->out1Peq(), 'A recording leaves the bands as they were');
 
         $fit = $this->call('POST', '/api/autoeq/fit', ['target' => 'flat'])['session']['fit'];

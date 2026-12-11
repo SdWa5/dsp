@@ -188,7 +188,8 @@ export default class extends Controller {
             // The history was reset during the write, so read the session again
             data ??= await api('autoeq', undefined, 'GET');
             if (undefined !== data.warnings) {
-                this.warn(data.warnings);
+                // Translated from key and params where the bridge sends them, else its English text
+                this.warn(data.messages?.map((m) => t(m.key, m.params)) ?? data.warnings);
             }
             this.show(data.session);
         });
@@ -322,7 +323,7 @@ export default class extends Controller {
     recordingItem(recording, index) {
         const item = document.createElement('li');
         const name = document.createElement('span');
-        name.textContent = recording.name;
+        name.textContent = recording.label ? t(recording.label.key, recording.label.params) : recording.name;
         item.append(name);
         if (recording.verify) {
             const badge = document.createElement('span');

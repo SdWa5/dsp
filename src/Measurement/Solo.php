@@ -2,6 +2,7 @@
 
 namespace App\Measurement;
 
+use App\I18n\Message;
 use App\Model\Links;
 use App\Protocol\Channel;
 use App\Protocol\Commands;
@@ -233,15 +234,25 @@ final readonly class Solo
      */
     public static function exaggeratedGain(int $channel, array $output): ?string
     {
+        return self::exaggeratedGainMessage($channel, $output)?->text();
+    }
+
+    /**
+     * exaggeratedGain() as a Message for the browser's translation.
+     *
+     * @param array<mixed> $output
+     */
+    public static function exaggeratedGainMessage(int $channel, array $output): ?Message
+    {
         $comp = \is_array($output['comp'] ?? null) ? $output['comp'] : [];
         $gain = self::int($output, 'gain', Scale::GAIN_UNITY);
         if (0 !== self::int($comp, 'ratio') || Scale::GAIN_UNITY === $gain) {
             return null;
         }
 
-        return \sprintf(
-            '%s is set to %+.1f dB with its compressor at 1:1.0, where the 8x8 exaggerates every gain but 0 dB and adds the spectrum mirrored at 24 kHz.',
-            Channel::label($channel), Scale::gainToDb($gain),
+        return new Message(
+            '%channel% is set to %gain% dB with its compressor at 1:1.0, where the 8x8 exaggerates every gain but 0 dB and adds the spectrum mirrored at 24 kHz.',
+            ['channel' => Channel::label($channel), 'gain' => \sprintf('%+.1f', Scale::gainToDb($gain))],
         );
     }
 

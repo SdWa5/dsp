@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.64.0] - 2026-12-11
+
+### Added
+
+- Auto EQ API: `messages` with key and params beside `warnings`, and a `label` per recording ("Position %n%",
+  "Verify %n%"), so the editor shows them in its language (`App\I18n\Message`); the CLI text is unchanged.
+
 ## [1.63.0] - 2026-12-11
 
 ### Added

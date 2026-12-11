@@ -2,6 +2,7 @@
 
 namespace App\AutoEq;
 
+use App\I18n\Message;
 use App\Protocol\Channel;
 
 /**
@@ -123,10 +124,19 @@ final class Session
             'seconds' => $this->seconds,
             'settle' => $this->settle,
             'backup' => basename($this->backup),
-            'recordings' => array_map(static fn (array $r): array => ['name' => $r['name'], 'file' => basename($r['file']), 'verify' => $r['verify']], $this->recordings),
+            'recordings' => array_map(static fn (array $r): array => ['name' => $r['name'], 'label' => self::label($r['name']), 'file' => basename($r['file']), 'verify' => $r['verify']], $this->recordings),
             'calibration' => null === $this->calibration ? null : basename($this->calibration),
             'fit' => $this->fit,
             'applied' => $this->applied,
         ];
+    }
+
+    /**
+     * The name of a recording of the analyzer's own as a Message for the browser ("Position 2", "Verify 3"), null
+     * for an uploaded file, whose name is the file's.
+     */
+    private static function label(string $name): ?Message
+    {
+        return preg_match('/^(Position|Verify) (\d+)$/', $name, $m) ? new Message($m[1].' %n%', ['n' => (int) $m[2]]) : null;
     }
 }
