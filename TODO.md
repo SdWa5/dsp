@@ -236,6 +236,30 @@ also postponed. Any additional form proven to need a connection belongs here.
   EQ curves, the gate and compressor curves, the Auto EQ fit and the routing graph. A per-browser display setting
   next to the theme, with "follow the UI" as the default, so a dark plot on a light page (or the reverse) is a
   choice. Requested by the user on 2026-10-04
+- (proposal) Semantic zoom for the routing graph (`templates/editor/page/_matrix.html.twig`, custom SVG) and the
+  rig drawing (`docs/home-rig.html`): one graph whose detail level follows the zoom instead of separate detail
+  levels, touching mic markers stacked into one badge until zoomed far enough apart, and lines that keep their
+  width (`vector-effect: non-scaling-stroke`). Keep the own SVG and add `d3-zoom` (zoom transform, thresholds
+  per detail level, screen-space clustering); Cytoscape.js only if the graph outgrows that. The detail levels
+  are the link view and the channel view (`assets/lib/linkview.js`, `channelview.js`). The routing graph calls
+  `visibleRuns()` without `collapse` and `visibleEdge()` only filters, so collapsing a link group into one node
+  needs its members' edges remapped to the group node and de-duplicated (own code, ca. 30 lines); zoom picks
+  the level, d3 transitions keyed by channel id morph between them, and expanding only the zoomed region comes
+  later. `RoutingGesture` maps pointers through `getScreenCTM()`, so editing works under a zoom transform. Cytoscape's expand-collapse
+  draws on canvas and would cost the SVG accessibility and the `RoutingGesture` editing. Requested by the user
+  on 2026-12-11 (ca. 3 Stunden)
+- (proposal) Start cue and countdown for takes: `tune take` (and the Tuning page's take) gets an option such as
+  `--lead=30` that plays a chime, then counts down by beeps (one per 10 s, then one per second for the last 5) or
+  by speech (`espeak-ng` or `spd-say`, if installed), so the owner can leave the room and knows when the
+  measurement starts. Today the scratchpad runner `run-devices-a3.sh` plays only a chime, waits 30 s, and chimes
+  twice at the end. Requested by the user on 2026-12-11 (ca. 45 Minuten)
+- (proposal) Phones as second measurement mic in a take. Partial: the phone records a WAV with the
+  `UNPROCESSED` audio source (no AGC, no noise suppression; check that the phone supports it) during a
+  `tune take`; pull it with adb, trim it by cross-correlation with `<name>.play.wav` and run
+  `tools/reanalyse-take.php` on it, so magnitude and coherence come per shot (ca. 1 Stunde 15 Minuten). Full: a
+  second capture in `tune take` that does this itself, and estimates the clock drift from the per-shot lag and
+  resamples, so phase and delay are usable too (ca. 3 Stunden 30 Minuten). Phone colouring is relative only,
+  from a match against the headset mic at the same spot. Requested by the user on 2026-12-11
 - (low priority) Expose all Aux compressor settings directly on the Aux page, like the output channel
   compressor sections, instead of requiring the Aux compressor modal for ratio, attack and release.
   Reuse the shared compressor controls and preserve Aux-specific ranges and the adjacent curve.

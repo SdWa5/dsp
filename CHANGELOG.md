@@ -14,6 +14,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Docs: home rig walls (brick behind the speakers, double window, door) and the wooden floor.
 - Docs: room level for the neighbours with two phones and fan context; carpet and floor spot in the drawing.
 - Docs: notebook fan noise spectrum at 40 to 100 % duty; Rotel turned down 10 dB with a live meter.
+- Docs: home rig mic position A3 (86 high, 15 to Out1, 40 to Out2) drawn, A2 dashed; geometry readings.
+- TODO: semantic zoom for the routing graph and rig drawing, phones as a second take mic, take start countdown.
 - TODO: live level-to-target meter in the editor (proposal).
 - Docs: TV (Sony KDL-40Z4500, spec sheet) above the table in the home rig drawing and geometry.
 - TODO: excitation variety and length (high priority), room level for the neighbours, phones as mics,
