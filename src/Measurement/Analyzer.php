@@ -267,12 +267,12 @@ class Analyzer
      *
      * @return array<string, mixed>|null
      */
-    public function frame(int $size, string $window, int $perOctave, int $delay, float $interval = 0.5, bool $impulse = false): ?array
+    public function frame(int $size, string $window, int $perOctave, int $delay, float $interval = 0.5, bool $impulse = false, bool $mtw = false): ?array
     {
         if (null === $this->state()) {
             throw new \RuntimeException('The analyzer is not running.');
         }
-        $settings = self::settings(['size' => $size, 'window' => $window, 'per_octave' => $perOctave, 'delay' => $delay, 'interval' => $interval, 'impulse' => $impulse]);
+        $settings = self::settings(['size' => $size, 'window' => $window, 'per_octave' => $perOctave, 'delay' => $delay, 'interval' => $interval, 'impulse' => $impulse, 'mtw' => $mtw]);
         if ($settings !== $this->readJson('settings.json')) {
             self::write($this->path('settings.json'), $settings);
         }
@@ -332,7 +332,7 @@ class Analyzer
             return $frame;
         }
         $search = null !== $this->search && $origin === $this->search['origin'] ? $this->search : null;
-        $frame = AnalyzerFrame::compute($mic, $reference, $settings['size'], $settings['window'], $settings['per_octave'], $tail['rate'], $settings['impulse']);
+        $frame = AnalyzerFrame::compute($mic, $reference, $settings['size'], $settings['window'], $settings['per_octave'], $tail['rate'], $settings['impulse'], $settings['mtw']);
         $frame += [
             'delay' => $search['delay'] ?? null,
             'delay_fine' => $search['fine'] ?? null,
@@ -396,7 +396,7 @@ class Analyzer
      *
      * @param array<mixed> $values
      *
-     * @return array{size: int, window: string, per_octave: int, delay: int, interval: float, impulse: bool}
+     * @return array{size: int, window: string, per_octave: int, delay: int, interval: float, impulse: bool, mtw: bool}
      */
     public static function settings(array $values): array
     {
@@ -407,6 +407,7 @@ class Analyzer
             'delay' => \is_int($values['delay'] ?? null) ? $values['delay'] : 0,
             'interval' => is_numeric($values['interval'] ?? null) ? (float) $values['interval'] : 0.5,
             'impulse' => true === ($values['impulse'] ?? null),
+            'mtw' => true === ($values['mtw'] ?? null),
         ];
         if (!\in_array($settings['size'], AnalyzerFrame::SIZES, true)) {
             throw new \InvalidArgumentException(\sprintf('The FFT size must be one of %s.', implode(', ', AnalyzerFrame::SIZES)));

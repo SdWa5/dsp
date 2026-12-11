@@ -480,6 +480,15 @@ strongest reference bin. One frame then carries ca. 46 kB of JSON more.
 on top, coloured with viridis over the view's level range (`Spectrogram`, `heat()`). It runs in the browser on the
 frames it polls anyway, so it costs the board nothing.
 
+"Multi-time-window" (poll `mtw=1`) takes each band from its own window: the smallest power of two that holds 24
+periods of the band's centre, at least 1024 samples (21 ms) and at most the FFT size (`AnalyzerFrame::mtwSize()`),
+so the FFT size at 20 Hz down to 1024 above ca. 1.1 kHz. Long windows resolve the bass, short ones keep late room energy out of
+the treble. A band spans at least the window's main lobe (±2 bins for Hann), so a sine keeps its level; a band
+widened that way reads the window's resolution, and the RTA of broadband noise reads higher there. MTW is meant for
+the transfer function, as in Smaart; mic, reference and cross spectrum of a band share its window, so magnitude,
+phase and coherence stay consistent. The worker runs one FFT per distinct window, ca. twice the cost of the FFT
+size alone.
+
 | Search range | Delay | Distance at 343 m/s |
 |---|---|---|
 | 0 to 16384 frames at 48 kHz | 0 to 341 ms | 0 to 117 m |
@@ -510,7 +519,7 @@ follows their published feature sets and is not measured here. Open rows are TOD
 | Delay compensation | Reference delay line; delay search separate from the display FFT | Delay line; search over 0 to 341 ms every fourth frame | done (1.37.0) |
 | Delay tracking | Repeated search, optionally applied by itself | Track delay applies every search; the average restarts on a whole-frame change | done (1.53.0) |
 | Delay resolution | Fractional samples | Parabolic peak interpolation, the fraction removed from the phase | done (1.52.0) |
-| Time windows | Multi-time-window: long windows low, short windows high | One window for all bands | open |
+| Time windows | Multi-time-window: long windows low, short windows high | 24 periods per band, 1024 samples to the FFT size, on request | done (1.56.0) |
 | Impulse response | Live impulse response and ETC view | IR and ETC from the averaged H1, 42.7 ms, on request | done (1.54.0) |
 | Coherence blanking | Magnitude hidden below a coherence threshold | magnitude and phase hidden below a set coherence, off by default | done (1.51.0) |
 | Spectrograph | RTA over time | 120 frames of the mic spectrum, viridis over the level range | done (1.55.0) |

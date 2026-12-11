@@ -126,6 +126,7 @@ editor:
         impulse_ir: Impulsantwort
         impulse_etc: ETC
         spectrogram: Spektrograf
+        mtw: Mehrfach-Zeitfenster
         phase_range: Phasenbereich
         traces: Kurven
         view: Ansicht
@@ -166,6 +167,7 @@ editor:
             interval: "Wie oft das Board einen Frame berechnet. Kürzer reagiert schneller und kostet mehr CPU."
             freq: "Frequenzbereich beider Diagramme."
             level: "Pegelbereich des Spektrumdiagramms. Der Übertragungsbetrag hat 0 dB im oberen Drittel."
+            mtw: "Jedes Band aus seinem eigenen Fenster: 24 Perioden seiner Frequenz, mindestens 1024 Samples (21 ms) und höchstens die FFT-Größe. Lange Fenster lösen den Bass auf, kurze halten späte Raumenergie aus den Höhen."
             spectrogram: "Das Mikrofonspektrum jedes Frames über die letzten 120 Frames (60 s bei 0,5 s), das neueste oben, gefärbt über den Pegelbereich; nicht gemittelt."
             impulse: "Impulsantwort aus der gemittelten Übertragungsfunktion, 1,3 ms vor bis 42,7 ms nach der abgezogenen Verzögerung: linear oder als ETC in dB unter ihrer Spitze, um Reflexionen zu sehen. Braucht eine Referenz."
             t_mic: "Spektrum des Mikrofoneingangs."

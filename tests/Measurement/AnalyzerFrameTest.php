@@ -58,6 +58,33 @@ final class AnalyzerFrameTest extends TestCase
         self::assertNull(AnalyzerFrame::compute($mic, $reference, 16384)['irh']);
     }
 
+    public function testMultiTimeWindowShortensWithFrequency(): void
+    {
+        self::assertSame(32768, AnalyzerFrame::mtwSize(20.0, 32768));
+        self::assertSame(2048, AnalyzerFrame::mtwSize(1000.0, 32768));
+        self::assertSame(1024, AnalyzerFrame::mtwSize(20000.0, 32768));
+        self::assertSame(8192, AnalyzerFrame::mtwSize(20.0, 8192));
+    }
+
+    public function testMultiTimeWindowKeepsLevelsAndTransfer(): void
+    {
+        $sine = self::sine(1000.0, 32768);
+        $frame = AnalyzerFrame::compute($sine, null, 32768, mtw: true);
+        self::assertEqualsWithDelta(0.0, 10 * log10($frame['mic'][self::band($frame['freqs'], 1000.0)]), 0.5);
+
+        $noise = self::noise(32768);
+        $mic = array_map(static fn (float $v): float => -0.5 * $v, $noise);
+        $frame = AnalyzerFrame::compute($mic, $noise, 32768, mtw: true);
+        self::assertNotNull($frame['re']);
+        self::assertNotNull($frame['im']);
+        self::assertNotNull($frame['ref']);
+        foreach ([100.0, 1000.0, 10000.0] as $hz) {
+            $band = self::band($frame['freqs'], $hz);
+            [$re, $im, $ref] = [$frame['re'][$band], $frame['im'][$band], $frame['ref'][$band]];
+            self::assertEqualsWithDelta(-6.02, 10 * log10(($re * $re + $im * $im) / ($ref * $ref)), 0.3, (string) $hz);
+        }
+    }
+
     public function testBadSettingsAreRefused(): void
     {
         $this->expectException(\InvalidArgumentException::class);

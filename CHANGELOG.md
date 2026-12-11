@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.56.0] - 2026-12-11
+
+### Added
+
+- Analyzer: multi-time-window, each band from its own window of 24 periods (1024 samples to the FFT size), mic,
+  reference and cross spectrum from the same window; a band spans at least the window's main lobe
+  (`AnalyzerFrame::mtwSize()`, frame setting `mtw`).
+
+### Changed
+
+- `AnalyzerFrame::compute()` builds per-size spectra and sums each band from its own (`spectra()`, `band()`).
+
 ## [1.55.0] - 2026-12-11
 
 ### Added

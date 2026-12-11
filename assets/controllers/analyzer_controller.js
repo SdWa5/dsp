@@ -206,6 +206,7 @@ export default class extends Controller {
             blank: Math.min(1, Math.max(0, Number(f.blank.value) || 0)),
             impulse: f.impulse.value,
             spectrogram: f.spectrogram.checked,
+            mtw: f.mtw.checked,
             traces: new Set(TRACES.map(([key]) => key).filter((key) => f[`trace_${key}`].checked)),
         };
         Object.assign(this.averager, { mode: f.mode.value, alpha: Number(f.alpha.value), count: Number(f.count.value) });
@@ -232,7 +233,7 @@ export default class extends Controller {
         }
         const s = this.settings;
         try {
-            const data = await api(`analyzer/frame?size=${s.size}&window=${s.window}&per_octave=${s.perOctave}&delay=${this.delaySamples}&interval=${s.interval / 1000}&impulse=${'off' === s.impulse ? 0 : 1}`, undefined, 'GET');
+            const data = await api(`analyzer/frame?size=${s.size}&window=${s.window}&per_octave=${s.perOctave}&delay=${this.delaySamples}&interval=${s.interval / 1000}&impulse=${'off' === s.impulse ? 0 : 1}&mtw=${s.mtw ? 1 : 0}`, undefined, 'GET');
             const origin = data.frame ? `${data.frame.source}|${data.frame.reference_source}` : this.origin;
             if (origin !== this.origin) {
                 // aplay starts each take at another offset: a delay found before does not apply
@@ -499,7 +500,7 @@ export default class extends Controller {
 
 function current(frame, s, delay) {
     const f = frame.settings;
-    return !f || (f.size === s.size && f.window === s.window && f.per_octave === s.perOctave && f.delay === delay);
+    return !f || (f.size === s.size && f.window === s.window && f.per_octave === s.perOctave && f.delay === delay && (f.mtw ?? false) === s.mtw);
 }
 
 function niceStep(span) {
