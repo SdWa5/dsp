@@ -628,7 +628,7 @@ value of every touched path. `discard` refuses while something is touched.
 
 | Step | Action | Measures | Proposal |
 |---|---|---|---|
-| 1 | `check [--expect=out1:low,…]` | every output of every group alone | none; flags dead, inverted, polarity unclear, late (onset 2 ms after the median), swapped ways, noisy (SNR below 10 dB at a crossing, from the take's silent lead) |
+| 1 | `check [--expect=out1:low,…]` | every output of every group alone | none; flags dead ("low SNR" instead when the shot's best octave is below 10 dB, where a live output looks dead), inverted, polarity unclear, late (onset 2 ms after the median), swapped ways, noisy (SNR below 10 dB at a crossing, from the take's silent lead) |
 | 2 | `gains` | nothing | none; lists the output gains every later step starts from |
 | 3 | `eq <group>` | the group alone | peaking bands on the group bands of its outputs, fitted to `--target` inside its coherent range |
 | 4 | `level <A> <B> [--offset=0]` | group A alone, group B alone | the gain of group B so that its passband mean sits `--offset` dB above A's |

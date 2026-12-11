@@ -338,10 +338,6 @@ also postponed. Any additional form proven to need a connection belongs here.
   neighbouring bands. The home rig cannot do it: the ALC256 plays one stereo pair, and the headphone jack and the
   notebook speakers get the same two signals (`--map` reaches channels 1 and 2 only). Needs a multichannel
   interface or the device rig at the event (ca. 1 Stunde)
-- (proposal) `tune check` and `tune align` at low SNR on the home rig (Bose × headset mic, −54 dBFS): `check`
-  flagged Out1 "dead", polarity unclear, SNR 1.7 dB, while 3-period takes were coherent; `align --runs=3` missed
-  the repeatability gate (± 31 samples, gate ± 3), though its applied proposal verified within 0.83 dB. Look at
-  the excitation length of `check` and `align` against `take` (measured 2026-12-10, ca. 30 Minuten)
 
 - (proposal) Report upstream to `maantje/charts` 0.10.0 with a PR: `YAxis` sizes the left margin from the label
   of the maximum only (`src/YAxis.php:44`), so on a 0 to 1 axis the title lands on the label "0.6".

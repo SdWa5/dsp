@@ -17,6 +17,8 @@ final class Snr
 {
     /** Below this many dB around a crossing, check flags the shots "noisy". */
     public const WARN_DB = 10.0;
+    /** Below this many dB in its best octave, no shot rises above the room: mic muted, wrong input or speakers off. */
+    public const DEAD_DB = 3.0;
     /** Index of every octave centre in Labels::TONE_FREQUENCIES, 125 Hz to 16 kHz. */
     private const CENTRES = [8, 11, 14, 17, 20, 23, 26, 29];
     private const SEGMENT = 8192;
@@ -63,6 +65,51 @@ final class Snr
         }
 
         return $octaves;
+    }
+
+    /**
+     * The SNR of the best octave per shot index: below WARN_DB the shot is doubtful, below DEAD_DB nothing rises
+     * above the room. Empty for a take without a noise reading.
+     *
+     * @param list<list<array{hz: float, db: float}>> $snr per shot, see TakeSet::$snr
+     *
+     * @return array<int, float>
+     */
+    public static function best(array $snr): array
+    {
+        return array_map(static fn (array $octaves): float => max(array_column($octaves, 'db')), array_filter($snr, static fn (array $octaves): bool => [] !== $octaves));
+    }
+
+    /**
+     * True when the take has a noise reading and no shot rises DEAD_DB above it in any octave.
+     *
+     * @param list<list<array{hz: float, db: float}>> $snr per shot, see TakeSet::$snr
+     */
+    public static function dead(array $snr): bool
+    {
+        $best = self::best($snr);
+
+        return [] !== $best && max($best) < self::DEAD_DB;
+    }
+
+    /**
+     * One warning per shot whose best octave stays below WARN_DB.
+     *
+     * @param list<Shot>                              $shots
+     * @param list<list<array{hz: float, db: float}>> $snr   per shot, see TakeSet::$snr
+     *
+     * @return list<string>
+     */
+    public static function warnings(array $shots, array $snr): array
+    {
+        $warnings = [];
+        foreach (self::best($snr) as $k => $db) {
+            if ($db < self::WARN_DB) {
+                $warnings[] = \sprintf('Shot %s: low SNR, best octave %+.1f dB (below %.0f). Raise --level or check the mic and its mute.', $shots[$k]->label, $db, self::WARN_DB);
+            }
+        }
+
+        return $warnings;
     }
 
     /**
