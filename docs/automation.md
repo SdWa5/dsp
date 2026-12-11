@@ -123,7 +123,9 @@ The page leads through four steps. Every step is one request to `/api/autoeq`, a
 Start and every recording answer with `warnings` about the chosen outputs, which the page lists above the steps
 until the next answer. An output at compressor ratio 1:1.0 with a gain other than 0 dB is warned about, because
 the fit would try to correct its exaggerated gain and its image above 24 kHz. `sdwa5-dsp:autoeq` prints the same
-warnings before it measures. Neither refuses to measure.
+warnings before it measures. Neither refuses to measure. Beside the English `warnings` the API sends `messages`
+with `key` and `params` (`App\I18n\Message`), and each own recording a `label` ("Position %n%"), so the editor
+shows them in its language; the keys are in `translations/js.*.yaml`.
 
 1. **Setup.** Choose the outputs, the capture device (preselected from `SDWA5_DSP_CAPTURE_DEVICE`), the mic
    input, the seconds per position, the noise before each recording and the bands to use. Starting saves a
