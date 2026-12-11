@@ -30,15 +30,36 @@ for floor in ${FLOOR:-}; do
     floors+=("--floor=$floor")
 done
 
+# chime [half]: the full chime, or chime-half.wav (-6 dB) with "half"
 chime() {
     "$here/mixer.sh" bose headset > /dev/null
     amixer -q -c PCH sset Speaker 87 unmute
-    aplay -q -D "$playback" "$here/chime.wav"
+    if [ "${1:-}" = half ]; then
+        aplay -q -D "$playback" "$here/chime-half.wav"
+    else
+        aplay -q -D "$playback" "$here/chime.wav"
+    fi
 }
 
-chime
-echo "chime played, waiting 30 s"
-sleep 30
+# 30 s to leave the room, counted down by chimes that come faster towards the start: gaps of 15, 8, 4, 2 and 1 s.
+# Every third chime and the last one play at full volume, the others at half.
+countdown() {
+    local gaps=(15 8 4 2 1)
+    local count=1
+    chime
+    echo "countdown: leave the room, takes start in 30 s"
+    for gap in "${gaps[@]}"; do
+        sleep "$gap"
+        count=$((count + 1))
+        if (( count % 3 == 1 || count == ${#gaps[@]} + 1 )); then
+            chime
+        else
+            chime half
+        fi
+    done
+}
+
+countdown
 
 start=$(date +%s)
 ddev --skip-hooks exec \

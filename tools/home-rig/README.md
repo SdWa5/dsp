@@ -11,7 +11,7 @@ Front Mic, notebook speakers and internal mic). Takes go into the git-ignored ar
 | `quiet-takes.sh` | Root wrapper: stops `clevo-fan-guard`, runs `fan-ctl` of `bestcodename/clevo-fan-control`, runs `$RUNNER` as stefanr, restores the guard |
 | `spl-shot.sh <file.png>` | Screenshot of the dB app on the Redmi (`REDMI_SERIAL`) |
 | `level-meter.py` | Loops a signal and shows the band level against a target from reference recordings, for setting the amp |
-| `chime.wav` | Played before (then 30 s to leave the room) and twice after a run |
+| `chime.wav`, `chime-half.wav` | Countdown before a run: six chimes in 30 s, faster towards the start (gaps 15, 8, 4, 2, 1 s), the 1st, 4th and last at full volume and the others at half (-6 dB); two full chimes after the run |
 
 Run, by day (7–22), room quiet:
 
