@@ -10,6 +10,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - TODO: speaker comparison mode, high priority
+- Docs: home rig mic position A3 (86 high, 15 to Out1, 40 to Out2) drawn, A2 dashed; geometry readings.
+- TODO: semantic zoom for the routing graph and rig drawing, phones as a second take mic, take start countdown.
 
 ## [1.43.0] - 2026-12-11
 
