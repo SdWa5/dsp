@@ -405,7 +405,7 @@ also postponed. Any additional form proven to need a connection belongs here.
 - (low priority, owner 2026-12-11) Measurement signal outside the editor, built on the state light: a large
   warning light at events, lights at the doorways, or Bluetooth speakers outside the closed doors announcing a
   running measurement (ca. 55 Minuten)
-- (medium to high priority, owner 2026-12-11) Acoustic self-calibration of positions. At least four mics (five
+- (medium to high priority, owner 2026-12-11) Spatial self-calibration with sound and radio. At least four mics (five
   for redundancy) and three or more phones, each phone both source and mic, all positions taped into
   `geometry.json` first. Every device plays a known signal in turn, every mic records it, and the arrival time
   from each impulse response gives a distance (one sample at 48 kHz is ca. 7 mm). A joint least-squares fit
