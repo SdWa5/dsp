@@ -405,6 +405,15 @@ also postponed. Any additional form proven to need a connection belongs here.
 - (low priority, owner 2026-12-11) Measurement signal outside the editor, built on the state light: a large
   warning light at events, lights at the doorways, or Bluetooth speakers outside the closed doors announcing a
   running measurement (ca. 55 Minuten)
+- (medium to high priority, owner 2026-12-11) Acoustic self-calibration of positions. At least four mics (five
+  for redundancy) and three or more phones, each phone both source and mic, all positions taped into
+  `geometry.json` first. Every device plays a known signal in turn, every mic records it, and the arrival time
+  from each impulse response gives a distance (one sample at 48 kHz is ca. 7 mm). A joint least-squares fit
+  then refines all mic, phone and speaker positions, with unknown latency and clock offset per device as extra
+  unknowns and the taped positions as anchors. Once set up, any new source is located from the mics alone and
+  checked against the tape, which gives the localization error. Needs four mic inputs (UMC1820 has eight) and
+  the ADB phone capture of `docs/adb-phone.md`; feeds `RigGeometry`, the delay search and the home rig drawing
+  (ca. 2 Stunden 35 Minuten)
 - (proposal) Develop the system tuning, crossover linking and multi-way EQ on a home testbed before the PA. One
   Bose 301 Series II gets its woofer and its forward tweeter wired out past the passive crossover, reversibly,
   and plays active from Out1 and Out2 through the two channels of the Rotel RA-820AX. That gives two real ways
