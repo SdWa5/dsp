@@ -70,6 +70,31 @@ final class LaptopRigTest extends TestCase
         self::assertFileExists($this->directory.'/pair.wav');
     }
 
+    public function testDrawsAFreshSeedPerTakeUnlessOneIsGiven(): void
+    {
+        $client = $this->demo();
+        $rig = $this->rig($client);
+        $rig->take([Shot::parse('out1')], 'a');
+        $rig->take([Shot::parse('out1')], 'b');
+        $seeds = array_map(fn (string $name): mixed => json_decode((string) file_get_contents($this->directory."/$name.json"), true)['seed'], ['a', 'b']);
+        self::assertIsInt($seeds[0]);
+        self::assertNotSame($seeds[0], $seeds[1]);
+
+        $fixed = new LaptopRig($client, new FakeDuplex(new RecorderFactory()), $this->directory, 'default', 'default', seed: 5, period: 131072);
+        $set = $fixed->take([Shot::parse('out1')], 'c');
+        $json = json_decode((string) file_get_contents($this->directory.'/c.json'), true);
+        self::assertSame(5, $json['seed']);
+        self::assertSame(131072, $json['period']);
+        self::assertSame([], $set->warnings);
+    }
+
+    public function testRefusesAnOddPeriod(): void
+    {
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('65536, 131072, 262144');
+        new LaptopRig($this->demo(), new FakeDuplex(new RecorderFactory()), $this->directory, 'default', 'default', period: 100000);
+    }
+
     public function testRetriesAfterAFailedTake(): void
     {
         $duplex = new class(new RecorderFactory()) extends FakeDuplex {

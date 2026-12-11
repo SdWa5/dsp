@@ -5,6 +5,7 @@ namespace App\Tuning;
 use App\Bridge\BridgeApi;
 use App\Bridge\BridgeClient;
 use App\Measurement\Duplex;
+use App\Measurement\Excitation;
 use App\Measurement\Interrupt;
 use App\Measurement\RecorderFactory;
 use App\Protocol\Channel;
@@ -23,7 +24,7 @@ final class RigFactory
 
     /**
      * @param array<string, mixed> $config laptop: rig, playback, capture, mic_channel, map (out1 => 1), level, periods,
-     *                                     seed. device: rig, capture, mic_channel, mic_map (out5 => 7),
+     *                                     seed (null: a fresh one per take), period (samples). device: rig, capture, mic_channel, mic_map (out5 => 7),
      *                                     reference_input, reference_output, trim, seconds, settle, dsps (DSP 2
      *                                     on: socket, reference_input, reference_output; see DspSet)
      */
@@ -48,7 +49,8 @@ final class RigFactory
                 self::outputs((array) ($config['map'] ?? ['out1' => 1, 'out2' => 2])),
                 (float) ($config['level'] ?? -20.0),
                 (int) ($config['periods'] ?? 3),
-                (int) ($config['seed'] ?? 1),
+                isset($config['seed']) ? (int) $config['seed'] : null,
+                (int) ($config['period'] ?? Excitation::PERIOD),
             ),
             'device' => new DeviceRig(
                 $bridge,

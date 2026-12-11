@@ -531,11 +531,15 @@ differences of delay and phase between them are meaningful.
 
 | Rig | Plays | Timing reference | Options |
 |---|---|---|---|
-| `laptop` | the outputs of the simulated device, rendered in software (`SoftwareOutputs`) on a sound card | none: one recording holds every shot, and the unknown start offset of `aplay` and `arecord` cancels in every difference | `--playback`, `--device`, `--mic-channel`, `--map=out1:1,out2:2`, `--level=-20`, `--periods=3`, `--seed=1` |
+| `laptop` | the outputs of the simulated device, rendered in software (`SoftwareOutputs`) on a sound card | none: one recording holds every shot, and the unknown start offset of `aplay` and `arecord` cancels in every difference | `--playback`, `--device`, `--mic-channel`, `--map=out1:1,out2:2`, `--level=-20`, `--periods=3`, `--seed`, `--period=65536` |
 | `device` | the DSP's pink test tone on the shot's outputs alone (`Solo`) | the reference output's loopback into an input of the interface, per shot | `--device`, `--mic-channel`, `--mic-map=out7:5,out5:7`, `--reference-output=out7`, `--reference-input=6`, `--trim=-20` |
 
 The laptop rig runs on the simulated device only and never writes during a take. Its excitation is periodic pink
-noise of 65536 samples (1.37 s), and every shot plays a guard of 32768 samples before its analysed periods, which
+noise of 65536 samples (1.37 s) by default. Without `--seed` every take draws a fresh seed, stored in its JSON,
+so the dips and distortion products of one noise realisation do not repeat across a take set; `--seed` fixes it
+for a reproducible take. The period must outlast the room's decay, else the response time-aliases: pass
+`--period=131072` (2.73 s) in a hall with an RT60 near 1.5 s. The silent tail after the last shot lasts one
+period, and a decay that reaches 90 % of it gets a warning. Every shot plays a guard of 32768 samples before its analysed periods, which
 covers the start offset of up to ±682 ms, the travel to the mic and the decay of the shot before. A compressor is
 not emulated and gets a warning. A headset mic only shows differences at one position, never an absolute response.
 

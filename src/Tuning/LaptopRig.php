@@ -4,6 +4,7 @@ namespace App\Tuning;
 
 use App\Bridge\BridgeClient;
 use App\Bridge\BridgeException;
+use App\Measurement\Decay;
 use App\Measurement\Duplex;
 use App\Measurement\Excitation;
 use App\Measurement\Levels;
@@ -23,6 +24,11 @@ use App\Protocol\Scale;
  * every difference between them. The reference of a shot is the known periodic excitation. A shot plays GUARD
  * samples before its analysed part, which covers the start offset, the sound's travel and the decay of the shot
  * before. The rig reads the bridge state and never writes to it, and runs on the simulated device only.
+ *
+ * Without a fixed seed every take draws a fresh one, so the spectral dips and distortion products of one noise
+ * realisation do not repeat across the takes of a set; the JSON stores the seed played. The period must outlast
+ * the room's decay, else the response time-aliases: the silent tail after the last shot is one period long, and
+ * a decay that reaches its end gets a warning (Decay).
  *
  * The silent lead gives the take's background noise, and the JSON stores the SNR per octave of every shot (Snr).
  *
@@ -48,10 +54,14 @@ final class LaptopRig implements Rig
         private readonly array $map = [8 => 1, 9 => 2],
         private readonly float $levelDb = -20.0,
         private readonly int $periods = 3,
-        private readonly int $seed = 1,
+        private readonly ?int $seed = null,
+        private readonly int $period = Excitation::PERIOD,
     ) {
         if ($periods < 3) {
             throw new \InvalidArgumentException('A shot needs 3 periods at least for the transfer function.');
+        }
+        if (!\in_array($period, Excitation::PERIODS, true)) {
+            throw new \InvalidArgumentException(\sprintf('The period must be one of %s samples, got %d.', implode(', ', Excitation::PERIODS), $period));
         }
     }
 
@@ -81,7 +91,7 @@ final class LaptopRig implements Rig
         }
         Settle::wait($this->bridge);
 
-        return (new Playback($this->bridge))->exclusive(fn (): TakeSet => $this->measure($shots, $files, $progress, $live));
+        return (new Playback($this->bridge))->exclusive(fn (): TakeSet => $this->measure($shots, $files, $progress, $live, $this->seed ?? random_int(1, 2 ** 31 - 1)));
     }
 
     public function describe(): array
@@ -95,6 +105,7 @@ final class LaptopRig implements Rig
             'level' => $this->levelDb,
             'periods' => $this->periods,
             'seed' => $this->seed,
+            'period' => $this->period,
         ];
     }
 
@@ -103,13 +114,13 @@ final class LaptopRig implements Rig
      * @param array<string, string>  $files
      * @param \Closure(string): void $progress
      */
-    private function measure(array $shots, array $files, \Closure $progress, ?Live $live): TakeSet
+    private function measure(array $shots, array $files, \Closure $progress, ?Live $live, int $seed): TakeSet
     {
         $state = $this->bridge->request('state');
         if (!\is_array($state) || !\is_array($state['outputs'] ?? null)) {
             throw new BridgeException('The bridge sent no device state.', 409);
         }
-        $period = Excitation::pinkPeriod($this->seed, $this->levelDb);
+        $period = Excitation::pinkPeriod($seed, $this->levelDb, $this->period);
         $used = array_values(array_unique(array_merge(...array_map(static fn (Shot $shot): array => $shot->outputs, $shots))));
         $renders = $settings = [];
         $warnings = [];
@@ -121,7 +132,7 @@ final class LaptopRig implements Rig
         }
 
         // Timeline per laptop channel: lead, per shot the guard and the analysed periods, tail
-        $length = Excitation::PERIOD * $this->periods;
+        $length = $this->period * $this->periods;
         $laptopChannels = max(2, ...array_values($this->map));
         $play = array_fill(1, $laptopChannels, array_fill(0, self::LEAD, 0.0));
         $starts = [];
@@ -139,7 +150,7 @@ final class LaptopRig implements Rig
         }
         $peak = 0.0;
         foreach ($play as $c => $samples) {
-            $play[$c] = [...$samples, ...array_fill(0, self::TAIL, 0.0)];
+            $play[$c] = [...$samples, ...array_fill(0, max(self::TAIL, $this->period), 0.0)];
             $peak = max($peak, max(array_map(abs(...), $play[$c])));
         }
         $limit = 10 ** (self::PEAK / 20);
@@ -164,7 +175,7 @@ final class LaptopRig implements Rig
         $this->duplex->run($files['play'], $seconds, $this->playbackDevice, $this->captureDevice, $this->micChannel, $files['recording'], $tick);
 
         $recording = WavReader::read($files['recording'], $this->micChannel)['samples'];
-        $reference = Excitation::tile($period, $length, self::GUARD % Excitation::PERIOD);
+        $reference = Excitation::tile($period, $length, self::GUARD % $this->period);
         $function = new TransferFunction();
         $transfers = $levels = $signal = [];
         foreach ($shots as $k => $shot) {
@@ -181,11 +192,17 @@ final class LaptopRig implements Rig
                 $warnings[] = \sprintf('Shot %s arrives %d samples after its playback, outside 0 to %d. The shots may overlap, check the recording.', $shot->label, $transfer->lag, self::GUARD / 2);
             }
         }
+        $last = \count($shots) - 1;
+        $decay = Decay::seconds(\array_slice($recording, $starts[$last] + self::GUARD + $length + $transfers[$last]->lag, $this->period));
+        if (null !== $decay && $decay >= Decay::FRACTION * $this->period / Scale::SAMPLE_RATE) {
+            $warnings[] = \sprintf('The room decays for %.2f s or longer, which reaches the period of %.2f s and time-aliases the response. Pass --period=%d.', $decay, $this->period / Scale::SAMPLE_RATE, 2 * $this->period);
+        }
         $noise = Snr::noise($recording, lag: $transfers[0]->lag);
         $snr = null === $noise ? [] : array_map(static fn (array $s): array => Snr::subtract($s, $noise), $signal);
         unset($recording);
         $set = new TakeSet($shots, $transfers, $levels, $warnings, $files, $noise, $snr);
-        $json = $this->describe() + [
+        $json = ['seed' => $seed] + $this->describe() + [
+            'decay' => $decay,
             'time' => date(\DATE_ATOM),
             'settings' => $settings,
             'memory_peak' => memory_get_peak_usage(true),

@@ -161,7 +161,7 @@ final class SessionReport
      */
     public function setup(): string
     {
-        $sources = $levels = $periods = $rates = $seeds = [];
+        $sources = $levels = $periods = $rates = $seeds = $sizes = [];
         foreach ($this->takes as $name => $take) {
             $rate = (int) ($take['rate'] ?? 0);
             $rates[$rate] = true;
@@ -170,6 +170,7 @@ final class SessionReport
             if ('laptop' === ($take['rig'] ?? null)) {
                 $sources['laptop'] = $rate;
                 $seeds[(int) ($take['seed'] ?? 1)] = true;
+                $sizes[(int) ($take['period'] ?? Excitation::PERIOD)] = true;
             } else {
                 $sources['device'] = $rate;
             }
@@ -178,9 +179,10 @@ final class SessionReport
         $played = [];
         if (isset($sources['laptop'])) {
             $played[] = \sprintf(
-                'periodic pink noise (%d-sample period, %.2f s, seed %s)',
-                Excitation::PERIOD,
-                Excitation::PERIOD / max(1, $sources['laptop']),
+                'periodic pink noise (%s-sample period, %s s, seed%s %s)',
+                implode(', ', array_keys($sizes)),
+                implode(', ', array_map(static fn (int $size): string => \sprintf('%.2f', $size / max(1, $sources['laptop'])), array_keys($sizes))),
+                1 === \count($seeds) ? '' : 's',
                 implode(', ', array_keys($seeds)),
             );
         }
