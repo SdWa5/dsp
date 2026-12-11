@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.57.0] - 2026-12-11
+
+### Added
+
+- Session report, take context: charts of mean fan speed, peak package temperature and load per take in time
+  order beside the worst shot SNR and mean coherence (`SessionContext::quality()`); changed takes in orange.
+- Tuning wizard takes store the before and after machine snapshot and their step in `<take>.context.json`.
+
+### Changed
+
+- Take context list keeps only takes with amp, position, note or a changed context.
+
 ## [1.56.0] - 2026-12-11
 
 ### Added

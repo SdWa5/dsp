@@ -1828,9 +1828,11 @@ ddev exec bin/sdwa5-dsp tune context --dir=var/tuning --thermal=var/thermal-log.
 </code></pre>
 <p>A take's span ends at its JSON time stamp and lasts as long as its recording, or 60 s for a fixture without it;
 the samples 10 s around it count. All takes from the first home take of 2026-12-08 on, fixtures included, carry
-it. <a href="home-sessions.html#context">Session plots</a> list each take's fans, peak temperature, load and settings and
-mark a take whose fans ran more than 10 % off the median of that day's takes or that throttled. Takes of the tuning wizard
-get only the thermal part, through <code>tune context</code>.</p>
+it. <a href="home-sessions.html#context">Session plots</a> chart each take's mean fan speed, peak temperature and load in time
+order beside its worst shot SNR and mean coherence (<code>SessionContext::quality()</code>), mark a take whose fans ran more
+than 10 % off the median of that day's takes or that throttled, and list amp, position and note. Takes of the
+tuning wizard (<code>Tuning::take</code>) store the before and after snapshot and their step since 1.57.0, without the mixer;
+the thermal part comes through <code>tune context</code>.</p>
 <h2 id="home-laptop-rig-2026-12-08">Home laptop rig 2026-12-08</h2>
 <p>Home session A of the tuning plan proved the laptop rig on the simulated device (bridge on Demo) driving the two
 Bose 301 Series II through the Rotel. The measurement mic needs 48 V phantom power, so the headset mic stood in

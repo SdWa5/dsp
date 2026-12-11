@@ -828,9 +828,11 @@ ddev exec bin/sdwa5-dsp tune context --dir=var/tuning --thermal=var/thermal-log.
 
 A take's span ends at its JSON time stamp and lasts as long as its recording, or 60 s for a fixture without it;
 the samples 10 s around it count. All takes from the first home take of 2026-12-08 on, fixtures included, carry
-it. [Session plots](home-sessions.html#context) list each take's fans, peak temperature, load and settings and
-mark a take whose fans ran more than 10 % off the median of that day's takes or that throttled. Takes of the tuning wizard
-get only the thermal part, through `tune context`.
+it. [Session plots](home-sessions.html#context) chart each take's mean fan speed, peak temperature and load in time
+order beside its worst shot SNR and mean coherence (`SessionContext::quality()`), mark a take whose fans ran more
+than 10 % off the median of that day's takes or that throttled, and list amp, position and note. Takes of the
+tuning wizard (`Tuning::take`) store the before and after snapshot and their step since 1.57.0, without the mixer;
+the thermal part comes through `tune context`.
 
 ## Home laptop rig 2026-12-08
 

@@ -304,10 +304,9 @@ also postponed. Any additional form proven to need a connection belongs here.
 - (proposal) **Device volume and phones beside the level meter.** The Analyzer's "Level to target" (1.39.0) shows
   the mic band level only. Show and log the device volume where it is reported (TV via its API or HDMI-CEC, ALSA
   mixer, DSP gain) and the phone readings once phones are mics (ca. 45 Minuten)
-- (proposal) **Take context over time in the session report.** Plot each take's fan speed, peak temperature and
-  load over time next to its SNR and coherence, instead of the list of 1.40.0; give wizard takes (`Tuning::take`)
-  the live snapshot and flags of `tune take`; store phone room-level readings as context instead of scratchpad
-  screenshots (ca. 1 Stunde)
+- (proposal) **Take context, rest.** Charts and the wizard snapshot exist since 1.57.0. Open: the ALSA mixer
+  (`TakeContext::mixer()`) for wizard takes behind an injectable closure, so tests do not run `alsactl`; phone
+  room-level readings as context instead of scratchpad screenshots, once phones are mics (ca. 30 Minuten)
 - (proposal) **Quiet measurement mode for the notebook fans.** Even idle the fans run at ca. 4800 RPM, which lifts
   every take's background. A mode in `clevo-fan-control` (its own TODO) that holds the fans low and constant during
   a take series and stops ddev, CI and other load beforehand; `tune take` checks it and logs the state. Filed in

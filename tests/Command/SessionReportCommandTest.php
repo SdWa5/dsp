@@ -32,8 +32,8 @@ final class SessionReportCommandTest extends KernelTestCase
         foreach (['±1 SD band', '± √2 · s band', 'acceptance band', 'random error band of γ²', 'evaluated range'] as $name) {
             self::assertStringContainsString($name, $html);
         }
-        // A2, A3 and Mic channels draw their zoom chart inside the same SVG
-        self::assertSame(7, substr_count($html, '<svg'));
+        // A2, A3 and Mic channels draw their zoom chart inside the same SVG; take context adds 3 charts
+        self::assertSame(10, substr_count($html, '<svg'));
         self::assertDoesNotMatchRegularExpression('/\b(NAN|INF)\b/', $html);
         // result lines equal the hand table of docs/measurements.md
         $results = [];
@@ -66,7 +66,7 @@ final class SessionReportCommandTest extends KernelTestCase
         self::assertMatchesRegularExpression('~>\s*20k\s*<~', $twoWay);
         self::assertMatchesRegularExpression('~text-anchor="end"[^>]*>\s*0\s*<~', $twoWay);
         self::assertMatchesRegularExpression('~text-anchor="end"[^>]*>\s*10\s*<~', $twoWay);
-        self::assertSame(7, substr_count($html, '<svg'));
+        self::assertSame(10, substr_count($html, '<svg'));
 
         $align = explode('id="align"', $html)[1];
         $align = explode('<section', $align)[0];

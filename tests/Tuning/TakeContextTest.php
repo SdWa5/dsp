@@ -104,9 +104,7 @@ final class TakeContextTest extends TestCase
         ]);
 
         self::assertSame('2 of 4 takes with changed context', $section['result']);
-        self::assertSame('a: 2026-12-11T06:00, fans 4800 RPM, pkg max 70 °C', $section['list'][0]);
-        self::assertStringEndsWith('— changed', $section['list'][1]);
-        self::assertStringEndsWith('alone', $section['list'][3]);
+        self::assertSame(['b: changed', 'c: changed', 'd: alone'], $section['list']);
         self::assertNotNull(SessionContext::section([])['note']);
     }
 }

@@ -742,6 +742,7 @@ final class Tuning
         $name = \sprintf('%s-%s-%d', $session->id, $step, $number);
         $live = new Live(self::livePath($this->directory));
         $live->begin($step, \count($shots));
+        $before = TakeContext::snapshot();
         try {
             $set = $rig->take($shots, $name, $progress, $live);
         } catch (\Throwable $e) {
@@ -750,6 +751,8 @@ final class Tuning
             throw $e;
         }
         $live->end();
+        // The same machine snapshot as tune take, so the session report charts wizard takes too
+        TakeContext::merge($set->files['json'] ?? $this->path($name.'.json'), ['before' => $before, 'after' => TakeContext::snapshot(), 'step' => $step]);
         $session->steps[$step] = ['takes' => [...$session->step($step)['takes'], $set->files['json'] ?? $name]] + $session->step($step);
         $this->save($session);
 

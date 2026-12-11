@@ -76,7 +76,7 @@ final class SessionReport
         return [
             ...array_map(fn (string $section): array => (new $section())->build($this->takes), self::SECTIONS),
             SessionNoise::section($this->takes->takes),
-            SessionContext::section($this->takes->contexts),
+            SessionContext::section($this->takes->contexts, $this->takes->takes),
         ];
     }
 
