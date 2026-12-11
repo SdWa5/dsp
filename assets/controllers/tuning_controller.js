@@ -384,6 +384,13 @@ export default class extends Controller {
             }
         } else {
             series = centred(plotSeries(step.proposal, step.verify));
+            const predicted = series.find((s) => 'predicted' === s.key);
+            const sent = predicted ? `${this.proposalStep}|${predicted.db.join(',')}` : null;
+            if (predicted && sent !== this.predictionSent) {
+                // The analyzer inside the wizard shows the prediction over the live transfer
+                this.predictionSent = sent;
+                window.dispatchEvent(new CustomEvent('tuning:prediction', { detail: { freqs: predicted.freqs, db: predicted.db, label: `${legend('predicted')} · ${this.proposalStep}` } }));
+            }
         }
         for (const s of series) {
             g.strokeStyle = s.color;

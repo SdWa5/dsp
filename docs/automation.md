@@ -498,6 +498,14 @@ removed delay, so its phase shows its arrival difference to the first. Start rec
 take shows it when it recorded it, else the status line says which input is missing. It costs the worker a second
 frame computation, without the impulse response.
 
+"Store trace" keeps the averaged curves on screen as a stored trace in the browser (pref `analyzer-traces`, at most
+12, the oldest goes first, `storeTrace()`), as Smaart's captured traces. Ticked stored traces show dotted behind
+the live ones, each in its own colour, and are shared by both analyzer copies. The tuning wizard sends its
+proposal's prediction (`tuning:prediction`), which replaces the last one as a shape: like a target it is relative,
+so it moves onto the live transfer magnitude by the mean difference over the frequency range (`alignTo()`). The
+view's "Target" (`flat` or `tilt:<dB per octave>` around 1 kHz, as the auto EQ's target, `targetCurve()`) draws the
+same way, white and dashed.
+
 | Search range | Delay | Distance at 343 m/s |
 |---|---|---|
 | 0 to 16384 frames at 48 kHz | 0 to 341 ms | 0 to 117 m |
@@ -532,7 +540,7 @@ follows their published feature sets and is not measured here. Open rows are TOD
 | Impulse response | Live impulse response and ETC view | IR and ETC from the averaged H1, 42.7 ms, on request | done (1.54.0) |
 | Coherence blanking | Magnitude hidden below a coherence threshold | magnitude and phase hidden below a set coherence, off by default | done (1.51.0) |
 | Spectrograph | RTA over time | 120 frames of the mic spectrum, viridis over the level range | done (1.55.0) |
-| Several measurements | Several mic/reference pairs, stored traces as overlays | Two mics against one reference (1.59.0), no overlays | partly |
+| Several measurements | Several mic/reference pairs, stored traces as overlays | Two mics against one reference (1.59.0), stored traces, prediction and target as overlays (1.61.0) | partly: one reference |
 
 ### Level to target
 

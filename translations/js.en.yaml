@@ -368,3 +368,6 @@
 "Second mic: input %input% dashed": "Second mic: input %input% dashed"
 "Measuring: keep quiet (%n% capture)": "Measuring: keep quiet (%n% capture)"
 "No measurement running": "No measurement running"
+"Nothing to store yet: start the analyzer first.": "Nothing to store yet: start the analyzer first."
+"Delete this stored trace": "Delete this stored trace"
+"Target %target%": "Target %target%"

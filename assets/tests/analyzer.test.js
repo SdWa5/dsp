@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Averager, Axes, bandLevel, blank, delayMs, derive, heat, impulse, IR_PRE, meterReading, removeFraction, rigCapture, Spectrogram, takeOptions, ticks, tracked } from '../lib/analyzer.js';
+import { Averager, Axes, bandLevel, blank, delayMs, derive, heat, impulse, IR_PRE, meterReading, MAX_TRACES, alignTo, removeFraction, rigCapture, Spectrogram, storeTrace, targetCurve, takeOptions, ticks, tracked } from '../lib/analyzer.js';
 
 const frame = (scale, extra = {}) => ({ freqs: [100, 1000], mic: [scale, scale], ref: [1, 1], re: [-0.5 * 1, -0.5], im: [0, 0], ...extra });
 
@@ -163,4 +163,33 @@ test('the wizard analyzer takes the rig capture, mic and reference', () => {
     );
     assert.equal(rigCapture(null), null);
     assert.equal(rigCapture({ rig: 'laptop' }), null);
+});
+
+test('a stored trace keeps the curves, rounded, newest last, at most MAX_TRACES', () => {
+    const curves = { freqs: [100, 1000], mic: [-20.123, -30], ref: [-10, -10], magnitude: [-3.456, null], phase: [10, 20], coherence: [0.987654, 0.5] };
+    let traces = storeTrace([], curves, 'A', 'a');
+    assert.deepEqual(traces[0], { id: 'a', label: 'A', freqs: [100, 1000], mic: [-20.12, -30], magnitude: [-3.46, null], phase: [10, 20], coherence: [0.99, 0.5] });
+    for (let n = 0; n < MAX_TRACES + 3; ++n) {
+        traces = storeTrace(traces, curves, `T${n}`, `t${n}`);
+    }
+    assert.equal(traces.length, MAX_TRACES);
+    assert.equal(traces.at(-1).id, `t${MAX_TRACES + 2}`);
+    traces = storeTrace(traces, { freqs: [100], mic: [1] }, 'P', 't5');
+    assert.equal(traces.filter((t) => 't5' === t.id).length, 1);
+    assert.equal(traces.at(-1).label, 'P');
+});
+
+test('a target is flat or tilted around 1 kHz, anything else none', () => {
+    assert.deepEqual(targetCurve('flat', [100, 1000]), [0, 0]);
+    assert.deepEqual(targetCurve('tilt:-1', [250, 1000, 4000]), [2, 0, -2]);
+    assert.equal(targetCurve('file:x.txt', [1000]), null);
+    assert.equal(targetCurve('', [1000]), null);
+});
+
+test('a shape moves onto the live trace by the mean difference at the nearest live frequency', () => {
+    const shape = { freqs: [125, 1000, 8000, 20000], db: [2, 0, -2, -5] };
+    const live = { freqs: [120, 1050, 7900, 19000], values: [-8, -10, -12, 30] };
+    assert.deepEqual(alignTo(shape, live), [-8, -10, -12, -15], '20 kHz lies outside 100 Hz..10 kHz');
+    assert.deepEqual(alignTo(shape, null), shape.db);
+    assert.deepEqual(alignTo(shape, { freqs: [1000], values: [null] }), shape.db);
 });

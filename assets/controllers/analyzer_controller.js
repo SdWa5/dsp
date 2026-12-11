@@ -1,8 +1,9 @@
 import { t } from '../lib/i18n.js';
 import { Controller } from '@hotwired/stimulus';
 import { api } from '../lib/device.js';
+import { onPref, readPref, writePref } from '../lib/prefs.js';
 import { prepare } from '../lib/eq.js';
-import { Averager, Axes, bandLevel, blank, delayMs, derive, heat, impulse, meterReading, removeFraction, rigCapture, Spectrogram, takeOptions, ticks, tracked } from '../lib/analyzer.js';
+import { Averager, Axes, bandLevel, blank, delayMs, derive, heat, impulse, meterReading, alignTo, removeFraction, rigCapture, Spectrogram, storeTrace, takeOptions, targetCurve, ticks, tracked } from '../lib/analyzer.js';
 
 const TRACES = [
     ['mic', 'mic', '#ffee58', 'magnitude'],
@@ -12,6 +13,9 @@ const TRACES = [
     ['coh', 'coherence', '#69f0ae', 'phase'],
 ];
 const WATCH = 2000;
+/** Colours of the stored traces, one per shown trace in turn */
+const OVERLAY_COLORS = ['#f48fb1', '#b39ddb', '#80cbc4', '#ffcc80', '#e6ee9c', '#90caf9'];
+const PREDICTION = 'prediction';
 const GRID_HZ = [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000];
 
 /**
@@ -25,7 +29,7 @@ export default class extends Controller {
     // The copy inside the tuning wizard takes the session's capture, mic and reference
     static values = { embedded: Boolean };
 
-    static targets = ['status', 'follow', 'take', 'capture', 'devices', 'source', 'sourceLabel', 'startButton', 'stopButton', 'delay', 'track', 'magnitude', 'phase', 'impulse', 'spectrogram', 'legend', 'view', 'meter', 'meterLevel', 'meterDeviation'];
+    static targets = ['status', 'follow', 'take', 'capture', 'devices', 'source', 'sourceLabel', 'startButton', 'stopButton', 'delay', 'track', 'magnitude', 'phase', 'impulse', 'spectrogram', 'legend', 'overlays', 'view', 'meter', 'meterLevel', 'meterDeviation'];
 
     connect() {
         this.averager = new Averager();
@@ -40,7 +44,17 @@ export default class extends Controller {
         this.origin = null;
         this.lastDelay = null;
         this.lastFine = null;
+        this.traces = readPref('analyzer-traces', []);
+        this.overlaysShown = new Set(readPref('analyzer-overlays', []));
+        // Both analyzer copies and other tabs share the stored traces
+        this.offPrefs = onPref(['analyzer-traces', 'analyzer-overlays'], () => {
+            this.traces = readPref('analyzer-traces', []);
+            this.overlaysShown = new Set(readPref('analyzer-overlays', []));
+            this.renderTraces();
+            this.draw();
+        });
         this.configure();
+        this.renderTraces();
         this.resize = new ResizeObserver(() => this.draw());
         this.resize.observe(this.magnitudeTarget);
         this.load();
@@ -78,7 +92,82 @@ export default class extends Controller {
         return Number(this.captureTarget.elements.second?.value) || 0;
     }
 
+    // --- stored traces --------------------------------------------------------------------------
+
+    /** Keeps the averaged curves on screen as a stored trace, as Smaart's "capture trace". */
+    storeTrace() {
+        if (!this.curves) {
+            this.say(t("Nothing to store yet: start the analyzer first."));
+            return;
+        }
+        const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+        const take = this.takeTarget.hidden ? '' : ` · ${this.takeTarget.selectedOptions[0]?.textContent ?? ''}`;
+        this.saveTraces(storeTrace(this.traces, this.curves, `${time}${take}`, `t${Date.now()}`), `t${Date.now()}`);
+    }
+
+    /**
+     * tuning:prediction from the wizard: the proposal's predicted transfer, as a shape on the live magnitude. The
+     * copy in the wizard stores it; the shared preference brings it to the other copy.
+     */
+    addPrediction(event) {
+        const { freqs, db, label } = event.detail ?? {};
+        if (!freqs?.length || !this.embeddedValue) {
+            return;
+        }
+        const traces = storeTrace(this.traces, { freqs, magnitude: db }, label, PREDICTION);
+        traces.at(-1).shape = true;
+        this.saveTraces(traces, PREDICTION);
+    }
+
+    saveTraces(traces, show) {
+        this.traces = traces;
+        this.overlaysShown.add(show);
+        const ids = new Set(traces.map((tr) => tr.id));
+        this.overlaysShown = new Set([...this.overlaysShown].filter((id) => ids.has(id)));
+        writePref('analyzer-traces', this.traces);
+        writePref('analyzer-overlays', [...this.overlaysShown]);
+        this.renderTraces();
+        this.draw();
+    }
+
+    toggleOverlay(event) {
+        const id = event.target.dataset.id;
+        event.target.checked ? this.overlaysShown.add(id) : this.overlaysShown.delete(id);
+        writePref('analyzer-overlays', [...this.overlaysShown]);
+        this.draw();
+    }
+
+    deleteTrace(event) {
+        this.saveTraces(this.traces.filter((tr) => tr.id !== event.params.id), null);
+    }
+
+    renderTraces() {
+        if (!this.hasOverlaysTarget) {
+            return;
+        }
+        this.overlaysTarget.replaceChildren(...this.traces.map((trace) => {
+            const item = document.createElement('li');
+            const label = document.createElement('label');
+            const box = document.createElement('input');
+            box.type = 'checkbox';
+            box.dataset.id = trace.id;
+            box.checked = this.overlaysShown.has(trace.id);
+            box.dataset.action = 'analyzer#toggleOverlay';
+            label.append(box, ` ${trace.label}`);
+            const remove = document.createElement('button');
+            remove.type = 'button';
+            remove.className = 'toggle';
+            remove.textContent = '×';
+            remove.title = t("Delete this stored trace");
+            remove.dataset.action = 'analyzer#deleteTrace';
+            remove.dataset.analyzerIdParam = trace.id;
+            item.append(label, remove);
+            return item;
+        }));
+    }
+
     disconnect() {
+        this.offPrefs?.();
         this.resize?.disconnect();
         clearTimeout(this.timer);
         clearTimeout(this.watcher);
@@ -249,6 +338,7 @@ export default class extends Controller {
             blank: Math.min(1, Math.max(0, Number(f.blank.value) || 0)),
             impulse: f.impulse.value,
             spectrogram: f.spectrogram.checked,
+            target: f.target_curve.value,
             mtw: f.mtw.checked,
             traces: new Set(TRACES.map(([key]) => key).filter((key) => f[`trace_${key}`].checked)),
         };
@@ -405,15 +495,32 @@ export default class extends Controller {
             grid(view.canvas.g, view.axes, view.step, view.unit);
         }
         const shown = [];
+        const overlays = this.traces.filter((trace) => this.overlaysShown.has(trace.id));
         for (const [key, field, color, target] of TRACES) {
             const values = ['magnitude', 'phase'].includes(field) ? blank(this.curves?.[field], this.curves?.coherence, s.blank) : this.curves?.[field];
-            if (!s.traces.has(key) || !values) {
+            if (!s.traces.has(key)) {
                 continue;
             }
             const { g } = views[target].canvas;
             const axes = views[target].axes;
             const map = { magnitude: (v) => v + transferOffset, coherence: (v) => -180 + 360 * v }[field] ?? ((v) => v);
             const visible = (f) => f >= s.fLow && f <= s.fHigh;
+            const live = values ? { freqs: this.curves.freqs, values } : null;
+            overlays.forEach((trace, n) => {
+                // Stored traces behind the live one, dotted; a prediction is a shape, moved onto the live magnitude
+                const stored = trace[field];
+                if (stored) {
+                    const db = trace.shape ? alignTo({ freqs: trace.freqs, db: stored }, live, s.fLow, s.fHigh) : stored;
+                    stroke(g, trace.freqs, db, { axes, map, visible, field, color: OVERLAY_COLORS[n % OVERLAY_COLORS.length], dash: [2, 3] });
+                }
+            });
+            const goal = 'magnitude' === field && live ? targetCurve(s.target, live.freqs) : null;
+            if (goal) {
+                stroke(g, live.freqs, alignTo({ freqs: live.freqs, db: goal }, live, s.fLow, s.fHigh), { axes, map, visible, field, color: '#ffffff', dash: [8, 4] });
+            }
+            if (!values) {
+                continue;
+            }
             const sd = this.spread?.[field];
             if (sd) {
                 // Mean ± SD of the averaged frames, shaded behind the trace like the take plots
@@ -445,11 +552,19 @@ export default class extends Controller {
             item.style.setProperty('--c', color);
             return item;
         });
-        if (this.secondCurves) {
+        const dashed = (text, colour) => {
             const item = document.createElement('li');
-            item.textContent = t("Second mic: input %input% dashed", { input: this.secondCurves.input });
+            item.textContent = text;
             item.classList.add('legend__dashed');
-            items.push(item);
+            item.style.setProperty('--c', colour);
+            return item;
+        };
+        if (this.secondCurves) {
+            items.push(dashed(t("Second mic: input %input% dashed", { input: this.secondCurves.input }), '#bdbdbd'));
+        }
+        overlays.forEach((trace, n) => items.push(dashed(trace.label, OVERLAY_COLORS[n % OVERLAY_COLORS.length])));
+        if (this.curves?.magnitude && targetCurve(s.target, [1000])) {
+            items.push(dashed(t("Target %target%", { target: s.target.trim() }), '#ffffff'));
         }
         this.legendTarget.replaceChildren(...items);
         this.drawImpulse();

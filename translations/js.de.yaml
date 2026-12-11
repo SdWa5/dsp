@@ -368,3 +368,6 @@
 "Second mic: input %input% dashed": "Zweites Mikro: Eingang %input% gestrichelt"
 "Measuring: keep quiet (%n% capture)": "Messung läuft: bitte ruhig sein (%n% Aufnahme)"
 "No measurement running": "Keine Messung"
+"Nothing to store yet: start the analyzer first.": "Noch nichts zu speichern: erst den Analyzer starten."
+"Delete this stored trace": "Diese gespeicherte Kurve löschen"
+"Target %target%": "Ziel %target%"

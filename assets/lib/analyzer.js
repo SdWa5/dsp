@@ -300,3 +300,63 @@ export function rigCapture(rig) {
         reference: 'device' === rig.rig && rig.reference_input ? Number(rig.reference_input) : null,
     };
 }
+
+/** Most stored traces kept per browser; the oldest goes first */
+export const MAX_TRACES = 12;
+
+/** The curves a stored trace keeps, rounded to 0.01 so a dozen fit the browser's storage easily */
+const STORED = ['mic', 'magnitude', 'phase', 'coherence'];
+
+/**
+ * The stored traces with a snapshot of averaged curves (derive()) added as the newest, as Smaart's "capture trace".
+ * A trace with the same id replaces the older one, so a new prediction takes the place of the last.
+ */
+export function storeTrace(traces, curves, label, id) {
+    const trace = { id, label, freqs: [...curves.freqs] };
+    for (const key of STORED) {
+        if (curves[key]) {
+            trace[key] = curves[key].map((v) => (null === v ? null : Math.round(v * 100) / 100));
+        }
+    }
+    return [...traces.filter((t) => t.id !== id), trace].slice(-MAX_TRACES);
+}
+
+/**
+ * A target curve in dB on $freqs: "flat" or "tilt:<dB per octave>" around 1 kHz, as the auto EQ's TargetCurve.
+ * Null for anything else.
+ */
+export function targetCurve(spec, freqs) {
+    const text = String(spec ?? '').trim();
+    const tilt = 'flat' === text ? 0 : /^tilt:([-+]?\d+(?:\.\d+)?)$/.exec(text)?.[1];
+    if (undefined === tilt) {
+        return null;
+    }
+    return freqs.map((f) => Number(tilt) * Math.log2(f / 1000) + 0);
+}
+
+/**
+ * A shape (target or prediction, relative dB) moved onto the live trace: by the mean difference to the live values
+ * at the nearest live frequency, over $low..$high. Unmoved without live values there.
+ */
+export function alignTo(shape, live, low = 100, high = 10000) {
+    const differences = [];
+    shape.freqs.forEach((f, i) => {
+        if (f < low || f > high || null === shape.db[i] || !live?.values) {
+            return;
+        }
+        let nearest = 0;
+        live.freqs.forEach((g, k) => {
+            if (Math.abs(Math.log(g / f)) < Math.abs(Math.log(live.freqs[nearest] / f))) {
+                nearest = k;
+            }
+        });
+        if (null !== live.values[nearest] && undefined !== live.values[nearest]) {
+            differences.push(live.values[nearest] - shape.db[i]);
+        }
+    });
+    if (0 === differences.length) {
+        return shape.db;
+    }
+    const offset = differences.reduce((a, b) => a + b, 0) / differences.length;
+    return shape.db.map((v) => (null === v ? null : v + offset));
+}

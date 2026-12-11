@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.61.0] - 2026-12-11
+
+### Added
+
+- Realtime analyzer: stored traces (Store trace, at most 12 per browser, ticked ones dotted behind the live
+  curves), the tuning wizard's prediction as a shape and a target curve (flat or tilt) on the transfer magnitude,
+  both moved onto the live magnitude (`storeTrace()`, `targetCurve()`, `alignTo()`, event `tuning:prediction`).
+
 ## [1.60.0] - 2026-12-11
 
 ### Added

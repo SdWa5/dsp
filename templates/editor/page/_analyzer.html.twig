@@ -3,7 +3,7 @@
  # phase and coherence. The capture runs on the board (/api/analyzer), the averaging and the view here. The tuning
  # wizard includes it a second time with embedded = true; a copy that is not shown polls nothing.
  #}
-<div class="autoeq analyzer" data-controller="analyzer" data-analyzer-embedded-value="{{ embedded|default(false) ? 'true' : 'false' }}" data-action="tuning:rig@window->analyzer#adopt">
+<div class="autoeq analyzer" data-controller="analyzer" data-analyzer-embedded-value="{{ embedded|default(false) ? 'true' : 'false' }}" data-action="tuning:rig@window->analyzer#adopt tuning:prediction@window->analyzer#addPrediction">
     <p class="autoeq__status" data-analyzer-target="status" role="status" hidden></p>
 
     <section class="card">
@@ -77,12 +77,18 @@
                 <label title="{{ 'editor.analyzer.tip.mtw'|trans }}"><input type="checkbox" name="mtw"> {{ 'editor.analyzer.mtw'|trans }}</label>
                 <label title="{{ 'editor.analyzer.tip.spectrogram'|trans }}"><input type="checkbox" name="spectrogram"> {{ 'editor.analyzer.spectrogram'|trans }}</label>
                 <label title="{{ 'editor.analyzer.tip.blank'|trans }}">{{ 'editor.analyzer.blank'|trans }} <input type="number" name="blank" min="0" max="1" step="0.05" value="0"></label>
+                <label title="{{ 'editor.analyzer.tip.target_curve'|trans }}">{{ 'editor.analyzer.target_curve'|trans }} <input type="text" name="target_curve" size="8" placeholder="flat, tilt:-1"></label>
             </div>
             <fieldset>
                 <legend>{{ 'editor.analyzer.traces'|trans }}</legend>
                 {% for key in ['mic', 'ref', 'mag', 'phase', 'coh'] %}
                     <label title="{{ ('editor.analyzer.tip.t_' ~ key)|trans }}"><input type="checkbox" name="trace_{{ key }}" checked> {{ ('editor.analyzer.t_' ~ key)|trans }}</label>
                 {% endfor %}
+            </fieldset>
+            <fieldset title="{{ 'editor.analyzer.tip.stored'|trans }}">
+                <legend>{{ 'editor.analyzer.stored'|trans }}</legend>
+                <button type="button" class="toggle" title="{{ 'editor.analyzer.tip.stored'|trans }}" data-action="analyzer#storeTrace">{{ 'editor.analyzer.store'|trans }}</button>
+                <ul class="analyzer__traces" data-analyzer-target="overlays"></ul>
             </fieldset>
         </form>
     </section>
