@@ -40,6 +40,13 @@ export function updateStatus(data) {
 
 export class ApiError extends Error {}
 
+/** Leaves the editor for the login form once the server answers 401. */
+function toLogin() {
+    if (typeof location !== 'undefined') {
+        location.assign('/login');
+    }
+}
+
 /**
  * Calls the API. body: an object (sent as JSON), a string or a Blob/File (sent as it is).
  */
@@ -51,6 +58,9 @@ export async function api(path, body = undefined, method = 'POST') {
         options.headers['Content-Type'] = raw && body instanceof Blob ? 'application/octet-stream' : 'application/json';
     }
     const response = await fetch(`/api/${path}`, options);
+    if (401 === response.status) {
+        toLogin();
+    }
     const data = await response.json().catch(() => ({}));
     if (!response.ok) {
         throw new ApiError(data.error ?? `HTTP ${response.status}`);
@@ -97,6 +107,12 @@ export function listen() {
         return;
     }
     source = new EventSource('/api/events');
+    // A stream refused with 401 closes for good instead of reconnecting: the login ran out
+    source.addEventListener('error', () => {
+        if (EventSource.CLOSED === source.readyState) {
+            toLogin();
+        }
+    });
     source.addEventListener('status', (e) => {
         const data = JSON.parse(e.data);
         if (!data.connected || (status.target && data.target !== status.target)) history.reset('History cleared after disconnecting.');

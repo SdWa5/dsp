@@ -1,7 +1,7 @@
 {
     "name": "sdwa5/sdwa5-dsp",
     "description": "Editor, CLI and PHP library for the Thomann t.racks 8x8 Matrix DSP over USB or LAN, with gain riders, measurements and Auto EQ",
-    "version": "1.37.0",
+    "version": "1.38.0",
     "type": "project",
     "license": "MIT",
     "minimum-stability": "stable",
@@ -19,7 +19,9 @@
         "symfony/flex": "^2.12",
         "symfony/framework-bundle": "7.4.*",
         "symfony/process": "7.4.*",
+        "symfony/rate-limiter": "7.4.*",
         "symfony/runtime": "7.4.*",
+        "symfony/security-bundle": "7.4.*",
         "symfony/stimulus-bundle": "^3.8",
         "symfony/translation": "7.4.*",
         "symfony/twig-bundle": "7.4.*",

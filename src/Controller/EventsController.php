@@ -5,6 +5,7 @@ namespace App\Controller;
 use App\Bridge\BridgeClient;
 use App\Bridge\BridgeException;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
+use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\Routing\Attribute\Route;
@@ -25,8 +26,12 @@ final class EventsController
     }
 
     #[Route('/api/events', methods: ['GET'])]
-    public function __invoke(): StreamedResponse
+    public function __invoke(Request $request): StreamedResponse
     {
+        // The stream runs for minutes. Releasing the session lock first keeps the browser's other requests going
+        if ($request->hasSession() && $request->getSession()->isStarted()) {
+            $request->getSession()->save();
+        }
         $response = new StreamedResponse(function (): void {
             echo "retry: 1000\n\n";
             $this->flush();

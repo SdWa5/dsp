@@ -1,5 +1,9 @@
-# sdwa5-dsp browser editor on plain HTTP, reachable from the crew wifi only
-:80 {
+# sdwa5-dsp browser editor, HTTPS only. Caddy redirects HTTP to HTTPS on its own. The certificate comes from
+# deploy/vim3/sdwa5-cert.sh (root CA in Vaultwarden, docs/vim3.md#certificates). A client that opens an IP
+# address sends no server name, so Caddy picks the certificate by the address the connection arrived on.
+https://10.42.0.1, https://192.168.68.11, https://sdwa5-dsp.local, https://sdwa5-dsp, https://localhost {
+	tls /etc/caddy/sdwa5-dsp.crt /etc/caddy/sdwa5-dsp.key
+
 	root * /srv/sdwa5-dsp/public
 
 	# The event stream stays uncompressed so every event leaves at once

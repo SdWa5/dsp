@@ -1,7 +1,7 @@
 # Khadas VIM3 appliance
 
 The VIM3 runs the bridge and the browser editor next to the rack. The 8x8 hangs on its USB port, and every
-laptop or phone on the crew network opens the editor in a browser. The files in
+laptop or phone on the crew network opens the editor in a browser, over HTTPS and after the crew login. The files in
 [deploy/vim3/](../deploy/vim3/) are the configuration the board runs.
 
 | | |
@@ -9,7 +9,7 @@ laptop or phone on the crew network opens the editor in a browser. The files in
 | Board | Khadas VIM3, 2 GB RAM, 16 GB eMMC |
 | System | Armbian 26.8 trixie (Debian 13), aarch64, systemd-networkd through netplan |
 | Hostname | `sdwa5-dsp`, also `sdwa5-dsp.local` through Avahi |
-| Editor | `http://10.42.0.1/` and `http://192.168.68.11/` on the crew wifi `SdWa5`, `http://sdwa5-dsp.local/` on a normal LAN |
+| Editor | `https://10.42.0.1/` and `https://192.168.68.11/` on the crew wifi `SdWa5`, `https://sdwa5-dsp.local/` on a normal LAN, login `crew` from the Vaultwarden item "SdWa5 DSP editor" |
 | SSH | user `khadas`, key only, sudo with password |
 | App | `/srv/sdwa5-dsp`, owned by the system user `sdwa5-dsp` (groups `plugdev`, `audio`) |
 
@@ -19,7 +19,8 @@ laptop or phone on the crew network opens the editor in a browser. The files in
 |---|---|
 | `sdwa5-dsp-bridge.service` | `bin/console sdwa5-dsp:bridge --target=usb --resync-interval=60` as `sdwa5-dsp`, socket `var/bridge.sock`, restarts 3 s after every exit, also while the 8x8 is unplugged |
 | `php8.4-fpm.service` | pool `sdwa5-dsp` on `/run/php/sdwa5-dsp.sock`, 16 workers. Every open editor tab holds one worker for its event stream |
-| `caddy.service` | port 80, serves `public/`, passes PHP to the pool, leaves `/api/events` uncompressed |
+| `caddy.service` | HTTPS on port 443, port 80 only redirects, serves `public/`, passes PHP to the pool, leaves `/api/events` uncompressed |
+| `nftables.service` | host firewall from `/etc/nftables.conf`, see [Firewall](#firewall) |
 
 All three start at boot without a login. After a reboot the editor answers within about 25 seconds.
 
@@ -47,11 +48,14 @@ sudo usermod -aG plugdev,audio sdwa5-dsp
 sudo install -d -o sdwa5-dsp -g sdwa5-dsp -m 755 /srv/sdwa5-dsp
 sudo -u sdwa5-dsp tar -x -C /srv/sdwa5-dsp -f /tmp/sdwa5-dsp.tar
 cd /srv/sdwa5-dsp
-sudo -u sdwa5-dsp cp deploy/vim3/env.local.dist .env.local   # then set APP_SECRET
+sudo -u sdwa5-dsp cp deploy/vim3/env.local.dist .env.local   # then set APP_SECRET and SDWA5_DSP_PASSWORD_HASH
 sudo -u sdwa5-dsp env HOME=/var/lib/sdwa5-dsp composer install --no-dev --classmap-authoritative --no-interaction
 sudo -u sdwa5-dsp env HOME=/var/lib/sdwa5-dsp composer dump-env prod
 sudo -u sdwa5-dsp php bin/console asset-map:compile
 ```
+
+The password hash comes from `sudo -u sdwa5-dsp php bin/console security:hash-password` with the password of the
+Vaultwarden item "SdWa5 DSP editor". Without a hash the editor starts but no password matches.
 
 `composer install` runs `importmap:install`, which fetches the browser libraries from the internet.
 
@@ -74,6 +78,8 @@ sudo systemctl daemon-reload
 sudo systemctl enable --now sdwa5-dsp-bridge sdwa5-wan-dhcp
 sudo systemctl restart php8.4-fpm caddy
 ```
+
+Then the certificate ([Certificates](#certificates)) and the firewall ([Firewall](#firewall)).
 
 The wifi fallback is `/etc/netplan/30-wifi-sdwa5.yaml` (mode 600, see [Network](#network)) with the key of
 `SdWa5` under `access-points."SdWa5".auth.password` and `key-management: psk`. Apply it with
@@ -109,10 +115,13 @@ must come back empty. The `bin/trackdsp` file and the aliases are removed in a l
 
 ## Checks
 
+The API needs the login, so status and meters are checked in the editor itself.
+
 ```bash
-curl -s http://sdwa5-dsp.local/api/status        # "connected":true, "transport":"usb:/dev/hidraw0"
-curl -sN -m 4 http://sdwa5-dsp.local/api/events  # meters about three times a second
-ssh khadas@sdwa5-dsp.local 'systemctl status sdwa5-dsp-bridge caddy php8.4-fpm --no-pager'
+curl -sI http://sdwa5-dsp.local/                                         # 308 to https://
+curl --cacert sdwa5-root.crt -s https://sdwa5-dsp.local/api/status        # 401, "Login required."
+ssh khadas@sdwa5-dsp.local 'sudo -u sdwa5-dsp php /srv/sdwa5-dsp/bin/sdwa5-dsp info -t usb'
+ssh khadas@sdwa5-dsp.local 'systemctl status sdwa5-dsp-bridge caddy php8.4-fpm nftables --no-pager'
 ssh khadas@sdwa5-dsp.local 'journalctl -u sdwa5-dsp-bridge -f'
 ```
 
@@ -152,6 +161,88 @@ ssh khadas@sdwa5-dsp.local 'cat /proc/asound/card*/pcm0c/sub0/status; journalctl
 Pass: worker below 60 % of one core, `ni` 10, RSS below 100 MB, no xrun or overrun from arecord, no bridge
 timeouts, meters in the editor still about three per second.
 
+## Login
+
+Every page, the API, the event stream and the uploads need the crew login (Symfony security,
+`config/packages/security.yaml`). The user is `crew`, the password is in the Vaultwarden item "SdWa5 DSP editor"
+and its bcrypt hash in `SDWA5_DSP_PASSWORD_HASH`. A login lasts 30 days per browser (remember-me cookie). Five
+wrong passwords within a minute block that address for a minute. File > Log out ends it.
+
+The API answers `401` without a login, the editor then opens the login form. Writes still need the header
+`X-Sdwa5-Dsp` (`App\EventListener\ApiGuardListener`), which keeps other websites in the same browser from using
+the login.
+
+To change the password, edit it in Vaultwarden, hash it on the board and run `composer dump-env prod` again.
+
+## Certificates
+
+The editor speaks HTTPS only. The root CA "SdWa5 DSP Root CA" signs the server certificate directly, with no
+intermediate, because Debian's Caddy 2.6 can run its own CA only with the root key on the board. The root key
+stays in Vaultwarden, the board holds only the server certificate.
+
+| | |
+|---|---|
+| Root | EC P-256, 10 years, name constraints `10.42.0.0/24`, `192.168.68.0/22`, `127.0.0.0/8`, `sdwa5-dsp`, `.local`, `localhost`, `sdwa5.org`. A leaked root key cannot vouch for any other website |
+| Server certificate | 825 days (Apple's limit), `10.42.0.1`, `192.168.68.11`, `127.0.0.1`, `sdwa5-dsp`, `sdwa5-dsp.local`, `localhost` |
+| Vaultwarden | "SdWa5 DSP CA" (owner only): `root.crt`, `root.key`, `server.crt`, `server.key`. "SdWa5 DSP editor" (crew): login, URLs, `sdwa5-root.crt`, install steps |
+| Board | `/etc/caddy/sdwa5-dsp.crt` (644) and `/etc/caddy/sdwa5-dsp.key` (640, group `caddy`) |
+
+[deploy/vim3/sdwa5-cert.sh](../deploy/vim3/sdwa5-cert.sh) does all of it on a laptop, offline from the local
+vault as well:
+
+```bash
+export BW_SESSION="$(bw unlock --raw)"
+deploy/vim3/sdwa5-cert.sh init "<organization>" "<crew collection>"   # once
+deploy/vim3/sdwa5-cert.sh install khadas@sdwa5-dsp.local
+```
+
+The login banner counts the days left and says RENEW below 60. Then:
+
+```bash
+deploy/vim3/sdwa5-cert.sh renew
+deploy/vim3/sdwa5-cert.sh install khadas@sdwa5-dsp.local
+```
+
+A reinstalled board gets the same certificate with `install`, crew devices notice nothing. A new root is needed
+only after 10 years or for an address outside the constraints, and then every crew device installs it again.
+
+Check from a laptop with the root: `curl --cacert sdwa5-root.crt -sI https://192.168.68.11/login`.
+
+## Crew devices
+
+Each device installs `sdwa5-root.crt` from the Vaultwarden item "SdWa5 DSP editor" once, then the browser
+shows no warning. A device without it still works after accepting the warning, until the next certificate.
+
+| Device | Steps |
+|---|---|
+| Android | Settings > Security > Encryption & credentials > Install a certificate > CA certificate > Install anyway. Needs a screen lock. Chrome trusts it, Firefox needs Settings > About Firefox, tap the logo 5 times, then "Use third party CA certificates" in the secret settings. Menu names differ by maker |
+| Windows | Double-click the file > Install Certificate > Current User > Place all certificates in the following store > Trusted Root Certification Authorities > confirm the warning. Chrome, Edge and Firefox use it |
+| Linux | Chrome: Settings > Privacy and security > Security > Manage certificates > Authorities > Import, tick "Trust this certificate for identifying websites". Firefox, once per profile: Settings > Privacy & Security > View Certificates > Authorities > Import, the same tick. For curl and other tools: `sudo cp sdwa5-root.crt /usr/local/share/ca-certificates/ && sudo update-ca-certificates` |
+| iOS | Open the file > Settings > Profile Downloaded > Install, then General > About > Certificate Trust Settings > turn on "SdWa5 DSP Root CA" |
+
+## Firewall
+
+[deploy/vim3/nftables.conf](../deploy/vim3/nftables.conf) denies every inbound connection except SSH, HTTP
+(redirect only), HTTPS, mDNS (Avahi), ICMP and DHCP (server on `end0` for path B, client everywhere). The board
+forwards nothing. List the listeners first, every one outside that list stays unreachable:
+
+```bash
+sudo ss -tulpn
+```
+
+Apply it with a rollback, so a mistake cannot lock SSH out. The timer empties the ruleset after 2 minutes unless
+it is stopped:
+
+```bash
+sudo install -m 755 deploy/vim3/nftables.conf /etc/nftables.conf
+sudo /usr/sbin/nft -c -f /etc/nftables.conf
+sudo systemd-run --unit=nft-rollback --on-active=120 /usr/sbin/nft flush ruleset
+sudo /usr/sbin/nft -f /etc/nftables.conf
+# in a second SSH session, check that it still connects, then:
+sudo systemctl stop nft-rollback.timer
+sudo systemctl enable --now nftables
+```
+
 ## Network
 
 Off grid the Deco X50 has no uplink. Its wifi works without one, but it bridges its wired LAN port only after
@@ -178,8 +269,8 @@ The ports are planned like this. Only the first 8x8 works today, see "Several de
 
 | Path | Board address | Editor from the crew wifi |
 |---|---|---|
-| B, Ethernet to the Deco WAN port | `10.42.0.1/24`, DHCP server, the Deco gets `10.42.0.10`–`.49` | `http://10.42.0.1/` through the Deco's NAT |
-| A, wifi `SdWa5` (`/etc/netplan/30-wifi-sdwa5.yaml`, WPA2, country DE) | `192.168.68.11/22`, gateway and DNS `192.168.68.1`, route metric 600 | `http://192.168.68.11/` |
+| B, Ethernet to the Deco WAN port | `10.42.0.1/24`, DHCP server, the Deco gets `10.42.0.10`–`.49` | `https://10.42.0.1/` through the Deco's NAT |
+| A, wifi `SdWa5` (`/etc/netplan/30-wifi-sdwa5.yaml`, WPA2, country DE) | `192.168.68.11/22`, gateway and DNS `192.168.68.1`, route metric 600 | `https://192.168.68.11/` |
 
 `sdwa5-wan-dhcp.service` ([deploy/vim3/sdwa5-wan-dhcp](../deploy/vim3/sdwa5-wan-dhcp)) decides the role of
 Ethernet. `end0` starts as a DHCP client. With a link but no lease after 10 s it serves DHCP itself, and when

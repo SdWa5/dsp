@@ -1,0 +1,56 @@
+# One crew account guards the editor, the API, the event stream and uploads. The password hash comes from
+# SDWA5_DSP_PASSWORD_HASH (bin/console security:hash-password). Without one no password matches, so the editor
+# stays closed rather than open. See docs/vim3.md#login.
+parameters:
+    env(SDWA5_DSP_PASSWORD_HASH): ''
+
+security:
+    password_hashers:
+        Symfony\Component\Security\Core\User\InMemoryUser: 'auto'
+
+    providers:
+        crew:
+            memory:
+                users:
+                    crew: { password: '%env(SDWA5_DSP_PASSWORD_HASH)%', roles: ['ROLE_USER'] }
+
+    firewalls:
+        dev:
+            pattern: ^/(_profiler|_wdt|assets)/
+            security: false
+        main:
+            lazy: true
+            provider: crew
+            entry_point: App\Security\EntryPoint
+            form_login:
+                login_path: login
+                check_path: login
+                default_target_path: editor
+                enable_csrf: true
+            login_throttling:
+                max_attempts: 5
+                interval: '1 minute'
+            remember_me:
+                secret: '%kernel.secret%'
+                lifetime: 2592000
+                secure: true
+                samesite: lax
+                always_remember_me: true
+            logout:
+                path: logout
+                enable_csrf: true
+
+    access_control:
+        - { path: ^/login$, roles: PUBLIC_ACCESS }
+        - { path: ^/, roles: ROLE_USER }
+
+when@test:
+    parameters:
+        env(SDWA5_DSP_PASSWORD_HASH): 'test'
+    security:
+        password_hashers:
+            Symfony\Component\Security\Core\User\InMemoryUser: 'plaintext'
+        firewalls:
+            main:
+                remember_me:
+                    secure: false

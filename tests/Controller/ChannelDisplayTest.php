@@ -2,6 +2,7 @@
 
 namespace App\Tests\Controller;
 
+use App\Tests\Support\Crew;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 use Symfony\Component\DomCrawler\Crawler;
@@ -12,7 +13,7 @@ final class ChannelDisplayTest extends WebTestCase
     #[DataProvider('locales')]
     public function testDisplayPageAndHiddenPageRecovery(string $locale, string $title, string $unhide): void
     {
-        $page = self::createClient()->request('GET', '/', server: ['HTTP_ACCEPT_LANGUAGE' => $locale]);
+        $page = Crew::login(self::createClient())->request('GET', '/', server: ['HTTP_ACCEPT_LANGUAGE' => $locale]);
         self::assertResponseIsSuccessful();
         $display = $page->filter('section[data-page=display]');
         self::assertSame($title, $display->filter('h1')->text());
@@ -51,7 +52,7 @@ final class ChannelDisplayTest extends WebTestCase
 
     public function testCompleteDisplayInventoryAndMenu(): void
     {
-        $page = self::createClient()->request('GET', '/');
+        $page = Crew::login(self::createClient())->request('GET', '/');
         $display = $page->filter('section[data-page=display]');
         self::assertSame(['appearance', 'channels', 'links', 'changes', 'meters', 'eq', 'matrix', 'panels'], $display->filter('[data-display-section]')->each(static fn (Crawler $node): ?string => $node->attr('data-display-section')));
         $sections = $display->filter('[data-display-section]');
@@ -105,7 +106,7 @@ final class ChannelDisplayTest extends WebTestCase
 
     public function testGroupingIsOptInForProcessingAndKeepsIndependentSelectors(): void
     {
-        $page = self::createClient()->request('GET', '/');
+        $page = Crew::login(self::createClient())->request('GET', '/');
         self::assertCount(7, $page->filter('[data-linkplace-display-value=true]'));
         self::assertCount(0, $page->filter('section[data-page=matrix] [data-linkplace-display-value=true]'));
         self::assertCount(8, $page->filter('section[data-page=autoeq] [data-controller~=selectors] input[name=outputs]'));
@@ -120,7 +121,7 @@ final class ChannelDisplayTest extends WebTestCase
 
     public function testCommonSectionsPrecedeSpecialSectionsInConsistentOrder(): void
     {
-        $page = self::createClient()->request('GET', '/');
+        $page = Crew::login(self::createClient())->request('GET', '/');
         foreach (['inputs0' => ['peq', 'bands', 'selected', 'gain', 'hpf', 'lpf', 'gate', 'fbq'], 'outputs0' => ['peq', 'bands', 'selected', 'gain', 'hpf', 'lpf', 'comp', 'delay'], 'aux' => ['peq', 'bands', 'selected', 'gain', 'comp', 'select', 'automix', 'effect', 'camera']] as $channel => $expected) {
             $keys = $page->filter('section[data-page='.$channel.'] .peq__panel [data-collapse-key-value]')->each(static fn (Crawler $node): string => explode('.', (string) $node->attr('data-collapse-key-value'))[1]);
             self::assertSame($expected, $keys, $channel);
@@ -136,7 +137,7 @@ final class ChannelDisplayTest extends WebTestCase
 
     public function testChannelTitlesKeepIndividualRenameFieldsWithoutRepeatingTheirNames(): void
     {
-        $page = self::createClient()->request('GET', '/');
+        $page = Crew::login(self::createClient())->request('GET', '/');
         foreach ([...array_map(static fn (int $i): string => 'inputs'.$i, range(0, 7)), ...array_map(static fn (int $i): string => 'outputs'.$i, range(0, 7)), 'aux'] as $channel) {
             $heading = $page->filter('section[data-page='.$channel.'] .channel-page-heading');
             self::assertCount(1, $heading);
@@ -166,7 +167,7 @@ final class ChannelDisplayTest extends WebTestCase
 
     public function testCrossoverSectionsKeepTheirSharedVerticalStack(): void
     {
-        $page = self::createClient()->request('GET', '/');
+        $page = Crew::login(self::createClient())->request('GET', '/');
         foreach (['inputs0', 'outputs0'] as $channel) {
             $stack = $page->filter('section[data-page='.$channel.'] [data-collapse-key-value="channel.hpf"]')->ancestors()->first();
             self::assertContains('group-stack', explode(' ', (string) $stack->attr('class')));

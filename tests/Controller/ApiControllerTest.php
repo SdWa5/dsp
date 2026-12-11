@@ -4,6 +4,7 @@ namespace App\Tests\Controller;
 
 use App\Model\Device;
 use App\Tests\Support\BridgeProcess;
+use App\Tests\Support\Crew;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
@@ -31,7 +32,7 @@ final class ApiControllerTest extends WebTestCase
         \assert(null !== self::$bridge);
         $_SERVER['SDWA5_DSP_BRIDGE_SOCKET'] = $_ENV['SDWA5_DSP_BRIDGE_SOCKET'] = $socket ?? self::$bridge->socket;
 
-        return self::createClient();
+        return Crew::login(self::createClient());
     }
 
     /**

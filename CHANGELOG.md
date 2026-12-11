@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.38.0] - 2026-12-11
+
+### Added
+
+- Crew login for the editor, the API, the event stream and uploads: Symfony security, 30-day remember-me, login throttling, logout in the File menu.
+- API answers 401 JSON without login; the editor then opens the login form.
+- VIM3: HTTPS only with redirect, server certificate from an own root CA with name constraints (`deploy/vim3/sdwa5-cert.sh`, Vaultwarden).
+- VIM3: nftables host firewall, motd shows firewall state and certificate days left.
+- Docs: login, certificates, crew device setup and firewall in `docs/vim3.md`.
+
+### Changed
+
+- Event stream releases the session lock before streaming.
+
 ## [1.37.0] - 2026-12-10
 
 ### Added

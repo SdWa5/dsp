@@ -2,6 +2,7 @@
 
 namespace App\Tests\Controller;
 
+use App\Tests\Support\Crew;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 /** Visible counterparts for the vendor About and RS232 command-builder dialogs. */
@@ -9,7 +10,7 @@ final class EditorParityTest extends WebTestCase
 {
     public function testAboutShowsTheDeclaredApplicationVersion(): void
     {
-        $client = self::createClient();
+        $client = Crew::login(self::createClient());
         $page = $client->request('GET', '/');
         self::assertResponseIsSuccessful();
         $package = json_decode((string) file_get_contents(__DIR__.'/../../composer.json'), true, flags: \JSON_THROW_ON_ERROR);
@@ -19,7 +20,7 @@ final class EditorParityTest extends WebTestCase
 
     public function testSerialBuilderIsLocalAndOffersCopyableOutput(): void
     {
-        $page = self::createClient()->request('GET', '/');
+        $page = Crew::login(self::createClient())->request('GET', '/');
         self::assertResponseIsSuccessful();
         $builder = $page->filter('#dialog-help [data-controller=serial]');
         self::assertCount(1, $builder);
@@ -32,14 +33,14 @@ final class EditorParityTest extends WebTestCase
 
     public function testAllChannelEqResetButtonsUseTheSharedConfirmationAction(): void
     {
-        $page = self::createClient()->request('GET', '/');
+        $page = Crew::login(self::createClient())->request('GET', '/');
         self::assertResponseIsSuccessful();
         self::assertCount(17, $page->filter('[data-controller~=peq] [data-action="peq#reset"]'));
     }
 
     public function testAllChannelEqViewsHaveADisplayOnlyLabelToggle(): void
     {
-        $page = self::createClient()->request('GET', '/');
+        $page = Crew::login(self::createClient())->request('GET', '/');
         self::assertResponseIsSuccessful();
         $toggles = $page->filter('[data-controller~=peq] input[data-peq-target=labels]');
         self::assertCount(17, $toggles);
@@ -52,7 +53,7 @@ final class EditorParityTest extends WebTestCase
 
     public function testAllChannelPlotsExposeWheelAndDoubleClickGestures(): void
     {
-        $page = self::createClient()->request('GET', '/');
+        $page = Crew::login(self::createClient())->request('GET', '/');
         self::assertResponseIsSuccessful();
         $plots = $page->filter('[data-controller~=peq] canvas[data-peq-target=canvas]');
         self::assertCount(17, $plots);
@@ -65,7 +66,7 @@ final class EditorParityTest extends WebTestCase
 
     public function testEveryFaderOffersDoubleClickAndHasANumericDefault(): void
     {
-        $page = self::createClient()->request('GET', '/');
+        $page = Crew::login(self::createClient())->request('GET', '/');
         self::assertResponseIsSuccessful();
         $defaults = json_decode($page->filter('#sdwa5-dsp-defaults')->text(), true, flags: \JSON_THROW_ON_ERROR);
         self::assertIsArray($defaults);
