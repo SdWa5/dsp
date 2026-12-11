@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- TODO: medium review of 1.39.0 to 1.41.0
 - Docs: mic capability and spec tables (headset, notebook, phones, ECM8000) in measurements.md.
 - Docs: home rig drawing with mic position A2 and the planned phone spots; geometry readings for them.
 - Docs: home rig walls (brick behind the speakers, double window, door) and the wooden floor.
