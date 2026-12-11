@@ -61,8 +61,13 @@ table is [Professional baseline](docs/automation.md#professional-baseline). Stil
 - The analyzer inside the tuning wizard, with the wizard's capture, mic and reference copied, instead of the link
   to the tab (ca. 45 Minuten)
 - Measure the analyzer worker's load on the VIM3 with the test of [docs/vim3.md](docs/vim3.md#realtime-analyzer-load), replace the estimates with the numbers, and add a Fast/Quality setting only if they show lag or xruns (ca. 20 Minuten)
-- (proposal) Resume the analyzer's own capture by itself after a followed take, once the measurement lock has been
-  free longer than the device rig's gap between shots; today the owner presses Start (ca. 30 Minuten)
+- (owner, 2026-12-11) **"Follow measurements" toggle in the analyzer.** Today a take hands its WAV to a running
+  analyzer (`RecorderFactory` → `Analyzer::follow()`), which keeps its own mic and reference channels, shows an
+  error for a take without them, does nothing while stopped, and resumes only by Start. With the toggle on: an
+  idle analyzer starts by itself when any device starts a take on any channel; it takes over the take's device,
+  mic channel(s) and reference; it follows the newest of several takes, with a choice of the others; and it
+  resumes its own capture once the measurement lock has been free longer than the rig's gap between shots.
+  Phones join once they capture through the measurement lock (ca. 1 Stunde 5 Minuten)
 
 ## Simulation baseline
 
