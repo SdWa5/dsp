@@ -411,8 +411,11 @@ also postponed. Any additional form proven to need a connection belongs here.
   from each impulse response gives a distance (one sample at 48 kHz is ca. 7 mm). A joint least-squares fit
   then refines all mic, phone and speaker positions, with unknown latency and clock offset per device as extra
   unknowns and the taped positions as anchors. Once set up, any new source is located from the mics alone and
-  checked against the tape, which gives the localization error. Needs four mic inputs (UMC1820 has eight) and
-  the ADB phone capture of `docs/adb-phone.md`; feeds `RigGeometry`, the delay search and the home rig drawing
+  checked against the tape, which gives the localization error. Mics come from every device at hand: the
+  measurement mics on the UMC1820 (Sepp brings a new one), three or more Android phones over USB or WiFi
+  debugging (`docs/adb-phone.md`), notebook mics and jack or Bluetooth headsets. Each has its own clock, so
+  each gets its own offset and drift; Bluetooth mics run at 16 kHz with a large latency and weigh less in
+  the fit. Feeds `RigGeometry`, the delay search and the home rig drawing
   (ca. 2 Stunden 35 Minuten)
 - (proposal) Develop the system tuning, crossover linking and multi-way EQ on a home testbed before the PA. One
   Bose 301 Series II gets its woofer and its forward tweeter wired out past the passive crossover, reversibly,
