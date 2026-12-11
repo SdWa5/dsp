@@ -51,6 +51,12 @@
         "redmi_mic.beside_a2": {"value": 5, "uncertainty": 2, "basis": "planned", "how": "room level 2026-12-11: Redmi on USB as reference, 5 left of the A2 headset mic at its height, bottom mic toward Out1"},
         "poco_mic.beside_a2": {"value": 5, "uncertainty": 2, "basis": "planned", "how": "room level 2026-12-11: Poco on Wi-Fi, 5 right of the A2 headset mic for the phone match, then carried to the seat and the neighbour wall"},
         "poco_mic.seat_from_wall": {"value": 300, "uncertainty": 10, "basis": "planned", "how": "room level 2026-12-11: Poco at the listening seat on the couch, on the woofer centre line, from the wall behind the speakers"},
-        "poco_mic.seat_height": {"value": 110, "uncertainty": 5, "basis": "planned", "how": "room level 2026-12-11: seated ear height, seat 40 + ca. 70"}
+        "poco_mic.seat_height": {"value": 110, "uncertainty": 5, "basis": "planned", "how": "room level 2026-12-11: seated ear height, seat 40 + ca. 70"},
+        "tv.width": {"value": 100.5, "uncertainty": 0.2, "basis": "stated", "how": "Sony spec sheet and manual: KDL-40Z4500 without stand 100.5 x 66.6 x 12.8"},
+        "tv.height": {"value": 66.6, "uncertainty": 0.2, "basis": "stated", "how": "Sony spec sheet and manual: KDL-40Z4500 without stand 100.5 x 66.6 x 12.8"},
+        "tv.depth": {"value": 12.8, "uncertainty": 0.2, "basis": "stated", "how": "Sony spec sheet and manual: KDL-40Z4500 without stand 100.5 x 66.6 x 12.8"},
+        "tv.bottom_above_table": {"value": 43.5, "uncertainty": 0.5, "basis": "stated", "how": "owner 2026-12-11: the Bose boxes (43.3 high) just fit under the TV by millimetres"},
+        "tv.centre_offset": {"value": 0, "uncertainty": 2, "basis": "stated", "how": "owner 2026-12-11: TV centred above the table"},
+        "tv.back_from_wall": {"value": 5, "uncertainty": 3, "basis": "assumed", "how": "not measured; drawn as the table's gap to the wall"}
     }
 }
