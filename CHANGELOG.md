@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.58.0] - 2026-12-11
+
+### Changed
+
+- Editor: a page switch pushes a history entry, so back and forward step through the pages (`pageFor()` in
+  `assets/lib/pages.js`); before, the switch replaced the entry and back left the editor.
+
 ## [1.57.0] - 2026-12-11
 
 ### Added

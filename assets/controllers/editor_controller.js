@@ -13,6 +13,7 @@ import { applyChangeView, changedTitle, getChangeView, onChangeView } from '../l
 import { getChannelView, onChannelView, setChannelView, channelVisible, representative, displayChannelParts, channelLayout } from '../lib/channelview.js';
 
 import { renderLinkNames } from '../lib/linknames.js';
+import { pageFor } from '../lib/pages.js';
 
 const THEMES = ['auto', 'light', 'dark'];
 /** The corner button of the Link matrix: the glyph and title of each layout. */
@@ -49,8 +50,10 @@ export default class extends Controller {
             onChangeView((view) => { applyChangeView(view, document.documentElement); this.showState(); }),
             onLinkView(() => { this.linkViewSettings = { ...getLinkView() }; this.showLinkViewSettings(); this.showState(); if (this.linkDraft) this.showLinkDialog(); }),
         ];
-        const page = window.location.hash.slice(1);
-        this.show(this.pageTargets.some((p) => p.dataset.page === page) ? page : 'gain');
+        this.show(pageFor(window.location.hash, this.pageNames()));
+        // Back and forward step through the pages that tab() pushed
+        this.onPopState = () => this.show(pageFor(window.location.hash, this.pageNames()));
+        window.addEventListener('popstate', this.onPopState);
         this.showStatus();
         this.showState();
         listen();
@@ -58,14 +61,22 @@ export default class extends Controller {
 
     disconnect() {
         this.offs.forEach((off) => off());
+        window.removeEventListener('popstate', this.onPopState);
+    }
+
+    pageNames() {
+        return this.pageTargets.map((p) => p.dataset.page);
     }
 
     // --- display --------------------------------------------------------------------------------
 
     tab(event) {
         this.closeMenu();
-        this.show(event.params.page);
-        window.history.replaceState(null, '', `#${event.params.page}`);
+        const page = event.params.page;
+        if (`#${page}` !== window.location.hash) {
+            window.history.pushState(null, '', `#${page}`);
+        }
+        this.show(page);
     }
 
     /** A menu stays open while it holds the focus. */

@@ -106,7 +106,8 @@ although the device answers ping. Close the vendor editor first.
 input and output with the EQ curve, live meters and the File, Edit, Device, Channels, Tools and Help menus. The Comp page
 also holds the Aux compressor, after the outputs, and Sub Control on the Gain page and in its dialog holds the Aux
 gain, mute and separate input/output routing selectors between its input and output strip. An input's tab also carries its gate, and an
-output's tab its compressor and delay, with the same controls as on the Gate, Comp and Delay pages. The editor
+output's tab its compressor and delay, with the same controls as on the Gate, Comp and Delay pages. The page
+is in the address (`#analyzer`), and the browser's back and forward buttons step through the pages. The editor
 talks to the bridge through the JSON API below. A ddev with another `project_tld` needs its host names in
 `SDWA5_DSP_TRUSTED_HOSTS` in `.env.local`, or the app answers 400 "Untrusted Host".
 
