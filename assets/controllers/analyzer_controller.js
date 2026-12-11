@@ -2,7 +2,7 @@ import { t } from '../lib/i18n.js';
 import { Controller } from '@hotwired/stimulus';
 import { api } from '../lib/device.js';
 import { prepare } from '../lib/eq.js';
-import { Averager, Axes, bandLevel, blank, delayMs, derive, heat, impulse, meterReading, removeFraction, Spectrogram, takeOptions, ticks, tracked } from '../lib/analyzer.js';
+import { Averager, Axes, bandLevel, blank, delayMs, derive, heat, impulse, meterReading, removeFraction, rigCapture, Spectrogram, takeOptions, ticks, tracked } from '../lib/analyzer.js';
 
 const TRACES = [
     ['mic', 'mic', '#ffee58', 'magnitude'],
@@ -22,6 +22,9 @@ const GRID_HZ = [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000];
  * watches /api/analyzer every WATCH ms and shows the analyzer as soon as a take starts it.
  */
 export default class extends Controller {
+    // The copy inside the tuning wizard takes the session's capture, mic and reference
+    static values = { embedded: Boolean };
+
     static targets = ['status', 'follow', 'take', 'capture', 'devices', 'source', 'sourceLabel', 'startButton', 'stopButton', 'delay', 'track', 'magnitude', 'phase', 'impulse', 'spectrogram', 'legend', 'view', 'meter', 'meterLevel', 'meterDeviation'];
 
     connect() {
@@ -41,6 +44,27 @@ export default class extends Controller {
         this.resize = new ResizeObserver(() => this.draw());
         this.resize.observe(this.magnitudeTarget);
         this.load();
+    }
+
+    /** Hidden on another page or in a closed panel: such a copy polls nothing, the shown one does. */
+    get shown() {
+        return null === this.element.closest('[hidden], details:not([open])');
+    }
+
+    /** tuning:rig from the wizard: its capture device, mic and reference fill the capture form of the embedded copy. */
+    adopt(event) {
+        const capture = rigCapture(event.detail);
+        if (!this.embeddedValue || !capture) {
+            return;
+        }
+        const form = this.captureTarget.elements;
+        if (![...this.devicesTarget.options].some((o) => o.value === capture.device)) {
+            this.devicesTarget.add(new Option(capture.device, capture.device));
+        }
+        form.device.value = capture.device;
+        form.mic.value = capture.mic;
+        form.reference.value = capture.reference ?? '';
+        this.resetAverages();
     }
 
     resetAverages() {
@@ -160,6 +184,10 @@ export default class extends Controller {
         if (this.active || !this.followTarget.checked) {
             return;
         }
+        if (!this.shown) {
+            this.watcher = setTimeout(() => this.watch(), WATCH);
+            return;
+        }
         try {
             const data = await api('analyzer', undefined, 'GET');
             if (data.running && !this.active) {
@@ -246,6 +274,10 @@ export default class extends Controller {
 
     async poll() {
         if (!this.active) {
+            return;
+        }
+        if (!this.shown) {
+            this.timer = setTimeout(() => this.poll(), this.settings.interval);
             return;
         }
         const s = this.settings;

@@ -285,3 +285,18 @@ export function meterReading(level, target, tolerance) {
 export function takeOptions(takes, input = 'input') {
     return takes.flatMap((take) => take.mics.map((mic) => ({ value: `${mic}:${take.source}`, text: `${take.name} · ${input} ${mic}` })));
 }
+
+/**
+ * The analyzer capture of a tuning session's rig: its capture device and mic input, and the reference input of a
+ * device rig. A laptop rig has none, its reference is the played signal of each take.
+ */
+export function rigCapture(rig) {
+    if (!rig || !rig.capture) {
+        return null;
+    }
+    return {
+        device: rig.capture,
+        mic: Number(rig.mic_channel) || 1,
+        reference: 'device' === rig.rig && rig.reference_input ? Number(rig.reference_input) : null,
+    };
+}

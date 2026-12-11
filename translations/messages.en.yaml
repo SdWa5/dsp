@@ -143,7 +143,6 @@ editor:
         t_phase: Transfer phase
         t_coh: Coherence
         source: Capture source
-        open: Analyzer
         tip:
             meter: "Live mic level in a band against a target while someone turns an analog gain (amp knob, TV volume). ▼ turn down, ▲ turn up, ✓ inside the OK zone."
             meter_band: "Frequency band the level is summed over; above the fan noise, e.g. 500 to 4000 Hz."
@@ -213,6 +212,8 @@ editor:
         verify: Measure again
         back_to_proposal: Back to the proposal
         edit_hint: "Change a value in the To column before applying; the curve shows the new prediction."
+        analyzer: Analyzer
+        analyzer_tip: "The realtime analyzer with the session's capture device, mic and reference. It polls only while open; the Analyzer tab shares its capture."
     tip:
         name: "Names stored on the device and saved with presets. Use up to 8 characters. Editing a name writes it to the connected device without renaming linked members."
         eq_labels: "Show labels for every PEQ band and the high-pass and low-pass filters. This changes plot labels only; filter settings and bypass remain unchanged."

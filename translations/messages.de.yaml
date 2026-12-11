@@ -142,7 +142,6 @@ editor:
         t_phase: Übertragung Phase
         t_coh: Kohärenz
         source: Aufnahmequelle
-        open: Analyzer
         tip:
             meter: "Live-Mikrofonpegel in einem Band gegen ein Ziel, während jemand einen analogen Regler dreht (Verstärker, TV-Lautstärke). ▼ leiser, ▲ lauter, ✓ im OK-Bereich."
             meter_band: "Frequenzband, über das der Pegel summiert wird; über dem Lüfterrauschen, z. B. 500 bis 4000 Hz."
@@ -212,6 +211,8 @@ editor:
         verify: Erneut messen
         back_to_proposal: Zurück zum Vorschlag
         edit_hint: "Vor dem Anwenden lässt sich jeder Wert in der Spalte „Bis“ ändern; die Kurve zeigt dann die neue Vorhersage."
+        analyzer: Analyzer
+        analyzer_tip: "Der Echtzeit-Analyzer mit Aufnahmegerät, Mikro und Referenz der Sitzung. Er fragt nur ab, solange er offen ist; der Analyzer-Tab teilt seine Aufnahme."
     tip:
         name: "Namen werden auf dem Gerät und mit Presets gespeichert. Bis zu 8 Zeichen sind möglich. Änderungen werden an das verbundene Gerät gesendet, ohne verknüpfte Mitglieder umzubenennen."
         eq_labels: "Beschriftungen für alle PEQ-Bänder sowie Hochpass und Tiefpass anzeigen. Dies ändert nur die Diagrammbeschriftungen; Filtereinstellungen und Bypass bleiben unverändert."

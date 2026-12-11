@@ -1,8 +1,9 @@
 {#
  # The realtime analyzer: spectrum (RTA) of the mic, and with a reference input the transfer function magnitude,
- # phase and coherence. The capture runs on the board (/api/analyzer), the averaging and the view here.
+ # phase and coherence. The capture runs on the board (/api/analyzer), the averaging and the view here. The tuning
+ # wizard includes it a second time with embedded = true; a copy that is not shown polls nothing.
  #}
-<div class="autoeq analyzer" data-controller="analyzer">
+<div class="autoeq analyzer" data-controller="analyzer" data-analyzer-embedded-value="{{ embedded|default(false) ? 'true' : 'false' }}" data-action="tuning:rig@window->analyzer#adopt">
     <p class="autoeq__status" data-analyzer-target="status" role="status" hidden></p>
 
     <section class="card">

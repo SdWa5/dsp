@@ -679,7 +679,7 @@ final class EditorControllerTest extends WebTestCase
         }
         foreach ($page->filter('[data-action]')->each(static fn (Crawler $n): string => (string) $n->attr('data-action')) as $actions) {
             foreach (preg_split('/\s+/', trim($actions)) ?: [] as $action) {
-                self::assertSame(1, preg_match('/^(?:[a-z]+(?::[a-z]+)?->)?([a-z]+)#([A-Za-z]+)$/', $action, $m), \sprintf('Malformed action "%s".', $action));
+                self::assertSame(1, preg_match('/^(?:[a-z]+(?::[a-z]+)?(?:@(?:window|document))?->)?([a-z]+)#([A-Za-z]+)$/', $action, $m), \sprintf('Malformed action "%s".', $action));
                 self::assertArrayHasKey($m[1], $sources, \sprintf('Action "%s" names no controller on the page.', $action));
                 self::assertMatchesRegularExpression(\sprintf('/^\s+(?:async\s+)?%s\(/m', $m[2]), $sources[$m[1]], \sprintf('Action "%s" has no method.', $action));
             }

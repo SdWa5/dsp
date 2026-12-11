@@ -279,6 +279,12 @@ export default class extends Controller {
             return;
         }
         this.summaryTarget.textContent = `${groupText(this.session)} · ${this.session.rig.rig}`;
+        const rig = JSON.stringify(this.session.rig);
+        if (rig !== this.rigSent) {
+            // The analyzer inside the wizard takes the session's capture, mic and reference
+            this.rigSent = rig;
+            window.dispatchEvent(new CustomEvent('tuning:rig', { detail: this.session.rig }));
+        }
         const names = Object.keys(this.session.groups);
         for (const select of this.groupSelectTargets) {
             if (select.options.length !== names.length) {

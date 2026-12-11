@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Averager, Axes, bandLevel, blank, delayMs, derive, heat, impulse, IR_PRE, meterReading, removeFraction, Spectrogram, takeOptions, ticks, tracked } from '../lib/analyzer.js';
+import { Averager, Axes, bandLevel, blank, delayMs, derive, heat, impulse, IR_PRE, meterReading, removeFraction, rigCapture, Spectrogram, takeOptions, ticks, tracked } from '../lib/analyzer.js';
 
 const frame = (scale, extra = {}) => ({ freqs: [100, 1000], mic: [scale, scale], ref: [1, 1], re: [-0.5 * 1, -0.5], im: [0, 0], ...extra });
 
@@ -150,4 +150,17 @@ test('heat maps the level range onto viridis and clamps outside it', () => {
     assert.equal(heat(-50, -100, 0), 'rgb(33, 145, 140)');
     assert.equal(heat(-200, -100, 0), heat(-100, -100, 0));
     assert.equal(heat(50, -100, 0), heat(0, -100, 0));
+});
+
+test('the wizard analyzer takes the rig capture, mic and reference', () => {
+    assert.deepEqual(
+        rigCapture({ rig: 'device', capture: 'plughw:CARD=UMC1820', mic_channel: 1, reference_input: 6 }),
+        { device: 'plughw:CARD=UMC1820', mic: 1, reference: 6 },
+    );
+    assert.deepEqual(
+        rigCapture({ rig: 'laptop', capture: 'plughw:CARD=PCH', mic_channel: 2, playback: 'default' }),
+        { device: 'plughw:CARD=PCH', mic: 2, reference: null },
+    );
+    assert.equal(rigCapture(null), null);
+    assert.equal(rigCapture({ rig: 'laptop' }), null);
 });

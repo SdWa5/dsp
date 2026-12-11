@@ -421,7 +421,10 @@ of every setting, and `tests/fixtures/filter-shapes.json` was taken from a walk 
 
 The editor tab Analyzer shows the spectrum of the mic input (RTA) and, with a reference input, the live transfer
 function mic/reference: magnitude, phase and coherence, with a delay finder and the polarity. The tuning wizard
-links to it.
+has a copy of it in its session card ("Analyzer", closed by default), filled with the session rig's capture device,
+mic and reference (`rigCapture()`; a laptop rig's reference is each take's played signal). Both copies share the
+one capture on the board; a copy on a hidden page or in a closed panel polls nothing, so the board's load stays
+that of one browser view.
 
 On a card with a "Capture Source" mixer control, such as a laptop's internal, headset and front mic, the capture
 form selects it (`GET`/`POST /api/analyzer/source`, `App\Measurement\CaptureSource` through `amixer`). It is a

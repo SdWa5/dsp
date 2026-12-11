@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.60.0] - 2026-12-11
+
+### Added
+
+- Tuning wizard: the realtime analyzer inside the session card, filled with the session's capture device, mic and
+  reference (`rigCapture()`, event `tuning:rig`), instead of the button to the Analyzer tab.
+
+### Changed
+
+- Realtime analyzer: a copy that is hidden or in a closed panel polls nothing.
+
 ## [1.59.0] - 2026-12-11
 
 ### Added
