@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.49.1] - 2026-12-11
+
+### Changed
+
+- Home rig: the 30 s before a run are counted down by six chimes that come faster towards the start, mostly at
+  half volume (`tools/home-rig/chime-half.wav`)
+
+### Fixed
+
+- `tools/home-rig/quiet-takes.sh`: `FAN_CTL` defaults to the renamed `fan-ctl` of clevo-fan-control, and a regular
+  file left at the FIFO path by a failed run no longer blocks the next one
+
 ## [1.49.0] - 2026-12-11
 
 ### Added
