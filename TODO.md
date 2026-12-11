@@ -16,6 +16,13 @@ There is no van trip before the departure on 2026-12-10 (owner, 2026-12-07). Unt
 intact Bose 301 Series II pair on the Rotel RA-820AX, driven by the notebook's sound card with a headset mic
 (`sdwa5-dsp:tune --rig=laptop`). The 8x8, the UMC1820 and the measurement mic join on the bench from 2026-12-10.
 
+1. Excitation variety and length (owner, 2026-12-10: very high priority; Automation, ca. 55 Minuten). Every
+   laptop-rig take plays the same 65536-sample periodic pink noise (`Excitation::pinkPeriod`, seed 1 by
+   default), so a realisation's spectral dips and distortion products repeat identically and the 3-take spread
+   overstates precision. Rotate `--seed` per take (at least 3 seeds per take set, or a fresh random seed per
+   session, stored in the take JSON). The period of 1.37 s must exceed the room's impulse response, else it
+   time-aliases: fine at home, too short for a hall with RT60 near 1.5 s at the event, so make the period a
+   parameter (131072 samples, 2.73 s) and warn when the measured decay reaches it.
 3. Measure the 8x8's PEQ, allpass, HPF and LPF shapes on the bench with `sdwa5-dsp:filter-shapes` (Automation,
    ca. 45 minutes).
 4. Auto EQ with two mics: bench test with two mics on the UMC1820 (`--mic-channel=5,6`) (Automation, ca. 10
@@ -332,7 +339,18 @@ also postponed. Any additional form proven to need a connection belongs here.
   once dsp can read the specs (ca. 4 Stunden 25 Minuten). The same model would draw the inside of further
   devices as the Tecnare frame does since 1.24.0: DCX2496 ways, MM14K channels and link-through, TIP10000q
   channels and NL4 sockets, 8x8 and UMC1820 ports, Flexy, SKRAM and Achenbach 18 drivers, and the video
-  mapping machine on OUT7 after tuning (ca. 25 Minuten)
+  mapping machine on OUT7 after tuning (ca. 25 Minuten).
+  Extensions (owner, 2026-12-11):
+  - **Mics and interfaces as specs.** The mic tables of `docs/measurements.md` ("Mics compared") hold spec
+    values with their provenance (measured, sheet, estimate) by hand; ECM8000, headset, phone, notebook mic,
+    UMC1820 and ALC256 become device specs with a source per value, as `sdwa5-3d` does for cabinets, so the
+    tables are derived and an estimate is visible as one
+  - **Sweep of all SdWa5 projects** (`sdwa5-3d`, `sdwa5-dsp`, `sdwa5-xdj-rr`, `sdwa5-vps`, `sdwa5-pmtools`,
+    `sdwa5-banksync`, `inventur`, `docs`) for further paths, objects and attributes that belong in the model,
+    such as rig devices, take and measurement records, positions and geometry, events and inventory items
+  - **Same sweep for structure**: redundant data or code, needless complexity, candidates for inheritance or
+    composition, and code to reuse or extract into the shared library
+  (ca. 1 Stunde 40 Minuten)
 - (proposal) A Markdown version of every docs tab, so GitHub and agents read the same pages as the browser
   (owner, 2026-12-08). `routing.md` and `measurements.md` exist; `home-rig.html` is hand-written and
   `home-sessions.html` comes from `sdwa5-dsp:session-report` without a Markdown twin. Move the two rig SVGs into
@@ -370,6 +388,21 @@ also postponed. Any additional form proven to need a connection belongs here.
     least level there, as cardioid sub arrays do. A first test is the notebook mic behind the home boxes and
     the headset mic in front
   (ca. 5 Stunden 30 Minuten)
+- (proposal) Room level and sound transmission for the neighbours (owner, 2026-12-10). Absolute level in the
+  listening room: a phone sound level app (A- and C-weighted, Leq) next to the headset mic during a pink take
+  gives the offset that turns the take's dBFS into dB SPL, ±3 dB for an uncalibrated phone. Transmission:
+  in daytime, the same phone in each other room of the apartment while the rig plays octave-band pink noise at a
+  fixed level; the difference to the listening room per octave is the attenuation, which needs no calibration.
+  From it, the highest playback level per device (Bose, notebook, TV) that keeps the other rooms under a chosen
+  night target, stored as a cap the rig and the wizard refuse to exceed. Inner walls are lighter than walls to
+  the neighbours, so the result is on the safe side for them (ca. 1 Stunde 25 Minuten)
+- (proposal) Phones as further mics, for the multi-speaker item above, its reduction points and the room level item: every Android phone at hand
+  (Redmi Note 11 first, two mics, likely one usable channel) streams its mic with `scrcpy --no-video
+  --audio-source=mic --audio-codec=raw` over wireless adb into a WAV or PipeWire source. Each runs on its own
+  clock with variable Wi-Fi latency, so level and EQ only, with drift in ppm per take; check whether the phone
+  applies AGC or noise suppression. `scrcpy` 3.3.4 is in trixie-backports, not installed (2026-12-10). The
+  home built-in mic is useless at night levels (SNR 0–6 dB at 1 kHz, `dev-bose-a2-internal-*`)
+  (ca. 1 Stunde 15 Minuten)
 - (proposal) A wizard step that characterises one speaker on its own: magnitude and phase response, group delay
   and excess phase, the impulse response with its arrival, sensitivity in dB SPL at 1 W and 1 m, and distortion
   over frequency, with the coherence that limits each. Sensitivity needs a mic calibrated for absolute level
@@ -452,3 +485,9 @@ also postponed. Any additional form proven to need a connection belongs here.
   1 kHz coming back means it does. `response()` in `assets/lib/eq.js` assumes it does not. If it does, the curve
   drops the filters under EQ bypass, and the HighPass and LowPass Bypass buttons show red with it, like the bands
   do through `bandBypassed()`
+- (proposal) **Add and connect devices in the editor, with QR pairing for phones** (owner, 2026-12-11). A menu entry or
+  tab "Add or connect device", linked from every device select dropdown. For Android phones it shows the QR code of
+  `adb-phone pair` (bestcodename/ai 0.215.0, `docs/adb-phone.md`: payload `WIFI:T:ADB;S:<name>;P:<password>;;`, mDNS
+  `_adb-tls-pairing._tcp` then `_adb-tls-connect._tcp`) and lists the paired phones; ALSA and USB interfaces show
+  their detected state. Needs adb and mDNS from the container or the bridge; fits the item "Phones as further mics"
+  above (ca. 2 Stunden)

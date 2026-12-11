@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Docs: mic capability and spec tables (headset, notebook, phones, ECM8000) in measurements.md.
+- Docs: home rig drawing with mic position A2 and the planned phone spots; geometry readings for them.
+- TODO: excitation variety and length (high priority), room level for the neighbours, phones as mics,
+  data model extensions, device page with QR pairing (proposals).
+
 ## [1.37.0] - 2026-12-10
 
 ### Added
