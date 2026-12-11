@@ -49,7 +49,6 @@ table is [Professional baseline](docs/automation.md#professional-baseline). Stil
 
 - (proposal) Multi-time-window: per band a window length that falls with frequency, long at low and short at high
   frequencies (ca. 2 Stunden)
-- (proposal) Spectrograph: the RTA over time (ca. 1 Stunde 30 Minuten)
 
 - Per-mic traces of the two-mic capture: a second mic input and its own curves (ca. 1 Stunde)
 - Stored takes, predictions and target curves as overlays, chosen in the view (ca. 2 Stunden)

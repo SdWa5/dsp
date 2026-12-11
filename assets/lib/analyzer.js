@@ -184,6 +184,42 @@ export function impulse(average, rate = 48000) {
     };
 }
 
+/**
+ * The spectrograph's history: the mic spectrum in dB of every new frame, newest first, at most `rows` of them. A
+ * frame with other bands starts over.
+ */
+export class Spectrogram {
+    constructor(rows = 120) {
+        this.rows = rows;
+        this.reset();
+    }
+
+    reset() {
+        this.freqs = null;
+        this.history = [];
+    }
+
+    add(freqs, levels) {
+        if (this.freqs && this.freqs.length !== freqs.length) {
+            this.reset();
+        }
+        this.freqs = freqs;
+        this.history.unshift(levels);
+        this.history.length = Math.min(this.history.length, this.rows);
+    }
+}
+
+const VIRIDIS = [[68, 1, 84], [59, 82, 139], [33, 145, 140], [94, 201, 98], [253, 231, 37]];
+
+/** The viridis colour of a level between low and high, clamped, as rgb(). */
+export function heat(level, low, high) {
+    const t = Math.min(1, Math.max(0, (level - low) / Math.max(high - low, 1e-9))) * (VIRIDIS.length - 1);
+    const i = Math.min(VIRIDIS.length - 2, Math.floor(t));
+    const f = t - i;
+    const [r, g, b] = VIRIDIS[i].map((c, k) => Math.round(c + f * (VIRIDIS[i + 1][k] - c)));
+    return `rgb(${r}, ${g}, ${b})`;
+}
+
 /** Samples to milliseconds at the capture rate. */
 export function delayMs(samples, rate = 48000) {
     return (1000 * samples) / rate;

@@ -360,6 +360,7 @@
 "Delay found %found% ms, removed %removed% ms, polarity %polarity%": "Verzögerung gefunden %found% ms, abgezogen %removed% ms, Polarität %polarity%"
 "FFT %ms% ms on the board": "FFT %ms% ms auf dem Board"
 "Following take": "Folge der Messung"
+"now": "jetzt"
 "Take ended. Start to resume.": "Messung beendet. Starten zum Fortsetzen."
 "Take ended. The analyzer goes on %gap% s after the last measurement.": "Messung beendet. Der Analyzer macht %gap% s nach der letzten Messung weiter."
 "input": "Eingang"

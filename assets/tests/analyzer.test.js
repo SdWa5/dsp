@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Averager, Axes, bandLevel, blank, delayMs, derive, impulse, IR_PRE, meterReading, removeFraction, takeOptions, ticks, tracked } from '../lib/analyzer.js';
+import { Averager, Axes, bandLevel, blank, delayMs, derive, heat, impulse, IR_PRE, meterReading, removeFraction, Spectrogram, takeOptions, ticks, tracked } from '../lib/analyzer.js';
 
 const frame = (scale, extra = {}) => ({ freqs: [100, 1000], mic: [scale, scale], ref: [1, 1], re: [-0.5 * 1, -0.5], im: [0, 0], ...extra });
 
@@ -132,4 +132,22 @@ test('the averager keeps the impulse response of the frames', () => {
     const averager = new Averager('fixed', 0.3, 2);
     averager.add(frame(1, { ir: [1, 0], irh: [0, 1] }));
     assert.deepEqual(averager.add(frame(1, { ir: [3, 0], irh: [0, 3] })).ir, [2, 0]);
+});
+
+test('the spectrogram keeps the newest rows first and starts over on other bands', () => {
+    const history = new Spectrogram(2);
+    history.add([100, 200], [-10, -20]);
+    history.add([100, 200], [-11, -21]);
+    history.add([100, 200], [-12, -22]);
+    assert.deepEqual(history.history, [[-12, -22], [-11, -21]]);
+    history.add([100, 200, 400], [-1, -2, -3]);
+    assert.deepEqual(history.history, [[-1, -2, -3]]);
+});
+
+test('heat maps the level range onto viridis and clamps outside it', () => {
+    assert.equal(heat(-100, -100, 0), 'rgb(68, 1, 84)');
+    assert.equal(heat(0, -100, 0), 'rgb(253, 231, 37)');
+    assert.equal(heat(-50, -100, 0), 'rgb(33, 145, 140)');
+    assert.equal(heat(-200, -100, 0), heat(-100, -100, 0));
+    assert.equal(heat(50, -100, 0), heat(0, -100, 0));
 });

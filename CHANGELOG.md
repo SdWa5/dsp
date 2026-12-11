@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.55.0] - 2026-12-11
+
+### Added
+
+- Analyzer: spectrograph, the unaveraged mic spectrum of the last 120 frames as a viridis heat map over the level
+  range, newest on top (`Spectrogram`, `heat()`); browser only.
+
 ## [1.54.0] - 2026-12-11
 
 ### Added

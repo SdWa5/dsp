@@ -360,6 +360,7 @@
 "Delay found %found% ms, removed %removed% ms, polarity %polarity%": "Delay found %found% ms, removed %removed% ms, polarity %polarity%"
 "FFT %ms% ms on the board": "FFT %ms% ms on the board"
 "Following take": "Following take"
+"now": "now"
 "Take ended. Start to resume.": "Take ended. Start to resume."
 "Take ended. The analyzer goes on %gap% s after the last measurement.": "Take ended. The analyzer goes on %gap% s after the last measurement."
 "input": "input"

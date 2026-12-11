@@ -45,6 +45,7 @@
             <canvas class="autoeq__plot" data-analyzer-target="magnitude"></canvas>
             <canvas class="autoeq__plot analyzer__phase" data-analyzer-target="phase"></canvas>
             <canvas class="autoeq__plot analyzer__phase" data-analyzer-target="impulse" hidden></canvas>
+            <canvas class="autoeq__plot analyzer__phase" data-analyzer-target="spectrogram" hidden></canvas>
             <ul class="legend" data-analyzer-target="legend"></ul>
         </div>
     </section>
@@ -71,6 +72,7 @@
                     <option value="ir">{{ 'editor.analyzer.impulse_ir'|trans }}</option>
                     <option value="etc">{{ 'editor.analyzer.impulse_etc'|trans }}</option>
                 </select></label>
+                <label title="{{ 'editor.analyzer.tip.spectrogram'|trans }}"><input type="checkbox" name="spectrogram"> {{ 'editor.analyzer.spectrogram'|trans }}</label>
                 <label title="{{ 'editor.analyzer.tip.blank'|trans }}">{{ 'editor.analyzer.blank'|trans }} <input type="number" name="blank" min="0" max="1" step="0.05" value="0"></label>
             </div>
             <fieldset>

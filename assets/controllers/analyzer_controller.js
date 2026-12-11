@@ -2,7 +2,7 @@ import { t } from '../lib/i18n.js';
 import { Controller } from '@hotwired/stimulus';
 import { api } from '../lib/device.js';
 import { prepare } from '../lib/eq.js';
-import { Averager, Axes, bandLevel, blank, delayMs, derive, impulse, meterReading, removeFraction, takeOptions, ticks, tracked } from '../lib/analyzer.js';
+import { Averager, Axes, bandLevel, blank, delayMs, derive, heat, impulse, meterReading, removeFraction, Spectrogram, takeOptions, ticks, tracked } from '../lib/analyzer.js';
 
 const TRACES = [
     ['mic', 'mic', '#ffee58', 'magnitude'],
@@ -22,10 +22,11 @@ const GRID_HZ = [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000];
  * watches /api/analyzer every WATCH ms and shows the analyzer as soon as a take starts it.
  */
 export default class extends Controller {
-    static targets = ['status', 'follow', 'take', 'capture', 'devices', 'source', 'sourceLabel', 'startButton', 'stopButton', 'delay', 'track', 'magnitude', 'phase', 'impulse', 'legend', 'view', 'meter', 'meterLevel', 'meterDeviation'];
+    static targets = ['status', 'follow', 'take', 'capture', 'devices', 'source', 'sourceLabel', 'startButton', 'stopButton', 'delay', 'track', 'magnitude', 'phase', 'impulse', 'spectrogram', 'legend', 'view', 'meter', 'meterLevel', 'meterDeviation'];
 
     connect() {
         this.averager = new Averager();
+        this.spectrogram = new Spectrogram();
         this.curves = null;
         this.delaySamples = 0;
         // The part of the found delay below one sample, removed from the phase in the browser
@@ -204,6 +205,7 @@ export default class extends Controller {
             fLow: Number(f.f_low.value), fHigh: Number(f.f_high.value), vLow: Number(f.v_low.value), vHigh: Number(f.v_high.value),
             blank: Math.min(1, Math.max(0, Number(f.blank.value) || 0)),
             impulse: f.impulse.value,
+            spectrogram: f.spectrogram.checked,
             traces: new Set(TRACES.map(([key]) => key).filter((key) => f[`trace_${key}`].checked)),
         };
         Object.assign(this.averager, { mode: f.mode.value, alpha: Number(f.alpha.value), count: Number(f.count.value) });
@@ -244,6 +246,8 @@ export default class extends Controller {
                 // The worker computes once per interval for every browser: skip a frame seen before or of older settings
                 this.seq = data.frame.seq;
                 const average = this.averager.add(data.frame);
+                // The spectrograph shows every frame unaveraged, as the RTA over time
+                this.spectrogram.add(data.frame.freqs, derive(data.frame).mic);
                 this.curves = derive(average);
                 this.response = impulse(average);
                 this.curves.phase = removeFraction(this.curves.phase, this.curves.freqs, this.fraction);
@@ -390,6 +394,53 @@ export default class extends Controller {
             return item;
         }));
         this.drawImpulse();
+        this.drawSpectrogram();
+    }
+
+    // The mic spectrum over time: newest frame on top, one row per frame, colour over the level range
+    drawSpectrogram() {
+        const s = this.settings;
+        this.spectrogramTarget.hidden = !s.spectrogram;
+        const plot = s.spectrogram ? prepare(this.spectrogramTarget) : null;
+        if (null === plot) {
+            return;
+        }
+        const { g, width, height } = plot;
+        const axes = this.axes({ width, height }, 0, 1);
+        const { freqs, history, rows } = this.spectrogram;
+        if (freqs) {
+            const rowHeight = axes.height / rows;
+            // Each band spans from the midpoint to its lower neighbour to the midpoint to its upper one
+            const edges = freqs.map((f, i) => [Math.sqrt(f * (freqs[i - 1] ?? f / 2 ** (1 / 12))), Math.sqrt(f * (freqs[i + 1] ?? f * 2 ** (1 / 12)))]);
+            history.forEach((levels, row) => {
+                freqs.forEach((f, i) => {
+                    const [lo, hi] = edges[i];
+                    if (hi < s.fLow || lo > s.fHigh) {
+                        return;
+                    }
+                    const x0 = axes.x(Math.max(lo, s.fLow));
+                    g.fillStyle = heat(levels[i], s.vLow, s.vHigh);
+                    g.fillRect(x0, axes.top + row * rowHeight, axes.x(Math.min(hi, s.fHigh)) - x0 + 0.5, rowHeight + 0.5);
+                });
+            });
+        }
+        g.strokeStyle = '#ffffff22';
+        g.fillStyle = '#bdbdbd';
+        g.font = '11px sans-serif';
+        g.textAlign = 'center';
+        g.textBaseline = 'top';
+        for (const f of GRID_HZ.filter((hz) => hz >= s.fLow && hz <= s.fHigh)) {
+            g.beginPath();
+            g.moveTo(axes.x(f), axes.top);
+            g.lineTo(axes.x(f), axes.top + axes.height);
+            g.stroke();
+            g.fillText(f >= 1000 ? `${f / 1000}k` : String(f), axes.x(f), axes.top + axes.height + 4);
+        }
+        g.textAlign = 'right';
+        g.textBaseline = 'top';
+        g.fillText(t("now"), axes.left - 4, axes.top);
+        g.textBaseline = 'bottom';
+        g.fillText(`−${Math.round((rows * s.interval) / 1000)} s`, axes.left - 4, axes.top + axes.height);
     }
 
     // The impulse response (linear, ±1) or the ETC (dB below the peak) over time from the removed delay
