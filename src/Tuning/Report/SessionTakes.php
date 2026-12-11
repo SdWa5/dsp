@@ -2,6 +2,8 @@
 
 namespace App\Tuning\Report;
 
+use App\Measurement\Calibration;
+use App\Measurement\Response;
 use App\Tuning\RigGeometry;
 use App\Tuning\SessionReport;
 use App\Tuning\Statistics;
@@ -31,18 +33,22 @@ final class SessionTakes
     /** @var array<string, array{bands: list<array{hz: float, coherence: float}>, points: list<array{hz: float, coherence: float}>, segments: int}>|null */
     public readonly ?array $micChannels;
 
+    /** The model's response from the first speaker-spec.txt ("frequency dB" lines), null without one */
+    public readonly ?Response $speakerSpec;
+
     /**
      * @param list<string> $dirs fixture directories with take JSON, geometry.json and mic-channels.json; a
      *                           geometry-<prefix>.json holds the rig of the takes named <prefix>-*, such as
      *                           geometry-p2.json for a second mic position. An optional cases/cases.json
-     *                           indexes verification cases and their takes separately from arrival plots.
+     *                           indexes verification cases and their takes separately from arrival plots. A
+     *                           speaker-spec.txt is the reference of the speaker comparison.
      *
      * @throws \InvalidArgumentException when a directory holds no take JSON
      */
     public function __construct(array $dirs)
     {
         $takes = $contexts = $cases = $offsets = [];
-        $geometryOffset = $micChannels = null;
+        $geometryOffset = $micChannels = $speakerSpec = null;
         foreach ($dirs as $dir) {
             $dir = rtrim($dir, '/');
             $found = 0;
@@ -61,6 +67,9 @@ final class SessionTakes
                     $takes[$name] = $data;
                     ++$found;
                 }
+            }
+            if (null === $speakerSpec && is_file($dir.'/speaker-spec.txt')) {
+                $speakerSpec = Calibration::read($dir.'/speaker-spec.txt');
             }
             if (0 === $found) {
                 throw new \InvalidArgumentException(\sprintf('No take JSON in %s', $dir));
@@ -85,6 +94,7 @@ final class SessionTakes
         $this->geometryOffset = $geometryOffset;
         $this->offsets = $offsets;
         $this->micChannels = $micChannels;
+        $this->speakerSpec = $speakerSpec;
     }
 
     /**

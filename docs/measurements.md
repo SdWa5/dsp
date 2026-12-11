@@ -1013,10 +1013,17 @@ optionally per reference signal), one shot per speaker, named `cmp-<mic>-<n>` or
 ddev exec bin/console sdwa5-dsp:tune take out1 out2 --save=cmp-headset-1
 ```
 
+`App\Tuning\ComparisonRun` plans such a series (mic, then signal, then repeat; numbers continue after existing
+takes); an unattended `tune compare` on top of the tune runner is open in `TODO.md`. On the home notebook the
+headset jack is the capture source Front Mic (`amixer -c PCH cget name='Capture Source'`); set the mic gains with
+`tools/home-rig/mixer.sh <speakers> <mic>`.
+
 The session report's "Speaker comparison" section lists each take's speaker levels at 1 to 4 kHz against the
-take mean. With two speakers in two conditions it ranks them by the RMS deviation from the speaker average,
-1 to 8 kHz; the average per condition cancels the mic's own response (`App\Tuning\SpeakerComparison`). A
-model spec as reference is not implemented yet.
+take mean. With two speakers in two conditions it ranks them by the RMS deviation from the reference, 1 to 8 kHz
+(`App\Tuning\SpeakerComparison`). The reference is the speaker average per condition, which cancels the mic's
+own response. A `speaker-spec.txt` in the take directory ("frequency dB" lines, such as a datasheet curve)
+replaces it, shifted per condition to the speakers' mean level; it keeps the mic's own shape, so it is only true
+with a flat or calibrated mic.
 
 ### Speaker and mic matrix (2026-12-10)
 

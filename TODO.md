@@ -304,10 +304,14 @@ also postponed. Any additional form proven to need a connection belongs here.
 
 ## Automation
 
-- (high priority, owner 2026-12-11) **Speaker comparison mode, rest.** Table and ranking are in the session report
-  since 1.45.0 (`cmp-<mic>[-<signal>]-<n>` takes, see `docs/measurements.md`). Open: a runner that steps through
-  speakers × mics × signals unattended, a model spec as reference where one exists, and a first real run, Bose
-  L/R × headset and notebook mic, three takes each (ca. 45 Minuten).
+- (high priority, owner 2026-12-11) **Speaker comparison, rest.** Plan and naming (`ComparisonRun`) and the spec
+  reference exist since 1.48.0 (`docs/measurements.md`). Open: once `feature/tune-run` is merged, `tune compare`
+  with `--mic <name>[:<capture source>]`, `--signal <name>:level=…`, `--repeats`, executing the planned takes
+  through `src/Tuning/Runner.php` (no second take loop; restore the capture source afterwards); then the first real
+  run, Bose L/R × headset and notebook mic, three takes each.
+  Both tries of 2026-12-11 failed (`files/measurements/2026-12-11-speaker-comparison*/FLAGGED.md`): SNR below
+  5 dB at −15 dBFS, below 1 dB at −13 dBFS with loud mic input, so check Bose power, cable and headset mic first;
+  −13 dBFS is the highest level without digital clipping (ca. 50 Minuten).
 - (proposal) **Device volume and phones beside the level meter.** The Analyzer's "Level to target" (1.39.0) shows
   the mic band level only. Show and log the device volume where it is reported (TV via its API or HDMI-CEC, ALSA
   mixer, DSP gain) and the phone readings once phones are mics (ca. 45 Minuten)

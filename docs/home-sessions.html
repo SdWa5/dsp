@@ -941,7 +941,7 @@
     <h2>10. Speaker comparison</h2>
                 <p class="note">No cmp-* takes in these directories.</p>
         <details class="method"><summary>Method</summary>
-      <p>Takes cmp-&lt;mic&gt;-&lt;n&gt; or cmp-&lt;mic&gt;-&lt;signal&gt;-&lt;n&gt;, one shot per speaker, record with tune take out1 out2 … --save=cmp-headset-1. Per condition (mic, or mic and signal) the 1/12-octave |H| of each speaker is averaged over its takes; the reference is the mean of all speakers in that condition, so the mic&#039;s own response cancels out. A speaker&#039;s score is the RMS from 1000 to 8000 Hz of its deviation, averaged over conditions; a ranking needs 2 speakers and 2 conditions.</p>
+      <p>Takes cmp-&lt;mic&gt;-&lt;n&gt; or cmp-&lt;mic&gt;-&lt;signal&gt;-&lt;n&gt;, one shot per speaker, record with tune take out1 out2 … --save=cmp-headset-1. Per condition (mic, or mic and signal) the 1/12-octave |H| of each speaker is averaged over its takes; the reference is the mean of all speakers in that condition, so the mic&#039;s own response cancels out. A speaker-spec.txt (&quot;frequency dB&quot; lines, such as a datasheet curve) replaces that mean, level-aligned per condition; it keeps the mic&#039;s own shape, so it is only true with a flat or calibrated mic. A speaker&#039;s score is the RMS from 1000 to 8000 Hz of its deviation, averaged over conditions; a ranking needs 2 speakers and 2 conditions.</p>
           </details>
   </div>
 </section>
