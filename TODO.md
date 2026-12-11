@@ -292,6 +292,26 @@ also postponed. Any additional form proven to need a connection belongs here.
 
 ## Automation
 
+- (high, owner 2026-12-11) **Capture and store all context of every take.** Rule: a measurement captures, monitors
+  and persistently stores every possibly relevant influence with full metadata, and the analysis uses it. Found when
+  a −10 dB floor run on 2026-12-11 got a broadband rise above 500 Hz of up to 10 dB (headset 2 to 20 kHz from 66 to
+  76 dB, bass down by the expected 5 to 6 dB), most likely the notebook fans; no take of the last two days logged
+  them. `tune take` writes beside each shot: CPU package temperature and load (sampled during the shot), fan speed
+  where readable (item below), `alsactl` mixer state, amp settings given by flag (Rotel position, TV volume), mic,
+  phone and device positions by geometry key, background level before the shot, start time, and a free note (who
+  is in the room). Session reports plot them over time next to SNR and coherence and flag a take whose context
+  changed. Phone readings (room level) get the same, instead of screenshots in the scratchpad only (ca. 1 Stunde
+  30 Minuten)
+- (proposal) **Clevo NP5x fan speed on Linux.** The home notebook (`NP5x_6x_7x_SNx`) exposes no `fan*_input` in
+  hwmon and no fan cooling device; `coretemp` reads 80 °C package at load 0.6 (2026-12-11). Try `tuxedo-drivers`
+  (Debian or upstream DKMS) or an EC read through `ec_sys`, and read the fan RPM for the item above; until then
+  temperature and load stand in (ca. 30 Minuten)
+- (proposal) **Measurement database on the data model.** Takes, sessions, devices, mics, positions and their context
+  live today as JSON files under `files/measurements/` and fixtures. Store them in a database whose schema comes
+  from the data model item below (shared SdWa5 library), every value with source and uncertainty, so a question
+  such as "which takes ran with the fans high" is one query. Plan with the data model item; migrate the existing
+  archive (ca. 3 Stunden)
+
 - (proposal) Crossover across 4 speaker channels with at least 3 bands (owner, 2026-12-10), e.g. low on the Bose
   pair, mid and high on further drivers, measured 3 times each with `check`, `align` and `phase` between
   neighbouring bands. The home rig cannot do it: the ALC256 plays one stereo pair, and the headphone jack and the

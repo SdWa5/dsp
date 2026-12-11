@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Docs: home rig walls (brick behind the speakers, double window, door) and the wooden floor.
 - TODO: excitation variety and length (high priority), room level for the neighbours, phones as mics,
   data model extensions, device page with QR pairing (proposals).
+- TODO: capture and store all take context (high), Clevo fan speed, measurement database (proposals).
 
 ## [1.37.0] - 2026-12-10
 
