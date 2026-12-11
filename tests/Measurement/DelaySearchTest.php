@@ -16,7 +16,10 @@ final class DelaySearchTest extends TestCase
             $reference = \array_slice($signal, \count($signal) - $length);
             $mic = \array_slice($signal, \count($signal) - DelaySearch::SPAN - $delay, DelaySearch::SPAN);
 
-            self::assertSame(['delay' => $delay, 'polarity' => 1], DelaySearch::find($mic, $reference), (string) $delay);
+            $found = DelaySearch::find($mic, $reference);
+            self::assertNotNull($found);
+            self::assertSame([$delay, 1], [$found['delay'], $found['polarity']], (string) $delay);
+            self::assertEqualsWithDelta($delay, $found['fine'], 0.05, (string) $delay);
         }
     }
 
@@ -26,7 +29,27 @@ final class DelaySearchTest extends TestCase
         $reference = self::noise($length);
         $mic = array_map(static fn (float $v): float => -0.5 * $v, \array_slice($reference, $length - DelaySearch::SPAN - 300, DelaySearch::SPAN));
 
-        self::assertSame(['delay' => 300, 'polarity' => -1], DelaySearch::find($mic, $reference));
+        $found = DelaySearch::find($mic, $reference);
+        self::assertNotNull($found);
+        self::assertSame([300, -1], [$found['delay'], $found['polarity']]);
+        self::assertEqualsWithDelta(300.0, $found['fine'], 0.05);
+    }
+
+    public function testInterpolatesAHalfFrameDelay(): void
+    {
+        $length = DelaySearch::SPAN + DelaySearch::RANGE;
+        $signal = self::noise($length + 1000);
+        $reference = \array_slice($signal, \count($signal) - $length);
+        // The mean of two neighbouring frames is the signal 0.5 frames later, as a lowpass
+        $mic = [];
+        for ($t = \count($signal) - DelaySearch::SPAN - 200; \count($mic) < DelaySearch::SPAN; ++$t) {
+            $mic[] = 0.5 * ($signal[$t] + $signal[$t - 1]);
+        }
+
+        $found = DelaySearch::find($mic, $reference);
+
+        self::assertNotNull($found);
+        self::assertEqualsWithDelta(200.5, $found['fine'], 0.1);
     }
 
     public function testSilenceAndWrongLengthsFindNothing(): void

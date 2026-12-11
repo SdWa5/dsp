@@ -462,8 +462,10 @@ Every fourth frame the worker searches the delay (`DelaySearch`), independent of
 correlation of the newest 16384 mic frames against the newest 32768 reference frames. The frames between show the
 last result of the same take and reference. Find delay takes that delay and sends it with every poll; the server
 works as a delay line and reads the reference window that many frames earlier than the mic window. Both windows
-then hold the same content at any FFT size, and the phase shows what is left after the time of flight. A mic
-earlier than its reference is not searched.
+then hold the same content at any FFT size, and the phase shows what is left after the time of flight. A parabola
+through the correlation peak and its neighbours gives the delay to a fraction of a frame (`delay_fine` in the
+frame); the delay line removes the whole frames and the browser the rest from the phase (`removeFraction()`), so
+no half frame, 37.5° at 10 kHz, stays in it. A mic earlier than its reference is not searched.
 
 | Search range | Delay | Distance at 343 m/s |
 |---|---|---|
@@ -494,7 +496,7 @@ follows their published feature sets and is not measured here. Open rows are TOD
 | Transfer function, coherence | Averaged cross spectrum (H1), coherence per band | Sxy, Sxx, Syy averaged in the browser | done (1.31.0) |
 | Delay compensation | Reference delay line; delay search separate from the display FFT | Delay line; search over 0 to 341 ms every fourth frame | done (1.37.0) |
 | Delay tracking | Repeated search, optionally applied by itself | Applied on Find delay | open |
-| Delay resolution | Fractional samples | Whole samples, 20.8 µs at 48 kHz | open |
+| Delay resolution | Fractional samples | Parabolic peak interpolation, the fraction removed from the phase | done (1.52.0) |
 | Time windows | Multi-time-window: long windows low, short windows high | One window for all bands | open |
 | Impulse response | Live impulse response and ETC view | none | open |
 | Coherence blanking | Magnitude hidden below a coherence threshold | magnitude and phase hidden below a set coherence, off by default | done (1.51.0) |

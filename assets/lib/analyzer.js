@@ -134,6 +134,21 @@ export function blank(values, coherence, threshold) {
     return values.map((v, i) => (coherence[i] < threshold ? null : v));
 }
 
+/**
+ * The phase without a residual delay of a fraction of a sample: the board's delay line removes whole samples, and
+ * the parabolic peak of the delay search leaves up to half a sample, 37.5° at 10 kHz. Adds 360·f·fraction/rate
+ * degrees and wraps to −180…180.
+ */
+export function removeFraction(phase, freqs, fraction, rate = 48000) {
+    if (!phase || !fraction) {
+        return phase;
+    }
+    return phase.map((p, i) => {
+        const shifted = p + (360 * freqs[i] * fraction) / rate;
+        return shifted - 360 * Math.round(shifted / 360);
+    });
+}
+
 /** Samples to milliseconds at the capture rate. */
 export function delayMs(samples, rate = 48000) {
     return (1000 * samples) / rate;

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Averager, Axes, bandLevel, blank, delayMs, derive, meterReading, takeOptions, ticks } from '../lib/analyzer.js';
+import { Averager, Axes, bandLevel, blank, delayMs, derive, meterReading, removeFraction, takeOptions, ticks } from '../lib/analyzer.js';
 
 const frame = (scale, extra = {}) => ({ freqs: [100, 1000], mic: [scale, scale], ref: [1, 1], re: [-0.5 * 1, -0.5], im: [0, 0], ...extra });
 
@@ -92,4 +92,14 @@ test('coherence blanking nulls values below the threshold and keeps all at 0', (
     assert.deepEqual(blank([1, 2, 3], coherence, 0), [1, 2, 3]);
     assert.deepEqual(blank([1, 2, 3], null, 0.5), [1, 2, 3]);
     assert.equal(blank(null, coherence, 0.5), null);
+});
+
+test('a residual half sample is removed from the phase and wrapped', () => {
+    // Half a sample at 48 kHz is 37.5° at 10 kHz and 90° at 24 kHz
+    const phase = removeFraction([-37.5, 175, 0], [10000, 2400, 100], 0.5);
+    assert.ok(Math.abs(phase[0]) < 1e-9);
+    assert.ok(Math.abs(phase[1] - (175 + 9 - 360)) < 1e-9);
+    assert.ok(Math.abs(phase[2] - 0.375) < 1e-9);
+    assert.deepEqual(removeFraction([10, 20], [100, 200], 0), [10, 20]);
+    assert.equal(removeFraction(null, [100], 0.5), null);
 });

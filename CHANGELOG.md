@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.52.0] - 2026-12-11
+
+### Added
+
+- Analyzer: fractional delay, a parabola through the correlation peak (`DelaySearch` `fine`, frame `delay_fine`);
+  Find delay removes the fraction from the phase in the browser (`removeFraction()`); delays shown to 1 µs.
+
 ## [1.51.0] - 2026-12-11
 
 ### Added

@@ -8,7 +8,8 @@ namespace App\Measurement;
  * A linear cross correlation of the newest SPAN mic frames against the newest SPAN + RANGE reference frames,
  * through one FFT of length L = SPAN + RANGE with the mic zero-padded: c = IFFT(conj(FFT(m)) · FFT(r)) gives
  * c[j] = Σ m[t]·r[t + j] without wrap-around for j in 0..RANGE. The peak j gives the delay RANGE − j, its sign the
- * polarity. The range is 0 to 16384 frames, 341 ms or 117 m at 48 kHz and 343 m/s; a mic earlier than its
+ * polarity, and a parabola through the peak and its neighbours the fraction of a frame (fine): whole frames alone
+ * leave up to 37.5° phase error at 10 kHz. The range is 0 to 16384 frames, 341 ms or 117 m at 48 kHz and 343 m/s; a mic earlier than its
  * reference is physically impossible with a loopback or the played file and is not searched.
  */
 final class DelaySearch
@@ -24,7 +25,7 @@ final class DelaySearch
      * @param list<float> $mic       SPAN samples, the newest mic frames
      * @param list<float> $reference SPAN + RANGE samples ending at the same frame
      *
-     * @return array{delay: int, polarity: int}|null null for wrong lengths or silence
+     * @return array{delay: int, polarity: int, fine: float}|null null for wrong lengths or silence
      */
     public static function find(array $mic, array $reference): ?array
     {
@@ -51,6 +52,24 @@ final class DelaySearch
             return null;
         }
 
-        return ['delay' => self::RANGE - $peak, 'polarity' => $c[$peak] < 0 ? -1 : 1];
+        $polarity = $c[$peak] < 0 ? -1 : 1;
+
+        return ['delay' => self::RANGE - $peak, 'polarity' => $polarity, 'fine' => round(self::RANGE - $peak - self::vertex($c, $peak, $polarity), 3)];
+    }
+
+    /**
+     * The offset −0.5…0.5 of a parabola's vertex through the peak and its neighbours, 0 at the range's edges.
+     *
+     * @param list<float> $c
+     */
+    private static function vertex(array $c, int $peak, int $polarity): float
+    {
+        if (!isset($c[$peak - 1], $c[$peak + 1]) || self::RANGE === $peak) {
+            return 0.0;
+        }
+        [$left, $centre, $right] = [$polarity * $c[$peak - 1], $polarity * $c[$peak], $polarity * $c[$peak + 1]];
+        $curve = $left - 2 * $centre + $right;
+
+        return $curve < 0 ? max(-0.5, min(0.5, 0.5 * ($left - $right) / $curve)) : 0.0;
     }
 }

@@ -2,7 +2,7 @@ import { t } from '../lib/i18n.js';
 import { Controller } from '@hotwired/stimulus';
 import { api } from '../lib/device.js';
 import { prepare } from '../lib/eq.js';
-import { Averager, Axes, bandLevel, blank, delayMs, derive, meterReading, takeOptions, ticks } from '../lib/analyzer.js';
+import { Averager, Axes, bandLevel, blank, delayMs, derive, meterReading, removeFraction, takeOptions, ticks } from '../lib/analyzer.js';
 
 const TRACES = [
     ['mic', 'mic', '#ffee58', 'magnitude'],
@@ -28,8 +28,11 @@ export default class extends Controller {
         this.averager = new Averager();
         this.curves = null;
         this.delaySamples = 0;
+        // The part of the found delay below one sample, removed from the phase in the browser
+        this.fraction = 0;
         this.origin = null;
         this.lastDelay = null;
+        this.lastFine = null;
         this.configure();
         this.resize = new ResizeObserver(() => this.draw());
         this.resize.observe(this.magnitudeTarget);
@@ -163,12 +166,14 @@ export default class extends Controller {
     findDelay() {
         if (null !== this.lastDelay) {
             this.delaySamples = this.lastDelay;
+            this.fraction = null === this.lastFine ? 0 : this.lastFine - this.lastDelay;
             this.averager.reset();
         }
     }
 
     zeroDelay() {
         this.delaySamples = 0;
+        this.fraction = 0;
         this.averager.reset();
     }
 
@@ -226,9 +231,11 @@ export default class extends Controller {
                 this.seq = data.frame.seq;
                 const average = this.averager.add(data.frame);
                 this.curves = derive(average);
+                this.curves.phase = removeFraction(this.curves.phase, this.curves.freqs, this.fraction);
                 this.spread = this.averager.spread;
                 this.meter(average);
                 this.lastDelay = data.frame.delay;
+                this.lastFine = data.frame.delay_fine ?? null;
                 this.say((data.frame.following ? `${t("Following take")} · ` : '') + this.text(data.frame));
                 this.startButtonTarget.disabled = true;
                 this.draw();
@@ -263,8 +270,8 @@ export default class extends Controller {
         const parts = [t("RMS %rms% dBFS", { rms: frame.rms }), t("FFT %ms% ms on the board", { ms: frame.compute_ms })];
         if (null !== frame.delay) {
             parts.push(t("Delay found %found% ms, removed %removed% ms, polarity %polarity%", {
-                found: delayMs(frame.delay).toFixed(2),
-                removed: delayMs(this.delaySamples).toFixed(2),
+                found: delayMs(frame.delay_fine ?? frame.delay).toFixed(3),
+                removed: delayMs(this.delaySamples + this.fraction).toFixed(3),
                 polarity: frame.polarity > 0 ? '+' : '−',
             }));
         }

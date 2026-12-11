@@ -44,7 +44,7 @@ class Analyzer
     private const TERM = 15;
     private const KILL = 9;
 
-    /** @var array{origin: string, delay: int, polarity: int}|null the last delay search of this worker */
+    /** @var array{origin: string, delay: int, polarity: int, fine: float}|null the last delay search of this worker */
     private ?array $search = null;
 
     /**
@@ -335,6 +335,7 @@ class Analyzer
         $frame = AnalyzerFrame::compute($mic, $reference, $settings['size'], $settings['window'], $settings['per_octave'], $tail['rate']);
         $frame += [
             'delay' => $search['delay'] ?? null,
+            'delay_fine' => $search['fine'] ?? null,
             'polarity' => $search['polarity'] ?? null,
             'seq' => $seq,
             'settings' => $settings,
