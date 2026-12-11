@@ -105,6 +105,8 @@ editor:
         mic: Mikrofon an Eingang
         reference: Referenzeingang
         reference_hint: "leer: nur Spektrum"
+        second: Zweites Mikro
+        second_hint: "leer: keins"
         follow: Messungen folgen
         start: Starten
         stop: Stoppen
@@ -149,6 +151,7 @@ editor:
             source: "Welches Mikrofon die Karte aufnimmt: intern, Headset oder vorne. Gilt für die ganze Karte, Messungen darauf hören dieselbe Quelle."
             device: "Das ALSA-Aufnahmegerät des Analyzers. Eine Messung auf demselben Interface übernimmt es, der Analyzer folgt dann dieser Messung."
             mic: "Eingangsnummer des Messmikrofons, ab 1."
+            second: "Eingang eines zweiten Mikros derselben Aufnahme, gestrichelt mit eigenen Kurven gegen dieselbe Referenz und die entfernte Verzögerung des ersten Mikros, sodass seine Phase seinen Laufzeitunterschied zeigt. Start nimmt diesen Eingang mit auf; eine verfolgte Messung zeigt ihn, wenn sie ihn aufgenommen hat."
             reference: "Eingang mit dem abgespielten Signal, z. B. ein Loopback des Ausgangs. Leer lassen für nur das Mikrofonspektrum. Beim Mitlesen einer Laptop-Rig-Messung ist das abgespielte Signal die Referenz."
             start: "Startet die Aufnahme auf dem Board für höchstens 10 Minuten. Setzt auch nach einer verfolgten Messung fort."
             stop: "Stoppt die Aufnahme des Analyzers und seinen Worker."

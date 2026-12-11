@@ -489,6 +489,12 @@ the transfer function, as in Smaart; mic, reference and cross spectrum of a band
 phase and coherence stay consistent. The worker runs one FFT per distinct window, ca. twice the cost of the FFT
 size alone.
 
+"Second mic" (poll `second=<input>`, start `"second"`) adds the curves of another input of the same capture, drawn
+dashed in each trace's colour: its spectrum and its transfer against the same reference window, with the first mic's
+removed delay, so its phase shows its arrival difference to the first. Start records that input too; a followed
+take shows it when it recorded it, else the status line says which input is missing. It costs the worker a second
+frame computation, without the impulse response.
+
 | Search range | Delay | Distance at 343 m/s |
 |---|---|---|
 | 0 to 16384 frames at 48 kHz | 0 to 341 ms | 0 to 117 m |
@@ -523,7 +529,7 @@ follows their published feature sets and is not measured here. Open rows are TOD
 | Impulse response | Live impulse response and ETC view | IR and ETC from the averaged H1, 42.7 ms, on request | done (1.54.0) |
 | Coherence blanking | Magnitude hidden below a coherence threshold | magnitude and phase hidden below a set coherence, off by default | done (1.51.0) |
 | Spectrograph | RTA over time | 120 frames of the mic spectrum, viridis over the level range | done (1.55.0) |
-| Several measurements | Several mic/reference pairs, stored traces as overlays | One pair, no overlays | open |
+| Several measurements | Several mic/reference pairs, stored traces as overlays | Two mics against one reference (1.59.0), no overlays | partly |
 
 ### Level to target
 

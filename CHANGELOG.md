@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.59.0] - 2026-12-11
+
+### Added
+
+- Realtime analyzer: a second mic of the same capture with its own curves, dashed, against the same reference and
+  removed delay (`second` in start and poll, `Analyzer::second()`); start records its input too.
+
 ## [1.58.0] - 2026-12-11
 
 ### Changed

@@ -38,7 +38,7 @@ final class AnalyzerController
     }
 
     /**
-     * {"device": "plughw:…", "mic": 1, "reference": 6 or null, "seconds": 600}.
+     * {"device": "plughw:…", "mic": 1, "reference": 6 or null, "seconds": 600, "second": 2 or null}.
      */
     #[Route('/start', methods: ['POST'])]
     public function start(Request $request): JsonResponse
@@ -53,6 +53,7 @@ final class AnalyzerController
                 $body['mic'],
                 $body['reference'] ?? null,
                 \is_int($body['seconds'] ?? null) ? $body['seconds'] : Analyzer::MAX_SECONDS,
+                \is_int($body['second'] ?? null) ? $body['second'] : null,
             ));
         } catch (\InvalidArgumentException $e) {
             return new JsonResponse(['error' => $e->getMessage()], 400);
@@ -146,6 +147,7 @@ final class AnalyzerController
                 (float) $query->getString('interval', '0.5'),
                 $query->getBoolean('impulse'),
                 $query->getBoolean('mtw'),
+                $query->getInt('second'),
             ), 'status' => $this->analyzer->status()]);
         } catch (\InvalidArgumentException $e) {
             return new JsonResponse(['error' => $e->getMessage()], 400);

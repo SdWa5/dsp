@@ -4,6 +4,7 @@ namespace App\Tests\Measurement;
 
 use App\Measurement\Analyzer;
 use App\Measurement\DelaySearch;
+use App\Measurement\WavReader;
 use App\Measurement\WavWriter;
 use PHPUnit\Framework\TestCase;
 
@@ -139,6 +140,39 @@ final class AnalyzerTest extends TestCase
         self::assertIsArray($with['ir']);
         self::assertTrue($with['settings']['impulse']);
         self::assertLessThan(8192, \strlen((string) json_encode($without)), 'a frame without the impulse response stays under 8 kB');
+    }
+
+    /**
+     * The second mic gets its own curves from the same capture against the same reference: half the level reads
+     * 6 dB lower in its transfer; an input the take lacks gives an error of its own, the shown mic none.
+     */
+    public function testTheSecondMicHasItsOwnCurves(): void
+    {
+        $this->playedTake(100);
+        $mic = WavReader::parse((string) file_get_contents($this->directory.'/take.wav'), 1)['samples'];
+        WavWriter::write($this->directory.'/take.wav', [$mic, array_map(static fn (float $s): float => $s / 2, $mic)]);
+        $this->state(1, 3);
+        $analyzer = new Analyzer($this->directory);
+        $analyzer->follow($this->directory.'/take.wav');
+
+        file_put_contents($this->directory.'/settings.json', json_encode(['size' => 8192, 'delay' => 100, 'second' => 2]));
+        $frame = $analyzer->step();
+        file_put_contents($this->directory.'/settings.json', json_encode(['size' => 8192, 'delay' => 100, 'second' => 4]));
+        $missing = $analyzer->step(2);
+        file_put_contents($this->directory.'/settings.json', json_encode(['size' => 8192, 'delay' => 100]));
+        $none = $analyzer->step(3);
+
+        self::assertIsArray($frame);
+        self::assertSame(2, $frame['second']['input']);
+        $band = array_search(1000.0, array_map(static fn (float $f): float => round($f, -2), $frame['freqs']), true);
+        self::assertIsInt($band);
+        $gain = static fn (array $f): float => 10 * log10(($f['re'][$band] ** 2 + $f['im'][$band] ** 2) / $f['ref'][$band] ** 2);
+        self::assertEqualsWithDelta($gain($frame) - 6.02, $gain($frame['second']), 0.1);
+        self::assertGreaterThan(0.95, min([1.0, ...self::coherence($frame['second'])]));
+        self::assertIsArray($missing);
+        self::assertSame(['input' => 4, 'error' => 'This take records no input 4.'], $missing['second']);
+        self::assertIsArray($none);
+        self::assertNull($none['second']);
     }
 
     public function testTheDelayLineAlignsALongDelayAtASmallFftSize(): void

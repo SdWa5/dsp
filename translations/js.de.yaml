@@ -365,5 +365,6 @@
 "Take ended. The analyzer goes on %gap% s after the last measurement.": "Messung beendet. Der Analyzer macht %gap% s nach der letzten Messung weiter."
 "input": "Eingang"
 "Reference: played signal": "Referenz: abgespieltes Signal"
+"Second mic: input %input% dashed": "Zweites Mikro: Eingang %input% gestrichelt"
 "Measuring: keep quiet (%n% capture)": "Messung läuft: bitte ruhig sein (%n% Aufnahme)"
 "No measurement running": "Keine Messung"

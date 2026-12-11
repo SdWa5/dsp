@@ -47,7 +47,6 @@ the RTA and the live transfer magnitude, phase, coherence, delay finder and pola
 priority next to the scientific approach: the practice of professional tools such as Smaart and SysTune; the gap
 table is [Professional baseline](docs/automation.md#professional-baseline). Still open:
 
-- Per-mic traces of the two-mic capture: a second mic input and its own curves (ca. 1 Stunde)
 - Stored takes, predictions and target curves as overlays, chosen in the view (ca. 2 Stunden)
 - The analyzer inside the tuning wizard, with the wizard's capture, mic and reference copied, instead of the link
   to the tab (ca. 45 Minuten)

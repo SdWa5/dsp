@@ -60,10 +60,13 @@ class Analyzer
      *
      * @return array<string, mixed> the status
      */
-    public function start(string $device, int $mic, ?int $reference, int $seconds = self::MAX_SECONDS): array
+    public function start(string $device, int $mic, ?int $reference, int $seconds = self::MAX_SECONDS, ?int $second = null): array
     {
         if ($mic < 1 || $mic > 32 || (null !== $reference && ($reference < 1 || $reference > 32 || $reference === $mic))) {
             throw new \InvalidArgumentException('Mic and reference are different inputs from 1 to 32.');
+        }
+        if (null !== $second && ($second < 1 || $second > 32 || $second === $mic || $second === $reference)) {
+            throw new \InvalidArgumentException('The second mic is an input from 1 to 32 other than mic and reference.');
         }
         $seconds = max(10, min(self::MAX_SECONDS, $seconds));
         $this->stop();
@@ -72,7 +75,8 @@ class Analyzer
         }
         @unlink($this->wav());
         @unlink($this->path('frame.json'));
-        $channels = max($mic, $reference ?? 0);
+        // The second mic is only read from the capture, so the capture has to record its input too
+        $channels = max($mic, $reference ?? 0, $second ?? 0);
         $pid = self::detach((new Recorder($device, $channels))->command($seconds, $this->wav()));
         if (null === $pid) {
             throw new \RuntimeException(\sprintf('arecord did not start on "%s".', $device));
@@ -80,7 +84,7 @@ class Analyzer
         self::write($this->path('state.json'), [
             'pid' => $pid, 'worker' => null, 'device' => $device, 'channels' => max(2, $channels), 'mic' => $mic,
             'reference' => $reference, 'started' => time(), 'seconds' => $seconds, 'source' => null,
-            'own' => ['device' => $device, 'mic' => $mic, 'reference' => $reference, 'seconds' => $seconds], 'takes' => [], 'selected' => null,
+            'own' => ['device' => $device, 'mic' => $mic, 'reference' => $reference, 'seconds' => $seconds, 'second' => $second], 'takes' => [], 'selected' => null,
         ]);
         $this->spawnWorker();
 
@@ -267,12 +271,12 @@ class Analyzer
      *
      * @return array<string, mixed>|null
      */
-    public function frame(int $size, string $window, int $perOctave, int $delay, float $interval = 0.5, bool $impulse = false, bool $mtw = false): ?array
+    public function frame(int $size, string $window, int $perOctave, int $delay, float $interval = 0.5, bool $impulse = false, bool $mtw = false, int $second = 0): ?array
     {
         if (null === $this->state()) {
             throw new \RuntimeException('The analyzer is not running.');
         }
-        $settings = self::settings(['size' => $size, 'window' => $window, 'per_octave' => $perOctave, 'delay' => $delay, 'interval' => $interval, 'impulse' => $impulse, 'mtw' => $mtw]);
+        $settings = self::settings(['size' => $size, 'window' => $window, 'per_octave' => $perOctave, 'delay' => $delay, 'interval' => $interval, 'impulse' => $impulse, 'mtw' => $mtw, 'second' => $second]);
         if ($settings !== $this->readJson('settings.json')) {
             self::write($this->path('settings.json'), $settings);
         }
@@ -280,6 +284,35 @@ class Analyzer
         $status = $this->status();
 
         return null === $frame ? null : ['running' => $status['running'], 'following' => $status['following'], 'ended' => $status['ended']] + $frame;
+    }
+
+    /**
+     * The frame of the second mic, null when none is asked or it is the shown mic or reference: the same window of
+     * the same capture against the same reference window, so the removed delay is the first mic's and the phase
+     * shows the second mic's arrival difference. No impulse response.
+     *
+     * @param array<string, mixed> $settings
+     * @param array<string, mixed> $state
+     * @param list<float>|null     $reference
+     *
+     * @return array<string, mixed>|null
+     */
+    private function second(array $settings, array $state, string $file, int $end, int $length, ?array $reference, int $rate): ?array
+    {
+        $input = $settings['second'];
+        if (0 === $input || $input === $state['mic'] || $input === $state['reference']) {
+            return null;
+        }
+        try {
+            $read = WavTail::range($file, $end - $length, $length, [$input]);
+        } catch (\InvalidArgumentException) {
+            $read = null;
+        }
+        if (null === $read || \count($read['samples']) !== $length) {
+            return ['input' => $input, 'error' => \sprintf('This take records no input %d.', $input)];
+        }
+
+        return ['input' => $input] + AnalyzerFrame::compute($read['samples'], $reference, $settings['size'], $settings['window'], $settings['per_octave'], $rate, false, $settings['mtw']);
     }
 
     /**
@@ -333,6 +366,7 @@ class Analyzer
         }
         $search = null !== $this->search && $origin === $this->search['origin'] ? $this->search : null;
         $frame = AnalyzerFrame::compute($mic, $reference, $settings['size'], $settings['window'], $settings['per_octave'], $tail['rate'], $settings['impulse'], $settings['mtw']);
+        $frame['second'] = $this->second($settings, $state, $file, $end, \count($mic), $reference, $tail['rate']);
         $frame += [
             'delay' => $search['delay'] ?? null,
             'delay_fine' => $search['fine'] ?? null,
@@ -408,7 +442,11 @@ class Analyzer
             'interval' => is_numeric($values['interval'] ?? null) ? (float) $values['interval'] : 0.5,
             'impulse' => true === ($values['impulse'] ?? null),
             'mtw' => true === ($values['mtw'] ?? null),
+            'second' => \is_int($values['second'] ?? null) ? $values['second'] : 0,
         ];
+        if ($settings['second'] < 0 || $settings['second'] > 32) {
+            throw new \InvalidArgumentException('The second mic is an input from 1 to 32, or 0 for none.');
+        }
         if (!\in_array($settings['size'], AnalyzerFrame::SIZES, true)) {
             throw new \InvalidArgumentException(\sprintf('The FFT size must be one of %s.', implode(', ', AnalyzerFrame::SIZES)));
         }
@@ -436,7 +474,7 @@ class Analyzer
         $own = $state['own'];
         @unlink($this->wav());
         @unlink($this->path('frame.json'));
-        $channels = max($own['mic'], $own['reference'] ?? 0);
+        $channels = max($own['mic'], $own['reference'] ?? 0, $own['second'] ?? 0);
         $pid = self::detach((new Recorder($own['device'], $channels))->command($own['seconds'], $this->wav()));
         if (null === $pid) {
             return false;

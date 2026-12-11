@@ -106,6 +106,8 @@ editor:
         mic: Mic on input
         reference: Reference input
         reference_hint: "empty: spectrum only"
+        second: Second mic
+        second_hint: "empty: none"
         follow: Follow measurements
         start: Start
         stop: Stop
@@ -150,6 +152,7 @@ editor:
             source: "Which mic the card records: internal, headset or front. A setting of the whole card, so measurements on it hear the same source."
             device: "The ALSA capture device the analyzer records from. A measurement on the same interface takes it over and the analyzer follows that take."
             mic: "Input number of the measurement mic, from 1."
+            second: "Input of a second mic of the same capture, drawn dashed with its own curves against the same reference and the first mic's removed delay, so its phase shows its arrival difference. Start records this input too; a followed take shows it when it recorded it."
             reference: "Input that carries the played signal, e.g. a loopback of the output. Leave empty for the mic spectrum only. While following a laptop-rig take, the played signal is the reference."
             start: "Start recording on the board for at most 10 minutes. Also resumes after a followed measurement ended."
             stop: "Stop the analyzer's recording and its worker."

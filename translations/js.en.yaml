@@ -365,5 +365,6 @@
 "Take ended. The analyzer goes on %gap% s after the last measurement.": "Take ended. The analyzer goes on %gap% s after the last measurement."
 "input": "input"
 "Reference: played signal": "Reference: played signal"
+"Second mic: input %input% dashed": "Second mic: input %input% dashed"
 "Measuring: keep quiet (%n% capture)": "Measuring: keep quiet (%n% capture)"
 "No measurement running": "No measurement running"

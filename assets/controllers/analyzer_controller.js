@@ -26,8 +26,11 @@ export default class extends Controller {
 
     connect() {
         this.averager = new Averager();
+        // The second mic's frames, averaged the same way
+        this.secondAverager = new Averager();
         this.spectrogram = new Spectrogram();
         this.curves = null;
+        this.secondCurves = null;
         this.delaySamples = 0;
         // The part of the found delay below one sample, removed from the phase in the browser
         this.fraction = 0;
@@ -38,6 +41,17 @@ export default class extends Controller {
         this.resize = new ResizeObserver(() => this.draw());
         this.resize.observe(this.magnitudeTarget);
         this.load();
+    }
+
+    resetAverages() {
+        this.averager.reset();
+        this.secondAverager.reset();
+        this.secondCurves = null;
+    }
+
+    /** The second mic's input from the capture form, 0 for none. */
+    secondInput() {
+        return Number(this.captureTarget.elements.second?.value) || 0;
     }
 
     disconnect() {
@@ -96,8 +110,9 @@ export default class extends Controller {
                 device: form.device.value,
                 mic: Number(form.mic.value),
                 reference: '' === form.reference.value ? null : Number(form.reference.value),
+                second: this.secondInput() || null,
             });
-            this.averager.reset();
+            this.resetAverages();
             this.running(true);
         } catch (error) {
             this.say(error.message);
@@ -118,7 +133,7 @@ export default class extends Controller {
         const split = value.indexOf(':');
         try {
             this.showTakes(await api('analyzer/select', { source: value.slice(split + 1), mic: Number(value.slice(0, split)) }));
-            this.averager.reset();
+            this.resetAverages();
         } catch (error) {
             this.say(error.message);
         }
@@ -149,7 +164,7 @@ export default class extends Controller {
             const data = await api('analyzer', undefined, 'GET');
             if (data.running && !this.active) {
                 this.showTakes(data);
-                this.averager.reset();
+                this.resetAverages();
                 this.running(true);
                 return;
             }
@@ -168,7 +183,7 @@ export default class extends Controller {
         if (null !== this.lastDelay) {
             this.delaySamples = this.lastDelay;
             this.fraction = null === this.lastFine ? 0 : this.lastFine - this.lastDelay;
-            this.averager.reset();
+            this.resetAverages();
         }
     }
 
@@ -181,14 +196,14 @@ export default class extends Controller {
         this.fraction = next.fraction;
         if (next.reset) {
             this.delaySamples = next.delay;
-            this.averager.reset();
+            this.resetAverages();
         }
     }
 
     zeroDelay() {
         this.delaySamples = 0;
         this.fraction = 0;
-        this.averager.reset();
+        this.resetAverages();
     }
 
     noop(event) {
@@ -209,10 +224,12 @@ export default class extends Controller {
             mtw: f.mtw.checked,
             traces: new Set(TRACES.map(([key]) => key).filter((key) => f[`trace_${key}`].checked)),
         };
-        Object.assign(this.averager, { mode: f.mode.value, alpha: Number(f.alpha.value), count: Number(f.count.value) });
+        for (const averager of [this.averager, this.secondAverager]) {
+            Object.assign(averager, { mode: f.mode.value, alpha: Number(f.alpha.value), count: Number(f.count.value) });
+        }
         if (fft !== this.fft) {
             this.fft = fft;
-            this.averager.reset();
+            this.resetAverages();
         }
         this.draw();
     }
@@ -233,7 +250,7 @@ export default class extends Controller {
         }
         const s = this.settings;
         try {
-            const data = await api(`analyzer/frame?size=${s.size}&window=${s.window}&per_octave=${s.perOctave}&delay=${this.delaySamples}&interval=${s.interval / 1000}&impulse=${'off' === s.impulse ? 0 : 1}&mtw=${s.mtw ? 1 : 0}`, undefined, 'GET');
+            const data = await api(`analyzer/frame?size=${s.size}&window=${s.window}&per_octave=${s.perOctave}&delay=${this.delaySamples}&interval=${s.interval / 1000}&impulse=${'off' === s.impulse ? 0 : 1}&mtw=${s.mtw ? 1 : 0}&second=${this.secondInput()}`, undefined, 'GET');
             const origin = data.frame ? `${data.frame.source}|${data.frame.reference_source}` : this.origin;
             if (origin !== this.origin) {
                 // aplay starts each take at another offset: a delay found before does not apply
@@ -243,7 +260,7 @@ export default class extends Controller {
             if (data.frame?.error) {
                 // A followed take that lacks the analyzer's inputs
                 this.say(data.frame.error);
-            } else if (data.frame && current(data.frame, s, this.delaySamples) && data.frame.seq !== this.seq) {
+            } else if (data.frame && current(data.frame, s, this.delaySamples, this.secondInput()) && data.frame.seq !== this.seq) {
                 // The worker computes once per interval for every browser: skip a frame seen before or of older settings
                 this.seq = data.frame.seq;
                 const average = this.averager.add(data.frame);
@@ -253,6 +270,7 @@ export default class extends Controller {
                 this.response = impulse(average);
                 this.curves.phase = removeFraction(this.curves.phase, this.curves.freqs, this.fraction);
                 this.spread = this.averager.spread;
+                this.addSecond(data.frame.second);
                 this.meter(average);
                 this.lastDelay = data.frame.delay;
                 this.lastFine = data.frame.delay_fine ?? null;
@@ -287,6 +305,18 @@ export default class extends Controller {
         this.timer = setTimeout(() => this.poll(), this.settings.interval);
     }
 
+    /** Averages the second mic's frame, or forgets its curves when none came. */
+    addSecond(second) {
+        if (!second || second.error) {
+            this.secondAverager.reset();
+            this.secondCurves = null;
+            return;
+        }
+        this.secondCurves = derive(this.secondAverager.add(second));
+        this.secondCurves.input = second.input;
+        this.secondCurves.phase = removeFraction(this.secondCurves.phase, this.secondCurves.freqs, this.fraction);
+    }
+
     text(frame) {
         const parts = [t("RMS %rms% dBFS", { rms: frame.rms }), t("FFT %ms% ms on the board", { ms: frame.compute_ms })];
         if (null !== frame.delay) {
@@ -298,6 +328,9 @@ export default class extends Controller {
         }
         if ('played' === frame.reference_source) {
             parts.push(t("Reference: played signal"));
+        }
+        if (frame.second?.error) {
+            parts.push(frame.second.error);
         }
         return parts.join(' · ');
     }
@@ -365,35 +398,28 @@ export default class extends Controller {
                 [...upper, ...lower].forEach(([x, y], n) => (n ? g.lineTo(x, y) : g.moveTo(x, y)));
                 g.fill();
             }
-            g.strokeStyle = color;
-            g.lineWidth = 'phase' === field ? 1 : 2;
-            g.beginPath();
-            let pen = false;
-            this.curves.freqs.forEach((f, i) => {
-                if (!visible(f) || null === values[i]) {
-                    // A blanked point lifts the pen, so no line bridges the gap
-                    pen = false;
-                    return;
-                }
-                const [x, y] = [axes.x(f), axes.y(map(values[i]))];
-                if ('phase' === field) {
-                    // No line across a wrap from +180 to −180
-                    const jump = i > 0 && null !== values[i - 1] && Math.abs(values[i] - values[i - 1]) > 180;
-                    jump || !pen ? g.moveTo(x, y) : g.lineTo(x, y);
-                } else {
-                    pen ? g.lineTo(x, y) : g.moveTo(x, y);
-                }
-                pen = true;
-            });
-            g.stroke();
+            stroke(g, this.curves.freqs, values, { axes, map, visible, field, color, dash: [] });
+            const second = this.secondCurves;
+            const secondValues = ['magnitude', 'phase'].includes(field) ? blank(second?.[field], second?.coherence, s.blank) : second?.[field];
+            if (secondValues && 'ref' !== key) {
+                // The second mic: same colour, dashed, no spread
+                stroke(g, second.freqs, secondValues, { axes, map, visible, field, color, dash: [6, 4] });
+            }
             shown.push([key, color]);
         }
-        this.legendTarget.replaceChildren(...shown.map(([key, color]) => {
+        const items = shown.map(([key, color]) => {
             const item = document.createElement('li');
             item.textContent = this.element.querySelector(`input[name="trace_${key}"]`)?.parentElement?.textContent.trim() ?? key;
             item.style.setProperty('--c', color);
             return item;
-        }));
+        });
+        if (this.secondCurves) {
+            const item = document.createElement('li');
+            item.textContent = t("Second mic: input %input% dashed", { input: this.secondCurves.input });
+            item.classList.add('legend__dashed');
+            items.push(item);
+        }
+        this.legendTarget.replaceChildren(...items);
         this.drawImpulse();
         this.drawSpectrogram();
     }
@@ -498,9 +524,34 @@ export default class extends Controller {
     }
 }
 
-function current(frame, s, delay) {
+function current(frame, s, delay, second) {
     const f = frame.settings;
-    return !f || (f.size === s.size && f.window === s.window && f.per_octave === s.perOctave && f.delay === delay && (f.mtw ?? false) === s.mtw);
+    return !f || (f.size === s.size && f.window === s.window && f.per_octave === s.perOctave && f.delay === delay && (f.mtw ?? false) === s.mtw && (f.second ?? 0) === second);
+}
+
+/** One trace: the pen lifts at blanked points and, for the phase, across a wrap from +180 to −180. */
+function stroke(g, freqs, values, { axes, map, visible, field, color, dash }) {
+    g.strokeStyle = color;
+    g.lineWidth = 'phase' === field ? 1 : 2;
+    g.setLineDash(dash);
+    g.beginPath();
+    let pen = false;
+    freqs.forEach((f, i) => {
+        if (!visible(f) || null === values[i]) {
+            pen = false;
+            return;
+        }
+        const [x, y] = [axes.x(f), axes.y(map(values[i]))];
+        if ('phase' === field) {
+            const jump = i > 0 && null !== values[i - 1] && Math.abs(values[i] - values[i - 1]) > 180;
+            jump || !pen ? g.moveTo(x, y) : g.lineTo(x, y);
+        } else {
+            pen ? g.lineTo(x, y) : g.moveTo(x, y);
+        }
+        pen = true;
+    });
+    g.stroke();
+    g.setLineDash([]);
 }
 
 function niceStep(span) {
