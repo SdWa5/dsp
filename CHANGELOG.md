@@ -13,7 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `tune run`: take series over speaker × mic cells of the laptop codec with fan pacing through `fan-ctl`, a room
   listen before and after each take, and retakes of a take that room noise disturbed (kept as
-  `.DISTURBED-room-noise-<try>`); `MixerCell`, `RoomNoise`, `Runner`.
+  `.DISTURBED-room-noise-<try>`); `MixerCell`, `RoomNoise`, `Runner` (runs any plan of named takes).
 
 ### Changed
 

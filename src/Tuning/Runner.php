@@ -36,43 +36,54 @@ final class Runner
     }
 
     /**
-     * The name of a take: $pattern with {speakers}, {mic} and {seed} filled in.
+     * The takes of every cell and seed, named by $pattern with {speakers}, {mic} and {seed} filled in.
+     *
+     * @param list<array{0: string, 1: string}> $cells speakers and mic, see MixerCell
+     * @param list<int>                         $seeds
+     *
+     * @return list<array{take: string, speakers: string, mic: string, seed: int}>
      */
-    public static function name(string $pattern, string $speakers, string $mic, int $seed): string
+    public static function plan(array $cells, array $seeds, string $pattern): array
     {
-        return strtr($pattern, ['{speakers}' => $speakers, '{mic}' => $mic, '{seed}' => (string) $seed]);
+        $plan = [];
+        foreach ($cells as [$speakers, $mic]) {
+            foreach ($seeds as $seed) {
+                $take = strtr($pattern, ['{speakers}' => $speakers, '{mic}' => $mic, '{seed}' => (string) $seed]);
+                $plan[] = ['take' => $take, 'speakers' => $speakers, 'mic' => $mic, 'seed' => $seed];
+            }
+        }
+
+        return $plan;
     }
 
     /**
-     * @param list<array{0: string, 1: string}>                $cells  speakers and mic, see MixerCell
-     * @param list<int>                                        $seeds
-     * @param array<string, list<array{hz: float, db: float}>> $floors quiet noise per mic; a mic without one takes
-     *                                                                 its first take's readings as the floor
+     * Runs named takes in order; a caller with its own names (e.g. cmp-* takes) passes its own plan.
+     *
+     * @param list<array{take: string, speakers: string, mic: string, seed: int}> $plan   see plan(); the mixer closure gets speakers and mic
+     * @param array<string, list<array{hz: float, db: float}>>                    $floors quiet noise per mic; a mic without one takes
+     *                                                                                    its first take's readings as the floor
      *
      * @return list<array{take: string, state: string, tries: int, excess: array{db: float, hz: float}|null, snr: float|null}>
      *                                                                                                                         state: ok, unseeded, disturbed, dead or exists
      */
-    public function run(array $cells, array $seeds, string $pattern, array $floors, int $settle, int $retries, int $wait): array
+    public function run(array $plan, array $floors, int $settle, int $retries, int $wait): array
     {
         $rows = [];
-        foreach ($cells as [$speakers, $mic]) {
-            foreach ($seeds as $seed) {
-                $name = self::name($pattern, $speakers, $mic, $seed);
-                if (file_exists($this->directory.'/'.$name.'.json')) {
-                    ($this->log)(\sprintf('%s exists, skipped.', $name));
-                    $rows[] = ['take' => $name, 'state' => 'exists', 'tries' => 0, 'excess' => null, 'snr' => null];
-                    continue;
-                }
-                for ($try = 1;; ++$try) {
-                    $row = $this->once($speakers, $mic, $seed, $name, $try, $settle, $floors);
-                    if ('disturbed' !== $row['state'] || $try > $retries) {
-                        break;
-                    }
-                    ($this->log)(\sprintf('%s disturbed (%+.1f dB at %.0f Hz), retake %d of %d in %d s.', $name, $row['excess']['db'] ?? 0.0, $row['excess']['hz'] ?? 0.0, $try, $retries, $wait));
-                    ($this->sleep)($wait);
-                }
-                $rows[] = $row;
+        foreach ($plan as ['take' => $name, 'speakers' => $speakers, 'mic' => $mic, 'seed' => $seed]) {
+            if (file_exists($this->directory.'/'.$name.'.json')) {
+                ($this->log)(\sprintf('%s exists, skipped.', $name));
+                $rows[] = ['take' => $name, 'state' => 'exists', 'tries' => 0, 'excess' => null, 'snr' => null];
+                continue;
             }
+            for ($try = 1;; ++$try) {
+                $row = $this->once($speakers, $mic, $seed, $name, $try, $settle, $floors);
+                if ('disturbed' !== $row['state'] || $try > $retries) {
+                    break;
+                }
+                ($this->log)(\sprintf('%s disturbed (%+.1f dB at %.0f Hz), retake %d of %d in %d s.', $name, $row['excess']['db'] ?? 0.0, $row['excess']['hz'] ?? 0.0, $try, $retries, $wait));
+                ($this->sleep)($wait);
+            }
+            $rows[] = $row;
         }
 
         return $rows;

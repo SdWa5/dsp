@@ -228,10 +228,9 @@ final class TuneCommand extends Command implements SignalableCommandInterface
         }
         $cells = self::cells((string) self::optional($input, 'cells'));
         $seeds = array_map(static fn (string $seed): int => ctype_digit(trim($seed)) ? (int) trim($seed) : throw new \InvalidArgumentException('--seeds takes whole numbers, e.g. 1,2,3.'), explode(',', (string) self::optional($input, 'seeds')));
-        foreach ($cells as [$speakers, $mic]) {
-            foreach ($seeds as $seed) {
-                self::name(Runner::name($pattern, $speakers, $mic, $seed));
-            }
+        $plan = Runner::plan($cells, $seeds, $pattern);
+        foreach ($plan as $take) {
+            self::name($take['take']);
         }
         $dir = rtrim(self::optional($input, 'dir') ?? $this->defaultDirectory, '/');
         $fifo = self::optional($input, 'fan-fifo');
@@ -258,7 +257,7 @@ final class TuneCommand extends Command implements SignalableCommandInterface
             },
             static fn (string $line) => $io->writeln($line),
         );
-        $rows = $runner->run($cells, $seeds, $pattern, self::floors($input, $dir), self::whole($input, 'settle'), self::whole($input, 'retries'), self::whole($input, 'wait'));
+        $rows = $runner->run($plan, self::floors($input, $dir), self::whole($input, 'settle'), self::whole($input, 'retries'), self::whole($input, 'wait'));
         $io->table(['Take', 'State', 'Tries', 'Room over floor', 'Worst shot SNR'], array_map(static fn (array $row): array => [
             $row['take'],
             $row['state'],

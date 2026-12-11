@@ -32,7 +32,7 @@ final class RunnerTest extends TestCase
 
     public function testCleanTakeLowersTheFloorAndRunsOnce(): void
     {
-        $rows = $this->runner(['quiet', 'quiet'], 'good')->run([['bose', 'headset']], [1], 't-{speakers}-{mic}-{seed}', ['headset' => self::floor(2.0)], 60, 3, 120);
+        $rows = $this->runner(['quiet', 'quiet'], 'good')->run(Runner::plan([['bose', 'headset']], [1], 't-{speakers}-{mic}-{seed}'), ['headset' => self::floor(2.0)], 60, 3, 120);
         self::assertSame('t-bose-headset-1', $rows[0]['take']);
         self::assertSame('ok', $rows[0]['state']);
         self::assertSame(1, $rows[0]['tries']);
@@ -45,7 +45,7 @@ final class RunnerTest extends TestCase
 
     public function testDisturbedTakeIsFlaggedKeptAndRetaken(): void
     {
-        $rows = $this->runner(['loud', 'quiet', 'quiet', 'quiet'], 'good')->run([['bose', 'headset']], [1], 't-{seed}', ['headset' => self::floor()], 0, 3, 120);
+        $rows = $this->runner(['loud', 'quiet', 'quiet', 'quiet'], 'good')->run(Runner::plan([['bose', 'headset']], [1], 't-{seed}'), ['headset' => self::floor()], 0, 3, 120);
         self::assertSame('ok', $rows[0]['state']);
         self::assertSame(2, $rows[0]['tries']);
         self::assertContains('sleep 120', $this->events);
@@ -59,7 +59,7 @@ final class RunnerTest extends TestCase
 
     public function testRetriesEndDisturbed(): void
     {
-        $rows = $this->runner(array_fill(0, 8, 'loud'), 'good')->run([['bose', 'headset']], [1], 't-{seed}', ['headset' => self::floor()], 0, 2, 5);
+        $rows = $this->runner(array_fill(0, 8, 'loud'), 'good')->run(Runner::plan([['bose', 'headset']], [1], 't-{seed}'), ['headset' => self::floor()], 0, 2, 5);
         self::assertSame('disturbed', $rows[0]['state']);
         self::assertSame(3, $rows[0]['tries']);
         self::assertFileExists($this->dir.'/t-1.DISTURBED-room-noise-3.json');
@@ -69,7 +69,7 @@ final class RunnerTest extends TestCase
     public function testUnseededFloorDeadTakeAndExistingTake(): void
     {
         touch($this->dir.'/t-2.json');
-        $rows = $this->runner(array_fill(0, 4, 'loud'), 'muted-mic')->run([['notebook', 'internal']], [1, 2], 't-{seed}', [], 0, 3, 5);
+        $rows = $this->runner(array_fill(0, 4, 'loud'), 'muted-mic')->run(Runner::plan([['notebook', 'internal']], [1, 2], 't-{seed}'), [], 0, 3, 5);
         self::assertSame(['dead', 'exists'], array_column($rows, 'state'));
         self::assertSame(1, $rows[0]['tries']);
         self::assertNull($rows[0]['excess']);
