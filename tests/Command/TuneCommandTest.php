@@ -67,6 +67,17 @@ final class TuneCommandTest extends KernelTestCase
         self::assertFileExists($this->directory.'/pair.json');
     }
 
+    public function testContextRefusesAMissingJournalAndKeepsTheContexts(): void
+    {
+        mkdir($this->directory);
+        file_put_contents($this->directory.'/a.context.json', '{"thermal": [1]}');
+        $tester = $this->tune(['action' => 'context', '--thermal' => $this->directory.'/missing.log']);
+
+        self::assertSame(Command::FAILURE, $tester->getStatusCode());
+        self::assertStringContainsString('Cannot read the thermal journal', $tester->getDisplay());
+        self::assertSame('{"thermal": [1]}', file_get_contents($this->directory.'/a.context.json'));
+    }
+
     public function testSetWritesThroughTheHistoryOp(): void
     {
         $tester = $this->tune(['action' => 'set', 'args' => ['outputs.1.phase=true', 'outputs.1.delay=5', 'outputs.1.delay=12']]);

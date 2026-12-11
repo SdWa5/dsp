@@ -282,10 +282,6 @@ also postponed. Any additional form proven to need a connection belongs here.
 
 ## Automation
 
-- (medium priority, owner 2026-12-11) Review 1.39.0 to 1.41.0 (`dc8003f..42f472a`) at medium effort for best
-  practice and minimum complexity: the level meter and state light, the take context with thermal data, and the
-  excitation variety. All three merged after low-effort execution without a confirmed loop review. Skip the
-  `*.context.json` fixtures; fix findings on a feature branch (ca. 25 Minuten).
 - (proposal) **Device volume and phones beside the level meter.** The Analyzer's "Level to target" (1.39.0) shows
   the mic band level only. Show and log the device volume where it is reported (TV via its API or HDMI-CEC, ALSA
   mixer, DSP gain) and the phone readings once phones are mics (ca. 45 Minuten)
