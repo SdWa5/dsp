@@ -17,6 +17,27 @@ test('fixed averaging is the mean of the last count frames', () => {
     assert.deepEqual(averager.add(frame(5)).mic, [4, 4]);
 });
 
+test('fixed averaging keeps the SD in dB of the frames', () => {
+    const averager = new Averager('fixed', 0.3, 2);
+    averager.add(frame(1));
+    assert.equal(averager.spread, null);
+    averager.add(frame(100));
+    assert.ok(Math.abs(averager.spread.mic[0] - Math.sqrt(200)) < 1e-9);
+    assert.ok(Math.abs(averager.spread.magnitude[0]) < 1e-9);
+});
+
+test('exponential averaging keeps a weighted SD, none keeps no spread', () => {
+    const averager = new Averager('exp', 0.5);
+    averager.add(frame(1));
+    averager.add(frame(100));
+    // diff 20 dB: variance (1 - 0.5) * 0.5 * 400 = 100
+    assert.ok(Math.abs(averager.spread.mic[0] - 10) < 1e-9);
+    const none = new Averager('none');
+    none.add(frame(1));
+    none.add(frame(100));
+    assert.equal(none.spread, null);
+});
+
 test('a new band grid starts the average over', () => {
     const averager = new Averager('exp', 0.5);
     averager.add(frame(1));

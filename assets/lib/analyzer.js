@@ -8,7 +8,9 @@ const KEYS = ['mic', 'ref', 're', 'im'];
 
 /**
  * Averages frames: "exp" weights the newest frame with alpha, "fixed" is the plain mean of the last count frames,
- * "none" shows the newest alone. A frame with other bands (resolution changed) starts over.
+ * "none" shows the newest alone. A frame with other bands (resolution changed) starts over. Beside the average it
+ * keeps the spread: the SD in dB of each frame's derived curves (mic, ref, magnitude) over the same frames, plain
+ * for "fixed" and exponentially weighted for "exp"; null for "none" or a single frame.
  */
 export class Averager {
     constructor(mode = 'exp', alpha = 0.3, count = 8) {
@@ -19,6 +21,9 @@ export class Averager {
     reset() {
         this.frames = [];
         this.average = null;
+        this.curves = [];
+        this.ew = null;
+        this.spread = null;
     }
 
     add(frame) {
@@ -39,8 +44,53 @@ export class Averager {
         } else {
             this.average = { freqs: frame.freqs, ...Object.fromEntries(KEYS.map((key) => [key, frame[key]])) };
         }
+        this.spread = this.track(derive(frame));
         return this.average;
     }
+
+    /** Updates and returns the per-band SD in dB of the derived curves. */
+    track(curves) {
+        if ('fixed' === this.mode) {
+            this.curves.push(curves);
+            this.curves.splice(0, Math.max(0, this.curves.length - this.count));
+            return this.curves.length < 2 ? null : Object.fromEntries(SPREAD.map((key) => [key, sd(this.curves.map((c) => c[key]))]));
+        }
+        if ('exp' !== this.mode) {
+            return null;
+        }
+        const first = null === this.ew;
+        this.ew ??= {};
+        const a = this.alpha;
+        for (const key of SPREAD) {
+            const x = curves[key];
+            const state = this.ew[key];
+            if (!x || !state) {
+                this.ew[key] = x ? { mean: [...x], variance: x.map(() => 0) } : null;
+                continue;
+            }
+            x.forEach((v, i) => {
+                // West's exponentially weighted variance
+                const diff = v - state.mean[i];
+                state.mean[i] += a * diff;
+                state.variance[i] = (1 - a) * (state.variance[i] + a * diff * diff);
+            });
+        }
+        return first ? null : Object.fromEntries(SPREAD.map((key) => [key, this.ew[key]?.variance.map(Math.sqrt) ?? null]));
+    }
+}
+
+const SPREAD = ['mic', 'ref', 'magnitude'];
+
+/** Sample SD per band of equal-length arrays; null when any of them is missing. */
+function sd(rows) {
+    if (rows.some((row) => !row)) {
+        return null;
+    }
+    const n = rows.length;
+    return rows[0].map((_, i) => {
+        const m = rows.reduce((sum, row) => sum + row[i], 0) / n;
+        return Math.sqrt(rows.reduce((sum, row) => sum + (row[i] - m) ** 2, 0) / (n - 1));
+    });
 }
 
 function mean(frames) {

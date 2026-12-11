@@ -7,8 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.42.0] - 2026-12-11
+
 ### Added
 
+- Analyzer: mean ± SD band of the averaged frames behind the mic, reference and transfer magnitude traces.
 - TODO: medium review of 1.39.0 to 1.41.0
 - Docs: mic capability and spec tables (headset, notebook, phones, ECM8000) in measurements.md.
 - Docs: home rig drawing with mic position A2 and the planned phone spots; geometry readings for them.
