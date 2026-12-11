@@ -16,6 +16,7 @@ final class SessionTakesTest extends TestCase
         self::assertSame(['a2-full-1', 'a2-full-2', 'a2-full-3', 'a2-full-4', 'a2-full-5'], $takes->named('/^a2-full-\d+$/'));
         self::assertTrue($takes->has(['a2-full-1', 'a3-cut']));
         self::assertFalse($takes->has(['a2-full-1', 'xo-1']));
+        self::assertNull($takes->speakerSpec);
     }
 
     public function testReadsTheGeometryOffset(): void

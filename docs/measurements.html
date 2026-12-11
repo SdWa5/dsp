@@ -2152,10 +2152,16 @@ all shots share it.</li>
 optionally per reference signal), one shot per speaker, named <code>cmp-&lt;mic&gt;-&lt;n&gt;</code> or <code>cmp-&lt;mic&gt;-&lt;signal&gt;-&lt;n&gt;</code>:</p>
 <pre><code class="language-bash">ddev exec bin/console sdwa5-dsp:tune take out1 out2 --save=cmp-headset-1
 </code></pre>
+<p><code>App\Tuning\ComparisonRun</code> plans such a series (mic, then signal, then repeat; numbers continue after existing
+takes); an unattended <code>tune compare</code> on top of the tune runner is open in <code>TODO.md</code>. On the home notebook the
+headset jack is the capture source Front Mic (<code>amixer -c PCH cget name='Capture Source'</code>); set the mic gains with
+<code>tools/home-rig/mixer.sh &lt;speakers&gt; &lt;mic&gt;</code>.</p>
 <p>The session report's &quot;Speaker comparison&quot; section lists each take's speaker levels at 1 to 4 kHz against the
-take mean. With two speakers in two conditions it ranks them by the RMS deviation from the speaker average,
-1 to 8 kHz; the average per condition cancels the mic's own response (<code>App\Tuning\SpeakerComparison</code>). A
-model spec as reference is not implemented yet.</p>
+take mean. With two speakers in two conditions it ranks them by the RMS deviation from the reference, 1 to 8 kHz
+(<code>App\Tuning\SpeakerComparison</code>). The reference is the speaker average per condition, which cancels the mic's
+own response. A <code>speaker-spec.txt</code> in the take directory (&quot;frequency dB&quot; lines, such as a datasheet curve)
+replaces it, shifted per condition to the speakers' mean level; it keeps the mic's own shape, so it is only true
+with a flat or calibrated mic.</p>
 <h3 id="speaker-and-mic-matrix-2026-12-10">Speaker and mic matrix (2026-12-10)</h3>
 <p>Same layout as the Bose pair side by side, Master 0 dB, <code>--mic-channel=1</code>, archive
 <code>files/measurements/2026-12-10-home-matrix-noise/</code> (notebook rows: <code>2026-12-10-home-notebook-band/</code>). Values are
