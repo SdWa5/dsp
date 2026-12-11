@@ -23,7 +23,7 @@ final class SpeakerComparisonSection implements ReportSection
             'speaker-comparison',
             'Speaker comparison',
             'One row per take: each speaker\'s level at 1 to 4 kHz against the mean of all speakers in that take. The result ranks the speakers, truest to the model first.',
-            \sprintf('Takes cmp-<mic>-<n> or cmp-<mic>-<signal>-<n>, one shot per speaker, record with tune take out1 out2 … --save=cmp-headset-1. Per condition (mic, or mic and signal) the 1/12-octave |H| of each speaker is averaged over its takes; the reference is the mean of all speakers in that condition, so the mic\'s own response cancels out. A speaker\'s score is the RMS from %.0f to %.0f Hz of its deviation, averaged over conditions; a ranking needs %d speakers and %d conditions.', SessionReport::FROM_HZ, SessionReport::TO_HZ, SpeakerComparison::MIN_SPEAKERS, SpeakerComparison::MIN_CONDITIONS),
+            \sprintf('Takes cmp-<mic>-<n> or cmp-<mic>-<signal>-<n>, one shot per speaker, record with tune take out1 out2 … --save=cmp-headset-1. Per condition (mic, or mic and signal) the 1/12-octave |H| of each speaker is averaged over its takes; the reference is the mean of all speakers in that condition, so the mic\'s own response cancels out. A speaker-spec.txt ("frequency dB" lines, such as a datasheet curve) replaces that mean, level-aligned per condition; it keeps the mic\'s own shape, so it is only true with a flat or calibrated mic. A speaker\'s score is the RMS from %.0f to %.0f Hz of its deviation, averaged over conditions; a ranking needs %d speakers and %d conditions.', SessionReport::FROM_HZ, SessionReport::TO_HZ, SpeakerComparison::MIN_SPEAKERS, SpeakerComparison::MIN_CONDITIONS),
         );
         $byCondition = $rows = [];
         foreach ($takes->named(self::TAKES) as $name) {
@@ -47,10 +47,10 @@ final class SpeakerComparisonSection implements ReportSection
             static fn (array $lines): array => array_map(static fn (array $e): array => [$e[0], $e[3]], Statistics::deviation($lines)),
             $bySpeaker,
         ), $byCondition);
-        $ranking = SpeakerComparison::rank($averaged);
+        $ranking = SpeakerComparison::rank($averaged, $takes->speakerSpec);
         $result = null === $ranking
             ? \sprintf('No ranking yet: %d %s, need %d speakers in %d conditions.', \count($byCondition), 1 === \count($byCondition) ? 'condition' : 'conditions', SpeakerComparison::MIN_SPEAKERS, SpeakerComparison::MIN_CONDITIONS)
-            : 'Truest first, RMS deviation from the speaker average: '.implode(', ', array_map(static fn (string $s, float $d): string => \sprintf('%s %.1f dB', $s, $d), array_keys($ranking), $ranking)).'.';
+            : 'Truest first, RMS deviation from the '.(null === $takes->speakerSpec ? 'speaker average' : 'model spec').': '.implode(', ', array_map(static fn (string $s, float $d): string => \sprintf('%s %.1f dB', $s, $d), array_keys($ranking), $ranking)).'.';
 
         return [...$section, 'result' => $result, 'list' => $rows];
     }

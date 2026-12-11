@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [1.48.0] - 2026-12-11
+## [1.49.0] - 2026-12-11
 
 ### Added
 
@@ -24,6 +24,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Docs: the speaker that disturbed the `gate-*` takes of 2026-12-11 was in the flat, not at a neighbour.
+
+## [1.48.0] - 2026-12-11
+
+### Added
+
+- `ComparisonRun`: plans speaker comparison takes over mics (with ALSA capture source), signals (laptop rig
+  `level`, `period`, `seed`) and repeats, named `cmp-<mic>[-<signal>]-<n>`, numbers continuing after existing
+  takes.
+- Speaker comparison: a `speaker-spec.txt` in the take directory is the reference instead of the speaker average,
+  level-aligned per condition.
 
 ## [1.47.0] - 2026-12-11
 
