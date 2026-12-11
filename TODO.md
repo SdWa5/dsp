@@ -16,13 +16,6 @@ There is no van trip before the departure on 2026-12-10 (owner, 2026-12-07). Unt
 intact Bose 301 Series II pair on the Rotel RA-820AX, driven by the notebook's sound card with a headset mic
 (`sdwa5-dsp:tune --rig=laptop`). The 8x8, the UMC1820 and the measurement mic join on the bench from 2026-12-10.
 
-1. Excitation variety and length (owner, 2026-12-10: very high priority; Automation, ca. 55 Minuten). Every
-   laptop-rig take plays the same 65536-sample periodic pink noise (`Excitation::pinkPeriod`, seed 1 by
-   default), so a realisation's spectral dips and distortion products repeat identically and the 3-take spread
-   overstates precision. Rotate `--seed` per take (at least 3 seeds per take set, or a fresh random seed per
-   session, stored in the take JSON). The period of 1.37 s must exceed the room's impulse response, else it
-   time-aliases: fine at home, too short for a hall with RT60 near 1.5 s at the event, so make the period a
-   parameter (131072 samples, 2.73 s) and warn when the measured decay reaches it.
 3. Measure the 8x8's PEQ, allpass, HPF and LPF shapes on the bench with `sdwa5-dsp:filter-shapes` (Automation,
    ca. 45 minutes).
 4. Auto EQ with two mics: bench test with two mics on the UMC1820 (`--mic-channel=5,6`) (Automation, ca. 10

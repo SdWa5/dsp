@@ -20,6 +20,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   data model extensions, device page with QR pairing (proposals).
 - TODO: capture and store all take context (high), thermal-log backfill, quiet fan mode, measurement database (proposals).
 
+## [1.41.0] - 2026-12-11
+
+### Added
+
+- Laptop rig: `--period` sets the excitation period to 65536, 131072 or 262144 samples; the take JSON stores it.
+- Laptop rig: warning when the room's decay after the last shot reaches the period (`Decay`), with the
+  period to pass instead.
+
+### Changed
+
+- Laptop rig: without `--seed` every take plays a fresh random seed, stored in the take JSON.
+- Laptop rig: the silent tail after the last shot lasts one period at least.
+
+### Removed
+
+- TODO: excitation variety and length (done).
+
 ## [1.40.0] - 2026-12-11
 
 ### Added

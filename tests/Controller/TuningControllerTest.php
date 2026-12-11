@@ -74,7 +74,7 @@ final class TuningControllerTest extends WebTestCase
     private function start(): void
     {
         $this->call('POST', '/api/tuning/start', [
-            'rig' => ['rig' => 'laptop', 'map' => ['out1' => 1, 'out2' => 2]],
+            'rig' => ['rig' => 'laptop', 'seed' => 1, 'map' => ['out1' => 1, 'out2' => 2]],
             'groups' => ['low' => 'out1', 'high' => 'out2'],
         ]);
     }

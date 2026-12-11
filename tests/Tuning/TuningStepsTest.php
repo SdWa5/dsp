@@ -43,7 +43,7 @@ final class TuningStepsTest extends TestCase
         }
         $this->set($after);
         $this->tuning = new Tuning($this->client, $this->directory, new RigFactory(new FakeDuplex(new RecorderFactory())));
-        $this->tuning->start(['rig' => 'laptop'], ['low' => [8], 'high' => [9]]);
+        $this->tuning->start(['rig' => 'laptop', 'seed' => 1], ['low' => [8], 'high' => [9]]);
     }
 
     protected function tearDown(): void
@@ -123,7 +123,7 @@ final class TuningStepsTest extends TestCase
     public function testGroupEqKeepsAnAllpassOnAnyOutput(): void
     {
         $this->tuning->discard();
-        $this->tuning->start(['rig' => 'laptop'], ['both' => [8, 9]]);
+        $this->tuning->start(['rig' => 'laptop', 'seed' => 1], ['both' => [8, 9]]);
         // A system band peak gives the group EQ something to cut
         $this->peak([0, 1], 5, 6.0);
         $this->set(['outputs.1.peq.0.type' => 5, 'outputs.1.peq.0.freq' => Scale::hzToIndex(1000.0), 'outputs.1.peq.0.bypass' => false]);

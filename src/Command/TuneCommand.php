@@ -85,8 +85,9 @@ final class TuneCommand extends Command implements SignalableCommandInterface
             ->addOption('dsp', null, InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'start, device rig: a further DSP as <socket>,<reference input>[,<reference output>], DSP 2 first; its outputs are dsp2:out1 and so on (repeatable)')
             ->addOption('map', null, InputOption::VALUE_REQUIRED, 'Laptop rig: DSP outputs to laptop playback channels', 'out1:1,out2:2')
             ->addOption('level', null, InputOption::VALUE_REQUIRED, 'Laptop rig: excitation level in dBFS RMS', '-20')
-            ->addOption('periods', null, InputOption::VALUE_REQUIRED, 'Laptop rig: analysed periods of 1.37 s per shot', '3')
-            ->addOption('seed', null, InputOption::VALUE_REQUIRED, 'Laptop rig: seed of the excitation', '1')
+            ->addOption('periods', null, InputOption::VALUE_REQUIRED, 'Laptop rig: analysed periods per shot', '3')
+            ->addOption('seed', null, InputOption::VALUE_REQUIRED, 'Laptop rig: seed of the excitation (default: a fresh one per take)')
+            ->addOption('period', null, InputOption::VALUE_REQUIRED, 'Laptop rig: period of the excitation in samples, 65536 (1.37 s), 131072 (2.73 s) for a hall or 262144 (5.46 s); it must outlast the room\'s decay', '65536')
             ->addOption('reference-output', null, InputOption::VALUE_REQUIRED, 'Device rig: output that plays into the loopback; out7 at the event, where OUT6 feeds the DCX2496', DeviceRig::REFERENCE_OUTPUT)
             ->addOption('reference-input', null, InputOption::VALUE_REQUIRED, 'Device rig: input of the interface that records the loopback', '6')
             ->addOption('trim', null, InputOption::VALUE_REQUIRED, 'Device rig: dB added to the gain of every played output except the reference', '-20')
@@ -528,7 +529,8 @@ final class TuneCommand extends Command implements SignalableCommandInterface
             'map' => $names(Channel::map((string) self::optional($input, 'map'))),
             'level' => self::number($input, 'level'),
             'periods' => self::integer($input, 'periods'),
-            'seed' => self::integer($input, 'seed'),
+            'seed' => null === self::optional($input, 'seed') ? null : self::integer($input, 'seed'),
+            'period' => self::integer($input, 'period'),
         ];
     }
 
