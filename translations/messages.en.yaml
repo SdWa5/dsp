@@ -122,6 +122,10 @@ editor:
         interval: Update every
         freq: Frequency range
         level: Level range
+        impulse: Impulse view
+        impulse_off: "Off"
+        impulse_ir: Impulse response
+        impulse_etc: ETC
         phase_range: Phase range
         traces: Traces
         view: View
@@ -162,6 +166,7 @@ editor:
             interval: "How often the board computes a frame. Shorter reacts faster and costs more CPU."
             freq: "Frequency range of both plots."
             level: "Level range of the spectrum plot. The transfer magnitude has its 0 dB in the upper third."
+            impulse: "Impulse response from the averaged transfer function, 1.3 ms before to 42.7 ms after the removed delay: linear, or as ETC in dB below its peak to see reflections. Needs a reference."
             t_mic: "Spectrum of the mic input."
             t_ref: "Spectrum of the reference input."
             t_mag: "Level of mic relative to reference: what the system does to the signal."

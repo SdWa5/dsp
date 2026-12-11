@@ -130,7 +130,7 @@ final class AnalyzerController
     }
 
     /**
-     * ?size=8192&window=hann&per_octave=12&delay=0&interval=0.5: asks the worker for these settings and returns its
+     * ?size=8192&window=hann&per_octave=12&delay=0&interval=0.5&impulse=0: asks the worker for these settings and returns its
      * newest frame (AnalyzerFrame plus seq, settings, compute_ms), {"frame": null} before the first, and the status.
      */
     #[Route('/frame', methods: ['GET'])]
@@ -144,6 +144,7 @@ final class AnalyzerController
                 $query->getInt('per_octave', 12),
                 $query->getInt('delay'),
                 (float) $query->getString('interval', '0.5'),
+                $query->getBoolean('impulse'),
             ), 'status' => $this->analyzer->status()]);
         } catch (\InvalidArgumentException $e) {
             return new JsonResponse(['error' => $e->getMessage()], 400);

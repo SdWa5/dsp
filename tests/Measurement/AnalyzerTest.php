@@ -120,6 +120,27 @@ final class AnalyzerTest extends TestCase
         self::assertSame(100, $next['delay'], 'frames between searches show the last result');
     }
 
+    public function testTheImpulseResponseOnlyWhenAsked(): void
+    {
+        $this->playedTake(100);
+        $this->state(1, 2);
+        $analyzer = new Analyzer($this->directory);
+        $analyzer->follow($this->directory.'/take.wav');
+
+        file_put_contents($this->directory.'/settings.json', json_encode(['size' => 8192]));
+        $without = $analyzer->step();
+        file_put_contents($this->directory.'/settings.json', json_encode(['size' => 8192, 'impulse' => true]));
+        $with = $analyzer->step(2);
+
+        self::assertIsArray($without);
+        self::assertIsArray($with);
+        self::assertNull($without['ir']);
+        self::assertFalse($without['settings']['impulse']);
+        self::assertIsArray($with['ir']);
+        self::assertTrue($with['settings']['impulse']);
+        self::assertLessThan(8192, \strlen((string) json_encode($without)), 'a frame without the impulse response stays under 8 kB');
+    }
+
     public function testTheDelayLineAlignsALongDelayAtASmallFftSize(): void
     {
         $this->playedTake(7700);

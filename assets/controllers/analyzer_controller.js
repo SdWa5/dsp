@@ -2,7 +2,7 @@ import { t } from '../lib/i18n.js';
 import { Controller } from '@hotwired/stimulus';
 import { api } from '../lib/device.js';
 import { prepare } from '../lib/eq.js';
-import { Averager, Axes, bandLevel, blank, delayMs, derive, meterReading, removeFraction, takeOptions, ticks, tracked } from '../lib/analyzer.js';
+import { Averager, Axes, bandLevel, blank, delayMs, derive, impulse, meterReading, removeFraction, takeOptions, ticks, tracked } from '../lib/analyzer.js';
 
 const TRACES = [
     ['mic', 'mic', '#ffee58', 'magnitude'],
@@ -22,7 +22,7 @@ const GRID_HZ = [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000];
  * watches /api/analyzer every WATCH ms and shows the analyzer as soon as a take starts it.
  */
 export default class extends Controller {
-    static targets = ['status', 'follow', 'take', 'capture', 'devices', 'source', 'sourceLabel', 'startButton', 'stopButton', 'delay', 'track', 'magnitude', 'phase', 'legend', 'view', 'meter', 'meterLevel', 'meterDeviation'];
+    static targets = ['status', 'follow', 'take', 'capture', 'devices', 'source', 'sourceLabel', 'startButton', 'stopButton', 'delay', 'track', 'magnitude', 'phase', 'impulse', 'legend', 'view', 'meter', 'meterLevel', 'meterDeviation'];
 
     connect() {
         this.averager = new Averager();
@@ -203,6 +203,7 @@ export default class extends Controller {
             interval: Math.max(0.25, Number(f.interval.value)) * 1000,
             fLow: Number(f.f_low.value), fHigh: Number(f.f_high.value), vLow: Number(f.v_low.value), vHigh: Number(f.v_high.value),
             blank: Math.min(1, Math.max(0, Number(f.blank.value) || 0)),
+            impulse: f.impulse.value,
             traces: new Set(TRACES.map(([key]) => key).filter((key) => f[`trace_${key}`].checked)),
         };
         Object.assign(this.averager, { mode: f.mode.value, alpha: Number(f.alpha.value), count: Number(f.count.value) });
@@ -229,7 +230,7 @@ export default class extends Controller {
         }
         const s = this.settings;
         try {
-            const data = await api(`analyzer/frame?size=${s.size}&window=${s.window}&per_octave=${s.perOctave}&delay=${this.delaySamples}&interval=${s.interval / 1000}`, undefined, 'GET');
+            const data = await api(`analyzer/frame?size=${s.size}&window=${s.window}&per_octave=${s.perOctave}&delay=${this.delaySamples}&interval=${s.interval / 1000}&impulse=${'off' === s.impulse ? 0 : 1}`, undefined, 'GET');
             const origin = data.frame ? `${data.frame.source}|${data.frame.reference_source}` : this.origin;
             if (origin !== this.origin) {
                 // aplay starts each take at another offset: a delay found before does not apply
@@ -244,6 +245,7 @@ export default class extends Controller {
                 this.seq = data.frame.seq;
                 const average = this.averager.add(data.frame);
                 this.curves = derive(average);
+                this.response = impulse(average);
                 this.curves.phase = removeFraction(this.curves.phase, this.curves.freqs, this.fraction);
                 this.spread = this.averager.spread;
                 this.meter(average);
@@ -387,6 +389,55 @@ export default class extends Controller {
             item.style.setProperty('--c', color);
             return item;
         }));
+        this.drawImpulse();
+    }
+
+    // The impulse response (linear, ±1) or the ETC (dB below the peak) over time from the removed delay
+    drawImpulse() {
+        const mode = this.settings.impulse;
+        this.impulseTarget.hidden = 'off' === mode;
+        const plot = 'off' === mode ? null : prepare(this.impulseTarget);
+        if (null === plot) {
+            return;
+        }
+        const { g, width, height } = plot;
+        const etc = 'etc' === mode;
+        const [low, high, step, unit] = etc ? [-80, 0, 20, 'dB'] : [-1, 1, 0.5, ''];
+        const times = this.response?.times ?? [];
+        const [t0, t1] = [times[0] ?? 0, times[times.length - 1] ?? 1];
+        const box = { left: 48, top: 10, width: width - 60, height: height - 32 };
+        const x = (t) => box.left + (box.width * (t - t0)) / (t1 - t0);
+        const y = (v) => box.top + (box.height * (high - Math.min(high, Math.max(low, v)))) / (high - low);
+        g.strokeStyle = '#ffffff22';
+        g.fillStyle = '#bdbdbd';
+        g.lineWidth = 1;
+        g.font = '11px sans-serif';
+        g.textAlign = 'right';
+        g.textBaseline = 'middle';
+        for (const v of ticks(low, high, step)) {
+            g.beginPath();
+            g.moveTo(box.left, y(v));
+            g.lineTo(box.left + box.width, y(v));
+            g.stroke();
+            g.fillText(`${v}${unit}`, box.left - 4, y(v));
+        }
+        g.textAlign = 'center';
+        g.textBaseline = 'top';
+        for (const t of ticks(Math.ceil(t0 / 5) * 5, t1, 5)) {
+            g.beginPath();
+            g.moveTo(x(t), box.top);
+            g.lineTo(x(t), box.top + box.height);
+            g.stroke();
+            g.fillText(`${t} ms`, x(t), box.top + box.height + 4);
+        }
+        if (!this.response) {
+            return;
+        }
+        const values = etc ? this.response.etc : this.response.ir;
+        g.strokeStyle = '#ffee58';
+        g.beginPath();
+        values.forEach((v, i) => (i ? g.lineTo(x(times[i]), y(v)) : g.moveTo(x(times[i]), y(v))));
+        g.stroke();
     }
 
     axes({ width, height }, low, high) {

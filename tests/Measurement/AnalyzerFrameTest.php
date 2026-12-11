@@ -36,6 +36,28 @@ final class AnalyzerFrameTest extends TestCase
         self::assertGreaterThan(0.95, ($re * $re + $im * $im) / ($ref * $micPower));
     }
 
+    public function testTheImpulseResponsePeaksAtTheRemainingDelay(): void
+    {
+        $noise = self::noise(16384 + 10);
+        $reference = \array_slice($noise, 10);
+        // The mic hears the reference 10 frames later at half the level
+        $mic = array_map(static fn (float $v): float => 0.5 * $v, \array_slice($noise, 0, 16384));
+
+        $frame = AnalyzerFrame::compute($mic, $reference, 16384, impulse: true);
+
+        self::assertNotNull($frame['ir']);
+        self::assertNotNull($frame['irh']);
+        self::assertCount(AnalyzerFrame::IR_PRE + AnalyzerFrame::IR_POST, $frame['ir']);
+        $magnitudes = array_map(abs(...), $frame['ir']);
+        $peak = (int) array_search(max($magnitudes), $magnitudes, true);
+        self::assertSame(AnalyzerFrame::IR_PRE + 10, $peak);
+        self::assertEqualsWithDelta(0.5, $frame['ir'][$peak], 0.1);
+        $envelope = array_map(static fn (float $re, float $im): float => $re * $re + $im * $im, $frame['ir'], $frame['irh']);
+        self::assertSame($peak, (int) array_search(max($envelope), $envelope, true));
+        self::assertNull(AnalyzerFrame::compute($mic, null, 16384, impulse: true)['ir']);
+        self::assertNull(AnalyzerFrame::compute($mic, $reference, 16384)['irh']);
+    }
+
     public function testBadSettingsAreRefused(): void
     {
         $this->expectException(\InvalidArgumentException::class);

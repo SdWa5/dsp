@@ -1,10 +1,14 @@
 /**
  * The realtime analyzer's maths in the browser. The server sends per frame and band the mic power, the reference
  * power and the cross spectrum conj(ref)·mic (re, im); here they are averaged over frames and turned into the
- * spectrum (RTA), the transfer function H = Sxy / Sxx and the coherence |Sxy|² / (Sxx·Syy).
+ * spectrum (RTA), the transfer function H = Sxy / Sxx and the coherence |Sxy|² / (Sxx·Syy). The frame's impulse
+ * response (ir) and its Hilbert transform (irh) are averaged the same way, see impulse().
  */
 
-const KEYS = ['mic', 'ref', 're', 'im'];
+const KEYS = ['mic', 'ref', 're', 'im', 'ir', 'irh'];
+
+/** Impulse response samples before the removed delay, as AnalyzerFrame::IR_PRE */
+export const IR_PRE = 64;
 
 /**
  * Averages frames: "exp" weights the newest frame with alpha, "fixed" is the plain mean of the last count frames,
@@ -159,6 +163,25 @@ export function tracked(frame, delaySamples) {
         return null;
     }
     return { delay: frame.delay, fraction: (frame.delay_fine ?? frame.delay) - frame.delay, reset: frame.delay !== delaySamples };
+}
+
+/**
+ * The impulse response view of an average: time in ms from the removed delay, the response scaled to its largest
+ * magnitude (±1), and the ETC, the envelope energy ir² + irh² in dB below its peak, floored at −120 dB. Null
+ * without a reference.
+ */
+export function impulse(average, rate = 48000) {
+    if (!average.ir || !average.irh) {
+        return null;
+    }
+    const peak = average.ir.reduce((max, v) => Math.max(max, Math.abs(v)), 1e-20);
+    const energy = average.ir.map((v, i) => v * v + average.irh[i] * average.irh[i]);
+    const top = energy.reduce((max, e) => Math.max(max, e), 1e-40);
+    return {
+        times: average.ir.map((_, i) => (1000 * (i - IR_PRE)) / rate),
+        ir: average.ir.map((v) => v / peak),
+        etc: energy.map((e) => Math.max(-120, 10 * Math.log10(Math.max(e / top, 1e-12)))),
+    };
 }
 
 /** Samples to milliseconds at the capture rate. */

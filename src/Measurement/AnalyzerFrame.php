@@ -11,12 +11,24 @@ namespace App\Measurement;
  * The caller hands in windows that are already aligned: the reference window is read as many frames earlier as
  * the removed delay (a delay line), so both hold the same content and the phase shows what is left after the time
  * of flight. The delay itself comes from DelaySearch.
+ *
+ * With a reference and $impulse it also returns the frame's impulse response (ca. 46 kB of JSON, so only when a
+ * browser shows it), IR_PRE samples before and IR_POST after the
+ * removed delay: the inverse FFT of H1 = Sxy/Sxx per bin with the negative frequencies zeroed, whose real part is
+ * the impulse response (ir) and whose imaginary part its Hilbert transform (irh), so the browser averages both
+ * and draws the ETC from the envelope √(ir² + irh²). Bins without reference energy are damped by a floor of 10⁻⁶
+ * of the strongest reference bin.
  */
 final class AnalyzerFrame
 {
     public const SIZES = [4096, 8192, 16384, 32768, 65536];
     public const WINDOWS = ['hann', 'blackman-harris', 'flattop', 'rect'];
     public const RESOLUTIONS = [3, 6, 12, 24, 48];
+    /** Impulse response samples before the removed delay; assets/lib/analyzer.js IR_PRE matches it */
+    public const IR_PRE = 64;
+    /** Impulse response samples from the removed delay on, 42.7 ms at 48 kHz */
+    public const IR_POST = 2048;
+    private const IR_FLOOR = 1e-6;
 
     /** @var array<int, Fft> */
     private static array $ffts = [];
@@ -24,10 +36,11 @@ final class AnalyzerFrame
     /**
      * @param list<float>      $mic       at least $size samples, else padded with silence in front
      * @param list<float>|null $reference same length as $mic and aligned with it, null for the spectrum alone
+     * @param bool             $impulse   with a reference, also the impulse response ir and irh
      *
-     * @return array{freqs: list<float>, mic: list<float>, ref: list<float>|null, re: list<float>|null, im: list<float>|null, rms: float}
+     * @return array{freqs: list<float>, mic: list<float>, ref: list<float>|null, re: list<float>|null, im: list<float>|null, ir: list<float>|null, irh: list<float>|null, rms: float}
      */
-    public static function compute(array $mic, ?array $reference, int $size = 8192, string $window = 'hann', int $perOctave = 12, int $rate = Recorder::RATE): array
+    public static function compute(array $mic, ?array $reference, int $size = 8192, string $window = 'hann', int $perOctave = 12, int $rate = Recorder::RATE, bool $impulse = false): array
     {
         if (!\in_array($size, self::SIZES, true)) {
             throw new \InvalidArgumentException(\sprintf('The FFT size must be one of %s.', implode(', ', self::SIZES)));
@@ -50,7 +63,7 @@ final class AnalyzerFrame
         $result = [
             'freqs' => array_map(static fn (float $f): float => round($f, 1), Response::grid(20.0, 20000.0, $perOctave)),
             'mic' => self::sum($micPower, $bins, $scale),
-            'ref' => null, 're' => null, 'im' => null,
+            'ref' => null, 're' => null, 'im' => null, 'ir' => null, 'irh' => null,
             'rms' => round(Levels::of($mic)->rms, 1),
         ];
         if (null === $reference) {
@@ -65,11 +78,46 @@ final class AnalyzerFrame
             $cim[] = $rr[$k] * $xi[$k] - $ri[$k] * $xr[$k];
         }
 
-        return [
+        return ($impulse ? self::impulse($fft, $cre, $cim, $refPower) : []) + [
             'ref' => self::sum($refPower, $bins, $scale),
             're' => self::sum($cre, $bins, $scale),
             'im' => self::sum($cim, $bins, $scale),
         ] + $result;
+    }
+
+    /**
+     * The analytic impulse response of H1 = conj(R)·M / (|R|² + floor), see the class comment.
+     *
+     * @param list<float> $cre      cross spectrum, bins 0..size/2
+     * @param list<float> $cim
+     * @param list<float> $refPower
+     *
+     * @return array{ir: list<float>|null, irh: list<float>|null}
+     */
+    private static function impulse(Fft $fft, array $cre, array $cim, array $refPower): array
+    {
+        $floor = self::IR_FLOOR * ([] === $refPower ? 0.0 : max($refPower));
+        if ($floor <= 0.0) {
+            return ['ir' => null, 'irh' => null];
+        }
+        $size = $fft->size;
+        $half = $size >> 1;
+        $hr = $hi = array_fill(0, $size, 0.0);
+        for ($k = 0; $k <= $half; ++$k) {
+            // Analytic signal: DC and Nyquist once, the positive frequencies twice, the negative ones zero
+            $gain = (0 === $k || $half === $k ? 1.0 : 2.0) / ($refPower[$k] + $floor);
+            $hr[$k] = $gain * $cre[$k];
+            $hi[$k] = $gain * $cim[$k];
+        }
+        [$re, $im] = $fft->inverse(array_values($hr), array_values($hi));
+        $ir = $irh = [];
+        for ($n = -self::IR_PRE; $n < self::IR_POST; ++$n) {
+            $index = ($n + $size) % $size;
+            $ir[] = (float) \sprintf('%.4e', $re[$index]);
+            $irh[] = (float) \sprintf('%.4e', $im[$index]);
+        }
+
+        return ['ir' => $ir, 'irh' => $irh];
     }
 
     /**

@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.54.0] - 2026-12-11
+
+### Added
+
+- Analyzer: live impulse response and ETC view, 1.3 ms before to 42.7 ms after the removed delay, from the
+  averaged analytic impulse response of H1 (`AnalyzerFrame` `ir`, `irh`; `impulse()`); computed and sent only
+  with `impulse=1` on the frame poll, so frames without it stay under 8 kB.
+
 ## [1.53.0] - 2026-12-11
 
 ### Added

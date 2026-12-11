@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Averager, Axes, bandLevel, blank, delayMs, derive, meterReading, removeFraction, takeOptions, ticks, tracked } from '../lib/analyzer.js';
+import { Averager, Axes, bandLevel, blank, delayMs, derive, impulse, IR_PRE, meterReading, removeFraction, takeOptions, ticks, tracked } from '../lib/analyzer.js';
 
 const frame = (scale, extra = {}) => ({ freqs: [100, 1000], mic: [scale, scale], ref: [1, 1], re: [-0.5 * 1, -0.5], im: [0, 0], ...extra });
 
@@ -110,4 +110,26 @@ test('delay tracking resets only on a new whole-sample delay and keeps the fract
     assert.deepEqual(tracked({ delay: 7 }, 7), { delay: 7, fraction: 0, reset: false });
     assert.equal(tracked({ delay: null }, 0), null);
     assert.equal(tracked({}, 0), null);
+});
+
+test('the impulse view scales the response, puts 0 ms at the removed delay and the ETC peak at 0 dB', () => {
+    const ir = new Array(IR_PRE + 4).fill(0);
+    const irh = new Array(IR_PRE + 4).fill(0);
+    ir[IR_PRE + 2] = -0.5;
+    irh[IR_PRE + 2] = 0.5;
+    ir[IR_PRE + 3] = 0.05;
+    const view = impulse({ ir, irh });
+    assert.equal(view.times[IR_PRE], 0);
+    assert.ok(Math.abs(view.times[IR_PRE + 3] - 0.0625) < 1e-9);
+    assert.equal(view.ir[IR_PRE + 2], -1);
+    assert.equal(view.etc[IR_PRE + 2], 0);
+    assert.ok(Math.abs(view.etc[IR_PRE + 3] - 10 * Math.log10(0.0025 / 0.5)) < 1e-9);
+    assert.equal(view.etc[0], -120);
+    assert.equal(impulse({ ir: null, irh: null }), null);
+});
+
+test('the averager keeps the impulse response of the frames', () => {
+    const averager = new Averager('fixed', 0.3, 2);
+    averager.add(frame(1, { ir: [1, 0], irh: [0, 1] }));
+    assert.deepEqual(averager.add(frame(1, { ir: [3, 0], irh: [0, 3] })).ir, [2, 0]);
 });

@@ -44,6 +44,7 @@
         <div class="card__body">
             <canvas class="autoeq__plot" data-analyzer-target="magnitude"></canvas>
             <canvas class="autoeq__plot analyzer__phase" data-analyzer-target="phase"></canvas>
+            <canvas class="autoeq__plot analyzer__phase" data-analyzer-target="impulse" hidden></canvas>
             <ul class="legend" data-analyzer-target="legend"></ul>
         </div>
     </section>
@@ -65,6 +66,11 @@
                 <label title="{{ 'editor.analyzer.tip.interval'|trans }}">{{ 'editor.analyzer.interval'|trans }} <span class="unit-input"><input type="number" name="interval" min="0.25" max="5" step="0.25" value="0.5">s</span></label>
                 <label title="{{ 'editor.analyzer.tip.freq'|trans }}">{{ 'editor.analyzer.freq'|trans }} <span class="unit-input"><input type="number" name="f_low" min="10" max="20000" value="20">–<input type="number" name="f_high" min="20" max="24000" value="20000">Hz</span></label>
                 <label title="{{ 'editor.analyzer.tip.level'|trans }}">{{ 'editor.analyzer.level'|trans }} <span class="unit-input"><input type="number" name="v_low" min="-200" max="50" value="-100">–<input type="number" name="v_high" min="-150" max="50" value="0">dB</span></label>
+                <label title="{{ 'editor.analyzer.tip.impulse'|trans }}">{{ 'editor.analyzer.impulse'|trans }} <select name="impulse">
+                    <option value="off">{{ 'editor.analyzer.impulse_off'|trans }}</option>
+                    <option value="ir">{{ 'editor.analyzer.impulse_ir'|trans }}</option>
+                    <option value="etc">{{ 'editor.analyzer.impulse_etc'|trans }}</option>
+                </select></label>
                 <label title="{{ 'editor.analyzer.tip.blank'|trans }}">{{ 'editor.analyzer.blank'|trans }} <input type="number" name="blank" min="0" max="1" step="0.05" value="0"></label>
             </div>
             <fieldset>

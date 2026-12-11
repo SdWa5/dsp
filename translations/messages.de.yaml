@@ -121,6 +121,10 @@ editor:
         interval: Aktualisieren alle
         freq: Frequenzbereich
         level: Pegelbereich
+        impulse: Impulsansicht
+        impulse_off: Aus
+        impulse_ir: Impulsantwort
+        impulse_etc: ETC
         phase_range: Phasenbereich
         traces: Kurven
         view: Ansicht
@@ -161,6 +165,7 @@ editor:
             interval: "Wie oft das Board einen Frame berechnet. Kürzer reagiert schneller und kostet mehr CPU."
             freq: "Frequenzbereich beider Diagramme."
             level: "Pegelbereich des Spektrumdiagramms. Der Übertragungsbetrag hat 0 dB im oberen Drittel."
+            impulse: "Impulsantwort aus der gemittelten Übertragungsfunktion, 1,3 ms vor bis 42,7 ms nach der abgezogenen Verzögerung: linear oder als ETC in dB unter ihrer Spitze, um Reflexionen zu sehen. Braucht eine Referenz."
             t_mic: "Spektrum des Mikrofoneingangs."
             t_ref: "Spektrum des Referenzeingangs."
             t_mag: "Pegel des Mikrofons relativ zur Referenz: was das System mit dem Signal macht."

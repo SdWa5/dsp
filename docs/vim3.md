@@ -145,7 +145,8 @@ ddev (2026-12-10), ca. 200 ms on the VIM3 at 5×, ca. 10 % of one core at 2 fram
 
 The VIM3 column is an estimate until the manual test below measures it; the board has six cores. The status line
 of the Analyzer tab shows the measured `compute_ms` of every frame. A 1/12-octave frame is under 8 kB of JSON
-(test-checked), so at 2 polls/s a client takes under 16 kB/s of the crew wifi.
+(test-checked), so at 2 polls/s a client takes under 16 kB/s of the crew wifi. The impulse view adds one inverse
+FFT of the frame size per frame and ca. 46 kB of JSON per frame, ca. 100 kB/s per client, only while it is shown.
 
 There is no Fast or Quality setting. It is added only if the measurement shows lag, xruns or a busy bridge at
 full quality.

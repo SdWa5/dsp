@@ -469,6 +469,13 @@ no half frame, 37.5° at 10 kHz, stays in it. "Track delay" applies every search
 fraction follows each search, and the delay line and the average change only when the whole frames do. A mic
 earlier than its reference is not searched.
 
+"Impulse view" shows the impulse response from 1.3 ms before to 42.7 ms after the removed delay, linear (scaled to
+±1) or as ETC (envelope energy in dB below its peak), for reflections and the arrival. Only while it is on, the poll
+asks with `impulse=1` and the worker adds the inverse FFT of H1 = Sxy/Sxx with the negative frequencies zeroed to
+the frame (`AnalyzerFrame::IR_PRE`, `IR_POST`): the real part `ir` and the Hilbert transform `irh`, averaged in the
+browser like the band sums (`impulse()`). Bins without reference energy are damped by a floor of 10⁻⁶ of the
+strongest reference bin. One frame then carries ca. 46 kB of JSON more.
+
 | Search range | Delay | Distance at 343 m/s |
 |---|---|---|
 | 0 to 16384 frames at 48 kHz | 0 to 341 ms | 0 to 117 m |
@@ -500,7 +507,7 @@ follows their published feature sets and is not measured here. Open rows are TOD
 | Delay tracking | Repeated search, optionally applied by itself | Track delay applies every search; the average restarts on a whole-frame change | done (1.53.0) |
 | Delay resolution | Fractional samples | Parabolic peak interpolation, the fraction removed from the phase | done (1.52.0) |
 | Time windows | Multi-time-window: long windows low, short windows high | One window for all bands | open |
-| Impulse response | Live impulse response and ETC view | none | open |
+| Impulse response | Live impulse response and ETC view | IR and ETC from the averaged H1, 42.7 ms, on request | done (1.54.0) |
 | Coherence blanking | Magnitude hidden below a coherence threshold | magnitude and phase hidden below a set coherence, off by default | done (1.51.0) |
 | Spectrograph | RTA over time | none | open |
 | Several measurements | Several mic/reference pairs, stored traces as overlays | One pair, no overlays | open |
