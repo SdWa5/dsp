@@ -13,6 +13,7 @@ use App\Tuning\Report\RepeatabilitySection;
 use App\Tuning\Report\ReportSection;
 use App\Tuning\Report\Sections;
 use App\Tuning\Report\SessionTakes;
+use App\Tuning\Report\SpeakerComparisonSection;
 use App\Tuning\Report\SpeakerMicMatrixSection;
 use App\Tuning\Report\TwoWaySection;
 use App\Tuning\Report\VerifySection;
@@ -51,6 +52,7 @@ final class SessionReport
         MicChannelsSection::class,
         NotebookSpeakersSection::class,
         SpeakerMicMatrixSection::class,
+        SpeakerComparisonSection::class,
         CrossoverSection::class,
     ];
 

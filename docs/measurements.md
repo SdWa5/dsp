@@ -1004,6 +1004,20 @@ with Out2's. The headset mic stood 66 cm from Out1 and 67 cm from Out2, 83 cm hi
   all shots share it.
 - Out1's polarity reads "unclear" in every take, Out2's "normal".
 
+### Speaker comparison
+
+Compares speakers of one model and ranks them by how true each is to the model. Record one take per mic (and
+optionally per reference signal), one shot per speaker, named `cmp-<mic>-<n>` or `cmp-<mic>-<signal>-<n>`:
+
+```bash
+ddev exec bin/console sdwa5-dsp:tune take out1 out2 --save=cmp-headset-1
+```
+
+The session report's "Speaker comparison" section lists each take's speaker levels at 1 to 4 kHz against the
+take mean. With two speakers in two conditions it ranks them by the RMS deviation from the speaker average,
+1 to 8 kHz; the average per condition cancels the mic's own response (`App\Tuning\SpeakerComparison`). A
+model spec as reference is not implemented yet.
+
 ### Speaker and mic matrix (2026-12-10)
 
 Same layout as the Bose pair side by side, Master 0 dB, `--mic-channel=1`, archive

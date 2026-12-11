@@ -311,15 +311,10 @@ also postponed. Any additional form proven to need a connection belongs here.
 
 ## Automation
 
-- (high priority, owner 2026-12-11) **Speaker comparison mode.** An automated measurement matrix over at least
-  two speakers of the same model and two mics, every speaker against every mic, optionally with several
-  reference signals. The result is a table of all takes. Once the matrix holds enough data (speakers, mics or
-  reference signals), the table sorts the speakers by how true each is to its model: the reference is the
-  model's spec where one exists, otherwise the average of all measured speakers, and a speaker sinks lower the
-  further it lies outside. Mic differences cancel out across the matrix rather than counting against a
-  speaker. Builds on the take context and excitation variety of 1.39.0 to 1.41.0; the general multi-speaker
-  wizard below (multi-speaker and multi-system measurement) can reuse the matrix runner (ca. 1 Stunde
-  15 Minuten).
+- (high priority, owner 2026-12-11) **Speaker comparison mode, rest.** Table and ranking are in the session report
+  since 1.45.0 (`cmp-<mic>[-<signal>]-<n>` takes, see `docs/measurements.md`). Open: a runner that steps through
+  speakers × mics × signals unattended, a model spec as reference where one exists, and a first real run, Bose
+  L/R × headset and notebook mic, three takes each (ca. 45 Minuten).
 - (proposal) **Device volume and phones beside the level meter.** The Analyzer's "Level to target" (1.39.0) shows
   the mic band level only. Show and log the device volume where it is reported (TV via its API or HDMI-CEC, ALSA
   mixer, DSP gain) and the phone readings once phones are mics (ca. 45 Minuten)

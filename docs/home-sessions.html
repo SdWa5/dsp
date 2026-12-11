@@ -936,9 +936,18 @@
           </details>
   </div>
 </section>
+<section class="band" id="speaker-comparison">
+  <div class="wrap">
+    <h2>10. Speaker comparison</h2>
+                <p class="note">No cmp-* takes in these directories.</p>
+        <details class="method"><summary>Method</summary>
+      <p>Takes cmp-&lt;mic&gt;-&lt;n&gt; or cmp-&lt;mic&gt;-&lt;signal&gt;-&lt;n&gt;, one shot per speaker, record with tune take out1 out2 … --save=cmp-headset-1. Per condition (mic, or mic and signal) the 1/12-octave |H| of each speaker is averaged over its takes; the reference is the mean of all speakers in that condition, so the mic&#039;s own response cancels out. A speaker&#039;s score is the RMS from 1000 to 8000 Hz of its deviation, averaged over conditions; a ranking needs 2 speakers and 2 conditions.</p>
+          </details>
+  </div>
+</section>
 <section class="band" id="crossover">
   <div class="wrap">
-    <h2>10. Crossover and alignment</h2>
+    <h2>11. Crossover and alignment</h2>
         <p class="result">Sum at 1 to 4 kHz against the crossover alone: polarity flip −1.8 dB, fixed +0.2 dB; delay −0.2 dB, fixed +0.0 dB.</p>
             <figure>
             <ul class="legend">
@@ -1166,7 +1175,7 @@
 </section>
 <section class="band" id="noise">
   <div class="wrap">
-    <h2>11. Signal to noise</h2>
+    <h2>12. Signal to noise</h2>
             <figure>
             <ul class="legend">
         <li><span class="sw line" style="--c:#2a78b8"></span>Out1, mean SNR in dB of the takes</li><li><span class="sw range" style="--c:#2a78b8"></span>Out1 ±1 SD band of the takes</li><li><span class="sw line" style="--c:#d9822b"></span>Out2, mean SNR in dB of the takes</li><li><span class="sw range" style="--c:#d9822b"></span>Out2 ±1 SD band of the takes</li><li><span class="sw faded" style="--c:#2a78b840"></span>outside the evaluated range</li><li><span class="sw dash" style="--c:#7a7a7a"></span>evaluated range 1 to 8 kHz, warning limit 10 dB</li>      </ul>
@@ -1897,7 +1906,7 @@
 </section>
 <section class="band" id="context">
   <div class="wrap">
-    <h2>12. Take context</h2>
+    <h2>13. Take context</h2>
         <p class="result">30 of 63 takes with changed context</p>
                 <details class="method"><summary>Method</summary>
       <p>`tune take` stores a snapshot before and after each take in &lt;take&gt;.context.json; `tune context --thermal` adds the notebook&#039;s thermal-log samples (every 10 s) of the take&#039;s time span, from its recording&#039;s length before its time stamp, or 60 s without the recording.</p>
