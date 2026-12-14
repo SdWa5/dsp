@@ -5,17 +5,35 @@
 Krampustek, together with PSL and Innschleife, indoors at Gasthof Gut Staudham near Wasserburg; MARK Salzburg
 comes before it on 2026-12-12, indoors as well (owner, 2026-12-09). Both run on the VIM3.
 
+- **Routing in order and known restore points, in the week before 2026-12-19 (owner, 2026-12-12).** At MARK the
+  8x8 held only a TEST preset, the show configuration was rebuilt from `sdwa5-3d/docs/signal-chain.md` on site, and
+  the DCX had a stray delay, a 100 Hz LF high-pass, inverted polarity on every output, swapped OUT2/OUT3 settings
+  and wrong sources; the right Tecnare had LF and HF swapped and the tops left and right swapped, worked around on
+  the 8x8 with OUT5 ← IN2, OUT6 ← IN1 (log: `files/measurements/2026-12-12-mark-salzburg/context.md`). To do: fix
+  the cabling at the source (DCX straight 1:1 to the TIP10000q and sub order low to high, sdwa5-3d TODO `## SIG`),
+  undo the 8x8 workaround, then store the 8x8 show state in a U-slot and as a preset file, read the DCX state
+  over RS-232 (`sdwa5-dsp:dcx state`) and store a DCX preset, and commit both under `files/presets/`, which needs
+  an exception in `.gitignore` because `/files/` is ignored, with a short restore runbook and a pre-event check
+  (preset names, DCX source, polarity, filters per output, one speaker playing alone per channel, and the crew
+  wifi `SdWa5` as the notebook's only autoconnect network, since it joined `MARK Guest` by itself at 20:35).
+  ca. 1 Stunde 25 Minuten
+- **Noise building up slowly to a pop at MARK (19:48, log), cause unknown.** IN3/IN4, open because the DJ mixer
+  was not connected yet, were muted as the first suspect, and the noise was not traced further. On the hall rig
+  with the amplifiers turned low, run the show configuration idle for ca. 10 minutes with IN3/IN4 open, then with
+  the DJ mixer connected, then muted, watch `sdwa5-dsp:meters` and record the outputs, then repeat with the DCX
+  alone. A pop can destroy a compression driver, so the cause is found or ruled out before the event.
+  ca. 25 Minuten
+
 Set by the owner on 2026-11-18. The system tuning (`sdwa5-dsp:tune` and the editor's Tuning page, see
 [docs/automation.md](docs/automation.md)) is to measure and tune the whole rig at the event on 2026-12-19, and
 it goes before the simulation baseline. The rig is one 8x8, 12 Flexy, 2 SKRAM, 2 Tecnare M2122 and the
 UMC1820, without Achenbach 18; MARK Salzburg on 2026-12-12 adds 6 Achenbach 18 (owner, 2026-12-09). The DCX2496 joins the
 wizard as a further DSP (`--dsp=dcx:<port>`, 1.50.0) once its bench test passed (item 8); until then its tops are
 tuned as one group per 8x8 output. Its remote control over RS-232 was set by the owner on 2026-12-02. The items
-are in working order and add up to ca. 3 hours 15 minutes.
+are in working order and add up to ca. 5 hours 5 minutes plus the OUT8 repair.
 
-There is no van trip before the departure on 2026-12-10 (owner, 2026-12-07). Until then the home rig is the
-intact Bose 301 Series II pair on the Rotel RA-820AX, driven by the notebook's sound card with a headset mic
-(`sdwa5-dsp:tune --rig=laptop`). The 8x8, the UMC1820 and the measurement mic join on the bench from 2026-12-10.
+From 2026-12-14 to the event the owner works at Egitlweg 6, where the rig is stored (owner, 2026-12-14), so the
+bench and PA items run there, and the Bose home rig (`sdwa5-dsp:tune --rig=laptop`) is out of reach until then.
 
 3. Measure the 8x8's PEQ, allpass, HPF and LPF shapes on the bench with `sdwa5-dsp:filter-shapes` (Automation,
    ca. 45 minutes).
@@ -24,10 +42,10 @@ intact Bose 301 Series II pair on the Rotel RA-820AX, driven by the notebook's s
 6. Repair the OUT8 panel connection before the event, then repeat B1 of `docs/measurements.md` against Out8.
    The tuning reference is Out7 since 1.18.0 (the repair plus ca. 10 minutes).
 7. A dry run of the whole wizard before the event (Automation, ca. 1 hour). Steps 1 and 5 ran on the home laptop
-   rig with planted polarity and delay errors on 2026-12-09 (session B in docs/measurements.md). The bench on
-   2026-12-10 checks writes, filters, routing and restore on the 8x8 over loopbacks, and the PA follows at MARK
-   Salzburg on 2026-12-12 if time allows,
-   with the browser wizard's live view timed on the laptop and on the VIM3 over the crew WiFi.
+   rig with planted polarity and delay errors on 2026-12-09 (session B in docs/measurements.md). At MARK on
+   2026-12-12 the bench ran B0 to B3 on the VIM3, B4 to B6 did not run, and no wizard step reached the PA before
+   the hard stop (log). The rest of the bench and the PA follow on the hall rig before the event, with the
+   browser wizard's live view timed on the laptop and on the VIM3 over the crew WiFi.
 8. Bench test of the DCX2496 over RS-232 (Protocol, ca. 40 minutes): read the chip of the USB-to-RS-232 adapter
    (SdWa5 ordered two generic ones, owner 2026-12-09), then search, readback, one write and restore with
    `sdwa5-dsp:dcx` as in [docs/automation.md](docs/automation.md#bench-test). ddev opens no tty yet, so run it on
@@ -203,6 +221,16 @@ also postponed. Any additional form proven to need a connection belongs here.
 
 ## Editor
 
+- (proposal) **A click on a fader only selects it (owner, 2026-12-12 at MARK).** Today a click on the track jumps
+  the value to the click point, the native `<input type="range">` behaviour in `assets/controllers/fader_controller.js`.
+  A plain click should only focus the fader, so the arrow keys then move it in fine steps (0.1 dB); only a drag moves
+  the value, relative to the start point instead of jumping. ca. 15 Minuten
+
+- (proposal) Console commands for the remaining channel settings, first `sdwa5-dsp:delay <outputs> <ms>`. At
+  MARK 2026-12-12 the show configuration had to be rebuilt from `sdwa5-3d/docs/signal-chain.md` over SSH; gain,
+  mute, route and compressor worked from the console, but the SKRAM delay (OUT4 2.0 ms) and the crossover filters
+  needed the editor. Also a read-back of routing and limiters, since `status` shows only mutes. Delay command
+  ca. 30 Minuten.
 - (proposal) Page navigation as the editor grows. Today every page is rendered into the one editor document and
   switched with `hidden`, and `editor#tab` records the page with `history.replaceState`, so the browser's back
   button leaves the editor instead of returning to the previous page. Use `pushState` plus a `popstate` handler
@@ -278,6 +306,21 @@ also postponed. Any additional form proven to need a connection belongs here.
 
 ## VIM3
 
+- (proposal) **PHP-FPM sees no sound card, so the editor offers only "Default device".** Measured on 2026-12-12:
+  Ubuntu's `php8.4-fpm.service` runs with `PrivateDevices=yes`, the pool's workers have no `/dev/snd`, and
+  `RecorderFactory::devices()` gets an empty `arecord -l` (Analyzer, Auto EQ and Tuning pages). Fixed by hand on
+  the board with `/etc/systemd/system/php8.4-fpm.service.d/sdwa5-dsp-audio.conf` (`BindPaths=/dev/snd`,
+  `DeviceAllow=char-alsa rw`). Ship that drop-in with the install, document it in `docs/`, and let the page say
+  "no capture device visible to the web server" instead of a bare default. ca. 10 Minuten
+
+- **Board after the reflash of 2026-12-12 (blocking for the event).** At MARK the board was reflashed on site over
+  USB-C with Khadas Ubuntu 24.04.3 server (Fenix 1.7.5, kernel 5.15.137) and ran sdwa5-dsp 1.50.0, and the new
+  `khadas` and `root` passwords are in Vaultwarden "SdWa5 DSP board" (log, confirmed by the owner on 2026-12-14).
+  Caddy still runs `tls internal`. To do: the HTTPS, login and firewall rollout under Rewrite; record the reflash,
+  where the passwords live and the passphrase of `id_ed25519_vim3` (BatchMode logins need
+  `ssh-add -t 12h ~/.ssh/id_ed25519_vim3` first) in `docs/vim3.md`, whose trackdsp migration section no longer
+  applies to the only board; add a deploy check that compares the board's version with `main` or the event tag
+  before every event. ca. 15 Minuten plus the rollout
 - JIT on the board with the next deployment. Set `opcache.jit=off` and `opcache.jit_buffer_size=64M` for the
   CLI (`/etc/php/8.4/cli/conf.d/`) as in `.ddev/php/jit.ini`, so that `sdwa5-dsp:measure` and `sdwa5-dsp:autoeq`
   can switch the JIT on for their FFTs. Check that the JIT is available on ARM64 and time a transfer function
