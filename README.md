@@ -27,7 +27,8 @@ and packaging remain in [TODO.md](TODO.md).
 - Development: [ddev](https://ddev.com/) (PHP 8.4 in a container, no PHP on the host needed)
 - Runtime: PHP 8.4 with PHP-FPM and Caddy, as on the Khadas VIM3 ([docs/vim3.md](docs/vim3.md)). Planned: the
   FrankenPHP static binary, no system PHP
-- USB access without root: the udev rule in [udev/70-sdwa5-dsp.rules](udev/70-sdwa5-dsp.rules)
+- USB access without root, for the 8x8 and the DCX2496's RS-232 adapter: the udev rule in
+  [udev/70-sdwa5-dsp.rules](udev/70-sdwa5-dsp.rules)
 - Auto EQ and measurements: `arecord` (alsa-utils, ddev has it), a measurement mic and an audio interface
 
 ## Installation

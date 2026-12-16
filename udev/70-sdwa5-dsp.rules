@@ -6,3 +6,6 @@
 #   sudo udevadm control --reload-rules && sudo udevadm trigger
 SUBSYSTEM=="hidraw", ATTRS{idVendor}=="0168", ATTRS{idProduct}=="0821", MODE="0660", GROUP="plugdev", TAG+="uaccess"
 SUBSYSTEM=="usb", ATTRS{idVendor}=="0168", ATTRS{idProduct}=="0821", MODE="0660", GROUP="plugdev", TAG+="uaccess"
+# USB-to-RS-232 adapter of the DCX2496, any chip: GROUP dialout as usual for serial ports, uaccess for the desktop
+# user, and ModemManager leaves it alone, since its probe would send modem commands to the DCX.
+SUBSYSTEM=="tty", KERNEL=="ttyUSB[0-9]*", ENV{ID_MM_DEVICE_IGNORE}="1", MODE="0660", GROUP="dialout", TAG+="uaccess"

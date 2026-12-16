@@ -1,15 +1,20 @@
 # USB access to the 8x8 from the web container (bridge and CLI), also after replugging.
 # The container's own /dev is a snapshot from its start, so the host's /dev is mounted next to it and
-# SDWA5_DSP_HIDRAW_DEV points the device search there. The cgroup rule allows the hidraw character devices
-# only. The host gives the nodes to the desktop user through the udev rule in udev/70-sdwa5-dsp.rules, and the
+# SDWA5_DSP_HIDRAW_DEV points the device search there. The first cgroup rule allows the hidraw character
+# devices. The host gives the nodes to the desktop user through the udev rule in udev/70-sdwa5-dsp.rules, and the
 # container runs as that user. No privileged mode and no host PID namespace.
 # The hidraw major number is assigned at boot, see `awk '$2=="hidraw"' /proc/devices`. Another value goes into
 # .ddev/.env as SDWA5_DSP_HIDRAW_MAJOR.
+# The DCX2496's USB-to-RS-232 adapter comes the same way: the second cgroup rule allows the USB serial major
+# 188, the udev rule gives ttyUSB nodes to the desktop user as well, and SDWA5_DSP_DCX_PORT points the dcx
+# command to the host's first one.
 services:
   web:
     volumes:
       - /dev:/run/host-dev
     device_cgroup_rules:
       - "c ${SDWA5_DSP_HIDRAW_MAJOR:-242}:* rmw"
+      - "c 188:* rmw"
     environment:
       - SDWA5_DSP_HIDRAW_DEV=/run/host-dev
+      - SDWA5_DSP_DCX_PORT=/run/host-dev/ttyUSB0

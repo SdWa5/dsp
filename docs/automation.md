@@ -782,9 +782,10 @@ editor's DCX2496 page reads the device on request and lists its outputs; it does
 
 ### Bench test
 
-Neither the adapter model nor the cable is known. ddev's web container opens hidraw devices only
-(`.ddev/docker-compose.hidraw.yaml`), so the bench runs `bin/console` on the host or the VIM3, or the compose file
-first gets the USB serial major (`c 188:* rmw`) and the node's group.
+Neither the adapter model nor the cable is known. ddev's web container reaches the adapter through
+`.ddev/docker-compose.hidraw.yaml`, which allows the USB serial major (`c 188:* rmw`) and sets `SDWA5_DSP_DCX_PORT`
+to the host's first `ttyUSB` node, once `udev/70-sdwa5-dsp.rules` is installed on the host. That rule also keeps
+ModemManager from probing the adapter. On the VIM3 the user `sdwa5-dsp` needs the group `dialout` (`docs/vim3.md`).
 
 ```bash
 lsusb                                                  # the adapter's chip: pl2303, ch341, ftdi or cp210x
