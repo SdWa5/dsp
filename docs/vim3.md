@@ -11,7 +11,7 @@ laptop or phone on the crew network opens the editor in a browser, over HTTPS an
 | Hostname | `sdwa5-dsp`, also `sdwa5-dsp.local` through Avahi |
 | Editor | `https://10.42.0.1/` and `https://192.168.68.11/` on the crew wifi `SdWa5`, `https://sdwa5-dsp.local/` on a normal LAN, login `crew` from the Vaultwarden item "SdWa5 DSP editor" |
 | SSH | user `khadas`, key only, sudo with password |
-| App | `/srv/sdwa5-dsp`, owned by the system user `sdwa5-dsp` (groups `plugdev`, `audio`) |
+| App | `/srv/sdwa5-dsp`, owned by the system user `sdwa5-dsp` (groups `plugdev`, `audio`, `dialout`) |
 
 ## Services
 
@@ -40,11 +40,12 @@ git archive --format=tar -o sdwa5-dsp.tar main -- . ':!captures' ':!legacy' ':!t
 scp sdwa5-dsp.tar khadas@sdwa5-dsp.local:/tmp/
 ```
 
-On the board. The user `sdwa5-dsp` needs the groups `plugdev` (USB) and `audio` (auto EQ recordings):
+On the board. The user `sdwa5-dsp` needs the groups `plugdev` (USB), `audio` (auto EQ recordings) and `dialout` (the DCX2496's
+USB-to-RS-232 adapter):
 
 ```bash
 sudo useradd --system --home-dir /var/lib/sdwa5-dsp --create-home --shell /usr/sbin/nologin sdwa5-dsp
-sudo usermod -aG plugdev,audio sdwa5-dsp
+sudo usermod -aG plugdev,audio,dialout sdwa5-dsp
 sudo install -d -o sdwa5-dsp -g sdwa5-dsp -m 755 /srv/sdwa5-dsp
 sudo -u sdwa5-dsp tar -x -C /srv/sdwa5-dsp -f /tmp/sdwa5-dsp.tar
 cd /srv/sdwa5-dsp
