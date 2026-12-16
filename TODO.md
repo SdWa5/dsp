@@ -252,10 +252,13 @@ also postponed. Any additional form proven to need a connection belongs here.
 
 ## Editor
 
-- (proposal) **A click on a fader only selects it (owner, 2026-12-12 at MARK).** Today a click on the track jumps
-  the value to the click point, the native `<input type="range">` behaviour in `assets/controllers/fader_controller.js`.
-  A plain click should only focus the fader, so the arrow keys then move it in fine steps (0.1 dB); only a drag moves
-  the value, relative to the start point instead of jumping. ca. 15 Minuten
+- (proposal) **A tap on a fader only selects it (owner, 2026-12-12 at MARK), maybe only in the phone UI (owner,
+  2026-12-16).** Today a tap or a click on the track jumps the value to that point, the native
+  `<input type="range">` behaviour; `assets/controllers/fader_controller.js` treats touch and mouse alike. On touch
+  a tap should only focus the fader, and only a drag moves the value, relative to the start point instead of
+  jumping. Try a mouse click on the laptop first: if it should keep jumping there, the change applies to
+  `pointerType` `touch` only; otherwise a click focuses too, and the arrow keys move the fader in fine steps
+  (0.1 dB). ca. 15 Minuten
 
 - (proposal) Console commands for the remaining channel settings, first `sdwa5-dsp:delay <outputs> <ms>`. At
   MARK 2026-12-12 the show configuration had to be rebuilt from `sdwa5-3d/docs/signal-chain.md` over SSH; gain,

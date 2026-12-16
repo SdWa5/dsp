@@ -24,6 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   Ethernet port, path B, capture device).
 - TODO: event section updated for the week at Egitlweg 6; Auto EQ mic test moved to the hall with three mics;
   per-mic analyzer traces for any number of mics; PRV driver in the self-build.
+- TODO: the fader tap proposal applies maybe only to the phone UI.
 
 ### Removed
 
