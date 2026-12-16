@@ -38,7 +38,7 @@ comes before it on 2026-12-12, indoors as well (owner, 2026-12-09). Both run on 
   SKRAM, 2 Flexy and 3 Tecnare: the two factory boxes and the self-build, whose provisional DR7 mid driver
   (inventur B-90) is replaced by a PRV D4400Ti-Nd (owner, 2026-12-16). Takes with `measure --channels=1,2,3
   --reference=6 --reference-output=out7`, because the option defaults to out8 and the tuning reference is Out7
-  (item 6). Each box alone
+  since 1.18.0. Each box alone
   and each Tecnare way alone (DCX mutes) stands on one taped floor spot with only that box plugged in, one
   amplifier chain per box type (all three tops on Tecnare R's NL4) and the mics lying on the floor, at 2 m and 4 m
   on axis and 4 m at 30° off axis (owner, 2026-12-15). Only the box then differs between takes. The asymmetry of
@@ -67,9 +67,6 @@ bench and PA items run there, and the Bose home rig (`sdwa5-dsp:tune --rig=lapto
    ca. 45 minutes).
 4. Auto EQ with three mics on the stack in the hall measurement, after the mic matching (`--mic-channel=1,2,3`)
    (Automation, ca. 10 minutes).
-6. OUT8 and further bad or sketchy joints of the 8x8 are resoldered (owner, 2026-12-16). Repeat B1 of
-   `docs/measurements.md` on every output, each looped into IN5 against Out7 on IN6. The tuning reference is Out7
-   since 1.18.0 (ca. 10 minutes).
 7. A dry run of the whole wizard before the event (Automation, ca. 1 hour). Steps 1 and 5 ran on the home laptop
    rig with planted polarity and delay errors on 2026-12-09 (session B in docs/measurements.md). At MARK on
    2026-12-12 the bench ran B0 to B3 on the VIM3, B4 to B6 did not run, and no wizard step reached the PA before
@@ -94,6 +91,11 @@ the RTA and the live transfer magnitude, phase, coherence, delay finder and pola
 priority next to the scientific approach: the practice of professional tools such as Smaart and SysTune; the gap
 table is [Professional baseline](docs/automation.md#professional-baseline). Still open:
 
+- (proposal) **The analyzer worker starts in the caller's directory.** On 2026-12-16 `measure` over
+  `ssh khadas@… 'sudo -u sdwa5-dsp php /srv/sdwa5-dsp/bin/sdwa5-dsp measure …'` stopped before its recording with
+  `proc_open(): posix_spawn() failed: Permission denied`, because it starts `sdwa5-dsp:analyzer-worker` in
+  `/home/khadas`, which `sdwa5-dsp` cannot enter. `docs/vim3.md` shows this call pattern. Start the worker in the
+  project directory. ca. 5 Minuten
 - (proposal) Multi-time-window: per band a window length that falls with frequency, long at low and short at high
   frequencies (ca. 2 Stunden)
 - (proposal) Live impulse response and ETC view from the averaged cross spectrum (ca. 1 Stunde 30 Minuten)
@@ -345,11 +347,27 @@ also postponed. Any additional form proven to need a connection belongs here.
 - **Board after the reflash of 2026-12-12 (blocking for the event).** At MARK the board was reflashed on site over
   USB-C with Khadas Ubuntu 24.04.3 server (Fenix 1.7.5, kernel 5.15.137) and ran sdwa5-dsp 1.50.0, and the new
   `khadas` and `root` passwords are in Vaultwarden "SdWa5 DSP board" (log, confirmed by the owner on 2026-12-14).
-  Caddy still runs `tls internal`. To do: the HTTPS, login and firewall rollout under Rewrite; record the reflash,
-  where the passwords live and the passphrase of `id_ed25519_vim3` (BatchMode logins need
-  `ssh-add -t 12h ~/.ssh/id_ed25519_vim3` first) in `docs/vim3.md`, whose trackdsp migration section no longer
-  applies to the only board; add a deploy check that compares the board's version with `main` or the event tag
-  before every event. ca. 15 Minuten plus the rollout
+  Caddy still runs `tls internal`. Measured on 2026-12-16 over the notebook cable: the hostname is `Khadas`, so
+  `sdwa5-dsp.local` does not resolve; the Ethernet port is `eth0`, while `deploy/vim3/sdwa5-wan-dhcp`
+  (`IF=${IF:-end0}`), its unit, `nftables.conf` and `docs/vim3.md` name `end0`; `sdwa5-wan-dhcp.service` is not
+  installed, so path B does not exist; path A is the NetworkManager profile `SdWa5` (DHCP plus
+  `192.168.68.11/22`) instead of `30-wifi-sdwa5.yaml`; no capture device is set (no `SDWA5_DSP_CAPTURE_DEVICE` in
+  `.env.local`, no `asound.conf`), so `measure`, `tune`, `bench`, `autoeq` and `filter-shapes` record the onboard
+  AML card unless given `--device=plughw:CARD=UMC1820,DEV=0`. To do: the HTTPS, login and firewall rollout under
+  Rewrite; the hostname `sdwa5-dsp`; `sdwa5-wan-dhcp` and the nftables rule on the board's actual Ethernet port,
+  installed and path B tested; `SDWA5_DSP_CAPTURE_DEVICE` in `env.local.dist` and the install; record the reflash,
+  where the passwords live and the passphrase of
+  `id_ed25519_vim3` (BatchMode logins need `ssh-add -t 12h ~/.ssh/id_ed25519_vim3` first) in `docs/vim3.md`,
+  whose trackdsp migration section no longer applies to the only board, with a host block (`User khadas`,
+  `IdentityFile ~/.ssh/id_ed25519_vim3`), because the notebook's SSH defaults set `IdentitiesOnly yes`; add a
+  deploy check that compares the board's version with `main` or the event tag before every event. ca. 40 Minuten
+  plus the rollout
+- (proposal) The notebook cable as a path of its own in `docs/vim3.md`. On 2026-12-16 the notebook's
+  NetworkManager profile `VIM3 share` (`ipv4.method shared` on `enp0s31f6`) gave the board `10.42.0.69`, NTP and
+  internet through the notebook, which stayed online over its wifi. The profile has autoconnect priority 50 and
+  wins on any cable, so on a normal LAN the notebook would serve DHCP, and its default `10.42.0.1/24` is the
+  address path B gives the board. Document the profile with autoconnect off and a subnet of its own, such as
+  `10.43.0.1/24`, and switch the notebook's profile to it. ca. 10 Minuten
 - JIT on the board with the next deployment. Set `opcache.jit=off` and `opcache.jit_buffer_size=64M` for the
   CLI (`/etc/php/8.4/cli/conf.d/`) as in `.ddev/php/jit.ini`, so that `sdwa5-dsp:measure` and `sdwa5-dsp:autoeq`
   can switch the JIT on for their FFTs. Check that the JIT is available on ARM64 and time a transfer function
@@ -376,6 +394,13 @@ also postponed. Any additional form proven to need a connection belongs here.
 
 ## Automation
 
+- (proposal) **`measure --neutral`.** The B1 repeat of 2026-12-16 needed every output fed by one input and flat
+  (phase, delay, EQ bypass, HPF, LPF and compressor as `bench` B1 sets them), because the MARK show state fed OUT1
+  and OUT2 from muted inputs, gave OUT3, OUT4 and the reference OUT7 the test tone twice and filtered the subs. A
+  one-off script wrote that state through the bridge's `history` op after saving the configuration for the
+  restore. The
+  option would set it for the played outputs and the reference during the take and put it back with the mutes
+  and gains. ca. 25 Minuten
 - (high priority, owner 2026-12-11) **Speaker comparison, rest.** Plan and naming (`ComparisonRun`) and the spec
   reference exist since 1.48.0 (`docs/measurements.md`). Open: once `feature/tune-run` is merged, `tune compare`
   with `--mic <name>[:<capture source>]`, `--signal <name>:level=…`, `--repeats`, executing the planned takes
