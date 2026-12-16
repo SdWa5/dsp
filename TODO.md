@@ -5,6 +5,61 @@
 Krampustek, together with PSL and Innschleife, indoors at Gasthof Gut Staudham near Wasserburg; MARK Salzburg
 comes before it on 2026-12-12, indoors as well (owner, 2026-12-09). Both run on the VIM3.
 
+Review of 2026-12-16 at 1.51.0, read in the code, not run on the rig. The ids (S1, D1 and so on) are those of its report
+`~/.claude/plans/review-sdwa5-dsp-2026-12-16-report.md` on stefan-notebook, which also holds the workarounds.
+
+- (proposal) **Blocker: one stray tap, scroll or double click writes to the device (S1, S4).** On touch a tap within
+  12 px of a changed field's left edge resets it to the factory value without a question
+  (`assets/controllers/changes_controller.js:132`), which switches a limiter or the subs' low-pass off. Every wheel
+  event moves a fader one step, whatever the distance (`assets/controllers/fader_controller.js:43`), so 15 events take
+  a compressor from Limit to 1:1.0. A double click resets a fader (`templates/editor/_widgets.html.twig:30`), a
+  threshold to +20 dB, which is off. To do: ask on touch with the old and the new value, take the wheel only on the
+  focused fader and one step per 100 px, ask on a double click on gain, compressor and PEQ faders. Open decision: a
+  show lock per browser instead, which lets only Mute and lower gains through (ca. 30 Minuten). Until then "Mark
+  changed settings" is off on every phone and scrolling starts beside the faders. ca. 40 Minuten
+- (proposal) **Blocker: undo switches the test tone on again (S2).** `tone_mode` is an undoable setting
+  (`src/Bridge/HistoryPatch.php:62`), so Ctrl+Z after "tone off" plays pink noise on every routed output at show gain.
+  A running tone shows only inside its own dialog, and the measurement state light stays green. To do: leave
+  `tone_mode` and `phantom` out of `EditHistory` (`units()` also feeds the resets) and show a red "Test tone on"
+  banner with Off. Until then Edit > Clear History follows every use of the dialog. ca. 15 Minuten
+- (proposal) **Blocker: Mute waits while a take from the browser runs (S3, with S10 and S11).** Every API request
+  opens the PHP session, and only the event stream releases it early (`src/Controller/EventsController.php:33`).
+  `tuning/check`, `tuning/propose`, `tuning/verify` and `autoeq/record` hold its lock for the whole take, so a Mute
+  from the same browser waits for the end. The wizard polls every 500 ms without waiting for the answer
+  (`assets/controllers/tuning_controller.js:200`) and fills the 16 PHP-FPM workers in about 7 s, then every other
+  device waits too. Check first with the amplifiers off: start Check outputs, tap Mute on another output. To do: a
+  listener after the firewall saves the session for `/api/`, and the poll waits for its answer. In the same change a
+  lock per tuning session, because a take writes its old copy of the session back (`src/Tuning/Tuning.php:754`) and
+  loses the paths that another browser or the console applied meanwhile, and a question with outputs and level before
+  a page plays noise (`assets/controllers/autoeq_controller.js:79`). Until then takes start from the console only, and
+  no session stays open for the show. ca. 1 Stunde 5 Minuten
+- (proposal) **A cut-off take leaves the tone and the solo's mutes on (S5 to S8).** A closed terminal or a dropped
+  `ssh -t` sends SIGHUP, which no command handles (`src/Command/MeasureCommand.php:160` and the same line in `tune`,
+  `autoeq`, `bench` and `filter-shapes`). After a kill or a board restart only `measure --restore` replays the restore
+  file, and the editor shows nothing (`src/Measurement/Playback.php:57`). The restore gives up at once when the bridge
+  restarts (503, `Playback.php:246` and `:266`), and its file is not synced to disk (`:355`). To do: SIGHUP in the
+  five lists, a banner with a Restore button while the file exists and its lock is free, 503 treated like 409 until
+  the deadline, `fsync()` before the rename. ca. 1 Stunde 10 Minuten
+- (proposal) **A revert reports success although the device dropped off (S9, S12).** `Settle::wait()` ignores
+  `connected` (`src/Tuning/Settle.php:25`), while the bridge empties its queue on a lost device
+  (`src/Bridge/Bridge.php:311`), so `Tuning::revert()` clears `touched` (`src/Tuning/Tuning.php:711`) and a second
+  revert finds nothing. Auto EQ's Apply and Revert send once and read nothing back (`src/AutoEq/AutoEq.php:407`). To
+  do: Settle throws on a lost device, `DspSet` merges `connected` of every DSP, revert and Auto EQ read back and
+  compare. ca. 35 Minuten
+- (proposal) **DCX2496 writes that can hurt a driver (D1 to D4).** `dcx set` takes the nearest frequency at any
+  distance, so `out3.highpass_frequency=2.5 --yes` writes 20 Hz (`src/Dcx/DcxState.php:158`). A restore sends mute
+  before the filters, 8 changes per message without an ACK (`DcxState.php:199`, `src/Dcx/Dcx.php:126`). `set` checks
+  only the values it wrote (`Dcx.php:131`), although `crossover_link` is on in `dcx-before.json` and may move the
+  partner filter (inferred; check with the amplifiers off). A DSP that fails during its write is not rolled back, and
+  the session does not know its paths (`src/Tuning/DspSet.php:156`, `src/Tuning/Tuning.php:441`). To do: refuse more
+  than 1/6 octave as `TestTone::parse()` does, mutes on first and off last, compare the whole state after a write,
+  save `touched` before the write and put the failing DCX back. ca. 1 Stunde
+- (proposal) **Two warnings the wizard lacks (M4, M5).** `align` raises group A when B's delay would go negative
+  (`src/Tuning/Tuning.php:170`) and so undoes an earlier alignment of A without a word. A clipped mic reaches only the
+  JSON (`src/Tuning/DeviceRig.php:106`); `measure` warns, the wizard, the bench and Auto EQ do not. To do: warn when a
+  group of an aligned pair moves, name the order in `docs/automation.md` (the latest group as A), and give every take
+  the clip warning. ca. 30 Minuten
+
 - **Routing in order and known restore points, in the week before 2026-12-19 (owner, 2026-12-12).** At MARK the
   8x8 held only a TEST preset, the show configuration was rebuilt from `sdwa5-3d/docs/signal-chain.md` on site, and
   the DCX had a stray delay, a 100 Hz LF high-pass, inverted polarity on every output, swapped OUT2/OUT3 settings
@@ -256,6 +311,16 @@ also postponed. Any additional form proven to need a connection belongs here.
 
 ## Editor
 
+- (proposal) **Mute gets through at any time (review of 2026-12-16, S14, S15).** During an undo, recall, copy or link
+  the editor blocks its controls (`assets/controllers/history_controller.js:21`), up to 30 s per wait
+  (`assets/lib/historyservice.js:49`). API calls have no timeout (`assets/lib/device.js:60`,
+  `assets/lib/queue.js:48`), so on a stalled wifi later writes wait behind the open one, while Mute shows muted. To
+  do: exempt Mute from the block, `AbortSignal.timeout()`, a visible "not sent yet", a watchdog on the event stream.
+  ca. 45 Minuten
+- (proposal) **A preset upload mutes first and unmutes last (review of 2026-12-16, S16).** `Device::allFrames()` sends
+  an output's mute before its filters, limiter and PEQ (`src/Model/Device.php:300`), so a muted output opens for a
+  moment without them. ca. 15 Minuten
+
 - (proposal) **A tap on a fader only selects it (owner, 2026-12-12 at MARK), maybe only in the phone UI (owner,
   2026-12-16).** Today a tap or a click on the track jumps the value to that point, the native
   `<input type="range">` behaviour; `assets/controllers/fader_controller.js` treats touch and mouse alike. On touch
@@ -349,7 +414,10 @@ also postponed. Any additional form proven to need a connection belongs here.
   `RecorderFactory::devices()` gets an empty `arecord -l` (Analyzer, Auto EQ and Tuning pages). Fixed by hand on
   the board with `/etc/systemd/system/php8.4-fpm.service.d/sdwa5-dsp-audio.conf` (`BindPaths=/dev/snd`,
   `DeviceAllow=char-alsa rw`). Ship that drop-in with the install, document it in `docs/`, and let the page say
-  "no capture device visible to the web server" instead of a bare default. ca. 10 Minuten
+  "no capture device visible to the web server" instead of a bare default. The serial adapter is probably missing
+  there too, because the drop-in binds `/dev/snd` only, so the editor's DCX2496 page finds no `/dev/ttyUSB0`
+  (inferred, review of 2026-12-16, D8; open the page on the board to check). The drop-in then needs the adapter as
+  well, in a form that survives a replug. ca. 15 Minuten
 
 - **Board after the reflash of 2026-12-12 (blocking for the event).** At MARK the board was reflashed on site over
   USB-C with Khadas Ubuntu 24.04.3 server (Fenix 1.7.5, kernel 5.15.137) and ran sdwa5-dsp 1.50.0, and the new
@@ -377,7 +445,11 @@ also postponed. Any additional form proven to need a connection belongs here.
   internet through the notebook, which stayed online over its wifi. The profile has autoconnect priority 50 and
   wins on any cable, so on a normal LAN the notebook would serve DHCP, and its default `10.42.0.1/24` is the
   address path B gives the board. Document the profile with autoconnect off and a subnet of its own, such as
-  `10.43.0.1/24`, and switch the notebook's profile to it. ca. 10 Minuten
+  `10.43.0.1/24`, and switch the notebook's profile to it. The HTTPS rollout has to know the address as well (review
+  of 2026-12-16, V1): `deploy/vim3/Caddyfile:4`, the certificate's names (`deploy/vim3/sdwa5-cert.sh:66`) and
+  `SDWA5_DSP_TRUSTED_HOSTS` (`deploy/vim3/env.local.dist:11`) lack `10.42.0.69`, so after the rollout the editor is
+  gone over the cable. `10.43.0.1/24` lies outside the root CA's name constraints (`sdwa5-cert.sh:51`) and would need
+  a new root, an address inside `10.42.0.0/24` does not. ca. 30 Minuten
 - JIT on the board with the next deployment. Set `opcache.jit=off` and `opcache.jit_buffer_size=64M` for the
   CLI (`/etc/php/8.4/cli/conf.d/`) as in `.ddev/php/jit.ini`, so that `sdwa5-dsp:measure` and `sdwa5-dsp:autoeq`
   can switch the JIT on for their FFTs. Check that the JIT is available on ARM64 and time a transfer function
@@ -404,6 +476,25 @@ also postponed. Any additional form proven to need a connection belongs here.
 
 ## Automation
 
+- (proposal) **`measure` takes the reference by itself and reads the state under the lock (review of 2026-12-16, M1,
+  S13).** `--channels=1,2,3 --reference=6` is refused, because the reference has to be in `--channels` as well
+  (`src/Command/MeasureCommand.php:106`). `measure`, `filter-shapes` and the device rig read the state before they
+  hold the measurement lock (`MeasureCommand.php:252`, `src/Command/FilterShapesCommand.php:123`,
+  `src/Tuning/DeviceRig.php:73`), so a take started in the ms in which another one ends would "restore" its solo and
+  its tone. To do: add the reference to the channels, read the state inside `Playback::exclusive()`. ca. 20 Minuten
+- (proposal) **Keep every recording and the settings it ran with (review of 2026-12-16, M2, M3, M6).** A retry writes
+  over the WAV files of the failed take (`src/Tuning/DeviceRig.php:80`), Auto EQ deletes its recordings on a new
+  session, Remove and End session (`src/Controller/AutoEqController.php:294`), and `filter-shapes` writes every case
+  into one file and deletes it (`src/Command/FilterShapesCommand.php:156`). A take stores no device settings, although
+  `docs/automation.md` says so (`DeviceRig.php:111`). To do: a new number per attempt, dropped files marked instead of
+  deleted, the played outputs' settings in the JSON of the wizard and of `measure`. ca. 35 Minuten
+- (proposal) **Calibration files with decimal commas (review of 2026-12-16, M11).** The line `31,5 0,8` is read as +5
+  dB at 31 Hz without an error (`src/Measurement/Calibration.php:25`). Refuse or convert them. ca. 10 Minuten
+- (proposal) **The DCX2496 as DSP 2 of the wizard (review of 2026-12-16, D5, D6).** A session revert goes through the
+  8x8's value steps, which changes 31 of the 321 DCX frequencies and clips Q below 0.4 and gains over 12 dB
+  (`src/Dcx/DcxBridge.php:78`), while `dcx restore` of the per-DSP backup is exact. The wizard refuses to edit a
+  proposal for DSP 2 (`src/Tuning/Tuning.php:507`). To do: revert the DCX from the raw bytes of its backup, validate
+  an edit per DSP. ca. 45 Minuten
 - (proposal) **`measure --neutral`.** The B1 repeat of 2026-12-16 needed every output fed by one input and flat
   (phase, delay, EQ bypass, HPF, LPF and compressor as `bench` B1 sets them), because the MARK show state fed OUT1
   and OUT2 from muted inputs, gave OUT3, OUT4 and the reference OUT7 the test tone twice and filtered the subs. A
