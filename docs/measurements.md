@@ -841,6 +841,13 @@ from distance alone at woofer height, so it widens from 16 cm at the front to 29
 compares every case with the gate at the same position, so the mic does not need the centre line, only to
 stay still; within the zone, closer to the boxes gives the weak headset mic more level.
 
+## Hall rig
+
+[Hall rig](hall-rig.html) draws the hall measurement at Egitlweg 6 from 2026-12-16: every box alone on one
+taped floor spot with three mics lying on the floor, the stack on a spot of its own with the mics on stands,
+the setup order, the outputs of the MARK cabling and the readings still to take. It shows the targets; the
+readings go into the session log beside the takes.
+
 ## Take context
 
 Every `tune take` stores `<take>.context.json` beside the take: a snapshot before and after it (CPU package

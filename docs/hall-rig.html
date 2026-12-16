@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hall rig</title>
+<!-- Drawn by hand like home-rig.html. 1 user unit = 1 cm. Targets of the hall measurement (TODO.md, "Hall measurement of a stack and of every box alone"), not readings: the readings go into the session log in files/measurements/2026-12-16-egitlweg-6-hall/. Box footprints from sdwa5-3d specs/speakers/sdwa5 (skram.yaml 61 x 81.3, flexy-folded-horn-hybrid.yaml 59.1 x 96.4, tecnare-m2122.yaml 50 tapering to 34.5 x 52, 96 high). Tecnare horn centres above the floor from the same spec's baffle frame (origin at the face centre, 48 above the floor): mid horn +30.6 = 78.6, HF plugs inside the LF horns +2.6 = 50.6 and -26.6 = 21.4; the spec marks them estimated. Angles: atan(78.6/200) = 21.5°, atan(50.6/200) = 14.2°, atan(78.6/400) = 11.1°, atan(50.6/400) = 7.2°. F3: 400 at 30° = 346.4 ahead, 200 to the side; narrow hall 200 at 30° = 173.2 ahead, 100 to the side. Outputs per docs/routing/mark.yaml. -->
+<link rel="stylesheet" href="docs.css">
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<style>
+#top-view svg .t-name{font-size:14px}#top-view svg .t-dim{font-size:12.5px}#top-view svg .t-note{font-size:11px}
+#side-view svg .t-name{font-size:13px}#side-view svg .t-dim{font-size:12px}#side-view svg .t-note{font-size:10.5px}
+#mic-detail svg{max-width:560px}#mic-detail svg .t-name{font-size:12px}#mic-detail svg .t-note{font-size:11px}
+#stack-view svg .t-name{font-size:16px}#stack-view svg .t-dim{font-size:15px}#stack-view svg .t-note{font-size:14px}
+.md pre{white-space:pre}
+.red{color:var(--miss);font-weight:600}
+</style>
+</head>
+<body>
+<nav class="tabs"><a href="home-rig.html">Rig geometry</a><a href="hall-rig.html" aria-current="page">Hall rig</a><a href="routing.html">Routing</a><a href="home-sessions.html">Session plots</a><a href="measurements.html">Measurements</a></nav>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="a" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L6 3L0 6z" fill="currentColor"/></marker>
+    <marker id="am" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L6 3L0 6z" fill="var(--miss)"/></marker>
+    <pattern id="h" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(45)"><line x1="0" y1="0" x2="0" y2="6" stroke="currentColor" stroke-width=".9" opacity=".5"/></pattern>
+  </defs>
+</svg>
+
+<section class="band top"><div class="wrap">
+  <h1>Hall rig</h1>
+  <p>Egitlweg 6, from 2026-12-16 until Krampustek on 2026-12-19. Every box is measured alone on one taped floor spot S, with three mics lying on the floor, so that only the box changes between takes. The stack follows on a spot of its own with the mics on stands. All values in cm. The top and side views are drawn to scale, with the box footprints and the Tecnare horn heights from the sdwa5-3d specs (the horn heights are estimated). The page shows the targets; red numbers are readings still to take.</p>
+</div></section>
+
+<section class="band"><div class="wrap views">
+  <ul class="legend">
+    <li><span class="sw dot" style="--c:var(--acc)"></span>mic capsule on its tape mark, drawn enlarged</li>
+    <li><span class="sw range" style="--c:var(--mute)"></span>kept clear while a sweep runs</li>
+    <li><span class="sw dash" style="--c:var(--miss)"></span>reading still to take</li>
+  </ul>
+
+  <figure id="top-view">
+    <svg viewBox="-200 -190 805 480" role="img" aria-label="Top view to scale: box on spot S at the left, mic F1 200 and F2 400 ahead on the box axis, F3 400 from the centre mark at 30 degrees, 346 ahead and 200 to the side; readings 1 to 3 in red">
+      <!-- kept clear during a sweep: from S over F1 to F3, -12° to 42°, radius 420 -->
+      <path d="M0 0L410.8 -87.3A420 420 0 0 1 312.1 281Z" fill="currentColor" fill-opacity=".06"/>
+
+      <!-- footprints behind the front line, centred: Flexy dashed, SKRAM solid, Tecnare trapezoid -->
+      <rect x="-96.4" y="-29.55" width="96.4" height="59.1" fill="none" stroke="currentColor" stroke-width="1" stroke-dasharray="4 3"/>
+      <rect x="-81.3" y="-30.5" width="81.3" height="61" fill="none" stroke="currentColor" stroke-width="1"/>
+      <polygon points="0,-25 0,25 -52,17.25 -52,-17.25" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.4"/>
+      <text class="t-note" x="-48" y="50" text-anchor="middle">box on S</text>
+
+      <!-- S: taped front line with its centre mark -->
+      <line x1="0" y1="-50" x2="0" y2="50" stroke="currentColor" stroke-width="4"/>
+      <line x1="-7" y1="0" x2="7" y2="0" stroke="currentColor" stroke-width="2"/>
+      <text class="t-name" x="0" y="-70" text-anchor="middle">S: front line and centre mark</text>
+
+      <!-- box axis -->
+      <line x1="0" y1="0" x2="445" y2="0" stroke="currentColor" stroke-width=".8" stroke-dasharray="8 4" opacity=".6"/>
+      <text class="t-note" x="300" y="-6" text-anchor="middle">box axis</text>
+
+      <!-- F1 200 and F2 400 on the axis -->
+      <line x1="200" y1="-6" x2="200" y2="-34" stroke="currentColor" stroke-width=".6"/>
+      <line x1="0" y1="-28" x2="200" y2="-28" stroke="currentColor" stroke-width=".8" marker-start="url(#a)" marker-end="url(#a)"/>
+      <text class="t-dim" x="100" y="-32" text-anchor="middle">200</text>
+      <line x1="0" y1="-50" x2="0" y2="-58" stroke="currentColor" stroke-width=".6"/>
+      <line x1="400" y1="-6" x2="400" y2="-58" stroke="currentColor" stroke-width=".6"/>
+      <line x1="0" y1="-52" x2="400" y2="-52" stroke="currentColor" stroke-width=".8" marker-start="url(#a)" marker-end="url(#a)"/>
+      <text class="t-dim" x="200" y="-56" text-anchor="middle">400</text>
+
+      <!-- F3: 400 from the centre mark at 30°, i.e. 346.4 ahead and 200 to the side -->
+      <line x1="0" y1="0" x2="346.4" y2="200" stroke="var(--acc)" stroke-width="1"/>
+      <text class="t-dim" x="266" y="140" text-anchor="middle" transform="rotate(30 266 140)">400</text>
+      <path d="M80 0A80 80 0 0 1 69.28 40" fill="none" stroke="currentColor" stroke-width=".8"/>
+      <text class="t-dim" x="92" y="28">30°</text>
+      <line x1="346.4" y1="4" x2="346.4" y2="194" stroke="currentColor" stroke-width=".8" marker-start="url(#a)" marker-end="url(#a)"/>
+      <text class="t-dim" x="352" y="130">200 to the side</text>
+      <line x1="0" y1="50" x2="0" y2="251" stroke="currentColor" stroke-width=".6"/>
+      <line x1="346.4" y1="206" x2="346.4" y2="251" stroke="currentColor" stroke-width=".6"/>
+      <line x1="0" y1="245" x2="346.4" y2="245" stroke="currentColor" stroke-width=".8" marker-start="url(#a)" marker-end="url(#a)"/>
+      <text class="t-dim" x="173" y="240" text-anchor="middle">346 ahead</text>
+
+      <!-- F3 in a narrower hall: 200 at 30° -->
+      <circle cx="173.2" cy="100" r="6" fill="none" stroke="var(--acc)" stroke-width="1" stroke-dasharray="2 2"/>
+      <text class="t-note" x="186" y="92">narrow hall: F3 here, 200 at 30°</text>
+
+      <!-- mics: capsule tip on the mark pointing at S, body and cable leading away, tape strip over the body -->
+      <line x1="200" y1="0" x2="222" y2="0" stroke="currentColor" stroke-width="4"/>
+      <line x1="222" y1="0" x2="246" y2="0" stroke="currentColor" stroke-width="1" stroke-dasharray="3 2"/>
+      <line x1="213" y1="-6" x2="213" y2="6" stroke="var(--mute)" stroke-width="3"/>
+      <circle cx="200" cy="0" r="4.5" fill="var(--acc)"/>
+      <text class="t-name" x="200" y="24" text-anchor="middle">F1 · M1 · IN1</text>
+      <text class="t-note" x="200" y="38" text-anchor="middle">subs read F1</text>
+
+      <line x1="400" y1="0" x2="422" y2="0" stroke="currentColor" stroke-width="4"/>
+      <line x1="422" y1="0" x2="446" y2="0" stroke="currentColor" stroke-width="1" stroke-dasharray="3 2"/>
+      <line x1="413" y1="-6" x2="413" y2="6" stroke="var(--mute)" stroke-width="3"/>
+      <circle cx="400" cy="0" r="4.5" fill="var(--acc)"/>
+      <text class="t-name" x="400" y="24" text-anchor="middle">F2 · M2 · IN2</text>
+      <text class="t-note" x="400" y="38" text-anchor="middle">tops read F2</text>
+
+      <line x1="346.4" y1="200" x2="365.45" y2="211" stroke="currentColor" stroke-width="4"/>
+      <line x1="365.45" y1="211" x2="386.24" y2="223" stroke="currentColor" stroke-width="1" stroke-dasharray="3 2"/>
+      <line x1="360.66" y1="201.3" x2="354.66" y2="211.7" stroke="var(--mute)" stroke-width="3"/>
+      <circle cx="346.4" cy="200" r="4.5" fill="var(--acc)"/>
+      <text class="t-name" x="372" y="186">F3 · M3 · IN3</text>
+      <text class="t-note" x="372" y="200">tops read F3</text>
+
+      <!-- readings still to take -->
+      <line x1="455" y1="0" x2="600" y2="0" stroke="var(--miss)" stroke-width="1.2" stroke-dasharray="5 3" marker-end="url(#am)"/>
+      <text class="t-dim m" x="526" y="-8" text-anchor="middle">① wall ahead</text>
+      <text class="t-note m" x="526" y="16" text-anchor="middle">from the front line</text>
+      <line x1="-130" y1="-24" x2="-130" y2="-186" stroke="var(--miss)" stroke-width="1.2" stroke-dasharray="5 3" marker-end="url(#am)"/>
+      <text class="t-dim m" x="-122" y="-140">② side walls</text>
+      <text class="t-note m" x="-122" y="-126">both, from the box axis</text>
+      <line x1="-104" y1="0" x2="-196" y2="0" stroke="var(--miss)" stroke-width="1.2" stroke-dasharray="5 3" marker-end="url(#am)"/>
+      <text class="t-dim m" x="-142" y="-8" text-anchor="middle">③ wall behind</text>
+      <text class="t-note m" x="-142" y="16" text-anchor="middle">from front line</text>
+
+      <!-- scale -->
+      <line x1="-180" y1="270" x2="-80" y2="270" stroke="currentColor" stroke-width="1.2"/>
+      <line x1="-180" y1="264" x2="-180" y2="276" stroke="currentColor" stroke-width="1"/>
+      <line x1="-80" y1="264" x2="-80" y2="276" stroke="currentColor" stroke-width="1"/>
+      <text class="t-note" x="-130" y="262" text-anchor="middle">100</text>
+    </svg>
+    <figcaption>Top view to scale. S is the taped front line with its centre mark. Every box stands with its front on the line, centred, mouth or horn towards the mics; the footprints are SKRAM 61 × 81 (solid), Flexy 59 × 96 (dashed) and Tecnare 50 at the front, tapering to 35, × 52 deep. F1 lies 200 and F2 400 ahead on the axis. F3 lies 400 from the centre mark at 30° on the side with more room: hook the tape on the centre mark and swing it at 400 until the point is 200 from the axis, 346 ahead. In a narrower hall F3 goes to 200 at 30° (dashed ring), noted in the log. The shaded wedge stays clear while a sweep runs, and every other box and the stack stand at least 400 from S. Subs read F1. Where the direct sound dominates, F2 reads 6 dB below F1; less marks the bands where the hall adds.</figcaption>
+  </figure>
+
+  <figure id="side-view">
+    <svg viewBox="-110 -140 720 185" role="img" aria-label="Side view to scale: a Tecnare standing on the floor at S, mid horn at 79, HF plugs at 51 and 21; mics on the floor at 200 and 400; F1 lies 21 degrees below the mid horn, F2 11 degrees; ceiling height in red">
+      <rect x="-110" y="0" width="720" height="8" fill="url(#h)"/>
+      <line x1="-110" y1="0" x2="610" y2="0" stroke="currentColor" stroke-width="1.6"/>
+
+      <!-- Tecnare on S: 52 deep, 96 high; mid horn mouth 68.6 to 88.6, joined LF mouth 7.4 to 64.6, HF plugs at 50.6 and 21.4 -->
+      <rect x="-52" y="-96" width="52" height="96" fill="var(--bg)" stroke="currentColor" stroke-width="1.6"/>
+      <line x1="0" y1="-88.6" x2="0" y2="-68.6" stroke="currentColor" stroke-width="5"/>
+      <line x1="0" y1="-64.6" x2="0" y2="-7.4" stroke="currentColor" stroke-width="3" opacity=".45"/>
+      <line x1="0" y1="-54.5" x2="0" y2="-46.7" stroke="var(--acc)" stroke-width="5"/>
+      <line x1="0" y1="-25.3" x2="0" y2="-17.5" stroke="var(--acc)" stroke-width="5"/>
+      <text class="t-note" x="-5" y="-75" text-anchor="end">mid 79</text>
+      <text class="t-note" x="-5" y="-47" text-anchor="end">HF 51</text>
+      <text class="t-note" x="-5" y="-18" text-anchor="end">HF 21</text>
+      <text class="t-name" x="-26" y="-104" text-anchor="middle">Tecnare on S</text>
+
+      <!-- direct paths from the mid horn (solid) and the upper HF plug (dashed) -->
+      <line x1="0" y1="-78.6" x2="200" y2="-1.5" stroke="var(--acc)" stroke-width="1.2"/>
+      <line x1="0" y1="-50.6" x2="200" y2="-1.5" stroke="var(--acc)" stroke-width="1" stroke-dasharray="4 3"/>
+      <line x1="0" y1="-78.6" x2="400" y2="-1.5" stroke="var(--acc)" stroke-width="1.2" opacity=".55"/>
+      <line x1="0" y1="-50.6" x2="400" y2="-1.5" stroke="var(--acc)" stroke-width="1" stroke-dasharray="4 3" opacity=".55"/>
+
+      <!-- mics lying on the floor, drawn enlarged -->
+      <rect x="200" y="-3" width="22" height="3" fill="currentColor"/>
+      <circle cx="200" cy="-1.5" r="2.5" fill="var(--acc)"/>
+      <rect x="400" y="-3" width="22" height="3" fill="currentColor"/>
+      <circle cx="400" cy="-1.5" r="2.5" fill="var(--acc)"/>
+      <text class="t-name" x="200" y="24" text-anchor="middle">F1 · 200</text>
+      <text class="t-note" x="200" y="38" text-anchor="middle">21° below mid, 14° below HF</text>
+      <text class="t-name" x="400" y="24" text-anchor="middle">F2 · 400</text>
+      <text class="t-note" x="400" y="38" text-anchor="middle">11° below mid, 7° below HF</text>
+
+      <!-- reading still to take -->
+      <line x1="560" y1="-4" x2="560" y2="-138" stroke="var(--miss)" stroke-width="1.2" stroke-dasharray="5 3" marker-end="url(#am)"/>
+      <text class="t-dim m" x="552" y="-104" text-anchor="end">④ ceiling above S</text>
+      <text class="t-note m" x="552" y="-91" text-anchor="end">from the floor</text>
+    </svg>
+    <figcaption>Side view of a Tecnare on S, to scale, mics drawn enlarged. The horn centres above the floor are estimates from sdwa5-3d <code>specs/speakers/sdwa5/tecnare-m2122.yaml</code>: the mid horn at 79, and the HF plugs at 51 and 21, inside the two 12″ horns. F1 lies 21° below the mid horn and 14° below the upper HF plug, F2 only 11° and 7°, so the tops read F2 and F3. Lying on the floor, the mics get the floor reflection in phase with the direct sound; capsules on stands at 160 would notch a top that stands on the floor from a few hundred Hz up.</figcaption>
+  </figure>
+
+  <figure id="mic-detail">
+    <svg viewBox="0 0 460 130" role="img" aria-label="Detail, not to scale: a mic lying on the floor, capsule tip on the tape mark pointing towards S, tape over the body and on the cable, capsule left free">
+      <rect x="0" y="96" width="460" height="10" fill="url(#h)"/>
+      <line x1="0" y1="96" x2="460" y2="96" stroke="currentColor" stroke-width="1.6"/>
+      <line x1="130" y1="90" x2="130" y2="104" stroke="currentColor" stroke-width="3"/>
+      <text class="t-note" x="130" y="122" text-anchor="middle">tape mark: capsule tip here</text>
+      <rect x="130" y="88" width="34" height="8" rx="3" fill="var(--acc)"/>
+      <rect x="164" y="84" width="150" height="12" rx="2" fill="currentColor" opacity=".8"/>
+      <rect x="314" y="83" width="30" height="13" rx="2" fill="currentColor"/>
+      <path d="M344 90C380 90 390 94 455 94" fill="none" stroke="currentColor" stroke-width="2"/>
+      <rect x="268" y="80" width="22" height="18" fill="var(--mute)" opacity=".45"/>
+      <rect x="404" y="88" width="18" height="10" fill="var(--mute)" opacity=".45"/>
+      <text class="t-note" x="279" y="72" text-anchor="middle">tape over the body</text>
+      <text class="t-note" x="413" y="80" text-anchor="middle">tape the cable</text>
+      <text class="t-note" x="147" y="76" text-anchor="middle">capsule free</text>
+      <line x1="118" y1="60" x2="20" y2="60" stroke="currentColor" stroke-width="1.2" marker-end="url(#a)"/>
+      <text class="t-name" x="69" y="52" text-anchor="middle">towards S</text>
+    </svg>
+    <figcaption>One mic on the floor, not to scale. The capsule tip sits on its tape mark and points at the centre mark of S. Tape goes over the body, never over the capsule, and the cable leads straight back and is taped once more, so nothing rolls or pulls.</figcaption>
+  </figure>
+</div></section>
+
+<section class="band" id="setup"><div class="wrap md">
+  <h2>Setup, in this order</h2>
+  <ol>
+    <li>Spot S: bare hard floor with the longest free run ahead, at least 500, as far from the side walls as the hall allows.</li>
+    <li>Tape the front line, ca. 100 long, with a centre mark.</li>
+    <li>Tape the mic marks from the centre mark: F1 at 200 and F2 at 400 on the axis, F3 at 400 and 30° on the side with more room (346 ahead, 200 to the side). In a narrower hall F3 goes to 200 at 30° (173 ahead, 100 to the side), noted in the log.</li>
+    <li>Each mic flat on the floor, capsule tip on its mark, pointing at the centre mark. Tape over the body, never over the capsule; the cable leads straight back and is taped once more.</li>
+    <li>M1 on F1 into IN1, M2 on F2 into IN2, M3 on F3 into IN3 of the UMC1820. Label the mic bodies and both XLR ends.</li>
+    <li>UMC1820: 48 V for 1–4 on, PAD off on IN1 to IN3, gains at 12 o'clock. After the correction of the first take, tape and photograph the gain knobs.</li>
+    <li>Box on S: front on the line, centred, mouth or horn towards the mics; a top stands upright, as on a sub.</li>
+    <li>Only the box on S is plugged in. Every other box stands at least 400 from S and outside the shaded wedge.</li>
+    <li>While a sweep runs, nobody stands in the wedge, the doors are closed and loud fans are off.</li>
+    <li>Photos from behind the box and from the side, and the readings ① to ④ into the log.</li>
+  </ol>
+  <p>S and the mic marks stay taped until the event, so the further Flexys can be measured on the same spot.</p>
+</div></section>
+
+<section class="band" id="takes"><div class="wrap md">
+  <h2>Before the first take</h2>
+  <ul>
+    <li>The 8x8 is back in its state from before the bench takes (<code>8x8-state-before-b1.json</code> in the results directory) and checked against that dump.</li>
+    <li>The 8x8 outputs go to the amplifiers as at MARK (<code>docs/routing/mark.yaml</code>): OUT3 to MM14K #1 channel A, OUT4 to MM14K #4 channel A, OUT5 and OUT6 to DCX IN_A and IN_B. OUT7 stays on UMC IN6 as the reference, and the bench cable leaves IN5.</li>
+    <li>The amplifier knobs start low. The first take sets them; then they and the DIP switches are taped and photographed.</li>
+  </ul>
+
+  <h2>Boxes, in this order</h2>
+  <table class="stack">
+    <thead><tr><th>Takes</th><th>Box</th><th>Output now</th><th><code>--save</code></th><th>Mics read</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>SKRAM A</td><td><code>out4</code>: OUT4 to MM14K #4 channel A</td><td><code>skram-&lt;label&gt;</code></td><td>F1</td></tr>
+      <tr><td>2</td><td>SKRAM B</td><td><code>out4</code>, same cable</td><td><code>skram-&lt;label&gt;</code></td><td>F1</td></tr>
+      <tr><td>3</td><td>Flexy A</td><td><code>out3</code>: OUT3 to MM14K #1 channel A, one Flexy on the run cable, link cable unplugged</td><td><code>flexy-&lt;label&gt;</code></td><td>F1</td></tr>
+      <tr><td>4</td><td>Flexy B</td><td><code>out3</code>, same cable</td><td><code>flexy-&lt;label&gt;</code></td><td>F1</td></tr>
+      <tr><td>5 to 7</td><td>Tecnare L</td><td><code>out6</code>: DCX IN_B, on the NL4 cable it reaches</td><td><code>tec-l</code>, <code>tec-l-lf</code>, <code>tec-l-hf</code></td><td>F2, F3</td></tr>
+      <tr><td>8 to 10</td><td>Tecnare R</td><td><code>out6</code>, same NL4 cable</td><td><code>tec-r</code>, <code>tec-r-lf</code>, <code>tec-r-hf</code></td><td>F2, F3</td></tr>
+      <tr><td>11 to 13</td><td>Self-build</td><td><code>out6</code>, same NL4 cable, after its DC check and first sound</td><td><code>tec-self-nohorn</code>, <code>tec-self-nohorn-lf</code>, <code>tec-self-nohorn-hf</code></td><td>F2, F3</td></tr>
+    </tbody>
+  </table>
+  <p class="note">The outputs hold for the MARK cabling. After the planned recabling, SKRAM is on OUT3 and Flexy on OUT4. The subs bypass the DCX, so they go first. The tops follow once the DCX front panel shows the HF way's high-pass, and each HF way first plays alone at <code>--trim=-30</code>: the horn has to answer and the woofer stay silent. A woofer that answers means LF and HF are swapped, so stop. For <code>-lf</code> and <code>-hf</code> the DCX front panel mutes the other way. The self-build's HF horns are still missing, so its takes are a baseline marked <code>-nohorn</code>, repeated once the horns are on.</p>
+  <p>One take, run on the board:</p>
+  <pre><code>cd /srv/sdwa5-dsp
+sudo -u sdwa5-dsp php bin/sdwa5-dsp measure out4 \
+    --channels=1,2,3 \
+    --reference=6 \
+    --reference-output=out7 \
+    --device=plughw:CARD=UMC1820,DEV=0 \
+    --dir=/srv/sdwa5-dsp/files/measurements/2026-12-16-egitlweg-6-hall \
+    --save=skram-&lt;label&gt;</code></pre>
+</div></section>
+
+<section class="band" id="readings"><div class="wrap md">
+  <h2>Readings to take</h2>
+  <table class="stack">
+    <thead><tr><th>Reading</th><th>What</th></tr></thead>
+    <tbody>
+      <tr><td class="red">①</td><td>Front line to the wall ahead, on the axis</td></tr>
+      <tr><td class="red">②</td><td>Box axis to each side wall, and which side F3 is on</td></tr>
+      <tr><td class="red">③</td><td>Front line to the wall behind</td></tr>
+      <tr><td class="red">④</td><td>Floor to ceiling above S</td></tr>
+      <tr><td class="red">⑤</td><td>Stack front to P1 and P2, the main listening distance</td></tr>
+      <tr><td class="red">⑥</td><td>Stack front to P3, the farthest distance the hall allows</td></tr>
+      <tr><td class="red">Also</td><td>F3 at 400 or at 200; UMC gains 1 to 3, amplifier knobs and DIP switches, photographed</td></tr>
+    </tbody>
+  </table>
+  <p class="note">They go into the session log in <code>files/measurements/2026-12-16-egitlweg-6-hall/</code>, like the MARK context.</p>
+</div></section>
+
+<section class="band" id="stack"><div class="wrap views">
+  <h2>Stack spot, after the singles</h2>
+  <figure id="stack-view">
+    <svg viewBox="-150 -120 960 420" role="img" aria-label="Stack spot, schematic: take 0 with the three mics taped together 200 in front of the stack, then P1 on the axis at the main listening distance, P2 at the same distance 30 degrees off axis and P3 on the axis at the farthest distance; distances 5 and 6 in red">
+      <rect x="-100" y="-90" width="100" height="180" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.4"/>
+      <text class="t-name" x="-50" y="-100" text-anchor="middle">stack</text>
+      <text class="t-note" x="-50" y="110" text-anchor="middle">as at the event</text>
+      <line x1="0" y1="0" x2="760" y2="0" stroke="currentColor" stroke-width=".8" stroke-dasharray="8 4" opacity=".6"/>
+
+      <!-- take 0: M1 to M3 taped together, capsules within 2, 200 ahead at 160 -->
+      <circle cx="200" cy="-4" r="4" fill="var(--acc)"/>
+      <circle cx="200" cy="4" r="4" fill="var(--acc)"/>
+      <circle cx="207" cy="0" r="4" fill="var(--acc)"/>
+      <text class="t-name" x="200" y="-20" text-anchor="middle">take 0 · M1–M3 taped together</text>
+      <text class="t-note" x="200" y="26" text-anchor="middle">200 ahead · 160 high</text>
+
+      <!-- P1, P2 at the same distance and 30°, P3 farthest; schematic distances -->
+      <path d="M500 0A500 500 0 0 1 433 250" fill="none" stroke="currentColor" stroke-width=".8" stroke-dasharray="2 3"/>
+      <line x1="0" y1="0" x2="433" y2="250" stroke="var(--acc)" stroke-width="1" opacity=".7"/>
+      <path d="M90 0A90 90 0 0 1 77.94 45" fill="none" stroke="currentColor" stroke-width=".8"/>
+      <text class="t-dim" x="102" y="32">30°</text>
+      <circle cx="500" cy="0" r="6" fill="var(--bg)" stroke="var(--acc)" stroke-width="2"/>
+      <circle cx="433" cy="250" r="6" fill="var(--bg)" stroke="var(--acc)" stroke-width="2"/>
+      <circle cx="720" cy="0" r="6" fill="var(--bg)" stroke="var(--acc)" stroke-width="2"/>
+      <text class="t-name" x="500" y="28" text-anchor="middle">P1</text>
+      <text class="t-name" x="447" y="256">P2 · same distance as P1</text>
+      <text class="t-name" x="720" y="28" text-anchor="middle">P3</text>
+      <text class="t-note" x="620" y="60" text-anchor="middle">P1 to P3 on stands, capsules at 160</text>
+
+      <!-- distances still to choose and measure -->
+      <line x1="500" y1="-6" x2="500" y2="-46" stroke="currentColor" stroke-width=".6"/>
+      <line x1="720" y1="-6" x2="720" y2="-84" stroke="currentColor" stroke-width=".6"/>
+      <line x1="0" y1="-40" x2="500" y2="-40" stroke="var(--miss)" stroke-width="1.2" stroke-dasharray="5 3" marker-start="url(#am)" marker-end="url(#am)"/>
+      <text class="t-dim m" x="250" y="-46" text-anchor="middle">⑤ main listening distance</text>
+      <line x1="0" y1="-78" x2="720" y2="-78" stroke="var(--miss)" stroke-width="1.2" stroke-dasharray="5 3" marker-start="url(#am)" marker-end="url(#am)"/>
+      <text class="t-dim m" x="360" y="-84" text-anchor="middle">⑥ farthest distance the hall allows</text>
+    </svg>
+    <figcaption>Stack spot, schematic, at least 400 from S, for take 0, the stack takes and the wizard. Take 0 (<code>match</code>, with <code>--relative=1</code>) has M1 to M3 taped together, capsules within 2 of each other, 200 in front of the stack at 160 high, and gives the mic matching. Then the mics go on stands at 160: P1 on the stack axis at the main listening distance ⑤, P2 at the same distance ca. 30° off axis, and P3 on the axis at the farthest distance the hall allows ⑥.</figcaption>
+  </figure>
+</div></section>
+</body>
+</html>

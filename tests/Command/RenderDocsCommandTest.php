@@ -9,7 +9,8 @@ use Symfony\Component\Console\Tester\CommandTester;
 
 /**
  * sdwa5-dsp:render-docs on copies of docs/measurements.md and docs/routing.md, the tab bar shared with the hand
- * drawn docs/home-rig.html, and the generated pages committed in docs/ against a fresh rendering.
+ * drawn docs/home-rig.html and docs/hall-rig.html, and the generated pages committed in docs/ against a fresh
+ * rendering.
  */
 final class RenderDocsCommandTest extends KernelTestCase
 {
@@ -92,13 +93,15 @@ final class RenderDocsCommandTest extends KernelTestCase
         self::assertStringContainsString('No such page', $tester->getDisplay());
     }
 
-    public function testHomeRigCarriesTheSharedTabs(): void
+    public function testHandDrawnPagesCarryTheSharedTabs(): void
     {
         $twig = self::getContainer()->get('twig');
         self::assertInstanceOf(\Twig\Environment::class, $twig);
-        $tabs = $twig->render('report/_tabs.html.twig', ['current' => 'home-rig.html']);
 
-        self::assertStringContainsString($tabs, (string) file_get_contents(self::docs('home-rig.html')));
+        foreach (['home-rig.html', 'hall-rig.html'] as $page) {
+            $tabs = $twig->render('report/_tabs.html.twig', ['current' => $page]);
+            self::assertStringContainsString($tabs, (string) file_get_contents(self::docs($page)), $page);
+        }
     }
 
     /**
@@ -148,7 +151,7 @@ final class RenderDocsCommandTest extends KernelTestCase
             preg_match_all('/\[([^\]]+)\]\(/', (string) file_get_contents($file), $links);
             foreach ($links[1] as $text) {
                 self::assertDoesNotMatchRegularExpression(
-                    '/^`?(home-rig|home-sessions|routing|measurements)\.(html|md)`?$/',
+                    '/^`?(home-rig|hall-rig|home-sessions|routing|measurements)\.(html|md)`?$/',
                     $text,
                     basename($file).': a link to a tab page carries the tab title, such as [Rig geometry](home-rig.html)',
                 );

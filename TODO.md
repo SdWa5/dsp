@@ -47,7 +47,8 @@ comes before it on 2026-12-12, indoors as well (owner, 2026-12-09). Both run on 
   wizard on the stack (item 7) and the tuned stack again. Last, every further Flexy is measured alone on the floor
   spot. Log them under
   `files/measurements/<date>-egitlweg-6-hall/` like MARK, with the mic distances, heights and angles, the stack
-  layout and the hall dimensions, since the simulations of sdwa5-3d SPEC-22 get compared against these takes. The
+  layout and the hall dimensions, since the simulations of sdwa5-3d SPEC-22 get compared against these takes.
+  The layout and the readings still to take are drawn on the Hall rig tab (`docs/hall-rig.html`). The
   self-build's takes against the factory boxes decide whether it goes to Krampustek, which needs a further
   amplifier pair and DCX OUT5/OUT6.
   ca. 2 Stunden 5 Minuten
