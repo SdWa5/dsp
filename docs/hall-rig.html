@@ -191,7 +191,7 @@
 <section class="band" id="setup"><div class="wrap md">
   <h2>Setup, in this order</h2>
   <ol>
-    <li>Spot S: bare hard floor with the longest free run ahead, at least 500, as far from the side walls as the hall allows.</li>
+    <li>Spot S: bare hard floor, at least 800 from the wall ahead, 300 from the wall behind and 300 from the side walls, 500 on F3's side (see the wall distances below).</li>
     <li>Tape the front line, ca. 100 long, with a centre mark.</li>
     <li>Tape the mic marks from the centre mark: F1 at 200 and F2 at 400 on the axis, F3 at 400 and 30° on the side with more room (346 ahead, 200 to the side). In a narrower hall F3 goes to 200 at 30° (173 ahead, 100 to the side), noted in the log.</li>
     <li>Each mic flat on the floor, capsule tip on its mark, pointing at the centre mark. Tape over the body, never over the capsule; the cable leads straight back and is taped once more.</li>
@@ -203,6 +203,22 @@
     <li>Photos from behind the box and from the side, and the readings ① to ④ into the log.</li>
   </ol>
   <p>S and the mic marks stay taped until Friday 2026-12-18, when every further Flexy for Krampustek is measured on the same spot before loading.</p>
+</div></section>
+
+<section class="band" id="walls"><div class="wrap md">
+  <h2>Wall distances</h2>
+  <p>The analysis averages steady pink noise into third octaves (<code>TransferFunction</code>, Welch with 16384 points) and does not gate, so every wall reflection stays in the result. A wall far enough away makes its reflection weak and averages its comb out of the third octaves. No hall is large enough for that in the sub band, so the subs are compared with each other under the same conditions, and the hall stays in their takes. The values assume a fully reflecting wall, no box directivity and 340 m/s.</p>
+  <table class="stack">
+    <thead><tr><th>Wall</th><th>Minimum</th><th>Why</th></tr></thead>
+    <tbody>
+      <tr><td>Ahead, from S</td><td>800, better 1000</td><td>The horn's beam comes straight back into F2. At 800 the reflection is 9.5 dB down and averages out above 184 Hz, where the tops' LF way starts; at 500 it is 3.5 dB down and ripples up to 734 Hz.</td></tr>
+      <tr><td>Behind, from the front line</td><td>300, better 400</td><td>Subs radiate backwards. At 100 the reflection notches F1 at 85 Hz, 6 dB down; at 300 it is 12 dB down, with the notch at 28 Hz.</td></tr>
+      <tr><td>Side, from the box axis</td><td>300, better 400</td><td>At 200 the reflection notches F1 at 69 Hz, 7 dB down; at 300 it is 10 dB down, with the notch at 39 Hz.</td></tr>
+      <tr><td>Side on F3's side, from the box axis</td><td>500; 300 with F3 at 200 and 30°</td><td>At 400 the reflection reaches F3 4.8 dB down and ripples up to 500 Hz; the horn's directivity damps it above ca. 1 kHz.</td></tr>
+      <tr><td>Ceiling</td><td>given by the hall</td><td>At 300 the reflection is 9.7 dB down at F1, with a notch at 41 Hz; reading ④ records it.</td></tr>
+    </tbody>
+  </table>
+  <p>The full layout thus needs a hall of ca. 1100 × 800, or 1100 × 600 with F3 at 200 and 30°. Distances to opposite walls stay unequal, since two reflections with the same path arrive together and deepen the same notch. In a smaller hall the wall ahead comes first, for the tops, then the wall behind, for the subs, then the side walls.</p>
 </div></section>
 
 <section class="band" id="takes"><div class="wrap md">
