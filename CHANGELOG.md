@@ -14,6 +14,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `docs/vim3.md`: the board's USB limits, two USB-A sockets, a USB-C socket that stays a device and header pins
   out of reach in the case.
 - TODO: review findings of 2026-12-16.
+- TODO: the lag search of `measure` and the wizard on sub takes.
+
+### Fixed
+
+- `docs/hall-rig.html` and TODO: the take command names the reference input in `--channels`.
 
 ## [1.51.0] - 2026-12-16
 
