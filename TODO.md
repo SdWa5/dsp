@@ -92,9 +92,23 @@ Review of 2026-12-16 at 1.51.0, read in the code, not run on the rig. The ids (S
   each further mic's curve against the first written as a REW calibration file for `--cal <channel>:<file>`, the
   first part of "Assisted measurement mic calibration" under Automation. No mic has a calibration file yet.
   ca. 1 Stunde 50 Minuten
+- (proposal) **The lag search of `measure` and the wizard can miss on sub takes (hall session, 2026-12-16).** The
+  first pass of `TransferFunction::analyse()` (`src/Measurement/TransferFunction.php:81-84`) finds the lag in a
+  SCOT-weighted cross spectrum of two segments (`LAG_SEGMENTS`), so every bin counts alike, and the bins above a
+  sub's band, which hold only noise, can outweigh it (inferred from the code; the fixture test below is the check).
+  In take `skram-1` (SKRAM on OUT4, MARK cabling) In2 got "no clear peak (lag −4192 samples)" and γ² 0.11 to 0.28
+  from 40 to 250 Hz, although its SNR there is 27 to 42 dB and a 30–300 Hz cross correlation with IN6 peaks
+  clearly at 1380 samples, 275 samples after In1, which fits F2 lying 2 m behind F1. In1 and In3 read "inverted"
+  (peak phase −155° and −161°) at 18.0 and 23.9 ms, while the band-passed correlation peaks positive 5.1 ms later,
+  so for a band-passed box the polarity word reflects the filters' phase as much as the wiring. The wizard builds
+  on the same transfers (`DeviceRig`, `src/Tuning/ComplexResponse.php:43`), and the item above plans to refuse
+  mics that disagree in polarity. To do: weight the first pass by coherence as the second does, or leave out the
+  bins without signal; "unclear" instead of a polarity when the coherent band is narrow; a test with a
+  band-passed fixture at In2's SNR. The take stays in `files/measurements/2026-12-16-egitlweg-6-hall/` for the
+  check. ca. 30 Minuten
 - **Hall measurement of a stack and of every box alone, with three mics (owner, 2026-12-14).** The stack is 2
   SKRAM, 2 Flexy and 3 Tecnare: the two factory boxes and the self-build, whose provisional DR7 mid driver
-  (inventur B-90) is replaced by a PRV D4400Ti-Nd (owner, 2026-12-16). Takes with `measure --channels=1,2,3
+  (inventur B-90) is replaced by a PRV D4400Ti-Nd (owner, 2026-12-16). Takes with `measure --channels=1,2,3,6
   --reference=6 --reference-output=out7`, because the option defaults to out8 and the tuning reference is Out7
   since 1.18.0. Each box alone
   and each Tecnare way alone (DCX mutes) stands on one taped floor spot with only that box plugged in, one
