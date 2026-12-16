@@ -7,6 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- TODO: MARK findings (restore points, fader click selects, delay command, FPM audio drop-in) and the noise
+  build-up to a pop at MARK, cause unknown.
+- TODO: three mics in every measurement (multi-mic wizard, mic matching as calibration files); the hall
+  measurement of a stack and of every box alone, each box on one floor spot.
+- TODO: proposals for the analyzer worker's start directory, the notebook cable as a path of its own in
+  `docs/vim3.md` and `measure --neutral`.
+
+### Changed
+
+- `docs/measurements.md`: B1 repeated on 2026-12-16 after the repair of OUT8; every output reads -0.1 to +0.2 dB
+  against OUT7.
+- TODO: VIM3 board item updated to the state after the reflash, with the measurements of 2026-12-16 (hostname,
+  Ethernet port, path B, capture device).
+- TODO: event section updated for the week at Egitlweg 6; Auto EQ mic test moved to the hall with three mics;
+  per-mic analyzer traces for any number of mics; PRV driver in the self-build.
+
+### Removed
+
+- TODO: event item 6, the B1 repeat after the OUT8 repair (done).
+
 ## [1.50.0] - 2026-12-11
 
 ### Added

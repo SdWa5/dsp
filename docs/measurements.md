@@ -12,8 +12,7 @@ measuring machine and are not part of the repository.
   Mic 1 is on IN1 and mic 2 on IN2, with +48V on for inputs 1 to 4.
 - The loopbacks go to the rear line inputs as XLR, with +48V off for inputs 5 to 8, PAD pressed and the gain
   knobs at minimum. 8x8 OUT7 goes to IN5. 8x8 OUT6 goes to IN6 as the reference loopback, because the rack's
-  output panel has a broken connection on output 8 (see B1). Until that is repaired, every run needs
-  `--reference-output=out6`.
+  output panel had a broken connection on output 8 until 2026-12-16 (see B1).
 - The amplifiers were off for the bench tests B1 to B6 and the meter calibration. The speaker tests at the end
   of the page ran with the amplifiers on and used Out7 as the reference.
 - The bridge in ddev holds the 8x8 on USB. Every session starts from a saved state and ends with a byte
@@ -51,6 +50,35 @@ ddev exec bin/sdwa5-dsp measure out7 -c 5,6 --relative=6 --reference-output=out6
   resistor with a capacitor across it in series with the signal. With the two cables swapped at the UMC, the
   fault moved to IN5. It followed the OUT8 path, and a broken connection turned up in the rack's output panel
   on output 8.
+- On 2026-12-16, after OUT8 and further joints of the 8x8 had been resoldered, every output was looped into
+  IN5 against OUT7 on IN6, recorded on the VIM3 with the UMC1820 on its USB. For the takes every output took in1
+  alone, with phase normal, delay 0, EQ bypassed and HPF, LPF and compressor off, so that each output and OUT7
+  carried the same signal. Every output reads -0.1 to +0.2 dB against OUT7 in every third octave from 20 Hz to
+  20 kHz, and none clips. OUT8 reads like the others, so the repair holds. The recordings, their JSON files and
+  the 8x8 configuration from before the takes stay in `files/measurements/2026-12-16-egitlweg-6-hall/` on the
+  VIM3 and the notebook and are not part of the repository.
+
+| Output | IN5 RMS | Against OUT7 on IN6 |
+|---|---|---|
+| OUT1 | -42.8 dBFS | +0.1 dB up to 6.3 kHz, -0.1 dB at 20 kHz |
+| OUT2 | -42.7 dBFS | +0.1 dB up to 3.15 kHz, +0.0 dB above |
+| OUT3 | -42.6 dBFS | +0.2 dB up to 40 Hz, +0.1 dB above |
+| OUT4 | -42.7 dBFS | +0.2 dB up to 31.5 Hz, +0.1 dB above |
+| OUT5 | -42.6 dBFS | +0.2 dB up to 5 kHz, +0.1 dB up to 16 kHz, +0.0 dB at 20 kHz |
+| OUT6 | -42.6 dBFS | +0.1 dB up to 8 kHz, +0.0 dB above |
+| OUT8 | -42.7 dBFS | +0.1 dB up to 10 kHz, +0.0 dB above |
+
+```bash
+cd /srv/sdwa5-dsp
+
+sudo -u sdwa5-dsp php bin/sdwa5-dsp measure out8 \
+    --device=plughw:CARD=UMC1820,DEV=0 \
+    --channels=5,6 \
+    --relative=6 \
+    --reference-output=out7 \
+    --dir=files/measurements/2026-12-16-egitlweg-6-hall \
+    --save=b1-out8-vs-out7
+```
 
 ## B2: where the test tone enters
 
