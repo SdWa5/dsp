@@ -11,7 +11,7 @@
 #top-view svg .t-name{font-size:14px}#top-view svg .t-dim{font-size:12.5px}#top-view svg .t-note{font-size:11px}
 #side-view svg .t-name{font-size:13px}#side-view svg .t-dim{font-size:12px}#side-view svg .t-note{font-size:10.5px}
 #mic-detail svg{max-width:560px}#mic-detail svg .t-name{font-size:12px}#mic-detail svg .t-note{font-size:11px}
-#hall-view svg .t-name{font-size:22px}#hall-view svg .t-dim{font-size:20px}#hall-view svg .t-note{font-size:18px}
+#hall-view svg .t-name{font-size:30px}#hall-view svg .t-dim{font-size:27px}#hall-view svg .t-note{font-size:24px}
 #stack-view svg .t-name{font-size:16px}#stack-view svg .t-dim{font-size:15px}#stack-view svg .t-note{font-size:14px}
 .md pre{white-space:pre}
 .red{color:var(--miss);font-weight:600}
@@ -108,16 +108,16 @@
       <text class="t-name" x="372" y="186">F3 · M3 · IN3</text>
       <text class="t-note" x="372" y="200">tops read F3</text>
 
-      <!-- readings still to take -->
-      <line x1="455" y1="0" x2="600" y2="0" stroke="var(--miss)" stroke-width="1.2" stroke-dasharray="5 3" marker-end="url(#am)"/>
-      <text class="t-dim m" x="526" y="-8" text-anchor="middle">① wall ahead, ≥ 800</text>
-      <text class="t-note m" x="526" y="16" text-anchor="middle">from the front line</text>
-      <line x1="-130" y1="-24" x2="-130" y2="-186" stroke="var(--miss)" stroke-width="1.2" stroke-dasharray="5 3" marker-end="url(#am)"/>
-      <text class="t-dim m" x="-122" y="-140">② side walls, ≥ 300</text>
-      <text class="t-note m" x="-122" y="-126">500 on F3's side, from the box axis</text>
-      <line x1="-104" y1="0" x2="-256" y2="0" stroke="var(--miss)" stroke-width="1.2" stroke-dasharray="5 3" marker-end="url(#am)"/>
-      <text class="t-dim m" x="-180" y="-8" text-anchor="middle">③ wall behind, ≥ 300</text>
-      <text class="t-note m" x="-180" y="16" text-anchor="middle">from the front line</text>
+      <!-- readings taken: walls ahead, beside and behind -->
+      <line x1="455" y1="0" x2="600" y2="0" stroke="currentColor" stroke-width="1.2" marker-end="url(#a)"/>
+      <text class="t-dim" x="526" y="-8" text-anchor="middle">① wall ahead, 1300</text>
+      <text class="t-note" x="526" y="16" text-anchor="middle">from the front line</text>
+      <line x1="-130" y1="-24" x2="-130" y2="-186" stroke="currentColor" stroke-width="1.2" marker-end="url(#a)"/>
+      <text class="t-dim" x="-122" y="-140">② side walls, 550</text>
+      <text class="t-note" x="-122" y="-126">both sides, from the box axis</text>
+      <line x1="-104" y1="0" x2="-256" y2="0" stroke="currentColor" stroke-width="1.2" marker-end="url(#a)"/>
+      <text class="t-dim" x="-180" y="-8" text-anchor="middle">③ wall behind, 300</text>
+      <text class="t-note" x="-180" y="16" text-anchor="middle">from the front line</text>
 
       <!-- scale -->
       <line x1="-180" y1="270" x2="-80" y2="270" stroke="currentColor" stroke-width="1.2"/>
@@ -125,7 +125,7 @@
       <line x1="-80" y1="264" x2="-80" y2="276" stroke="currentColor" stroke-width="1"/>
       <text class="t-note" x="-130" y="262" text-anchor="middle">100</text>
     </svg>
-    <figcaption>Top view to scale. S is the taped front line with its centre mark. Every box stands with its front on the line, centred, mouth or horn towards the mics; the footprints are SKRAM 61 × 81 (solid), Flexy 59 × 96 (dashed) and Tecnare 50 at the front, tapering to 35, × 52 deep. F1 lies 200 and F2 400 ahead on the axis. F3 lies 400 from the centre mark at 30° on the side with more room: hook the tape on the centre mark and swing it at 400 until the point is 200 from the axis, 346 ahead. In a narrower hall F3 goes to 200 at 30° (dashed ring), noted in the log. The shaded wedge stays clear while a sweep runs, and every other box and the stack stand at least 400 from S. Subs read F1. Where the direct sound dominates, F2 reads 6 dB below F1; less marks the bands where the hall adds. The red arrows carry the minimum wall distances, which the hall view under Wall distances draws to scale.</figcaption>
+    <figcaption>Top view to scale. S is the taped front line with its centre mark. Every box stands with its front on the line, centred, mouth or horn towards the mics; the footprints are SKRAM 61 × 81 (solid), Flexy 59 × 96 (dashed) and Tecnare 50 at the front, tapering to 35, × 52 deep. F1 lies 200 and F2 400 ahead on the axis. F3 lies 400 from the centre mark at 30° on the side with more room: hook the tape on the centre mark and swing it at 400 until the point is 200 from the axis, 346 ahead. In a narrower hall F3 goes to 200 at 30° (dashed ring), noted in the log. The shaded wedge stays clear while a sweep runs, and every other box and the stack stand at least 400 from S. Subs read F1. Where the direct sound dominates, F2 reads 6 dB below F1; less marks the bands where the hall adds. Readings ① to ③ are taken; the hall view under Wall distances draws the whole hall to scale.</figcaption>
   </figure>
 
   <figure id="side-view">
@@ -204,54 +204,52 @@
     <li>While a sweep runs, nobody stands in the wedge, the doors are closed and loud fans are off.</li>
     <li>Photos from behind the box and from the side, and the readings ① to ④ into the log.</li>
   </ol>
-  <p>S and the mic marks stay taped until Friday 2026-12-18, when every further Flexy for Krampustek is measured on the same spot before loading.</p>
+  <p>S and the mic marks stay taped until Friday 2026-12-18, when every further Flexy for Krampustek is measured on the same spot before loading. Whatever else is stored in the hall stays where it is until then, so every take sees the same hall, and the floor ca. 100 beyond F2 and F3 stays clear like the wedge.</p>
 </div></section>
 
 <section class="band" id="walls"><div class="wrap views">
   <h2>Wall distances</h2>
   <figure id="hall-view">
-    <svg viewBox="-365 -345 1215 900" role="img" aria-label="Smallest hall to scale: walls at least 800 ahead of S, 300 behind the front line, 300 from the box axis on one side and 500 on F3's side, or 300 on both sides with F3 at 200 and 30 degrees">
-      <!-- smallest hall: 300 behind the front line, 800 ahead of S, 300 to one side, 500 to F3's side -->
-      <rect x="-300" y="-300" width="1100" height="800" fill="none" stroke="currentColor" stroke-width="1.6" stroke-dasharray="10 5"/>
-      <text class="t-name" x="-300" y="-314">smallest hall, 1100 × 800</text>
-      <!-- F3's side wall when F3 lies at 200 and 30° -->
-      <line x1="-300" y1="300" x2="800" y2="300" stroke="currentColor" stroke-width="1" stroke-dasharray="2 4"/>
-      <text class="t-note" x="-290" y="292">with F3 at 200 and 30°: wall from 300</text>
+    <svg viewBox="-340 -690 1680 1280" role="img" aria-label="The hall at Egitlweg 6 to scale, 1600 long and 1100 wide: S midway between the side walls, its front line 300 from the back wall and 1300 from the wall ahead, mics F1 to F3 in front of it, the minimum clearance dotted around S, and a zone for waiting boxes along the side wall away from F3">
+      <!-- hall walls: back wall 300 behind the front line, wall ahead 1300 in front, side walls 550 from the box axis -->
+      <rect x="-300" y="-550" width="1600" height="1100" fill="none" stroke="currentColor" stroke-width="4"/>
+      <text class="t-name" x="-300" y="-650">hall at Egitlweg 6, 1600 × 1100</text>
+
+      <!-- minimum clearance around S: 300 behind, 800 ahead, 300 to one side, 500 to F3's side -->
+      <rect x="-300" y="-300" width="1100" height="800" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 8" opacity=".7"/>
+      <text class="t-note" x="790" y="-272" text-anchor="end">minimum clearance</text>
+
+      <!-- waiting boxes along the side wall away from F3, at least 400 from S and outside the wedge -->
+      <rect x="100" y="-550" width="900" height="130" fill="currentColor" fill-opacity=".05" stroke="currentColor" stroke-width="1.5" stroke-dasharray="6 4"/>
+      <text class="t-note" x="550" y="-475" text-anchor="middle">waiting boxes, at least 400 from S</text>
 
       <!-- kept clear during a sweep, box on S, front line, axis -->
       <path d="M0 0L410.8 -87.3A420 420 0 0 1 312.1 281Z" fill="currentColor" fill-opacity=".06"/>
-      <polygon points="0,-25 0,25 -52,17.25 -52,-17.25" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.4"/>
-      <line x1="0" y1="-50" x2="0" y2="50" stroke="currentColor" stroke-width="4"/>
-      <text class="t-name" x="-26" y="-62" text-anchor="middle">S</text>
-      <line x1="0" y1="0" x2="800" y2="0" stroke="currentColor" stroke-width=".8" stroke-dasharray="8 4" opacity=".6"/>
+      <polygon points="0,-25 0,25 -52,17.25 -52,-17.25" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="2"/>
+      <line x1="0" y1="-50" x2="0" y2="50" stroke="currentColor" stroke-width="8"/>
+      <text class="t-name" x="-30" y="-70" text-anchor="middle">S</text>
+      <line x1="0" y1="0" x2="1300" y2="0" stroke="currentColor" stroke-width="1.5" stroke-dasharray="12 6" opacity=".6"/>
 
-      <!-- mics, and F3 in a narrower hall -->
-      <circle cx="200" cy="0" r="7" fill="var(--acc)"/>
-      <circle cx="400" cy="0" r="7" fill="var(--acc)"/>
-      <circle cx="346.4" cy="200" r="7" fill="var(--acc)"/>
-      <circle cx="173.2" cy="100" r="8" fill="none" stroke="var(--acc)" stroke-width="1" stroke-dasharray="2 2"/>
-      <text class="t-name" x="200" y="34" text-anchor="middle">F1</text>
-      <text class="t-name" x="400" y="34" text-anchor="middle">F2</text>
-      <text class="t-name" x="366" y="214">F3</text>
+      <!-- mics on their tape marks, drawn enlarged -->
+      <circle cx="200" cy="0" r="10" fill="var(--acc)"/>
+      <circle cx="400" cy="0" r="10" fill="var(--acc)"/>
+      <circle cx="346.4" cy="200" r="10" fill="var(--acc)"/>
+      <text class="t-name" x="200" y="48" text-anchor="middle">F1</text>
+      <text class="t-name" x="400" y="48" text-anchor="middle">F2</text>
+      <text class="t-name" x="372" y="210">F3</text>
 
-      <!-- minimum distances -->
-      <line x1="0" y1="-50" x2="0" y2="-246" stroke="currentColor" stroke-width=".6"/>
-      <line x1="-300" y1="-240" x2="0" y2="-240" stroke="currentColor" stroke-width="1" marker-start="url(#a2)" marker-end="url(#a2)"/>
-      <text class="t-dim" x="-150" y="-250" text-anchor="middle">≥ 300 behind</text>
-      <line x1="0" y1="-240" x2="800" y2="-240" stroke="currentColor" stroke-width="1" marker-start="url(#a2)" marker-end="url(#a2)"/>
-      <text class="t-dim" x="400" y="-250" text-anchor="middle">≥ 800 ahead, better 1000</text>
-      <line x1="650" y1="-6" x2="650" y2="-300" stroke="currentColor" stroke-width="1" marker-start="url(#a2)" marker-end="url(#a2)"/>
-      <text class="t-dim" x="640" y="-150" text-anchor="end">≥ 300 to the side</text>
-      <line x1="650" y1="6" x2="650" y2="500" stroke="currentColor" stroke-width="1" marker-start="url(#a2)" marker-end="url(#a2)"/>
-      <text class="t-dim" x="640" y="250" text-anchor="end">≥ 500, F3's side</text>
-
-      <!-- overall size -->
-      <line x1="-330" y1="-300" x2="-330" y2="500" stroke="currentColor" stroke-width="1" marker-start="url(#a2)" marker-end="url(#a2)"/>
-      <text class="t-dim" x="-338" y="100" text-anchor="middle" transform="rotate(-90 -338 100)">800</text>
-      <line x1="-300" y1="530" x2="800" y2="530" stroke="currentColor" stroke-width="1" marker-start="url(#a2)" marker-end="url(#a2)"/>
-      <text class="t-dim" x="250" y="522" text-anchor="middle">1100</text>
+      <!-- distances to the walls -->
+      <line x1="0" y1="-60" x2="0" y2="-600" stroke="currentColor" stroke-width="1"/>
+      <line x1="-300" y1="-590" x2="0" y2="-590" stroke="currentColor" stroke-width="2" marker-start="url(#a2)" marker-end="url(#a2)"/>
+      <text class="t-dim" x="-150" y="-604" text-anchor="middle">300 behind</text>
+      <line x1="0" y1="-590" x2="1300" y2="-590" stroke="currentColor" stroke-width="2" marker-start="url(#a2)" marker-end="url(#a2)"/>
+      <text class="t-dim" x="650" y="-604" text-anchor="middle">1300 ahead</text>
+      <line x1="1200" y1="-550" x2="1200" y2="-8" stroke="currentColor" stroke-width="2" marker-start="url(#a2)" marker-end="url(#a2)"/>
+      <text class="t-dim" x="1185" y="-270" text-anchor="end">550 to the side wall</text>
+      <line x1="1200" y1="8" x2="1200" y2="550" stroke="currentColor" stroke-width="2" marker-start="url(#a2)" marker-end="url(#a2)"/>
+      <text class="t-dim" x="1185" y="285" text-anchor="end">550, F3's side</text>
     </svg>
-    <figcaption>The smallest hall for the full layout, to scale: walls at least 800 ahead of S, 300 behind the front line, 300 from the box axis on one side and 500 on F3's side. With F3 at 200 and 30°, 300 is enough on F3's side as well (dotted). Further away is better, up to 1000 ahead and 400 behind and to the sides. Other boxes and the stack stand at least 400 from S and outside the shaded wedge.</figcaption>
+    <figcaption>The hall at Egitlweg 6 to scale, 1600 long and 1100 wide. S stands midway between the side walls, with its front line 300 from the back wall and 1300 from the wall ahead. Both side walls are 550 from the box axis, so F3 may go on either side. The dotted outline is the minimum clearance from the table below, which this hall meets everywhere, behind S exactly. Waiting boxes stand along the side wall away from F3, at least 400 from S and outside the shaded wedge.</figcaption>
   </figure>
   <div class="md">
   <p>The analysis averages steady pink noise into third octaves (<code>TransferFunction</code>, Welch with 16384 points) and does not gate, so every wall reflection stays in the result. A wall far enough away makes its reflection weak and averages its comb out of the third octaves. No hall is large enough for that in the sub band, so the subs are compared with each other under the same conditions, and the hall stays in their takes. The values assume a fully reflecting wall, no box directivity and 340 m/s.</p>
