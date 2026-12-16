@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Hall rig tab (`docs/hall-rig.html`): the floor-singles layout of the hall measurement to scale, a Tecnare
+  side view, one mic on the floor, the stack spot, the setup order, the box order with the outputs of the
+  MARK cabling and the readings still to take.
 - TODO: MARK findings (restore points, fader click selects, delay command, FPM audio drop-in) and the noise
   build-up to a pop at MARK, cause unknown.
 - TODO: three mics in every measurement (multi-mic wizard, mic matching as calibration files); the hall
@@ -29,6 +32,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Removed
 
 - TODO: event item 6, the B1 repeat after the OUT8 repair (done).
+
+### Fixed
+
+- `docs/measurements.html` re-rendered: it lacked the B1 results of 2026-12-16.
 
 ## [1.50.0] - 2026-12-11
 
