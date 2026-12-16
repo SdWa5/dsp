@@ -36,6 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - `docs/measurements.html` re-rendered: it lacked the B1 results of 2026-12-16.
+- Hall rig tab: Krampustek's venue, Gasthof Gut Staudham, apart from the Egitlweg 6 hall.
 
 ## [1.50.0] - 2026-12-11
 
