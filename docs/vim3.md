@@ -268,6 +268,11 @@ The ports are planned like this. Only the first 8x8 works today, see "Several de
 | VIM3 Ethernet | Deco WAN port (path B) |
 | Deco LAN port | reserved for a third device over the network |
 
+The board has two USB-A sockets behind an onboard hub, one USB 3.0 (900 mA) and one USB 2.0 (500 mA). The
+USB-C socket is the power input and stays a USB device, since the boot arguments set `otg_device=1`, so a USB-C
+hub there shows nothing. The header's USB pins (3 and 4) are out of reach in the case. A third USB device, such as
+the DCX2496's RS-232 adapter next to the 8x8 and the UMC1820, needs a USB-A hub in one of the two sockets.
+
 | Path | Board address | Editor from the crew wifi |
 |---|---|---|
 | B, Ethernet to the Deco WAN port | `10.42.0.1/24`, DHCP server, the Deco gets `10.42.0.10`–`.49` | `https://10.42.0.1/` through the Deco's NAT |

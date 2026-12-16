@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- TODO: the event's routing item records the first RS-232 read of the DCX, its output layout and its
+  Butterworth 24 filters; the board's reflash item records its two passwordless sudo drop-ins.
+- `docs/vim3.md`: the board's USB limits, two USB-A sockets, a USB-C socket that stays a device and header pins
+  out of reach in the case.
+
 ## [1.51.0] - 2026-12-16
 
 ### Added

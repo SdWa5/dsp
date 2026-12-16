@@ -9,7 +9,10 @@ comes before it on 2026-12-12, indoors as well (owner, 2026-12-09). Both run on 
   8x8 held only a TEST preset, the show configuration was rebuilt from `sdwa5-3d/docs/signal-chain.md` on site, and
   the DCX had a stray delay, a 100 Hz LF high-pass, inverted polarity on every output, swapped OUT2/OUT3 settings
   and wrong sources; the right Tecnare had LF and HF swapped and the tops left and right swapped, worked around on
-  the 8x8 with OUT5 ← IN2, OUT6 ← IN1 (log: `files/measurements/2026-12-12-mark-salzburg/context.md`). To do: fix
+  the 8x8 with OUT5 ← IN2, OUT6 ← IN1 (log: `files/measurements/2026-12-12-mark-salzburg/context.md`). The first
+  RS-232 read on 2026-12-16 (`files/measurements/2026-12-16-egitlweg-6-hall/dcx-before.json`) has OUT1 (A) and OUT2
+  (B) as the low ways and OUT3 (A) and OUT4 (B) as the high ways, which fits only a cabling that crosses OUT2/OUT3,
+  and every crossover filter as Butterworth 24, where the MARK log names LR24. To do: fix
   the cabling at the source (DCX straight 1:1 to the TIP10000q and sub order low to high, sdwa5-3d TODO `## SIG`),
   undo the 8x8 workaround, then store the 8x8 show state in a U-slot and as a preset file, read the DCX state
   over RS-232 (`sdwa5-dsp:dcx state`) and store a DCX preset, and commit both under `files/presets/`, which needs
@@ -357,14 +360,17 @@ also postponed. Any additional form proven to need a connection belongs here.
   installed, so path B does not exist; path A is the NetworkManager profile `SdWa5` (DHCP plus
   `192.168.68.11/22`) instead of `30-wifi-sdwa5.yaml`; no capture device is set (no `SDWA5_DSP_CAPTURE_DEVICE` in
   `.env.local`, no `asound.conf`), so `measure`, `tune`, `bench`, `autoeq` and `filter-shapes` record the onboard
-  AML card unless given `--device=plughw:CARD=UMC1820,DEV=0`. To do: the HTTPS, login and firewall rollout under
-  Rewrite; the hostname `sdwa5-dsp`; `sdwa5-wan-dhcp` and the nftables rule on the board's actual Ethernet port,
+  AML card unless given `--device=plughw:CARD=UMC1820,DEV=0`. `/etc/sudoers.d/90-install-2026-12-12` and
+  `sdwa5-dsp-console`, both of 2026-12-12, give `khadas` sudo without a password, while `docs/vim3.md` says sudo
+  with password (measured 2026-12-16). To do: the HTTPS, login and firewall rollout under Rewrite; the hostname
+  `sdwa5-dsp`; after the event, the install's sudo drop-in removed and the console one documented;
+  `sdwa5-wan-dhcp` and the nftables rule on the board's actual Ethernet port,
   installed and path B tested; `SDWA5_DSP_CAPTURE_DEVICE` in `env.local.dist` and the install; record the reflash,
   where the passwords live and the passphrase of
   `id_ed25519_vim3` (BatchMode logins need `ssh-add -t 12h ~/.ssh/id_ed25519_vim3` first) in `docs/vim3.md`,
   whose trackdsp migration section no longer applies to the only board, with a host block (`User khadas`,
   `IdentityFile ~/.ssh/id_ed25519_vim3`), because the notebook's SSH defaults set `IdentitiesOnly yes`; add a
-  deploy check that compares the board's version with `main` or the event tag before every event. ca. 40 Minuten
+  deploy check that compares the board's version with `main` or the event tag before every event. ca. 45 Minuten
   plus the rollout
 - (proposal) The notebook cable as a path of its own in `docs/vim3.md`. On 2026-12-16 the notebook's
   NetworkManager profile `VIM3 share` (`ipv4.method shared` on `enp0s31f6`) gave the board `10.42.0.69`, NTP and
