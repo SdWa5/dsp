@@ -35,17 +35,22 @@ comes before it on 2026-12-12, indoors as well (owner, 2026-12-09). Both run on 
   first part of "Assisted measurement mic calibration" under Automation. No mic has a calibration file yet.
   ca. 1 Stunde 50 Minuten
 - **Hall measurement of a stack and of every box alone, with three mics (owner, 2026-12-14).** The stack is 2
-  SKRAM, 2 Flexy and 3 Tecnare: the two factory boxes and the self-build, whose PRV D4400Ti-Nd mid driver arrived
-  on 2026-12-14 to replace the provisional DR7 (inventur B-90). Takes with `measure --channels=1,2,3
-  --reference=6 --reference-output=out7`, because `--reference-output` defaults to the broken OUT8: the mic
-  matching first, then each box alone and each Tecnare way alone (DCX mutes, and boxes that share an amplifier
-  channel unplugged in turn), both SKRAM, both Flexy, the tops, the whole stack, the wizard on the stack (item 7),
-  the tuned stack again, and last every further Flexy alone at one mic spot. Log them under
+  SKRAM, 2 Flexy and 3 Tecnare: the two factory boxes and the self-build, whose provisional DR7 mid driver
+  (inventur B-90) is replaced by a PRV D4400Ti-Nd (owner, 2026-12-16). Takes with `measure --channels=1,2,3
+  --reference=6 --reference-output=out7`, because the option defaults to out8 and the tuning reference is Out7
+  (item 6). Each box alone
+  and each Tecnare way alone (DCX mutes) stands on one taped floor spot with only that box plugged in, one
+  amplifier chain per box type (all three tops on Tecnare R's NL4) and the mics lying on the floor, at 2 m and 4 m
+  on axis and 4 m at 30° off axis (owner, 2026-12-15). Only the box then differs between takes. The asymmetry of
+  the tops at Fortnox needs exactly these matched conditions (`docs/measurements.md`). The stack stands on a spot
+  of its own, with the mics on stands, for the mic matching, both SKRAM, both Flexy, the tops, the whole stack, the
+  wizard on the stack (item 7) and the tuned stack again. Last, every further Flexy is measured alone on the floor
+  spot. Log them under
   `files/measurements/<date>-egitlweg-6-hall/` like MARK, with the mic distances, heights and angles, the stack
   layout and the hall dimensions, since the simulations of sdwa5-3d SPEC-22 get compared against these takes. The
   self-build's takes against the factory boxes decide whether it goes to Krampustek, which needs a further
   amplifier pair and DCX OUT5/OUT6.
-  ca. 1 Stunde 40 Minuten
+  ca. 2 Stunden 5 Minuten
 
 Set by the owner on 2026-11-18. The system tuning (`sdwa5-dsp:tune` and the editor's Tuning page, see
 [docs/automation.md](docs/automation.md)) is to measure and tune the whole rig at the event on 2026-12-19, and
@@ -53,7 +58,7 @@ it goes before the simulation baseline. The rig is one 8x8, 12 Flexy, 2 SKRAM, 2
 UMC1820, without Achenbach 18; MARK Salzburg on 2026-12-12 adds 6 Achenbach 18 (owner, 2026-12-09). The DCX2496 joins the
 wizard as a further DSP (`--dsp=dcx:<port>`, 1.50.0) once its bench test passed (item 8); until then its tops are
 tuned as one group per 8x8 output. Its remote control over RS-232 was set by the owner on 2026-12-02. The items
-are in working order and add up to ca. 8 hours 35 minutes plus the OUT8 repair.
+are in working order and add up to ca. 9 hours.
 
 From 2026-12-14 to the event the owner works at Egitlweg 6, where the rig is stored (owner, 2026-12-14), so the
 bench and PA items run there, and the Bose home rig (`sdwa5-dsp:tune --rig=laptop`) is out of reach until then.
@@ -62,8 +67,9 @@ bench and PA items run there, and the Bose home rig (`sdwa5-dsp:tune --rig=lapto
    ca. 45 minutes).
 4. Auto EQ with three mics on the stack in the hall measurement, after the mic matching (`--mic-channel=1,2,3`)
    (Automation, ca. 10 minutes).
-6. Repair the OUT8 panel connection before the event, then repeat B1 of `docs/measurements.md` against Out8.
-   The tuning reference is Out7 since 1.18.0 (the repair plus ca. 10 minutes).
+6. OUT8 and further bad or sketchy joints of the 8x8 are resoldered (owner, 2026-12-16). Repeat B1 of
+   `docs/measurements.md` on every output, each looped into IN5 against Out7 on IN6. The tuning reference is Out7
+   since 1.18.0 (ca. 10 minutes).
 7. A dry run of the whole wizard before the event (Automation, ca. 1 hour). Steps 1 and 5 ran on the home laptop
    rig with planted polarity and delay errors on 2026-12-09 (session B in docs/measurements.md). At MARK on
    2026-12-12 the bench ran B0 to B3 on the VIM3, B4 to B6 did not run, and no wizard step reached the PA before
