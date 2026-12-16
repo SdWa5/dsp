@@ -7,8 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.51.0] - 2026-12-16
+
 ### Added
 
+- udev rule and ddev passthrough for the DCX2496's USB-to-RS-232 adapter (`udev/70-sdwa5-dsp.rules`,
+  `.ddev/docker-compose.hidraw.yaml`); ModemManager ignores the adapter.
 - Hall rig tab (`docs/hall-rig.html`): the floor-singles layout of the hall measurement to scale, a Tecnare
   side view, one mic on the floor, the stack spot, the setup order, the box order with the outputs of the
   MARK cabling and the readings still to take.
