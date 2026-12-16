@@ -36,7 +36,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - `docs/measurements.html` re-rendered: it lacked the B1 results of 2026-12-16.
-- Hall rig tab: minimum wall distances for spot S instead of a 5 m free run.
+- Hall rig tab: minimum wall distances for spot S instead of a 5 m free run, in the table, the top view's labels and a to-scale view of the smallest hall.
 - Hall rig tab: Krampustek's venue, Gasthof Gut Staudham, apart from the Egitlweg 6 hall.
 
 ## [1.50.0] - 2026-12-11
