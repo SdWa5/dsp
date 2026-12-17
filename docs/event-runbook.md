@@ -122,6 +122,8 @@ $console tune start --rig=device --mic-channel=1,2,3 \
 - Groups hold 8x8 outputs only (out3, out4, out5 with out6), never DCX outputs directly. No `--mic-map`.
 - `apply` only right after a fresh proposal that ran without an error or refusal; otherwise propose again.
 - A `verify` counts only with real levels on all three mics.
+- From 1.63.1 the wizard drops an align proposal itself when a repeat hears no arrival, and gives no verify
+  verdict on bands no mic heard; the two rules above still hold for 1.61.1 on the board.
 - If the three-mic run fails, the wizard runs on M1 alone (`--mic-channel=1`, no `--cal`), and M2 and M3 are
   still recorded with a take set of all outputs after each applied step:
   `tools/hall/take-ways.sh <step> all --single` (inputs 1, 2, 3 and 6, three takes; [tools/hall/README.md](../tools/hall/README.md)).

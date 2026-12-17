@@ -5,6 +5,7 @@ namespace App\Tests\Tuning;
 use App\Bridge\BridgeClient;
 use App\Bridge\BridgeException;
 use App\Bridge\HistoryPatch;
+use App\Measurement\Levels;
 use App\Measurement\Playback;
 use App\Measurement\RecorderFactory;
 use App\Measurement\Response;
@@ -170,6 +171,26 @@ final class TuningTest extends TestCase
         self::assertNull($verdict['pass']);
         self::assertNull($verdict['worst']);
         self::assertCount(1, $verdict['bands']);
+    }
+
+    public function testBandVerdictIsInconclusiveWhenNoMicHeardTheBandsInRange(): void
+    {
+        // 1 kHz and 1.25 kHz are the only bands in range, and every mic read the floor there
+        $verdict = Tuning::bandVerdict(self::bands(['1kHz' => Levels::FLOOR, '1.25kHz' => Levels::FLOOR]), self::flat(), 900.0, 1300.0);
+
+        self::assertNull($verdict['pass']);
+        self::assertNull($verdict['worst']);
+        self::assertSame([], $verdict['bands']);
+    }
+
+    public function testBandVerdictLeavesFloorBandsOutOfTheOffsetAndTheCount(): void
+    {
+        // 2 kHz at the floor would shift the mean by 50 dB and fail every band
+        $verdict = Tuning::bandVerdict(self::bands(['2kHz' => Levels::FLOOR]), self::flat(), 900.0, 2100.0);
+
+        self::assertTrue($verdict['pass']);
+        self::assertSame(['1kHz', '1.25kHz', '1.6kHz'], array_column($verdict['bands'], 'label'));
+        self::assertEqualsWithDelta(0.0, $verdict['bandOffset'], 1e-9);
     }
 
     /**
