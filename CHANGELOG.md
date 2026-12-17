@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.68.1] - 2026-12-18
+
+### Fixed
+
+- `measure`, the device rig and Auto EQ start the test tone 0.2 s after the setup, in a write of its own
+  (`Playback::QUIET`). With the tone in the setup's write, outputs about to be muted still played it: a
+  full-band burst of ca. 30 ms at the start of every shot, 29 dB over the room floor, heard as a pop in the hall.
+
+### Added
+
+- `tools/hall/pop-capture.php --as-measure=1` records the whole `Playback::run` sequence of `measure`.
+
 ## [1.68.0] - 2026-12-17
 
 ### Added

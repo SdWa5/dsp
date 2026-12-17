@@ -263,7 +263,9 @@ output plays as set. One run does this:
 1. Reads the device state from the bridge and plans the solo (see [Solo](#solo)). Every frame of the setup
    and of the restore is built before the first write.
 2. Saves the restore to a file, pauses the gain riders, mutes the other outputs, sets the compressor of a trimmed output at ratio 1:1.0 to
-   1:1.1 from +20 dB, trims the played ones, unmutes a played output that is muted and starts the test tone.
+   1:1.1 from +20 dB, trims the played ones and unmutes a played output that is muted. 0.2 s later it starts the
+   test tone in a write of its own: with the tone in the same write, outputs about to be muted still played a
+   burst of it (measured in the hall on 2026-12-17, `Playback::QUIET`).
 3. Waits until the device has taken these writes, fades the played outputs in over `--fade` seconds, lets the
    tone settle for `--settle` seconds and records `--seconds` from `--device`.
 4. Fades the played outputs out, switches the tone back to what it was, puts the gains, the compressors and the

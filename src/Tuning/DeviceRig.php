@@ -99,7 +99,7 @@ final class DeviceRig implements Rig
             $mic = $mics[0];
             $wav = $this->directory.\sprintf('/%s-%d.wav', $name, $k + 1);
             $files['recording-'.($k + 1)] = $wav;
-            $playback = new Playback($bridge, interrupt: $this->interrupt);
+            $playback = new Playback($bridge, interrupt: $this->interrupt, quiet: Playback::QUIET);
             // The state to restore is read under the lock, so it never holds the mutes of another take
             $state = $playback->exclusive(function () use ($bridge, $playback, $outputs, $referenceInput, $referenceOutput, $mics, $mic, $wav, $json, $live, $shot, $k, $progress, &$warnings): array {
                 self::claim($json, $wav);
