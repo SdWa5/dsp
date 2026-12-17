@@ -3,7 +3,7 @@ editor:
         label: Menü
         file: Datei
         open_file: Preset-Datei öffnen…
-        open_file_hint: Einstellungen offline ansehen und anschließend auf das Gerät anwenden (.json oder Hersteller-.prs)
+        open_file_hint: Einstellungen offline ansehen und anschließend auf das Gerät anwenden (.json, .bin-Dump oder Hersteller-.prs)
         save_file: Preset-Datei speichern
         save_file_hint: Die aktuellen Einstellungen als JSON
         device: Gerät

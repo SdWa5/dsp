@@ -4,7 +4,7 @@ editor:
         label: Menu
         file: File
         open_file: Open preset file…
-        open_file_hint: Inspect settings offline before applying to the device (.json or vendor .prs)
+        open_file_hint: Inspect settings offline before applying to the device (.json, .bin dump or vendor .prs)
         save_file: Save preset file
         save_file_hint: The live settings as JSON
         device: Device

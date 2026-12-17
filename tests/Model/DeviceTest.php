@@ -2,6 +2,7 @@
 
 namespace App\Tests\Model;
 
+use App\Bridge\WriteQueue;
 use App\Model\Device;
 use App\Model\InputChannel;
 use App\Model\OutputChannel;
@@ -147,6 +148,30 @@ final class DeviceTest extends TestCase
         $data = json_decode($this->dev->toJson(), true);
         unset($data['device']['groups']);
         self::assertSame(0, $groupFrames(Device::fromJson((string) json_encode($data))));
+    }
+
+    /**
+     * No speaker plays while its routing, crossover and limiter are half written, also through the write queue, which
+     * merges writes to one target.
+     */
+    public function testUploadMutesTheOutputsFirstAndUnmutesThemLast(): void
+    {
+        foreach ($this->dev->outputs as $k => $output) {
+            $output->mute = 0 === $k % 2;
+        }
+        $queue = new WriteQueue();
+        foreach ($this->dev->allFrames() as $frame) {
+            $queue->push($frame);
+        }
+        $written = [];
+        while (null !== $frame = $queue->shift()) {
+            $written[] = $frame->hex();
+        }
+
+        $mutes = static fn (\Closure $muted): array => array_map(static fn (int $k): string => Commands::mute(8 + $k, $muted($k))->hex(), range(0, 7));
+        self::assertSame($mutes(static fn (): bool => true), \array_slice($written, 0, 8));
+        self::assertSame([...$mutes(static fn (int $k): bool => 0 === $k % 2), Commands::activate()->hex()], \array_slice($written, -9));
+        self::assertSame([], array_intersect($mutes(static fn (): bool => false), \array_slice($written, 8, -9)), 'no unmute in between');
     }
 
     public function testRejectsForeignJson(): void

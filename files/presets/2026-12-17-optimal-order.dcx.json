@@ -1,0 +1,956 @@
+{
+    "format": "sdwa5-dsp-dcx2496",
+    "time": "2026-12-17T11:52:25+00:00",
+    "port": "/dev/ttyUSB0",
+    "id": 0,
+    "sha256": "f68a83164d05e085c86fa9a861f0800f668c2c76fc4a6bbf0d142a345f0c1bb2",
+    "parts": [
+        "f0002032000e100101000200006e060000000000005850435201001200015e0600005850005242010012011a00000000060000000000000000000044004358323439362000202020202020200020272f2d3d58431e5552010012017c40050000180000000001005445434e41005245200000030000000000000000030000000000000000000000000028001640001600160016002a0000000000000000000000000053000017000500580200010034001400160022010001003400141000160001000100023400140016000111000100340014000816000100010034410014001600010008010034001400164400010001003400201400160001000104003400140016002201000100340014100016000100010002340014001600011100010016000000080000000000000000000000530017002005005802000034400014001600010008010034001400164400010001003400201400160001000104003400140016002201000100340014100016000100010002340014001600011100010034001400081600010001003441001400160001000801003400140016440001000100340020140016000100010400160000000000020000000000000000005300170005000858020000340014100016000100010002340014001600011100010034001400081600010001003441001400160001000801003400140016440001000100340020140016000100010400340014001600220100010034001410001600010001000234001400160001110001003400140008160001000100164100000000000000000000000000005300001700050058020200003400140016440001000100340020140016000100010400340014001600220100010034001410001600010001000234001400160001110001003400140008160001000100344100140016000100080100340014001644000100010034002014001600010001040034001400160022010001001600001000010000000000000000000053001740000500580200000034001400160001110001003400140008160001000100344100140016000100080100340014001644000100010034002014001600010001040034001400160022010001003400141000160001000100023400140016000111000100340014000816000100010034410014001600010008010009000000060000660008005f0020010016006b0000040000000000760000000001000000000000010000005300001700050058020001003400140016002201000100730014100078000100010000340014001600011100010034001400081600010001003441001400160001000801003400140016440001000100340020140016000100010400340014001600220100010034001410001600010001000247f7",
+        "f0002032000e1001010002000134001400160001110001000d0000000008005f00000040040101000900520008000000000000164000000001000000000000000000005300001700050058020200003400140016440001000100340020140016000100010400340014001600220100010034001410001600010001000234001400160001110001003400140008160001000100344100140016000100080100340014001644000100010034002014001600010001040034001400160022010001001000010000060066000800005f00010016006b110000000000000000760000000100000000000001000000005300170005005804020000340014000816000100010073410014007800010000010034001400164400010001003400201400160001000104003400140016002201000100340014100016000100010002340014001600011100010034001400081600010001003441001400160001000801003400140016440001000100140000010008005f000010004001010009002052000000000000000016000100010002000000000000000000530017000500085802000034001410001600010001000234001400160001110001003400140008160001000100344100140016000100080100340014001644000100010034002014001600010001040034001400160022010001003400141000160001000100023400140016000111000100340014000816000100010000010000000600660000060040010000060000000000000000020000160001000104000000000000000000005300170005100058020000340020140016000100010400340014001600220100010034001410001600010001000234001400160001110001003400140008160001000100344100140016000100080100340014001644000100010034002014001600010001040034001400160022010001003400141000160001000100020000000006005f40000600400100000070000d00000000050000000000000000000000000000000000000000000000000000000000004900004e005000550000540020004100200000000049004900004e0050005500540000200042002000000000490049004e000050005500540000200043002000000000530053005500004d0020002000200000200020000000003c7a273c2a2d583f50524501001201001800000000000000004120202020200020200000412020002020202020000000272f2d3a272f3c7f2d0000000000000105f7"
+    ],
+    "values": {
+        "setup": {
+            "input_sum_type": "Off",
+            "input_ab_source": "Analog",
+            "input_c_gain": "Line",
+            "output_config": "lhlhlh",
+            "stereolink": false,
+            "stereolink_mode": "Off",
+            "delay_link": false,
+            "crossover_link": false,
+            "delay_correction_on": false,
+            "air_temperature": 20,
+            "delay_units": "mm",
+            "mute_outs_when_powered": false,
+            "input_a_sum_gain": 0,
+            "input_b_sum_gain": 0,
+            "input_c_sum_gain": 0
+        },
+        "inputs": {
+            "A": {
+                "gain": 0,
+                "mute": false,
+                "delay_on": false,
+                "long_delay": 0,
+                "eq_on": false,
+                "eq_number": 0,
+                "eq_index": 0,
+                "dynamic_eq_attack": "100",
+                "dynamic_eq_release": "501",
+                "dynamic_eq_ratio": "2.0:1",
+                "dynamic_eq_threshold": 0,
+                "dynamic_eq_on": false,
+                "dynamic_eq_frequency": 1000,
+                "dynamic_eq_q": 1,
+                "dynamic_eq_gain": 0,
+                "dynamic_eq_type": "Bandpass",
+                "dynamic_eq_shelving": "12dB",
+                "eqs": {
+                    "1": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "2": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "3": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "4": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "5": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "6": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "7": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "8": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "9": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    }
+                },
+                "delay_ms": 0
+            },
+            "B": {
+                "gain": 0,
+                "mute": false,
+                "delay_on": false,
+                "long_delay": 0,
+                "eq_on": false,
+                "eq_number": 0,
+                "eq_index": 0,
+                "dynamic_eq_attack": "100",
+                "dynamic_eq_release": "501",
+                "dynamic_eq_ratio": "2.0:1",
+                "dynamic_eq_threshold": 0,
+                "dynamic_eq_on": false,
+                "dynamic_eq_frequency": 1000,
+                "dynamic_eq_q": 1,
+                "dynamic_eq_gain": 0,
+                "dynamic_eq_type": "Bandpass",
+                "dynamic_eq_shelving": "12dB",
+                "eqs": {
+                    "1": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "2": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "3": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "4": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "5": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "6": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "7": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "8": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "9": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    }
+                },
+                "delay_ms": 0
+            },
+            "C": {
+                "gain": 0,
+                "mute": false,
+                "delay_on": false,
+                "long_delay": 0,
+                "eq_on": false,
+                "eq_number": 0,
+                "eq_index": 0,
+                "dynamic_eq_attack": "100",
+                "dynamic_eq_release": "501",
+                "dynamic_eq_ratio": "2.0:1",
+                "dynamic_eq_threshold": 0,
+                "dynamic_eq_on": false,
+                "dynamic_eq_frequency": 1000,
+                "dynamic_eq_q": 1,
+                "dynamic_eq_gain": 0,
+                "dynamic_eq_type": "Bandpass",
+                "dynamic_eq_shelving": "12dB",
+                "eqs": {
+                    "1": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "2": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "3": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "4": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "5": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "6": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "7": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "8": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "9": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    }
+                },
+                "delay_ms": 0
+            },
+            "Sum": {
+                "gain": 0,
+                "mute": false,
+                "delay_on": false,
+                "long_delay": 0,
+                "eq_on": false,
+                "eq_number": 0,
+                "eq_index": 0,
+                "dynamic_eq_attack": "100",
+                "dynamic_eq_release": "501",
+                "dynamic_eq_ratio": "2.0:1",
+                "dynamic_eq_threshold": 0,
+                "dynamic_eq_on": false,
+                "dynamic_eq_frequency": 1000,
+                "dynamic_eq_q": 1,
+                "dynamic_eq_gain": 0,
+                "dynamic_eq_type": "Bandpass",
+                "dynamic_eq_shelving": "12dB",
+                "eqs": {
+                    "1": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "2": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "3": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "4": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "5": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "6": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "7": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "8": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "9": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    }
+                },
+                "delay_ms": 0
+            }
+        },
+        "outputs": {
+            "1": {
+                "gain": 0,
+                "mute": false,
+                "delay_on": true,
+                "long_delay": 0,
+                "eq_on": false,
+                "eq_number": 0,
+                "eq_index": 0,
+                "dynamic_eq_attack": "100",
+                "dynamic_eq_release": "501",
+                "dynamic_eq_ratio": "2.0:1",
+                "dynamic_eq_threshold": 0,
+                "dynamic_eq_on": false,
+                "dynamic_eq_frequency": 1000,
+                "dynamic_eq_q": 1,
+                "dynamic_eq_gain": 0,
+                "dynamic_eq_type": "Bandpass",
+                "dynamic_eq_shelving": "12dB",
+                "eqs": {
+                    "1": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "2": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "3": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "4": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "5": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "6": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "7": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "8": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "9": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    }
+                },
+                "channel_name": "Left Low",
+                "source": "A",
+                "highpass_filter": "but24",
+                "highpass_frequency": 184,
+                "lowpass_filter": "lr24",
+                "lowpass_frequency": 2510,
+                "limiter_on": true,
+                "limiter_threshold": -9,
+                "limiter_release": "201",
+                "polarity": "Normal",
+                "phase": 0,
+                "short_delay": 0,
+                "delay_ms": 0
+            },
+            "2": {
+                "gain": -3.2,
+                "mute": false,
+                "delay_on": true,
+                "long_delay": 0,
+                "eq_on": false,
+                "eq_number": 1,
+                "eq_index": 0,
+                "dynamic_eq_attack": "100",
+                "dynamic_eq_release": "501",
+                "dynamic_eq_ratio": "2.0:1",
+                "dynamic_eq_threshold": 0,
+                "dynamic_eq_on": false,
+                "dynamic_eq_frequency": 1000,
+                "dynamic_eq_q": 1,
+                "dynamic_eq_gain": 0,
+                "dynamic_eq_type": "Bandpass",
+                "dynamic_eq_shelving": "12dB",
+                "eqs": {
+                    "1": {
+                        "frequency": 3850,
+                        "q": 1,
+                        "gain": -3,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "2": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "3": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "4": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "5": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "6": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "7": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "8": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "9": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    }
+                },
+                "channel_name": "Left Hi",
+                "source": "A",
+                "highpass_filter": "lr24",
+                "highpass_frequency": 2510,
+                "lowpass_filter": "off",
+                "lowpass_frequency": 20000,
+                "limiter_on": true,
+                "limiter_threshold": -10.3,
+                "limiter_release": "119",
+                "polarity": "Normal",
+                "phase": 0,
+                "short_delay": 0,
+                "delay_ms": 0
+            },
+            "3": {
+                "gain": 0,
+                "mute": false,
+                "delay_on": true,
+                "long_delay": 0,
+                "eq_on": false,
+                "eq_number": 0,
+                "eq_index": 0,
+                "dynamic_eq_attack": "100",
+                "dynamic_eq_release": "501",
+                "dynamic_eq_ratio": "2.0:1",
+                "dynamic_eq_threshold": 0,
+                "dynamic_eq_on": false,
+                "dynamic_eq_frequency": 1000,
+                "dynamic_eq_q": 1,
+                "dynamic_eq_gain": 0,
+                "dynamic_eq_type": "Bandpass",
+                "dynamic_eq_shelving": "12dB",
+                "eqs": {
+                    "1": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "2": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "3": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "4": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "5": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "6": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "7": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "8": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "9": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    }
+                },
+                "channel_name": "Right Low",
+                "source": "B",
+                "highpass_filter": "but24",
+                "highpass_frequency": 184,
+                "lowpass_filter": "lr24",
+                "lowpass_frequency": 2510,
+                "limiter_on": true,
+                "limiter_threshold": -9,
+                "limiter_release": "201",
+                "polarity": "Normal",
+                "phase": 0,
+                "short_delay": 0,
+                "delay_ms": 0
+            },
+            "4": {
+                "gain": -3.2,
+                "mute": false,
+                "delay_on": true,
+                "long_delay": 0,
+                "eq_on": false,
+                "eq_number": 1,
+                "eq_index": 0,
+                "dynamic_eq_attack": "100",
+                "dynamic_eq_release": "501",
+                "dynamic_eq_ratio": "2.0:1",
+                "dynamic_eq_threshold": 0,
+                "dynamic_eq_on": false,
+                "dynamic_eq_frequency": 1000,
+                "dynamic_eq_q": 1,
+                "dynamic_eq_gain": 0,
+                "dynamic_eq_type": "Bandpass",
+                "dynamic_eq_shelving": "12dB",
+                "eqs": {
+                    "1": {
+                        "frequency": 3850,
+                        "q": 1,
+                        "gain": -3,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "2": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "3": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "4": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "5": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "6": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "7": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "8": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "9": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    }
+                },
+                "channel_name": "Right Hi",
+                "source": "B",
+                "highpass_filter": "lr24",
+                "highpass_frequency": 2510,
+                "lowpass_filter": "off",
+                "lowpass_frequency": 20000,
+                "limiter_on": true,
+                "limiter_threshold": -10.3,
+                "limiter_release": "119",
+                "polarity": "Normal",
+                "phase": 0,
+                "short_delay": 0,
+                "delay_ms": 0
+            },
+            "5": {
+                "gain": 0,
+                "mute": true,
+                "delay_on": true,
+                "long_delay": 0,
+                "eq_on": false,
+                "eq_number": 0,
+                "eq_index": 0,
+                "dynamic_eq_attack": "100",
+                "dynamic_eq_release": "501",
+                "dynamic_eq_ratio": "2.0:1",
+                "dynamic_eq_threshold": 0,
+                "dynamic_eq_on": false,
+                "dynamic_eq_frequency": 1000,
+                "dynamic_eq_q": 1,
+                "dynamic_eq_gain": 0,
+                "dynamic_eq_type": "Bandpass",
+                "dynamic_eq_shelving": "12dB",
+                "eqs": {
+                    "1": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "2": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "3": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "4": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "5": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "6": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "7": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "8": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "9": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    }
+                },
+                "channel_name": "Full-range",
+                "source": "A",
+                "highpass_filter": "but24",
+                "highpass_frequency": 184,
+                "lowpass_filter": "but24",
+                "lowpass_frequency": 20000,
+                "limiter_on": false,
+                "limiter_threshold": -23.4,
+                "limiter_release": "311",
+                "polarity": "Normal",
+                "phase": 0,
+                "short_delay": 0,
+                "delay_ms": 0
+            },
+            "6": {
+                "gain": 0,
+                "mute": true,
+                "delay_on": true,
+                "long_delay": 0,
+                "eq_on": false,
+                "eq_number": 0,
+                "eq_index": 0,
+                "dynamic_eq_attack": "100",
+                "dynamic_eq_release": "501",
+                "dynamic_eq_ratio": "2.0:1",
+                "dynamic_eq_threshold": 0,
+                "dynamic_eq_on": false,
+                "dynamic_eq_frequency": 1000,
+                "dynamic_eq_q": 1,
+                "dynamic_eq_gain": 0,
+                "dynamic_eq_type": "Bandpass",
+                "dynamic_eq_shelving": "12dB",
+                "eqs": {
+                    "1": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "2": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "3": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "4": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "5": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "6": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "7": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "8": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    },
+                    "9": {
+                        "frequency": 1000,
+                        "q": 1,
+                        "gain": 0,
+                        "type": "Bandpass",
+                        "shelving": "12dB"
+                    }
+                },
+                "channel_name": "Full-range",
+                "source": "A",
+                "highpass_filter": "but24",
+                "highpass_frequency": 2510,
+                "lowpass_filter": "but24",
+                "lowpass_frequency": 20000,
+                "limiter_on": false,
+                "limiter_threshold": 0,
+                "limiter_release": "407",
+                "polarity": "Normal",
+                "phase": 0,
+                "short_delay": 0,
+                "delay_ms": 0
+            }
+        }
+    }
+}

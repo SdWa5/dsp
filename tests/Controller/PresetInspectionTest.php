@@ -79,6 +79,31 @@ final class PresetInspectionTest extends WebTestCase
         }
     }
 
+    /**
+     * Every versioned 8x8 state loads, and loading one leaves what a dump does not hold alone.
+     */
+    public function testVersionedDumpsOpen(): void
+    {
+        $_SERVER['SDWA5_DSP_BRIDGE_SOCKET'] = $_ENV['SDWA5_DSP_BRIDGE_SOCKET'] = sys_get_temp_dir().'/sdwa5-dsp-inspect-missing.sock';
+        $client = Crew::login(self::createClient());
+        $files = glob(__DIR__.'/../../files/presets/*.bin') ?: [];
+        self::assertNotSame([], $files);
+        foreach ($files as $path) {
+            $file = (string) file_get_contents($path);
+            $client->request('POST', '/api/preset', server: ['HTTP_X_SDWA5_DSP' => '1'], content: $file);
+            self::assertResponseIsSuccessful();
+            $data = json_decode((string) $client->getResponse()->getContent(), true, flags: \JSON_THROW_ON_ERROR);
+            self::assertSame(bin2hex($file), $data['device']['raw'], basename($path));
+            self::assertSame([], $data['device']['groups']);
+            self::assertSame([], $data['riders']);
+        }
+        $dump = (string) file_get_contents($files[0]);
+        foreach ([substr($dump, 0, 1000), 'RIFF'.substr($dump, 4)] as $other) {
+            $client->request('POST', '/api/preset', server: ['HTTP_X_SDWA5_DSP' => '1'], content: $other);
+            self::assertResponseStatusCodeSame(400);
+        }
+    }
+
     public function testFileOpenAndApplyAreSeparateUiActions(): void
     {
         $page = Crew::login(self::createClient())->request('GET', '/');

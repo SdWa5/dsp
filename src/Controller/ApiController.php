@@ -155,9 +155,9 @@ final class ApiController
     }
 
     /**
-     * Sends every setting of a preset file (request body) to the device: a sdwa5-dsp JSON file or a .prs file of
-     * the vendor editor, told apart by the vendor magic. The gain riders of the file then replace the running
-     * ones, after the gains they start from. A file without riders, as every vendor file and a sdwa5-dsp file from
+     * Sends every setting of a preset file (request body) to the device: a sdwa5-dsp JSON file, a raw dump of
+     * `sdwa5-dsp:dump` or a .prs file of the vendor editor, told apart by size and the vendor magic. The gain riders of the file then replace the running
+     * ones, after the gains they start from. A file without riders, as every dump, vendor file and sdwa5-dsp file from
      * before 0.43.0, stops them, as a recall of a user preset stored without riders does.
      */
     #[Route('/upload', methods: ['POST'])]
@@ -165,6 +165,8 @@ final class ApiController
     {
         return $this->call(function () use ($request): mixed {
             [, $frames, $riders] = $this->preset($request->getContent());
+            // A running rider would go on writing gains between the frames
+            $this->bridge->request('riders', ['riders' => []]);
             $result = $this->bridge->request('write', ['frames' => array_map(self::hex(...), $frames)]);
             $this->bridge->request('riders', ['riders' => $riders]);
 
@@ -200,11 +202,13 @@ final class ApiController
     private function preset(string $file): array
     {
         try {
-            $device = Device::isVendorPreset($file)
-                ? Device::fromVendorPreset($file, (string) file_get_contents($this->factoryConfig))
-                : Device::fromJson($file);
+            $device = match (true) {
+                Device::isVendorPreset($file) => Device::fromVendorPreset($file, (string) file_get_contents($this->factoryConfig)),
+                Device::isDump($file) => Device::fromDump($file),
+                default => Device::fromJson($file),
+            };
             $frames = $device->allFrames();
-            $riders = Device::isVendorPreset($file) ? [] : (json_decode($file, true, 64, \JSON_THROW_ON_ERROR)['riders'] ?? []);
+            $riders = Device::isVendorPreset($file) || Device::isDump($file) ? [] : (json_decode($file, true, 64, \JSON_THROW_ON_ERROR)['riders'] ?? []);
             if (!\is_array($riders) || !array_is_list($riders)) {
                 throw new \InvalidArgumentException('"riders" must be a list.');
             }
