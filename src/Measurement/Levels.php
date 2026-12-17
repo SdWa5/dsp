@@ -61,6 +61,14 @@ final readonly class Levels
     }
 
     /**
+     * The warning for a clipped recording of $subject, such as "Input 5", null when nothing clipped.
+     */
+    public function clipWarning(string $subject): ?string
+    {
+        return 0 === $this->clipped ? null : \sprintf('%s clipped %d samples. Lower its gain or press PAD.', $subject, $this->clipped);
+    }
+
+    /**
      * @return array{rms: float, peak: float, crest: float, clipped: int, samples: int}
      */
     public function toArray(): array

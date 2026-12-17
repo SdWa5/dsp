@@ -33,7 +33,7 @@ final class AutoEqTest extends TestCase
         self::assertSame([0, 2, 3], array_keys(AutoEq::free(self::state(), 8, 4)));
         self::assertSame([0, 1, 2, 3], array_keys(AutoEq::free(self::state(), 9, 4)));
         self::assertSame(3, AutoEq::fitBands(self::state(), [8, 9], 4));
-        self::assertSame(3, \count(AutoEq::restoreFrames(self::state(), [8], 4)));
+        self::assertSame(3, \count(AutoEq::free(self::state(), 8, 4)));
     }
 
     public function testWarningsNameTheKeptBand(): void

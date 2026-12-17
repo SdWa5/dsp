@@ -141,7 +141,7 @@ final class DspSet implements BridgeApi
     }
 
     /**
-     * DSP 1's status with the queues of all DSPs added up and the first resync of any.
+     * DSP 1's status with the queues of all DSPs added up, the first resync of any and connected only when all are.
      *
      * @return array<string, mixed>
      */
@@ -159,6 +159,9 @@ final class DspSet implements BridgeApi
             }
             $merged['queued'] = (int) ($merged['queued'] ?? 0) + (int) ($status['queued'] ?? 0);
             $merged['resync'] ??= $status['resync'] ?? null;
+            if (false === ($status['connected'] ?? null)) {
+                $merged['connected'] = false;
+            }
         }
 
         return $merged;

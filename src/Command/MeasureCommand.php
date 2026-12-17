@@ -404,8 +404,8 @@ final class MeasureCommand extends Command implements SignalableCommandInterface
         foreach ($analysis as $channel => $a) {
             if ($a['levels']->peak <= Levels::FLOOR) {
                 $io->warning(\sprintf('Input %d delivers digital silence.', $channel));
-            } elseif ($a['levels']->clipped > 0) {
-                $io->warning(\sprintf('Input %d clipped %d samples. Lower its gain or press PAD.', $channel, $a['levels']->clipped));
+            } elseif (null !== $warning = $a['levels']->clipWarning(\sprintf('Input %d', $channel))) {
+                $io->warning($warning);
             }
         }
     }

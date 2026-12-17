@@ -62,6 +62,9 @@ final class Check
             if (isset($snr[$k]) && $snr[$k] < Snr::WARN_DB) {
                 $flags[] = 'noisy';
             }
+            if ($set->levels[$k]->clipped > 0) {
+                $flags[] = 'mic clipped';
+            }
             $rows[] = [
                 'output' => $shot->label,
                 'rms' => $set->levels[$k]->rms,

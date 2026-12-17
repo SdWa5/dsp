@@ -25,13 +25,13 @@ final class CheckTest extends TestCase
                 TransferFixture::coherent(Polarity::Normal, 300.0, 40, 16000),
                 TransferFixture::coherent(Polarity::Normal, 100.0, 1000, 1250),
             ],
-            [new Levels(-20.0, -8.0, 0, 1), new Levels(-21.0, -8.0, 0, 1), new Levels(-20.0, -8.0, 0, 1), new Levels(-45.0, -30.0, 0, 1)],
+            [new Levels(-20.0, -8.0, 0, 1), new Levels(-21.0, -8.0, 0, 1), new Levels(-20.0, 0.0, 12, 1), new Levels(-45.0, -30.0, 0, 1)],
         );
         $rows = array_column(Check::report($set, ['Out1' => 'low', 'Out2' => 'high']), 'flags', 'output');
 
         self::assertSame(['swapped?'], $rows['Out1']);
         self::assertSame(['inverted', 'swapped?'], $rows['Out2']);
-        self::assertSame(['late'], $rows['Out3']);
+        self::assertSame(['late', 'mic clipped'], $rows['Out3']);
         self::assertSame(['dead', 'polarity unclear'], $rows['Out4']);
     }
 

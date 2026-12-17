@@ -184,7 +184,10 @@ final class LaptopRig implements Rig
                 throw new \RuntimeException(\sprintf('The recording ends before shot %s. Is the capture device right?', $shot->label));
             }
             $progress(\sprintf('Analysing %s…', $shot->label));
-            $levels[] = Levels::of($measured);
+            $levels[] = $level = Levels::of($measured);
+            if (null !== $clipped = $level->clipWarning(\sprintf('The mic in shot %s', $shot->label))) {
+                $warnings[] = $clipped;
+            }
             $signal[] = Snr::octaves($measured);
             $transfers[] = $transfer = $function->analyse($reference, $measured, Scale::SAMPLE_RATE);
             $live?->shot($shot->label, $k, $transfer);

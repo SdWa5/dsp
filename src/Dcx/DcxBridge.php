@@ -204,11 +204,7 @@ final class DcxBridge implements BridgeApi
         }
         $changes = self::translate($state, $after);
         if ([] !== $changes) {
-            try {
-                $this->dcx->restore(Dcx::with($state, Dcx::mirrored($state, $changes)));
-            } catch (DcxException $e) {
-                throw new DcxException($e->getMessage().' '.$this->undo($state), $e->getCode(), $e);
-            }
+            $this->writeOrUndo($state, $changes);
         }
 
         return ['queued' => 0];
@@ -238,13 +234,12 @@ final class DcxBridge implements BridgeApi
         if ([] === $changes) {
             return [];
         }
-        ['before' => $before, 'changes' => $written] = $this->dcx->restore(Dcx::with($current, Dcx::mirrored($current, array_values($changes))));
 
         return array_map(static fn (array $c): array => [
             'path' => DcxState::path($c[0], $c[1]),
-            'before' => $before->value($c[0], $c[1]),
+            'before' => $current->value($c[0], $c[1]),
             'after' => DcxState::fromRaw(...$c),
-        ], $written);
+        ], $this->writeOrUndo($current, array_values($changes)));
     }
 
     /**
@@ -283,6 +278,23 @@ final class DcxBridge implements BridgeApi
         };
 
         return array_map(static fn (int $param): array => [$ch, $param], $params);
+    }
+
+    /**
+     * Writes the changes to the state just read, puts that state back when the write fails, and returns every change
+     * written.
+     *
+     * @param list<array{int, int, int}> $changes
+     *
+     * @return list<array{int, int, int}>
+     */
+    private function writeOrUndo(DcxState $state, array $changes): array
+    {
+        try {
+            return $this->dcx->restore(Dcx::with($state, Dcx::mirrored($state, $changes)))['changes'];
+        } catch (DcxException $e) {
+            throw new DcxException($e->getMessage().' '.$this->undo($state), $e->getCode(), $e);
+        }
     }
 
     /**

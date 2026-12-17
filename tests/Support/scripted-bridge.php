@@ -43,6 +43,7 @@ while (true) {
     $result = match ($op) {
         'status' => array_replace(['connected' => true, 'queued' => 0, 'riders' => []], (array) (count($statuses) > 1 ? array_shift($statuses) : ($statuses[0] ?? []))),
         'log' => $log,
+        'state' => json_decode($argv[4] ?? 'null', true) ?? ['queued' => 0],
         default => ['queued' => 0],
     };
     fwrite($client, json_encode(['id' => $request['id'] ?? 0, 'ok' => true, 'result' => $result])."\n");
