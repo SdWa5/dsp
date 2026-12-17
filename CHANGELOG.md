@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Wiring tab (`docs/wiring.html`): signal chain, 8x8, DCX, amplifiers, speaker cables, board and stored states of the
+  Krampustek rig.
+
+### Changed
+
+- Hall rig tab: pitched ceiling, section across the hall, Tecnare 1 to 3 on `out5`, cabling after the OUT3/OUT4 swap.
+- Routing tab: Krampustek feeds the SKRAM from OUT3 and the Flexy from OUT4.
+
 ## [1.54.0] - 2026-12-17
 
 ### Added

@@ -6,7 +6,7 @@
 <!-- Title: rig Pages: 1 -->
 <svg width="2100pt" height="922pt"
  viewBox="0.00 0.00 2100.00 922.00" xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink">
-<!-- dot sha256 6e75c090763bbf68a5ba7b608b383683144db6034ca78dc00981ed37f4b44071 -->
+<!-- dot sha256 57ebe39094deba8ac37584e7eb689e30293bfac27e98ff0354f0e7bb1b5fdd92 -->
 <style>@media (prefers-color-scheme: dark){text{fill:#e6e6e6}path[stroke="black"],polygon[stroke="black"]{stroke:#bbb}polygon[fill="black"]{fill:#bbb}}</style>
 <g id="graph0" class="graph" transform="scale(1 1) rotate(0) translate(4 918)">
 <title>rig</title>
@@ -277,7 +277,7 @@
 <title>dsp:e&#45;&gt;mm13:w</title>
 <path fill="none" stroke="black" d="M951,-725C975.69,-725 953.15,-761.33 973,-776 981.73,-782.45 1094.16,-799.83 1196.78,-800.94"/>
 <polygon fill="black" stroke="black" points="1196.98,-804.44 1207,-801 1197.02,-797.45 1196.98,-804.44"/>
-<text text-anchor="start" x="1058.5" y="-801.8" font-family="Helvetica,sans-Serif" font-size="9.00">OUT3 to #1 channel A</text>
+<text text-anchor="start" x="1058.5" y="-801.8" font-family="Helvetica,sans-Serif" font-size="9.00">OUT4 to #1 channel A</text>
 </g>
 <!-- mm4 -->
 <g id="node24" class="node">
@@ -291,7 +291,7 @@
 <title>dsp:e&#45;&gt;mm4:w</title>
 <path fill="none" stroke="black" d="M951,-725C953.65,-725 1043.35,-716.13 1046,-716 1097.5,-713.57 1110.45,-715.52 1162,-716 1182.25,-716.19 1189.68,-716.77 1205.93,-716.95"/>
 <polygon fill="black" stroke="black" points="1205.98,-720.45 1216,-717 1206.02,-713.45 1205.98,-720.45"/>
-<text text-anchor="start" x="1065" y="-718.8" font-family="Helvetica,sans-Serif" font-size="9.00">OUT4 to channel A</text>
+<text text-anchor="start" x="1065" y="-718.8" font-family="Helvetica,sans-Serif" font-size="9.00">OUT3 to channel A</text>
 </g>
 <!-- dcx&#45;&gt;dsp -->
 <!-- tip -->
