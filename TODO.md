@@ -449,14 +449,27 @@ also postponed. Any additional form proven to need a connection belongs here.
   `--repeats` (default 3) saving `<name>-r1..-rN`, the agreement check of `take-ways.sh` (within 1 dB where every
   take has γ² ≥ 0.9), a single take only with `--reason`. After the event, it changes the board build.
   ca. 1 Stunde
-- (proposal) **Longer takes by default (owner, 2026-12-17).** `measure` records 10 s after 2 s of settling.
-  Its band levels average the whole recording (`Spectrum(65536)`), so a longer take steadies them: for random
-  noise the level scatter is ca. 4.34/√(B·T) dB, at 25 Hz ca. 0.6 dB for 10 s and 0.4 dB for 20 s (theory, not
-  measured here). The transfer function stops at `TransferFunction::MAX_SEGMENTS` = 32 windows of 16384 samples
-  at half overlap, ca. 5.6 s, so it gains nothing. To do: `--seconds` default 20, the transfer over every
-  segment of the take, wizard shots to match; check the analysis time on the VIM3. The weak coherence of the hall
-  subs at 20–31 Hz (γ² 0.26–0.71 at F1 in `skram-1`) points at the 0.34 s window instead, which
-  `feature/multi-time-window` addresses. ca. 25 Minuten
+- (proposal) **Measurement settings per run and permanent, longer and walking windows (owner, 2026-12-17).**
+  Measured on 1.61.1: the wizard on the device rig records 6 s per shot (`RigFactory` reads a rig key `seconds`,
+  but neither CLI, API nor browser sets it); `measure` records 10 s (`--seconds`); both analyse the transfer with
+  windows of 16384 samples (0.34 s) at half overlap and stop at `TransferFunction::MAX_SEGMENTS` = 32 (ca. 5.6 s);
+  no caller passes another window size. Only the laptop rig sets its window per run (`--period`, 1.37/2.73/5.46
+  s). Band levels average the whole take (`Spectrum(65536)`); for random noise their scatter is ca. 4.34/√(B·T)
+  dB, at 25 Hz ca. 0.6 dB for 10 s and 0.4 dB for 20 s (theory). The hall subs reach only γ² 0.26–0.71 at
+  20–31 Hz (F1, `skram-1`), which points at the short window. `feature/multi-time-window` (1.56.0, unmerged)
+  adds multi-time windows to the live analyzer only. To do:
+  - settings in three layers, each stored in the take JSON: code default, a permanent board default
+    (Symfony parameter with an env override), per run (CLI option, API rig key, browser field): seconds (default
+    20), repeats (see the item above), transfer window and maximum averages; for `measure`, both wizard rigs
+    and `auto-eq` (ca. 2 Stunden, estimate `c3517b7c`)
+  - windows: fixed size, multi-time window, or a window walking in frequency (the same number of cycles at
+    every frequency, as REW's frequency-dependent window), all from the take's impulse response; the longest
+    window decides the take length (24 cycles at 20 Hz is 1.2 s, so 20 s give ca. 30 averages)
+  - a window walking in time: slices over each take with their spread, so a burst (fans, a door) is flagged and
+    can be left out (with the item above ca. 30 Minuten, estimate `87f5687b`)
+  - re-analysis of kept device-rig and `measure` recordings with other windows, as `tools/reanalyse-take.php`
+    does for laptop-rig takes, so the hall takes get the new windows without new sound
+  Check the analysis time on the VIM3 for each.
 - (proposal) **`AGENTS.md` with the project rules (hall session, 2026-12-17).** Three repeats per take, capture
   all context, never discard data, `/usr/sbin` paths and the pro-grade goal live only in Claude's project memory,
   which a session started in another folder and Codex never load. To do: an `AGENTS.md` with them and a
