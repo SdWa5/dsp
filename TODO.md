@@ -400,7 +400,10 @@ also postponed. Any additional form proven to need a connection belongs here.
   `--lead=30` that plays a chime, then counts down by beeps (one per 10 s, then one per second for the last 5) or
   by speech (`espeak-ng` or `spd-say`, if installed), so the owner can leave the room and knows when the
   measurement starts. Today the scratchpad runner `run-devices-a3.sh` plays only a chime, waits 30 s, and chimes
-  twice at the end. Requested by the user on 2026-12-11 (ca. 45 Minuten)
+  twice at the end. Requested by the user on 2026-12-11. On 2026-12-18 the owner asked for the chimes and
+  countdowns to be configurable in the editor (lead time, pattern, volume, speech, end chime, output; through the PA
+  via the 8x8 test tone first), for `tune take`/`run`, the wizard, `measure` and `tools/hall/take-ways.sh`, starting
+  from the parked `origin/feature/take-countdown` (`src/Tuning/Countdown.php`). ca. 1 Stunde
 - (proposal) Phones as second measurement mic in a take. Partial: the phone records a WAV with the
   `UNPROCESSED` audio source (no AGC, no noise suppression; check that the phone supports it) during a
   `tune take`; pull it with adb, trim it by cross-correlation with `<name>.play.wav` and run
