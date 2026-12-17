@@ -211,51 +211,51 @@
 <section class="band" id="walls"><div class="wrap views">
   <h2>Wall distances</h2>
   <figure id="hall-view">
-    <svg viewBox="-720 -1380 1440 1710" role="img" aria-label="The hall at Egitlweg 6 to scale, seen from above and turned to line up with the section below: 1100 wide from the left to the right wall as seen from behind S towards the mics, 1600 long with the wall ahead at the top; S midway between the side walls, its front line 300 from the back wall and 1300 from the wall ahead, mics F1 to F3 ahead of it, the minimum clearance dotted around S, and a zone for waiting boxes along the left wall, away from F3">
-      <!-- seen from above, turned like the section below: x across the hall as seen from behind S, the wall ahead at the top -->
-      <!-- hall walls: wall ahead 1300 in front of the front line, back wall 300 behind it, side walls 550 from the box axis -->
-      <rect x="-550" y="-1300" width="1100" height="1600" fill="none" stroke="currentColor" stroke-width="4"/>
-      <text class="t-name" x="-550" y="-1330">hall at Egitlweg 6, 1100 wide, 1600 long, from above</text>
-      <text class="t-note" x="-535" y="-1268">wall ahead</text>
-      <text class="t-note" x="-535" y="282">back wall</text>
-      <text class="t-note" x="-520" y="-1100" text-anchor="middle" transform="rotate(-90 -520 -1100)">left wall</text>
-      <text class="t-note" x="540" y="-1100" text-anchor="middle" transform="rotate(-90 540 -1100)">right wall</text>
+    <svg viewBox="-720 -380 1440 1710" role="img" aria-label="The hall at Egitlweg 6 to scale, seen from above as one stands in the hall facing S, lined up with the section below: 1100 wide from the left to the right wall as seen from the mics, 1600 long with the back wall at the top and the wall ahead of S at the bottom; S midway between the side walls, its front line 300 from the back wall and 1300 from the wall ahead, mics F1 to F3 below it, F3 on the left, the minimum clearance dotted around S, and a zone for waiting boxes along the right wall, away from F3">
+      <!-- seen from above as one stands in the hall facing S, like the section below: x across the hall as seen from the mics, the back wall at the top -->
+      <!-- hall walls: back wall 300 behind the front line, wall ahead 1300 in front of it, side walls 550 from the box axis -->
+      <rect x="-550" y="-300" width="1100" height="1600" fill="none" stroke="currentColor" stroke-width="4"/>
+      <text class="t-name" x="-550" y="-330">hall at Egitlweg 6, 1100 wide, 1600 long, from above</text>
+      <text class="t-note" x="535" y="-272" text-anchor="end">back wall</text>
+      <text class="t-note" x="535" y="1282" text-anchor="end">wall ahead</text>
+      <text class="t-note" x="-520" y="1100" text-anchor="middle" transform="rotate(-90 -520 1100)">left wall</text>
+      <text class="t-note" x="540" y="1100" text-anchor="middle" transform="rotate(-90 540 1100)">right wall</text>
 
-      <!-- minimum clearance around S: 300 behind, 800 ahead, 300 to the left, 500 to F3's side -->
-      <rect x="-300" y="-800" width="800" height="1100" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 8" opacity=".7"/>
-      <text class="t-note" x="-288" y="-772">minimum clearance</text>
+      <!-- minimum clearance around S: 300 behind, 800 ahead, 300 to the right, 500 to F3's side -->
+      <rect x="-500" y="-300" width="800" height="1100" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 8" opacity=".7"/>
+      <text class="t-note" x="-488" y="785">minimum clearance</text>
 
-      <!-- waiting boxes along the left wall, away from F3, at least 400 from S and outside the wedge -->
-      <rect x="-550" y="-1000" width="130" height="900" fill="currentColor" fill-opacity=".05" stroke="currentColor" stroke-width="1.5" stroke-dasharray="6 4"/>
-      <text class="t-note" x="-477" y="-550" text-anchor="middle" transform="rotate(-90 -477 -550)">waiting boxes, at least 400 from S</text>
+      <!-- waiting boxes along the right wall, away from F3, at least 400 from S and outside the wedge -->
+      <rect x="420" y="100" width="130" height="900" fill="currentColor" fill-opacity=".05" stroke="currentColor" stroke-width="1.5" stroke-dasharray="6 4"/>
+      <text class="t-note" x="493" y="550" text-anchor="middle" transform="rotate(-90 493 550)">waiting boxes, at least 400 from S</text>
 
       <!-- kept clear during a sweep, box on S, front line, axis -->
-      <path d="M0 0L-87.3 -410.8A420 420 0 0 1 281 -312.1Z" fill="currentColor" fill-opacity=".06"/>
-      <polygon points="-25,0 25,0 17.25,52 -17.25,52" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="2"/>
+      <path d="M0 0L87.3 410.8A420 420 0 0 1 -281 312.1Z" fill="currentColor" fill-opacity=".06"/>
+      <polygon points="25,0 -25,0 -17.25,-52 17.25,-52" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="2"/>
       <line x1="-50" y1="0" x2="50" y2="0" stroke="currentColor" stroke-width="8"/>
-      <text class="t-name" x="-72" y="38" text-anchor="middle">S</text>
-      <line x1="0" y1="0" x2="0" y2="-1300" stroke="currentColor" stroke-width="1.5" stroke-dasharray="12 6" opacity=".6"/>
+      <text class="t-name" x="-72" y="-14" text-anchor="middle">S</text>
+      <line x1="0" y1="0" x2="0" y2="1300" stroke="currentColor" stroke-width="1.5" stroke-dasharray="12 6" opacity=".6"/>
 
       <!-- mics on their tape marks, drawn enlarged -->
-      <circle cx="0" cy="-200" r="10" fill="var(--acc)"/>
-      <circle cx="0" cy="-400" r="10" fill="var(--acc)"/>
-      <circle cx="200" cy="-346.4" r="10" fill="var(--acc)"/>
-      <text class="t-name" x="-22" y="-191" text-anchor="end">F1</text>
-      <text class="t-name" x="-22" y="-391" text-anchor="end">F2</text>
-      <text class="t-name" x="222" y="-337">F3</text>
+      <circle cx="0" cy="200" r="10" fill="var(--acc)"/>
+      <circle cx="0" cy="400" r="10" fill="var(--acc)"/>
+      <circle cx="-200" cy="346.4" r="10" fill="var(--acc)"/>
+      <text class="t-name" x="22" y="209">F1</text>
+      <text class="t-name" x="22" y="409">F2</text>
+      <text class="t-name" x="-222" y="355" text-anchor="end">F3</text>
 
       <!-- distances to the walls -->
       <line x1="-60" y1="0" x2="-600" y2="0" stroke="currentColor" stroke-width="1"/>
-      <line x1="-590" y1="300" x2="-590" y2="0" stroke="currentColor" stroke-width="2" marker-start="url(#a2)" marker-end="url(#a2)"/>
-      <text class="t-dim" x="-604" y="150" text-anchor="middle" transform="rotate(-90 -604 150)">300 behind</text>
-      <line x1="-590" y1="0" x2="-590" y2="-1300" stroke="currentColor" stroke-width="2" marker-start="url(#a2)" marker-end="url(#a2)"/>
-      <text class="t-dim" x="-604" y="-650" text-anchor="middle" transform="rotate(-90 -604 -650)">1300 ahead</text>
-      <line x1="-550" y1="-1200" x2="-8" y2="-1200" stroke="currentColor" stroke-width="2" marker-start="url(#a2)" marker-end="url(#a2)"/>
-      <text class="t-dim" x="-275" y="-1215" text-anchor="middle">550 to the left wall</text>
-      <line x1="8" y1="-1200" x2="550" y2="-1200" stroke="currentColor" stroke-width="2" marker-start="url(#a2)" marker-end="url(#a2)"/>
-      <text class="t-dim" x="279" y="-1215" text-anchor="middle">550 to the right wall, F3's side</text>
+      <line x1="-590" y1="-300" x2="-590" y2="0" stroke="currentColor" stroke-width="2" marker-start="url(#a2)" marker-end="url(#a2)"/>
+      <text class="t-dim" x="-604" y="-150" text-anchor="middle" transform="rotate(-90 -604 -150)">300 behind</text>
+      <line x1="-590" y1="0" x2="-590" y2="1300" stroke="currentColor" stroke-width="2" marker-start="url(#a2)" marker-end="url(#a2)"/>
+      <text class="t-dim" x="-604" y="650" text-anchor="middle" transform="rotate(-90 -604 650)">1300 ahead</text>
+      <line x1="-550" y1="1200" x2="-8" y2="1200" stroke="currentColor" stroke-width="2" marker-start="url(#a2)" marker-end="url(#a2)"/>
+      <text class="t-dim" x="-279" y="1185" text-anchor="middle">550 to the left wall, F3's side</text>
+      <line x1="8" y1="1200" x2="550" y2="1200" stroke="currentColor" stroke-width="2" marker-start="url(#a2)" marker-end="url(#a2)"/>
+      <text class="t-dim" x="279" y="1185" text-anchor="middle">550 to the right wall</text>
     </svg>
-    <figcaption>The hall at Egitlweg 6 to scale, seen from above and turned to line up with the section below it, at the same scale: left and right as seen from behind S towards the mics, the wall ahead at the top. The hall is 1600 long and 1100 wide, with a pitched ceiling: ca. 300 high at both side walls and ca. 450 along the middle from front to back. S stands midway between the side walls, with its front line 300 from the back wall and 1300 from the wall ahead. Both side walls are 550 from the box axis, so F3 may go on either side. The dotted outline is the minimum clearance from the table below, which this hall meets everywhere, behind S exactly. Waiting boxes stand along the left wall, away from F3, at least 400 from S and outside the shaded wedge.</figcaption>
+    <figcaption>The hall at Egitlweg 6 to scale, seen from above as one stands in the hall facing S, lined up with the section below it at the same scale: left and right as seen from the mics, the back wall at the top. The hall is 1600 long and 1100 wide, with a pitched ceiling: ca. 300 high at both side walls and ca. 450 along the middle from front to back. S stands midway between the side walls, with its front line 300 from the back wall and 1300 from the wall ahead. Both side walls are 550 from the box axis, so F3 may go on either side; it is drawn on the left. The dotted outline is the minimum clearance from the table below, which this hall meets everywhere, behind S exactly. Waiting boxes stand along the right wall, away from F3, at least 400 from S and outside the shaded wedge.</figcaption>
   </figure>
   <figure id="section-view">
     <svg viewBox="-720 -560 1440 700" role="img" aria-label="Section across the hall, left to right, to scale: both side walls 550 from the box axis and 300 high, the ceiling pitched up to 450 under the ridge above S; a Tecnare on S, and its mid horn reflected off both slopes ca. 103 beside the middle at 422 towards a mic on the axis">
@@ -273,7 +273,7 @@
       <line x1="430" y1="-300" x2="550" y2="-300" stroke="currentColor" stroke-width="1" stroke-dasharray="4 4" opacity=".6"/>
       <text class="t-dim" x="400" y="-312" text-anchor="end">ca. 15°</text>
 
-      <!-- Tecnare on S, seen from behind: 50 wide at its front, 96 high, mid horn at 79 -->
+      <!-- Tecnare on S, seen from the front: 50 wide, 96 high, mid horn at 79 -->
       <rect x="-25" y="-96" width="50" height="96" fill="var(--bg)" stroke="currentColor" stroke-width="2"/>
       <circle cx="0" cy="-78.6" r="6" fill="var(--acc)"/>
       <text class="t-name" x="40" y="-106">Tecnare on S, mid horn 79</text>
@@ -286,7 +286,7 @@
       <line x1="-128" y1="-272" x2="-104" y2="-412" stroke="currentColor" stroke-width="1"/>
       <text class="t-note" x="-136" y="-250" text-anchor="end">reflection points, 103 beside</text>
       <text class="t-note" x="-136" y="-224" text-anchor="end">the middle and 422 high</text>
-      <text class="t-note" x="40" y="-22">F1 and F2 lie ahead, on the axis</text>
+      <text class="t-note" x="40" y="-22">F1 and F2 stand in front of S, on the axis</text>
 
       <!-- dimensions -->
       <line x1="-550" y1="20" x2="-550" y2="84" stroke="currentColor" stroke-width="1"/>
@@ -300,7 +300,7 @@
       <line x1="640" y1="0" x2="640" y2="-450" stroke="currentColor" stroke-width="1.2" marker-start="url(#a2)" marker-end="url(#a2)"/>
       <text class="t-dim" x="652" y="-218">450</text>
     </svg>
-    <figcaption>Section across the hall, left to right, at the scale of the floor plan above and lined up with it, seen from behind S towards the mics. Both side walls stand 550 from the box axis and are ca. 300 high; the ceiling rises to ca. 450 under the ridge, which runs from front to back above S (reading ④, 2026-12-17). Each slope mirrors the box up and sideways, so a mic on the axis gets the ceiling reflection from two points at once: ca. 103 beside the middle at ca. 422 for the mid horn, 112 at 420 for a sub, drawn projected into this plane. The two arrive together, so at F1 the pitched ceiling reflects more strongly than a flat one at 300 would; the values are in the Ceiling row below.</figcaption>
+    <figcaption>Section across the hall, left to right, at the scale of the floor plan above and lined up with it, seen from the mics towards S, as one stands in the hall. Both side walls stand 550 from the box axis and are ca. 300 high; the ceiling rises to ca. 450 under the ridge, which runs from front to back above S (reading ④, 2026-12-17). Each slope mirrors the box up and sideways, so a mic on the axis gets the ceiling reflection from two points at once: ca. 103 beside the middle at ca. 422 for the mid horn, 112 at 420 for a sub, drawn projected into this plane. The two arrive together, so at F1 the pitched ceiling reflects more strongly than a flat one at 300 would; the values are in the Ceiling row below.</figcaption>
   </figure>
   <div class="md">
   <p>The analysis averages steady pink noise into third octaves (<code>TransferFunction</code>, Welch with 16384 points) and does not gate, so every wall reflection stays in the result. A wall far enough away makes its reflection weak and averages its comb out of the third octaves. No hall is large enough for that in the sub band, so the subs are compared with each other under the same conditions, and the hall stays in their takes. The values assume a fully reflecting wall, no box directivity and 340 m/s.</p>
