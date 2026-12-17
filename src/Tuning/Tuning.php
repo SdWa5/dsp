@@ -11,6 +11,7 @@ use App\Command\DcxCommand;
 use App\Dcx\DcxState;
 use App\Measurement\FileLock;
 use App\Measurement\Playback;
+use App\Measurement\Polarity;
 use App\Measurement\Response;
 use App\Measurement\TransferFunction;
 use App\Model\Device;
@@ -116,11 +117,13 @@ final class Tuning
     }
 
     /**
-     * Step 1: every output of every group alone.
+     * Step 1: every output of every group alone. With several mics the rows are the first mic's, 'mics' holds the
+     * rows of every further mic and 'spread' the arrival spread of every output over the mics in ms (null without two
+     * clear arrivals); mics that hear an output with opposite polarities refuse the step (see Mics).
      *
      * @param array<string, 'low'|'high'> $expect
      *
-     * @return array{set: TakeSet, rows: list<array<string, mixed>>}
+     * @return array{set: TakeSet, rows: list<array<string, mixed>>, mics?: list<array{mic: string, rows: list<array<string, mixed>>}>, spread?: array<string, float|null>}
      */
     public function check(array $expect = [], ?\Closure $progress = null): array
     {
@@ -134,8 +137,27 @@ final class Tuning
             throw new \RuntimeException('The session has no outputs.');
         }
         $set = $this->take($session, 'check', $shots, $progress);
+        $rows = Check::report($set, $expect);
+        if ([] === $set->mics) {
+            return ['set' => $set, 'rows' => $rows];
+        }
+        $mics = [];
+        for ($m = 1; $m < $set->micCount(); ++$m) {
+            $mics[] = ['mic' => $set->micLabel($m), 'rows' => Check::report($set->forMic($m), $expect)];
+        }
+        $spread = [];
+        foreach ($rows as $i => $row) {
+            $polarities = [$set->micLabel(0) => Polarity::from($row['polarity'])];
+            $arrivals = [Check::arrivalMs($set->transfers[$i])];
+            foreach ($mics as $m => $mic) {
+                $polarities[$mic['mic']] = Polarity::from($mic['rows'][$i]['polarity']);
+                $arrivals[] = Check::arrivalMs($set->mics[$m]['transfers'][$i]);
+            }
+            Mics::agree($row['output'], $polarities);
+            $spread[$row['output']] = null === ($ms = Mics::spread($arrivals)) ? null : round($ms, 3);
+        }
 
-        return ['set' => $set, 'rows' => Check::report($set, $expect)];
+        return ['set' => $set, 'rows' => $rows, 'mics' => $mics, 'spread' => $spread];
     }
 
     /**
@@ -148,6 +170,10 @@ final class Tuning
      * prediction half width of all run delays in samples, see Statistics::predictionHalfWidth()) and 'gate': every
      * run the same invert and half_width ≤ ALIGN_GATE_SAMPLES. A failed gate adds a warning; apply stays possible.
      * A run without a clear arrival refuses the whole align and names the run.
+     *
+     * With several mics every run solves per mic and proposes from the first mic; the proposal adds 'mics' (delay and
+     * invert of every mic in the proposed run) and 'mic_spread' (largest minus smallest delay in samples), and mics
+     * that disagree on the invert refuse the step (see Mics). A further mic without a clear arrival only warns.
      *
      * @return array<string, mixed> the proposal
      */
@@ -194,6 +220,8 @@ final class Tuning
         }
         [$ra, $rb] = [ComplexResponse::fromTransfer($set->transfers[0]), ComplexResponse::fromTransfer($set->transfers[1])];
         $warnings = array_values(array_unique(array_merge(...array_map(static fn (array $r): array => $r['set']->warnings, $results))));
+        [$micPart, $micText, $micWarnings] = [] === $set->mics ? [[], '', []] : Mics::alignReport($majority[\count($majority) - 1]['mics']);
+        $warnings = [...$warnings, ...$micWarnings];
         $others = array_diff(array_keys($session->groups), [$groupA, $groupB]);
         if ($lowest < 0 && [] !== $others && [] !== preg_grep('/\.delay$/', $session->touched)) {
             $warnings[] = \sprintf('%1$s arrives later than %2$s, so %2$s gets %3$d samples more delay. An earlier alignment of %2$s with %4$s no longer holds after Apply. Delay that group by the same %3$d samples, or align it again.', $groupB, $groupA, -$lowest, implode(' or ', $others));
@@ -218,7 +246,7 @@ final class Tuning
             'summary' => \sprintf(
                 'Crossing at %.0f Hz, region %.0f to %.0f Hz. Shift %s by %+.2f samples (%+.3f ms)%s. Sum loss %.2f dB before, %.2f dB predicted.%s',
                 $solution['fx'], $solution['from'], $solution['to'], $groupB, $solution['delay'], $solution['delay'] / 48, $solution['invert'] ? ' and invert it' : '', $solution['lossBefore'], $solution['lossAfter'], $repeats,
-            ),
+            ).$micText,
             'warnings' => $warnings,
             'delay' => round($solution['delay'], 2),
             'invert' => $solution['invert'],
@@ -233,7 +261,7 @@ final class Tuning
                 'before' => self::curve($ra->plus($rb)),
                 'predicted' => self::curve(Align::predictedSum($ra, $rb, $shift, $solution['invert'])),
             ],
-        ]);
+        ] + $micPart);
     }
 
     /**
@@ -243,7 +271,7 @@ final class Tuning
      * @param non-empty-list<int> $a
      * @param non-empty-list<int> $b
      *
-     * @return array{set: TakeSet, solution: array{delay: float, invert: bool, fx: float, from: float, to: float, lossBefore: float, lossAfter: float}}
+     * @return array{set: TakeSet, solution: array{delay: float, invert: bool, fx: float, from: float, to: float, lossBefore: float, lossAfter: float}, mics: array<string, array{delay: float, invert: bool, fx: float, from: float, to: float, lossBefore: float, lossAfter: float}|string>}
      */
     private function alignRun(Session $session, array $a, array $b, string $groupA, string $groupB, ?\Closure $progress, string $label): array
     {
@@ -254,15 +282,35 @@ final class Tuning
             $k = null === $set->transfers[0]->onset ? 0 : 1;
             throw new \RuntimeException($label.\sprintf('Group %s has no clear arrival (peak %.1f dB over the envelope median, %.0f needed), so there is nothing to align. Repeat align; if it stays, raise the level or move the mic closer.', [$groupA, $groupB][$k], $set->transfers[$k]->peakRatio, TransferFunction::PEAK_RATIO_DB));
         }
+        $mics = [];
+        if ([] !== $set->mics) {
+            $mics[$set->micLabel(0)] = $solution;
+            foreach ($set->mics as $m => $mic) {
+                try {
+                    $mics[$set->micLabel($m + 1)] = Align::solveTransfers($mic['transfers'][0], $mic['transfers'][1]) ?? 'No clear arrival of both groups.';
+                } catch (\RuntimeException $e) {
+                    $mics[$set->micLabel($m + 1)] = $e->getMessage();
+                }
+            }
+        }
 
         if (isset($set->files['json'])) {
             $path = $set->files['json'];
             $take = json_decode((string) file_get_contents($path), true, flags: \JSON_THROW_ON_ERROR);
             $take['align'] = $solution;
+            if ([] !== $mics) {
+                $take['align_mics'] = $mics;
+            }
             (new Filesystem())->dumpFile($path, json_encode($take, \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_THROW_ON_ERROR));
         }
+        // After the save, so a refused take keeps every mic's solution
+        try {
+            Mics::agree($groupB.' against '.$groupA, array_map(static fn (array $s): bool => $s['invert'], array_filter($mics, 'is_array')));
+        } catch (\RuntimeException $e) {
+            throw new \RuntimeException($label.$e->getMessage(), 0, $e);
+        }
 
-        return ['set' => $set, 'solution' => $solution];
+        return ['set' => $set, 'solution' => $solution, 'mics' => $mics];
     }
 
     /**
@@ -285,7 +333,8 @@ final class Tuning
     }
 
     /**
-     * Step 3: the group EQ of one group within its coherent range, on the group bands of the split.
+     * Step 3: the group EQ of one group within its coherent range, on the group bands of the split. With several
+     * mics it fits the power average of their magnitudes, inside the first mic's coherent range.
      *
      * @return array<string, mixed> the proposal
      */
@@ -297,7 +346,7 @@ final class Tuning
         $set = $this->take($session, 'eq', [self::shot($outputs)], $progress);
         [$low, $high] = Equalise::range($set->transfers[0]);
         $state = $this->state();
-        $measured = ComplexResponse::fromTransfer($set->transfers[0])->smoothed(1 / 12);
+        $measured = Mics::magnitude($set, 0, 1 / 12);
         $eq = Equalise::propose($measured, $state, $outputs, $session->bandIndices('group'), TargetCurve::parse($session->target), $low, $high);
 
         return $this->store($session, 'eq', $state, $eq['after'], [$outputs], [
@@ -310,7 +359,8 @@ final class Tuning
     }
 
     /**
-     * Step 4: the gain of group B so that its passband meets group A's plus $offsetDb.
+     * Step 4: the gain of group B so that its passband meets group A's plus $offsetDb. With several mics it compares
+     * the power averages of their magnitudes, inside the first mic's coherent ranges.
      *
      * @return array<string, mixed> the proposal
      */
@@ -320,10 +370,10 @@ final class Tuning
         $session = $this->require();
         [$a, $b] = [$session->group($groupA), $session->group($groupB)];
         $set = $this->take($session, 'level', [self::shot($a), self::shot($b)], $progress);
-        [$ra, $rb] = [ComplexResponse::fromTransfer($set->transfers[0]), ComplexResponse::fromTransfer($set->transfers[1])];
+        [$ra, $rb] = [Mics::magnitude($set, 0, 1 / 6), Mics::magnitude($set, 1, 1 / 6)];
         [$rangeA, $rangeB] = [Equalise::range($set->transfers[0]), Equalise::range($set->transfers[1])];
         $state = $this->state();
-        $level = Level::propose($ra->smoothed(1 / 6), $rb->smoothed(1 / 6), $rangeA, $rangeB, $offsetDb, $state, $b);
+        $level = Level::propose($ra, $rb, $rangeA, $rangeB, $offsetDb, $state, $b);
         // With a trim, Solo measures at 1:1.1 and every gain is exact
         if ('device' === ($session->rig['rig'] ?? null) && 0.0 === (float) ($session->rig['trim'] ?? -20.0)) {
             $level['warnings'] = [...$level['warnings'], ...Level::exaggerated($state, [...$a, ...$b])];
@@ -335,12 +385,16 @@ final class Tuning
             'from' => round($rangeB[0], 1),
             'to' => round($rangeB[1], 1),
             'warnings' => [...$set->warnings, ...$level['warnings']],
-            'curves' => ['a' => self::curve($ra), 'before' => self::curve($rb), 'predicted' => self::curve($rb->scaled($level['change']))],
+            'curves' => ['a' => self::rounded($ra), 'before' => self::rounded($rb), 'predicted' => [] === $set->mics
+                ? self::curve(ComplexResponse::fromTransfer($set->transfers[1])->scaled($level['change']))
+                : self::rounded($rb->shift($level['change']))],
         ]);
     }
 
     /**
-     * Step 6: an allpass on one group for the phase across the crossover region of A and B.
+     * Step 6: an allpass on one group for the phase across the crossover region of A and B. With several mics every
+     * mic is solved and the first mic proposes; 'mics' holds every mic's allpass and 'mic_spread' the spread of their
+     * centre frequencies in Hz.
      *
      * @return array<string, mixed> the proposal
      */
@@ -357,15 +411,17 @@ final class Tuning
         [$ra, $rb] = [ComplexResponse::fromTransfer($set->transfers[0]), ComplexResponse::fromTransfer($set->transfers[1])];
         $state = $this->state();
         $match = PhaseMatch::propose($ra, $rb, $state, $a, $b, $bands[0]);
+        [$micPart, $micText, $micWarnings] = [] === $set->mics ? [[], '', []] : Mics::phase($set, $match, $state, $a, $b, $bands[0], $groupA, $groupB);
+        $match['warnings'] = [...$match['warnings'], ...$micWarnings];
 
         return $this->store($session, 'phase', $state, $match['after'], [$a, $b, [...$a, ...$b]], [
-            'summary' => null === $match['side']
+            'summary' => (null === $match['side']
                 ? \sprintf('No allpass improves the sum around %.0f Hz by %.1f dB or more. Sum loss %.2f dB.', $match['fx'], 0.1, $match['lossBefore'])
                 : \sprintf(
                     '%s at %s%s on %s, band %d. Sum loss %.2f dB before, %.2f dB predicted.',
                     Labels::PEQ_TYPES[$match['type']], Scale::formatHz(Scale::indexToHz($match['freq'])), PhaseMatch::ALLPASS2 === $match['type'] ? \sprintf(' Q %.2f', Scale::indexToQ($match['q'])) : '',
                     'a' === $match['side'] ? $groupA : $groupB, $bands[0] + 1, $match['lossBefore'], $match['lossAfter'],
-                ),
+                )).$micText,
             'fx' => round($match['fx'], 1),
             'from' => round($match['from'], 1),
             'to' => round($match['to'], 1),
@@ -373,12 +429,13 @@ final class Tuning
             'loss_after' => round($match['lossAfter'], 2),
             'warnings' => [...$set->warnings, ...$match['warnings']],
             'curves' => ['before' => self::curve($ra->plus($rb)), 'predicted' => self::curve($match['predicted'])],
-        ]);
+        ] + $micPart);
     }
 
     /**
      * Step 7: one more mic position with every group playing, and the system EQ fitted to the average of the
-     * positions since the last apply or revert, on the system bands of every output.
+     * positions since the last apply or revert, on the system bands of every output. A position with several mics
+     * counts as the power average of its mics.
      *
      * @return array<string, mixed> the proposal
      */
@@ -396,7 +453,7 @@ final class Tuning
         $warnings = $set->warnings;
         foreach ($session->step('system')['takes'] as $file) {
             $position = TakeSet::read($file);
-            $responses[] = ComplexResponse::fromTransfer($position->transfers[0])->smoothed(1 / 12);
+            $responses[] = Mics::magnitude($position, 0, 1 / 12);
             $warnings = [...$warnings, ...$position->warnings];
         }
         \assert([] !== $responses);
@@ -624,6 +681,8 @@ final class Tuning
     /**
      * Measures the shots the proposal names after apply and compares the last one with the prediction inside the
      * proposal's range: point numbers (max, rms, offset) and a verdict on its third-octave bands (see bandVerdict()).
+     * The magnitude steps (eq, level, system) compare the power average of the mics, align and phase the first mic,
+     * as their proposals predict.
      *
      * @return array<string, mixed>
      */
@@ -643,7 +702,9 @@ final class Tuning
             throw new \RuntimeException(\sprintf('The proposal of step %s names nothing to verify.', $step));
         }
         $set = $this->take($session, $step.'-verify', $shots, $progress);
-        $measured = self::curve(ComplexResponse::fromTransfer($set->transfers[\count($shots) - 1]));
+        $last = \count($shots) - 1;
+        $combined = \in_array($step, ['eq', 'level', 'system'], true);
+        $measured = $combined ? self::rounded(Mics::magnitude($set, $last, 1 / 6)) : self::curve(ComplexResponse::fromTransfer($set->transfers[$last]));
         $predicted = new Response(array_values(array_map(floatval(...), (array) $proposal['curves']['predicted']['freqs'])), array_values(array_map(floatval(...), (array) $proposal['curves']['predicted']['db'])));
         $deviations = [];
         foreach ($measured['freqs'] as $i => $hz) {
@@ -662,7 +723,7 @@ final class Tuning
             'offset' => round($mean, 2),
             'measured' => $measured,
             'warnings' => $set->warnings,
-        ] + self::bandVerdict($set->transfers[\count($shots) - 1]->bands, $predicted, (float) $proposal['from'], (float) $proposal['to']);
+        ] + self::bandVerdict($combined ? Mics::bands($set, $last) : $set->transfers[$last]->bands, $predicted, (float) $proposal['from'], (float) $proposal['to']);
         $session = $this->require();
         $session->steps[$step] = ['verify' => $verify] + $session->step($step);
         $this->save($session);

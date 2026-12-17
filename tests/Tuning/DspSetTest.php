@@ -82,7 +82,7 @@ final class DspSetTest extends TestCase
 
     public function testDeviceRigRefusesAShotOverTwoDsps(): void
     {
-        $rig = new DeviceRig($this->set, new FakeRecorderFactory(), sys_get_temp_dir(), 'fake', 1, 2, 15, references: [2 => [2, 15]]);
+        $rig = new DeviceRig($this->set, new FakeRecorderFactory(), sys_get_temp_dir(), 'fake', [1], 2, 15, references: [2 => [2, 15]]);
 
         $this->expectExceptionMessage('plays on several DSPs');
         $rig->take([Shot::parse('out1,dsp2:out1')], 'cross-'.bin2hex(random_bytes(4)));

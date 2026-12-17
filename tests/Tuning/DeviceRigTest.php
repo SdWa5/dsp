@@ -13,6 +13,7 @@ use App\Tests\Support\Signals;
 use App\Tuning\DeviceRig;
 use App\Tuning\Settle;
 use App\Tuning\Shot;
+use App\Tuning\TakeSet;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Filesystem\Filesystem;
 
@@ -70,7 +71,7 @@ final class DeviceRigTest extends TestCase
             return 2 === $channel ? $noise : Signals::filter($noise, Chain::output($playing));
         };
 
-        $rig = new DeviceRig($client, new FakeRecorderFactory(), $this->directory, 'default', 1, 2, self::REFERENCE, settle: 0.0);
+        $rig = new DeviceRig($client, new FakeRecorderFactory(), $this->directory, 'default', [1], 2, self::REFERENCE, settle: 0.0);
         $set = $rig->take([Shot::parse('out7'), Shot::parse('out4')], 'bench');
 
         self::assertEqualsWithDelta(0.0, $set->transfers[0]->delay ?? 99.0, 0.1);
@@ -82,5 +83,75 @@ final class DeviceRigTest extends TestCase
         self::assertIsArray($restored);
         self::assertTrue($restored['outputs'][3]['phase']);
         self::assertTrue($restored['outputs'][7]['mute']);
+    }
+
+    public function testRecordsEveryMicAgainstTheOneReference(): void
+    {
+        $client = new BridgeClient($this->bridge->socket);
+        $state = $client->request('state');
+        self::assertIsArray($state);
+        $after = ['outputs.3.delay' => 12];
+        foreach ([3, 6] as $i) {
+            $after += ["outputs.$i.eq_bypass" => true, "outputs.$i.hpf.slope" => 0, "outputs.$i.lpf.slope" => 0];
+        }
+        $client->request('history', ['changes' => HistoryPatch::changes($state, $after)]);
+        Settle::wait($client);
+        $playing = null;
+        FakeRecorderFactory::$probe = static function () use ($client, &$playing): void {
+            $state = $client->request('state');
+            \assert(\is_array($state));
+            foreach ($state['outputs'] as $i => $output) {
+                if (!$output['mute'] && self::REFERENCE !== 8 + $i) {
+                    $playing = $output;
+                }
+            }
+        };
+        // Inputs 1 to 3 are mics, mic 2 6 dB lower and mic 3 inverted; input 4 is the reference
+        FakeRecorderFactory::$shape = static function (int $channel, array $samples) use (&$playing): array {
+            $noise = Signals::pinkNoise(2 * Scale::SAMPLE_RATE);
+            \assert(\is_array($playing));
+            $heard = Signals::filter($noise, Chain::output($playing));
+
+            return match ($channel) {
+                4 => $noise,
+                2 => array_map(static fn (float $x): float => 0.5 * $x, $heard),
+                3 => array_map(static fn (float $x): float => -$x, $heard),
+                default => $heard,
+            };
+        };
+        $lines = [];
+
+        $rig = new DeviceRig($client, new FakeRecorderFactory(), $this->directory, 'default', [1, 2, 3], 4, self::REFERENCE, settle: 0.0);
+        $set = $rig->take([Shot::parse('out7'), Shot::parse('out4')], 'three', static function (string $line) use (&$lines): void {
+            $lines[] = $line;
+        });
+
+        self::assertStringContainsString('recording inputs 1, 2, 3 against input 4', $lines[0]);
+        self::assertSame(3, $set->micCount());
+        self::assertSame([1, 2, 3], $set->inputs);
+        foreach ([0, 1, 2] as $m) {
+            self::assertEqualsWithDelta(12.0, $set->forMic($m)->transfers[1]->delay ?? 99.0, 0.1);
+        }
+        self::assertSame(Polarity::Normal, $set->transfers[1]->polarity);
+        self::assertSame(Polarity::Inverted, $set->forMic(2)->transfers[1]->polarity);
+        self::assertEqualsWithDelta(-6.02, $set->forMic(1)->levels[0]->rms - $set->levels[0]->rms, 0.05);
+        $read = TakeSet::read($this->directory.'/three.json');
+        self::assertSame(3, $read->micCount());
+        self::assertSame(Polarity::Inverted, $read->forMic(2)->transfers[1]->polarity);
+        $json = json_decode((string) file_get_contents($this->directory.'/three.json'), true);
+        self::assertIsArray($json);
+        self::assertSame(1, $json['mic_channel']);
+        self::assertSame([1, 2, 3], $json['mic_channels']);
+    }
+
+    public function testAMappedOutputRecordsOneMicPerShot(): void
+    {
+        $client = new BridgeClient($this->bridge->socket);
+        $rig = new DeviceRig($client, new FakeRecorderFactory(), $this->directory, 'default', [1, 2], 3, self::REFERENCE, settle: 0.0, micMap: [11 => 2]);
+
+        $set = $rig->take([Shot::parse('out1'), Shot::parse('out4')], 'mapped');
+
+        self::assertSame(1, $set->micCount());
+        self::assertContains('A shot plays an output of --mic-map, so this take records one mic per shot instead of inputs 1, 2.', $set->warnings);
     }
 }

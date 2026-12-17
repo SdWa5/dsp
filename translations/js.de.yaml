@@ -323,6 +323,8 @@
 "Analysed %shot%.": "%shot% ausgewertet."
 "Before": "Vorher"
 "Checking every output…": "Jeder Ausgang wird geprüft…"
+"first mic": "erstes Mikrofon"
+"spread %ms% ms": "Streuung %ms% ms"
 "Choose the groups of this step.": "Die Gruppen dieses Schritts wählen."
 "Choose two different groups.": "Zwei verschiedene Gruppen wählen."
 "Coherent": "Kohärent"

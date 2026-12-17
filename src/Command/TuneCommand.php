@@ -2,6 +2,7 @@
 
 namespace App\Command;
 
+use App\AutoEq\AutoEq;
 use App\Bridge\BridgeClient;
 use App\Bridge\BridgeException;
 use App\Bridge\HistoryPatch;
@@ -92,7 +93,7 @@ final class TuneCommand extends Command implements SignalableCommandInterface
             ->addOption('rig', null, InputOption::VALUE_REQUIRED, 'Rig: laptop (software outputs of the simulated device on a sound card) or device (the DSP with a reference loopback)', 'laptop')
             ->addOption('playback', null, InputOption::VALUE_REQUIRED, 'ALSA playback device of the laptop rig', 'default')
             ->addOption('device', 'd', InputOption::VALUE_REQUIRED, 'ALSA capture device', $this->recorders->defaultDevice())
-            ->addOption('mic-channel', null, InputOption::VALUE_REQUIRED, 'Captured channel of the mic (1-based)', '1')
+            ->addOption('mic-channel', null, InputOption::VALUE_REQUIRED, 'Captured channel of the mic (1-based), or a list such as 1,2,3 for mics recorded at once; the first drives the live view and the proposals of align and phase', '1')
             ->addOption('dsp', null, InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'start, device rig: a further DSP as <socket>,<reference input>[,<reference output>], or a DCX2496 as dcx:<serial port>[,<device id>], DSP 2 first; its outputs are dsp2:out1 and so on (repeatable)')
             ->addOption('map', null, InputOption::VALUE_REQUIRED, 'Laptop rig: DSP outputs to laptop playback channels', 'out1:1,out2:2')
             ->addOption('level', null, InputOption::VALUE_REQUIRED, 'Laptop rig: excitation level in dBFS RMS', '-20')
@@ -435,7 +436,7 @@ final class TuneCommand extends Command implements SignalableCommandInterface
             }
         }
         $result = $tuning->check($expect, $progress);
-        $io->table(['Output', 'RMS', 'Coherent', 'Polarity', 'Delay', 'SNR', 'Flags'], array_map(static fn (array $row): array => [
+        $table = static fn (array $rows) => $io->table(['Output', 'RMS', 'Coherent', 'Polarity', 'Delay', 'SNR', 'Flags'], array_map(static fn (array $row): array => [
             $row['output'],
             \sprintf('%.1f dBFS', $row['rms']),
             $row['coherent'],
@@ -443,7 +444,15 @@ final class TuneCommand extends Command implements SignalableCommandInterface
             null === $row['delayMs'] ? '–' : \sprintf('%.3f ms', $row['delayMs']),
             null === $row['snr'] ? '–' : \sprintf('%.1f dB', $row['snr']),
             [] === $row['flags'] ? 'ok' : implode(', ', $row['flags']),
-        ], $result['rows']));
+        ], $rows));
+        $table($result['rows']);
+        foreach ($result['mics'] ?? [] as $mic) {
+            $io->writeln(\sprintf('Mic on %s:', $mic['mic']));
+            $table($mic['rows']);
+        }
+        if (isset($result['spread'])) {
+            $io->writeln('Arrival spread over the mics: '.implode(', ', array_map(static fn (string $output, ?float $ms): string => $output.' '.(null === $ms ? '–' : \sprintf('%.3f ms', $ms)), array_keys($result['spread']), $result['spread'])).'.');
+        }
 
         return Command::SUCCESS;
     }
@@ -675,7 +684,7 @@ final class TuneCommand extends Command implements SignalableCommandInterface
             return [
                 'rig' => 'device',
                 'capture' => (string) self::optional($input, 'device'),
-                'mic_channel' => self::integer($input, 'mic-channel'),
+                ...self::mics($input),
                 'mic_map' => null === ($value = self::optional($input, 'mic-map')) ? [] : self::micMap($value),
                 'reference_input' => self::integer($input, 'reference-input'),
                 'reference_output' => Channel::name(Channel::parse((string) self::optional($input, 'reference-output'))),
@@ -687,13 +696,25 @@ final class TuneCommand extends Command implements SignalableCommandInterface
             'rig' => (string) self::optional($input, 'rig'),
             'playback' => (string) self::optional($input, 'playback'),
             'capture' => (string) self::optional($input, 'device'),
-            'mic_channel' => self::integer($input, 'mic-channel'),
+            ...self::mics($input),
             'map' => $names(Channel::map((string) self::optional($input, 'map'))),
             'level' => self::number($input, 'level'),
             'periods' => self::integer($input, 'periods'),
             'seed' => null === self::optional($input, 'seed') ? null : self::integer($input, 'seed'),
             'period' => self::integer($input, 'period'),
         ];
+    }
+
+    /**
+     * The mic inputs of --mic-channel: mic_channel, the first, and with several mics mic_channels, see RigFactory.
+     *
+     * @return array{mic_channel: int, mic_channels?: non-empty-list<int>}
+     */
+    private static function mics(InputInterface $input): array
+    {
+        $channels = AutoEq::micChannels((string) self::optional($input, 'mic-channel'));
+
+        return ['mic_channel' => $channels[0]] + (1 === \count($channels) ? [] : ['mic_channels' => $channels]);
     }
 
     /**
@@ -743,6 +764,19 @@ final class TuneCommand extends Command implements SignalableCommandInterface
 
     private static function report(TakeSet $set, SymfonyStyle $io): void
     {
+        for ($m = 0; $m < $set->micCount(); ++$m) {
+            if (1 < $set->micCount()) {
+                $io->writeln(\sprintf('Mic on %s:', $set->micLabel($m)));
+            }
+            self::reportMic($set->forMic($m), $io);
+        }
+        if ([] !== $set->warnings) {
+            $io->warning($set->warnings);
+        }
+    }
+
+    private static function reportMic(TakeSet $set, SymfonyStyle $io): void
+    {
         $io->table(['Shot', 'Delay vs shot 1', 'Polarity', 'Coherent', 'γ²', 'RMS'], array_map(static fn (int $k, Shot $shot): array => [
             $shot->label,
             null === ($ms = $set->relativeDelayMs($k)) ? \sprintf('no clear peak (lag %d)', $set->transfers[$k]->lag) : \sprintf('%+.3f ms, %+.2f samples', $ms, $ms * 48),
@@ -757,9 +791,6 @@ final class TuneCommand extends Command implements SignalableCommandInterface
         }
         $io->writeln('|H| per third octave in dB:');
         $io->table(['Band', ...array_map(static fn (Shot $shot): string => $shot->label, $set->shots)], $rows);
-        if ([] !== $set->warnings) {
-            $io->warning($set->warnings);
-        }
     }
 
     private static function optional(InputInterface $input, string $option): ?string

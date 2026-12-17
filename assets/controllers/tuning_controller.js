@@ -3,7 +3,7 @@ import { Controller } from '@hotwired/stimulus';
 import { api, getLabels, history } from '../lib/device.js';
 import { drawGrid, Plot, prepare } from '../lib/eq.js';
 import { describeSetting } from '../lib/history.js';
-import { centred, changeRows, editor, emptyLive, foldLive, groupText, liveText, noiseQuestion, plotSeries, proposeBody, PROPOSE_STEPS, shownChanges, verdict } from '../lib/tuning.js';
+import { centred, changeRows, checkRows, editor, emptyLive, foldLive, groupText, liveText, micChannels, noiseQuestion, plotSeries, proposeBody, PROPOSE_STEPS, shownChanges, verdict } from '../lib/tuning.js';
 
 const POLL_MS = 500;
 const SPECTRUM = [['mic', '#ffee58'], ['ref', '#9e9e9e']];
@@ -65,7 +65,7 @@ export default class extends Controller {
             const [name, outputs] = pair.split(':');
             groups[name] = outputs;
         }
-        const rig = { rig: form.rig.value, capture: form.capture.value, mic_channel: Number(form.mic_channel.value) };
+        const rig = { rig: form.rig.value, capture: form.capture.value, mic_channels: micChannels(form.mic_channels.value) };
         if ('device' === rig.rig) {
             Object.assign(rig, { reference_output: form.reference_output.value, reference_input: Number(form.reference_input.value), trim: Number(form.trim.value) });
         } else {
@@ -79,9 +79,7 @@ export default class extends Controller {
     async check() {
         const data = await this.measure(t("Checking every output…"), 'tuning/check', {});
         if (data) {
-            this.showTable([t("Output"), t("RMS"), t("Coherent"), t("Polarity"), t("Delay"), t("SNR"), t("Flags")], data.rows.map((r) => [
-                r.output, `${r.rms.toFixed(1)} dBFS`, r.coherent, r.polarity, null === r.delayMs ? '–' : `${r.delayMs.toFixed(2)} ms`, null == r.snr ? '–' : `${r.snr.toFixed(1)} dB`, r.flags.join(', ') || '–',
-            ]));
+            this.showTable([t("Output"), t("RMS"), t("Coherent"), t("Polarity"), t("Delay"), t("SNR"), t("Flags")], checkRows(data));
         }
     }
 

@@ -608,6 +608,25 @@ laptop rig plays one DSP only. A DCX2496 joins as `--dsp=dcx:<serial port>[,<dev
 `{dcx, id}`), see [DCX2496](#dcx2496-over-rs-232-sdwa5-dspdcx). It has no test tone, so its outputs are set by
 the session but not measured on their own.
 
+#### Several mics
+
+`--mic-channel=1,2,3` (API rig key `mic_channels: [1, 2, 3]`, the older `mic_channel` still works) records every
+listed input in each shot and analyses each against the one reference, on both rigs; in the hall M1 to M3 sit on
+inputs 1 to 3 with the loopback on input 6. The first mic drives the live view. The steps decide as follows
+(`App\Tuning\Mics`):
+
+| Step | With several mics |
+|---|---|
+| `eq`, `level`, `system`, their `verify` | fit the power average of the mics' magnitudes and third octaves, inside the first mic's coherent range |
+| `align` | solves per mic and proposes from the first; the proposal lists every mic (`mics`) and the delay spread in samples (`mic_spread`); mics that disagree on the invert refuse the step |
+| `phase` | solves per mic and proposes from the first; `mics` lists every mic's allpass, `mic_spread` the spread of their centre frequencies in Hz |
+| `check` | prints a table per mic and the arrival spread per output; mics that hear an output with opposite polarities refuse the step |
+
+A further mic that gives no solution only warns. An output in `--mic-map` records its mapped input alone, so a take
+with such a shot falls back to one mic per shot and says so. The take JSON keeps the first mic where one-mic readers
+find it and adds `mic_inputs` and per shot `mics`; a take without them, also an older one, is a one-mic take. With
+one mic every result and every JSON stays as before.
+
 Every take writes `<name>.json` with the rig, the device settings (the whole state before each shot as `states` on the
 device rig, the played outputs as `settings` on the laptop rig), the transfer summary of every
 shot and its response on 1/48-octave points. The laptop rig also keeps `<name>.play.wav` and `<name>.wav`, the
@@ -653,7 +672,7 @@ measures, writes no event and leaves the running take's events alone; its answer
 | Route | Body | Does |
 |---|---|---|
 | `GET /api/tuning` | – | session, rigs, capture devices, last live number |
-| `POST /api/tuning/start` | `{rig: {rig, …RigFactory keys}, groups: {low: "out1"}, bands: [3, 2, 2], target}` | backup and new session |
+| `POST /api/tuning/start` | `{rig: {rig, mic_channels: [1, 2, 3], …RigFactory keys}, groups: {low: "out1"}, bands: [3, 2, 2], target}` | backup and new session; `mic_channel: 1` still works |
 | `POST /api/tuning/check` | `{expect: {Out1: "low"}}` | step 1 |
 | `GET /api/tuning/gains` | – | step 2 |
 | `POST /api/tuning/propose/<eq\|level\|align\|phase\|system>` | `{group}`, `{a, b, offset}`, `{a, b, runs}` or `{}` | steps 3 to 7 |

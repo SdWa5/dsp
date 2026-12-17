@@ -47,17 +47,12 @@ Review of 2026-12-16 at 1.51.0, read in the code, not run on the rig. The ids (S
   the DJ mixer connected, then muted, watch `sdwa5-dsp:meters` and record the outputs, then repeat with the DCX
   alone. A pop can destroy a compression driver, so the cause is found or ruled out before the event.
   ca. 25 Minuten
-- **Three mics in every measurement (owner, 2026-12-14).** `sdwa5-dsp:measure --channels=1,2,3` and the Auto EQ's
-  `--mic-channel=1,2,3` take several mics already, and a wizard take records every input up to the higher of mic
-  and reference input (`DeviceRig`, `Recorder::command()`), but the wizard analyses one mic per shot. To do before
-  the hall measurement below: `tune --mic-channel` takes a list through `AutoEq::micChannels()`, every listed mic
-  gets its own transfer per shot and the take JSON keeps them, old takes still load, the gains, EQ, level and
-  system steps decide on the power average of the mics' magnitudes, and the align, phase and check steps solve
-  per mic, propose from the first mic, show the spread of the others and refuse mics that disagree in polarity.
-  Then the mic matching: the three capsules side by side in front of one speaker, `measure --relative=1`, and
-  each further mic's curve against the first written as a REW calibration file for `--cal <channel>:<file>`, the
-  first part of "Assisted measurement mic calibration" under Automation. No mic has a calibration file yet.
-  ca. 1 Stunde 50 Minuten
+- **Three mics in every measurement (owner, 2026-12-14).** `measure`, the Auto EQ and the tuning wizard take
+  several mics (`--mic-channel=1,2,3`). Left before the hall measurement below is the mic matching: the three
+  capsules side by side in front of one speaker, `measure --relative=1`, and each further mic's curve against the
+  first written as a REW calibration file for `--cal <channel>:<file>`, the first part of "Assisted measurement mic
+  calibration" under Automation. No mic has a calibration file yet.
+  ca. 50 Minuten
 - (proposal) **The lag search of `measure` and the wizard can miss on sub takes (hall session, 2026-12-16).** The
   first pass of `TransferFunction::analyse()` (`src/Measurement/TransferFunction.php:81-84`) finds the lag in a
   SCOT-weighted cross spectrum of two segments (`LAG_SEGMENTS`), so every bin counts alike, and the bins above a

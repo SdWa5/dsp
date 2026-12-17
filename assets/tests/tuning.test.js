@@ -110,3 +110,23 @@ test('the question before a take names the level and the outputs', () => {
         'Play pink noise with the gain changed by -12 dB? Outputs, with the ones linked to them: low = Out1, high = Out2+Out3. The reference output out7 plays at its own gain.');
     assert.equal(T.noiseQuestion({ rig: { rig: 'laptop' }, groups }), 'Play noise at -20 dBFS? Outputs: low = Out1, high = Out2+Out3');
 });
+
+test('micChannels reads one input or a comma list', () => {
+    assert.deepEqual(T.micChannels('1'), [1]);
+    assert.deepEqual(T.micChannels(' 1, 2,3 '), [1, 2, 3]);
+});
+
+test('checkRows keeps one mic as it was and lists every further mic', () => {
+    const r = (output, polarity, delayMs) => ({ output, rms: -30, coherent: '100 Hz to 1 kHz', polarity, delayMs, snr: null, flags: [] });
+    const one = T.checkRows({ rows: [r('Out1', 'normal', 2.9)] });
+    assert.deepEqual(one, [['Out1', '-30.0 dBFS', '100 Hz to 1 kHz', 'normal', '2.90 ms', '–', '–']]);
+
+    const three = T.checkRows({
+        rows: [r('Out1', 'normal', 2.9)],
+        mics: [{ mic: 'input 2', rows: [r('Out1', 'normal', 3.1)] }, { mic: 'input 3', rows: [r('Out1', 'unclear', null)] }],
+        spread: { Out1: 0.2 },
+    });
+    assert.deepEqual(three.map((row) => row[0]), ['Out1 · first mic', 'Out1 · input 2', 'Out1 · input 3']);
+    assert.equal(three[0][6], 'spread 0.20 ms');
+    assert.equal(three[2][4], '–');
+});

@@ -152,6 +152,23 @@ final class TuningControllerTest extends WebTestCase
         }
     }
 
+    public function testStartsWithSeveralMicsAndChecksEach(): void
+    {
+        $this->call('POST', '/api/tuning/start', ['rig' => ['rig' => 'laptop', 'mic_channels' => [1, 0]], 'groups' => ['low' => 'out1']], 400);
+        $session = $this->call('POST', '/api/tuning/start', [
+            'rig' => ['rig' => 'laptop', 'seed' => 1, 'mic_channels' => [1, 2], 'map' => ['out1' => 1, 'out2' => 2]],
+            'groups' => ['low' => 'out1', 'high' => 'out2'],
+        ])['session'];
+        self::assertSame([1, 2], $session['rig']['mic_channels']);
+
+        $check = $this->call('POST', '/api/tuning/check', []);
+
+        self::assertCount(2, $check['rows']);
+        self::assertSame('input 2', $check['mics'][0]['mic']);
+        self::assertCount(2, $check['mics'][0]['rows']);
+        self::assertArrayHasKey('Out2', $check['spread']);
+    }
+
     public function testRefusesAPositiveTrim(): void
     {
         $this->call('POST', '/api/tuning/start', ['rig' => ['rig' => 'device', 'trim' => 6], 'groups' => ['low' => 'out1']], 400);

@@ -67,6 +67,20 @@ final class TuneCommandTest extends KernelTestCase
         self::assertFileExists($this->directory.'/pair.json');
     }
 
+    public function testTakeWithSeveralMicsPrintsEveryMic(): void
+    {
+        $tester = $this->tune(['action' => 'take', 'args' => ['out1', 'out2'], '--save' => 'three', '--mic-channel' => '1, 2,3']);
+
+        self::assertSame(Command::SUCCESS, $tester->getStatusCode(), $tester->getDisplay());
+        $display = $tester->getDisplay();
+        self::assertStringContainsString('Mic on input 1:', $display);
+        self::assertStringContainsString('Mic on input 3:', $display);
+        $json = json_decode((string) file_get_contents($this->directory.'/three.json'), true);
+        self::assertIsArray($json);
+        self::assertSame([1, 2, 3], $json['mic_inputs']);
+        self::assertSame([1, 2, 3], $json['mic_channels']);
+    }
+
     public function testContextRefusesAMissingJournalAndKeepsTheContexts(): void
     {
         mkdir($this->directory);

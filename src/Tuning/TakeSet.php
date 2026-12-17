@@ -8,17 +8,24 @@ use App\Measurement\Transfer;
 
 /**
  * The shots of one take with their transfer functions on one time base, see Rig.
+ *
+ * A take with several mics keeps the first mic in $transfers, $levels and $snr, so every reader of a one-mic take
+ * works on it unchanged, and the further mics in $mics with their inputs in $inputs. A take without the further
+ * mics, also one written before they existed, is a one-mic take.
  */
 final readonly class TakeSet
 {
     /**
-     * @param non-empty-list<Shot>                    $shots
-     * @param non-empty-list<Transfer>                $transfers one per shot
-     * @param non-empty-list<Levels>                  $levels    the recorded mic channel per shot
-     * @param list<string>                            $warnings
-     * @param array<string, string>                   $files     recording, playback and JSON paths
-     * @param list<array{hz: float, db: float}>|null  $noise     octave levels of the silent lead, see Snr; null for takes without
-     * @param list<list<array{hz: float, db: float}>> $snr       per shot, signal minus noise per octave; empty without noise
+     * @param non-empty-list<Shot>                                                                                       $shots
+     * @param non-empty-list<Transfer>                                                                                   $transfers one per shot
+     * @param non-empty-list<Levels>                                                                                     $levels    the recorded mic channel per shot
+     * @param list<string>                                                                                               $warnings
+     * @param array<string, string>                                                                                      $files     recording, playback and JSON paths
+     * @param list<array{hz: float, db: float}>|null                                                                     $noise     octave levels of the silent lead, see Snr; null for takes without
+     * @param list<list<array{hz: float, db: float}>>                                                                    $snr       per shot, signal minus noise per octave; empty without noise
+     * @param list<int>                                                                                                  $inputs    the mic inputs of the interface, first mic first; empty for one mic
+     * @param list<array{transfers: list<Transfer>, levels: list<Levels>, snr: list<list<array{hz: float, db: float}>>}> $mics
+     *                                                                                                                              the further mics from the second, each with one transfer and level per shot
      */
     public function __construct(
         public array $shots,
@@ -28,7 +35,50 @@ final readonly class TakeSet
         public array $files = [],
         public ?array $noise = null,
         public array $snr = [],
+        public array $inputs = [],
+        public array $mics = [],
     ) {
+        if ([] !== $mics && \count($inputs) !== \count($mics) + 1) {
+            throw new \InvalidArgumentException('A take with several mics names the input of every mic.');
+        }
+        foreach ($mics as $mic) {
+            if (\count($mic['transfers']) !== \count($shots) || \count($mic['levels']) !== \count($shots)) {
+                throw new \InvalidArgumentException('Every mic of a take has one transfer and one level per shot.');
+            }
+        }
+    }
+
+    /**
+     * How many mics recorded every shot, 1 without further mics.
+     */
+    public function micCount(): int
+    {
+        return 1 + \count($this->mics);
+    }
+
+    /**
+     * The take as mic $m alone recorded it, 0 the first mic: its transfers, levels and SNR on the same shots.
+     */
+    public function forMic(int $m): self
+    {
+        if (0 === $m) {
+            return $this;
+        }
+        $mic = $this->mics[$m - 1] ?? throw new \OutOfRangeException(\sprintf('The take has no mic %d.', $m + 1));
+        // The constructor holds one per shot, and a take has a shot at least
+        if ([] === $mic['transfers'] || [] === $mic['levels']) {
+            throw new \LogicException('A mic of the take has no shot.');
+        }
+
+        return new self($this->shots, $mic['transfers'], $mic['levels'], $this->warnings, $this->files, $this->noise, $mic['snr']);
+    }
+
+    /**
+     * The input of mic $m for messages, such as "input 2"; "mic 1" when the take names no inputs.
+     */
+    public function micLabel(int $m): string
+    {
+        return isset($this->inputs[$m]) ? \sprintf('input %d', $this->inputs[$m]) : \sprintf('mic %d', $m + 1);
     }
 
     /**
@@ -55,8 +105,10 @@ final readonly class TakeSet
             static fn (array $o): array => ['hz' => (float) $o['hz'], 'db' => (float) $o['db']],
             array_values(array_filter((array) $list, 'is_array')),
         );
+        $inputs = array_values(array_filter((array) ($data['mic_inputs'] ?? []), 'is_int'));
+        $mics = array_fill(0, max(0, \count($inputs) - 1), ['transfers' => [], 'levels' => [], 'snr' => []]);
         foreach ((array) ($data['shots'] ?? []) as $shot) {
-            if (!\is_array($shot) || !\is_array($shot['transfer'] ?? null) || !\is_array($shot['points'] ?? null) || !\is_array($shot['levels'] ?? null)) {
+            if (!\is_array($shot)) {
                 throw new \InvalidArgumentException('A shot of the take misses its transfer, points or levels.');
             }
             $outputs = array_values(array_filter((array) ($shot['outputs'] ?? []), 'is_int'));
@@ -64,10 +116,61 @@ final readonly class TakeSet
                 throw new \InvalidArgumentException('A shot of the take names no output.');
             }
             $shots[] = new Shot((string) ($shot['label'] ?? ''), $outputs);
-            $t = $shot['transfer'];
-            $points = array_values(array_filter($shot['points'], 'is_array'));
-            $transfers[] = new Transfer(
-                (int) ($data['rate'] ?? 48000),
+            [$transfers[], $levels[], $own] = self::micFromArray($shot, (int) ($data['rate'] ?? 48000), $octaves);
+            if (null !== $own) {
+                $snr[] = $own;
+            }
+            foreach ($mics as $m => $mic) {
+                $further = $shot['mics'][$m] ?? null;
+                if (!\is_array($further)) {
+                    throw new \InvalidArgumentException(\sprintf('A shot of the take misses mic %d.', $m + 2));
+                }
+                [$mics[$m]['transfers'][], $mics[$m]['levels'][], $own] = self::micFromArray($further, (int) ($data['rate'] ?? 48000), $octaves);
+                if (null !== $own) {
+                    $mics[$m]['snr'][] = $own;
+                }
+            }
+        }
+        if ([] === $shots) {
+            throw new \InvalidArgumentException('The take holds no shot.');
+        }
+        foreach ($mics as $m => $mic) {
+            $mics[$m]['snr'] = \count($mic['snr']) === \count($shots) ? $mic['snr'] : [];
+        }
+
+        return new self(
+            $shots,
+            $transfers,
+            $levels,
+            array_values(array_map(strval(...), (array) ($data['warnings'] ?? []))),
+            array_filter((array) ($data['files'] ?? []), 'is_string'),
+            \is_array($data['noise'] ?? null) ? $octaves($data['noise']) : null,
+            \count($snr) === \count($shots) ? $snr : [],
+            [] === $mics ? [] : $inputs,
+            $mics,
+        );
+    }
+
+    /**
+     * One mic of a shot read back: its transfer, levels and SNR, if any.
+     *
+     * @param array<mixed>                                       $shot    with transfer, points and levels
+     * @param \Closure(mixed): list<array{hz: float, db: float}> $octaves
+     *
+     * @return array{Transfer, Levels, list<array{hz: float, db: float}>|null}
+     */
+    private static function micFromArray(array $shot, int $rate, \Closure $octaves): array
+    {
+        if (!\is_array($shot['transfer'] ?? null) || !\is_array($shot['points'] ?? null) || !\is_array($shot['levels'] ?? null)) {
+            throw new \InvalidArgumentException('A shot of the take misses its transfer, points or levels.');
+        }
+        $t = $shot['transfer'];
+        $points = array_values(array_filter($shot['points'], 'is_array'));
+        $l = $shot['levels'];
+
+        return [
+            new Transfer(
+                $rate,
                 (int) ($t['lag'] ?? 0),
                 isset($t['delay']) ? (float) $t['delay'] : null,
                 (float) ($t['aligned'] ?? 0.0),
@@ -88,26 +191,10 @@ final readonly class TakeSet
                 ], array_values(array_filter((array) ($t['bands'] ?? []), 'is_array'))),
                 array_values(array_map(strval(...), (array) ($t['warnings'] ?? []))),
                 isset($t['onset']) ? (int) $t['onset'] : null,
-            );
-            $l = $shot['levels'];
-            if (\is_array($shot['snr'] ?? null)) {
-                $snr[] = $octaves($shot['snr']);
-            }
-            $levels[] = new Levels((float) ($l['rms'] ?? Levels::FLOOR), (float) ($l['peak'] ?? Levels::FLOOR), (int) ($l['clipped'] ?? 0), (int) ($l['samples'] ?? 0));
-        }
-        if ([] === $shots) {
-            throw new \InvalidArgumentException('The take holds no shot.');
-        }
-
-        return new self(
-            $shots,
-            $transfers,
-            $levels,
-            array_values(array_map(strval(...), (array) ($data['warnings'] ?? []))),
-            array_filter((array) ($data['files'] ?? []), 'is_string'),
-            \is_array($data['noise'] ?? null) ? $octaves($data['noise']) : null,
-            \count($snr) === \count($shots) ? $snr : [],
-        );
+            ),
+            new Levels((float) ($l['rms'] ?? Levels::FLOOR), (float) ($l['peak'] ?? Levels::FLOOR), (int) ($l['clipped'] ?? 0), (int) ($l['samples'] ?? 0)),
+            \is_array($shot['snr'] ?? null) ? $octaves($shot['snr']) : null,
+        ];
     }
 
     /**
@@ -137,10 +224,20 @@ final readonly class TakeSet
                 'relative_delay_ms' => null === ($ms = $this->relativeDelayMs($k)) ? null : round($ms, 4),
                 'transfer' => $this->transfers[$k]->toArray(),
                 'points' => $this->transfers[$k]->points(),
-            ] + (isset($this->snr[$k]) ? ['snr' => $this->snr[$k]] : []);
+            ] + (isset($this->snr[$k]) ? ['snr' => $this->snr[$k]] : []) + ([] === $this->mics ? [] : ['mics' => array_map(
+                static fn (int $input, array $mic): array => [
+                    'input' => $input,
+                    'levels' => $mic['levels'][$k]->toArray(),
+                    'transfer' => $mic['transfers'][$k]->toArray(),
+                    'points' => $mic['transfers'][$k]->points(),
+                ] + (isset($mic['snr'][$k]) ? ['snr' => $mic['snr'][$k]] : []),
+                \array_slice($this->inputs, 1),
+                $this->mics,
+            )]);
         }
 
         return ['rate' => $this->transfers[0]->rate, 'shots' => $shots, 'warnings' => $this->warnings, 'files' => $this->files]
-            + (null === $this->noise ? [] : ['noise' => $this->noise]);
+            + (null === $this->noise ? [] : ['noise' => $this->noise])
+            + ([] === $this->mics ? [] : ['mic_inputs' => $this->inputs]);
     }
 }
