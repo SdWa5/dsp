@@ -7,11 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.61.0] - 2026-12-17
+
 ### Added
 
+- `tune start --cal=<input>:<file>` (repeatable, API rig key `cal`): a calibration file per mic, such as those of
+  `mic-match`, corrects that mic's magnitudes and bands before eq, level, system EQ and verify average the mics.
+  The take JSON names the files (`cal`) and keeps the curves (`calibrations`).
 - `tools/hall/`: `take-ways.sh` (probe, way and single takes on the board with guarded DCX mute writes),
   `sync-takes.sh` (missing takes from the board, sha256 on both sides) and the analysis scripts `analyse_take.py`,
   `band_snr.py`, `compare_takes.py`, `raw_vs_show.py`, `box_phase.py` and `ceiling_reflection.py`, with a README.
+
+### Changed
+
+- `autoeq --cal` is repeatable as `<input>:<file>` and corrects each mic before the average; a bare `<file>` now
+  corrects the first mic only.
+- The `--cal` parser of `measure` moved to `Calibration::options()`, shared by `measure`, `tune` and `autoeq`.
 
 ## [1.60.0] - 2026-12-17
 

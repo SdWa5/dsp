@@ -252,17 +252,20 @@ final class AutoEq
     }
 
     /**
-     * Spectrum of one recording on Response::grid(), without calibration. Two mics recorded at once count like
-     * two positions and are power-averaged; the one shared calibration is applied later by average().
+     * Spectrum of one recording on Response::grid(). Two mics recorded at once count like two positions and are
+     * power-averaged, each without its own calibration from $calibrations first; a calibration shared by every mic
+     * can instead be applied later by average().
      *
-     * @param non-empty-list<int> $micChannels
+     * @param non-empty-list<int>  $micChannels
+     * @param array<int, Response> $calibrations mic input => its calibration curve
      */
-    public static function spectrum(string $wav, array $micChannels): Response
+    public static function spectrum(string $wav, array $micChannels, array $calibrations = []): Response
     {
-        $spectra = array_map(static function (int $channel) use ($wav): Response {
+        $spectra = array_map(static function (int $channel) use ($wav, $calibrations): Response {
             $recording = WavReader::read($wav, $channel);
+            $spectrum = (new Spectrum())->analyse($recording['samples'], $recording['rate'], Response::grid());
 
-            return (new Spectrum())->analyse($recording['samples'], $recording['rate'], Response::grid());
+            return isset($calibrations[$channel]) ? $spectrum->minus($calibrations[$channel]) : $spectrum;
         }, $micChannels);
 
         return 1 === \count($spectra) ? $spectra[0] : Response::average($spectra);

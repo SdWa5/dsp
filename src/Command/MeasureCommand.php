@@ -106,7 +106,7 @@ final class MeasureCommand extends Command implements SignalableCommandInterface
             if (null !== $reference && (!\in_array($reference, $channels, true) || 1 === \count($channels))) {
                 throw new \InvalidArgumentException(\sprintf('--reference=%d must be one of at least two recorded channels, got %s.', $reference, implode(',', $channels)));
             }
-            $calibrations = self::calibrations($input, $channels);
+            $calibrations = Calibration::options((array) $input->getOption('cal'), $channels);
             $wav = self::optional($input, 'wav');
             $name = self::optional($input, 'save');
             if (null !== $name) {
@@ -456,27 +456,6 @@ final class MeasureCommand extends Command implements SignalableCommandInterface
         }
 
         return array_values(array_unique($channels));
-    }
-
-    /**
-     * --cal=<file> corrects the first recorded channel, --cal=<channel>:<file> the one named.
-     *
-     * @param non-empty-list<int> $channels
-     *
-     * @return array<int, array{file: string, curve: Response}>
-     */
-    private static function calibrations(InputInterface $input, array $channels): array
-    {
-        $calibrations = [];
-        foreach (array_filter((array) $input->getOption('cal'), 'is_string') as $value) {
-            [$channel, $file] = preg_match('/^(\d+):(.+)$/', $value, $m) ? [self::input($m[1], '--cal'), $m[2]] : [$channels[0], $value];
-            if (!\in_array($channel, $channels, true)) {
-                throw new \InvalidArgumentException(\sprintf('--cal names channel %d, which is not recorded.', $channel));
-            }
-            $calibrations[$channel] = ['file' => $file, 'curve' => Calibration::read($file)];
-        }
-
-        return $calibrations;
     }
 
     private static function input(string $value, string $option): int

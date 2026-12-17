@@ -2,7 +2,9 @@
 
 namespace App\Tests\Tuning;
 
+use App\Measurement\Calibration;
 use App\Measurement\Levels;
+use App\Measurement\MicMatch;
 use App\Measurement\Polarity;
 use App\Measurement\Transfer;
 use App\Tuning\ComplexResponse;
@@ -41,6 +43,39 @@ final class MicsTest extends TestCase
             self::assertEqualsWithDelta($expected, $band['db'], 1e-3);
             self::assertSame(0.9, $band['coherence']);
         }
+    }
+
+    public function testEachMicLosesItsCalibrationBeforeTheAverage(): void
+    {
+        // Mic 2 reads 2 dB above mic 1; the file mic-match writes for it takes them off, so the average is mic 1 alone
+        $plain = self::take([[0.0, 0.0], [2.0, 2.0]]);
+        $curve = Calibration::parse(MicMatch::file([['hz' => 100.0, 'label' => '100', 'db' => 2.0], ['hz' => 10000.0, 'label' => '10k', 'db' => 2.0]]));
+        $set = new TakeSet($plain->shots, $plain->transfers, $plain->levels, inputs: $plain->inputs, mics: $plain->mics, calibrations: [1 => $curve]);
+
+        self::assertEqualsWithDelta(10 * log10((1 + 10 ** 0.2) / 2), Mics::bands($plain, 0)[0]['db'], 1e-3);
+        foreach (Mics::magnitude($set, 0, 1 / 6)->db as $db) {
+            self::assertEqualsWithDelta(0.0, $db, 1e-3);
+        }
+        foreach (Mics::bands($set, 1) as $band) {
+            self::assertEqualsWithDelta(0.0, $band['db'], 1e-3);
+        }
+        self::assertEqualsWithDelta(0.0, Mics::magnitude($set->forMic(1), 0, 1 / 6)->db[100], 1e-3);
+        // The transfers stay as recorded for align and phase
+        self::assertSame($plain->mics, $set->mics);
+
+        // The take JSON keeps the curve, because the system step reads its takes back
+        $read = TakeSet::fromArray(json_decode(json_encode($set->toArray(), \JSON_THROW_ON_ERROR), true, flags: \JSON_THROW_ON_ERROR));
+        self::assertEquals($curve, $read->calibrations[1]);
+        self::assertEqualsWithDelta(0.0, Mics::bands($read, 1)[1]['db'], 1e-3);
+    }
+
+    public function testACalibrationOfAMissingMicIsRefused(): void
+    {
+        $plain = self::take([[0.0, 0.0]]);
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('The take has no mic 2 to calibrate.');
+        new TakeSet($plain->shots, $plain->transfers, $plain->levels, calibrations: [1 => Calibration::parse("100 1\n1000 1\n")]);
     }
 
     public function testOppositePolaritiesRefuse(): void

@@ -200,7 +200,9 @@ fails with "Another measurement is running on this bridge".
   32 bit, with two channels at least. Asked for a single channel, plughw averages every input of a multichannel
   interface into it, while from two channels up it copies them one to one.
 - `--cal` reads a calibration file with "frequency dB" lines (the usual format of mic calibration files,
-  header lines are skipped). Without it the mic is taken as flat.
+  header lines are skipped) for the first mic, `--cal=<input>:<file>` for another one; it is repeatable, and each
+  mic loses its curve before the mics are averaged. Without it a mic is taken as flat. The browser page keeps one
+  file that applies to the average.
 - The analysis is a Welch power spectrum (16384-point FFT, Hann window, 50 % overlap) summed into
   1/6-octave bands on a 24-points-per-octave grid from 20 Hz to 20 kHz. Pink noise reads flat.
 - Several positions are averaged in the power domain, which evens out room modes at single spots.
@@ -417,6 +419,7 @@ take all mics record the same noise with their capsules side by side, for exampl
 bin/console sdwa5-dsp:measure -c 1,2,3,6 --reference=6 --relative=1 --save=match
 bin/console sdwa5-dsp:mic-match var/measure/match.json        # files/calibration/match-in2.txt and -in3.txt
 bin/console sdwa5-dsp:measure -c 1,2,3,6 --reference=6 --cal=2:files/calibration/match-in2.txt --cal=3:files/calibration/match-in3.txt
+bin/console sdwa5-dsp:tune start --rig=device --mic-channel=1,2,3 --cal=2:files/calibration/match-in2.txt --cal=3:files/calibration/match-in3.txt --group=…
 ```
 
 - The reference mic is `--relative`, by default the take's `--relative`, else input 1. The take's reference
@@ -431,6 +434,8 @@ bin/console sdwa5-dsp:measure -c 1,2,3,6 --reference=6 --cal=2:files/calibration
   bands. The command then exits 1.
 - The files are named `<take>-in<input>.txt` in `--dir` (`files/calibration/` by default, tracked in git). The
   command prints them with the bands left out, the largest correction per mic and the `--cal` options.
+- `sdwa5-dsp:tune` and `sdwa5-dsp:autoeq` take the same `--cal` options and correct each mic before the mics are
+  averaged ([Several mics](#several-mics)).
 
 ## Filter shapes: `sdwa5-dsp:filter-shapes`
 
@@ -651,6 +656,13 @@ A further mic that gives no solution only warns. An output in `--mic-map` record
 with such a shot falls back to one mic per shot and says so. The take JSON keeps the first mic where one-mic readers
 find it and adds `mic_inputs` and per shot `mics`; a take without them, also an older one, is a one-mic take. With
 one mic every result and every JSON stays as before.
+
+`start --cal=<input>:<file>` (repeatable, a bare `<file>` for the first mic; API rig key `cal`, input => file)
+keeps a calibration file per mic in the session, such as the files of `sdwa5-dsp:mic-match`. Every magnitude and
+third octave of that mic loses the file's curve before the power average, as `measure --cal` does; align and phase
+work on the transfers as recorded. The command stores absolute paths, so the browser finds the files too. The take
+JSON names the files under `cal` and keeps their curves under `calibrations` (mic index from 0), which the system
+step reads back. A take with a `--mic-map` shot leaves the calibrations out and warns.
 
 Every take writes `<name>.json` with the rig, the device settings (the whole state before each shot as `states` on the
 device rig, the played outputs as `settings` on the laptop rig), the transfer summary of every

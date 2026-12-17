@@ -559,9 +559,9 @@ also postponed. Any additional form proven to need a connection belongs here.
   `home-sessions.md` with each chart as an SVG file. Optionally one combined page of all four (ca. 1 Stunde)
 - Measure the 8x8's PEQ shapes against the RBJ filters the fitter assumes. Include the allpass types and the
   phase of the HPF and LPF types, because the phase step of the system tuning predicts with them
-- (proposal) A calibration file per mic for the two-mic Auto EQ: `--cal` per mic channel, a calibration slot per
-  mic on the Auto EQ page, spectra kept per mic so the calibration applies before the average (owner chose one
-  shared file on 2026-12-09) (ca. 25 minutes)
+- (proposal) A calibration file per mic on the Auto EQ page: a calibration slot per mic and spectra kept per mic in
+  the session, so the calibration applies before the average as `autoeq --cal=<input>:<file>` does since 1.61.0
+  (owner chose one shared file on 2026-12-09) (ca. 25 minutes)
 - (medium priority, owner 2026-12-10) Assisted measurement mic calibration: a guided flow that builds a
   calibration file for a mic without one, by comparing it against a reference (calibrated mic or known
   speaker response) at the same position, plus a level step with a calibrator for absolute SPL. Writes the

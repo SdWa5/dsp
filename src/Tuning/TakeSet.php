@@ -4,6 +4,7 @@ namespace App\Tuning;
 
 use App\Measurement\Levels;
 use App\Measurement\Polarity;
+use App\Measurement\Response;
 use App\Measurement\Transfer;
 
 /**
@@ -11,21 +12,25 @@ use App\Measurement\Transfer;
  *
  * A take with several mics keeps the first mic in $transfers, $levels and $snr, so every reader of a one-mic take
  * works on it unchanged, and the further mics in $mics with their inputs in $inputs. A take without the further
- * mics, also one written before they existed, is a one-mic take.
+ * mics, also one written before they existed, is a one-mic take. $calibrations hold the mic calibration of each mic
+ * that has one; Mics subtracts them from the magnitudes and bands, while the transfers stay as recorded for align and
+ * phase.
  */
 final readonly class TakeSet
 {
     /**
      * @param non-empty-list<Shot>                                                                                       $shots
-     * @param non-empty-list<Transfer>                                                                                   $transfers one per shot
-     * @param non-empty-list<Levels>                                                                                     $levels    the recorded mic channel per shot
+     * @param non-empty-list<Transfer>                                                                                   $transfers    one per shot
+     * @param non-empty-list<Levels>                                                                                     $levels       the recorded mic channel per shot
      * @param list<string>                                                                                               $warnings
-     * @param array<string, string>                                                                                      $files     recording, playback and JSON paths
-     * @param list<array{hz: float, db: float}>|null                                                                     $noise     octave levels of the silent lead, see Snr; null for takes without
-     * @param list<list<array{hz: float, db: float}>>                                                                    $snr       per shot, signal minus noise per octave; empty without noise
-     * @param list<int>                                                                                                  $inputs    the mic inputs of the interface, first mic first; empty for one mic
+     * @param array<string, string>                                                                                      $files        recording, playback and JSON paths
+     * @param list<array{hz: float, db: float}>|null                                                                     $noise        octave levels of the silent lead, see Snr; null for takes without
+     * @param list<list<array{hz: float, db: float}>>                                                                    $snr          per shot, signal minus noise per octave; empty without noise
+     * @param list<int>                                                                                                  $inputs       the mic inputs of the interface, first mic first; empty for one mic
      * @param list<array{transfers: list<Transfer>, levels: list<Levels>, snr: list<list<array{hz: float, db: float}>>}> $mics
-     *                                                                                                                              the further mics from the second, each with one transfer and level per shot
+     *                                                                                                                                 the further mics from the second, each with one transfer and level per shot
+     * @param array<int, Response>                                                                                       $calibrations
+     *                                                                                                                                 mic index (0 the first mic) => its calibration curve
      */
     public function __construct(
         public array $shots,
@@ -37,6 +42,7 @@ final readonly class TakeSet
         public array $snr = [],
         public array $inputs = [],
         public array $mics = [],
+        public array $calibrations = [],
     ) {
         if ([] !== $mics && \count($inputs) !== \count($mics) + 1) {
             throw new \InvalidArgumentException('A take with several mics names the input of every mic.');
@@ -44,6 +50,11 @@ final readonly class TakeSet
         foreach ($mics as $mic) {
             if (\count($mic['transfers']) !== \count($shots) || \count($mic['levels']) !== \count($shots)) {
                 throw new \InvalidArgumentException('Every mic of a take has one transfer and one level per shot.');
+            }
+        }
+        foreach (array_keys($calibrations) as $m) {
+            if ($m < 0 || $m >= 1 + \count($mics)) {
+                throw new \InvalidArgumentException(\sprintf('The take has no mic %d to calibrate.', $m + 1));
             }
         }
     }
@@ -70,7 +81,7 @@ final readonly class TakeSet
             throw new \LogicException('A mic of the take has no shot.');
         }
 
-        return new self($this->shots, $mic['transfers'], $mic['levels'], $this->warnings, $this->files, $this->noise, $mic['snr']);
+        return new self($this->shots, $mic['transfers'], $mic['levels'], $this->warnings, $this->files, $this->noise, $mic['snr'], calibrations: isset($this->calibrations[$m]) ? [$this->calibrations[$m]] : []);
     }
 
     /**
@@ -148,7 +159,29 @@ final readonly class TakeSet
             \count($snr) === \count($shots) ? $snr : [],
             [] === $mics ? [] : $inputs,
             $mics,
+            self::calibrationsFromArray($data['calibrations'] ?? null, \count($mics) + 1),
         );
+    }
+
+    /**
+     * The calibration curves of a take read back, mic index => curve; curves of mics the take lacks are skipped.
+     *
+     * @return array<int, Response>
+     */
+    private static function calibrationsFromArray(mixed $data, int $micCount): array
+    {
+        $calibrations = [];
+        foreach (\is_array($data) ? $data : [] as $m => $curve) {
+            if (!is_numeric($m) || (int) $m < 0 || (int) $m >= $micCount || !\is_array($curve) || !\is_array($curve['freqs'] ?? null) || !\is_array($curve['db'] ?? null)) {
+                continue;
+            }
+            $calibrations[(int) $m] = new Response(
+                array_values(array_map(floatval(...), $curve['freqs'])),
+                array_values(array_map(floatval(...), $curve['db'])),
+            );
+        }
+
+        return $calibrations;
     }
 
     /**
@@ -238,6 +271,10 @@ final readonly class TakeSet
 
         return ['rate' => $this->transfers[0]->rate, 'shots' => $shots, 'warnings' => $this->warnings, 'files' => $this->files]
             + (null === $this->noise ? [] : ['noise' => $this->noise])
-            + ([] === $this->mics ? [] : ['mic_inputs' => $this->inputs]);
+            + ([] === $this->mics ? [] : ['mic_inputs' => $this->inputs])
+            + ([] === $this->calibrations ? [] : ['calibrations' => (object) array_map(
+                static fn (Response $curve): array => ['freqs' => $curve->freqs, 'db' => $curve->db],
+                $this->calibrations,
+            )]);
     }
 }

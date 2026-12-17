@@ -385,7 +385,7 @@ final class Tuning
             'from' => round($rangeB[0], 1),
             'to' => round($rangeB[1], 1),
             'warnings' => [...$set->warnings, ...$level['warnings']],
-            'curves' => ['a' => self::rounded($ra), 'before' => self::rounded($rb), 'predicted' => [] === $set->mics
+            'curves' => ['a' => self::rounded($ra), 'before' => self::rounded($rb), 'predicted' => [] === $set->mics && [] === $set->calibrations
                 ? self::curve(ComplexResponse::fromTransfer($set->transfers[1])->scaled($level['change']))
                 : self::rounded($rb->shift($level['change']))],
         ]);
