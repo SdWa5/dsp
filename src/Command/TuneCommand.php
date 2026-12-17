@@ -162,7 +162,7 @@ final class TuneCommand extends Command implements SignalableCommandInterface
      */
     public function getSubscribedSignals(): array
     {
-        return \defined('SIGINT') ? [\SIGINT, \SIGTERM] : [];
+        return Interrupt::signals();
     }
 
     public function handleSignal(int $signal, int|false $previousExitCode = 0): int|false

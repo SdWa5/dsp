@@ -366,6 +366,7 @@
 "Reference: played signal": "Referenz: abgespieltes Signal"
 "Measuring: keep quiet (%n% capture)": "Messung läuft: bitte ruhig sein (%n% Aufnahme)"
 "No measurement running": "Keine Messung"
+"The measurement of %time% was cut off. Its test tone and mutes may still be on.": "Die Messung vom %time% wurde abgebrochen. Testton und Stummschaltungen können noch aktiv sein."
 "Reset %setting% from %before% to %after%?": "%setting% von %before% auf %after% zurücksetzen?"
 "Test tone on: %tone%": "Testton an: %tone%"
 "Play pink noise at full gain on every routed output that is not muted? Measured: %outputs%": "Rosa Rauschen mit vollem Pegel auf jedem gerouteten, nicht stummen Ausgang abspielen? Gemessen: %outputs%"

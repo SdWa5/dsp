@@ -20,14 +20,12 @@ Review of 2026-12-16 at 1.51.0, read in the code, not run on the rig. The ids (S
   PHP-FPM workers with Mute (`deploy/vim3/php-fpm-sdwa5-dsp.conf:10`), so 15 open editors plus a take leave none. To
   do: no write-back for API answers, the lock of every DSP in a fixed order, a pool of its own for `/api/events`.
   ca. 55 Minuten
-- (proposal) **A cut-off take leaves the tone and the solo's mutes on (S5 to S8).** A closed terminal or a dropped
-  `ssh -t` sends SIGHUP, which no command handles (`src/Command/MeasureCommand.php:160` and the same line in `tune`,
-  `autoeq`, `bench` and `filter-shapes`). After a kill or a board restart only `measure --restore` replays the restore
-  file, and the editor shows nothing (`src/Measurement/Playback.php:57`). The restore gives up at once when the bridge
-  restarts (503, `Playback.php:246` and `:266`), and its file is not synced to disk (`:355`). To do: SIGHUP in the
-  five lists, a banner with a Restore button while the file exists and its lock is free, 503 treated like 409 until
-  the deadline, `fsync()` before the rename. ca. 1 Stunde 10 Minuten
 
+- (proposal) **The restore after a take can undo what someone set by hand meanwhile (S24, review of 1.56.0).** A mute
+  pressed during a take, or between a cut-off take and "Put the device back", is undone, because the restore writes the
+  saved values without a look at the current ones (`Playback::putBack()`). The file also does not name its device, so a
+  bridge connected to another 8x8 meanwhile gets the frames. To do: mark the take's mutes in the editor, keep a mute set
+  by hand, store the target in the file and refuse another one. ca. 30 Minuten
 - **Routing in order and known restore points, in the week before 2026-12-19 (owner, 2026-12-12).** At MARK the
   8x8 held only a TEST preset, the show configuration was rebuilt from `sdwa5-3d/docs/signal-chain.md` on site, and
   the DCX had a stray delay, a 100 Hz LF high-pass, inverted polarity on every output, swapped OUT2/OUT3 settings

@@ -145,7 +145,7 @@ final class BridgeTest extends TestCase
         $frames = array_map(self::hex(...), [Commands::gain(8, 200), Commands::gain(8, 250), Commands::mute(9, true)]);
         $answer = $this->request('write', ['frames' => $frames]);
         self::assertTrue($answer['ok']);
-        self::assertSame(['queued' => 2], $answer['result']);
+        self::assertSame(['queued' => 2, 'connection' => $this->request('status')['result']['connection']], $answer['result']);
 
         $state = $this->state();
         self::assertSame(250, $state['outputs'][0]['gain']);

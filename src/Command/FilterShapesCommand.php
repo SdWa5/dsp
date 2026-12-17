@@ -76,11 +76,19 @@ final class FilterShapesCommand extends Command implements SignalableCommandInte
             ->addOption('dir', null, InputOption::VALUE_REQUIRED, 'Directory for the results (default: var/measure)');
     }
 
+    /**
+     * Lets a command that runs this one pass on its signals, since Symfony gives them to the outer command only.
+     */
+    public function interruptWith(Interrupt $interrupt): void
+    {
+        $this->interrupt = $interrupt;
+    }
+
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         Jit::enable();
         $io = new SymfonyStyle($input, $output);
-        $this->interrupt = new Interrupt();
+        $this->interrupt ??= new Interrupt();
         try {
             $channel = Channel::parse((string) $input->getArgument('output'));
             $referenceOutput = Channel::parse((string) $input->getOption('reference-output'));
@@ -165,7 +173,7 @@ final class FilterShapesCommand extends Command implements SignalableCommandInte
      */
     public function getSubscribedSignals(): array
     {
-        return \defined('SIGINT') ? [\SIGINT, \SIGTERM] : [];
+        return Interrupt::signals();
     }
 
     public function handleSignal(int $signal, int|false $previousExitCode = 0): int|false

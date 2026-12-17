@@ -382,9 +382,9 @@ so no drift correction is needed.
   restore file cannot be saved does not start.
 - The restore also runs when the setup writes fail or time out, since the bridge still applies a write whose
   client has gone.
-- When the device drops off, the restore waits up to 30 s for the bridge to reconnect and sends the frames
-  again. Sending them twice is safe, because they carry absolute values. The riders start again in any case,
-  since they run in the bridge.
+- When the device drops off or the bridge restarts, the restore waits up to 30 s for the connection and sends the
+  frames again, also when the device connected again during the write. Sending them twice is safe, because they carry
+  absolute values. The riders start again even when the device stays gone, as long as the bridge runs.
 - Only a restore that the device has taken deletes the file. The error then names both failures when the
   recording failed as well.
 
@@ -394,6 +394,11 @@ would take the device as it was left for the original. Once the device is connec
 ```bash
 bin/console sdwa5-dsp:measure --restore        # prints what it put back, or "Nothing to restore."
 ```
+
+The editor's footer shows a red notice with the start time of the cut-off measurement and the button "Put the device
+back", which does the same (`POST /api/measuring/restore` with that `time`), but waits only 5 s for a lost device. The
+replay also undoes a mute or tone set by hand since then. A closed terminal or a dropped `ssh -t` ends a measurement
+like Ctrl+C: the device is put back, or the file stays when it is not reachable.
 
 Deleting the file instead keeps the device as it is. After a crash of the bridge, start it first, since the
 replay goes through it.

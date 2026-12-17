@@ -157,7 +157,7 @@ final class MeasureCommand extends Command implements SignalableCommandInterface
      */
     public function getSubscribedSignals(): array
     {
-        return \defined('SIGINT') ? [\SIGINT, \SIGTERM] : [];
+        return Interrupt::signals();
     }
 
     /**

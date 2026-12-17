@@ -195,23 +195,9 @@ class Analyzer
      */
     public function lockHeld(): bool
     {
-        $locks = null === $this->socket ? false : @file_get_contents('/proc/locks');
-        if (false === $locks) {
-            return false;
-        }
-        foreach (glob(\dirname((string) $this->socket).'/*.measure.lock') ?: [] as $file) {
-            $stat = @stat($file);
-            if (false === $stat) {
-                continue;
-            }
-            $dev = $stat['dev'];
-            $id = \sprintf(' %02x:%02x:%d ', ($dev >> 8) & 0xFFF, ($dev & 0xFF) | (($dev >> 12) & 0xFFF00), $stat['ino']);
-            if (str_contains($locks, $id)) {
-                return true;
-            }
-        }
+        $files = null === $this->socket ? [] : (glob(\dirname($this->socket).'/*.measure.lock') ?: []);
 
-        return false;
+        return [] !== array_filter($files, FileLock::held(...));
     }
 
     /**

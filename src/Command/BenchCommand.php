@@ -15,6 +15,7 @@ use App\Tuning\RigFactory;
 use App\Tuning\Tuning;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Command\LazyCommand;
 use Symfony\Component\Console\Command\SignalableCommandInterface;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Input\InputInterface;
@@ -126,6 +127,9 @@ final class BenchCommand extends Command implements SignalableCommandInterface
         };
         $shapes = $input->getOption('skip-shapes') ? null : function (string $directory) use ($a, $map, $referenceOutput, $referenceInput, $device, $socket, $output): string {
             $command = $this->getApplication()?->find('sdwa5-dsp:filter-shapes') ?? throw new \RuntimeException('No application to run filter-shapes in.');
+            $command = $command instanceof LazyCommand ? $command->getCommand() : $command;
+            \assert($command instanceof FilterShapesCommand);
+            $command->interruptWith($this->interrupt);
             $code = $command->run(new ArrayInput([
                 'output' => Channel::name($a),
                 '--input' => (string) $map[$a],
@@ -167,7 +171,7 @@ final class BenchCommand extends Command implements SignalableCommandInterface
      */
     public function getSubscribedSignals(): array
     {
-        return \defined('SIGINT') ? [\SIGINT, \SIGTERM] : [];
+        return Interrupt::signals();
     }
 
     public function handleSignal(int $signal, int|false $previousExitCode = 0): int|false
