@@ -13,6 +13,9 @@ use App\Measurement\Transfer;
  * widened to always include no delay, in whole samples for both polarities s, then a parabola refines the best. Of
  * the local minima within 0.1 dB of the deepest, the one nearest the hint wins, which keeps the solution next to the
  * measured arrival instead of one period off. A pick that sums worse than no change becomes no change.
+ *
+ * A region given as from and to replaces the automatic one, for groups that share a band and cross several times
+ * there, such as two subs: fx is then its geometric centre and only sets the delay window.
  */
 final class Align
 {
@@ -21,20 +24,24 @@ final class Align
     private const CROSSING_COHERENCE = 0.1;
     private const TIE_DB = 0.1;
     private const WINDOW_PERIODS = 2;
+    /** Bounds of a given region in Hz */
+    public const REGION_MIN_HZ = 20.0;
+    public const REGION_MAX_HZ = 20000.0;
 
     /**
      * solve() on two measured transfers, with the difference of their onsets as the hint, because the strongest
      * arrival of a box can be a reflection and the search covers two periods. Null when either has no onset.
+     * $from and $to give the region, see region().
      *
-     * @return array{delay: float, invert: bool, fx: float, from: float, to: float, lossBefore: float, lossAfter: float}|null
+     * @return array{delay: float, invert: bool, fx: float, from: float, to: float, region: 'auto'|'manual', lossBefore: float, lossAfter: float}|null
      */
-    public static function solveTransfers(Transfer $a, Transfer $b): ?array
+    public static function solveTransfers(Transfer $a, Transfer $b, ?float $from = null, ?float $to = null): ?array
     {
         if (null === $a->onset || null === $b->onset) {
             return null;
         }
 
-        return self::solve(ComplexResponse::fromTransfer($a), ComplexResponse::fromTransfer($b), (float) ($a->onset - $b->onset), rate: $a->rate);
+        return self::solve(ComplexResponse::fromTransfer($a), ComplexResponse::fromTransfer($b), (float) ($a->onset - $b->onset), rate: $a->rate, from: $from, to: $to);
     }
 
     /** Sum the two ways after applying the proposed whole-sample shift and polarity to B. */
@@ -46,13 +53,14 @@ final class Align
     }
 
     /**
-     * @param float $hintSamples where B probably belongs relative to A, e.g. the difference of their arrivals
+     * @param float      $hintSamples where B probably belongs relative to A, e.g. the difference of their arrivals
+     * @param float|null $from        region in Hz instead of the automatic one, with $to, see region()
      *
-     * @return array{delay: float, invert: bool, fx: float, from: float, to: float, lossBefore: float, lossAfter: float}
+     * @return array{delay: float, invert: bool, fx: float, from: float, to: float, region: 'auto'|'manual', lossBefore: float, lossAfter: float}
      */
-    public static function solve(ComplexResponse $a, ComplexResponse $b, float $hintSamples, float $maxMs = 20.0, int $rate = 48000): array
+    public static function solve(ComplexResponse $a, ComplexResponse $b, float $hintSamples, float $maxMs = 20.0, int $rate = 48000, ?float $from = null, ?float $to = null): array
     {
-        ['fx' => $fx, 'from' => $from, 'to' => $to, 'points' => $region] = self::region($a, $b, $rate);
+        ['fx' => $fx, 'from' => $from, 'to' => $to, 'region' => $kind, 'points' => $region] = self::region($a, $b, $rate, $from, $to);
         $limit = $maxMs * $rate / 1000;
         $period = (int) ceil($rate / $fx);
         $centre = (int) round($hintSamples);
@@ -104,20 +112,27 @@ final class Align
             'fx' => $fx,
             'from' => $from,
             'to' => $to,
+            'region' => $kind,
             'lossBefore' => $lossBefore,
             'lossAfter' => $lossAfter,
         ];
     }
 
     /**
-     * The crossing and the coherent bins an octave each side of it, as loss() takes them.
+     * The crossing and the coherent bins an octave each side of it, as loss() takes them. With $from and $to the
+     * region is that range instead (region "manual") and fx its geometric centre; check() refuses a bad pair.
      *
-     * @return array{fx: float, from: float, to: float, points: list<array{float, float, float, float, float, float, float}>}
+     * @return array{fx: float, from: float, to: float, region: 'auto'|'manual', points: list<array{float, float, float, float, float, float, float}>}
      */
-    public static function region(ComplexResponse $a, ComplexResponse $b, int $rate = 48000): array
+    public static function region(ComplexResponse $a, ComplexResponse $b, int $rate = 48000, ?float $from = null, ?float $to = null): array
     {
-        $fx = self::crossing($a, $b);
-        [$from, $to] = [$fx / 2, $fx * 2];
+        self::check($from, $to);
+        if (null === $from || null === $to) {
+            $fx = self::crossing($a, $b);
+            [$from, $to, $kind] = [$fx / 2, $fx * 2, 'auto'];
+        } else {
+            [$fx, $kind] = [sqrt($from * $to), 'manual'];
+        }
         $points = [];
         foreach ($a->freqs as $k => $hz) {
             $weight = min($a->coherence[$k], $b->coherence[$k]);
@@ -126,10 +141,34 @@ final class Align
             }
         }
         if (\count($points) < 8) {
-            throw new \RuntimeException(\sprintf('Too few coherent points around the crossing at %.0f Hz. Measure louder or closer.', $fx));
+            $where = 'auto' === $kind ? \sprintf('around the crossing at %.0f Hz', $fx) : \sprintf('in the region from %.0f to %.0f Hz', $from, $to);
+
+            throw new \RuntimeException(\sprintf('Too few coherent points %s. Measure louder or closer%s.', $where, 'auto' === $kind ? '' : ', or widen the region'));
         }
 
-        return ['fx' => $fx, 'from' => $from, 'to' => $to, 'points' => $points];
+        return ['fx' => $fx, 'from' => $from, 'to' => $to, 'region' => $kind, 'points' => $points];
+    }
+
+    /**
+     * Refuses a given region before any sound: only one bound, a bound outside REGION_MIN_HZ..REGION_MAX_HZ, or less
+     * than an octave. No bound at all asks for the automatic region and passes.
+     */
+    public static function check(?float $from, ?float $to): void
+    {
+        if (null === $from && null === $to) {
+            return;
+        }
+        if (null === $from || null === $to) {
+            throw new \InvalidArgumentException('A region needs both from and to, or neither for the automatic one.');
+        }
+        foreach ([$from, $to] as $hz) {
+            if (!is_finite($hz) || $hz < self::REGION_MIN_HZ || $hz > self::REGION_MAX_HZ) {
+                throw new \InvalidArgumentException(\sprintf('The region must lie within %.0f to %.0f Hz, got %g to %g Hz.', self::REGION_MIN_HZ, self::REGION_MAX_HZ, $from, $to));
+            }
+        }
+        if ($to / $from < 2) {
+            throw new \InvalidArgumentException(\sprintf('The region must span at least an octave (to at least twice from), got %g to %g Hz.', $from, $to));
+        }
     }
 
     /**

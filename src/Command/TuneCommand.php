@@ -88,6 +88,8 @@ final class TuneCommand extends Command implements SignalableCommandInterface
             ->addOption('target', null, InputOption::VALUE_REQUIRED, 'start: target curve, flat, tilt:<dB per octave> or file:<path>', 'flat')
             ->addOption('offset', null, InputOption::VALUE_REQUIRED, 'level: dB of the second group against the first', '0')
             ->addOption('runs', null, InputOption::VALUE_REQUIRED, 'align: takes to solve; above 1 the proposal gets a repeatability gate', '1')
+            ->addOption('from', null, InputOption::VALUE_REQUIRED, 'align, phase: lower end of the region in Hz instead of the automatic one around the loudest crossing, with --to; for groups that share a band, such as two subs')
+            ->addOption('to', null, InputOption::VALUE_REQUIRED, 'align, phase: upper end of the region in Hz, with --from; 20 to 20000 Hz, at least an octave above --from')
             ->addOption('group', null, InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'start: a group of outputs as <name>:<outputs>, e.g. low:out1 or high:out2,dsp2:out4 (repeatable)')
             ->addOption('expect', null, InputOption::VALUE_REQUIRED, 'check: the band each output should play, e.g. out1:low,out2:high')
             ->addOption('yes', 'y', InputOption::VALUE_NONE, 'apply: write without asking')
@@ -142,8 +144,8 @@ final class TuneCommand extends Command implements SignalableCommandInterface
                 'gains' => self::gains($tuning, $io),
                 'eq' => self::proposal($tuning->equalise(self::group($args), $progress), 'eq', $io),
                 'level' => self::proposal($tuning->level(...self::pair($args), offsetDb: self::number($input, 'offset'), progress: $progress), 'level', $io),
-                'align' => self::proposal($tuning->align(...self::pair($args), progress: $progress, runs: self::whole($input, 'runs')), 'align', $io),
-                'phase' => self::proposal($tuning->phase(...self::pair($args), progress: $progress), 'phase', $io),
+                'align' => self::proposal($tuning->align(...self::pair($args), progress: $progress, runs: self::whole($input, 'runs'), from: self::hz($input, 'from'), to: self::hz($input, 'to')), 'align', $io),
+                'phase' => self::proposal($tuning->phase(...self::pair($args), progress: $progress, from: self::hz($input, 'from'), to: self::hz($input, 'to')), 'phase', $io),
                 'system' => self::proposal($tuning->system($progress), 'system', $io),
                 'edit' => self::edit($tuning, $args, $io),
                 'apply' => self::apply($tuning, $args, $input, $io),
@@ -831,6 +833,19 @@ final class TuneCommand extends Command implements SignalableCommandInterface
         }
 
         return (float) $value;
+    }
+
+    /**
+     * An optional frequency in Hz, null when not given; the range is Align::check()'s.
+     */
+    private static function hz(InputInterface $input, string $option): ?float
+    {
+        $value = self::optional($input, $option);
+        if (null !== $value && !is_numeric($value)) {
+            throw new \InvalidArgumentException(\sprintf('--%s must be a frequency in Hz.', $option));
+        }
+
+        return null === $value ? null : (float) $value;
     }
 
     private static function integer(InputInterface $input, string $option): int

@@ -16,7 +16,8 @@ use App\Protocol\Scale;
  * Matching crossover types come first, because the HPF and LPF types set most of the phase there, so differing
  * ones get a warning. The search tries an Allpass1 (frequency) and an Allpass2 (frequency and Q) on either group,
  * two octaves around the crossing on a coarse grid, then refines the best in single device steps. The loss is the
- * sum loss of Align. An allpass that gains less than MIN_GAIN_DB is not proposed.
+ * sum loss of Align. An allpass that gains less than MIN_GAIN_DB is not proposed. With a region given as from and
+ * to (see Align::region()) the frequency search and its refinement stay inside that region, and the loss covers it.
  *
  * The allpass replaces whatever its band holds, so the search and the prediction run on the measurement with that
  * band taken out. A peak or shelf there gets a warning, a pass filter refuses the step.
@@ -34,10 +35,11 @@ final class PhaseMatch
      * @param non-empty-list<int>  $groupA output channel indices
      * @param non-empty-list<int>  $groupB
      * @param int                  $band   PEQ band index 0..6 for the allpass
+     * @param float|null           $from   region in Hz instead of the automatic one, with $to
      *
-     * @return array{side: 'a'|'b'|null, type: int, freq: int, q: int, fx: float, from: float, to: float, lossBefore: float, lossAfter: float, after: array<string, mixed>, warnings: list<string>, predicted: ComplexResponse}
+     * @return array{side: 'a'|'b'|null, type: int, freq: int, q: int, fx: float, from: float, to: float, region: 'auto'|'manual', lossBefore: float, lossAfter: float, after: array<string, mixed>, warnings: list<string>, predicted: ComplexResponse}
      */
-    public static function propose(ComplexResponse $a, ComplexResponse $b, array $state, array $groupA, array $groupB, int $band, int $rate = 48000): array
+    public static function propose(ComplexResponse $a, ComplexResponse $b, array $state, array $groupA, array $groupB, int $band, int $rate = 48000, ?float $from = null, ?float $to = null): array
     {
         foreach ([...$groupA, ...$groupB] as $channel) {
             $current = $state['outputs'][$channel - 8]['peq'][$band];
@@ -51,9 +53,18 @@ final class PhaseMatch
             'a' => Equalise::bands($state['outputs'][$groupA[0] - 8], [$band]),
             'b' => Equalise::bands($state['outputs'][$groupB[0] - 8], [$band]),
         ];
-        ['fx' => $fx, 'from' => $from, 'to' => $to, 'points' => $points] = Align::region($a, $b, $rate);
+        ['fx' => $fx, 'from' => $from, 'to' => $to, 'region' => $region, 'points' => $points] = Align::region($a, $b, $rate, $from, $to);
         $before = Align::loss($points, 1, 0.0);
-        $centre = Scale::hzToIndex($fx);
+        if ('auto' === $region) {
+            $centre = Scale::hzToIndex($fx);
+            [$low, $high, $lowest, $highest] = [max(0, $centre - 60), min(Scale::FREQ_STEPS, $centre + 60), 0, Scale::FREQ_STEPS];
+        } else {
+            // The device steps whose frequency lies inside the given region; it spans an octave, 30 steps
+            [$low, $high] = [Scale::hzToIndex($from), Scale::hzToIndex($to)];
+            $low += Scale::indexToHz($low) < $from ? 1 : 0;
+            $high -= Scale::indexToHz($high) > $to ? 1 : 0;
+            [$lowest, $highest] = [$low, $high];
+        }
         $every = max(1, intdiv(\count($points), self::SEARCH_POINTS));
 
         $best = null;
@@ -62,7 +73,7 @@ final class PhaseMatch
             $free[$side] = self::without($points, $side, $current[$side], $rate);
             $coarse = array_values(array_filter($free[$side], static fn (int $i): bool => 0 === $i % $every, \ARRAY_FILTER_USE_KEY));
             foreach ([self::ALLPASS1, self::ALLPASS2] as $type) {
-                for ($freq = max(0, $centre - 60); $freq <= min(Scale::FREQ_STEPS, $centre + 60); $freq += 4) {
+                for ($freq = $low; $freq <= $high; $freq += 4) {
                     foreach (self::ALLPASS1 === $type ? [0] : range(0, Scale::Q_STEPS, 10) as $q) {
                         $loss = self::loss($coarse, $side, $type, $freq, $q, $rate);
                         if (null === $best || $loss < $best[0]) {
@@ -83,7 +94,7 @@ final class PhaseMatch
                     continue;
                 }
                 [$f, $g] = [$freq + $df, $q + $dq];
-                if ($f < 0 || $f > Scale::FREQ_STEPS || $g < 0 || $g > Scale::Q_STEPS) {
+                if ($f < $lowest || $f > $highest || $g < 0 || $g > Scale::Q_STEPS) {
                     continue;
                 }
                 $loss = self::loss($free[$side], $side, $type, $f, $g, $rate);
@@ -122,6 +133,7 @@ final class PhaseMatch
             'fx' => $fx,
             'from' => $from,
             'to' => $to,
+            'region' => $region,
             'lossBefore' => $before,
             'lossAfter' => [] === $changes ? $before : $after,
             'after' => $changes,

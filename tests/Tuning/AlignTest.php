@@ -97,6 +97,62 @@ final class AlignTest extends TestCase
         }
     }
 
+    public function testAGivenRegionReplacesTheLoudestCrossing(): void
+    {
+        // Ways crossing at 200 Hz, as two subs whose loudest crossing lies above the band they share
+        $low = ComplexResponseTest::of(new Crossover(10, 200.0, false));
+        $high = ComplexResponseTest::of(new Crossover(10, 200.0, true))->delayed(30.0);
+
+        $auto = Align::solve($low, $high, 0.0);
+        self::assertSame('auto', $auto['region']);
+        self::assertEqualsWithDelta(200.0, $auto['fx'], 5.0);
+
+        $given = Align::solve($low, $high, 0.0, from: 40.0, to: 160.0);
+        self::assertSame('manual', $given['region']);
+        self::assertSame([40.0, 160.0], [$given['from'], $given['to']]);
+        self::assertEqualsWithDelta(80.0, $given['fx'], 1e-9);
+        self::assertLessThanOrEqual($given['lossBefore'] + 1e-9, $given['lossAfter']);
+        $region = Align::region($low, $high, from: 40.0, to: 160.0);
+        $hz = array_map(static fn (array $point): float => $point[0] * 48000 / (2 * M_PI), $region['points']);
+        self::assertNotEmpty($hz);
+        self::assertGreaterThanOrEqual(40.0, min($hz));
+        self::assertLessThanOrEqual(160.0, max($hz));
+    }
+
+    public function testRefusesABadRegion(): void
+    {
+        $cases = [
+            [40.0, null, 'needs both from and to'],
+            [null, 160.0, 'needs both from and to'],
+            [10.0, 160.0, 'must lie within 20 to 20000 Hz, got 10 to 160 Hz'],
+            [40.0, 30000.0, 'must lie within 20 to 20000 Hz'],
+            [NAN, 160.0, 'must lie within 20 to 20000 Hz'],
+            [40.0, 70.0, 'at least an octave'],
+            [160.0, 40.0, 'at least an octave'],
+        ];
+        foreach ($cases as [$from, $to, $message]) {
+            try {
+                Align::check($from, $to);
+                self::fail(\sprintf('accepted %s to %s', var_export($from, true), var_export($to, true)));
+            } catch (\InvalidArgumentException $e) {
+                self::assertStringContainsString($message, $e->getMessage());
+            }
+        }
+        Align::check(null, null);
+        Align::check(20.0, 40.0);
+        $this->addToAssertionCount(2);
+    }
+
+    public function testNamesAGivenRegionWithoutCoherentPoints(): void
+    {
+        $low = ComplexResponseTest::of(new Crossover(10, 1000.0, false));
+        $deaf = new ComplexResponse($low->freqs, $low->re, $low->im, array_map(static fn (float $hz): float => $hz < 300.0 ? 0.0 : 1.0, $low->freqs));
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('Too few coherent points in the region from 40 to 160 Hz.');
+        Align::region($deaf, $low, from: 40.0, to: 160.0);
+    }
+
     public function testRefusesWaysThatDoNotCross(): void
     {
         $this->expectException(\RuntimeException::class);

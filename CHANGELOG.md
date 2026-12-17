@@ -25,6 +25,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - TODO: the second review's multi-mic wizard findings, three takes by default in every recording path, measurement settings per run and permanent with longer and walking windows, and an `AGENTS.md` with the project rules.
 - TODO: split `src/Tuning/Tuning.php` into one class per wizard step.
 
+## [1.64.0] - 2026-12-17
+
+### Added
+
+- `tune align` and `tune phase` take `--from=HZ --to=HZ` (API `from`, `to`) as the region instead of the one
+  around the loudest crossing, for groups that share a band such as two subs. The phase allpass stays inside it.
+  Only one bound, a bound outside 20 to 20000 Hz or less than an octave is refused before any sound.
+- Align and phase proposals and takes record `from`, `to` and `region` (`manual` or `auto`); the phase take saves
+  its match under `phase`, and both summaries name the region.
+- `docs/event-runbook.md`: the sub groups get `--from=40 --to=160` in the event wizard.
+- TODO: the wizard overlap mode for groups sharing a band, and region fields on the Tuning page.
+
 ## [1.63.1] - 2026-12-17
 
 ### Fixed
