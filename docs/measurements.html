@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="docs.css">
 </head>
 <body>
-<nav class="tabs"><a href="home-rig.html">Home rig</a><a href="hall-rig.html">Hall rig</a><a href="routing.html">Routing</a><a href="wiring.html">Wiring</a><a href="home-sessions.html">Home sessions</a><a href="measurements.html" aria-current="page">Measurements</a></nav>
+<nav class="tabs"><a href="home-rig.html">Home rig</a><a href="hall-rig.html">Hall rig</a><a href="routing.html">Routing</a><a href="wiring.html">Wiring</a><a href="home-sessions.html">Home sessions</a><a href="hall-sessions.html">Hall sessions</a><a href="measurements.html" aria-current="page">Measurements</a></nav>
 <section class="band top"><div class="wrap md">
 <h1 id="measurements">Measurements</h1>
 <p>The first measurements with a Behringer UMC1820, two measurement mics and the 8x8's own test tone, taken on
@@ -1891,7 +1891,8 @@ readings go into the session log beside the takes.</p>
 temperature from <code>coretemp</code>, 1-minute load), the ALSA mixer as <code>alsactl store</code> writes it, and what the flags give
 (<code>--amp=&quot;rotel=-10dB tv=25&quot;</code>, <code>--position=&lt;geometry key&gt;</code>, <code>--note=&quot;two people in the room&quot;</code>). The background level
 is the take's silent lead (<code>noise</code>). Fans and temperatures over the take come from the notebook's <code>thermal-log</code>
-journal, which the ddev container cannot read, so export it and merge it into every take of a directory:</p>
+journal, which the ddev container cannot read, so export it and merge it into every take of a directory, <code>measure</code>
+takes included:</p>
 <pre><code class="language-bash">journalctl -u thermal-log -o short-iso --no-pager &gt; var/thermal-log.txt
 ddev exec bin/sdwa5-dsp tune context --dir=var/tuning --thermal=var/thermal-log.txt
 </code></pre>

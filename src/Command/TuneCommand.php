@@ -337,7 +337,7 @@ final class TuneCommand extends Command implements SignalableCommandInterface
     }
 
     /**
-     * Merges the thermal-log samples of each take's time span into its context file.
+     * Merges the thermal-log samples of each take's time span into its context file, for `tune` and `measure` takes.
      */
     private function context(InputInterface $input, SymfonyStyle $io): int
     {
@@ -350,7 +350,8 @@ final class TuneCommand extends Command implements SignalableCommandInterface
         $rows = [];
         foreach (glob($dir.'/*.json') ?: [] as $path) {
             $take = json_decode((string) file_get_contents($path), true);
-            if (!\is_array($take) || !isset($take['shots']) || null === ($window = TakeContext::window($take, $dir))) {
+            $isTake = \is_array($take) && (isset($take['shots']) || isset($take['channels']));
+            if (!$isTake || null === ($window = TakeContext::window($take, $dir))) {
                 continue;
             }
             $samples = TakeContext::thermal($journal, $window['from'], $window['to']);

@@ -24,6 +24,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `tools/hall/test-take-ways.sh`: tests of the repeat names, option guards and set agreement on synthetic takes.
 - TODO: the second review's multi-mic wizard findings, three takes by default in every recording path, measurement settings per run and permanent with longer and walking windows, and an `AGENTS.md` with the project rules.
 
+## [1.62.0] - 2026-12-17
+
+### Added
+
+- Hall sessions tab (`docs/hall-sessions.html`): `session-report` on `measure` takes draws the bench loopbacks, the
+  noise floors, every box per mic with its coherence, the Tecnares side by side per way, box against box, raw
+  against show and the probes against the noise floor, each with the rows of the session's take log. Takes no
+  section claims land in "Other takes".
+- Hall sessions: a caption marks sets without repeats as "Single takes, no scatter band"; each section says
+  whether the notebook's fans ran faster than in any silence take and what that can change, and the section
+  "Notebook fans" lists fan1 and fan2 min–max per take from `<take>.context.json`.
+- `tools/take-fixture.sh` also cuts `measure` takes and copies the take log `context.md`.
+
+### Changed
+
+- `tune context` also merges the thermal-log samples into `measure` takes, timed by the WAV named in `wav`.
+- `tools/take-fixture.sh` skips context files handed over by a glob; they travel with their take.
+
 ## [1.61.1] - 2026-12-17
 
 ### Fixed

@@ -114,9 +114,12 @@ final class RenderDocsCommandTest extends KernelTestCase
         $status = $this->tester('sdwa5-dsp:session-report')->execute(['dirs' => ['tests/fixtures/home-bose', 'tests/fixtures/home-bose-b', 'tests/fixtures/home-laptop-speakers', 'tests/fixtures/home-bose-c', 'tests/fixtures/home-matrix', 'tests/fixtures/home-crossover'], '--out' => $sessions]);
         self::assertSame(Command::SUCCESS, $status);
         $html['home-sessions'] = (string) file_get_contents($sessions);
+        $hall = $this->dir.'/hall-sessions.html';
+        self::assertSame(Command::SUCCESS, $this->tester('sdwa5-dsp:session-report')->execute(['dirs' => ['tests/fixtures/hall-2026-12-16'], '--out' => $hall]));
+        $html['hall-sessions'] = (string) file_get_contents($hall);
 
         foreach ($html as $name => $fresh) {
-            $hint = "docs/$name.html is stale; run bin/console sdwa5-dsp:render-docs and sdwa5-dsp:session-report tests/fixtures/home-bose tests/fixtures/home-bose-b tests/fixtures/home-laptop-speakers tests/fixtures/home-bose-c tests/fixtures/home-matrix tests/fixtures/home-crossover";
+            $hint = "docs/$name.html is stale; run bin/console sdwa5-dsp:render-docs, sdwa5-dsp:session-report tests/fixtures/home-bose tests/fixtures/home-bose-b tests/fixtures/home-laptop-speakers tests/fixtures/home-bose-c tests/fixtures/home-matrix tests/fixtures/home-crossover and sdwa5-dsp:session-report tests/fixtures/hall-2026-12-16";
             self::assertSame((string) file_get_contents(self::docs("$name.html")), $fresh, $hint);
         }
     }
@@ -151,7 +154,7 @@ final class RenderDocsCommandTest extends KernelTestCase
             preg_match_all('/\[([^\]]+)\]\(/', (string) file_get_contents($file), $links);
             foreach ($links[1] as $text) {
                 self::assertDoesNotMatchRegularExpression(
-                    '/^`?(home-rig|hall-rig|wiring|home-sessions|routing|measurements)\.(html|md)`?$/',
+                    '/^`?(home-rig|hall-rig|wiring|home-sessions|hall-sessions|routing|measurements)\.(html|md)`?$/',
                     $text,
                     basename($file).': a link to a tab page carries the tab title, such as [Home rig](home-rig.html)',
                 );

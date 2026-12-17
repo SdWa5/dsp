@@ -196,6 +196,23 @@ final class SessionCharts
     }
 
     /**
+     * Charts one under the other in one SVG, each as high as it was built.
+     */
+    public static function stack(Chart ...$charts): string
+    {
+        $inner = '';
+        $offset = 0;
+        foreach ($charts as $chart) {
+            // Margins are final only after render().
+            $svg = $chart->render();
+            $inner .= \sprintf('<g transform="translate(0 %d)">%s</g>', $offset, self::inner($svg));
+            $offset += (int) round($chart->bottom()) + self::BOTTOM_MARGIN;
+        }
+
+        return \sprintf('<svg xmlns="http://www.w3.org/2000/svg" width="%2$d" height="%3$d" viewBox="0 0 %2$d %3$d">%1$s</svg>', $inner, self::WIDTH, $offset);
+    }
+
+    /**
      * The content of a rendered chart without its root svg element, to nest it without the page's svg rules.
      */
     private static function inner(string $svg): string

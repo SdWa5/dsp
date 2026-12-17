@@ -856,7 +856,8 @@ Every `tune take` stores `<take>.context.json` beside the take: a snapshot befor
 temperature from `coretemp`, 1-minute load), the ALSA mixer as `alsactl store` writes it, and what the flags give
 (`--amp="rotel=-10dB tv=25"`, `--position=<geometry key>`, `--note="two people in the room"`). The background level
 is the take's silent lead (`noise`). Fans and temperatures over the take come from the notebook's `thermal-log`
-journal, which the ddev container cannot read, so export it and merge it into every take of a directory:
+journal, which the ddev container cannot read, so export it and merge it into every take of a directory, `measure`
+takes included:
 
 ```bash
 journalctl -u thermal-log -o short-iso --no-pager > var/thermal-log.txt

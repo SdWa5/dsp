@@ -61,6 +61,8 @@ final class TakeContextTest extends TestCase
         file_put_contents($this->dir.'/a.wav', 'RIFF'.pack('V', 36 + $bytes).'WAVEfmt '.pack('VvvVVvv', 16, 1, 1, 48000, 96000, 2, 16).'data'.pack('V', $bytes).str_repeat("\0", (int) $bytes));
         self::assertEqualsWithDelta(2.5, TakeContext::wavSeconds($this->dir.'/a.wav'), 1e-9);
         self::assertSame(['from' => $to - 3, 'to' => $to, 'length' => 'recording'], TakeContext::window($take, $this->dir));
+        $measure = ['time' => $take['time'], 'wav' => '/home/board/a.wav'];
+        self::assertSame(['from' => $to - 3, 'to' => $to, 'length' => 'recording'], TakeContext::window($measure, $this->dir));
         self::assertNull(TakeContext::window([], $this->dir));
     }
 
