@@ -153,7 +153,7 @@ final class RenderDocsCommandTest extends KernelTestCase
                 self::assertDoesNotMatchRegularExpression(
                     '/^`?(home-rig|hall-rig|wiring|home-sessions|routing|measurements)\.(html|md)`?$/',
                     $text,
-                    basename($file).': a link to a tab page carries the tab title, such as [Rig geometry](home-rig.html)',
+                    basename($file).': a link to a tab page carries the tab title, such as [Home rig](home-rig.html)',
                 );
             }
         }

@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="docs.css">
 </head>
 <body>
-<nav class="tabs"><a href="home-rig.html">Rig geometry</a><a href="hall-rig.html">Hall rig</a><a href="routing.html" aria-current="page">Routing</a><a href="wiring.html">Wiring</a><a href="home-sessions.html">Session plots</a><a href="measurements.html">Measurements</a></nav>
+<nav class="tabs"><a href="home-rig.html">Home rig</a><a href="hall-rig.html">Hall rig</a><a href="routing.html" aria-current="page">Routing</a><a href="wiring.html">Wiring</a><a href="home-sessions.html">Home sessions</a><a href="measurements.html">Measurements</a></nav>
 <section class="band top"><div class="wrap md">
 <h1 id="routing">Routing</h1>
 <p>The signal paths of the rigs this repository measures with, drawn after the
@@ -31,7 +31,7 @@ opens it full size.</p>
 2). The bridge runs on the simulated 8x8. <code>LaptopRig</code> applies each output's filters, polarity, delay and gain by
 <code>Chain::output()</code>, without the compressor, and plays and records through the notebook's sound card
 <code>plughw:CARD=PCH,DEV=0</code>. <code>arecord</code> captures both channels of the Front Mic jack; channel 1 is analysed, and
-channel 2 carries the same capsule. The geometry is on the <a href="home-rig.html">Rig geometry</a> tab.</p>
+channel 2 carries the same capsule. The geometry is on the <a href="home-rig.html">Home rig</a> tab.</p>
 
 <details class="diagram" open="" id="all-devices"><summary>All devices</summary><a href="routing/home-full.svg" target="_blank" rel="noopener"><img src="routing/home-full.svg" alt="Home laptop rig, all devices"></a></details>
 

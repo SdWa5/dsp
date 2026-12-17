@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="docs.css">
 </head>
 <body>
-<nav class="tabs"><a href="home-rig.html">Rig geometry</a><a href="hall-rig.html">Hall rig</a><a href="routing.html">Routing</a><a href="wiring.html">Wiring</a><a href="home-sessions.html">Session plots</a><a href="measurements.html" aria-current="page">Measurements</a></nav>
+<nav class="tabs"><a href="home-rig.html">Home rig</a><a href="hall-rig.html">Hall rig</a><a href="routing.html">Routing</a><a href="wiring.html">Wiring</a><a href="home-sessions.html">Home sessions</a><a href="measurements.html" aria-current="page">Measurements</a></nav>
 <section class="band top"><div class="wrap md">
 <h1 id="measurements">Measurements</h1>
 <p>The first measurements with a Behringer UMC1820, two measurement mics and the 8x8's own test tone, taken on
@@ -1868,7 +1868,7 @@ independent readings. Checks compare two ways to the same length, such as table 
 box front, and fail beyond twice their combined uncertainty; the command then exits 1. The check caught a table
 depth read 30 cm off on 2026-12-08. Any reading that changes, such as a moved box or the mic readings after
 setup, is updated in the file first, and the derived values are taken from the command, not computed by hand.</p>
-<p><a href="home-rig.html">Rig geometry</a> draws the rig to scale as a top view and a side view, with the couch, the carpet,
+<p><a href="home-rig.html">Home rig</a> draws the rig to scale as a top view and a side view, with the couch, the carpet,
 the mic zone and the readings still missing. It is drawn by hand from the fixture, so it is updated together with
 the fixture, and the command's values take precedence when the two disagree. The mic zone comes from a sweep of
 the first reflection over mic positions on the centre line. Between 70 and 110 cm in front of the box fronts and
@@ -1895,7 +1895,7 @@ ddev exec bin/sdwa5-dsp tune context --dir=var/tuning --thermal=var/thermal-log.
 </code></pre>
 <p>A take's span ends at its JSON time stamp and lasts as long as its recording, or 60 s for a fixture without it;
 the samples 10 s around it count. All takes from the first home take of 2026-12-08 on, fixtures included, carry
-it. <a href="home-sessions.html#context">Session plots</a> list each take's fans, peak temperature, load and settings and
+it. <a href="home-sessions.html#context">Home sessions</a> list each take's fans, peak temperature, load and settings and
 mark a take whose fans ran more than 10 % off the median of that day's takes or that throttled. Takes of the tuning wizard
 get only the thermal part, through <code>tune context</code>.</p>
 <h2 id="home-laptop-rig-2026-12-08">Home laptop rig 2026-12-08</h2>
@@ -1910,7 +1910,7 @@ Every take played periodic pink noise from <code>Excitation::pinkPeriod</code> (
 the right box, a high-pass, both LK-24 at frequency index 210 (2520 Hz). Only around the crossover do both boxes
 play, so only there do their delay and polarity decide whether the sum stays flat. The crossover lies inside the
 1 to 8 kHz the headset mic hears.</p>
-<p>The <a href="home-sessions.html#two-way">Fake 2-way chart</a> on Session plots shows both filters and their flat sum, and
+<p>The <a href="home-sessions.html#two-way">Fake 2-way chart</a> on Home sessions shows both filters and their flat sum, and
 each filter and the sum as measured: the mean c1-xo take minus the mean a2-full take, with a ±1 SD band. The
 measured sum compares the c1-xo shot with both outputs to the complex mean of the a2-full solo shots; at 2520 Hz
 it reads +0.1 dB against 0.0 in theory. A zoom chart shows the evaluated range 1 to 8 kHz.</p>
@@ -1922,7 +1922,7 @@ ddev exec vendor/bin/phpunit tests/Tuning/HomeBoseTest.php
 tools/take-fixture.sh tests/fixtures/home-bose var/tuning/a3-cut.json
 </code></pre>
 <p>The derived JSON of all 17 takes is in <code>tests/fixtures/home-bose/</code>, and <code>HomeBoseTest</code> checks it.
-<a href="home-sessions.html">Session plots</a> shows repeatability, the planted cut, arrivals, the fake 2-way filter
+<a href="home-sessions.html">Home sessions</a> shows repeatability, the planted cut, arrivals, the fake 2-way filter
 responses, align solutions, verification by case, microphone coherence and the SNR per octave of every take
 that stores its lead noise (laptop rig from 1.30.0). Align uses the solution computed
 from all FFT bins when the take was recorded or re-analysed. Groups of three or more takes get a 95 % prediction
@@ -2003,7 +2003,7 @@ The crossover cases repeat with the measurement mic.</li>
 <p>Session B tested <code>tune align</code> on the fake 2-way, with planted polarity and delay errors at one mic spot and a
 second spot for the geometry (A4 to A7 of the plan). The takes, the notes and <code>metadata.json</code> of both runs are in
 <code>files/measurements/2026-12-09-home-bose-b/</code>, the gate takes of run 2 as fixtures in <code>tests/fixtures/home-bose-b/</code>
-(<code>p1-align-*</code> at R1, <code>p2-align-*</code> at R2, each with its <code>geometry-&lt;prefix&gt;.json</code>). <a href="home-rig.html">Rig geometry</a>
+(<code>p1-align-*</code> at R1, <code>p2-align-*</code> at R2, each with its <code>geometry-&lt;prefix&gt;.json</code>). <a href="home-rig.html">Home rig</a>
 draws the spots.</p>
 <p>Run 1 (align 1.19.1, P1 88/90/85 cm to Out1/Out2/height) split the gate into two clusters, +8.6 inverted and 0
 normal, and refused the second spot twice. The cause was measured in the takes: the crossing ignored coherence and
