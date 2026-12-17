@@ -449,6 +449,14 @@ also postponed. Any additional form proven to need a connection belongs here.
   `--repeats` (default 3) saving `<name>-r1..-rN`, the agreement check of `take-ways.sh` (within 1 dB where every
   take has γ² ≥ 0.9), a single take only with `--reason`. After the event, it changes the board build.
   ca. 1 Stunde
+- (proposal) **Longer takes by default (owner, 2026-12-17).** `measure` records 10 s after 2 s of settling.
+  Its band levels average the whole recording (`Spectrum(65536)`), so a longer take steadies them: for random
+  noise the level scatter is ca. 4.34/√(B·T) dB, at 25 Hz ca. 0.6 dB for 10 s and 0.4 dB for 20 s (theory, not
+  measured here). The transfer function stops at `TransferFunction::MAX_SEGMENTS` = 32 windows of 16384 samples
+  at half overlap, ca. 5.6 s, so it gains nothing. To do: `--seconds` default 20, the transfer over every
+  segment of the take, wizard shots to match; check the analysis time on the VIM3. The weak coherence of the hall
+  subs at 20–31 Hz (γ² 0.26–0.71 at F1 in `skram-1`) points at the 0.34 s window instead, which
+  `feature/multi-time-window` addresses. ca. 25 Minuten
 - (proposal) **`AGENTS.md` with the project rules (hall session, 2026-12-17).** Three repeats per take, capture
   all context, never discard data, `/usr/sbin` paths and the pro-grade goal live only in Claude's project memory,
   which a session started in another folder and Codex never load. To do: an `AGENTS.md` with them and a
