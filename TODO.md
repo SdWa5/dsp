@@ -173,7 +173,6 @@ table is [Professional baseline](docs/automation.md#professional-baseline). Stil
 - (proposal) Multi-time-window: per band a window length that falls with frequency, long at low and short at high
   frequencies (ca. 2 Stunden)
 - (proposal) Live impulse response and ETC view from the averaged cross spectrum (ca. 1 Stunde 30 Minuten)
-- (proposal) Spectrograph: the RTA over time (ca. 1 Stunde 30 Minuten)
 - (proposal) Coherence blanking: hide the magnitude where coherence is below a set threshold (ca. 30 Minuten)
 - (proposal) Fractional delay: parabolic interpolation of the correlation peak; whole samples leave up to 37.5°
   phase error at 10 kHz (ca. 30 Minuten)
