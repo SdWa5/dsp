@@ -2,11 +2,17 @@
 # Hall takes of one box on the VIM3 board: a probe of the horn way, the takes of each way alone and the full box,
 # with the DCX2496 mute writes in between, or one take without DCX writes (--single).
 #
-#   default        takes <name>-hf (low way muted), <name>-lf (high way muted) and <name> (links state) at -20;
-#                  refused until <name>-hf-probe.json exists, and the DCX ends in the links state
-#   --probe-only   mutes the low way and takes <name>-hf-probe at -30; the DCX stays with the low way muted
-#   --single       takes <name> at -20 without DCX writes, as the Flexy and SKRAM takes
+#   default        takes the sets <name>-hf (low way muted), <name>-lf (high way muted) and <name> (links state)
+#                  at -20; refused until <name>-hf-probe.json exists, and the DCX ends in the links state
+#   --probe-only   mutes the low way and takes <name>-hf-probe at -30, once; the DCX stays with the low way muted
+#   --single       takes the set <name> at -20 without DCX writes, as the Flexy and SKRAM takes
 # <output> is an 8x8 output list for `measure` (out5, out5,out6), or "all" for every output as set (stack takes).
+#
+# Repeats: every set is --repeats takes in a row (default 3), saved as <set>-r1 … <set>-rN, so each DCX mute
+# write happens once per way. --repeats 1 needs --reason, which goes into the log. After each set the takes are
+# compared per input (the reference input left out): the largest dB spread of the transfer over the bands where
+# every take has coherence (gamma^2) >= 0.9, then "set accepted" (<= 1.0 dB) or "set NOT accepted: repeat". A set
+# that is not accepted stays on disk and the run goes on; repeat it under a new name.
 #
 # Guards before anything plays, each a STOP: no take name exists yet, no tuning session is open, the 8x8 dump
 # equals $NAMED_8X8, and the DCX is in the links state or differs from it only by the low way muted (read from
@@ -17,8 +23,10 @@
 # Runs on the board, from the notebook (the whole script is read before anything starts):
 #   ssh -i ~/.ssh/id_ed25519_vim3 khadas@10.42.0.69 'bash -s' -- <args> < tools/hall/take-ways.sh
 #
-# Usage: take-ways.sh <name> <output> [--probe-only|--single] [--channels=1,2,3,6] [--low=out1] [--high=out2]
-#                     [-- <further measure options, e.g. --cal=2:files/calibration/match-in2.txt>]
+# Usage: take-ways.sh <name> <output> [--probe-only|--single] [--repeats=3] [--reason=TEXT] [--channels=1,2,3,6]
+#                     [--low=out1] [--high=out2] [-- <further measure options, e.g. --cal=2:files/calibration/match-in2.txt>]
+# ssh joins the arguments into one remote command line, so a reason with spaces needs inner quotes:
+#   --repeats=1 --reason="'board time for one take only'"
 # Env:   BOARD_DIR   checkout on the board (default /srv/sdwa5-dsp)
 #        TAKE_DIR    take directory below it (default files/measurements/2026-12-16-egitlweg-6-hall)
 #        NAMED_8X8   8x8 dump the board must hold (default $TAKE_DIR/8x8-named.bin)
@@ -27,7 +35,7 @@
 set -uo pipefail
 
 usage() {
-    echo "Usage: take-ways.sh <name> <output> [--probe-only|--single] [--channels=LIST] [--low=outN] [--high=outN] [-- <measure options>]" >&2
+    echo "Usage: take-ways.sh <name> <output> [--probe-only|--single] [--repeats=N] [--reason=TEXT] [--channels=LIST] [--low=outN] [--high=outN] [-- <measure options>]" >&2
     exit 2
 }
 
@@ -43,12 +51,28 @@ mode=takes
 channels=1,2,3,6
 low_way=out1
 high_way=out2
+repeats=3
+reason=
 measure_options=()
+rejected_sets=()
 
 while [ "$#" -gt 0 ]; do
     case "$1" in
         --probe-only) mode=probe ;;
         --single) mode=single ;;
+        --repeats=*) repeats=${1#--repeats=} ;;
+        --reason=*) reason=${1#--reason=} ;;
+        --repeats | --reason)
+            if [ "$#" -lt 2 ]; then
+                usage
+            fi
+            if [ "$1" = --repeats ]; then
+                repeats=$2
+            else
+                reason=$2
+            fi
+            shift
+            ;;
         --channels=*) channels=${1#--channels=} ;;
         --low=*) low_way=${1#--low=} ;;
         --high=*) high_way=${1#--high=} ;;
@@ -80,6 +104,14 @@ if [ "$output" = all ]; then
 fi
 if ! [[ $low_way =~ ^out[1-6]$ && $high_way =~ ^out[1-6]$ && $low_way != "$high_way" ]]; then
     echo "STOP: --low and --high must be two different DCX outputs out1 … out6" >&2
+    exit 1
+fi
+if ! [[ $repeats =~ ^[1-9][0-9]*$ ]]; then
+    echo "STOP: --repeats must be a whole number of at least 1: $repeats" >&2
+    exit 1
+fi
+if [ "$repeats" -eq 1 ] && [ "$mode" != probe ] && [ -z "$reason" ]; then
+    echo "STOP: --repeats=1 needs --reason=TEXT, every set takes at least 3 repeats otherwise" >&2
     exit 1
 fi
 if ! [[ $channels =~ ^[0-9]+(,[0-9]+)*$ ]]; then
@@ -216,10 +248,107 @@ measure() {
     check_8x8 "after-$save"
 }
 
+# Reads the takes of one set (slurped) and prints one line per input, then the verdict; see the header.
+# shellcheck disable=SC2016 # jq variables, not shell ones
+agreement_jq='
+    . as $set
+    | length as $count
+    | ($set[0].reference_input | tostring) as $reference
+    | [ $set[0].channels | keys[] | select(. != $reference) ]
+    | map(
+        . as $input
+        | [ $set[] | .channels[$input].transfer.bands // [] ] as $runs
+        | [ $runs[0][].label as $label
+            | [ $runs[] | (map(select(.label == $label)) | .[0]) // {} ] as $row
+            | select(all($row[]; (.coherence // 0) >= 0.9 and .db != null))
+            | { label: $label, spread: (([$row[].db] | max) - ([$row[].db] | min)) } ] as $bands
+        | if ($bands | length) == 0 then
+            { ok: false, text: "in\($input): no band with gamma^2 >= 0.9 in all \($count) takes" }
+          else
+            ($bands | max_by(.spread)) as $worst
+            | ($worst.spread * 100 | round / 100) as $spread
+            | { ok: ($spread <= 1.0),
+                text: "in\($input): max \($spread) dB at \($worst.label) over \($bands | length) bands with gamma^2 >= 0.9" }
+          end
+      )
+    | if length == 0 then
+        "  no input to compare", "set NOT accepted: repeat"
+      else
+        (.[] | "  " + .text),
+        (if all(.[]; .ok) then "set accepted" else "set NOT accepted: repeat" end)
+      end
+'
+
+json_read() {
+    sudo -u sdwa5-dsp jq "$@"
+}
+
+# agreement <set> <take>...: compares the takes of one set and remembers a set that is not accepted
+agreement() {
+    local set=$1
+    shift
+    local files=()
+    local take
+    local result
+
+    echo "=== agreement of $set: $* ==="
+    if [ "$#" -lt 2 ]; then
+        echo "one take, not compared; reason: $reason"
+        return
+    fi
+    for take in "$@"; do
+        files+=("$take_dir/$take.json")
+    done
+    if ! result=$(json_read --slurp --raw-output "$agreement_jq" "${files[@]}"); then
+        result="set NOT accepted: repeat (the takes could not be compared)"
+    fi
+    echo "$result"
+    if [ "$(tail -n 1 <<< "$result")" != "set accepted" ]; then
+        rejected_sets+=("$set")
+    fi
+}
+
+# repeat_names <set>...: <set>-r1 … <set>-rN of each set, one per line
+repeat_names() {
+    local set
+    local index
+
+    for set in "$@"; do
+        for ((index = 1; index <= repeats; index++)); do
+            echo "$set-r$index"
+        done
+    done
+}
+
+# take_set <set> <trim>: the repeats of one set in a row, then their agreement
+take_set() {
+    local set=$1
+    local trim=$2
+    local takes
+    local take
+
+    mapfile -t takes < <(repeat_names "$set")
+    for take in "${takes[@]}"; do
+        measure "$take" "$trim"
+    done
+    agreement "$set" "${takes[@]}"
+}
+
+verdicts() {
+    if [ "${#rejected_sets[@]}" -eq 0 ]; then
+        echo "all sets accepted"
+        return
+    fi
+    echo "sets NOT accepted, repeat them under a new name: ${rejected_sets[*]}"
+}
+
 guards() {
     local save
 
     echo "=== $name: $mode on $output, channels $channels, $(utc) UTC ==="
+    if [ "$mode" != probe ]; then
+        echo "repeats per set: $repeats${reason:+; reason: $reason}"
+    fi
     for save in "$@"; do
         if sudo test -e "$take_dir/$save.json"; then
             echo "STOP: $take_dir/$save.json exists, nothing played"
@@ -283,7 +412,9 @@ run_takes() {
         echo "STOP: no $name-hf-probe.json, run --probe-only first"
         exit 1
     fi
-    guards "$name-hf" "$name-lf" "$name"
+    local takes
+    mapfile -t takes < <(repeat_names "$name-hf" "$name-lf" "$name")
+    guards "${takes[@]}"
     dcx_start "$name-takes"
     if [ "$dcx_from" = links ]; then
         echo "=== DCX: $low_way muted ==="
@@ -292,12 +423,12 @@ run_takes() {
         console dcx state --save="$take_dir/dcx-$name-hf.json" > /dev/null
     fi
     require_mutes "$take_dir/dcx-$name-hf.json" true false
-    measure "$name-hf" "$take_trim"
+    take_set "$name-hf" "$take_trim"
 
     echo "=== DCX: $low_way open, $high_way muted ==="
     dcx_write "$name-lf" "$low_way.mute=off" "$high_way.mute=on"
     require_mutes "$take_dir/dcx-$name-lf.json" false true
-    measure "$name-lf" "$take_trim"
+    take_set "$name-lf" "$take_trim"
 
     echo "=== DCX: $high_way open, back to the links state ==="
     dcx_write "$name-full" "$high_way.mute=off"
@@ -308,16 +439,20 @@ run_takes() {
         exit 1
     fi
     echo "DCX equals the links state ${full_sha:0:8}"
-    measure "$name" "$take_trim"
+    take_set "$name" "$take_trim"
     echo "=== takes done $(utc) UTC ==="
+    verdicts
 }
 
 run_single() {
-    guards "$name"
+    local takes
+    mapfile -t takes < <(repeat_names "$name")
+    guards "${takes[@]}"
     console dcx state --save="$take_dir/dcx-before-$name.json" > /dev/null
     echo "DCX sha256 $(state_sha "$take_dir/dcx-before-$name.json"), links $(state_sha "$links_dcx" 2> /dev/null) (not written)"
-    measure "$name" "$take_trim"
+    take_set "$name" "$take_trim"
     echo "=== single done $(utc) UTC ==="
+    verdicts
 }
 
 run() {
@@ -344,5 +479,10 @@ main() {
     tail -c +"$((start + 1))" "$log"
     exit "$status"
 }
+
+# Sourced, as by the agreement test of the README: definitions only, nothing runs.
+if (return 0 2> /dev/null); then
+    return 0
+fi
 
 main

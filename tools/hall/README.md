@@ -8,7 +8,8 @@ docstring holds its full usage, options and environment.
 | Script | Does |
 |---|---|
 | `countdown.sh start\|end` | On the notebook: 30 s of chimes to leave the hall before a take; two chimes after it |
-| `take-ways.sh <name> <output> [--probe-only\|--single] [--channels=1,2,3,6] [--low=out1] [--high=out2] [-- <measure options>]` | On the board: the horn-way probe at −30, the way takes `<name>-hf`, `<name>-lf` and `<name>` at −20 with guarded DCX mute writes, or one take (`--single`); `all` as output plays every output as set |
+| `take-ways.sh <name> <output> [--probe-only\|--single] [--repeats=3] [--reason=TEXT] [--channels=1,2,3,6] [--low=out1] [--high=out2] [-- <measure options>]` | On the board: the horn-way probe at −30, the way sets `<name>-hf`, `<name>-lf` and `<name>` at −20 with guarded DCX mute writes, or one set (`--single`); `all` as output plays every output as set; every set is `--repeats` takes `<set>-r1 … -rN`, checked for agreement |
+| `test-take-ways.sh` | On the notebook: tests of the repeat names, option guards and set agreement of `take-ways.sh` on synthetic takes |
 | `sync-takes.sh <pattern>` | On the notebook: copies the board's missing takes matching a `grep -E` pattern, then compares sha256 on both sides |
 | `analyse_take.py <take.wav>` | Level over time, crackle, correlation and coherence per input |
 | `band_snr.py <take.wav> <silence.wav>` | Third-octave band SNR per mic against a silence take |
@@ -34,6 +35,12 @@ tools/hall/countdown.sh start && board tec-4 out5 $cal; tools/hall/countdown.sh 
 tools/hall/countdown.sh start && board stack-raw all --single $cal; tools/hall/countdown.sh end
 tools/hall/sync-takes.sh '^(tec-4|stack-raw)'
 ```
+
+Every set is three takes in a row under the same settings (`--repeats`, default 3; `--repeats=1` only with
+`--reason`, which the log keeps, quoted twice through ssh as `--reason="'text'"`). The probe stays one take. After
+each set the script prints per input the largest dB spread of the transfer over the bands where every take has
+coherence γ² ≥ 0.9, then `set accepted` (≤ 1.0 dB) or `set NOT accepted: repeat`, and at the end the sets to repeat
+under a new name. Nothing is deleted or overwritten; an existing take name stops the run before anything plays.
 
 Left out on purpose: the clipboard helpers `clip-*.sh` (workstation tooling, not this repository) and the one-off
 generators whose output is committed and edited by hand since (the Flexy renames, the Wiring drawings).
