@@ -16,7 +16,11 @@
  *
  * Usage: pop-capture.php <output> [--trim=-30] [--tone=3] [--gap=1.5] [--fade=0] [--save=NAME]
  *                        [--dir=files/measurements/2026-12-16-egitlweg-6-hall] [--channels=1,2,3,6]
- *                        [--reference-output=out7] [--device=plughw:CARD=UMC1820,DEV=0]
+ *                        [--reference-output=out7] [--device=plughw:CARD=UMC1820,DEV=0] [--as-measure=1]
+ *
+ * --as-measure=1 plays through Playback::run with the tone and Solo::fade() exactly as `measure` does (setup, floor
+ * and tone in one write, fade in, settle, record, fade out, then tone off, restore and the gains in one write), so a
+ * pop of that sequence shows; tone off is marked where the fade out ends, estimated from the recording's end.
  */
 
 declare(strict_types=1);
@@ -48,6 +52,7 @@ function arguments(array $argv): array
         'tone' => '3',
         'gap' => '1.5',
         'fade' => '0',
+        'as-measure' => '0',
         'save' => '',
         'dir' => 'files/measurements/2026-12-16-egitlweg-6-hall',
         'channels' => '1,2,3,6',
@@ -176,7 +181,8 @@ $mark = static function (string $name) use (&$events, $zero): void {
     $events[$name] = round(microtime(true) - $zero, 3);
 };
 
-$playback = new Playback($bridge);
+$asMeasure = '1' === $options['as-measure'];
+$playback = new Playback($bridge, quiet: $asMeasure ? Playback::QUIET : 0.0);
 $ramp = static function (float $from, float $to) use ($playback, $output, $fade): void {
     $steps = max(2, (int) round($fade / FADE_STEP_SECONDS));
     for ($step = 1; $step <= $steps; ++$step) {
@@ -191,37 +197,51 @@ $ramp = static function (float $from, float $to) use ($playback, $output, $fade)
 };
 
 usleep((int) (PRE_ROLL * 1e6));
-$mark('setup');
-$playback->run($solo->setup, $solo->original, $solo->original, $solo->restore, 0.0, static function () use (
-    $playback, $tone, $solo, $output, $gap, $toneSeconds, $fade, $targetDb, $ramp, $mark
-): bool {
-    $mark('setup done');
-    if ($fade > 0.0) {
-        $playback->apply([Commands::gain($output, Scale::dbToGain(FADE_FLOOR_DB))], 0.0);
-        $mark('gain to floor');
-    }
-    usleep((int) ($gap * 1e6));
-    $mark('tone on');
-    $playback->apply([$tone->frame()], 0.0);
-    if ($fade > 0.0) {
-        $mark('fade in');
-        $ramp(FADE_FLOOR_DB, $targetDb);
-        $mark('fade in done');
-    }
-    usleep((int) ($toneSeconds * 1e6));
-    if ($fade > 0.0) {
-        $mark('fade out');
-        $ramp($targetDb, FADE_FLOOR_DB);
-        $mark('fade out done');
-    }
-    $mark('tone off');
-    $playback->apply([$solo->original->frame()], 0.0);
-    usleep((int) ($gap * 1e6));
-    $mark('restore');
+if ($asMeasure) {
+    $mark('setup');
+    $events['tone on'] = $events['setup'];
+    $playback->run($solo->setup, $tone, $solo->original, $solo->restore, 0.5, static function () use ($toneSeconds, $mark): bool {
+        $mark('recording');
+        usleep((int) ($toneSeconds * 1e6));
+        $mark('recording end');
 
-    return true;
-});
-$mark('restore done');
+        return true;
+    }, $solo->fade($fade));
+    $events['tone off'] = round($events['recording end'] + $fade, 3);
+    $mark('restore');
+} else {
+    $mark('setup');
+    $playback->run($solo->setup, $solo->original, $solo->original, $solo->restore, 0.0, static function () use (
+        $playback, $tone, $solo, $output, $gap, $toneSeconds, $fade, $targetDb, $ramp, $mark
+    ): bool {
+        $mark('setup done');
+        if ($fade > 0.0) {
+            $playback->apply([Commands::gain($output, Scale::dbToGain(FADE_FLOOR_DB))], 0.0);
+            $mark('gain to floor');
+        }
+        usleep((int) ($gap * 1e6));
+        $mark('tone on');
+        $playback->apply([$tone->frame()], 0.0);
+        if ($fade > 0.0) {
+            $mark('fade in');
+            $ramp(FADE_FLOOR_DB, $targetDb);
+            $mark('fade in done');
+        }
+        usleep((int) ($toneSeconds * 1e6));
+        if ($fade > 0.0) {
+            $mark('fade out');
+            $ramp($targetDb, FADE_FLOOR_DB);
+            $mark('fade out done');
+        }
+        $mark('tone off');
+        $playback->apply([$solo->original->frame()], 0.0);
+        usleep((int) ($gap * 1e6));
+        $mark('restore');
+
+        return true;
+    });
+    $mark('restore done');
+}
 $process->wait();
 $recorder->check($process);
 
@@ -230,6 +250,7 @@ file_put_contents($eventsFile, json_encode([
     'trim' => $trim,
     'target_db' => $targetDb,
     'fade' => $fade,
+    'as_measure' => $asMeasure,
     'tone' => $toneSeconds,
     'gap' => $gap,
     'channels' => $channels,
@@ -242,7 +263,9 @@ foreach ($channels as $channel) {
     $recording = WavReader::read($wav, $channel);
     $peaks = blockPeaks($recording['samples'], $recording['rate']);
     $floor = percentile(between($peaks, 0.3, $events['setup'] - 0.1), 0.99);
-    $steady = percentile(between($peaks, $events['tone on'] + ($fade > 0.0 ? 2 * $fade : 0.0) + 0.5, $events['tone off'] - 0.2 - $fade), 0.99);
+    $steady = $asMeasure
+        ? percentile(between($peaks, $events['recording'], $events['recording end']), 0.99)
+        : percentile(between($peaks, $events['tone on'] + ($fade > 0.0 ? 2 * $fade : 0.0) + 0.5, $events['tone off'] - 0.2 - $fade), 0.99);
     $row = ['ch' => $channel, 'floor' => db($floor), 'steady' => db($steady)];
     foreach (['setup', 'tone on', 'tone off', 'restore'] as $event) {
         $window = between($peaks, $events[$event] - 0.05, $events[$event] + 0.5);

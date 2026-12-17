@@ -45,7 +45,7 @@ final class AutoEq
         private readonly RecorderFactory $recorders = new RecorderFactory(),
         ?Interrupt $interrupt = null,
     ) {
-        $this->playback = new Playback($bridge, interrupt: $interrupt);
+        $this->playback = new Playback($bridge, interrupt: $interrupt, quiet: Playback::QUIET);
     }
 
     public function directory(): string

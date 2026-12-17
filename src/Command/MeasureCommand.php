@@ -277,7 +277,7 @@ final class MeasureCommand extends Command implements SignalableCommandInterface
         }
         $recorder = $this->recorders->create($plan['device'], max($channels), $channels);
         $io->writeln(\sprintf('Recording %d s from %s…', $plan['seconds'], $plan['device']));
-        (new Playback($bridge, interrupt: $this->interrupt))->run($solo->setup, $tone, $solo->original, $solo->restore, $plan['settle'], static fn (): string => $recorder->record($plan['seconds'], $wav), $solo->fade($plan['fade']));
+        (new Playback($bridge, interrupt: $this->interrupt, quiet: Playback::QUIET))->run($solo->setup, $tone, $solo->original, $solo->restore, $plan['settle'], static fn (): string => $recorder->record($plan['seconds'], $wav), $solo->fade($plan['fade']));
 
         return [
             'time' => date(\DATE_ATOM),

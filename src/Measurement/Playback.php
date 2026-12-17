@@ -32,6 +32,14 @@ final class Playback
 {
     private const SLICE = 0.1;
 
+    /**
+     * Seconds between the setup and the tone for callers that play through speakers. With the tone in the same
+     * write as the mutes, outputs about to be muted still played it: in the hall on 2026-12-17 a measure of Out3
+     * started with a full-band burst ca. 30 ms long, 29 dB over the room floor and 35 dB above 1 kHz, where the
+     * faded sub alone has nothing. With the setup 1.5 s ahead of the tone the start was clean.
+     */
+    public const QUIET = 0.2;
+
     private bool $locked = false;
 
     public function __construct(
@@ -39,13 +47,15 @@ final class Playback
         private readonly float $drainTimeout = 15.0,
         private readonly float $reconnectTimeout = 30.0,
         private readonly ?Interrupt $interrupt = null,
+        private readonly float $quiet = 0.0,
     ) {
     }
 
     /**
      * @template T
      *
-     * @param list<Frame>   $setup    written before the tone
+     * @param list<Frame>   $setup    written before the tone; with a quiet time in a write of its own, that long
+     *                                ahead of the tone
      * @param TestTone      $tone     played for the recording
      * @param TestTone      $original switched back to afterwards
      * @param list<Frame>   $restore  written after the tone is back
@@ -75,7 +85,15 @@ final class Playback
                         $this->bridge->request('unride', ['channel' => $rider['channel'] ?? -1]);
                     }
                     $this->checkInterrupt();
-                    $this->write(array_map(self::hex(...), [...$setup, ...($fade->floor ?? []), $tone->frame()]));
+                    $start = [...$setup, ...($fade->floor ?? [])];
+                    if ($this->quiet > 0.0 && [] !== $start) {
+                        // The mutes and the fade's floor hold on the device before the tone starts, see QUIET
+                        $this->write(array_map(self::hex(...), $start));
+                        $this->drain(true);
+                        $this->settle($this->quiet);
+                        $start = [];
+                    }
+                    $this->write(array_map(self::hex(...), [...$start, $tone->frame()]));
                     $this->drain(true);
                     $this->steps($fade->up ?? [], $fade->step ?? 0.0);
                     $this->settle($settle);

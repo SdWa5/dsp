@@ -192,6 +192,28 @@ final class PlaybackTest extends TestCase
         self::assertSame([...$up, [$gain(-40.0)], [$gain(-60.0)], [...self::restoreFrames(), $gain(0.0)]], self::writes($bridge));
     }
 
+    public function testWithAQuietTimeTheToneStartsInAWriteAfterTheSetupAndTheFloor(): void
+    {
+        $bridge = $this->scripted([[]]);
+        $fade = new Fade([Commands::gain(10, Scale::dbToGain(-60.0))], [], [], [Commands::gain(10, Scale::dbToGain(0.0))], 0.0);
+        $seen = null;
+
+        $began = microtime(true);
+        (new Playback($bridge->client(), quiet: 0.05))->run(
+            [Commands::mute(8, true)], new TestTone(TestTone::PINK), new TestTone(TestTone::ANALOG), [Commands::mute(8, false)], 0.0,
+            static function () use ($bridge, &$seen): void {
+                $seen = self::writes($bridge);
+            },
+            $fade,
+        );
+
+        self::assertSame([
+            [Playback::hex(Commands::mute(8, true)), Playback::hex(Commands::gain(10, Scale::dbToGain(-60.0)))],
+            [Playback::hex(Commands::testTone(TestTone::PINK, 0))],
+        ], $seen);
+        self::assertGreaterThanOrEqual(0.05, microtime(true) - $began);
+    }
+
     public function testAFailedRecordingRestoresAndRethrows(): void
     {
         $client = $this->demo();
