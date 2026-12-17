@@ -16,7 +16,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `tools/hall/test-take-ways.sh`: tests of the repeat names, option guards and set agreement on synthetic takes.
-- TODO: three takes by default in every recording path, measurement settings per run and permanent with longer and walking windows, and an `AGENTS.md` with the project rules.
+- TODO: the second review's multi-mic wizard findings, three takes by default in every recording path, measurement settings per run and permanent with longer and walking windows, and an `AGENTS.md` with the project rules.
 
 ## [1.61.1] - 2026-12-17
 

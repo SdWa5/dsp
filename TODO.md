@@ -449,6 +449,23 @@ also postponed. Any additional form proven to need a connection belongs here.
   `--repeats` (default 3) saving `<name>-r1..-rN`, the agreement check of `take-ways.sh` (within 1 dB where every
   take has γ² ≥ 0.9), a single take only with `--reason`. After the event, it changes the board build.
   ca. 1 Stunde
+- (proposal) **Multi-mic wizard: second review findings (Codex, 2026-12-17, on 1.61.1).** Source review, not run;
+  each fix gets a failing test first. ca. 1 Stunde 30 Minuten, estimate `376c7ba4`.
+  - Align: when the first mic hears no arrival on a repeat, `Tuning.php` throws before the refusal handler
+    (`if (null === $solution) {`, line ca. 284), so the earlier align proposal stays applicable (line ca. 536).
+    Clear it on that path too.
+  - Calibration: `Response` holds the first point below the file's range and interpolates holes (lines ca. 68,
+    85), so bands `mic-match` left out at low γ² still get a correction. Carry the valid range into the take and
+    flag or exclude the bands outside it.
+  - Verify passes on silence: bands where every mic reads the floor still enter the offset removal
+    (`Tuning.php` ca. 771–777). Drop bands without a usable mic; below two usable bands the verdict is
+    inconclusive.
+  - Step 7 reopens calibration files per position (`RigFactory.php` ca. 46), so a file overwritten between
+    positions mixes versions in one fit. Snapshot the curves at session start or refuse changed contents.
+  - With `--mic-map` the level proposal hears raw mapped inputs, while verify compares the calibrated three-mic
+    average (`DeviceRig.php` ca. 159, `Tuning.php` ca. 385). Verify in the proposal's capture mode, or refuse.
+  - `Mics.php` ca. 50 builds the band list from the first mic only; a reloaded take whose first mic lacks a
+    band loses it. Use the union.
 - (proposal) **Measurement settings per run and permanent, longer and walking windows (owner, 2026-12-17).**
   Measured on 1.61.1: the wizard on the device rig records 6 s per shot (`RigFactory` reads a rig key `seconds`,
   but neither CLI, API nor browser sets it); `measure` records 10 s (`--seconds`); both analyse the transfer with
