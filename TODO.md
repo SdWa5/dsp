@@ -6,7 +6,12 @@ Krampustek, together with PSL and Innschleife, indoors at Gasthof Gut Staudham n
 comes before it on 2026-12-12, indoors as well (owner, 2026-12-09). Both run on the VIM3.
 
 Review of 2026-12-16 at 1.51.0, read in the code, not run on the rig. The ids (S1, D1 and so on) are those of its report
-`~/.claude/plans/review-sdwa5-dsp-2026-12-16-report.md` on stefan-notebook, which also holds the workarounds.
+`~/.claude/plans/review-sdwa5-dsp-2026-12-16-report.md` on stefan-notebook, which also holds the workarounds; F1 to F10
+are the findings of its follow-up of 2026-12-17 at 1.61.1. Decided from its list: 1, no show lock per browser (owner,
+2026-12-17); 2, the DCX crossover link and stereo link stay on (hall log 2026-12-17 13:05), since D1's fix compares
+the whole state after each step, and only the look at the DCX display for LR24 at 2.5 kHz is open; 3, a cut-off take
+gets the notice "Put the device back" (S6, 1.56.0), and the bridge switches no tone off at its start. Decisions 4
+(`dcx set --allow-boost`, `bench --yes`) and 5 (Auto EQ level) wait until after the event.
 
 - (proposal) **Merge or drop the parked branches of 2026-12-11, after the event.** 18 branches on `origin` were never
   merged, because 1Password was locked that night: the stack from `feature/tune-compare` (1.50.0) to
@@ -40,10 +45,40 @@ Review of 2026-12-16 at 1.51.0, read in the code, not run on the rig. The ids (S
   an exception in `.gitignore` because `/files/` is ignored. Restore and pre-event check:
   [docs/event-runbook.md](docs/event-runbook.md).
   ca. 1 Stunde 25 Minuten
-- (proposal) **The event runbook as a tab of the docs pages.** `docs/event-runbook.md` stays Markdown, because a
-  tab needs `RenderDocsCommand::DEFAULT_PAGES`, `templates/report/_tabs.html.twig`, the tab bars of the
-  hand-written pages and `RenderDocsCommandTest`, and the phpunit run waited for the hall takes. To do: add it
-  after the event, re-render, run the suite. ca. 15 Minuten
+- (proposal) **The pre-event check stops on a harmless difference and misnames a running take (F6, F8).** Line 4
+  compares the whole 8x8 dump with the preset (`tools/event/pre-event-check.sh:102`), but an upload writes no test
+  tone (`Device::allFrames()`), so after the tone ran at another frequency the check stops although every show setting
+  matches, and a new upload does not clear it. A wizard or Auto EQ take started in the browser runs in a PHP-FPM
+  worker, so line 2 (`pgrep`, `:73`) passes and line 3 stops with "a cut-off take" (`:80`), while `measure --restore`
+  is refused under the take's lock; a service restart to clear it would cut the take off for real. Workaround: on a
+  stop at line 4 run `cmp -l` on both files, byte 1265 alone is the tone frequency and harmless, byte 1263 is the
+  tone mode, so switch the tone off; on a stop at line 3 look for a running take in the editor and wait for it. To
+  do: compare only the bytes an upload writes, or name the tone bytes in the stop; line 2 also asks the measurement
+  lock as `FileLock::held()` does, and line 3 says "cut-off" only while that lock is free. ca. 15 Minuten
+- (proposal) **The 8x8 show state with the Flexy high-pass at 35.1 Hz is not a preset yet (wiring page, 2026-12-17).**
+  Since 22:15 the board holds `8x8-show-flexy-hpf35.bin` (sha256 e00dad7a…, OUT4 high-pass 35.1 Hz), but
+  `files/presets/` has only `2026-12-17-named.bin` with 29.8 Hz, and `docs/event-runbook.md`, the README and the
+  example of `tools/event/pre-event-check.sh` name that one: a restore by the runbook brings 29.8 Hz back, and line 4
+  of the check stops against the board. To do: commit the dump as a preset with its row in `files/presets/README.md`,
+  name it in the runbook, the README and the check's example, or decide that the show base stays at 29.8 Hz.
+  ca. 10 Minuten
+- (proposal) **OUT7 and OUT8 cross into the UMC1820's IN6 and IN5 (owner's question, 2026-12-17).** OUT7 goes to IN6
+  because IN6 is the reference input that `sdwa5-dsp:tune --rig=device` takes by default since 1.18.0
+  (`--reference-input=6`, `docs/routing.md`), and IN5 holds the bench loop of OUT8. To do, after the event and only if
+  the owner wants numerical order: OUT7 → IN5 and OUT8 → IN6 together with the reference default, `measure
+  --reference`, `tools/hall/take-ways.sh`, the runbook and the wiring page; otherwise keep it. Owner decides.
+  ca. 15 Minuten
+- (proposal) **The event runbook: fallbacks before 1.52.0, mutes in the editor, and a tab (F9, F5).** Its fallbacks
+  lead to 1.51.0 or 1.50.0 (`docs/event-runbook.md:148`, `:150`) after a Friday blocker or a failed update, and both
+  predate 1.52.0, so S1 to S4 are back without a word on them or their workarounds; workaround: roll back to 1.61.0
+  first, after 1.51.0 or 1.50.0 follow items 1 and 8 of "For the hall session now" of the review. Steps 5 and 9 mute
+  and unmute IN3 and IN4 with the console (`:33`, `:37`), which opens the 8x8 beside the running bridge (S22), so the
+  editor shows them unmuted until the next resync, up to 60 s later; workaround: mute and unmute them in the editor.
+  `docs/event-runbook.md` also stays Markdown, because a tab needs `RenderDocsCommand::DEFAULT_PAGES`,
+  `templates/report/_tabs.html.twig`, the tab bars of the hand-written pages and `RenderDocsCommandTest`, and the
+  phpunit run waited for the hall takes. To do: one line under Fallbacks that 1.51.0 and 1.50.0 carry S1 to S4, with
+  their workarounds; steps 5 and 9 name the editor; after the event the tab, re-render, run the suite.
+  ca. 25 Minuten
 - **Noise building up slowly to a pop at MARK (19:48, log), cause unknown.** IN3/IN4, open because the DJ mixer
   was not connected yet, were muted as the first suspect, and the noise was not traced further. On the hall rig
   with the amplifiers turned low, run the show configuration idle for ca. 10 minutes with IN3/IN4 open, then with
@@ -294,7 +329,29 @@ also postponed. Any additional form proven to need a connection belongs here.
   1.63.0 a tap on touch only selects a fader and a drag moves it from its value (`assets/lib/fader_tap.js`); a mouse
   click on the track still jumps the value to that point, the native `<input type="range">` behaviour. Try a mouse
   click on the laptop first: if it should keep jumping there, close this item; otherwise `startTouch()` takes the
-  mouse too, a click focuses, and the arrow keys move the fader in fine steps (0.1 dB). ca. 15 Minuten
+  mouse too, a click focuses, and the arrow keys move the fader in fine steps (0.1 dB). A fader also keeps the focus
+  after a mouse drag and takes Home, End, PageUp and PageDown (F3, `templates/editor/_widgets.html.twig:30`,
+  `assets/controllers/history_controller.js:58`): End on OUT3's Threshold sets +20 dB, Home on its Ratio 1:1.0, both
+  switch the limiter off. Workaround: after a fader change on the notebook click on empty page space and scroll with
+  the touchpad beside the faders. To do as well: `keydown` on the range input ignores those four keys, the arrows
+  stay, a case in `tools/test-gestures.mjs`. ca. 25 Minuten
+- (proposal) **The EQ graph and the EQ panel's sliders write without a question (F1).** On OUT3 a double tap on the
+  graph's LowPass point bypasses the low-pass, so the sub plays full range, and on the HighPass point the subsonic
+  filter goes off (`assets/controllers/peq_controller.js:357`, `templates/editor/_peq.html.twig:68`). A finger within
+  9 px of a point that moves drags its frequency or a band's gain, a touch on the graph does not scroll
+  (`assets/styles/app.css:553`), each wheel event over a point changes Q or the filter type without focus (`:465`),
+  and a tap on the track of the HighPass or LowPass frequency slider or the selected band's Freq, Q or Gain jumps
+  the value there, the only sliders 1.63.0 does not cover. A double tap firing `dblclick` on Android is inferred.
+  Workaround: phones and tablets stay off the channel pages and the Aux page during the show; on the notebook scroll
+  beside the EQ graph. To do: the double tap asks with old and new value as the faders do; the wheel only on the
+  focused graph, summed like `wheelSteps()`; on touch a tap selects a point and only a drag of the selected point
+  moves it; the two sliders use `assets/lib/fader_tap.js`; cases in `tools/test-gestures.mjs`. ca. 35 Minuten
+- (proposal) **A double tap or Space removes a routing connection at once (F2).** A double tap on a connection, or
+  Space or Enter on one focused by a click, removes it (`templates/editor/page/_matrix.html.twig:65`,
+  `assets/controllers/routing_controller.js:60`), so an output that loses its only source, such as OUT3 for the
+  subs, falls silent until Undo; documented as intended (`docs/editor.md`). Workaround: phones and tablets stay off
+  the Matrix page; Edit > Undo brings a removed connection back. To do: the double tap asks with source and output;
+  only Delete and Backspace remove, and they ask too. ca. 10 Minuten
 
 - (proposal) Console commands for the remaining channel settings, first `sdwa5-dsp:delay <outputs> <ms>`. At
   MARK 2026-12-12 the show configuration had to be rebuilt from `sdwa5-3d/docs/signal-chain.md` over SSH; gain,
@@ -503,6 +560,9 @@ also postponed. Any additional form proven to need a connection belongs here.
   and `dcx restore` from fixture files, and checks every STOP and the order of the writes. ca. 30 Minuten.
   The repeat names, option guards and set agreement have `tools/hall/test-take-ways.sh` (2026-12-17), which CI does
   not run yet; to do: a step in `.github/workflows/ci.yml` that runs it. ca. 10 Minuten
+- (proposal) **`LaptopRig`'s docblock says a failed take is overwritten (F7).** Since 1.57.0 a failed take's files
+  are set aside as `failed` (`src/Tuning/LaptopRig.php:132-133`, M2), but the docblock (`:41`) says its retry
+  overwrites them. To do: one sentence. ca. 5 Minuten
 - (proposal) **Kept recordings need room (Codex review of 1.57.0).** Nothing deletes a recording any more, and 60 s of 32
   channels take ca. 369 MB. To do: refuse a take without free space for it and the restore file, name the size of
   `var/` in the editor, check the writes of the take JSON. ca. 20 Minuten
@@ -532,6 +592,12 @@ also postponed. Any additional form proven to need a connection belongs here.
 - (proposal) **The DCX2496 as DSP 2 of the wizard (review of 2026-12-16, D6).** The wizard refuses to edit a proposal
   for DSP 2 (`Tuning::edit()` validates through the 8x8's `HistoryPatch::frames()`). To do: validate an edit per DSP.
   ca. 15 Minuten
+- (proposal) **A DCX write mutes every playing output for ca. 5 s without saying so (F4).** `dcx set out1.gain=-2`
+  during the show, to bring the tops down, mutes every playing DCX output while the value goes out
+  (`src/Dcx/Dcx.php:266`), and an error in a step leaves them muted (`:287`). This is D3's fix as designed, but the
+  question (`src/Command/DcxCommand.php:187`) names neither, and the runbook has no rule for the show. Workaround: no
+  `dcx set` or `dcx restore` during the show; the tops are changed on the 8x8. To do: the question names the pause
+  and the outputs; a show rule in `docs/event-runbook.md`. ca. 10 Minuten
 - (proposal) **`measure --neutral`.** The B1 repeat of 2026-12-16 needed every output fed by one input and flat
   (phase, delay, EQ bypass, HPF, LPF and compressor as `bench` B1 sets them), because the MARK show state fed OUT1
   and OUT2 from muted inputs, gave OUT3, OUT4 and the reference OUT7 the test tone twice and filtered the subs. A
