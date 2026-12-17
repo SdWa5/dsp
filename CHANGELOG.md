@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Hall rig tab: floor plan and section seen from the mics, as one stands in the hall.
+
 ## [1.58.0] - 2026-12-17
 
 ### Added
