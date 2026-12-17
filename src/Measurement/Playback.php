@@ -50,12 +50,15 @@ final class Playback
      * @param TestTone      $original switched back to afterwards
      * @param list<Frame>   $restore  written after the tone is back
      * @param \Closure(): T $record
+     * @param Fade|null     $fade     steps the played outputs up after the tone starts and down before it stops;
+     *                                its floor goes out with the setup and its way back with the restore. An
+     *                                interrupted or failed recording skips the way down.
      *
      * @return T
      */
-    public function run(array $setup, TestTone $tone, TestTone $original, array $restore, float $settle, \Closure $record): mixed
+    public function run(array $setup, TestTone $tone, TestTone $original, array $restore, float $settle, \Closure $record, ?Fade $fade = null): mixed
     {
-        return $this->exclusive(function () use ($setup, $tone, $original, $restore, $settle, $record): mixed {
+        return $this->exclusive(function () use ($setup, $tone, $original, $restore, $settle, $record, $fade): mixed {
             $file = $this->restorePath();
             if (file_exists($file)) {
                 throw new BridgeException(\sprintf('A measurement before this one did not put the device back. Run bin/console sdwa5-dsp:measure --restore to replay %s, or delete it to keep the device as it is.', $file), 409);
@@ -63,22 +66,24 @@ final class Playback
             $this->checkInterrupt();
             $status = $this->bridge->request('status');
             $riders = \is_array($status) && \is_array($status['riders'] ?? null) ? array_values(array_filter($status['riders'], 'is_array')) : [];
-            $frames = array_map(self::hex(...), [$original->frame(), ...$restore]);
+            $frames = array_map(self::hex(...), [$original->frame(), ...$restore, ...($fade->back ?? [])]);
             $this->save($file, $frames, $riders);
 
             return self::guarded(
-                function () use ($riders, $setup, $tone, $settle, $record): mixed {
+                function () use ($riders, $setup, $tone, $settle, $record, $fade): mixed {
                     foreach ($riders as $rider) {
                         $this->bridge->request('unride', ['channel' => $rider['channel'] ?? -1]);
                     }
                     $this->checkInterrupt();
-                    $this->write(array_map(self::hex(...), [...$setup, $tone->frame()]));
+                    $this->write(array_map(self::hex(...), [...$setup, ...($fade->floor ?? []), $tone->frame()]));
                     $this->drain(true);
+                    $this->steps($fade->up ?? [], $fade->step ?? 0.0);
                     $this->settle($settle);
                     $recording = $record();
                     // arecord gets the signal too and may end early without an error
                     $this->checkInterrupt('Interrupted during the recording.');
                     $this->checkTone($tone);
+                    $this->steps($fade->down ?? [], $fade->step ?? 0.0);
 
                     return $recording;
                 },
@@ -341,6 +346,25 @@ final class Playback
     /**
      * Sleeps in slices, so that an interrupt ends the settle at once instead of starting the recording early.
      */
+    /**
+     * Writes each step of a fade, waits until the device has it and keeps the step's time.
+     *
+     * @param list<list<Frame>> $steps
+     */
+    private function steps(array $steps, float $seconds): void
+    {
+        foreach ($steps as $frames) {
+            $began = microtime(true);
+            $this->checkInterrupt();
+            $this->write(array_map(self::hex(...), $frames));
+            $this->drain(true);
+            $left = $seconds - (microtime(true) - $began);
+            if ($left > 0) {
+                usleep((int) (1e6 * $left));
+            }
+        }
+    }
+
     private function settle(float $seconds): void
     {
         $end = microtime(true) + max(0.0, $seconds);

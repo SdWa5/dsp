@@ -264,10 +264,10 @@ output plays as set. One run does this:
    and of the restore is built before the first write.
 2. Saves the restore to a file, pauses the gain riders, mutes the other outputs, sets the compressor of a trimmed output at ratio 1:1.0 to
    1:1.1 from +20 dB, trims the played ones, unmutes a played output that is muted and starts the test tone.
-3. Waits until the device has taken these writes, lets the tone settle for `--settle` seconds and records
-   `--seconds` from `--device`.
-4. Switches the tone back to what it was, puts the gains, the compressors and the mutes back and starts the
-   riders again. This also happens when the recording fails. Ctrl+C before or during the recording skips it
+3. Waits until the device has taken these writes, fades the played outputs in over `--fade` seconds, lets the
+   tone settle for `--settle` seconds and records `--seconds` from `--device`.
+4. Fades the played outputs out, switches the tone back to what it was, puts the gains, the compressors and the
+   mutes back and starts the riders again. This also happens when the recording fails. Ctrl+C before or during the recording skips it
    and puts the device back.
 5. Prints the levels and the bands, with `--reference` also the transfer functions, and saves the recording
    and its JSON file in `--dir`.
@@ -282,6 +282,7 @@ output plays as set. One run does this:
 | `--reference-output` | out8 | output that keeps playing, unmuted and untrimmed, so that every recording also holds its loopback. `none` plays the outputs given and nothing else. At the event pass `--reference-output=out7`, because OUT8 drives the Achenbach there |
 | `--seconds` | 10 | recording length in whole seconds, 2 at least |
 | `--settle` | 2 | seconds of tone before the recording |
+| `--fade` | 0.5 | seconds over which the played outputs, not the reference, step from -60 dB to their gain after the tone starts and back before it stops, in steps of 0.05 s, each taken by the device before the next. Without it the abrupt onset overshot the steady tone by 1 to 3.4 dB on the SKRAM in the hall (`tools/hall/pop-capture.php`, 2026-12-17). `0` for none. The wizard's device rig fades the same way |
 | `--cal` | – | mic calibration file for the first recorded channel, or `<channel>:<file>`. It can be given once per channel and corrects the bands only |
 | `--relative` | – | shows the other channels relative to this input |
 | `--reference` | – | input that records the reference loopback. Every other recorded channel gets its transfer function against it, see [Transfer function](#transfer-function) |

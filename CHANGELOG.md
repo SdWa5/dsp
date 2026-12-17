@@ -44,6 +44,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - TODO: the second review's multi-mic wizard findings, three takes by default in every recording path, measurement settings per run and permanent with longer and walking windows, and an `AGENTS.md` with the project rules.
 - TODO: split `src/Tuning/Tuning.php` into one class per wizard step.
 
+## [1.65.0] - 2026-12-17
+
+### Added
+
+- `measure --fade=SECONDS` (default 0.5, `0` for none) and the wizard's device rig fade the played outputs in after
+  the test tone starts and out before it stops: from -60 dB to their gain in steps of 0.05 s, each taken by the
+  device before the next. The reference output is not faded. The restore also puts the faded outputs back, so a
+  run that fails during the fade leaves no output at -60 dB. The measurement JSON records `fade`.
+- `tools/hall/pop-capture.php`: records the mics and the reference loop from 2 s before a solo's setup to 2 s
+  after its restore, writes setup, tone on, tone off and restore apart, optionally with the fade, and prints the
+  loudest 1 ms peak at each event against the floor and the steady tone.
+
 ## [1.64.0] - 2026-12-17
 
 ### Added
