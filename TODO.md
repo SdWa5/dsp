@@ -178,7 +178,6 @@ table is [Professional baseline](docs/automation.md#professional-baseline). Stil
   phase error at 10 kHz (ca. 30 Minuten)
 - (proposal) Delay tracking: a toggle that applies every search result by itself (ca. 25 Minuten)
 
-- Per-mic traces of the multi-mic capture: each mic input with its own curves (ca. 1 Stunde)
 - Stored takes, predictions and target curves as overlays, chosen in the view (ca. 2 Stunden)
 - The analyzer inside the tuning wizard, with the wizard's capture, mic and reference copied, instead of the link
   to the tab (ca. 45 Minuten)

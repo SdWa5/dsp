@@ -457,26 +457,28 @@ of every setting, and `tests/fixtures/filter-shapes.json` was taken from a walk 
 
 ## Realtime analyzer
 
-The editor tab Analyzer shows the spectrum of the mic input (RTA) and, with a reference input, the live transfer
-function mic/reference: magnitude, phase and coherence, with a delay finder and the polarity. The tuning wizard
-links to it.
+The editor tab Analyzer shows the spectrum of one or more mic inputs (RTA) and, with a reference input, the live
+transfer function mic/reference of each: magnitude, phase and coherence, with a delay finder and the polarity per
+mic, and the average over the chosen mics. The tuning wizard links to it.
 
 On a card with a "Capture Source" mixer control, such as a laptop's internal, headset and front mic, the capture
 form selects it (`GET`/`POST /api/analyzer/source`, `App\Measurement\CaptureSource` through `amixer`). It is a
 setting of the whole card, so measurements on that card record the same source.
 
-Start runs one detached `arecord` on the board into `var/analyzer/live.wav`, for at most 600 s, and one frame
+Start runs one detached `arecord` on the board into `var/analyzer/live.wav` that records every chosen mic input
+(up to 8, typed as `1, 2, 3`) and the reference together, for at most 600 s, and one frame
 worker `sdwa5-dsp:analyzer-worker` under `nice 10` (`App\Measurement\Analyzer`, files in `var/analyzer/`). Every
 other recording hands the interface over when it starts (`RecorderFactory::create()` → `Analyzer::follow()`): the
 analyzer's `arecord` ends, so a take never finds the interface busy, and the worker reads the take's WAV file
-instead. The tab shows "Following take", shows an error when the take lacks the analyzer's mic or reference
-input, and shows "Take ended" once the file is unchanged for 10 s. It keeps polling, so the next take shows by
+instead. The tab shows "Following take", shows an error when the take lacks one of the analyzer's mic or
+reference inputs, and shows "Take ended" once the file is unchanged for 10 s. It keeps polling, so the next take shows by
 itself; the analyzer's own capture resumes only on Start.
 
 "Follow measurements" (`POST /api/analyzer/follow`, kept in `var/analyzer/follow.json` across Stop) makes the
-analyzer follow every take: an idle analyzer starts by itself with the take's device, mic and reference
+analyzer follow every take: an idle analyzer starts by itself with the take's device, mics and reference
 (`RecorderFactory::create()` passes them), and an idle tab watches `GET /api/analyzer` every 2 s and shows it. It
-shows the newest take; the take list chooses another take and mic (`POST /api/analyzer/select`). Once no
+shows every mic of the newest take, since the take's WAV holds every recorded channel; the take list chooses
+another take (`POST /api/analyzer/select`), and the mic toggles choose among its mics. Once no
 `*.measure.lock` next to the bridge socket is held (read from `/proc/locks`, never taken) and the newest take has
 not grown for 5 s, longer than the 1 s between the shots of a laptop-rig run, it resumes its own capture of Start,
 or ends when it had none. A phone capture joins by calling `Analyzer::follow()` once it records under the
@@ -487,20 +489,24 @@ reference input, so while following it the worker uses the same frames of the pl
 channels, as the reference. aplay's start offset of some 0.1 s stays as the delay; Find delay removes it. The played signal already passed the simulated device, so the curves show
 speaker and room. The
 worker reads the newest samples (`WavTail`) once per interval and writes one frame (`AnalyzerFrame`) to
-`frame.json`: per fractional-octave band the mic power, the reference power and the cross spectrum
-conj(ref)·mic, plus the last found delay and its sign, a sequence number, the settings it used and
-its compute time. A poll of `GET /api/analyzer/frame` hands its settings to the worker (`settings.json`) and
+`frame.json`: per mic and fractional-octave band the mic power, the reference power and the cross spectrum
+conj(ref)·mic, plus that mic's last found delay and its sign, and once per frame a sequence number, the settings
+it used and its compute time. Mics with the same removed delay share one reference window and its FFT
+(`AnalyzerFrame::computeMany()`), so a frame costs one FFT per mic plus one per distinct delay. A poll of `GET /api/analyzer/frame` hands its settings to the worker (`settings.json`) and
 returns the newest frame, so any number of browsers costs one FFT per interval; with two browsers the last poll's
 settings win. The browser (`assets/lib/analyzer.js`) skips a frame it has seen or of older settings, averages the
-sums and derives the curves. H = Sxy/Sxx, coherence |Sxy|²/(Sxx·Syy). Load on the VIM3:
+sums of every mic over frames in one pass (`MicAverager`) and derives the curves. H = Sxy/Sxx, coherence
+|Sxy|²/(Sxx·Syy). Load on the VIM3:
 [vim3.md](vim3.md#realtime-analyzer-load).
 
-Every fourth frame the worker searches the delay (`DelaySearch`), independent of the FFT size: a linear cross
-correlation of the newest 16384 mic frames against the newest 32768 reference frames. The frames between show the
-last result of the same take and reference. Find delay takes that delay and sends it with every poll; the server
-works as a delay line and reads the reference window that many frames earlier than the mic window. Both windows
-then hold the same content at any FFT size, and the phase shows what is left after the time of flight. A mic
-earlier than its reference is not searched.
+Every fourth frame the worker searches the delay of one mic (`DelaySearch`), the mics in turn, independent of the
+FFT size: a linear cross correlation of the newest 16384 mic frames against the newest 32768 reference frames. So
+the search costs the same for any number of mics, and with three mics each is searched every twelfth frame. The
+frames between show each mic's last result of the same take and reference. Find delay takes each mic's delay and
+sends them with every poll (`delays=1:100,2:300`); the server works as a delay line per mic and reads the
+reference window that many frames earlier than that mic's window. Both windows then hold the same content at any
+FFT size, and each mic's phase shows what is left after its own time of flight. A mic earlier than its reference
+is not searched.
 
 | Search range | Delay | Distance at 343 m/s |
 |---|---|---|
@@ -511,15 +517,40 @@ earlier than its reference is not searched.
 | FFT size, window, bands per octave | server, per poll | 4096 to 65536; hann, blackman-harris, flattop, rect; 1/3 to 1/48 |
 | Averaging | browser | exponential (weight of the newest), fixed count, none; mic, reference and transfer magnitude show mean ± SD of the averaged frames as a shaded band (weighted SD for exponential) |
 | Update interval, frequency and level range, traces | browser | |
+| Per mic: shown, in the average | browser, kept per browser (`analyzer.mics` in localStorage) | all shown and in the average by default |
+| Spectrogram source | browser | average or one mic |
 
 | Call | Body | Answer |
 |---|---|---|
-| `GET /api/analyzer` | – | running, device, mic, reference, remaining s, capture devices |
-| `POST /api/analyzer/start` | `{"device", "mic", "reference"}`, reference null for the RTA alone | status |
+| `GET /api/analyzer` | – | running, device, mics, mic (the first), reference, remaining s, capture devices |
+| `POST /api/analyzer/start` | `{"device", "mics": [1, 2, 3], "reference"}`, 1 to 8 different inputs, reference null for the RTA alone and none of the mics; `"mic": 1` stands for `"mics": [1]` | status |
 | `POST /api/analyzer/stop` | – | status |
 | `POST /api/analyzer/follow` | `{"on": true}` | status with follow, takes, selected, shot_gap |
-| `POST /api/analyzer/select` | `{"source", "mic"}` of a listed take | status, 400 for another take or input |
-| `GET /api/analyzer/frame?size&window&per_octave&delay&interval` | – | `{"frame": {freqs, mic, ref, re, im, delay, polarity, rms, seq, settings, compute_ms, running}}`, null before the first, and `status`; 409 without a capture |
+| `POST /api/analyzer/select` | `{"source", "mics"}` of a listed take, `"mic"` for one, neither for all its mics | status, 400 for another take or input |
+| `GET /api/analyzer/frame?size&window&per_octave&delay&delays&interval` | delay for every mic, delays per input (`1:100,2:300`) instead | `{"frame": {freqs, mics: [{input, mic, ref, re, im, rms, delay, polarity}], seq, settings, compute_ms, running}}`, null before the first, and `status`; 409 without a capture |
+
+### Several mics and their average
+
+With several mics the plots show each mic as a thin trace in its own colour, one line style per curve (spectrum
+dashed, transfer magnitude and phase solid, coherence dotted), and the average over the mics chosen for it as bold
+traces in the curve colours, with the SD over the averaged frames shaded around it. One mic looks as before. Per
+mic two toggles under the legend choose whether it shows and whether it is part of the average; both start on,
+and the choice is kept per browser. The reference shows once, as part of the average.
+
+The average is a power average per band over the chosen mics, computed in the browser from each mic's band sums
+after the frame averaging (`combine()` in `assets/lib/analyzer.js`):
+
+| Curve | Average |
+|---|---|
+| Spectrum (RTA) | 10·log10 of the mean of the mics' powers \|X\|² |
+| Transfer magnitude | 10·log10 of the mean of \|H\|² = \|Sxy\|²/Sxx² |
+| Coherence | mean of the mics' coherences |
+| Reference | 10·log10 of the mean of the reference powers |
+| Phase, delay | not defined for an average; the phase plot shows the mics only |
+
+A mean of powers, not of dB, keeps a deep notch at one position from pulling the average down further than the
+energy it lacks, as in the spatial averaging of the professional tools. The level to target reads the same power
+average.
 
 ### Professional baseline
 
@@ -536,24 +567,27 @@ follows their published feature sets and is not measured here. Open rows are TOD
 | Impulse response | Live impulse response and ETC view | none | open |
 | Coherence blanking | Magnitude hidden below a coherence threshold | none | open |
 | Spectrograph | RTA over time | Mic spectrum of the last 20 s under the RTA, one row per frame | done (1.67.0) |
-| Several measurements | Several mic/reference pairs, stored traces as overlays | One pair, no overlays | open |
+| Several measurements | Several mic/reference pairs, a spatial average, stored traces as overlays | Up to 8 mics against one reference in one capture, each with its own delay, and their power average; no overlays | mics done (1.69.0), overlays open |
 
 ### Spectrogram
 
-Directly below the spectrum plot the spectrogram shows the mic spectrum of the last 20 s, newest row on top:
+Directly below the spectrum plot the spectrogram shows the spectrum of the last 20 s, newest row on top:
 frequency on the plot's log axis and margins, so each column sits under the same frequency, and the level as
 colour on the view's level range, with a colour bar in dB below. Each new frame gives one row of its raw,
 unaveraged band powers, from the own capture or a followed take alike, so it costs no capture or FFT of its own.
+With several mics a row is the power average of the mics in the average (all of them while none is), or the one
+mic chosen under "Spectrogram of" in the view; another choice clears the image.
 A row is as tall as the frames since the last one (seq) times the interval, so a missed poll leaves no gap in
 time. A row is drawn alone, by shifting the image and putting one pixel row on top; the whole image is redrawn
 only on resize, a changed range and when shown again. While the browser tab or the Analyzer page is hidden,
 rows are only kept. Start and another take or input in the take list clear it; a changed band resolution
 keeps the older rows with their own bands. "Spectrogram" in the view hides it. The code is
-`assets/lib/spectrogram.js`; one `Waterfall` draws one row source, so per-mic traces would add one per input.
+`assets/lib/spectrogram.js`; one `Waterfall` draws one row source.
 
 ### Level to target
 
-The Analyzer card "Level to target" sums the averaged mic power over a band (default 500 to 4000 Hz, above the
+The Analyzer card "Level to target" sums the averaged mic power (the power average of the mics in the average,
+or of all mics while none is) over a band (default 500 to 4000 Hz, above the
 fan noise) and shows it against a target in dBFS: the deviation in dB, ▼ to turn down, ▲ to turn up, and ✓ in
 green inside the OK zone (± tolerance). It reads while the analyzer runs, for turning an amp knob or TV volume to
 a level (`bandLevel()` and `meterReading()` in `assets/lib/analyzer.js`).

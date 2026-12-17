@@ -36,6 +36,26 @@ final class AnalyzerFrameTest extends TestCase
         self::assertGreaterThan(0.95, ($re * $re + $im * $im) / ($ref * $micPower));
     }
 
+    public function testSeveralMicsShareOneReferenceAndMatchSingleFrames(): void
+    {
+        $noise = self::noise(8192);
+        $near = array_map(static fn (float $v): float => 0.5 * $v, $noise);
+        $far = array_map(static fn (float $v): float => -0.25 * $v, $noise);
+
+        $many = AnalyzerFrame::computeMany([2 => $near, 5 => $far], $noise);
+
+        self::assertSame([2, 5], array_keys($many['mics']));
+        $single = AnalyzerFrame::compute($far, $noise);
+        self::assertSame($single['ref'], $many['ref']);
+        self::assertSame($single['mic'], $many['mics'][5]['mic']);
+        self::assertSame($single['re'], $many['mics'][5]['re']);
+        self::assertSame($single['rms'], $many['mics'][5]['rms']);
+        $band = self::band($many['freqs'], 1000.0);
+        // 0.5 against 0.25 of the same noise: 6 dB apart
+        self::assertEqualsWithDelta(6.02, 10 * log10($many['mics'][2]['mic'][$band] / $many['mics'][5]['mic'][$band]), 0.01);
+        self::assertNull(AnalyzerFrame::computeMany([1 => $near], null)['mics'][1]['im']);
+    }
+
     public function testBadSettingsAreRefused(): void
     {
         $this->expectException(\InvalidArgumentException::class);

@@ -38,19 +38,21 @@ final class AnalyzerController
     }
 
     /**
-     * {"device": "plughw:…", "mic": 1, "reference": 6 or null, "seconds": 600}.
+     * {"device": "plughw:…", "mics": [1, 2, 3], "reference": 6 or null, "seconds": 600}; "mic": 1 stands for
+     * "mics": [1].
      */
     #[Route('/start', methods: ['POST'])]
     public function start(Request $request): JsonResponse
     {
         $body = json_decode($request->getContent(), true);
-        if (!\is_array($body) || !\is_int($body['mic'] ?? null) || !(null === ($body['reference'] ?? null) || \is_int($body['reference']))) {
-            return new JsonResponse(['error' => 'Send {"device", "mic", "reference"}.'], 400);
+        $mics = \is_array($body) ? self::mics($body) : null;
+        if (!\is_array($body) || null === $mics || !(null === ($body['reference'] ?? null) || \is_int($body['reference']))) {
+            return new JsonResponse(['error' => 'Send {"device", "mics", "reference"}.'], 400);
         }
         try {
             return new JsonResponse($this->analyzer->start(
                 \is_string($body['device'] ?? null) && '' !== $body['device'] ? $body['device'] : $this->recorders->defaultDevice(),
-                $body['mic'],
+                $mics,
                 $body['reference'] ?? null,
                 \is_int($body['seconds'] ?? null) ? $body['seconds'] : Analyzer::MAX_SECONDS,
             ));
@@ -105,17 +107,20 @@ final class AnalyzerController
     }
 
     /**
-     * {"source": "/…/take.wav", "mic": 2}: shows that input of a followed take.
+     * {"source": "/…/take.wav", "mics": [1, 2]}: shows these inputs of a followed take; "mic": 2 stands for
+     * "mics": [2], and without either every mic of the take shows.
      */
     #[Route('/select', methods: ['POST'])]
     public function select(Request $request): JsonResponse
     {
         $body = json_decode($request->getContent(), true);
-        if (!\is_array($body) || !\is_string($body['source'] ?? null) || !\is_int($body['mic'] ?? null)) {
-            return new JsonResponse(['error' => 'Send {"source", "mic"}.'], 400);
+        $any = \is_array($body) && !\array_key_exists('mics', $body) && !\array_key_exists('mic', $body);
+        $mics = \is_array($body) ? self::mics($body) : null;
+        if (!\is_array($body) || !\is_string($body['source'] ?? null) || (null === $mics && !$any)) {
+            return new JsonResponse(['error' => 'Send {"source", "mics"}.'], 400);
         }
         try {
-            return new JsonResponse($this->analyzer->select($body['source'], $body['mic']));
+            return new JsonResponse($this->analyzer->select($body['source'], $mics));
         } catch (\InvalidArgumentException $e) {
             return new JsonResponse(['error' => $e->getMessage()], 400);
         }
@@ -130,8 +135,9 @@ final class AnalyzerController
     }
 
     /**
-     * ?size=8192&window=hann&per_octave=12&delay=0&interval=0.5: asks the worker for these settings and returns its
-     * newest frame (AnalyzerFrame plus seq, settings, compute_ms), {"frame": null} before the first, and the status.
+     * ?size=8192&window=hann&per_octave=12&delay=0&delays=1:120,2:96&interval=0.5: asks the worker for these settings
+     * and returns its newest frame (freqs, one entry per mic, seq, settings, compute_ms), {"frame": null} before the
+     * first, and the status. delay is removed from every mic, delays per input instead of it.
      */
     #[Route('/frame', methods: ['GET'])]
     public function frame(Request $request): JsonResponse
@@ -144,11 +150,47 @@ final class AnalyzerController
                 $query->getInt('per_octave', 12),
                 $query->getInt('delay'),
                 (float) $query->getString('interval', '0.5'),
+                self::delays($query->getString('delays')),
             ), 'status' => $this->analyzer->status()]);
         } catch (\InvalidArgumentException $e) {
             return new JsonResponse(['error' => $e->getMessage()], 400);
         } catch (\RuntimeException $e) {
             return new JsonResponse(['error' => $e->getMessage()], 409);
         }
+    }
+
+    /**
+     * The mic inputs of a body: "mics" as a list of integers, or "mic" as one; null for neither or a bad value.
+     *
+     * @param array<mixed> $body
+     *
+     * @return list<int>|null
+     */
+    private static function mics(array $body): ?array
+    {
+        $mics = $body['mics'] ?? null;
+        if (\is_array($mics) && array_is_list($mics) && [] !== $mics && $mics === array_filter($mics, 'is_int')) {
+            return $mics;
+        }
+
+        return null === $mics && \is_int($body['mic'] ?? null) ? [$body['mic']] : null;
+    }
+
+    /**
+     * "1:120,2:96" as [1 => 120, 2 => 96]; Analyzer::settings() checks the ranges.
+     *
+     * @return array<int, int>
+     */
+    private static function delays(string $text): array
+    {
+        $delays = [];
+        foreach ('' === $text ? [] : explode(',', $text) as $pair) {
+            if (1 !== preg_match('/^(\d{1,2}):(\d{1,6})$/', trim($pair), $match)) {
+                throw new \InvalidArgumentException('Send delays as input:samples pairs, e.g. 1:120,2:96.');
+            }
+            $delays[(int) $match[1]] = (int) $match[2];
+        }
+
+        return $delays;
     }
 }

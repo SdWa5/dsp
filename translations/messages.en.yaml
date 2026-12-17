@@ -104,7 +104,7 @@ editor:
         tolerance: "OK zone"
         capture: Capture
         device: Capture device
-        mic: Mic on input
+        mic: Mics on inputs
         reference: Reference input
         reference_hint: "empty: spectrum only"
         follow: Follow measurements
@@ -136,22 +136,29 @@ editor:
         source: Capture source
         open: Analyzer
         spectrogram: Spectrogram
+        spectrogram_mic: Spectrogram of
+        input: Input
+        mic_shown: shown
+        mic_average: in average
+        average: Average
         tip:
-            spectrogram: "Mic spectrum over the last 20 s, newest on top, one row per frame, colour on the level range. Frequency axis as in the spectrum plot."
+            spectrogram: "Spectrum of the mic average or of one mic over the last 20 s, newest on top, one row per frame, colour on the level range. Frequency axis as in the spectrum plot."
             meter: "Live mic level in a band against a target while someone turns an analog gain (amp knob, TV volume). ▼ turn down, ▲ turn up, ✓ inside the OK zone."
             meter_band: "Frequency band the level is summed over; above the fan noise, e.g. 500 to 4000 Hz."
             target: "Mic level the gain should reach, in dBFS."
             tolerance: "Deviation still counted as on target."
             source: "Which mic the card records: internal, headset or front. A setting of the whole card, so measurements on it hear the same source."
             device: "The ALSA capture device the analyzer records from. A measurement on the same interface takes it over and the analyzer follows that take."
-            mic: "Input number of the measurement mic, from 1."
+            mic: "Input numbers of the measurement mics, from 1, separated by commas, e.g. 1, 2, 3; up to 8. One recording holds them all and the reference."
+            mics: "Per mic: shown as a thin trace, and part of the bold average (power average: mean of |X|² and of |H|², mean coherence; the phase has no average). Kept in this browser."
+            spectrogram_mic: "The spectrogram shows the average of the mics in it, or one mic."
             reference: "Input that carries the played signal, e.g. a loopback of the output. Leave empty for the mic spectrum only. While following a laptop-rig take, the played signal is the reference."
             start: "Start recording on the board for at most 10 minutes. Also resumes after a followed measurement ended."
             stop: "Stop the analyzer's recording and its worker."
-            find_delay: "Delays the reference by the delay found between reference and mic (0 to 341 ms, 117 m), so the transfer phase shows the system rather than the travel time."
+            find_delay: "Delays the reference by the delay found between reference and each mic (0 to 341 ms, 117 m), so the transfer phase shows the system rather than the travel time."
             zero_delay: "Remove no delay."
-            follow: "Starts by itself with every measurement and shows its mic and reference. 5 s after the last measurement it resumes its own recording, or stops when it had none."
-            take: "The take and mic shown; the newest take unless another is chosen."
+            follow: "Starts by itself with every measurement and shows its mics and reference. 5 s after the last measurement it resumes its own recording, or stops when it had none."
+            take: "The take shown with all its mics; the newest take unless another is chosen."
             size: "Samples per FFT. Larger gives finer low-frequency detail but reacts more slowly and costs more CPU on the board."
             window: "Window of each FFT. Hann suits noise and music; flattop reads sine levels exactly; rect only for periodic test signals."
             resolution: "Fractional-octave bands the spectrum is summed into. More bands show more detail and more noise."

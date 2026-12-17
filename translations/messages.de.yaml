@@ -103,7 +103,7 @@ editor:
         tolerance: "OK-Bereich"
         capture: Aufnahme
         device: Aufnahmegerät
-        mic: Mikrofon an Eingang
+        mic: Mikrofone an Eingängen
         reference: Referenzeingang
         reference_hint: "leer: nur Spektrum"
         follow: Messungen folgen
@@ -135,22 +135,29 @@ editor:
         source: Aufnahmequelle
         open: Analyzer
         spectrogram: Spektrogramm
+        spectrogram_mic: Spektrogramm von
+        input: Eingang
+        mic_shown: gezeigt
+        mic_average: im Mittel
+        average: Mittel
         tip:
-            spectrogram: "Mic-Spektrum der letzten 20 s, das neueste oben, eine Zeile pro Frame, Farbe über den Pegelbereich. Frequenzachse wie im Spektrum."
+            spectrogram: "Spektrum des Mikrofonmittels oder eines Mikrofons der letzten 20 s, das neueste oben, eine Zeile pro Frame, Farbe über den Pegelbereich. Frequenzachse wie im Spektrum."
             meter: "Live-Mikrofonpegel in einem Band gegen ein Ziel, während jemand einen analogen Regler dreht (Verstärker, TV-Lautstärke). ▼ leiser, ▲ lauter, ✓ im OK-Bereich."
             meter_band: "Frequenzband, über das der Pegel summiert wird; über dem Lüfterrauschen, z. B. 500 bis 4000 Hz."
             target: "Mikrofonpegel, den der Regler erreichen soll, in dBFS."
             tolerance: "Abweichung, die noch als Ziel gilt."
             source: "Welches Mikrofon die Karte aufnimmt: intern, Headset oder vorne. Gilt für die ganze Karte, Messungen darauf hören dieselbe Quelle."
             device: "Das ALSA-Aufnahmegerät des Analyzers. Eine Messung auf demselben Interface übernimmt es, der Analyzer folgt dann dieser Messung."
-            mic: "Eingangsnummer des Messmikrofons, ab 1."
+            mic: "Eingangsnummern der Messmikrofone, ab 1, mit Kommas getrennt, z. B. 1, 2, 3; höchstens 8. Eine Aufnahme enthält sie alle und die Referenz."
+            mics: "Pro Mikrofon: als dünne Kurve gezeigt und Teil des fetten Mittels (Leistungsmittel: Mittel von |X|² und von |H|², mittlere Kohärenz; die Phase hat kein Mittel). Bleibt in diesem Browser gespeichert."
+            spectrogram_mic: "Das Spektrogramm zeigt das Mittel der Mikrofone darin oder ein Mikrofon."
             reference: "Eingang mit dem abgespielten Signal, z. B. ein Loopback des Ausgangs. Leer lassen für nur das Mikrofonspektrum. Beim Mitlesen einer Laptop-Rig-Messung ist das abgespielte Signal die Referenz."
             start: "Startet die Aufnahme auf dem Board für höchstens 10 Minuten. Setzt auch nach einer verfolgten Messung fort."
             stop: "Stoppt die Aufnahme des Analyzers und seinen Worker."
-            find_delay: "Verzögert die Referenz um die gefundene Verzögerung zum Mikrofon (0 bis 341 ms, 117 m), damit die Phase das System statt der Laufzeit zeigt."
+            find_delay: "Verzögert die Referenz um die gefundene Verzögerung zu jedem Mikrofon (0 bis 341 ms, 117 m), damit die Phase das System statt der Laufzeit zeigt."
             zero_delay: "Keine Verzögerung abziehen."
-            follow: "Startet von selbst mit jeder Messung und zeigt deren Mikrofon und Referenz. 5 s nach der letzten Messung setzt er die eigene Aufnahme fort oder stoppt, wenn er keine hatte."
-            take: "Gezeigte Messung und Mikrofon; die neueste Messung, solange keine andere gewählt ist."
+            follow: "Startet von selbst mit jeder Messung und zeigt deren Mikrofone und Referenz. 5 s nach der letzten Messung setzt er die eigene Aufnahme fort oder stoppt, wenn er keine hatte."
+            take: "Gezeigte Messung mit allen ihren Mikrofonen; die neueste Messung, solange keine andere gewählt ist."
             size: "Samples pro FFT. Größer zeigt tiefe Frequenzen feiner, reagiert aber langsamer und kostet mehr CPU auf dem Board."
             window: "Fenster jeder FFT. Hann passt für Rauschen und Musik; Flattop misst Sinuspegel genau; Rect nur für periodische Testsignale."
             resolution: "Oktavbruchteile, in die das Spektrum summiert wird. Mehr Bänder zeigen mehr Details und mehr Unruhe."
