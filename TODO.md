@@ -47,12 +47,6 @@ Review of 2026-12-16 at 1.51.0, read in the code, not run on the rig. The ids (S
   the DJ mixer connected, then muted, watch `sdwa5-dsp:meters` and record the outputs, then repeat with the DCX
   alone. A pop can destroy a compression driver, so the cause is found or ruled out before the event.
   ca. 25 Minuten
-- **Three mics in every measurement (owner, 2026-12-14).** `measure`, the Auto EQ and the tuning wizard take
-  several mics (`--mic-channel=1,2,3`). Left before the hall measurement below is the mic matching: the three
-  capsules side by side in front of one speaker, `measure --relative=1`, and each further mic's curve against the
-  first written as a REW calibration file for `--cal <channel>:<file>`, the first part of "Assisted measurement mic
-  calibration" under Automation. No mic has a calibration file yet.
-  ca. 50 Minuten
 - (proposal) **The lag search of `measure` and the wizard can miss on sub takes (hall session, 2026-12-16).** The
   first pass of `TransferFunction::analyse()` (`src/Measurement/TransferFunction.php:81-84`) finds the lag in a
   SCOT-weighted cross spectrum of two segments (`LAG_SEGMENTS`), so every bin counts alike, and the bins above a
@@ -567,7 +561,8 @@ also postponed. Any additional form proven to need a connection belongs here.
 - (medium priority, owner 2026-12-10) Assisted measurement mic calibration: a guided flow that builds a
   calibration file for a mic without one, by comparing it against a reference (calibrated mic or known
   speaker response) at the same position, plus a level step with a calibrator for absolute SPL. Writes the
-  file the Auto EQ and the analyzer already load (ca. 35 Minuten)
+  file the Auto EQ and the analyzer already load. Matching against another mic exists as `sdwa5-dsp:mic-match`
+  (1.60.0); left are the guided flow, the known speaker response and the level step (ca. 35 Minuten)
 - (low priority, owner 2026-12-11) Measurement signal outside the editor, built on the state light (`GET /api/measuring`, 1.39.0): a large
   warning light at events, lights at the doorways, or Bluetooth speakers outside the closed doors announcing a
   running measurement (ca. 55 Minuten)

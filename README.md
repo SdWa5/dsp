@@ -338,6 +338,7 @@ bin/console sdwa5-dsp:measure out3 -c 1,6 --trim=-20                # Out3 alone
 bin/console sdwa5-dsp:measure out3 -c 1,6 --reference=6            # plus delay, polarity and phase against the loopback
 bin/console sdwa5-dsp:measure -c 1,6 --wav=var/measure/<name>.wav   # analyse a recording again, no bridge needed
 bin/console sdwa5-dsp:measure --restore                             # put the device back after a crashed measurement
+bin/console sdwa5-dsp:mic-match var/measure/match.json             # calibration files that bring mics 2, 3, … onto mic 1
 bin/console sdwa5-dsp:filter-shapes out7 -i 5 -r 6                 # measure the PEQ, HPF and LPF shapes against the model
 bin/console sdwa5-dsp:bench                                         # bench checks B0 to B6 of the device rig on loopbacks
 tools/home-rig/take.sh <name> plughw:CARD=PCH,DEV=0 -15 out1 out2 out1,out2   # home rig take into the archive, see tools/home-rig/README.md
