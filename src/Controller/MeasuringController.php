@@ -12,9 +12,9 @@ use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\Routing\Attribute\Route;
 
 /**
- * The measurement state light: {"measuring": true, "captures": [{"pid", "command"}]} while anything records, and
- * "restore" with the start time of a measurement that was cut off and left the device changed, else null. POST
- * /api/measuring/restore puts the device back as sdwa5-dsp:measure --restore does.
+ * The measurement state light: {"measuring", "listening", "captures": [{"pid", "command", "analyzer"}]}, see
+ * MeasurementState::status(), and "restore" with the start time of a measurement that was cut off and left the device
+ * changed, else null. POST /api/measuring/restore puts the device back as sdwa5-dsp:measure --restore does.
  */
 #[Route('/api/measuring', format: 'json')]
 #[AsController]

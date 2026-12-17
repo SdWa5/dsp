@@ -7,7 +7,8 @@
  * gain after the tone is on and back down before it goes off, which tests the fade before it goes into Playback.
  *
  * Prints the event times and, per channel, the loudest 1 ms peak in each event window against the floor before
- * the setup and the steady tone. Saves <save>.wav and <save>.events.json in --dir and refuses existing names.
+ * the setup and the steady tone. Saves <save>.wav and <save>.events.json in --dir and refuses existing names, and
+ * refuses to start while the realtime analyzer's live capture holds the interface (it never stops it).
  *
  * Runs on the board as the app user, from the notebook (tools/ is not in the release):
  *   scp -i ~/.ssh/id_ed25519_vim3 tools/hall/pop-capture.php khadas@10.42.0.69:/tmp/
@@ -28,6 +29,7 @@ declare(strict_types=1);
 require getcwd().'/vendor/autoload.php';
 
 use App\Bridge\BridgeClient;
+use App\Measurement\Analyzer;
 use App\Measurement\Playback;
 use App\Measurement\Recorder;
 use App\Measurement\Solo;
@@ -159,6 +161,9 @@ $reference = Channel::parse($options['reference-output']);
 if (0.0 === $trim) {
     throw new InvalidArgumentException('Use a trim other than 0, so the target gain of the fade is known.');
 }
+
+// It records without handing over the interface, so a listening analyzer refuses it before any write
+(new Analyzer(getcwd().'/var/analyzer'))->refuseWhileLive();
 
 $bridge = new BridgeClient($options['socket']);
 $state = $bridge->request('state');

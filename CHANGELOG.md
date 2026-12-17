@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.68.2] - 2026-12-18
+
+### Fixed
+
+- The editor's state light no longer asks for quiet while only the realtime analyzer's live capture runs. It is red
+  ("Measuring: keep quiet") while a test signal plays or a take records, amber ("Analyzer listening (holds the
+  audio interface)") for the live capture, and red naming both when a take runs beside it.
+- `tools/hall/pop-capture.php` refuses to start before any write while the analyzer's live capture holds the
+  interface, instead of playing its solo run with a failed `arecord`, and names the Stop button and
+  `POST /api/analyzer/stop`.
+
+### Added
+
+- `GET /api/measuring`: `listening` and an `analyzer` flag per capture; `Analyzer::livePid()` and
+  `Analyzer::refuseWhileLive()`.
+
 ## [1.68.1] - 2026-12-18
 
 ### Fixed

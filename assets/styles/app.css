@@ -115,6 +115,7 @@ input[type=text], input[type=number], select { background: var(--field); color: 
 .analyzer__deviation[data-ok="false"] { color: #ff8a65; }
 .measuring { width: 14px; height: 14px; border-radius: 50%; flex: none; background: #777; box-shadow: 0 0 0 1px #0006; }
 .measuring[data-state="off"] { background: #2e7d32; }
+.measuring[data-state="listening"] { background: #ffb300; }
 .measuring[data-state="on"] { background: #e53935; box-shadow: 0 0 8px 2px #e53935; animation: measuring 1s ease-in-out infinite alternate; }
 @keyframes measuring { to { opacity: .55; } }
 .bar { display: flex; align-items: center; gap: 8px; padding: 2px 8px; background: var(--panel); border-bottom: 1px solid var(--panel-edge); }

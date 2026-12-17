@@ -1,11 +1,12 @@
-import { t } from '../lib/i18n.js';
 import { Controller } from '@hotwired/stimulus';
 import { api } from '../lib/device.js';
+import { describeMeasuring } from '../lib/measuring.js';
 
 /**
- * The measurement state light in the editor head: red while anything records (take, noise capture, Auto EQ shot,
- * analyzer), green when idle, grey while the board does not answer. Polls /api/measuring once a second
- * and passes on what a cut-off measurement left behind (restore_controller.js).
+ * The measurement state light in the editor head: red while a test signal plays or a take records (take, noise
+ * capture, Auto EQ shot, tuning shot, measure), amber while only the realtime analyzer's live capture holds the
+ * interface (describeMeasuring()), green when idle, grey while the board does not answer. Polls /api/measuring once
+ * a second and passes on what a cut-off measurement left behind (restore_controller.js).
  */
 export default class extends Controller {
     connect() {
@@ -18,9 +19,10 @@ export default class extends Controller {
 
     async poll() {
         try {
-            const { measuring, captures, restore } = await api('measuring', undefined, 'GET');
-            this.show(measuring ? 'on' : 'off', measuring ? t("Measuring: keep quiet (%n% capture)", { n: captures.length }) : t("No measurement running"));
-            this.dispatch('restore', { detail: { time: restore } });
+            const status = await api('measuring', undefined, 'GET');
+            const { state, text } = describeMeasuring(status);
+            this.show(state, text);
+            this.dispatch('restore', { detail: { time: status.restore } });
         } catch (error) {
             this.show('unknown', error.message);
         }

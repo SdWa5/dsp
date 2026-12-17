@@ -246,7 +246,8 @@ scale), so the phase cost of a correction shows next to its magnitude.
 interface and prints their levels and third-octave bands. With `--reference` it also prints the transfer
 function of every channel against the reference loopback. It is meant for checking the measurement chain, the
 8x8 and the speakers one output at a time. Every recording stays in `--dir` with a JSON file of its results,
-so it can be analysed again later.
+so it can be analysed again later. A running realtime analyzer hands the interface over to the recording and
+follows it ([Realtime analyzer](#realtime-analyzer)), so its live capture never makes a take fail as busy.
 
 ```bash
 bin/console sdwa5-dsp:measure out3 -c 1,2,6 --trim=-20             # pink noise on Out3 alone, Out8 keeps playing
@@ -471,7 +472,9 @@ other recording hands the interface over when it starts (`RecorderFactory::creat
 analyzer's `arecord` ends, so a take never finds the interface busy, and the worker reads the take's WAV file
 instead. The tab shows "Following take", shows an error when the take lacks the analyzer's mic or reference
 input, and shows "Take ended" once the file is unchanged for 10 s. It keeps polling, so the next take shows by
-itself; the analyzer's own capture resumes only on Start.
+itself; the analyzer's own capture resumes only on Start. A recording outside `RecorderFactory`, such as
+`tools/hall/pop-capture.php`, cannot hand over: it refuses to start before any write while the live capture runs
+(`Analyzer::refuseWhileLive()`), names the Stop button and `POST /api/analyzer/stop`, and never stops it.
 
 "Follow measurements" (`POST /api/analyzer/follow`, kept in `var/analyzer/follow.json` across Stop) makes the
 analyzer follow every take: an idle analyzer starts by itself with the take's device, mic and reference
@@ -560,10 +563,17 @@ a level (`bandLevel()` and `meterReading()` in `assets/lib/analyzer.js`).
 
 ## Measurement state light
 
-A round light right of the editor menu is red and pulses while anything records, green when idle and grey while
-the board does not answer. It polls `GET /api/measuring` once a second, which lists every `arecord` process from
-`/proc` (`App\Measurement\MeasurementState`): takes, noise captures, Auto EQ shots and the analyzer, started from
-the editor or the CLI. A take with a dead speaker or amp still shows red, so nobody talks into a noise take.
+A round light right of the editor menu is red and pulses with "Measuring: keep quiet" while a test signal plays
+or a take records: takes, noise captures, Auto EQ and tuning shots and `measure`, started from the editor or the
+CLI. It is amber with "Analyzer listening (holds the audio interface)" while only the realtime analyzer's live
+capture runs, green when idle and grey while the board does not answer. A take beside a listening analyzer stays
+red and its text names both; "Follow measurements" alone holds nothing and shows nothing. A take with a dead
+speaker or amp still shows red, so nobody talks into a noise take.
+
+It polls `GET /api/measuring` once a second (`App\Measurement\MeasurementState`): `measuring` while a
+`*.measure.lock` next to the bridge socket is held or an `arecord` other than the analyzer's own runs, `listening`
+while the analyzer's own capture runs (`Analyzer::livePid()`), and `captures` with every `arecord` from `/proc`,
+each with `analyzer` true for the live capture. `describeMeasuring()` in `assets/lib/measuring.js` picks the light.
 
 ## System tuning: `sdwa5-dsp:tune`
 

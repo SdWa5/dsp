@@ -37,7 +37,14 @@ final class AnalyzerControllerTest extends WebTestCase
     {
         $state = $this->call('GET', '/api/measuring');
         self::assertIsBool($state['measuring']);
-        self::assertSame($state['measuring'], [] !== $state['captures']);
+        self::assertIsBool($state['listening']);
+        self::assertIsList($state['captures']);
+        // No analyzer runs in the tests, so every capture counts as a take
+        self::assertFalse($state['listening']);
+        self::assertSame([], array_filter(array_column($state['captures'], 'analyzer')));
+        if ([] !== $state['captures']) {
+            self::assertTrue($state['measuring']);
+        }
     }
 
     public function testTheDefaultDeviceHasNoCaptureSource(): void
