@@ -46,18 +46,17 @@ final class AnalyzerTest extends TestCase
 
     public function testLiveCaptureRefusesARecordingWithoutStoppingIt(): void
     {
-        // A copy of sleep named arecord stands in for the live capture. argv[0] stays "sleep", since a multicall
-        // coreutils binary picks its program by that name
+        // PHP under the name arecord stands in for the live capture; the process name comes from the link's name
         $program = $this->directory.'/arecord';
-        copy('/bin/sleep', $program);
-        chmod($program, 0o755);
-        $process = new Process(['bash', '-c', 'exec -a sleep "$0" 30', $program]);
+        symlink(\PHP_BINARY, $program);
+        $process = new Process([$program, '-n', '-r', 'sleep(30);']);
         $process->start();
         $pid = (int) $process->getPid();
         for ($wait = 0; $wait < 100 && 'arecord' !== trim((string) @file_get_contents("/proc/{$pid}/comm")); ++$wait) {
             usleep(20000);
         }
-        self::assertSame('arecord', trim((string) @file_get_contents("/proc/{$pid}/comm")), $process->getErrorOutput());
+        self::assertTrue($process->isRunning(), $process->getErrorOutput().$process->getOutput());
+        self::assertSame('arecord', trim((string) @file_get_contents("/proc/{$pid}/comm")));
         try {
             $this->state(1, null, ['pid' => $pid]);
             $analyzer = new Analyzer($this->directory);
