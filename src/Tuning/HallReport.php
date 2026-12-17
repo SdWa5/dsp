@@ -1,0 +1,223 @@
+<?php
+
+namespace App\Tuning;
+
+use App\Tuning\Report\Hall\BenchSection;
+use App\Tuning\Report\Hall\DifferenceSection;
+use App\Tuning\Report\Hall\FloorSection;
+use App\Tuning\Report\Hall\GroupSection;
+use App\Tuning\Report\Hall\HallCharts;
+use App\Tuning\Report\Hall\HallSection;
+use App\Tuning\Report\Hall\HallTakes;
+use App\Tuning\Report\Hall\ProbeSection;
+use App\Tuning\Report\Hall\WaySection;
+use App\Tuning\Report\Sections;
+
+/**
+ * Charts of the hall sessions, from the `measure` takes of one or more directories and the log of their
+ * context.md.
+ *
+ * Every take lands in a section: the bench loopbacks, the noise floors, one section per box (SKRAM, Flexy, each
+ * Tecnare), the probes, and the comparisons Tecnare against Tecnare per way, box against box and raw against show.
+ * A take no section claims goes to "Other takes", so a new kind of take gets plots by running the command again.
+ * Every caption says when its takes are single takes without repeats, every section what the notebook's fans did
+ * during its takes, and the last section lists the fans per take.
+ */
+final class HallReport
+{
+    public const TITLE = 'Hall sessions';
+    public const PAGE = 'hall-sessions.html';
+
+    private HallTakes $takes;
+
+    /**
+     * @param list<string> $dirs directories with measure take JSON, as HallTakes reads them
+     *
+     * @throws \InvalidArgumentException when a directory holds no measure take
+     */
+    public function __construct(array $dirs)
+    {
+        $this->takes = new HallTakes($dirs);
+    }
+
+    /**
+     * @return list<array{id: string, title: string, result: string|null, read: string, method: string, svg: string|null, note: string|null, list: list<string>, legend: list<array{color: string, label: string, kind: string}>, panels?: list<array{title: string, svg: string}>, takes?: list<string>}>
+     */
+    public function sections(): array
+    {
+        $sections = $this->plan();
+        $other = array_values(array_filter(
+            array_keys($this->takes->takes),
+            fn (string $name): bool => [] === array_filter($sections, static fn (HallSection $s): bool => $s->claims($name)),
+        ));
+        if ([] !== $other) {
+            $sections[] = new GroupSection('other', 'Other takes', '/^('.implode('|', array_map(static fn (string $n): string => preg_quote($n, '/'), $other)).')$/', 'Takes that no section above draws yet.');
+        }
+
+        $built = array_map(fn (HallSection $section): array => $this->mark($section, $section->build($this->takes)), $sections);
+        $fans = $this->fans();
+
+        return null === $fans ? $built : [...$built, $fans];
+    }
+
+    /**
+     * One sentence on what the takes played, read from the take JSON.
+     */
+    public function setup(): string
+    {
+        $signals = $trims = $seconds = $settles = [];
+        $silent = 0;
+        foreach ($this->takes->takes as $name => $take) {
+            if ('Analog Input' === ($take['signal'] ?? null)) {
+                ++$silent;
+                continue;
+            }
+            $signals[(string) ($take['signal'] ?? 'unknown signal')] = true;
+            $seconds[(int) ($take['seconds'] ?? 0)] = true;
+            $settles[SessionReport::number((float) ($take['settle'] ?? 0))] = true;
+            $trim = $this->takes->trim($name);
+            $trims[null === $trim ? 'none' : HallCharts::db($trim, 0)][] = $name;
+        }
+        uasort($trims, static fn (array $a, array $b): int => \count($b) <=> \count($a));
+        $parts = [];
+        foreach ($trims as $trim => $names) {
+            $parts[] = 'none' === $trim
+                ? \sprintf('%d untrimmed (bench)', \count($names))
+                : \sprintf('%d at %s dB', \count($names), str_replace('-', '−', (string) $trim));
+        }
+
+        return \sprintf(
+            "Every speaker take played the 8x8's %s on one output, the others muted, with Out7 as the reference into input 6; %s s recorded after %s s of tone. Trims: %s. %d %s recorded without a signal.",
+            implode(' or ', array_keys($signals)),
+            implode(' or ', array_keys($seconds)),
+            implode(' or ', array_keys($settles)),
+            implode(', ', $parts),
+            $silent,
+            1 === $silent ? 'take' : 'takes',
+        );
+    }
+
+    /**
+     * Adds the single-take mark to the caption and the fan note to a built section.
+     *
+     * @param array{id: string, title: string, result: string|null, read: string, method: string, svg: string|null, note: string|null, list: list<string>, legend: list<array{color: string, label: string, kind: string}>, panels?: list<array{title: string, svg: string}>, takes?: list<string>} $built
+     *
+     * @return array{id: string, title: string, result: string|null, read: string, method: string, svg: string|null, note: string|null, list: list<string>, legend: list<array{color: string, label: string, kind: string}>, panels?: list<array{title: string, svg: string}>, takes?: list<string>}
+     */
+    private function mark(HallSection $section, array $built): array
+    {
+        $names = $built['takes'] ?? [];
+        if ([] === $names) {
+            return $built;
+        }
+        if ([] === preg_grep(HallTakes::REPEAT, $names)) {
+            $built['read'] = rtrim($built['read']).' Single takes, no scatter band.';
+        }
+        $fan = $this->fanNote($names, $section instanceof FloorSection || $section instanceof ProbeSection);
+        if (null !== $fan) {
+            $built['note'] = trim(($built['note'] ?? '').' '.$fan);
+        }
+
+        return $built;
+    }
+
+    /**
+     * Whether the notebook's fans ran faster in these takes than in any silence take, and what that can change:
+     * band levels, above 500 Hz most of all, hold fan noise no floor measured; a transfer only loses coherence.
+     *
+     * @param list<string> $names
+     */
+    private function fanNote(array $names, bool $levels): ?string
+    {
+        $quiet = $this->takes->quietFans();
+        if (null === $quiet || [] === array_intersect($names, array_keys($this->takes->fans))) {
+            return null;
+        }
+        $loud = $this->takes->loud($names);
+        if ([] === $loud) {
+            return \sprintf('Notebook fans no faster than in the silence takes, at most %.0f rpm.', $quiet);
+        }
+
+        return \sprintf(
+            'Notebook fans faster than %.0f rpm, the fastest of any silence take, in %s. %s',
+            $quiet,
+            implode(', ', $loud),
+            $levels
+                ? 'No floor was recorded at that speed, so the fan noise in their band levels, above 500 Hz most of all, is not measured. Whether a probe is heard rests on γ², which noise unrelated to the played signal does not raise.'
+                : 'Noise unrelated to the played signal only lowers γ² and fades bands; the results here use the bold bands.',
+        );
+    }
+
+    /**
+     * The take table of the fans: fan1 and fan2 min–max per take, null when no take has a thermal context.
+     *
+     * @return array{id: string, title: string, result: string|null, read: string, method: string, svg: string|null, note: string|null, list: list<string>, legend: list<array{color: string, label: string, kind: string}>}|null
+     */
+    private function fans(): ?array
+    {
+        if ([] === $this->takes->fans) {
+            return null;
+        }
+        $names = array_keys($this->takes->takes);
+        $loud = $this->takes->loud($names);
+        $quiet = $this->takes->quietFans();
+        $section = Sections::section(
+            'fans',
+            'Notebook fans',
+            '',
+            'The notebook stood in the hall for the countdown chimes. Fan speeds from its thermal-log journal over each take\'s span and 10 s around it, merged into <take>.context.json by tune context.',
+        );
+        $list = [];
+        foreach ($names as $name) {
+            $fans = $this->takes->fanText($name);
+            $list[] = \sprintf('%s: %s%s.', $name, $fans ?? 'no thermal context', \in_array($name, $loud, true) ? ', faster than any silence take' : '');
+        }
+        $result = null === $quiet
+            ? 'No silence take with fan speeds to hold the takes against.'
+            : \sprintf('%d of %d takes ran with the fans faster than %.0f rpm, the fastest of any silence take%s.', \count($loud), \count($names), $quiet, [] === $loud ? '' : ': '.implode(', ', $loud));
+
+        return [...$section, 'result' => $result, 'list' => $list];
+    }
+
+    /**
+     * The sections in page order. One per Tecnare found, so a fourth box gets its own.
+     *
+     * @return list<HallSection>
+     */
+    private function plan(): array
+    {
+        $tecnares = [];
+        foreach ($this->takes->named(WaySection::TAKES) as $name) {
+            if (1 !== preg_match(WaySection::TAKES, $name, $m)) {
+                continue;
+            }
+            $tecnares[$m[1]] = '' !== ($m[2] ?? '') || ($tecnares[$m[1]] ?? false);
+        }
+        ksort($tecnares);
+
+        return [
+            new BenchSection(),
+            new FloorSection(),
+            new GroupSection('skram', 'SKRAM', '/^skram-\d+(-raw)?$/', 'The SKRAM subwoofers one at a time on spot S, through the show chain of their output and, as -raw, with its low-pass off.'),
+            new GroupSection('flexy', 'Flexy', '/^flexy-\d+(-raw)?$/', 'The Flexy subwoofers one at a time on spot S, named by their box number, through the show chain and, as -raw, with its low-pass off.'),
+            new DifferenceSection('box-against-box', 'Box against box', 'Each box against the first of its model, and the Flexy against the SKRAM.', static fn (HallTakes $t): array => DifferenceSection::family($t, 'flexy', '10', 'Flexy')
+                + DifferenceSection::family($t, 'skram', '1', 'SKRAM')
+                + (isset($t->takes['flexy-10'], $t->takes['skram-2']) ? ['Flexy 10 − SKRAM 2' => ['flexy-10', 'skram-2']] : [])),
+            new DifferenceSection('raw-against-show', 'Raw against show', 'The same box with the low-pass of its output off, against its show chain.', DifferenceSection::raw(...)),
+            new WaySection('hf'),
+            new WaySection('lf'),
+            new WaySection(''),
+            ...array_map(
+                static fn (string $n, bool $nohorn): GroupSection => new GroupSection(
+                    'tecnare-'.$n,
+                    'Tecnare '.$n.($nohorn ? ' (no horns)' : ''),
+                    '/^tec-'.$n.'(-nohorn)?(-hf|-lf)?$/',
+                    \sprintf('Tecnare %s on spot S: horn way alone (-hf), low way alone (-lf) and both.', $n),
+                ),
+                array_map('strval', array_keys($tecnares)),
+                array_values($tecnares),
+            ),
+            new ProbeSection(),
+        ];
+    }
+}

@@ -1,0 +1,62 @@
+{
+    "span": {
+        "from": "2026-12-17T13:55:00+01:00",
+        "to": "2026-12-17T13:55:10+01:00",
+        "length": "recording"
+    },
+    "thermal": [
+        {
+            "time": "2026-12-17T13:54:51+01:00",
+            "pkg_c": 99,
+            "ec_c": 97,
+            "fan1_pct": 96,
+            "fan1_rpm": 6738,
+            "fan2_pct": 96,
+            "fan2_rpm": 6956,
+            "ddr5_c": 50,
+            "nvme_c": 29.9,
+            "gpu": "D0",
+            "pkg_w": 27.5,
+            "throttle_n": 721,
+            "limit": "thermal",
+            "ac": 1
+        },
+        {
+            "time": "2026-12-17T13:55:01+01:00",
+            "pkg_c": 98,
+            "ec_c": 98,
+            "fan1_pct": 98,
+            "fan1_rpm": 6933,
+            "fan2_pct": 98,
+            "fan2_rpm": 7093,
+            "ddr5_c": 50,
+            "nvme_c": 29.9,
+            "gpu": "D0",
+            "pkg_w": 32.1,
+            "throttle_n": 1074,
+            "limit": "thermal",
+            "ac": 1
+        },
+        {
+            "time": "2026-12-17T13:55:11+01:00",
+            "pkg_c": 98,
+            "ec_c": 98,
+            "fan1_pct": 98,
+            "fan1_rpm": 6889,
+            "fan2_pct": 98,
+            "fan2_rpm": 7070,
+            "ddr5_c": 50,
+            "nvme_c": 29.9,
+            "gpu": "D0",
+            "pkg_w": 34,
+            "throttle_n": 966,
+            "limit": "thermal",
+            "ac": 1
+        }
+    ],
+    "thermal_summary": {
+        "fan_rpm": 6946.5,
+        "pkg_c_max": 99,
+        "throttled": true
+    }
+}

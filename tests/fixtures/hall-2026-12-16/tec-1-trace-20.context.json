@@ -1,0 +1,78 @@
+{
+    "span": {
+        "from": "2026-12-17T13:47:37+01:00",
+        "to": "2026-12-17T13:47:57+01:00",
+        "length": "recording"
+    },
+    "thermal": [
+        {
+            "time": "2026-12-17T13:47:30+01:00",
+            "pkg_c": 98,
+            "ec_c": 65,
+            "fan1_pct": 94,
+            "fan1_rpm": 6655,
+            "fan2_pct": 94,
+            "fan2_rpm": 6823,
+            "ddr5_c": 50.8,
+            "nvme_c": 29.9,
+            "gpu": "D0",
+            "pkg_w": 18.3,
+            "throttle_n": 239,
+            "limit": "thermal",
+            "ac": 1
+        },
+        {
+            "time": "2026-12-17T13:47:40+01:00",
+            "pkg_c": 97,
+            "ec_c": 98,
+            "fan1_pct": 98,
+            "fan1_rpm": 6933,
+            "fan2_pct": 98,
+            "fan2_rpm": 7116,
+            "ddr5_c": 50.8,
+            "nvme_c": 29.9,
+            "gpu": "D0",
+            "pkg_w": 32.8,
+            "throttle_n": 1034,
+            "limit": "thermal",
+            "ac": 1
+        },
+        {
+            "time": "2026-12-17T13:47:50+01:00",
+            "pkg_c": 97,
+            "ec_c": 95,
+            "fan1_pct": 93,
+            "fan1_rpm": 6655,
+            "fan2_pct": 93,
+            "fan2_rpm": 6823,
+            "ddr5_c": 50.5,
+            "nvme_c": 29.9,
+            "gpu": "D0",
+            "pkg_w": 31.5,
+            "throttle_n": 826,
+            "limit": "thermal",
+            "ac": 1
+        },
+        {
+            "time": "2026-12-17T13:48:00+01:00",
+            "pkg_c": 99,
+            "ec_c": 97,
+            "fan1_pct": 98,
+            "fan1_rpm": 6933,
+            "fan2_pct": 98,
+            "fan2_rpm": 7116,
+            "ddr5_c": 50.5,
+            "nvme_c": 29.9,
+            "gpu": "D0",
+            "pkg_w": 30.8,
+            "throttle_n": 1025,
+            "limit": "thermal",
+            "ac": 1
+        }
+    ],
+    "thermal_summary": {
+        "fan_rpm": 6881.75,
+        "pkg_c_max": 99,
+        "throttled": true
+    }
+}

@@ -50,7 +50,7 @@ final class TakeContext
 
     /**
      * Start and end of a take: its JSON time stamp is written when the recording ends, its length comes from the
-     * recording's WAV header or FALLBACK_SECONDS.
+     * recording's WAV header (`files.recording` of `tune`, `wav` of `measure`) or FALLBACK_SECONDS.
      *
      * @param array<string, mixed> $take raw take JSON
      * @param string               $dir  the take's directory
@@ -64,7 +64,8 @@ final class TakeContext
             return null;
         }
         $files = \is_array($take['files'] ?? null) ? $take['files'] : [];
-        $seconds = \is_string($files['recording'] ?? null) ? self::wavSeconds($dir.'/'.basename($files['recording'])) : null;
+        $recording = $files['recording'] ?? $take['wav'] ?? null;
+        $seconds = \is_string($recording) ? self::wavSeconds($dir.'/'.basename($recording)) : null;
 
         return null === $seconds
             ? ['from' => $to - self::FALLBACK_SECONDS, 'to' => $to, 'length' => 'assumed']

@@ -1,0 +1,78 @@
+{
+    "span": {
+        "from": "2026-12-17T13:56:21+01:00",
+        "to": "2026-12-17T13:56:31+01:00",
+        "length": "recording"
+    },
+    "thermal": [
+        {
+            "time": "2026-12-17T13:56:11+01:00",
+            "pkg_c": 54,
+            "ec_c": 56,
+            "fan1_pct": 92,
+            "fan1_rpm": 6889,
+            "fan2_pct": 96,
+            "fan2_rpm": 7046,
+            "ddr5_c": 49.8,
+            "nvme_c": 29.9,
+            "gpu": "D0",
+            "pkg_w": 29.3,
+            "throttle_n": 716,
+            "limit": "-",
+            "ac": 1
+        },
+        {
+            "time": "2026-12-17T13:56:21+01:00",
+            "pkg_c": 53,
+            "ec_c": 53,
+            "fan1_pct": 82,
+            "fan1_rpm": 6305,
+            "fan2_pct": 87,
+            "fan2_rpm": 6475,
+            "ddr5_c": 50,
+            "nvme_c": 29.9,
+            "gpu": "D0",
+            "pkg_w": 13.7,
+            "throttle_n": 1,
+            "limit": "-",
+            "ac": 1
+        },
+        {
+            "time": "2026-12-17T13:56:31+01:00",
+            "pkg_c": 97,
+            "ec_c": 98,
+            "fan1_pct": 98,
+            "fan1_rpm": 5719,
+            "fan2_pct": 78,
+            "fan2_rpm": 5907,
+            "ddr5_c": 50,
+            "nvme_c": 29.9,
+            "gpu": "D0",
+            "pkg_w": 17.6,
+            "throttle_n": 250,
+            "limit": "thermal",
+            "ac": 1
+        },
+        {
+            "time": "2026-12-17T13:56:41+01:00",
+            "pkg_c": 53,
+            "ec_c": 56,
+            "fan1_pct": 93,
+            "fan1_rpm": 6933,
+            "fan2_pct": 98,
+            "fan2_rpm": 7116,
+            "ddr5_c": 50,
+            "nvme_c": 29.9,
+            "gpu": "D0",
+            "pkg_w": 32.5,
+            "throttle_n": 1149,
+            "limit": "-",
+            "ac": 1
+        }
+    ],
+    "thermal_summary": {
+        "fan_rpm": 6548.75,
+        "pkg_c_max": 97,
+        "throttled": true
+    }
+}
