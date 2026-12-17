@@ -3,6 +3,7 @@
 namespace App\Tests\Controller;
 
 use App\Bridge\CommandMap;
+use App\Dcx\DcxSheet;
 use App\Tests\Support\Crew;
 use App\Transport\DemoTransport;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -684,5 +685,20 @@ final class EditorControllerTest extends WebTestCase
                 self::assertMatchesRegularExpression(\sprintf('/^\s+(?:async\s+)?%s\(/m', $m[2]), $sources[$m[1]], \sprintf('Action "%s" has no method.', $action));
             }
         }
+    }
+
+    /**
+     * The DCX2496 page labels every setup value, both channel tables and every fold of App\Dcx\DcxSheet, in the
+     * order the sheet sends them, and leaves no message key untranslated.
+     */
+    public function testTheDcxPageLabelsEverythingTheSheetSends(): void
+    {
+        $dcx = self::page()->filter('[data-controller="dcx"]');
+
+        self::assertSame(DcxSheet::SETUP, $dcx->filter('[data-dcx-target="setup"] td[data-key]')->each(static fn (Crawler $n): string => (string) $n->attr('data-key')));
+        self::assertCount(\count(DcxSheet::INPUT_COLUMNS), $dcx->filter('tbody[data-dcx-target="inputs"]')->closest('table')?->filter('thead th') ?? []);
+        self::assertCount(\count(DcxSheet::OUTPUT_COLUMNS), $dcx->filter('tbody[data-dcx-target="outputs"]')->closest('table')?->filter('thead th') ?? []);
+        self::assertSame(array_keys(DcxSheet::FOLDS), $dcx->filter('template[data-dcx-target="fold"]')->each(static fn (Crawler $n): string => (string) $n->attr('data-table')));
+        self::assertStringNotContainsString('editor.dcx.', $dcx->outerHtml());
     }
 }

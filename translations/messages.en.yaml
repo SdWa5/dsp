@@ -177,6 +177,43 @@ editor:
         hpf: High-pass
         lpf: Low-pass
         eq: EQ
+        input: Input
+        name: Name
+        phase: Phase
+        limiter: Limiter
+        dynamic_eq: Dynamic EQ
+        delay_on: Delay on
+        long_delay: Long delay
+        short_delay: Short delay
+        band: Band
+        type: Type
+        frequency: Frequency
+        q: Q
+        shelving: Shelving slope
+        threshold: Threshold
+        ratio: Ratio
+        attack: Attack
+        release: Release
+        group:
+            setup: Setup
+            inputs: Inputs
+            outputs: Outputs
+        setting:
+            output_config: Output configuration
+            stereolink: Stereo link
+            stereolink_mode: Stereo link mode
+            crossover_link: Crossover link
+            delay_link: Delay link
+            delay_correction_on: Delay correction
+            air_temperature: Air temperature
+            delay_units: Delay units
+            input_ab_source: Input A/B source
+            input_c_gain: Input C level
+            input_sum_type: Input sum type
+            input_a_sum_gain: Input A in the sum
+            input_b_sum_gain: Input B in the sum
+            input_c_sum_gain: Input C in the sum
+            mute_outs_when_powered: Mute outputs at power-on
     tuning:
         setup: Setup
         rig: Rig

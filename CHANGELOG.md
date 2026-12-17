@@ -7,6 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.67.0] - 2026-12-17
+
+### Added
+
+- The editor's DCX2496 page shows the whole readback, grouped as the device groups it: a Setup card (output
+  configuration, links, delay correction, air temperature, input sources and sum), the inputs A, B, C and Sum, and
+  the outputs 1 to 6 with name, phase and limiter. The delay, EQ and dynamic EQ cells open into their details,
+  the EQ into its bands 1 to the EQ number. Each table scrolls sideways inside its card on a phone, with its channel
+  column kept in view.
+- `App\Dcx\DcxSheet` formats a readback as text; `GET /api/dcx` sends it as `sheet` beside `state`.
+
+### Changed
+
+- `sdwa5-dsp:dcx state` builds its table from `DcxSheet`, so the page and the CLI print the same strings.
+
 ## [1.66.1] - 2026-12-17
 
 ### Fixed

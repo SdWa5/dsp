@@ -877,7 +877,11 @@ its number is below the DCX's EQ number, so only the last bands can be bypassed.
 that does not read back right is undone natively before the error goes up. `tune apply` counts its paths as
 touched before it writes, so `tune revert` also covers a write that landed partly, and `tune revert` puts the
 DCX2496's paths back natively from its per-DSP backup, because the schema loses values (+15 dB reads as +12 dB).
-The editor's DCX2496 page reads the device on request and lists its outputs; it does not write.
+The editor's DCX2496 page reads the device on request and does not write. It shows every value of the readback as
+the device groups it: the setup, inputs A, B, C and Sum, and outputs 1 to 6 with name, limiter, phase and filters.
+A delay, EQ or dynamic EQ cell shows what `state` prints and opens into its details: the delay switch and distances,
+the bands 1 to the EQ number (also while the EQ is off) and every dynamic EQ value. `App\Dcx\DcxSheet` formats both
+the page and the `state` table, so both read alike; `GET /api/dcx` sends it as `sheet` beside the raw `state`.
 
 ### Bench test
 

@@ -4,6 +4,7 @@ namespace App\Command;
 
 use App\Dcx\Dcx;
 use App\Dcx\DcxException;
+use App\Dcx\DcxSheet;
 use App\Dcx\DcxState;
 use App\Dcx\SerialPort;
 use App\Dcx\TtyPort;
@@ -118,18 +119,13 @@ final class DcxCommand extends Command
 
             return Command::SUCCESS;
         }
-        $values = $state->toArray();
-        $rows = [];
-        foreach ($values['outputs'] as $n => $out) {
-            $rows[] = [
-                'Out'.$n, $out['source'], \sprintf('%+.1f dB', $out['gain']), $out['mute'] ? 'muted' : '', $out['polarity'],
-                \sprintf('%.3f ms', $out['delay_ms']),
-                \sprintf('%s %s Hz', $out['highpass_filter'], $out['highpass_frequency']),
-                \sprintf('%s %s Hz', $out['lowpass_filter'], $out['lowpass_frequency']),
-                ($out['eq_on'] ? 'on' : 'off').' × '.$out['eq_number'],
-            ];
-        }
-        $io->table(['Output', 'Source', 'Gain', 'Mute', 'Polarity', 'Delay', 'HPF', 'LPF', 'EQ'], $rows);
+        // The editor's DCX2496 page shows the same strings (DcxSheet)
+        $columns = ['output' => 'Output', 'source' => 'Source', 'gain' => 'Gain', 'mute' => 'Mute', 'polarity' => 'Polarity', 'delay' => 'Delay', 'hpf' => 'HPF', 'lpf' => 'LPF', 'eq' => 'EQ'];
+        $rows = array_map(
+            static fn (array $out): array => array_map(static fn (string $key): string => DcxSheet::summary($out[$key]), array_keys($columns)),
+            DcxSheet::of($state->toArray())['outputs'],
+        );
+        $io->table(array_values($columns), $rows);
         $io->writeln(\sprintf('sha256 %s', $state->hash()));
 
         return Command::SUCCESS;

@@ -176,6 +176,43 @@ editor:
         hpf: Hochpass
         lpf: Tiefpass
         eq: EQ
+        input: Eingang
+        name: Name
+        phase: Phase
+        limiter: Limiter
+        dynamic_eq: Dynamischer EQ
+        delay_on: Verzögerung an
+        long_delay: Lange Verzögerung
+        short_delay: Kurze Verzögerung
+        band: Band
+        type: Typ
+        frequency: Frequenz
+        q: Q
+        shelving: Kuhschwanz-Steilheit
+        threshold: Schwelle
+        ratio: Verhältnis
+        attack: Ansprechzeit
+        release: Rücklaufzeit
+        group:
+            setup: Einrichtung
+            inputs: Eingänge
+            outputs: Ausgänge
+        setting:
+            output_config: Ausgangskonfiguration
+            stereolink: Stereokopplung
+            stereolink_mode: Modus der Stereokopplung
+            crossover_link: Weichenkopplung
+            delay_link: Verzögerungskopplung
+            delay_correction_on: Verzögerungskorrektur
+            air_temperature: Lufttemperatur
+            delay_units: Verzögerungseinheit
+            input_ab_source: Quelle der Eingänge A/B
+            input_c_gain: Pegel von Eingang C
+            input_sum_type: Art der Eingangssumme
+            input_a_sum_gain: Eingang A in der Summe
+            input_b_sum_gain: Eingang B in der Summe
+            input_c_sum_gain: Eingang C in der Summe
+            mute_outs_when_powered: Ausgänge beim Einschalten stumm
     tuning:
         setup: Einrichtung
         rig: Rig
