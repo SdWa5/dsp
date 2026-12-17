@@ -677,3 +677,4 @@ login:
     hint: 'Die Crew-Anmeldung steht in Vaultwarden, Eintrag „SdWa5 DSP editor“.'
     logout: 'Abmelden'
 "Switch off": "Ausschalten"
+"Put the device back": "Gerät zurücksetzen"

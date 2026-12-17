@@ -16,6 +16,7 @@ use App\Tests\Support\BridgeProcess;
 use App\Tests\Support\ScriptedBridge;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Process\Process;
 
 /**
  * Playback against the bridge on the simulated device, and against a scripted bridge for a device that is slow
@@ -25,9 +26,12 @@ final class PlaybackTest extends TestCase
 {
     private ?BridgeProcess $bridge = null;
     private ?ScriptedBridge $scripted = null;
+    /** A bridge that comes back on the socket of $bridge */
+    private ?Process $again = null;
 
     protected function tearDown(): void
     {
+        $this->again?->stop();
         $this->bridge?->stop();
         $this->scripted?->stop();
     }
@@ -267,6 +271,44 @@ final class PlaybackTest extends TestCase
         self::assertFileDoesNotExist(Playback::restoreFile($bridge->socket));
     }
 
+    /**
+     * The device drops with the restore still queued and is back before the next poll: the queue is empty, but the
+     * frames are lost, so they go out again.
+     */
+    public function testSendsTheRestoreAgainAfterAReconnectDuringTheWrite(): void
+    {
+        $bridge = $this->scripted([[], [], ['connection' => 'second'], [], []]);
+
+        self::mutingOut8(new Playback($bridge->client()), static fn (): string => 'recorded');
+
+        $writes = array_values(array_filter($bridge->log(), static fn (array $request): bool => 'write' === $request['op']));
+        self::assertCount(3, $writes);
+        self::assertSame(self::restoreFrames(), $writes[2]['frames']);
+        self::assertFileDoesNotExist(Playback::restoreFile($bridge->socket));
+    }
+
+    /**
+     * The bridge ends during the recording and is back a second later, as after a deploy or a crash. The simulated
+     * device starts with Out8 muted, so only the restore unmutes it.
+     */
+    public function testPutsBackOnceTheBridgeRunsAgain(): void
+    {
+        $client = $this->demo();
+        $this->again = new Process(['sh', '-c', 'sleep 1; exec php bin/console sdwa5-dsp:bridge --env=test --target=demo --socket="$1"', 'sh', $client->socketPath()], \dirname(__DIR__, 2));
+
+        (new Playback($client))->run([Commands::mute(15, true)], new TestTone(TestTone::PINK), new TestTone(TestTone::ANALOG), [Commands::mute(15, false)], 0.0, function (): string {
+            $this->bridge?->process()->signal(\SIGTERM);
+            $this->bridge?->process()->wait();
+            $this->again?->start();
+
+            return 'recorded';
+        });
+
+        self::assertTrue($this->again?->isRunning());
+        self::assertFalse(self::out(self::state($client), 8)['mute']);
+        self::assertFileDoesNotExist(Playback::restoreFile($client->socketPath()));
+    }
+
     public function testKeepsTheRestoreInAFileWhileItRuns(): void
     {
         $riders = [['channel' => 1, 'target' => -24]];
@@ -335,6 +377,21 @@ final class PlaybackTest extends TestCase
         self::assertSame(self::restoreFrames(), $bridge->log()[0]['frames']);
         self::assertFileDoesNotExist($file);
         self::assertNull($playback->recover());
+    }
+
+    public function testPendingNamesAMeasurementThatWasCutOffButNoneThatRuns(): void
+    {
+        $bridge = $this->scripted([[]]);
+        $playback = new Playback($bridge->client());
+        self::assertNull($playback->pending());
+
+        $file = self::saveRestore($bridge);
+        self::assertSame('2026-09-29T20:00:00+00:00', $playback->pending());
+        self::assertNull($playback->exclusive(static fn (): ?string => $playback->pending()), 'a running one puts the device back itself');
+
+        file_put_contents($file, 'broken');
+        self::assertSame('', $playback->pending());
+        self::assertSame([], $bridge->ops());
     }
 
     public function testRecoverKeepsAFileItCannotRead(): void

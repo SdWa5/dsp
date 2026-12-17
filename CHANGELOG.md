@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.56.0] - 2026-12-17
+
+### Added
+
+- Red notice in the editor's footer after a measurement that was cut off, with a button that puts the device back
+  (`POST /api/measuring/restore`); `GET /api/measuring` names its start time in `restore`.
+
+### Fixed
+
+- A closed terminal or a dropped `ssh -t` during a measurement switches the tone off and restores the mutes.
+- The restore after a measurement waits for a bridge that restarts, up to 30 s, as it does for a lost device.
+- The restore file is on the disk before the tone starts.
+- The restore after a measurement is sent again when the device connected anew during the write, and `status` names the
+  bridge's `connection`.
+- Ctrl+C in `bench` also stops its filter shapes.
+
 ## [1.55.0] - 2026-12-17
 
 ### Added

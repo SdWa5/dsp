@@ -13,9 +13,9 @@ use App\Protocol\Frame;
  * which would otherwise ride the inputs on the tone, writes the setup, starts the tone and waits until the
  * bridge has sent every write to the device, since the bridge answers a write as soon as it is queued. Then it
  * lets the tone settle and records. Afterwards it switches the tone back, writes the restore, waits until the
- * device has it and starts the riders again, whatever went wrong. A restore that finds the device gone waits
- * for the bridge to reconnect and sends the frames again, which is safe because they carry absolute values.
- * Only a clean restore deletes the restore file. After a crash, sdwa5-dsp:measure --restore replays it, and no
+ * device has it and starts the riders again, whatever went wrong. A restore that finds the device or the bridge gone
+ * waits for the bridge to reconnect and sends the frames again, which is safe because they carry absolute values.
+ * Only a clean restore deletes the restore file. After a crash, sdwa5-dsp:measure --restore or the editor's notice replays it, and no
  * measurement starts while it is there, since its snapshot would take the unrestored device for the original.
  *
  * Errors: a failure before or during the recording is rethrown after the restore. A failed restore is thrown
@@ -101,22 +101,44 @@ final class Playback
 
     /**
      * Replays the restore file a crashed run left behind and deletes it. Returns what it replayed, or null when
-     * there was nothing to restore.
+     * there was nothing to restore. With $time, the file must still be of the measurement started then.
      *
      * @return array{time: string, frames: list<string>, riders: list<array<mixed>>}|null
      */
-    public function recover(): ?array
+    public function recover(?string $time = null): ?array
     {
-        return $this->exclusive(function (): ?array {
+        return $this->exclusive(function () use ($time): ?array {
             $file = $this->restorePath();
             if (!file_exists($file)) {
                 return null;
             }
             $saved = self::load($file);
+            if (null !== $time && $time !== $saved['time']) {
+                throw new BridgeException('Another measurement was cut off meanwhile. Look at its time and press again.', 409);
+            }
             $this->putBack($file, $saved['frames'], $saved['riders']);
 
             return $saved;
         });
+    }
+
+    /**
+     * When the measurement started that left its restore file behind, '' when the file does not tell, and null when
+     * there is none or a measurement still runs.
+     *
+     * @phpstan-impure
+     */
+    public function pending(): ?string
+    {
+        $file = $this->restorePath();
+        if (!file_exists($file) || FileLock::held(self::lockPath($this->bridge->socketPath()))) {
+            return null;
+        }
+        $saved = json_decode((string) @file_get_contents($file), true);
+        // A measurement that ended meanwhile took its file along
+        clearstatcache(true, $file);
+
+        return file_exists($file) ? (\is_array($saved) && \is_string($saved['time'] ?? null) ? $saved['time'] : '') : null;
     }
 
     /**
@@ -230,8 +252,8 @@ final class Playback
     }
 
     /**
-     * Writes frames until the device has them. A lost device or a stuck queue gets the frames again once the
-     * bridge reports the device connected, until the reconnect timeout runs out.
+     * Writes frames until the device has them. A lost device, a stuck queue or a bridge that restarts gets the frames
+     * again once the bridge reports the device connected, until the reconnect timeout runs out.
      *
      * @param list<string> $frames
      */
@@ -240,12 +262,15 @@ final class Playback
         $deadline = microtime(true) + $this->reconnectTimeout;
         while (true) {
             try {
-                $this->write($frames);
-                $this->drain(false);
+                $connection = $this->write($frames);
+                // An empty queue after a lost device or a restarted bridge says nothing about these frames
+                if (null !== $connection && $connection !== ($this->drain(false)['connection'] ?? null)) {
+                    throw new BridgeException('The device connected again during the write.', 409);
+                }
 
                 return;
             } catch (BridgeException $e) {
-                if (!\in_array($e->getCode(), [409, 504], true) || microtime(true) >= $deadline) {
+                if (!\in_array($e->getCode(), [409, 503, 504], true) || microtime(true) >= $deadline) {
                     throw $e;
                 }
                 $this->awaitConnection($deadline);
@@ -264,10 +289,8 @@ final class Playback
                 if (\is_array($status) && true === ($status['connected'] ?? null)) {
                     return;
                 }
-            } catch (BridgeException $e) {
-                if (503 === $e->getCode()) {
-                    throw $e;
-                }
+            } catch (BridgeException) {
+                // Not reachable or no answer yet, asked again until the deadline
             }
             usleep((int) (1e6 * min(0.25, max(0.0, $deadline - microtime(true)))));
         }
@@ -283,8 +306,10 @@ final class Playback
 
     /**
      * Waits until the bridge has sent every queued write to the device.
+     *
+     * @return array<mixed> the last status
      */
-    private function drain(bool $interruptible): void
+    private function drain(bool $interruptible): array
     {
         $deadline = microtime(true) + $this->drainTimeout;
         while (true) {
@@ -293,7 +318,7 @@ final class Playback
                 throw new BridgeException('The device is not connected.', 409);
             }
             if (0 === ($status['queued'] ?? null)) {
-                return;
+                return $status;
             }
             if (microtime(true) >= $deadline) {
                 throw new BridgeException(\sprintf('The device did not take the writes within %s s.', $this->drainTimeout), 504);
@@ -343,12 +368,17 @@ final class Playback
 
     /**
      * @param list<string> $frames
+     *
+     * @return string|null the bridge's connection that took them, null without frames
      */
-    private function write(array $frames): void
+    private function write(array $frames): ?string
     {
-        if ([] !== $frames) {
-            $this->bridge->request('write', ['frames' => $frames]);
+        if ([] === $frames) {
+            return null;
         }
+        $answer = $this->bridge->request('write', ['frames' => $frames]);
+
+        return \is_array($answer) && \is_string($answer['connection'] ?? null) ? $answer['connection'] : '';
     }
 
     /**
@@ -359,11 +389,35 @@ final class Playback
     {
         $json = json_encode(['time' => date(\DATE_ATOM), 'frames' => $frames, 'riders' => $riders], \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_THROW_ON_ERROR);
         $temporary = $file.'.tmp';
-        if (false === @file_put_contents($temporary, $json) || !@rename($temporary, $file)) {
+        if (!self::putSynced($temporary, $json) || !@rename($temporary, $file) || !self::syncDirectory(\dirname($file))) {
             @unlink($temporary);
 
             throw new \RuntimeException(\sprintf('Cannot save the restore to %s, so the measurement does not start.', $file));
         }
+    }
+
+    /**
+     * Writes a file and waits until the disk has it, so that a power cut never leaves an empty restore file.
+     */
+    private static function putSynced(string $file, string $content): bool
+    {
+        $handle = @fopen($file, 'w');
+        if (false === $handle) {
+            return false;
+        }
+        $written = \strlen($content) === @fwrite($handle, $content) && @fsync($handle);
+
+        return fclose($handle) && $written;
+    }
+
+    /**
+     * A rename is on the disk once its directory is.
+     */
+    private static function syncDirectory(string $directory): bool
+    {
+        $handle = @fopen($directory, 'r');
+
+        return false !== $handle && @fsync($handle);
     }
 
     /**

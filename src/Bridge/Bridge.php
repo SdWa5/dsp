@@ -72,6 +72,8 @@ final class Bridge
     private float $nextResync = 0.0;
     private string $info = '';
     private string $error = '';
+    /** Changes with every connection to the device, so a client sees whether the one that took its write still lasts */
+    private string $connection = '';
     /** @var array<int, GainRider> input channel => rider */
     private array $riders = [];
     /** Rider ticks stay suspended while guarded replay frames are being drained. */
@@ -170,6 +172,7 @@ final class Bridge
     {
         return [
             'connected' => null !== $this->dsp,
+            'connection' => $this->connection,
             'target' => $this->target,
             'demo' => 'demo' === $this->target,
             'transport' => $this->dsp?->transport()->describe(),
@@ -235,6 +238,7 @@ final class Bridge
             $this->finishResync();
             $this->failures = 0;
             $this->error = '';
+            $this->connection = bin2hex(random_bytes(4));
             $this->logger->info('Connected to {target}: {info}.', ['target' => $this->target, 'info' => $this->info]);
         } catch (DspException|TransportException|\InvalidArgumentException $e) {
             $this->fail($e->getMessage());
@@ -568,7 +572,7 @@ final class Bridge
     }
 
     /**
-     * @return array{queued: int}
+     * @return array{queued: int, connection: string}
      */
     private function write(mixed $frames): array
     {
@@ -599,7 +603,7 @@ final class Bridge
         $this->stateDirty = true;
         $this->statusDirty = true;
 
-        return ['queued' => $this->queue->count()];
+        return ['queued' => $this->queue->count(), 'connection' => $this->connection];
     }
 
     /**

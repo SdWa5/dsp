@@ -30,4 +30,20 @@ final class FileLock
 
         return $lock;
     }
+
+    /**
+     * Whether a process holds the lock, read from /proc/locks, so that the question never blocks the lock itself.
+     * False where /proc/locks is not readable.
+     */
+    public static function held(string $path): bool
+    {
+        $locks = @file_get_contents('/proc/locks');
+        $stat = @stat($path);
+        if (false === $locks || false === $stat) {
+            return false;
+        }
+        $dev = $stat['dev'];
+
+        return str_contains($locks, \sprintf(' %02x:%02x:%d ', ($dev >> 8) & 0xFFF, ($dev & 0xFF) | (($dev >> 12) & 0xFFF00), $stat['ino']));
+    }
 }

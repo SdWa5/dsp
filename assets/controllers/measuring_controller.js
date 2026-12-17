@@ -4,7 +4,8 @@ import { api } from '../lib/device.js';
 
 /**
  * The measurement state light in the editor head: red while anything records (take, noise capture, Auto EQ shot,
- * analyzer), green when idle, grey while the board does not answer. Polls /api/measuring once a second.
+ * analyzer), green when idle, grey while the board does not answer. Polls /api/measuring once a second
+ * and passes on what a cut-off measurement left behind (restore_controller.js).
  */
 export default class extends Controller {
     connect() {
@@ -17,8 +18,9 @@ export default class extends Controller {
 
     async poll() {
         try {
-            const { measuring, captures } = await api('measuring', undefined, 'GET');
+            const { measuring, captures, restore } = await api('measuring', undefined, 'GET');
             this.show(measuring ? 'on' : 'off', measuring ? t("Measuring: keep quiet (%n% capture)", { n: captures.length }) : t("No measurement running"));
+            this.dispatch('restore', { detail: { time: restore } });
         } catch (error) {
             this.show('unknown', error.message);
         }

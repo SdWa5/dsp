@@ -23,6 +23,7 @@ async function open(width) {
     });
 
     let remote = null;
+    let cutOff = null;
     await page.route('**/api/**', async (route) => {
         const name = new URL(route.request().url()).pathname.replace('/api/', '');
         let result = {};
@@ -33,7 +34,10 @@ async function open(width) {
         } else if (['autoeq', 'tuning'].includes(name)) {
             result = { session: null, devices: [], backups: [], recorder: false, device: '', live: 0 };
         } else if ('measuring' === name) {
-            result = { measuring: false, captures: [] };
+            result = { measuring: false, captures: [], restore: cutOff };
+        } else if ('measuring/restore' === name) {
+            cutOff = null;
+            result = { restored: true };
         } else if ('write' === name) {
             commands.push(...route.request().postDataJSON().commands);
             // What the editor wrote is what the device now holds
@@ -81,6 +85,7 @@ async function open(width) {
     return {
         page, commands, errors, dialogs,
         answer: (yes) => { accept = yes; },
+        cutOff: (time) => { cutOff = time; },
         show: (name) => page.locator(`button[role=tab][data-page=${name}]`).click(),
         value: (path) => page.evaluate((p) => window.testDevice.store.get(p), path),
         /** Waits until the queue and the history are through, then returns and forgets what was sent. */
@@ -95,7 +100,7 @@ async function open(width) {
 
 try {
     for (const width of [1440, 390]) {
-        const { page, errors, dialogs, answer, show, value, sent } = await open(width);
+        const { page, errors, dialogs, answer, cutOff, show, value, sent } = await open(width);
         await show('comp');
         const fader = page.locator('section[data-page=comp] [data-fader-bind-value="outputs.0.comp.ratio"]');
         const slider = fader.locator('input[type=range]');
@@ -168,7 +173,7 @@ try {
         assert.equal(await value('outputs.0.lpf.slope'), 10);
 
         // The test tone shows on every page, goes off with one click, and undo cannot bring it back
-        const tone = page.locator('.tone-on');
+        const tone = page.locator('.tone-on[data-controller=tone]');
         assert.equal(await tone.isVisible(), false);
         await page.evaluate(() => {
             const { store, history } = window.testDevice;
@@ -192,8 +197,26 @@ try {
         await page.evaluate(() => { window.testDevice.history.locked = false; });
         assert.deepEqual((await sent()).map((command) => [command.command, command.args.channel, command.args.on]), [['mute', 9, true]]);
 
+        // A measurement that was cut off shows a notice, whose button puts the device back
+        const notice = page.locator('.tone-on[data-controller=restore]');
+        assert.equal(await notice.isVisible(), false);
+        cutOff('2026-12-17T14:00:00+01:00');
+        await notice.waitFor({ state: 'visible', timeout: 3000 });
+        assert.match(await notice.locator('b').textContent(), /^The measurement of \S.*2026.* was cut off\. Its test tone and mutes may still be on\.$/);
+        assert.ok(await notice.locator('button').evaluate((button) => {
+            const { top, bottom } = button.getBoundingClientRect();
+            return top >= 0 && bottom <= window.innerHeight;
+        }), 'in view wherever the page is scrolled');
+        if (process.env.SDWA5_DSP_TEST_SCREENSHOTS) {
+            await page.screenshot({ path: `${process.env.SDWA5_DSP_TEST_SCREENSHOTS}/restore-${width}.png` });
+        }
+        await notice.locator('button').click();
+        await notice.waitFor({ state: 'hidden', timeout: 3000 });
+        await page.waitForTimeout(1200);
+        assert.equal(await notice.isVisible(), false, 'the next poll keeps it hidden');
+
         assert.deepEqual(errors, []);
-        console.log(`${width} px: wheel, double click, tap and test tone ok`);
+        console.log(`${width} px: wheel, double click, tap, test tone and restore notice ok`);
         await page.close();
     }
 } finally {

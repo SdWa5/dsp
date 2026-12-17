@@ -147,6 +147,10 @@
         </main>
 
         <footer class="editor__foot">
+            <span class="tone-on" data-controller="restore" data-action="measuring:restore@window->restore#show" role="alert" hidden>
+                <b data-restore-target="text"></b>
+                <button type="button" class="big" data-restore-target="button" data-action="restore#restore">{{ 'Put the device back'|trans }}</button>
+            </span>
             <span class="tone-on" data-controller="tone" data-tone-bind-value="tone_mode" data-tone-send-value="{{ [{command: 'testTone', args: {mode: '@tone_mode', freqIndex: '@tone_freq'}}]|json_encode }}" role="alert" hidden>
                 <b data-tone-target="text"></b>
                 <button type="button" class="big" data-action="tone#off">{{ 'Switch off'|trans }}</button>
