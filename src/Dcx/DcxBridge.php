@@ -20,7 +20,9 @@ use App\Protocol\Scale;
  * can be bypassed. Anything else (routing, compressor, names) is refused.
  *
  * The state adds "dcx": the two dump parts in hex with their hash and every native value, so a per-DSP backup of
- * a session restores with `sdwa5-dsp:dcx restore`.
+ * a session restores with `sdwa5-dsp:dcx restore`. The mapping loses values (gain above +12 dB, frequencies
+ * between the 8x8's), so revert() puts paths back from such a native backup instead of through the schema. A write
+ * that does not read back right is undone natively before the error goes up.
  */
 final class DcxBridge implements BridgeApi
 {
@@ -54,7 +56,7 @@ final class DcxBridge implements BridgeApi
                 default => throw new BridgeException(\sprintf('The DCX2496 does not take "%s".', $op), 400),
             };
         } catch (DcxException $e) {
-            throw new BridgeException($e->getMessage(), DcxException::MISMATCH === $e->getCode() ? 502 : 409, $e);
+            throw new BridgeException($e->getMessage(), DcxException::WRITE === $e->getCode() ? 502 : 409, $e);
         } catch (\InvalidArgumentException|\OutOfRangeException $e) {
             throw new BridgeException($e->getMessage(), 400, $e);
         }
@@ -202,10 +204,99 @@ final class DcxBridge implements BridgeApi
         }
         $changes = self::translate($state, $after);
         if ([] !== $changes) {
-            $this->dcx->write($changes);
+            try {
+                $this->dcx->restore(Dcx::with($state, Dcx::mirrored($state, $changes)));
+            } catch (DcxException $e) {
+                throw new DcxException($e->getMessage().' '.$this->undo($state), $e->getCode(), $e);
+            }
         }
 
         return ['queued' => 0];
+    }
+
+    /**
+     * Puts the native values of $paths (8x8 output paths such as "outputs.1.gain") back from $backup, verified, and
+     * returns the changes written by their native path.
+     *
+     * @param list<string> $paths
+     *
+     * @return list<array{path: string, before: bool|float|string, after: bool|float|string}>
+     */
+    public function revert(DcxState $backup, array $paths): array
+    {
+        $current = $this->dcx->read();
+        $changes = [];
+        foreach ($paths as $path) {
+            foreach (self::addresses($path) as [$ch, $param]) {
+                $raw = $backup->raw($ch, $param);
+                if ($raw !== $current->raw($ch, $param)) {
+                    $changes[$ch.':'.$param] = [$ch, $param, $raw];
+                }
+            }
+        }
+
+        if ([] === $changes) {
+            return [];
+        }
+        ['before' => $before, 'changes' => $written] = $this->dcx->restore(Dcx::with($current, Dcx::mirrored($current, array_values($changes))));
+
+        return array_map(static fn (array $c): array => [
+            'path' => DcxState::path($c[0], $c[1]),
+            'before' => $before->value($c[0], $c[1]),
+            'after' => DcxState::fromRaw(...$c),
+        ], $written);
+    }
+
+    /**
+     * The native channel and parameters that translate() writes for an 8x8 output path.
+     *
+     * @return list<array{int, int}>
+     */
+    public static function addresses(string $path): array
+    {
+        if (!preg_match('/^outputs\.([0-5])\.(.+)$/', $path, $m)) {
+            throw new \InvalidArgumentException(\sprintf('The DCX2496 has no setting "%s".', $path));
+        }
+        $ch = (int) $m[1] + 5;
+        if (preg_match('/^peq\.([0-8])\.(gain|freq|q|type|bypass)$/', $m[2], $p)) {
+            $base = 19 + 5 * (int) $p[1];
+
+            return [[$ch, match ($p[2]) {
+                'freq' => $base,
+                'q' => $base + 1,
+                'gain' => $base + 2,
+                'type' => $base + 3,
+                default => 7,
+            }]];
+        }
+        $params = match ($m[2]) {
+            'gain' => [2],
+            'mute' => [3],
+            'phase' => [73],
+            'eq_bypass' => [6],
+            'delay' => [4, 5, 75],
+            'hpf.slope' => [66],
+            'hpf.freq' => [67],
+            'lpf.slope' => [68],
+            'lpf.freq' => [69],
+            default => throw new \InvalidArgumentException(\sprintf('The DCX2496 backend does not set "%s".', $path)),
+        };
+
+        return array_map(static fn (int $param): array => [$ch, $param], $params);
+    }
+
+    /**
+     * Puts the state before a failed write back and says how that went, for the error message.
+     */
+    private function undo(DcxState $before): string
+    {
+        try {
+            $this->dcx->restore($before);
+
+            return 'The values before the write are back.';
+        } catch (DcxException $e) {
+            return \sprintf('Putting the values before the write back failed too (%s); restore the per-DSP backup with sdwa5-dsp:dcx restore.', $e->getMessage());
+        }
     }
 
     /**

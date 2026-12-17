@@ -33,14 +33,6 @@ Review of 2026-12-16 at 1.51.0, read in the code, not run on the rig. The ids (S
   revert finds nothing. Auto EQ's Apply and Revert send once and read nothing back (`src/AutoEq/AutoEq.php:407`). To
   do: Settle throws on a lost device, `DspSet` merges `connected` of every DSP, revert and Auto EQ read back and
   compare. ca. 35 Minuten
-- (proposal) **DCX2496 writes that can hurt a driver (D1 to D4).** `dcx set` takes the nearest frequency at any
-  distance, so `out3.highpass_frequency=2.5 --yes` writes 20 Hz (`src/Dcx/DcxState.php:158`). A restore sends mute
-  before the filters, 8 changes per message without an ACK (`DcxState.php:199`, `src/Dcx/Dcx.php:126`). `set` checks
-  only the values it wrote (`Dcx.php:131`), although `crossover_link` is on in `dcx-before.json` and may move the
-  partner filter (inferred; check with the amplifiers off). A DSP that fails during its write is not rolled back, and
-  the session does not know its paths (`src/Tuning/DspSet.php:156`, `src/Tuning/Tuning.php:441`). To do: refuse more
-  than 1/6 octave as `TestTone::parse()` does, mutes on first and off last, compare the whole state after a write,
-  save `touched` before the write and put the failing DCX back. ca. 1 Stunde
 - (proposal) **Two warnings the wizard lacks (M4, M5).** `align` raises group A when B's delay would go negative
   (`src/Tuning/Tuning.php:170`) and so undoes an earlier alignment of A without a word. A clipped mic reaches only the
   JSON (`src/Tuning/DeviceRig.php:106`); `measure` warns, the wizard, the bench and Auto EQ do not. To do: warn when a
@@ -138,7 +130,9 @@ bench and PA items run there, and the Bose home rig (`sdwa5-dsp:tune --rig=lapto
    the host or give `.ddev/docker-compose.hidraw.yaml` the USB serial major. Settle the open questions listed
    there, and preset recall, which no FOSS source covers. Collect from Sepp, by stick or a shared folder: his
    scripts, `part0.syx`, `part1.syx` (into `files/dcx2496/`, a test then checks them), `snapshot.json`, the
-   decoder script, the write journals and his Codex sessions.
+   decoder script, the write journals and his Codex sessions. Also capture raw ping and dump answers, ideally of a
+   unit set to a nonzero id, as byte fixtures for `tests/Dcx/FakePort.php`, which packs its dumps with the
+   production code.
 9. Bench check of the multi-DSP session (1.26.0, `--dsp`, docs/automation.md "Several DSPs") on the 8x8 and the
    UMC1820, with a second bridge on the same unit or a second 8x8: check, apply and revert over both sockets
    (ca. 30 minutes). A DCX2496 joins as `--dsp=dcx:<port>` once item 8 passed.
@@ -491,11 +485,15 @@ also postponed. Any additional form proven to need a connection belongs here.
   deleted, the played outputs' settings in the JSON of the wizard and of `measure`. ca. 35 Minuten
 - (proposal) **Calibration files with decimal commas (review of 2026-12-16, M11).** The line `31,5 0,8` is read as +5
   dB at 31 Hz without an error (`src/Measurement/Calibration.php:25`). Refuse or convert them. ca. 10 Minuten
-- (proposal) **The DCX2496 as DSP 2 of the wizard (review of 2026-12-16, D5, D6).** A session revert goes through the
-  8x8's value steps, which changes 31 of the 321 DCX frequencies and clips Q below 0.4 and gains over 12 dB
-  (`src/Dcx/DcxBridge.php:78`), while `dcx restore` of the per-DSP backup is exact. The wizard refuses to edit a
-  proposal for DSP 2 (`src/Tuning/Tuning.php:507`). To do: revert the DCX from the raw bytes of its backup, validate
-  an edit per DSP. ca. 45 Minuten
+- (proposal) **Left over from the Codex review of 1.54.0.** With three DSPs, a refusal by the last one rolls an earlier
+  DCX2496 back through the 8x8's value steps (`DspSet::rollBack()`), which loses gains over 12 dB. A DCX file names its
+  port by node, so the same adapter as `/dev/ttyUSB1` needs `--any-target`. Which settings the stereo link copies in the
+  output configurations lmhlmh and llmmhh, and whether it copies inputs, polarity and phase, is not measured; a write
+  there that the link changes fails with the outputs muted. To do: roll back natively, save the adapter's serial number,
+  measure on the bench. ca. 1 Stunde
+- (proposal) **The DCX2496 as DSP 2 of the wizard (review of 2026-12-16, D6).** The wizard refuses to edit a proposal
+  for DSP 2 (`Tuning::edit()` validates through the 8x8's `HistoryPatch::frames()`). To do: validate an edit per DSP.
+  ca. 15 Minuten
 - (proposal) **`measure --neutral`.** The B1 repeat of 2026-12-16 needed every output fed by one input and flat
   (phase, delay, EQ bypass, HPF, LPF and compressor as `bench` B1 sets them), because the MARK show state fed OUT1
   and OUT2 from muted inputs, gave OUT3, OUT4 and the reference OUT7 the test tone twice and filtered the subs. A

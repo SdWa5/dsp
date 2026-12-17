@@ -7,6 +7,6 @@ namespace App\Dcx;
  */
 class DcxException extends \RuntimeException
 {
-    /** Code of an exception for a value that read back differently than it was written */
-    public const MISMATCH = 1;
+    /** Code of an exception for a write that began and did not finish, so the device may hold a part of it */
+    public const WRITE = 1;
 }

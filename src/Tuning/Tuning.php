@@ -7,6 +7,8 @@ use App\Bridge\BridgeApi;
 use App\Bridge\BridgeClient;
 use App\Bridge\BridgeException;
 use App\Bridge\HistoryPatch;
+use App\Command\DcxCommand;
+use App\Dcx\DcxState;
 use App\Measurement\FileLock;
 use App\Measurement\Playback;
 use App\Measurement\Response;
@@ -450,17 +452,24 @@ final class Tuning
         if ([] === $changes) {
             throw new \RuntimeException('The proposal changes nothing.');
         }
+        // Touched before the write: a write that lands partly, such as on a DCX2496 that fails its readback, must
+        // still be reverted. revert() writes nothing for a path that holds its backup value.
         Settle::wait($this->bridge());
+        $paths = array_values(array_map(static fn (array $change): string => (string) $change['path'], array_filter($changes, 'is_array')));
+        $touched = $session->touched;
+        $session->touched = array_values(array_unique([...$touched, ...$paths]));
+        $this->save($session);
         try {
             $this->bridge()->request('history', ['changes' => $changes]);
         } catch (BridgeException $e) {
             if (409 === $e->getCode()) {
+                // A conflict writes nothing
+                $session->touched = $touched;
+                $this->save($session);
                 throw new BridgeException(\sprintf('The settings changed since the proposal, run %s again. (%s)', $step, $e->getMessage()), 409, $e);
             }
             throw $e;
         }
-        $paths = array_values(array_map(static fn (array $change): string => (string) $change['path'], array_filter($changes, 'is_array')));
-        $session->touched = array_values(array_unique([...$session->touched, ...$paths]));
         self::restartPositions($session);
         $this->save($session);
         Settle::wait($this->bridge());
@@ -712,6 +721,7 @@ final class Tuning
 
     /**
      * Puts every touched path back to its backup value. Returns the changes written, none when nothing was touched.
+     * Paths on a DCX2496 go back natively from its per-DSP backup, see DspSet::revertNative().
      *
      * @return list<array{path: string, before: mixed, after: mixed}>
      */
@@ -735,15 +745,24 @@ final class Tuning
         if (!\is_array($backup) || !\is_array($backup['device'] ?? null)) {
             throw new \RuntimeException(\sprintf('Cannot read the backup %s. Upload it in the editor to restore by hand.', $session->backup));
         }
+        // One bridge for all of it: a second one could not lock the serial port of a DCX2496 that the first one holds
+        $bridge = $this->bridge($session);
+        $paths = $session->touched;
+        $native = [];
+        if ($bridge instanceof DspSet) {
+            ['rest' => $paths, 'native' => $native] = $bridge->revertNative($paths, fn (int $dsp): DcxState => DcxCommand::load($this->path(\sprintf('backup-%s-dsp%d.json', $session->id, $dsp))));
+        }
         $after = [];
-        foreach ($session->touched as $path) {
+        foreach ($paths as $path) {
             $after[$path] = HistoryPatch::get($backup['device'], $path);
         }
-        Settle::wait($this->bridge());
-        $changes = HistoryPatch::changes($this->state(), $after);
+        Settle::wait($bridge);
+        $changes = [] === $after ? [] : HistoryPatch::changes(self::stateOf($bridge), $after);
         if ([] !== $changes) {
-            $this->bridge()->request('history', ['changes' => $changes]);
-            Settle::wait($this->bridge());
+            $bridge->request('history', ['changes' => $changes]);
+            Settle::wait($bridge);
+        }
+        if ([] !== $changes || [] !== $native) {
             self::restartPositions($session);
         }
         $session->touched = [];
@@ -752,7 +771,7 @@ final class Tuning
         }
         $this->save($session);
 
-        return $changes;
+        return [...$native, ...$changes];
     }
 
     /**
@@ -835,7 +854,15 @@ final class Tuning
      */
     private function state(): array
     {
-        $state = $this->bridge()->request('state');
+        return self::stateOf($this->bridge());
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private static function stateOf(BridgeApi $bridge): array
+    {
+        $state = $bridge->request('state');
         if (!\is_array($state) || !\is_array($state['outputs'] ?? null)) {
             throw new BridgeException('The bridge sent no device state.', 409);
         }

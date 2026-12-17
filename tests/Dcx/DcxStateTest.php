@@ -7,6 +7,7 @@ use App\Dcx\DcxState;
 use App\Dcx\Frame;
 use App\Dcx\Tables;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
 final class DcxStateTest extends TestCase
@@ -175,5 +176,25 @@ final class DcxStateTest extends TestCase
         self::assertSame(2510.0, $state['outputs'][1]['lowpass_frequency']);
         self::assertSame(2510.0, $state['outputs'][2]['highpass_frequency']);
         self::assertSame('but24', $state['outputs'][2]['highpass_filter']);
+    }
+
+    /**
+     * A unit slip, 2.5 meant as kHz, must not send bass to a horn driver.
+     */
+    #[TestWith([2.5])]
+    #[TestWith([0])]
+    #[TestWith([-100])]
+    #[TestWith([25000])]
+    public function testAFrequencyFarFromEveryEntryIsRefused(float $hz): void
+    {
+        $this->expectException(\OutOfRangeException::class);
+
+        DcxState::toRaw(7, 67, $hz);
+    }
+
+    public function testAFrequencyTakesTheNearestEntry(): void
+    {
+        self::assertSame(2510.0, DcxState::fromRaw(7, 67, DcxState::toRaw(7, 67, '2500')));
+        self::assertSame(20.0, DcxState::fromRaw(7, 67, DcxState::toRaw(7, 67, 19.7)));
     }
 }
