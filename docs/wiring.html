@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wiring</title>
+<!-- Drawn by hand like hall-rig.html. The event chain with the settings stored on 2026-12-17; the files are named under Stored states. -->
+<link rel="stylesheet" href="docs.css">
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<style>
+.red{color:var(--miss);font-weight:600}
+</style>
+</head>
+<body>
+<nav class="tabs"><a href="home-rig.html">Rig geometry</a><a href="hall-rig.html">Hall rig</a><a href="routing.html">Routing</a><a href="wiring.html" aria-current="page">Wiring</a><a href="home-sessions.html">Session plots</a><a href="measurements.html">Measurements</a></nav>
+
+<section class="band top"><div class="wrap md">
+  <h1>Wiring</h1>
+  <p>Every cable and setting from the mixer to the boxes for Krampustek on 2026-12-19, mainly the processors and amplifiers. The settings are the states stored in the hall at Egitlweg 6 on 2026-12-17, listed under Stored states. The <a href="routing.html">Routing</a> tab draws the same chain as diagrams. Red marks what is still to check or to set.</p>
+</div></section>
+
+<section class="band" id="chain"><div class="wrap md">
+  <h2>The chain</h2>
+  <ol>
+    <li>Mixer L and R into the 8x8 IN3 and IN4.</li>
+    <li>8x8 OUT1 and OUT2 back into its own IN1 and IN2, two short cables: the bus loop with the bus limiter. Every speaker output is fed from IN1 and IN2, so pulling those two cables silences the whole PA.</li>
+    <li>8x8 OUT3 to MM14K #4 for the two SKRAM, OUT4 to MM14K #1 and on through #2 and #3 for the twelve Flexy.</li>
+    <li>8x8 OUT5 and OUT6 to the DCX2496 inputs A and B, which split each side into a low and a high way for the TIP10000q and the Tecnare.</li>
+  </ol>
+</div></section>
+
+<section class="band" id="dsp"><div class="wrap md">
+  <h2>DSP 8x8</h2>
+  <table class="stack">
+    <thead><tr><th>Socket</th><th>Name</th><th>Fed from</th><th>Goes to</th><th>Settings</th></tr></thead>
+    <tbody>
+      <tr><td>IN1</td><td>Bus L</td><td>its own OUT1, short XLR</td><td>OUT3, OUT4, OUT5, OUT7</td><td>return of the bus loop, left</td></tr>
+      <tr><td>IN2</td><td>Bus R</td><td>its own OUT2, short XLR</td><td>OUT3, OUT4, OUT6, OUT7</td><td>return of the bus loop, right</td></tr>
+      <tr><td>IN3</td><td>Mix L</td><td>mixer L</td><td>OUT1</td><td class="red">muted in the stored state, unmuted for the show</td></tr>
+      <tr><td>IN4</td><td>Mix R</td><td>mixer R</td><td>OUT2</td><td class="red">muted in the stored state, unmuted for the show</td></tr>
+      <tr><td>IN5 to IN8</td><td>—</td><td>—</td><td>—</td><td>muted</td></tr>
+      <tr><td>OUT1</td><td>Bus L</td><td>IN3</td><td>IN1, short XLR</td><td>limiter (Limit) at 0 dB</td></tr>
+      <tr><td>OUT2</td><td>Bus R</td><td>IN4</td><td>IN2, short XLR</td><td>limiter (Limit) at 0 dB</td></tr>
+      <tr><td>OUT3</td><td>SKRAM</td><td>IN1 + IN2</td><td>MM14K #4 channel A</td><td>high-pass 20 Hz and low-pass ca. 187 Hz, both LR24; delay 192 samples (4.0 ms); limiter at +11.5 dB</td></tr>
+      <tr><td>OUT4</td><td>Flexy</td><td>IN1 + IN2</td><td>MM14K #1 channel A</td><td>high-pass ca. 30 Hz and low-pass ca. 187 Hz, both LR24; limiter at +11.5 dB</td></tr>
+      <tr><td>OUT5</td><td>Top L</td><td>IN1</td><td>DCX input A</td><td>full range, no limiter</td></tr>
+      <tr><td>OUT6</td><td>Top R</td><td>IN2</td><td>DCX input B</td><td>full range, no limiter</td></tr>
+      <tr><td>OUT7</td><td>Ref</td><td>IN1 + IN2</td><td>UMC1820 IN6 while tuning</td><td>full range, the reference of every take</td></tr>
+      <tr><td>OUT8</td><td>Loop</td><td>—</td><td>UMC1820 IN5, bench only</td><td>muted</td></tr>
+    </tbody>
+  </table>
+  <p class="note">Names hold at most eight characters, and every output gain is 0 dB. No two outputs are linked yet: linked outputs follow each other's mute inside the device, so a take on OUT5 would also play OUT6. OUT5 and OUT6 get linked after the wizard.</p>
+</div></section>
+
+<section class="band" id="dcx"><div class="wrap md">
+  <h2>Behringer DCX2496</h2>
+  <p>Output configuration <code>lhlhlh</code>: three 2-way systems on Out1 and Out2, Out3 and Out4, Out5 and Out6. The crossover link is on, so moving the crossover of one way moves its partner by the same ratio. The stereo link A+B is on, so an edit to one way goes to the same way of the other systems. Inputs analog, input sum off, delay correction off, every output delay 0 ms and every polarity normal.</p>
+  <table class="stack">
+    <thead><tr><th>Socket</th><th>Name</th><th>Source</th><th>Goes to</th><th>Filters</th><th>Gain, EQ, limiter</th></tr></thead>
+    <tbody>
+      <tr><td>Input A</td><td>—</td><td>8x8 OUT5, Top L</td><td>Out1, Out2</td><td>—</td><td>—</td></tr>
+      <tr><td>Input B</td><td>—</td><td>8x8 OUT6, Top R</td><td>Out3, Out4</td><td>—</td><td>—</td></tr>
+      <tr><td>Input C</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+      <tr><td>Out1</td><td>Left Low</td><td>A</td><td>TIP input A</td><td>high-pass Butterworth 24 dB at 184 Hz, low-pass LR24 at 2510 Hz</td><td>0 dB; limiter −9 dB, release 201 ms</td></tr>
+      <tr><td>Out2</td><td>Left Hi</td><td>A</td><td>TIP input B</td><td>high-pass LR24 at 2510 Hz, low-pass off</td><td>−3.2 dB; EQ band 1 at 3850 Hz, −3 dB, Q 1, with the EQ switched off; limiter −10.3 dB, release 119 ms</td></tr>
+      <tr><td>Out3</td><td>Right Low</td><td>B</td><td>TIP input C</td><td>as Out1</td><td>as Out1</td></tr>
+      <tr><td>Out4</td><td>Right Hi</td><td>B</td><td>TIP input D</td><td>as Out2</td><td>as Out2</td></tr>
+      <tr><td>Out5, Out6</td><td>Full-range</td><td>A, muted</td><td>—</td><td>copies of Out1 and Out2</td><td>a spare system</td></tr>
+    </tbody>
+  </table>
+  <p class="note">Measured on 2026-12-17: switching the stereo link on copied filters, gain, EQ and limiter of the first system to Out5 and Out6, but no mute, source or name. A crossover frequency turned at the front panel moves its partner too. Writes of <code>sdwa5-dsp:dcx</code> mute the outputs for ca. 5 s, switch the links off meanwhile and check the whole state (<code>docs/automation.md</code>).</p>
+</div></section>
+
+<section class="band" id="amps"><div class="wrap md">
+  <h2>Amplifiers</h2>
+  <h3>Tulun TIP10000q</h3>
+  <table class="stack">
+    <thead><tr><th>Socket</th><th>Carries</th><th>Goes to</th></tr></thead>
+    <tbody>
+      <tr><td>Input A</td><td>DCX Out1, Left Low</td><td>channel A</td></tr>
+      <tr><td>Input B</td><td>DCX Out2, Left Hi</td><td>channel B</td></tr>
+      <tr><td>Input C</td><td>DCX Out3, Right Low</td><td>channel C</td></tr>
+      <tr><td>Input D</td><td>DCX Out4, Right Hi</td><td>channel D</td></tr>
+      <tr><td>Speakon A+B</td><td>channel A on 1±, channel B on 2±</td><td>Top L; in the hall every Tecnare on S</td></tr>
+      <tr><td>Speakon C+D</td><td>channel C on 1±, channel D on 2±</td><td>Top R</td></tr>
+    </tbody>
+  </table>
+  <p class="red">Gain 26 dB on the DIP switches, as planned in sdwa5-3d <code>docs/signal-chain.md</code>, and the gain knobs: still to check on the photo.</p>
+
+  <h3>GISEN MM14K, four units</h3>
+  <table class="stack">
+    <thead><tr><th>Unit and channel</th><th>Fed from</th><th>Speakers</th></tr></thead>
+    <tbody>
+      <tr><td>#4 A</td><td>8x8 OUT3, SKRAM</td><td>SKRAM 1, 8 Ω</td></tr>
+      <tr><td>#4 B</td><td>#4 channel A out, short XLR</td><td>SKRAM 2, 8 Ω</td></tr>
+      <tr><td>#1 A</td><td>8x8 OUT4, Flexy</td><td>Flexy 1 and 2, 4 Ω</td></tr>
+      <tr><td>#1 B</td><td>#1 channel A out</td><td>Flexy 3 and 4, 4 Ω</td></tr>
+      <tr><td>#2 A</td><td>#1 channel B out</td><td>Flexy 5 and 6, 4 Ω</td></tr>
+      <tr><td>#2 B</td><td>#2 channel A out</td><td>Flexy 7 and 8, 4 Ω</td></tr>
+      <tr><td>#3 A</td><td>#2 channel B out</td><td>Flexy 9 and 10, 4 Ω</td></tr>
+      <tr><td>#3 B</td><td>#3 channel A out</td><td>Flexy 11 and 12, 4 Ω</td></tr>
+    </tbody>
+  </table>
+  <p>In the hall the Flexy play from MM14K #1 and the SKRAM from MM14K #4. <span class="red">Gain 32 dB on the DIP switches, as planned in the signal chain, and the gain knobs: still to check on the photo.</span></p>
+</div></section>
+
+<section class="band" id="speakers"><div class="wrap md">
+  <h2>Speaker cables</h2>
+  <table class="stack">
+    <thead><tr><th>Box</th><th>Cable</th><th>Load</th><th>From</th></tr></thead>
+    <tbody>
+      <tr><td>Tecnare</td><td>one NL4 per box: 1± the low way, 2± the horn way, which the box splits at ca. 6.5 kHz</td><td>4 Ω low, 8 Ω horn way</td><td>TIP Speakon A+B or C+D</td></tr>
+      <tr><td>SKRAM</td><td>one Speakon cable per box</td><td>8 Ω</td><td>MM14K #4 A or B</td></tr>
+      <tr><td>Flexy</td><td>one run to the first box of a pair, a link cable to the second</td><td>4 Ω per pair</td><td>MM14K #1 to #3</td></tr>
+    </tbody>
+  </table>
+  <p class="note">Every take of a top starts with its horn way alone at <code>--trim=-30</code>: the horn has to answer and the woofer stay silent, which checks the pins of that box and cable.</p>
+</div></section>
+
+<section class="band" id="control"><div class="wrap md">
+  <h2>Board and measurement</h2>
+  <table class="stack">
+    <thead><tr><th>Socket</th><th>Connection</th><th>To</th></tr></thead>
+    <tbody>
+      <tr><td>VIM3 USB-A</td><td>USB</td><td>8x8 on the first socket, through the bridge; UMC1820 and the DCX2496's USB-to-RS-232 adapter, the third device through a USB-A hub (<code>docs/vim3.md</code>)</td></tr>
+      <tr><td>VIM3 Ethernet</td><td>at the event to the Deco WAN port</td><td>board <code>10.42.0.1</code>, editor <code>https://10.42.0.1/</code> through the Deco; in the hall the notebook's cable, board <code>10.42.0.69</code></td></tr>
+      <tr><td>VIM3 wifi</td><td>crew wifi <code>SdWa5</code></td><td>editor <code>https://192.168.68.11/</code></td></tr>
+      <tr><td>UMC1820 IN1 to IN3</td><td>XLR</td><td>mics M1 to M3 on F1 to F3, tuning only</td></tr>
+      <tr><td>UMC1820 IN5</td><td>XLR</td><td>8x8 OUT8, bench only</td></tr>
+      <tr><td>UMC1820 IN6</td><td>XLR</td><td>8x8 OUT7, the reference while tuning</td></tr>
+      <tr><td>UMC1820 IN7</td><td>XLR</td><td>8x8 OUT1, bench only, in the hall</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section class="band" id="event"><div class="wrap md">
+  <h2>At the event</h2>
+  <ul>
+    <li>The editor runs on the board and needs no laptop: <code>https://10.42.0.1/</code> through the Deco, <code>https://192.168.68.11/</code> on the wifi <code>SdWa5</code>. A page opens from its address, such as <code>#matrix</code>, <code>#analyzer</code> or <code>#dcx</code> after it.</li>
+    <li>Every channel shows its name in the editor: SKRAM, Flexy, Top L and Top R on the 8x8, Left Low to Right Hi on the DCX.</li>
+    <li>On the DCX the stereo link carries an edit of Left Low over to Right Low, and the crossover link moves the partner way's corner along with it.</li>
+    <li class="red">The show base, with IN3 and IN4 unmuted and the wizard's tuning, still goes into an 8x8 user slot and a DCX preset after the wizard.</li>
+  </ul>
+</div></section>
+
+<section class="band" id="states"><div class="wrap md">
+  <h2>Stored states</h2>
+  <table class="stack">
+    <thead><tr><th>Device</th><th>File in <code>files/measurements/2026-12-16-egitlweg-6-hall/</code></th><th>Check</th></tr></thead>
+    <tbody>
+      <tr><td>8x8</td><td><code>8x8-named.bin</code></td><td>sha256 of the file 3ef07ff7…</td></tr>
+      <tr><td>DCX2496</td><td><code>dcx-links.json</code></td><td>its <code>sha256</code> field c73cfb1f…</td></tr>
+    </tbody>
+  </table>
+  <p>The repository keeps both as <code>files/presets/2026-12-17-named.bin</code> and <code>files/presets/2026-12-17-links.dcx.json</code>. A DCX restore compares the whole state with the file itself and leaves the outputs muted when a value differs. After the wizard the tuned states replace these as the show base.</p>
+</div></section>
+</body>
+</html>

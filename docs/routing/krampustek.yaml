@@ -72,8 +72,8 @@ links:
   - {from: innsub, to: room}
   - {from: inntop, to: room}
   - {from: bridge, to: dsp, label: USB, kind: control}
-  - {from: dsp, to: mm13, label: "OUT3 to #1 channel A"}
-  - {from: dsp, to: mm4, label: OUT4 to channel A}
+  - {from: dsp, to: mm13, label: "OUT4 to #1 channel A"}
+  - {from: dsp, to: mm4, label: OUT3 to channel A}
   - {from: dsp, to: dcx, label: "OUT5, OUT6\nto IN_A, IN_B"}
   - {from: dcx, to: tip, label: "OUT1 to OUT4\nto channels 1 to 4"}
   - {from: mm13, to: flexy, label: "21.60 kW\n6 channels × 2\n4 Ω each"}
