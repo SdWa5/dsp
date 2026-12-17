@@ -213,6 +213,29 @@ class Analyzer
     }
 
     /**
+     * The pid of the own live capture (Start), which holds the audio interface; null while none runs, also while a
+     * take is followed, since the take's arecord holds the interface then.
+     */
+    public function livePid(): ?int
+    {
+        $state = $this->state();
+
+        return null !== $state && null === $state['source'] && self::alive($state['pid'], 'arecord') ? $state['pid'] : null;
+    }
+
+    /**
+     * Throws before a recording that does not hand over the interface (follow()) while the own live capture holds
+     * it, so the recording fails before it changes anything instead of with arecord's "Device or resource busy".
+     * Never stops the capture.
+     */
+    public function refuseWhileLive(): void
+    {
+        if (null !== $this->livePid()) {
+            throw new \RuntimeException('The realtime analyzer listens and holds the audio interface. Stop it with the Stop button of the Analyzer tab or POST /api/analyzer/stop, then start again.');
+        }
+    }
+
+    /**
      * Ends the capture and its worker, if they run.
      */
     public function stop(): void

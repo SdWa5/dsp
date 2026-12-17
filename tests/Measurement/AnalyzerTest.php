@@ -6,6 +6,7 @@ use App\Measurement\Analyzer;
 use App\Measurement\DelaySearch;
 use App\Measurement\WavWriter;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Process\Process;
 
 /**
  * Following a take: the hand-over, frames of the take's file and the end of a take, without arecord or a worker.
@@ -31,6 +32,50 @@ final class AnalyzerTest extends TestCase
     public function testNeedsNoPcntlConstantsForPhpFpm(): void
     {
         self::assertStringNotContainsString('\\SIG', (string) file_get_contents(\dirname(__DIR__, 2).'/src/Measurement/Analyzer.php'));
+    }
+
+    public function testNoLiveCaptureWithoutAnAnalyzerOrWithADeadOne(): void
+    {
+        $analyzer = new Analyzer($this->directory);
+        self::assertNull($analyzer->livePid());
+
+        $this->state(1, null);
+        self::assertNull($analyzer->livePid());
+        $analyzer->refuseWhileLive();
+    }
+
+    public function testLiveCaptureRefusesARecordingWithoutStoppingIt(): void
+    {
+        // PHP under the name arecord stands in for the live capture; the process name comes from the link's name
+        $program = $this->directory.'/arecord';
+        symlink(\PHP_BINARY, $program);
+        $process = new Process([$program, '-n', '-r', 'sleep(30);']);
+        $process->start();
+        $pid = (int) $process->getPid();
+        for ($wait = 0; $wait < 100 && 'arecord' !== trim((string) @file_get_contents("/proc/{$pid}/comm")); ++$wait) {
+            usleep(20000);
+        }
+        self::assertTrue($process->isRunning(), $process->getErrorOutput().$process->getOutput());
+        self::assertSame('arecord', trim((string) @file_get_contents("/proc/{$pid}/comm")));
+        try {
+            $this->state(1, null, ['pid' => $pid]);
+            $analyzer = new Analyzer($this->directory);
+            self::assertSame($pid, $analyzer->livePid());
+            try {
+                $analyzer->refuseWhileLive();
+                self::fail('A live capture refuses the recording.');
+            } catch (\RuntimeException $e) {
+                self::assertStringContainsString('realtime analyzer', $e->getMessage());
+                self::assertStringContainsString('/api/analyzer/stop', $e->getMessage());
+            }
+            self::assertTrue($process->isRunning());
+
+            // Following a take, the take's arecord holds the interface, not the analyzer
+            $this->state(1, null, ['pid' => $pid, 'source' => $this->directory.'/take.wav']);
+            self::assertNull($analyzer->livePid());
+        } finally {
+            $process->stop(0);
+        }
     }
 
     public function testFollowWithoutAnAnalyzerDoesNothing(): void
