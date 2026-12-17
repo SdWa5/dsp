@@ -37,10 +37,13 @@ Review of 2026-12-16 at 1.51.0, read in the code, not run on the rig. The ids (S
   the cabling at the source (DCX straight 1:1 to the TIP10000q and sub order low to high, sdwa5-3d TODO `## SIG`),
   undo the 8x8 workaround, then store the 8x8 show state in a U-slot and as a preset file, read the DCX state
   over RS-232 (`sdwa5-dsp:dcx state`) and store a DCX preset, and commit both under `files/presets/`, which needs
-  an exception in `.gitignore` because `/files/` is ignored, with a short restore runbook and a pre-event check
-  (preset names, DCX source, polarity, filters per output, one speaker playing alone per channel, and the crew
-  wifi `SdWa5` as the notebook's only autoconnect network, since it joined `MARK Guest` by itself at 20:35).
+  an exception in `.gitignore` because `/files/` is ignored. Restore and pre-event check:
+  [docs/event-runbook.md](docs/event-runbook.md).
   ca. 1 Stunde 25 Minuten
+- (proposal) **The event runbook as a tab of the docs pages.** `docs/event-runbook.md` stays Markdown, because a
+  tab needs `RenderDocsCommand::DEFAULT_PAGES`, `templates/report/_tabs.html.twig`, the tab bars of the
+  hand-written pages and `RenderDocsCommandTest`, and the phpunit run waited for the hall takes. To do: add it
+  after the event, re-render, run the suite. ca. 15 Minuten
 - **Noise building up slowly to a pop at MARK (19:48, log), cause unknown.** IN3/IN4, open because the DJ mixer
   was not connected yet, were muted as the first suspect, and the noise was not traced further. On the hall rig
   with the amplifiers turned low, run the show configuration idle for ca. 10 minutes with IN3/IN4 open, then with
