@@ -138,6 +138,11 @@ export class Axes {
         return this.left + (this.width * Math.log(f / this.fLow)) / Math.log(this.fHigh / this.fLow);
     }
 
+    /** The frequency at x, the inverse of x(). */
+    f(x) {
+        return this.fLow * (this.fHigh / this.fLow) ** ((x - this.left) / this.width);
+    }
+
     y(v) {
         const clamped = Math.max(this.vLow, Math.min(this.vHigh, v));
         return this.top + (this.height * (this.vHigh - clamped)) / (this.vHigh - this.vLow);

@@ -533,8 +533,21 @@ follows their published feature sets and is not measured here. Open rows are TOD
 | Time windows | Multi-time-window: long windows low, short windows high | One window for all bands | open |
 | Impulse response | Live impulse response and ETC view | none | open |
 | Coherence blanking | Magnitude hidden below a coherence threshold | none | open |
-| Spectrograph | RTA over time | none | open |
+| Spectrograph | RTA over time | Mic spectrum of the last 20 s under the RTA, one row per frame | done (1.67.0) |
 | Several measurements | Several mic/reference pairs, stored traces as overlays | One pair, no overlays | open |
+
+### Spectrogram
+
+Directly below the spectrum plot the spectrogram shows the mic spectrum of the last 20 s, newest row on top:
+frequency on the plot's log axis and margins, so each column sits under the same frequency, and the level as
+colour on the view's level range, with a colour bar in dB below. Each new frame gives one row of its raw,
+unaveraged band powers, from the own capture or a followed take alike, so it costs no capture or FFT of its own.
+A row is as tall as the frames since the last one (seq) times the interval, so a missed poll leaves no gap in
+time. A row is drawn alone, by shifting the image and putting one pixel row on top; the whole image is redrawn
+only on resize, a changed range and when shown again. While the browser tab or the Analyzer page is hidden,
+rows are only kept. Start and another take or input in the take list clear it; a changed band resolution
+keeps the older rows with their own bands. "Spectrogram" in the view hides it. The code is
+`assets/lib/spectrogram.js`; one `Waterfall` draws one row source, so per-mic traces would add one per input.
 
 ### Level to target
 
