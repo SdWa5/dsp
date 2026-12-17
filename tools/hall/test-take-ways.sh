@@ -1,0 +1,85 @@
+#!/usr/bin/env bash
+# Tests of take-ways.sh that need no board: the repeat names, the option guards and the agreement of a set,
+# on synthetic takes in a temporary directory. Needs jq. Run from the repository root:
+#   tools/hall/test-take-ways.sh
+set -uo pipefail
+
+script=tools/hall/take-ways.sh
+work=$(mktemp -d)
+trap 'rm -rf "$work"' EXIT
+failures=0
+
+# expect <label> <expected substring> <actual output>
+expect() {
+    if [[ $3 == *"$2"* ]]; then
+        echo "ok   $1"
+        return
+    fi
+    echo "FAIL $1: expected '$2' in:"
+    echo "$3"
+    failures=$((failures + 1))
+}
+
+# take <file> <in2 db at 1kHz> <in2 db at 2.5kHz>: input 2 holds two bands, 1 kHz coherent, 2.5 kHz not
+take() {
+    jq -n --argjson coherent "$2" --argjson noisy "$3" '{
+        reference_input: 6,
+        channels: {
+            "2": { transfer: { bands: [
+                { label: "1kHz", db: $coherent, coherence: 0.97 },
+                { label: "2.5kHz", db: $noisy, coherence: 0.78 }
+            ] } },
+            "6": { transfer: null }
+        }
+    }' > "$1"
+}
+
+# agreement_of <set>: the agreement output of <set>-r1 … -r3 in $work
+agreement_of() {
+    bash -c '
+        source "$1" test out5 --single
+        json_read() {
+            jq "$@"
+        }
+        take_dir=$2
+        agreement "$3" "$3-r1" "$3-r2" "$3-r3"
+        verdicts
+    ' test-shell "$script" "$work" "$1"
+}
+
+# parse <args>...: what the option parser makes of the arguments, or its STOP
+parse() {
+    bash -c '
+        source "$1" "${@:2}"
+        echo "repeats=$repeats reason=[$reason]"
+        repeat_names "$name"
+    ' test-shell "$script" "$@" 2>&1
+}
+
+take "$work/same-r1.json" 0.5 3
+take "$work/same-r2.json" 0.9 3
+take "$work/same-r3.json" 1.4 3
+expect "spread of 0.9 dB is accepted" "in2: max 0.9 dB at 1kHz over 1 bands" "$(agreement_of same)"
+expect "accepted set is reported" "all sets accepted" "$(agreement_of same)"
+
+take "$work/loud-r1.json" 0 0
+take "$work/loud-r2.json" 2 0
+take "$work/loud-r3.json" 0 0
+expect "2 dB in a coherent band is not accepted" "set NOT accepted: repeat" "$(agreement_of loud)"
+expect "rejected set is listed" "repeat them under a new name: loud" "$(agreement_of loud)"
+
+take "$work/noisy-r1.json" 0 0
+take "$work/noisy-r2.json" 0 2
+take "$work/noisy-r3.json" 0 0
+expect "2 dB in a band below gamma^2 0.9 is left out" "set accepted" "$(agreement_of noisy)"
+
+expect "three repeats by default" "test-r3" "$(parse test out5 --single)"
+expect "repeats 1 needs a reason" "STOP: --repeats=1 needs --reason" "$(parse test out5 --single --repeats 1)"
+expect "reason is kept" "repeats=1 reason=[board time]" "$(parse test out5 --single --repeats=1 --reason "board time")"
+expect "repeats 0 is refused" "STOP: --repeats must be" "$(parse test out5 --single --repeats 0)"
+
+if [ "$failures" -gt 0 ]; then
+    echo "$failures failed"
+    exit 1
+fi
+echo "all passed"

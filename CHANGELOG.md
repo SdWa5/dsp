@@ -7,6 +7,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- `tools/hall/take-ways.sh` takes every set three times in a row by default (`--repeats=N`, `--repeats=1` only with
+  `--reason`), saved as `<set>-r1 … -rN`, and prints per set and input the largest transfer spread over the bands
+  with γ² ≥ 0.9 in every take, `set accepted` at ≤ 1.0 dB, otherwise `set NOT accepted: repeat`.
+
+### Added
+
+- `tools/hall/test-take-ways.sh`: tests of the repeat names, option guards and set agreement on synthetic takes.
+
 ## [1.61.0] - 2026-12-17
 
 ### Added
