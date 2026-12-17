@@ -103,7 +103,10 @@ final class DeviceRig implements Rig
             $skip = (int) round($recording['rate'] * self::SKIP);
             $measured = \array_slice($recording['samples'], $skip);
             $reference = \array_slice(WavReader::read($wav, $referenceInput)['samples'], $skip);
-            $levels[] = Levels::of($measured);
+            $levels[] = $level = Levels::of($measured);
+            if (null !== $clipped = $level->clipWarning(\sprintf('Mic input %d, shot %s,', $mic, $shot->label))) {
+                $warnings[] = $clipped;
+            }
             $transfers[] = $transfer = $function->analyse($reference, $measured, $recording['rate']);
             $live?->shot($shot->label, $k, $transfer);
         }

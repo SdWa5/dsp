@@ -96,7 +96,7 @@ final class AutoEqController
             $state = $this->autoEq->state();
             $this->autoEq->record($state, $session->outputs, $verify ? 0 : $session->bands, $session->device, $session->micChannels, $session->seconds, $session->settle, $path);
 
-            return [...$this->add($session, $path, ($verify ? 'Verify ' : 'Position ').$n, $verify), 'warnings' => AutoEq::warnings($state, $session->outputs, $session->bands)];
+            return [...$this->add($session, $path, ($verify ? 'Verify ' : 'Position ').$n, $verify), 'warnings' => [...AutoEq::clipWarnings($path, $session->micChannels), ...AutoEq::warnings($state, $session->outputs, $session->bands)]];
         });
     }
 
@@ -117,7 +117,7 @@ final class AutoEqController
             file_put_contents($path, $content);
             $name = trim((string) $request->query->get('name', ''));
 
-            return $this->add($session, $path, '' !== $name ? mb_substr($name, 0, 60) : 'Upload '.$n, $request->query->getBoolean('verify'));
+            return $this->add($session, $path, '' !== $name ? mb_substr($name, 0, 60) : 'Upload '.$n, $request->query->getBoolean('verify')) + ['warnings' => AutoEq::clipWarnings($path, $session->micChannels)];
         });
     }
 
@@ -231,9 +231,10 @@ final class AutoEqController
                     $fitted[] = new FittedBand($band['freq'], $band['gain'], $band['q']);
                 }
             }
-            $this->autoEq->apply($this->autoEq->state(), $session->outputs, $session->bands, $fitted);
+            // Before the write, so Revert is offered when it fails halfway
             $session->applied = true;
             $this->autoEq->saveSession($session);
+            $this->autoEq->apply($this->autoEq->state(), $session->outputs, $session->bands, $fitted);
 
             return ['session' => $session->toPublic()];
         });

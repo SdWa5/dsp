@@ -420,4 +420,22 @@ final class TuningTest extends TestCase
         }
         self::assertSame(0, $this->state()['outputs'][1]['delay']);
     }
+
+    /**
+     * Out2's box stands 12 samples further away and has no delay to take off, so the proposal delays Out1, group A.
+     */
+    public function testAlignWarnsWhenItMovesAGroupAlignedBefore(): void
+    {
+        FakeDuplex::$delays = [1 => 140.0, 2 => 152.0];
+        $this->tuning->start(['rig' => 'laptop', 'seed' => 1], ['mid' => [8], 'high' => [9], 'low' => [10]]);
+        self::assertSame([], $this->tuning->align('mid', 'high')['warnings'], 'nothing was aligned before');
+
+        $this->tuning->touch(['outputs.2.delay'], static function (): void {});
+        $proposal = $this->tuning->align('mid', 'high');
+
+        self::assertContains('outputs.0.delay', array_column($proposal['changes'], 'path'), 'Out1 moves');
+        self::assertCount(1, $proposal['warnings']);
+        self::assertStringContainsString('high arrives later than mid, so mid gets', $proposal['warnings'][0]);
+        self::assertStringContainsString('alignment of mid with low', $proposal['warnings'][0]);
+    }
 }

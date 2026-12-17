@@ -7,15 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.55.0] - 2026-12-17
+
 ### Added
 
 - Wiring tab (`docs/wiring.html`): signal chain, 8x8, DCX, amplifiers, speaker cables, board and stored states of the
   Krampustek rig.
+- Tuning wizard, `tune` and Auto EQ warn about a clipped mic, as `measure` does; proposals and verifications carry the
+  warnings of their takes, and `check` flags the output.
+- `align` warns when it delays group A after another alignment; `docs/automation.md` names the order of groups.
 
 ### Changed
 
 - Hall rig tab: pitched ceiling, section across the hall, Tecnare 1 to 3 on `out5`, cabling after the OUT3/OUT4 swap.
 - Routing tab: Krampustek feeds the SKRAM from OUT3 and the Flexy from OUT4.
+
+### Fixed
+
+- A device that dropped off no longer counts as settled, also DSP 2 of a session.
+- `tune revert`, `tune set` and Auto EQ's Apply and Revert read the device again and name every setting it did not
+  take; after a failed revert the session still offers the revert.
+- A DCX2496 revert that fails puts the state before it back instead of leaving the outputs muted.
 
 ## [1.54.0] - 2026-12-17
 

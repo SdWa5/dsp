@@ -118,6 +118,11 @@ final class AutoEqCommand extends Command implements SignalableCommandInterface
                 $wavs = $this->measure($autoEq, $state, $outputs, $settings->bands, $micChannels, $stamp, $input, $io);
             }
             $io->writeln(\sprintf('Analysing %d recording%s…', \count($wavs), 1 === \count($wavs) ? '' : 's'));
+            foreach ($wavs as $wav) {
+                if ([] !== $clipped = AutoEq::clipWarnings($wav, $micChannels)) {
+                    $io->warning([basename($wav), ...$clipped]);
+                }
+            }
             $measured = AutoEq::average(array_map(static fn (string $wav) => AutoEq::spectrum($wav, $micChannels), $wavs), $calibration);
             $result = (new PeqFitter())->fit($measured, $target, $settings->withBands(AutoEq::fitBands($state, $outputs, $settings->bands)));
             $this->report($result, $target, $outputs, $io);

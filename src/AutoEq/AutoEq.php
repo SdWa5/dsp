@@ -5,6 +5,7 @@ namespace App\AutoEq;
 use App\Bridge\BridgeClient;
 use App\Bridge\BridgeException;
 use App\Measurement\Interrupt;
+use App\Measurement\Levels;
 use App\Measurement\Playback;
 use App\Measurement\RecorderFactory;
 use App\Measurement\Response;
@@ -16,6 +17,7 @@ use App\Model\Device;
 use App\Protocol\Channel;
 use App\Protocol\Commands;
 use App\Protocol\Frame;
+use App\Tuning\Settle;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
@@ -218,6 +220,21 @@ final class AutoEq
     }
 
     /**
+     * The warnings for mics that clipped in a recording, which the fit would take for the room.
+     *
+     * @param list<int> $micChannels
+     *
+     * @return list<string>
+     */
+    public static function clipWarnings(string $wav, array $micChannels): array
+    {
+        return array_values(array_filter(array_map(
+            static fn (int $channel): ?string => Levels::of(WavReader::read($wav, $channel)['samples'])->clipWarning(\sprintf('Mic input %d', $channel)),
+            $micChannels,
+        )));
+    }
+
+    /**
      * Spectrum of one recording on Response::grid(), without calibration. Two mics recorded at once count like
      * two positions and are power-averaged; the one shared calibration is applied later by average().
      *
@@ -292,7 +309,7 @@ final class AutoEq
      */
     public function apply(array $state, array $outputs, int $bands, array $fitted): void
     {
-        $frames = [];
+        $wanted = [];
         foreach ($outputs as $channel) {
             $free = self::free($state, $channel, $bands);
             if (\count($fitted) > \count($free)) {
@@ -301,12 +318,12 @@ final class AutoEq
             $k = 0;
             foreach ($free as $n => $band) {
                 $fit = $fitted[$k++] ?? null;
-                $frames[] = self::hex(null === $fit
-                    ? Commands::peq($channel, $n, 120, $band['freq'], $band['q'], $band['type'], true)
-                    : Commands::peq($channel, $n, $fit->gain, $fit->freq, $fit->q, 0, false));
+                $wanted[$channel][$n] = null === $fit
+                    ? ['gain' => 120, 'bypass' => true] + $band
+                    : ['gain' => $fit->gain, 'freq' => $fit->freq, 'q' => $fit->q, 'type' => 0, 'bypass' => false];
             }
         }
-        $this->playback->exclusive(fn () => $this->write($frames));
+        $this->write($wanted);
     }
 
     /**
@@ -325,7 +342,11 @@ final class AutoEq
         }
         $named = \is_array($data['autoeq'] ?? null) ? array_values(array_filter((array) ($data['autoeq']['outputs'] ?? []), 'is_int')) : [];
         $outputs ??= [] !== $named ? $named : range(Channel::output(1), Channel::output(Channel::OUTPUTS));
-        $this->playback->exclusive(fn () => $this->write(self::restoreFrames($data['device'], $outputs, 7)));
+        $wanted = [];
+        foreach ($outputs as $channel) {
+            $wanted[$channel] = self::free($data['device'], $channel, 7);
+        }
+        $this->write($wanted);
 
         return $outputs;
     }
@@ -399,13 +420,39 @@ final class AutoEq
     }
 
     /**
-     * @param list<string> $frames
+     * Writes bands by output channel and band index, reads the device again and throws when one is missing. Refused
+     * while a measurement runs.
+     *
+     * @param array<int, array<int, array{gain: int, freq: int, q: int, type: int, bypass: bool}>> $wanted
      */
-    public function write(array $frames): void
+    private function write(array $wanted): void
     {
-        if ([] !== $frames) {
-            $this->bridge->request('write', ['frames' => $frames]);
+        $frames = [];
+        foreach ($wanted as $channel => $bands) {
+            foreach ($bands as $n => $band) {
+                $frames[] = self::hex(Commands::peq($channel, $n, $band['gain'], $band['freq'], $band['q'], $band['type'], $band['bypass']));
+            }
         }
+        if ([] === $frames) {
+            return;
+        }
+        $this->playback->exclusive(function () use ($wanted, $frames): void {
+            $this->bridge->request('write', ['frames' => $frames]);
+            $state = Settle::reread($this->bridge);
+            $missing = [];
+            foreach ($wanted as $channel => $bands) {
+                $now = self::bands($state, $channel);
+                foreach ($bands as $n => $band) {
+                    // Equal keys and values, the order does not matter
+                    if ($band != ($now[$n] ?? null)) {
+                        $missing[] = \sprintf('%s band %d', Channel::label($channel), $n + 1);
+                    }
+                }
+            }
+            if ([] !== $missing) {
+                throw new BridgeException(\sprintf('The device did not take %s. Try again.', implode(', ', $missing)), 502);
+            }
+        });
     }
 
     /**
@@ -436,17 +483,6 @@ final class AutoEq
         }
 
         return $bands;
-    }
-
-    /**
-     * @param array<mixed> $state
-     * @param list<int>    $outputs
-     *
-     * @return list<string>
-     */
-    public static function restoreFrames(array $state, array $outputs, int $bands): array
-    {
-        return array_map(self::hex(...), self::peqFrames($state, $outputs, $bands));
     }
 
     public static function hex(Frame $frame): string

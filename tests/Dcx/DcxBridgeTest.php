@@ -5,6 +5,7 @@ namespace App\Tests\Dcx;
 use App\Bridge\BridgeException;
 use App\Dcx\Dcx;
 use App\Dcx\DcxBridge;
+use App\Dcx\DcxException;
 use App\Dcx\DcxState;
 use App\Protocol\Scale;
 use App\Tuning\DspSet;
@@ -212,6 +213,23 @@ final class DcxBridgeTest extends TestCase
         self::assertSame(['outputs.3.gain'], $result['rest']);
         self::assertSame([['path' => 'dsp2:out1.gain', 'before' => 0.0, 'after' => 15.0]], $result['native'], 'the unchanged frequency is not written');
         self::assertSame(15.0, $this->port->state->value(5, 2));
+    }
+
+    /**
+     * A revert that fails leaves no output muted that played before it.
+     */
+    public function testAFailedRevertPutsTheStateBeforeItBack(): void
+    {
+        $before = $this->port->state = $this->port->state->with(5, 3, 0)->with(6, 3, 0);
+        $this->port->ignored = ['5:2'];
+
+        try {
+            $this->bridge->revert($before->with(5, 2, 100)->with(6, 73, 1), ['outputs.0.gain', 'outputs.1.phase']);
+            self::fail('The ignored gain must throw.');
+        } catch (DcxException $e) {
+            self::assertStringContainsString('The values before the write are back.', $e->getMessage());
+        }
+        self::assertSame([], $this->port->state->diff($before));
     }
 
     /**

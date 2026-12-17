@@ -225,4 +225,18 @@ final class AutoEqControllerTest extends WebTestCase
 
         self::assertStringContainsString('replaced', $this->call('POST', '/api/autoeq/record', ['session' => 'other'], 409)['error']);
     }
+
+    public function testWarnsAboutAClippedMic(): void
+    {
+        $this->call('POST', '/api/autoeq/start', ['outputs' => [8], 'seconds' => 2, 'settle' => 0]);
+        FakeRecorderFactory::$shape = static fn (int $channel, array $samples): array => array_map(static fn (float $x): float => max(-1.0, min(1.0, 40 * $x)), array_values($samples));
+        try {
+            $warnings = $this->call('POST', '/api/autoeq/record')['warnings'];
+        } finally {
+            FakeRecorderFactory::$shape = null;
+        }
+
+        self::assertCount(1, $warnings);
+        self::assertMatchesRegularExpression('/^Mic input 1 clipped \d+ samples\. Lower its gain or press PAD\.$/', $warnings[0]);
+    }
 }

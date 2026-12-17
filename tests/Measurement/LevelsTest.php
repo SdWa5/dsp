@@ -41,4 +41,10 @@ final class LevelsTest extends TestCase
         self::assertSame(['rms' => -200.0, 'peak' => -200.0, 'crest' => 0.0, 'clipped' => 0, 'samples' => 2], Levels::of([0.0, 0.0])->toArray());
         self::assertSame(Levels::FLOOR, Levels::db(1e-12));
     }
+
+    public function testWarnsAboutClippedSamplesOnly(): void
+    {
+        self::assertNull(Levels::of([0.5, -0.5])->clipWarning('Input 5'));
+        self::assertSame('Input 5 clipped 2 samples. Lower its gain or press PAD.', Levels::of([1.0, -1.0, 0.1])->clipWarning('Input 5'));
+    }
 }

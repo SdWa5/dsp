@@ -27,17 +27,6 @@ Review of 2026-12-16 at 1.51.0, read in the code, not run on the rig. The ids (S
   restarts (503, `Playback.php:246` and `:266`), and its file is not synced to disk (`:355`). To do: SIGHUP in the
   five lists, a banner with a Restore button while the file exists and its lock is free, 503 treated like 409 until
   the deadline, `fsync()` before the rename. ca. 1 Stunde 10 Minuten
-- (proposal) **A revert reports success although the device dropped off (S9, S12).** `Settle::wait()` ignores
-  `connected` (`src/Tuning/Settle.php:25`), while the bridge empties its queue on a lost device
-  (`src/Bridge/Bridge.php:311`), so `Tuning::revert()` clears `touched` (`src/Tuning/Tuning.php:711`) and a second
-  revert finds nothing. Auto EQ's Apply and Revert send once and read nothing back (`src/AutoEq/AutoEq.php:407`). To
-  do: Settle throws on a lost device, `DspSet` merges `connected` of every DSP, revert and Auto EQ read back and
-  compare. ca. 35 Minuten
-- (proposal) **Two warnings the wizard lacks (M4, M5).** `align` raises group A when B's delay would go negative
-  (`src/Tuning/Tuning.php:170`) and so undoes an earlier alignment of A without a word. A clipped mic reaches only the
-  JSON (`src/Tuning/DeviceRig.php:106`); `measure` warns, the wizard, the bench and Auto EQ do not. To do: warn when a
-  group of an aligned pair moves, name the order in `docs/automation.md` (the latest group as A), and give every take
-  the clip warning. ca. 30 Minuten
 
 - **Routing in order and known restore points, in the week before 2026-12-19 (owner, 2026-12-12).** At MARK the
   8x8 held only a TEST preset, the show configuration was rebuilt from `sdwa5-3d/docs/signal-chain.md` on site, and
@@ -491,6 +480,11 @@ also postponed. Any additional form proven to need a connection belongs here.
   output configurations lmhlmh and llmmhh, and whether it copies inputs, polarity and phase, is not measured; a write
   there that the link changes fails with the outputs muted. To do: roll back natively, save the adapter's serial number,
   measure on the bench. ca. 1 Stunde
+- (proposal) **Left over from the Codex review of 1.55.0.** Two DCX2496 with different ids on one serial port block each
+  other, since each `TtyPort` holds the port's lock (`DspSet::fromRig()`). Auto EQ marks a session "applied" before the
+  write, so a refused Apply shows as applied after a reload (`AutoEqController::apply()`). `tune set` reports a name the
+  8x8 shortens or trims as not taken. To do: one port per device node, a state of its own for a write that failed,
+  compare names as the device stores them. ca. 30 Minuten
 - (proposal) **The DCX2496 as DSP 2 of the wizard (review of 2026-12-16, D6).** The wizard refuses to edit a proposal
   for DSP 2 (`Tuning::edit()` validates through the 8x8's `HistoryPatch::frames()`). To do: validate an edit per DSP.
   ca. 15 Minuten

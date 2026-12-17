@@ -311,7 +311,7 @@ export default class extends Controller {
         }
         this.proposalStepTarget.textContent = this.proposalStep;
         this.proposalSummaryTarget.textContent = proposal.summary ?? '';
-        this.warningsTarget.replaceChildren(...(proposal.warnings ?? []).map((text) => Object.assign(document.createElement('li'), { textContent: text })));
+        this.warningsTarget.replaceChildren(...[...(proposal.warnings ?? []), ...(step.verify?.warnings ?? [])].map((text) => Object.assign(document.createElement('li'), { textContent: text })));
         const shown = shownChanges(proposal, Boolean(step.applied));
         const rows = changeRows(shown, getLabels(), step.applied ?? null, proposal.edited ?? []);
         // Before apply the To column takes corrections, which predict anew

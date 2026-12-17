@@ -193,6 +193,11 @@ final class Tuning
             }
         }
         [$ra, $rb] = [ComplexResponse::fromTransfer($set->transfers[0]), ComplexResponse::fromTransfer($set->transfers[1])];
+        $warnings = array_values(array_unique(array_merge(...array_map(static fn (array $r): array => $r['set']->warnings, $results))));
+        $others = array_diff(array_keys($session->groups), [$groupA, $groupB]);
+        if ($lowest < 0 && [] !== $others && [] !== preg_grep('/\.delay$/', $session->touched)) {
+            $warnings[] = \sprintf('%1$s arrives later than %2$s, so %2$s gets %3$d samples more delay. An earlier alignment of %2$s with %4$s no longer holds after Apply. Delay that group by the same %3$d samples, or align it again.', $groupB, $groupA, -$lowest, implode(' or ', $others));
+        }
         $repeat = [];
         $repeats = '';
         if ($runs > 1) {
@@ -203,7 +208,7 @@ final class Tuning
                 'runs' => array_map(static fn (array $r): array => ['delay' => round($r['solution']['delay'], 2), 'invert' => $r['solution']['invert']], $results),
                 'half_width' => round($halfWidth, 2),
                 'gate' => $gate,
-                'warnings' => $gate ? [] : [\sprintf('align does not repeat: ± %.1f samples over %d runs (gate ± %.0f)', $halfWidth, $runs, self::ALIGN_GATE_SAMPLES)
+                'warnings' => $gate ? $warnings : [...$warnings, \sprintf('align does not repeat: ± %.1f samples over %d runs (gate ± %.0f)', $halfWidth, $runs, self::ALIGN_GATE_SAMPLES)
                     .([] !== ($best = Snr::best($set->snr)) && min($best) < Snr::WARN_DB ? \sprintf(' at low SNR (best octave %+.1f dB); raise --level', min($best)) : '')],
             ];
             $repeats = \sprintf(' %d runs, a further run within ± %.1f samples (95 %% prediction, gate ± %.0f).', $runs, $halfWidth, self::ALIGN_GATE_SAMPLES);
@@ -214,6 +219,7 @@ final class Tuning
                 'Crossing at %.0f Hz, region %.0f to %.0f Hz. Shift %s by %+.2f samples (%+.3f ms)%s. Sum loss %.2f dB before, %.2f dB predicted.%s',
                 $solution['fx'], $solution['from'], $solution['to'], $groupB, $solution['delay'], $solution['delay'] / 48, $solution['invert'] ? ' and invert it' : '', $solution['lossBefore'], $solution['lossAfter'], $repeats,
             ),
+            'warnings' => $warnings,
             'delay' => round($solution['delay'], 2),
             'invert' => $solution['invert'],
             'fx' => round($solution['fx'], 1),
@@ -298,7 +304,7 @@ final class Tuning
             'summary' => \sprintf('%d band%s on %s from %.0f to %.0f Hz.', \count($eq['bands']), 1 === \count($eq['bands']) ? '' : 's', $group, $low, $high),
             'from' => round($low, 1),
             'to' => round($high, 1),
-            'warnings' => $eq['warnings'],
+            'warnings' => [...$set->warnings, ...$eq['warnings']],
             'curves' => ['before' => self::rounded($measured), 'base' => self::rounded($eq['base']), 'predicted' => self::rounded($eq['predicted'])],
         ]);
     }
@@ -328,7 +334,7 @@ final class Tuning
             'change' => round($level['change'], 2),
             'from' => round($rangeB[0], 1),
             'to' => round($rangeB[1], 1),
-            'warnings' => $level['warnings'],
+            'warnings' => [...$set->warnings, ...$level['warnings']],
             'curves' => ['a' => self::curve($ra), 'before' => self::curve($rb), 'predicted' => self::curve($rb->scaled($level['change']))],
         ]);
     }
@@ -365,7 +371,7 @@ final class Tuning
             'to' => round($match['to'], 1),
             'loss_before' => round($match['lossBefore'], 2),
             'loss_after' => round($match['lossAfter'], 2),
-            'warnings' => $match['warnings'],
+            'warnings' => [...$set->warnings, ...$match['warnings']],
             'curves' => ['before' => self::curve($ra->plus($rb)), 'predicted' => self::curve($match['predicted'])],
         ]);
     }
@@ -384,11 +390,14 @@ final class Tuning
         if ([] === $outputs) {
             throw new \RuntimeException('The session has no outputs.');
         }
-        $this->take($session, 'system', [self::shot($outputs)], $progress);
+        $set = $this->take($session, 'system', [self::shot($outputs)], $progress);
         $session = $this->require();
         $responses = [];
+        $warnings = $set->warnings;
         foreach ($session->step('system')['takes'] as $file) {
-            $responses[] = ComplexResponse::fromTransfer(TakeSet::read($file)->transfers[0])->smoothed(1 / 12);
+            $position = TakeSet::read($file);
+            $responses[] = ComplexResponse::fromTransfer($position->transfers[0])->smoothed(1 / 12);
+            $warnings = [...$warnings, ...$position->warnings];
         }
         \assert([] !== $responses);
         $average = Response::average($responses);
@@ -399,7 +408,7 @@ final class Tuning
             'summary' => \sprintf('%d system band%s on every output, from the average of %d position%s.', \count($eq['bands']), 1 === \count($eq['bands']) ? '' : 's', \count($responses), 1 === \count($responses) ? '' : 's'),
             'from' => 40.0,
             'to' => 16000.0,
-            'warnings' => $eq['warnings'],
+            'warnings' => [...array_values(array_unique($warnings)), ...$eq['warnings']],
             'curves' => ['before' => self::rounded($average), 'predicted' => self::rounded($eq['predicted'])],
         ]);
     }
@@ -472,10 +481,7 @@ final class Tuning
         }
         self::restartPositions($session);
         $this->save($session);
-        Settle::wait($this->bridge());
-        $this->bridge()->request('refresh');
-        Settle::wait($this->bridge(), 60.0);
-        $state = $this->state();
+        $state = Settle::reread($this->bridge());
         $applied = [];
         foreach ($paths as $path) {
             $applied[$path] = HistoryPatch::get($state, $path);
@@ -655,6 +661,7 @@ final class Tuning
             'rms' => round(sqrt(array_sum(array_map(static fn (float $d): float => ($d - $mean) ** 2, $deviations)) / \count($deviations)), 2),
             'offset' => round($mean, 2),
             'measured' => $measured,
+            'warnings' => $set->warnings,
         ] + self::bandVerdict($set->transfers[\count($shots) - 1]->bands, $predicted, (float) $proposal['from'], (float) $proposal['to']);
         $session = $this->require();
         $session->steps[$step] = ['verify' => $verify] + $session->step($step);
@@ -756,14 +763,17 @@ final class Tuning
         foreach ($paths as $path) {
             $after[$path] = HistoryPatch::get($backup['device'], $path);
         }
-        Settle::wait($bridge);
-        $changes = [] === $after ? [] : HistoryPatch::changes(self::stateOf($bridge), $after);
+        // From the device, since the bridge's own copy also holds writes the device never took
+        $changes = [] === $after ? [] : HistoryPatch::changes(Settle::reread($bridge), $after);
         if ([] !== $changes) {
             $bridge->request('history', ['changes' => $changes]);
-            Settle::wait($bridge);
         }
         if ([] !== $changes || [] !== $native) {
             self::restartPositions($session);
+            $this->save($session);
+            if ([] !== $missing = array_column(HistoryPatch::changes(Settle::reread($bridge), $after), 'path')) {
+                throw new BridgeException(\sprintf('The revert did not reach the device: %s. The session still counts its settings as changed, so run revert again.', implode(', ', $missing)), 502);
+            }
         }
         $session->touched = [];
         foreach (array_keys($session->steps) as $name) {

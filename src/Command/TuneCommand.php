@@ -369,10 +369,8 @@ final class TuneCommand extends Command implements SignalableCommandInterface
             throw new \InvalidArgumentException('Name at least one <path>=<value>, e.g. outputs.1.phase=true.');
         }
         $after = self::values($args);
-        $state = $bridge->request('state');
-        if (!\is_array($state)) {
-            throw new BridgeException('The bridge sent no device state.', 409);
-        }
+        // From the device, since the bridge's own copy also holds writes the device never took
+        $state = Settle::reread($bridge);
         $changes = HistoryPatch::changes($state, $after);
         if ([] === $changes) {
             $io->writeln('Nothing to change.');
@@ -381,16 +379,21 @@ final class TuneCommand extends Command implements SignalableCommandInterface
         }
         // Builds the frames locally first, so a value out of the device range fails before any write
         HistoryPatch::frames($state, $changes);
-        $tuning->touch(array_column($changes, 'path'), static function () use ($bridge, $changes): void {
+        $now = [];
+        $tuning->touch(array_column($changes, 'path'), static function () use ($bridge, $changes, &$now): void {
             $bridge->request('history', ['changes' => $changes]);
-            Settle::wait($bridge);
+            $now = Settle::reread($bridge);
         });
-        $now = $bridge->request('state');
         $io->table(['Setting', 'Before', 'After'], array_map(static fn (array $change): array => [
             $change['path'],
             json_encode($change['before'], \JSON_THROW_ON_ERROR),
-            json_encode(\is_array($now) ? HistoryPatch::get($now, $change['path']) : null, \JSON_THROW_ON_ERROR),
+            json_encode(HistoryPatch::get($now, $change['path']), \JSON_THROW_ON_ERROR),
         ], $changes));
+        if ([] !== $missing = array_column(HistoryPatch::changes($now, array_column($changes, 'after', 'path')), 'path')) {
+            $io->error(\sprintf('Not on the device: %s.', implode(', ', $missing)));
+
+            return Command::FAILURE;
+        }
 
         return Command::SUCCESS;
     }
@@ -573,6 +576,9 @@ final class TuneCommand extends Command implements SignalableCommandInterface
         $verdict = self::verdict($verify);
         if (null !== $verdict) {
             $io->writeln($verdict);
+        }
+        if ([] !== ($warnings = array_values(array_map(strval(...), (array) ($verify['warnings'] ?? []))))) {
+            $io->warning($warnings);
         }
 
         return Command::SUCCESS;

@@ -671,7 +671,7 @@ value of every touched path. `discard` refuses while something is touched.
 
 | Step | Action | Measures | Proposal |
 |---|---|---|---|
-| 1 | `check [--expect=out1:low,…]` | every output of every group alone | none; flags dead ("low SNR" instead when the shot's best octave is below 10 dB, where a live output looks dead), inverted, polarity unclear, late (onset 2 ms after the median), swapped ways, noisy (SNR below 10 dB at a crossing, from the take's silent lead) |
+| 1 | `check [--expect=out1:low,…]` | every output of every group alone | none; flags dead ("low SNR" instead when the shot's best octave is below 10 dB, where a live output looks dead), inverted, polarity unclear, late (onset 2 ms after the median), swapped ways, noisy (SNR below 10 dB at a crossing, from the take's silent lead), mic clipped |
 | 2 | `gains` | nothing | none; lists the output gains every later step starts from |
 | 3 | `eq <group>` | the group alone | peaking bands on the group bands of its outputs, fitted to `--target` inside its coherent range |
 | 4 | `level <A> <B> [--offset=0]` | group A alone, group B alone | the gain of group B so that its passband mean sits `--offset` dB above A's |
@@ -691,6 +691,10 @@ group. The allpass takes the place of what its band holds, so the search and the
 the measurement; a peak or shelf there gets a warning, and a low or high pass refuses the step. Step 7 takes
 several positions by calling `system` once per mic position; each call adds a take and proposes from the average
 of the takes since the last apply or revert, because every write makes the earlier positions stale.
+
+With three groups or more, name the group that was aligned before as A, so B gets the delay. When B arrives later than
+A by more than the delay B already has, `align` delays A instead and its earlier alignment no longer holds; the
+proposal then warns.
 
 `align` finds the highest crossing of the 1/6-octave smoothed magnitudes where both groups are coherent (mean
 coherence over the smoothing band at least 0.1) and minimises the coherence-weighted sum loss

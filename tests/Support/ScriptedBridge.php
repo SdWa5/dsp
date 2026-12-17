@@ -21,11 +21,12 @@ final class ScriptedBridge
      * @param list<string|null>          $writes   answers to "write" in turn: null takes it, a string rejects
      *                                             it with that bridge error code, for example "offline". Once
      *                                             they are used up every write is taken
+     * @param array<string, mixed>|null  $state    answer to "state", whatever was written before
      */
-    public function __construct(array $statuses = [[]], array $writes = [])
+    public function __construct(array $statuses = [[]], array $writes = [], ?array $state = null)
     {
         $this->socket = sys_get_temp_dir().'/sdwa5-dsp-scripted-'.bin2hex(random_bytes(4)).'.sock';
-        $this->process = new Process(['php', __DIR__.'/scripted-bridge.php', $this->socket, json_encode($statuses, \JSON_THROW_ON_ERROR), json_encode($writes, \JSON_THROW_ON_ERROR)]);
+        $this->process = new Process(['php', __DIR__.'/scripted-bridge.php', $this->socket, json_encode($statuses, \JSON_THROW_ON_ERROR), json_encode($writes, \JSON_THROW_ON_ERROR), json_encode($state, \JSON_THROW_ON_ERROR)]);
         $this->process->start();
         $deadline = microtime(true) + 10;
         // Unix bind creates the path before listen accepts connections. Wait for the child after listen.
