@@ -407,6 +407,31 @@ Ctrl+C or SIGTERM sets a flag that the settle and the wait for the device check 
 does not start, a recording that ends after the signal is dropped, and the restore runs without waiting for
 another signal.
 
+### Mic matching: `sdwa5-dsp:mic-match`
+
+`sdwa5-dsp:mic-match` turns a matching take into calibration files that bring further mics onto one mic. In the
+take all mics record the same noise with their capsules side by side, for example take 0 of the hall
+([Hall rig](hall-rig.html)).
+
+```bash
+bin/console sdwa5-dsp:measure -c 1,2,3,6 --reference=6 --relative=1 --save=match
+bin/console sdwa5-dsp:mic-match var/measure/match.json        # files/calibration/match-in2.txt and -in3.txt
+bin/console sdwa5-dsp:measure -c 1,2,3,6 --reference=6 --cal=2:files/calibration/match-in2.txt --cal=3:files/calibration/match-in3.txt
+```
+
+- The reference mic is `--relative`, by default the take's `--relative`, else input 1. The take's reference
+  loopback is no mic and gets no file.
+- A file holds per third-octave band the further mic's level minus the reference mic's, as "frequency dB" lines.
+  `--cal` subtracts it from the bands, so the further mic then reads as the reference mic. A reference mic with a
+  calibration of its own passes it on.
+- A band is left out where either mic reads silence or lacks the band, and, with `--reference` in the take,
+  where either mic's coherence against the loopback stays below γ² 0.5. `--cal` interpolates over such a gap and
+  holds the outermost kept band beyond the ends.
+- A further mic that the take already corrected with `--cal` gets no file, nor does one with fewer than two usable
+  bands. The command then exits 1.
+- The files are named `<take>-in<input>.txt` in `--dir` (`files/calibration/` by default, tracked in git). The
+  command prints them with the bands left out, the largest correction per mic and the `--cal` options.
+
 ## Filter shapes: `sdwa5-dsp:filter-shapes`
 
 ```bash

@@ -503,6 +503,8 @@ Mic 1 in dBFS, with each way at -20 dB. The last column plays both ways together
   matter.
 - A first run with one mic hanging towards the floor read 4 dB apart. The capsules have to stand side by side.
 - `s4-c2-out4-parallel` and `s4-c2c3-tecL-full` keep the curve for the auto EQ with two mics.
+- `sdwa5-dsp:mic-match` now turns such a take into calibration files for the further mics, see
+  [docs/automation.md](automation.md#mic-matching-sdwa5-dspmic-match).
 
 ### C3: SPL offset
 

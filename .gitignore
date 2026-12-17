@@ -44,3 +44,4 @@ tools/shots/screen_now.png
 ###< symfony/asset-mapper ###
 /files/*
 !/files/presets/
+!/files/calibration/

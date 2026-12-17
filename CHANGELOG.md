@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.60.0] - 2026-12-17
+
+### Added
+
+- `sdwa5-dsp:mic-match <take.json>`: calibration files that bring further mics onto one mic, from a take with the
+  capsules side by side, for `measure --cal=<input>:<file>`. They go to `files/calibration/`, now tracked in git.
+
 ## [1.59.0] - 2026-12-17
 
 ### Added
