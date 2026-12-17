@@ -70,6 +70,9 @@ sudo -u sdwa5-dsp php bin/sdwa5-dsp info -t usb
 
 sudo install -m 644 deploy/vim3/sdwa5-dsp-bridge.service /etc/systemd/system/
 sudo install -m 644 deploy/vim3/php-fpm-sdwa5-dsp.conf /etc/php/8.4/fpm/pool.d/sdwa5-dsp.conf
+sudo install -d /etc/systemd/system/php8.4-fpm.service.d
+sudo rm -f /etc/systemd/system/php8.4-fpm.service.d/sdwa5-dsp-audio.conf   # older drop-in, ALSA only
+sudo install -m 644 deploy/vim3/php8.4-fpm-sdwa5-dsp-devices.conf /etc/systemd/system/php8.4-fpm.service.d/sdwa5-dsp-devices.conf
 sudo cp -a /etc/caddy/Caddyfile /etc/caddy/Caddyfile.dist
 sudo install -m 644 deploy/vim3/Caddyfile /etc/caddy/Caddyfile
 sudo install -m 755 deploy/vim3/16-sdwa5-dsp /etc/update-motd.d/
@@ -79,6 +82,12 @@ sudo systemctl daemon-reload
 sudo systemctl enable --now sdwa5-dsp-bridge sdwa5-wan-dhcp
 sudo systemctl restart php8.4-fpm caddy
 ```
+
+Debian's `php8.4-fpm.service` runs with `PrivateDevices=true`: its private `/dev` holds neither the UMC1820 nor
+the DCX2496's RS-232 adapter, so the editor listed no capture device and its DCX2496 page failed with
+"stty: /dev/ttyUSB0: No such file or directory" (measured 2026-12-17). The drop-in
+`deploy/vim3/php8.4-fpm-sdwa5-dsp-devices.conf` keeps the real `/dev`, so a replugged adapter is found again,
+and allows only the standard pseudo devices, ALSA and USB serial ports through the device cgroup.
 
 Then the certificate ([Certificates](#certificates)) and the firewall ([Firewall](#firewall)).
 
