@@ -24,6 +24,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `tools/hall/test-take-ways.sh`: tests of the repeat names, option guards and set agreement on synthetic takes.
 - TODO: the second review's multi-mic wizard findings, three takes by default in every recording path, measurement settings per run and permanent with longer and walking windows, and an `AGENTS.md` with the project rules.
 
+## [1.63.1] - 2026-12-17
+
+### Fixed
+
+- `tune align`: a repeat in which a group has no clear arrival, such as with a silent first mic, drops the step's
+  earlier proposal, so apply cannot write it.
+- `tune verify`: third octaves no mic heard (at the floor) leave the offset removal and the band count, so silence
+  no longer passes; with fewer than two heard bands the band verdict stays open.
+- TODO: the multi-mic wizard review keeps findings 2, 4, 5 and 6; the event runbook names the version that fixes 1
+  and 3.
+
 ## [1.63.0] - 2026-12-17
 
 ### Changed

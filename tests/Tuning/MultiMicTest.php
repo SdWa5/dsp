@@ -136,6 +136,26 @@ final class MultiMicTest extends TestCase
         $this->tuning->apply('align');
     }
 
+    public function testASilentFirstMicOnARepeatDropsTheEarlierAlignProposal(): void
+    {
+        $this->tuning->start(['rig' => 'laptop', 'seed' => 1, 'mic_channels' => [1, 2, 3]], ['low' => [8], 'high' => [9]]);
+        self::assertTrue($this->tuning->align('low', 'high')['invert']);
+
+        // The repeat hears nothing on mic 1, so it has no arrival to align and the first proposal no longer stands
+        FakeDuplex::$mics[1] = ['gains' => [1 => 0.0, 2 => 0.0]];
+        try {
+            $this->tuning->align('low', 'high');
+            self::fail('Align without an arrival on the first mic was not refused.');
+        } catch (\RuntimeException $e) {
+            self::assertStringContainsString('has no clear arrival', $e->getMessage());
+        }
+        self::assertNull($this->tuning->session()?->step('align')['proposal']);
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('Step align has no proposal.');
+        $this->tuning->apply('align');
+    }
+
     public function testCheckShowsTheMicMapFallbackBeforePlaying(): void
     {
         $tuning = new Tuning($this->client, $this->directory, new RigFactory(new FakeDuplex(new RecorderFactory()), null, new FakeRecorderFactory()));

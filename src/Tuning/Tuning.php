@@ -10,6 +10,7 @@ use App\Bridge\HistoryPatch;
 use App\Command\DcxCommand;
 use App\Dcx\DcxState;
 use App\Measurement\FileLock;
+use App\Measurement\Levels;
 use App\Measurement\Playback;
 use App\Measurement\Polarity;
 use App\Measurement\Response;
@@ -280,10 +281,11 @@ final class Tuning
     {
         $set = $this->take($session, 'align', [self::shot($a), self::shot($b)], $progress);
         $solution = Align::solveTransfers($set->transfers[0], $set->transfers[1]);
-        // Without a clear arrival the hint would be the pass-1 lag, which can be far off at a low signal-to-noise ratio
+        // Without a clear arrival the hint would be the pass-1 lag, which can be far off at a low signal-to-noise ratio.
+        // The refusal drops the step's earlier proposal, because this repeat no longer confirms it.
         if (null === $solution) {
             $k = null === $set->transfers[0]->onset ? 0 : 1;
-            throw new \RuntimeException($label.\sprintf('Group %s has no clear arrival (peak %.1f dB over the envelope median, %.0f needed), so there is nothing to align. Repeat align; if it stays, raise the level or move the mic closer.', [$groupA, $groupB][$k], $set->transfers[$k]->peakRatio, TransferFunction::PEAK_RATIO_DB));
+            $this->refuse($session, 'align', new \RuntimeException($label.\sprintf('Group %s has no clear arrival (peak %.1f dB over the envelope median, %.0f needed), so there is nothing to align. Repeat align; if it stays, raise the level or move the mic closer.', [$groupA, $groupB][$k], $set->transfers[$k]->peakRatio, TransferFunction::PEAK_RATIO_DB)));
         }
         $mics = [];
         if ([] !== $set->mics) {
@@ -758,7 +760,8 @@ final class Tuning
      * Third-octave verdict of a verification: each band inside $from × 0.99 to $to × 1.01 minus the prediction at its
      * centre, less the mean of those differences (a take on another day or at another volume shifts the whole
      * curve). It passes when every band lies within ACCEPT_DB; with fewer than two bands in range, such as a narrow
-     * allpass region, pass is null and the point numbers stay the only result. Bands rather than points, because a
+     * allpass region, pass is null and the point numbers stay the only result. A band at Levels::FLOOR, which no mic
+     * heard, counts as no band, so silence never passes. Bands rather than points, because a
      * headset mic with γ² ≤ 0.89 leaves too few trustworthy points (home session A3). bandOffset is the mean band
      * difference removed before judging.
      *
@@ -768,7 +771,7 @@ final class Tuning
      */
     public static function bandVerdict(array $bands, Response $predicted, float $from, float $to): array
     {
-        $inside = array_values(array_filter($bands, static fn (array $b): bool => $b['hz'] >= $from * 0.99 && $b['hz'] <= $to * 1.01));
+        $inside = array_values(array_filter($bands, static fn (array $b): bool => $b['hz'] >= $from * 0.99 && $b['hz'] <= $to * 1.01 && $b['db'] > Levels::FLOOR));
         $differences = array_map(static fn (array $b): float => $b['db'] - $predicted->at($b['hz']), $inside);
         $mean = [] === $differences ? 0.0 : array_sum($differences) / \count($differences);
         $rows = [];
