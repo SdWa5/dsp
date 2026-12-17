@@ -6,6 +6,7 @@ use App\AutoEq\AutoEq;
 use App\Bridge\BridgeClient;
 use App\Bridge\BridgeException;
 use App\Bridge\HistoryPatch;
+use App\Measurement\Calibration;
 use App\Measurement\Duplex;
 use App\Measurement\Interrupt;
 use App\Measurement\Jit;
@@ -94,6 +95,7 @@ final class TuneCommand extends Command implements SignalableCommandInterface
             ->addOption('playback', null, InputOption::VALUE_REQUIRED, 'ALSA playback device of the laptop rig', 'default')
             ->addOption('device', 'd', InputOption::VALUE_REQUIRED, 'ALSA capture device', $this->recorders->defaultDevice())
             ->addOption('mic-channel', null, InputOption::VALUE_REQUIRED, 'Captured channel of the mic (1-based), or a list such as 1,2,3 for mics recorded at once; the first drives the live view and the proposals of align and phase', '1')
+            ->addOption('cal', null, InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'start: mic calibration file for the first mic, or <input>:<file>, e.g. 2:files/calibration/<take>-in2.txt from mic-match (repeatable; corrects magnitudes and bands before the mics are averaged, not align or phase)')
             ->addOption('dsp', null, InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'start, device rig: a further DSP as <socket>,<reference input>[,<reference output>], or a DCX2496 as dcx:<serial port>[,<device id>], DSP 2 first; its outputs are dsp2:out1 and so on (repeatable)')
             ->addOption('map', null, InputOption::VALUE_REQUIRED, 'Laptop rig: DSP outputs to laptop playback channels', 'out1:1,out2:2')
             ->addOption('level', null, InputOption::VALUE_REQUIRED, 'Laptop rig: excitation level in dBFS RMS', '-20')
@@ -706,15 +708,22 @@ final class TuneCommand extends Command implements SignalableCommandInterface
     }
 
     /**
-     * The mic inputs of --mic-channel: mic_channel, the first, and with several mics mic_channels, see RigFactory.
+     * The mic inputs of --mic-channel: mic_channel, the first, and with several mics mic_channels, see RigFactory;
+     * with --cal also cal, input => absolute path of its calibration file, so the browser finds it too.
      *
-     * @return array{mic_channel: int, mic_channels?: non-empty-list<int>}
+     * @return array{mic_channel: int, mic_channels?: non-empty-list<int>, cal?: array<int, string>}
      */
     private static function mics(InputInterface $input): array
     {
         $channels = AutoEq::micChannels((string) self::optional($input, 'mic-channel'));
+        $calibrations = array_map(
+            static fn (array $c): string => realpath($c['file']) ?: $c['file'],
+            Calibration::options((array) $input->getOption('cal'), $channels),
+        );
 
-        return ['mic_channel' => $channels[0]] + (1 === \count($channels) ? [] : ['mic_channels' => $channels]);
+        return ['mic_channel' => $channels[0]]
+            + (1 === \count($channels) ? [] : ['mic_channels' => $channels])
+            + ([] === $calibrations ? [] : ['cal' => $calibrations]);
     }
 
     /**

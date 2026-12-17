@@ -2,6 +2,7 @@
 
 namespace App\Tuning;
 
+use App\Measurement\Levels;
 use App\Measurement\Polarity;
 use App\Measurement\Response;
 use App\Protocol\Scale;
@@ -12,23 +13,24 @@ use App\Protocol\Scale;
  * Gains, EQ, level and system EQ fit the power average of the mics' magnitudes, which describes the area the mics
  * span rather than one spot. Align, phase and check solve per mic and propose from the first mic, because a delay or
  * an allpass from averaged phases fits no place; the further mics show the spread, and opposite polarities refuse
- * the step. With one mic every helper returns the first mic's own result unchanged.
+ * the step. With one mic every helper returns the first mic's own result unchanged. Magnitudes and bands lose each
+ * mic's calibration curve (see TakeSet) before they are averaged, as measure does with --cal.
  */
 final class Mics
 {
     /**
      * The magnitude of shot $k smoothed over $octaves: the first mic's own with one mic, else the power average of
-     * every mic's on the first mic's grid.
+     * every mic's on the first mic's grid; each mic without its calibration curve.
      */
     public static function magnitude(TakeSet $set, int $k, float $octaves): Response
     {
-        $first = ComplexResponse::fromTransfer($set->transfers[$k])->smoothed($octaves);
+        $first = self::calibrated(ComplexResponse::fromTransfer($set->transfers[$k])->smoothed($octaves), $set->calibrations[0] ?? null);
         if ([] === $set->mics) {
             return $first;
         }
         $responses = [$first];
-        foreach ($set->mics as $mic) {
-            $smoothed = ComplexResponse::fromTransfer($mic['transfers'][$k])->smoothed($octaves);
+        foreach ($set->mics as $m => $mic) {
+            $smoothed = self::calibrated(ComplexResponse::fromTransfer($mic['transfers'][$k])->smoothed($octaves), $set->calibrations[$m + 1] ?? null);
             $responses[] = $smoothed->freqs === $first->freqs ? $smoothed : $smoothed->resample($first->freqs);
         }
 
@@ -37,20 +39,24 @@ final class Mics
 
     /**
      * The third octaves of shot $k: the first mic's with one mic, else each band's level as the power average of the
-     * mics, with the lowest coherence and the first mic's phase.
+     * mics, with the lowest coherence and the first mic's phase; each mic without its calibration curve.
      *
      * @return list<array{hz: float, label: string, db: float, phase: float|null, coherence: float}>
      */
     public static function bands(TakeSet $set, int $k): array
     {
-        $bands = $set->transfers[$k]->bands;
+        $bands = self::calibratedBands($set->transfers[$k]->bands, $set->calibrations[0] ?? null);
         if ([] === $set->mics) {
             return $bands;
         }
+        $others = [];
+        foreach ($set->mics as $m => $mic) {
+            $others[$m] = self::calibratedBands($mic['transfers'][$k]->bands, $set->calibrations[$m + 1] ?? null);
+        }
         foreach ($bands as $i => $band) {
             $power = 10 ** ($band['db'] / 10);
-            foreach ($set->mics as $mic) {
-                $other = $mic['transfers'][$k]->bands[$i] ?? throw new \InvalidArgumentException('The mics of a take have different third octaves.');
+            foreach ($others as $micBands) {
+                $other = $micBands[$i] ?? throw new \InvalidArgumentException('The mics of a take have different third octaves.');
                 $power += 10 ** ($other['db'] / 10);
                 $bands[$i]['coherence'] = min($bands[$i]['coherence'], $other['coherence']);
             }
@@ -58,6 +64,27 @@ final class Mics
         }
 
         return $bands;
+    }
+
+    private static function calibrated(Response $response, ?Response $calibration): Response
+    {
+        return null === $calibration ? $response : $response->minus($calibration);
+    }
+
+    /**
+     * The bands without the calibration curve at their centres; silent bands stay silent.
+     *
+     * @param list<array{hz: float, label: string, db: float, phase: float|null, coherence: float}> $bands
+     *
+     * @return list<array{hz: float, label: string, db: float, phase: float|null, coherence: float}>
+     */
+    private static function calibratedBands(array $bands, ?Response $calibration): array
+    {
+        if (null === $calibration) {
+            return $bands;
+        }
+
+        return array_map(static fn (array $band): array => ['db' => $band['db'] <= Levels::FLOOR ? $band['db'] : $band['db'] - $calibration->at($band['hz'])] + $band, $bands);
     }
 
     /**

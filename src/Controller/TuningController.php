@@ -60,6 +60,7 @@ final class TuningController
      * {"rig": {"rig": "laptop", "playback": …, "capture": …, "mic_channel": 1, "map": {"out1": 1}}, "groups":
      * {"low": "out1", "high": "out2,out3"}, "bands": [3, 2, 2], "target": "flat"}. The rig keys are those of
      * RigFactory::create(); "mic_channels": [1, 2, 3] instead of "mic_channel" records several mics per shot;
+     * "cal": {"2": "<absolute path>"} corrects mic input 2 with a calibration file before the mics are averaged;
      * "dsps" adds DSPs from DSP 2, each {"socket", "reference_input",
      * "reference_output"}, whose outputs groups name as "dsp2:out1". Backs up the device and replaces a session that changed nothing.
      */

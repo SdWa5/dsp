@@ -9,6 +9,7 @@ use App\Measurement\Duplex;
 use App\Measurement\Excitation;
 use App\Measurement\Levels;
 use App\Measurement\Playback;
+use App\Measurement\Response;
 use App\Measurement\SoftwareOutputs;
 use App\Measurement\TakeFile;
 use App\Measurement\Transfer;
@@ -47,8 +48,9 @@ final class LaptopRig implements Rig
     private const PEAK = -1.0;
 
     /**
-     * @param non-empty-list<int> $micChannels captured channels with a mic (1-based), first mic first
-     * @param array<int, int>     $map         DSP output channel index => laptop playback channel (1-based)
+     * @param non-empty-list<int>                              $micChannels  captured channels with a mic (1-based), first mic first
+     * @param array<int, int>                                  $map          DSP output channel index => laptop playback channel (1-based)
+     * @param array<int, array{file: string, curve: Response}> $calibrations mic input => its calibration, see Calibration::files()
      */
     public function __construct(
         private readonly BridgeClient $bridge,
@@ -62,6 +64,7 @@ final class LaptopRig implements Rig
         private readonly int $periods = 3,
         private readonly ?int $seed = null,
         private readonly int $period = Excitation::PERIOD,
+        private readonly array $calibrations = [],
     ) {
         if ($periods < 3) {
             throw new \InvalidArgumentException('A shot needs 3 periods at least for the transfer function.');
@@ -113,7 +116,7 @@ final class LaptopRig implements Rig
             'periods' => $this->periods,
             'seed' => $this->seed,
             'period' => $this->period,
-        ];
+        ] + ([] === $this->calibrations ? [] : ['cal' => array_map(static fn (array $c): string => $c['file'], $this->calibrations)]);
     }
 
     /**
@@ -205,7 +208,8 @@ final class LaptopRig implements Rig
             $warnings = [...$warnings, ...$mic['warnings']];
             $further[] = ['transfers' => $mic['transfers'], 'levels' => $mic['levels'], 'snr' => $mic['snr']];
         }
-        $set = new TakeSet($shots, $transfers, $levels, $warnings, $files, $noise, $snr, [] === $further ? [] : $this->micChannels, $further);
+        $curves = array_filter(array_map(fn (int $input): ?Response => $this->calibrations[$input]['curve'] ?? null, $this->micChannels));
+        $set = new TakeSet($shots, $transfers, $levels, $warnings, $files, $noise, $snr, [] === $further ? [] : $this->micChannels, $further, $curves);
         $json = ['seed' => $seed] + $this->describe() + [
             'decay' => $decay,
             'time' => date(\DATE_ATOM),

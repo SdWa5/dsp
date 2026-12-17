@@ -5,6 +5,7 @@ namespace App\Tuning;
 use App\AutoEq\AutoEq;
 use App\Bridge\BridgeApi;
 use App\Bridge\BridgeClient;
+use App\Measurement\Calibration;
 use App\Measurement\Duplex;
 use App\Measurement\Excitation;
 use App\Measurement\Interrupt;
@@ -28,7 +29,8 @@ final class RigFactory
      *                                     map (out1 => 1), level, periods, seed (null: a fresh one per take), period (samples).
      *                                     device: rig, capture, mic_channel or mic_channels, mic_map (out5 => 7),
      *                                     reference_input, reference_output, trim, seconds, settle, dsps (DSP 2
-     *                                     on: socket, reference_input, reference_output; see DspSet)
+     *                                     on: socket, reference_input, reference_output; see DspSet).
+     *                                     Both: cal, mic input => calibration file (see Calibration::files())
      */
     public function create(array $config, BridgeApi $bridge, string $directory): Rig
     {
@@ -40,6 +42,9 @@ final class RigFactory
             throw new \InvalidArgumentException(\sprintf('The trim must not be positive, got %s dB.', $trim));
         }
 
+        $mics = AutoEq::micChannels($config['mic_channels'] ?? $config['mic_channel'] ?? 1);
+        $calibrations = Calibration::files((array) ($config['cal'] ?? []), $mics);
+
         return match ($config['rig'] ?? null) {
             'laptop' => new LaptopRig(
                 $bridge instanceof BridgeClient ? $bridge : throw new \LogicException('Checked above.'),
@@ -47,19 +52,20 @@ final class RigFactory
                 $directory,
                 (string) ($config['playback'] ?? 'default'),
                 (string) ($config['capture'] ?? 'default'),
-                AutoEq::micChannels($config['mic_channels'] ?? $config['mic_channel'] ?? 1),
+                $mics,
                 self::outputs((array) ($config['map'] ?? ['out1' => 1, 'out2' => 2])),
                 (float) ($config['level'] ?? -20.0),
                 (int) ($config['periods'] ?? 3),
                 isset($config['seed']) ? (int) $config['seed'] : null,
                 (int) ($config['period'] ?? Excitation::PERIOD),
+                $calibrations,
             ),
             'device' => new DeviceRig(
                 $bridge,
                 $this->recorders,
                 $directory,
                 (string) ($config['capture'] ?? $this->recorders->defaultDevice()),
-                AutoEq::micChannels($config['mic_channels'] ?? $config['mic_channel'] ?? 1),
+                $mics,
                 (int) ($config['reference_input'] ?? 6),
                 Channel::parse((string) ($config['reference_output'] ?? DeviceRig::REFERENCE_OUTPUT)),
                 $trim,
@@ -68,6 +74,7 @@ final class RigFactory
                 self::outputs((array) ($config['mic_map'] ?? [])),
                 $this->interrupt,
                 self::references((array) ($config['dsps'] ?? [])),
+                $calibrations,
             ),
             default => throw new \InvalidArgumentException(\sprintf('Unknown rig "%s", expected laptop or device.', \is_string($config['rig'] ?? null) ? $config['rig'] : '')),
         };

@@ -4,6 +4,7 @@ namespace App\Tests\Tuning;
 
 use App\Bridge\BridgeClient;
 use App\Bridge\HistoryPatch;
+use App\Measurement\MicMatch;
 use App\Measurement\RecorderFactory;
 use App\Tests\Support\BridgeProcess;
 use App\Tests\Support\FakeDuplex;
@@ -140,6 +141,36 @@ final class MultiMicTest extends TestCase
         self::assertGreaterThan(10, $checked);
     }
 
+    public function testTheMicMatchFileBringsMic2OntoMic1BeforeTheAverage(): void
+    {
+        // Mic 2 reads 2 dB above mic 1 everywhere; the file mic-match writes for it takes them off again
+        FakeDuplex::$mics[2] = ['gains' => [1 => 10 ** (2 / 20), 2 => 10 ** (2 / 20)]];
+        mkdir($this->directory, 0o775, true);
+        $cal = $this->directory.'/match-in2.txt';
+        $points = array_map(static fn (float $hz): array => ['hz' => $hz, 'label' => (string) $hz, 'db' => 2.0], [20.0, 1000.0, 20000.0]);
+        file_put_contents($cal, MicMatch::file($points, ['mic-match of the test']));
+        $this->tuning->start(['rig' => 'laptop', 'seed' => 1, 'mic_channels' => [1, 2], 'cal' => ['2' => $cal]], ['low' => [8], 'high' => [9]]);
+
+        $proposal = $this->tuning->equalise('low');
+
+        $path = $this->lastTake('eq');
+        $json = json_decode((string) file_get_contents($path), true);
+        self::assertIsArray($json);
+        self::assertSame([2 => $cal], $json['cal']);
+        $take = TakeSet::read($path);
+        self::assertSame([1], array_keys($take->calibrations));
+        $first = ComplexResponse::fromTransfer($take->transfers[0])->smoothed(1 / 12);
+        $before = $proposal['curves']['before'];
+        $checked = 0;
+        foreach ($before['freqs'] as $i => $hz) {
+            if ($hz >= 100.0 && $hz <= 600.0) {
+                self::assertEqualsWithDelta(0.0, $before['db'][$i] - $first->at($hz), 0.05, \sprintf('at %.0f Hz', $hz));
+                ++$checked;
+            }
+        }
+        self::assertGreaterThan(10, $checked);
+    }
+
     public function testOneMicWritesNoMicKeys(): void
     {
         $this->tuning->start(['rig' => 'laptop', 'seed' => 1], ['low' => [8], 'high' => [9]]);
@@ -153,6 +184,8 @@ final class MultiMicTest extends TestCase
         self::assertArrayNotHasKey('mic_channels', $take);
         self::assertArrayNotHasKey('mic_inputs', $take);
         self::assertArrayNotHasKey('mics', $take['shots'][0]);
+        self::assertArrayNotHasKey('cal', $take);
+        self::assertArrayNotHasKey('calibrations', $take);
     }
 
     private function lastTake(string $step): string

@@ -9,6 +9,7 @@ use App\Measurement\Interrupt;
 use App\Measurement\Levels;
 use App\Measurement\Playback;
 use App\Measurement\RecorderFactory;
+use App\Measurement\Response;
 use App\Measurement\Solo;
 use App\Measurement\TakeFile;
 use App\Measurement\TestTone;
@@ -37,10 +38,13 @@ final class DeviceRig implements Rig
     private const SKIP = 0.1;
 
     /**
-     * @param non-empty-list<int>         $micChannels the inputs of the interface with a mic, first mic first
-     * @param array<int, int>             $micMap      output channel index => input of the interface that records it, for outputs
-     *                                                 whose way lands on another input than the mics, by Dsp index
-     * @param array<int, array{int, int}> $references  DSP number from 2 => its reference input and reference output
+     * @param non-empty-list<int>                              $micChannels  the inputs of the interface with a mic, first mic first
+     * @param array<int, int>                                  $micMap       output channel index => input of the interface that records it, for outputs
+     *                                                                       whose way lands on another input than the mics, by Dsp index
+     * @param array<int, array{int, int}>                      $references   DSP number from 2 => its reference input and reference output
+     * @param array<int, array{file: string, curve: Response}> $calibrations mic input => its calibration, see
+     *                                                                       Calibration::files(); a take with
+     *                                                                       --mic-map shots leaves them out
      */
     public function __construct(
         private readonly BridgeApi $bridge,
@@ -56,6 +60,7 @@ final class DeviceRig implements Rig
         private readonly array $micMap = [],
         private readonly ?Interrupt $interrupt = null,
         private readonly array $references = [],
+        private readonly array $calibrations = [],
     ) {
     }
 
@@ -142,7 +147,11 @@ final class DeviceRig implements Rig
         foreach ($byMic as $pairs) {
             $further[] = ['transfers' => array_column($pairs, 1), 'levels' => array_column($pairs, 0), 'snr' => []];
         }
-        $set = new TakeSet($shots, $transfers, $levels, array_values(array_unique($warnings)), $files, inputs: [] === $further ? [] : $inputs, mics: $further);
+        $curves = [] === $mapped ? array_filter(array_map(fn (int $input): ?Response => $this->calibrations[$input]['curve'] ?? null, $inputs)) : [];
+        if ([] !== $mapped && [] !== $this->calibrations) {
+            $warnings[] = 'A shot plays an output of --mic-map, so this take leaves the mic calibrations out.';
+        }
+        $set = new TakeSet($shots, $transfers, $levels, array_values(array_unique($warnings)), $files, inputs: [] === $further ? [] : $inputs, mics: $further, calibrations: $curves);
         file_put_contents($json, json_encode($this->describe() + ['time' => date(\DATE_ATOM), 'states' => $states] + $set->toArray(), \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_THROW_ON_ERROR));
 
         return $set;
@@ -164,7 +173,7 @@ final class DeviceRig implements Rig
         ] + ([] === $this->references ? [] : ['dsps' => array_map(
             static fn (array $reference): array => ['reference_input' => $reference[0], 'reference_output' => Channel::name($reference[1])],
             array_values($this->references),
-        )]);
+        )]) + ([] === $this->calibrations ? [] : ['cal' => array_map(static fn (array $c): string => $c['file'], $this->calibrations)]);
     }
 
     /**

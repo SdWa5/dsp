@@ -4,6 +4,7 @@ namespace App\Tests\AutoEq;
 
 use App\AutoEq\AutoEq;
 use App\AutoEq\Session;
+use App\Measurement\Response;
 use App\Protocol\Scale;
 use App\Tests\Support\Signals;
 use PHPUnit\Framework\TestCase;
@@ -87,6 +88,25 @@ final class AutoEqTest extends TestCase
         }
         // power average of 1 and 4 against 1
         self::assertEqualsWithDelta(10 * log10(5 / 2), array_sum($differences) / \count($differences), 0.1);
+    }
+
+    public function testSpectrumTakesEachMicsCalibrationOffBeforeTheAverage(): void
+    {
+        $noise = array_map(static fn (float $v): float => 0.25 * $v, Signals::pinkNoise(2 * Scale::SAMPLE_RATE));
+        $louder = array_map(static fn (float $v): float => 2 * $v, $noise);
+        $wav = tempnam(sys_get_temp_dir(), 'sdwa5-dsp-two-mics-');
+        file_put_contents($wav, Signals::wav([$noise, $louder], 24));
+        try {
+            $one = AutoEq::spectrum($wav, [1]);
+            $both = AutoEq::spectrum($wav, [1, 2], [2 => new Response([20.0, 20000.0], [20 * log10(2), 20 * log10(2)])]);
+        } finally {
+            unlink($wav);
+        }
+        foreach ($one->freqs as $i => $hz) {
+            if ($hz >= 200 && $hz <= 10000) {
+                self::assertEqualsWithDelta($one->db[$i], $both->db[$i], 0.01, \sprintf('at %.0f Hz', $hz));
+            }
+        }
     }
 
     public function testSessionReadsTheSingleMicChannelOfOlderFiles(): void

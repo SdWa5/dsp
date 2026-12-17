@@ -14,6 +14,7 @@ use App\Measurement\Calibration;
 use App\Measurement\Interrupt;
 use App\Measurement\Jit;
 use App\Measurement\RecorderFactory;
+use App\Measurement\Response;
 use App\Protocol\Channel;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -59,7 +60,7 @@ final class AutoEqCommand extends Command implements SignalableCommandInterface
             ->addOption('positions', 'p', InputOption::VALUE_REQUIRED, 'Mic positions to average', '1')
             ->addOption('settle', null, InputOption::VALUE_REQUIRED, 'Seconds of noise before each recording', '2')
             ->addOption('wav', null, InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'Analyse this recording instead of measuring (repeatable)')
-            ->addOption('cal', null, InputOption::VALUE_REQUIRED, 'Mic calibration file ("frequency dB" lines)')
+            ->addOption('cal', null, InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'Mic calibration file ("frequency dB" lines) for the first mic, or <input>:<file> (repeatable; each mic is corrected before the average)')
             ->addOption('target', null, InputOption::VALUE_REQUIRED, 'flat, tilt:<dB per octave> or file:<path>', 'flat')
             ->addOption('low', null, InputOption::VALUE_REQUIRED, 'Lowest frequency to correct in Hz', '60')
             ->addOption('high', null, InputOption::VALUE_REQUIRED, 'Highest frequency to correct in Hz', '16000')
@@ -92,8 +93,8 @@ final class AutoEqCommand extends Command implements SignalableCommandInterface
                 min(2.0, self::number($input, 'max-q')), self::number($input, 'tolerance'),
             );
             $target = TargetCurve::parse((string) self::optional($input, 'target'));
-            $calibration = null === ($cal = self::optional($input, 'cal')) ? null : Calibration::read($cal);
             $micChannels = AutoEq::micChannels((string) self::optional($input, 'mic-channel'));
+            $calibrations = array_map(static fn (array $c): Response => $c['curve'], Calibration::options((array) $input->getOption('cal'), $micChannels));
             /** @var list<string> $wavs */
             $wavs = array_values(array_filter((array) $input->getOption('wav'), 'is_string'));
         } catch (\InvalidArgumentException|\OutOfRangeException $e) {
@@ -123,7 +124,7 @@ final class AutoEqCommand extends Command implements SignalableCommandInterface
                     $io->warning([basename($wav), ...$clipped]);
                 }
             }
-            $measured = AutoEq::average(array_map(static fn (string $wav) => AutoEq::spectrum($wav, $micChannels), $wavs), $calibration);
+            $measured = AutoEq::average(array_map(static fn (string $wav) => AutoEq::spectrum($wav, $micChannels, $calibrations), $wavs), null);
             $result = (new PeqFitter())->fit($measured, $target, $settings->withBands(AutoEq::fitBands($state, $outputs, $settings->bands)));
             $this->report($result, $target, $outputs, $io);
             file_put_contents($autoEq->path('result-'.$stamp.'.json'), json_encode([

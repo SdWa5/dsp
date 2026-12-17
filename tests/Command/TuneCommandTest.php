@@ -81,6 +81,26 @@ final class TuneCommandTest extends KernelTestCase
         self::assertSame([1, 2, 3], $json['mic_channels']);
     }
 
+    public function testTakeNamesTheCalibrationOfEveryMicAndRefusesAnUnrecordedInput(): void
+    {
+        mkdir($this->directory);
+        $cal = $this->directory.'/in2.txt';
+        file_put_contents($cal, "100 2.0\n10000 2.0\n");
+
+        $tester = $this->tune(['action' => 'take', 'args' => ['out1', 'out2'], '--save' => 'cal', '--mic-channel' => '1,2', '--cal' => ['2:'.$cal]]);
+
+        self::assertSame(Command::SUCCESS, $tester->getStatusCode(), $tester->getDisplay());
+        $json = json_decode((string) file_get_contents($this->directory.'/cal.json'), true);
+        self::assertIsArray($json);
+        self::assertSame([2 => realpath($cal)], $json['cal']);
+        self::assertSame([1], array_keys($json['calibrations']));
+
+        $refused = $this->tune(['action' => 'take', 'args' => ['out1', 'out2'], '--save' => 'cal3', '--mic-channel' => '1,2', '--cal' => ['3:'.$cal]]);
+
+        self::assertNotSame(Command::SUCCESS, $refused->getStatusCode());
+        self::assertStringContainsString('--cal names channel 3, which is not recorded.', $refused->getDisplay());
+    }
+
     public function testContextRefusesAMissingJournalAndKeepsTheContexts(): void
     {
         mkdir($this->directory);
