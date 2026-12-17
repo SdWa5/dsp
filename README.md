@@ -71,7 +71,8 @@ desktop stream uses it, so hand the interface to ALSA before measuring with `pac
 (`pactl list cards short` names the card) and switch its profile back on afterwards.
 
 The appliance setup on a Khadas VIM3 (bridge, PHP-FPM, Caddy with HTTPS, login, firewall, systemd units) is described in
-[docs/vim3.md](docs/vim3.md), the configuration files are in [deploy/vim3/](deploy/vim3/).
+[docs/vim3.md](docs/vim3.md), the configuration files are in [deploy/vim3/](deploy/vim3/). Setup, restore and
+pre-event check of the rig at an event are in [docs/event-runbook.md](docs/event-runbook.md).
 
 ## Usage
 
@@ -344,6 +345,7 @@ bin/console sdwa5-dsp:bench                                         # bench chec
 tools/home-rig/take.sh <name> plughw:CARD=PCH,DEV=0 -15 out1 out2 out1,out2   # home rig take into the archive, see tools/home-rig/README.md
 tools/hall/countdown.sh start                                      # 30 s of chimes to leave the hall before a take; end: two chimes after it
 tools/hall/take-ways.sh tec-4 out5 --probe-only                    # hall take scripts on the board and the notebook, see tools/hall/README.md
+tools/event/pre-event-check.sh khadas@192.168.68.11 1.61.1 2026-12-17-named 2026-12-17-links  # read-only pre-event check of the board, see docs/event-runbook.md
 bin/console sdwa5-dsp:tune take out1 out2 --rig=laptop --playback=plughw:CARD=PCH,DEV=0   # home rig, simulated device; warns per shot below 10 dB SNR, exit 1 when no shot reaches 3 dB
 bin/console sdwa5-dsp:tune run out1 out2 --save='dev-{speakers}-{mic}-{seed}' --floor=headset:<take>   # take series over speaker × mic cells, retakes on room noise
 bin/console sdwa5-dsp:tune start --group=low:out1 --group=high:out2  # --mic-channel=1,2,3 records three mics per shot, --cal=2:<file> corrects mic 2 (mic-match), --dsp=<socket>,<ref input> adds a DSP (dsp2:out1), --dsp=dcx:/dev/ttyUSB0 a DCX2496; then check, gains, eq, level, align, phase, system, edit, apply, verify, revert

@@ -111,7 +111,8 @@ their frame has no AD/DA part yet. The PSL and
 Innschleife cabinets are those of the event file
 [`events/next-event-light.yaml`](https://github.com/SdWa5/3d/blob/main/events/next-event-light.yaml) of
 sdwa5-3d; the stagebox outputs are not known yet. SdWa5, PSL and Innschleife each have a frame. The Achenbach 18
-stays home. The rest is the MARK Salzburg patch above.
+stays home. The rest is the MARK Salzburg patch above. Setup, restore of the show base and the pre-event check
+are in the [event runbook](event-runbook.md).
 
 #### All devices
 

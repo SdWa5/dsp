@@ -15,6 +15,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `docs/event-runbook.md`: packing list, setup order, restore of the show base, pre-event check with the expected
+  output per line, mic check, event wizard, logging, fallbacks and a rehearsal timing table for Krampustek, linked
+  from the README and the Krampustek routing.
+- `tools/event/pre-event-check.sh`: the board and login lines of the pre-event check from the notebook, read only,
+  stopping at the first that fails.
+- TODO: the event runbook as a tab of the docs pages.
 - `tools/hall/test-take-ways.sh`: tests of the repeat names, option guards and set agreement on synthetic takes.
 - TODO: the second review's multi-mic wizard findings, three takes by default in every recording path, measurement settings per run and permanent with longer and walking windows, and an `AGENTS.md` with the project rules.
 
