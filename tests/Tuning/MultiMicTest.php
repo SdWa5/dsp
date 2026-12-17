@@ -8,6 +8,7 @@ use App\Measurement\MicMatch;
 use App\Measurement\RecorderFactory;
 use App\Tests\Support\BridgeProcess;
 use App\Tests\Support\FakeDuplex;
+use App\Tests\Support\FakeRecorderFactory;
 use App\Tests\Support\TuningBase;
 use App\Tuning\ComplexResponse;
 use App\Tuning\RigFactory;
@@ -83,6 +84,20 @@ final class MultiMicTest extends TestCase
         self::assertStringContainsString(' Per mic input 1 ', $proposal['summary']);
     }
 
+    public function testPhaseRefusesMicsThatDisagreeOnPolarity(): void
+    {
+        FakeDuplex::$mics[3] = ['signs' => [2 => -1]];
+        $this->tuning->start(['rig' => 'laptop', 'seed' => 1, 'mic_channels' => [1, 2, 3]], ['low' => [8], 'high' => [9]]);
+
+        try {
+            $this->tuning->phase('low', 'high');
+            self::fail('Phase with opposite polarities was not refused.');
+        } catch (\RuntimeException $e) {
+            self::assertStringStartsWith('The mics disagree on the polarity of high against low (input 1 inverted, input 2 inverted, input 3 not inverted)', $e->getMessage());
+        }
+        self::assertNull($this->tuning->session()?->step('phase')['proposal']);
+    }
+
     public function testAlignRefusesMicsThatDisagreeOnPolarity(): void
     {
         FakeDuplex::$mics[3] = ['signs' => [2 => -1]];
@@ -99,6 +114,42 @@ final class MultiMicTest extends TestCase
         self::assertIsArray($take);
         self::assertSame([true, true, false], array_column($take['align_mics'], 'invert'));
         self::assertNull($this->tuning->session()?->step('align')['proposal']);
+    }
+
+    public function testARefusedRepeatDropsTheEarlierAlignProposal(): void
+    {
+        $this->tuning->start(['rig' => 'laptop', 'seed' => 1, 'mic_channels' => [1, 2, 3]], ['low' => [8], 'high' => [9]]);
+        self::assertTrue($this->tuning->align('low', 'high')['invert']);
+
+        // The repeat hears Out2 inverted on mic 3 only, so the first proposal no longer stands
+        FakeDuplex::$mics[3] = ['signs' => [2 => -1]];
+        try {
+            $this->tuning->align('low', 'high');
+            self::fail('Align with opposite polarities was not refused.');
+        } catch (\RuntimeException $e) {
+            self::assertStringStartsWith('The mics disagree on the polarity', $e->getMessage());
+        }
+        self::assertNull($this->tuning->session()?->step('align')['proposal']);
+
+        $this->expectException(\RuntimeException::class);
+        $this->expectExceptionMessage('Step align has no proposal.');
+        $this->tuning->apply('align');
+    }
+
+    public function testCheckShowsTheMicMapFallbackBeforePlaying(): void
+    {
+        $tuning = new Tuning($this->client, $this->directory, new RigFactory(new FakeDuplex(new RecorderFactory()), null, new FakeRecorderFactory()));
+        $tuning->start(['rig' => 'device', 'capture' => 'default', 'mic_channels' => [1, 2], 'mic_map' => ['out2' => 2], 'reference_input' => 3, 'settle' => 0.0], ['low' => [8], 'high' => [9]]);
+        $lines = [];
+
+        $result = $tuning->check(progress: static function (string $line) use (&$lines): void {
+            $lines[] = $line;
+        });
+
+        $fallback = 'A shot plays an output of --mic-map, so this take records one mic per shot instead of inputs 1, 2.';
+        self::assertContains($fallback, $result['warnings'] ?? []);
+        self::assertSame(0, array_search($fallback, $lines, true));
+        self::assertStringStartsWith('Playing ', $lines[1] ?? '');
     }
 
     public function testCheckReportsEveryMicAndRefusesOppositePolarities(): void

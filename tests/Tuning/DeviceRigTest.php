@@ -144,6 +144,25 @@ final class DeviceRigTest extends TestCase
         self::assertSame([1, 2, 3], $json['mic_channels']);
     }
 
+    public function testAReferenceInputIsRefusedAsAMic(): void
+    {
+        $client = new BridgeClient($this->bridge->socket);
+        $configs = [
+            'mic channel' => [[1, 3], [], []],
+            'mic map' => [[1], [11 => 3], []],
+            'mic map onto DSP 2' => [[1], [11 => 5], [2 => [5, self::REFERENCE]]],
+        ];
+        foreach ($configs as $case => [$mics, $micMap, $references]) {
+            try {
+                $rig = new DeviceRig($client, new FakeRecorderFactory(), $this->directory, 'default', $mics, 3, self::REFERENCE, settle: 0.0, micMap: $micMap, references: $references);
+                $rig->take([Shot::parse('out1'), Shot::parse('out4')], str_replace(' ', '-', $case));
+                self::fail(\sprintf('The %s on a reference input was not refused.', $case));
+            } catch (\InvalidArgumentException $e) {
+                self::assertStringEndsWith('records a reference loopback, so it cannot record a mic.', $e->getMessage(), $case);
+            }
+        }
+    }
+
     public function testAMappedOutputRecordsOneMicPerShot(): void
     {
         $client = new BridgeClient($this->bridge->socket);

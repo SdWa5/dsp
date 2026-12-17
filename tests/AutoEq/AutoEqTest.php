@@ -63,7 +63,7 @@ final class AutoEqTest extends TestCase
                 AutoEq::micChannels($invalid);
                 self::fail(\sprintf('Accepted %s.', var_export($invalid, true)));
             } catch (\InvalidArgumentException $e) {
-                self::assertStringContainsString('count from 1', $e->getMessage());
+                self::assertStringContainsString('distinct inputs from 1 to 32', $e->getMessage());
             }
         }
     }

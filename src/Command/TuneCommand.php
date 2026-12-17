@@ -455,6 +455,9 @@ final class TuneCommand extends Command implements SignalableCommandInterface
         if (isset($result['spread'])) {
             $io->writeln('Arrival spread over the mics: '.implode(', ', array_map(static fn (string $output, ?float $ms): string => $output.' '.(null === $ms ? '–' : \sprintf('%.3f ms', $ms)), array_keys($result['spread']), $result['spread'])).'.');
         }
+        if (isset($result['warnings'])) {
+            $io->warning($result['warnings']);
+        }
 
         return Command::SUCCESS;
     }

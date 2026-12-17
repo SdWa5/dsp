@@ -119,11 +119,12 @@ final class Tuning
     /**
      * Step 1: every output of every group alone. With several mics the rows are the first mic's, 'mics' holds the
      * rows of every further mic and 'spread' the arrival spread of every output over the mics in ms (null without two
-     * clear arrivals); mics that hear an output with opposite polarities refuse the step (see Mics).
+     * clear arrivals); mics that hear an output with opposite polarities refuse the step (see Mics). 'warnings' holds
+     * the take's warnings, such as the one mic per shot of a --mic-map take, when it has any.
      *
      * @param array<string, 'low'|'high'> $expect
      *
-     * @return array{set: TakeSet, rows: list<array<string, mixed>>, mics?: list<array{mic: string, rows: list<array<string, mixed>>}>, spread?: array<string, float|null>}
+     * @return array{set: TakeSet, rows: list<array<string, mixed>>, mics?: list<array{mic: string, rows: list<array<string, mixed>>}>, spread?: array<string, float|null>, warnings?: list<string>}
      */
     public function check(array $expect = [], ?\Closure $progress = null): array
     {
@@ -138,8 +139,9 @@ final class Tuning
         }
         $set = $this->take($session, 'check', $shots, $progress);
         $rows = Check::report($set, $expect);
+        $warnings = [] === $set->warnings ? [] : ['warnings' => $set->warnings];
         if ([] === $set->mics) {
-            return ['set' => $set, 'rows' => $rows];
+            return ['set' => $set, 'rows' => $rows] + $warnings;
         }
         $mics = [];
         for ($m = 1; $m < $set->micCount(); ++$m) {
@@ -157,7 +159,7 @@ final class Tuning
             $spread[$row['output']] = null === ($ms = Mics::spread($arrivals)) ? null : round($ms, 3);
         }
 
-        return ['set' => $set, 'rows' => $rows, 'mics' => $mics, 'spread' => $spread];
+        return ['set' => $set, 'rows' => $rows, 'mics' => $mics, 'spread' => $spread] + $warnings;
     }
 
     /**
@@ -173,7 +175,8 @@ final class Tuning
      *
      * With several mics every run solves per mic and proposes from the first mic; the proposal adds 'mics' (delay and
      * invert of every mic in the proposed run) and 'mic_spread' (largest minus smallest delay in samples), and mics
-     * that disagree on the invert refuse the step (see Mics). A further mic without a clear arrival only warns.
+     * that disagree on the invert refuse the step and drop its earlier proposal (see Mics). A further mic without a
+     * clear arrival only warns.
      *
      * @return array<string, mixed> the proposal
      */
@@ -307,7 +310,7 @@ final class Tuning
         try {
             Mics::agree($groupB.' against '.$groupA, array_map(static fn (array $s): bool => $s['invert'], array_filter($mics, 'is_array')));
         } catch (\RuntimeException $e) {
-            throw new \RuntimeException($label.$e->getMessage(), 0, $e);
+            $this->refuse($session, 'align', new \RuntimeException($label.$e->getMessage(), 0, $e));
         }
 
         return ['set' => $set, 'solution' => $solution, 'mics' => $mics];
@@ -394,7 +397,8 @@ final class Tuning
     /**
      * Step 6: an allpass on one group for the phase across the crossover region of A and B. With several mics every
      * mic is solved and the first mic proposes; 'mics' holds every mic's allpass and 'mic_spread' the spread of their
-     * centre frequencies in Hz.
+     * centre frequencies in Hz. Mics that disagree on whether B sums with A inverted refuse the step and drop its
+     * earlier proposal (see Mics::inverts()).
      *
      * @return array<string, mixed> the proposal
      */
@@ -408,6 +412,13 @@ final class Tuning
             throw new \RuntimeException('The band split leaves no band for an allpass.');
         }
         $set = $this->take($session, 'phase', [self::shot($a), self::shot($b)], $progress);
+        if ([] !== $set->mics) {
+            try {
+                Mics::agree($groupB.' against '.$groupA, Mics::inverts($set));
+            } catch (\RuntimeException $e) {
+                $this->refuse($session, 'phase', $e);
+            }
+        }
         [$ra, $rb] = [ComplexResponse::fromTransfer($set->transfers[0]), ComplexResponse::fromTransfer($set->transfers[1])];
         $state = $this->state();
         $match = PhaseMatch::propose($ra, $rb, $state, $a, $b, $bands[0]);
@@ -468,6 +479,18 @@ final class Tuning
             'warnings' => [...array_values(array_unique($warnings)), ...$eq['warnings']],
             'curves' => ['before' => self::rounded($average), 'predicted' => self::rounded($eq['predicted'])],
         ]);
+    }
+
+    /**
+     * Drops the proposal of $step and throws $e: mics that disagree on a polarity contradict an earlier proposal of
+     * the step, so apply must not write it.
+     */
+    private function refuse(Session $session, string $step, \RuntimeException $e): never
+    {
+        $session->steps[$step] = ['proposal' => null, 'applied' => null, 'verify' => null] + $session->step($step);
+        $this->save($session);
+
+        throw $e;
     }
 
     /**

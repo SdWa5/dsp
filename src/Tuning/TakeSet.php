@@ -105,7 +105,8 @@ final readonly class TakeSet
 
     /**
      * A take read back from its JSON (see toArray()). The transfers hold the thinned points instead of every bin,
-     * which ComplexResponse and Check take as they are.
+     * which ComplexResponse and Check take as they are. A further mic's record must name the input mic_inputs lists
+     * for its place, so a reordered shot cannot swap two mics.
      *
      * @param array<mixed> $data
      */
@@ -135,6 +136,9 @@ final readonly class TakeSet
                 $further = $shot['mics'][$m] ?? null;
                 if (!\is_array($further)) {
                     throw new \InvalidArgumentException(\sprintf('A shot of the take misses mic %d.', $m + 2));
+                }
+                if (($further['input'] ?? $inputs[$m + 1]) !== $inputs[$m + 1]) {
+                    throw new \InvalidArgumentException(\sprintf('A shot of the take holds input %s where mic %d on input %d belongs.', json_encode($further['input']), $m + 2, $inputs[$m + 1]));
                 }
                 [$mics[$m]['transfers'][], $mics[$m]['levels'][], $own] = self::micFromArray($further, (int) ($data['rate'] ?? 48000), $octaves);
                 if (null !== $own) {

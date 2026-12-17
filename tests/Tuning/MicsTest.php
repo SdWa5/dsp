@@ -45,6 +45,33 @@ final class MicsTest extends TestCase
         }
     }
 
+    public function testASilentMicIsLeftOutOfTheBandAverage(): void
+    {
+        // Two mics at 0 dB and a third at the floor: the band reads 0 dB, not 10 log10(2 / 3) dB
+        $set = self::take([[0.0, 0.0], [0.0, 0.0], [Levels::FLOOR, Levels::FLOOR]]);
+
+        foreach (Mics::bands($set, 0) as $band) {
+            self::assertEqualsWithDelta(0.0, $band['db'], 1e-3);
+            self::assertSame(0.9, $band['coherence']);
+        }
+
+        // With every mic silent the band stays silent
+        $silent = self::take([[Levels::FLOOR, Levels::FLOOR], [Levels::FLOOR, Levels::FLOOR]]);
+        self::assertSame(Levels::FLOOR, Mics::bands($silent, 0)[1]['db']);
+    }
+
+    public function testBandsPairByFrequency(): void
+    {
+        // Mic 2 lacks the 1 kHz band: 1 kHz is mic 1 alone, 1.25 kHz the average of 0 and -6 dB
+        $data = self::take([[0.0, 0.0], [-6.0206, -6.0206]])->toArray();
+        unset($data['shots'][0]['mics'][0]['transfer']['bands'][1]);
+        $bands = Mics::bands(TakeSet::fromArray(json_decode(json_encode($data, \JSON_THROW_ON_ERROR), true, flags: \JSON_THROW_ON_ERROR)), 0);
+
+        self::assertSame([100.0, 1000.0, 1259.9], array_column($bands, 'hz'));
+        self::assertEqualsWithDelta(0.0, $bands[1]['db'], 1e-3);
+        self::assertEqualsWithDelta(10 * log10(1.25 / 2), $bands[2]['db'], 1e-3);
+    }
+
     public function testEachMicLosesItsCalibrationBeforeTheAverage(): void
     {
         // Mic 2 reads 2 dB above mic 1; the file mic-match writes for it takes them off, so the average is mic 1 alone
@@ -121,6 +148,17 @@ final class MicsTest extends TestCase
         self::assertSame($old, $old->forMic(0));
     }
 
+    public function testAMicRecordOnTheWrongInputIsRefused(): void
+    {
+        // Mics 2 and 3 swapped in one shot would otherwise load as each other
+        $data = self::take([[0.0, -1.0], [-3.0, -4.0], [-6.0, -7.0]])->toArray();
+        $data['shots'][1]['mics'] = array_reverse($data['shots'][1]['mics']);
+
+        $this->expectException(\InvalidArgumentException::class);
+        $this->expectExceptionMessage('A shot of the take holds input 3 where mic 2 on input 2 belongs.');
+        TakeSet::fromArray($data);
+    }
+
     public function testAShotWithoutItsFurtherMicIsRefused(): void
     {
         $data = self::take([[0.0, -1.0], [-3.0, -4.0]])->toArray();
@@ -163,7 +201,7 @@ final class MicsTest extends TestCase
     private static function flat(float $db, float $coherence): Transfer
     {
         $freqs = array_map(static fn (int $k): float => $k * 46.875, range(0, 512));
-        $bands = array_map(static fn (float $hz): array => ['hz' => $hz, 'label' => $hz.'Hz', 'db' => $db, 'phase' => 0.0, 'coherence' => $coherence], [100.0, 1000.0, 10000.0]);
+        $bands = array_map(static fn (float $hz): array => ['hz' => $hz, 'label' => $hz.'Hz', 'db' => $db, 'phase' => 0.0, 'coherence' => $coherence], [100.0, 1000.0, 1259.9210498948732]);
 
         return new Transfer(48000, 0, 0.0, 0.0, Polarity::Normal, 0.0, 40.0, 16, $freqs, array_fill(0, 513, $db), array_fill(0, 513, 0.0), array_fill(0, 513, $coherence), $bands, [], 0);
     }

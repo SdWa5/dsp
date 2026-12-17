@@ -18,6 +18,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `tools/hall/test-take-ways.sh`: tests of the repeat names, option guards and set agreement on synthetic takes.
 - TODO: `measure --repeats` and an `AGENTS.md` with the project rules.
 
+## [1.61.1] - 2026-12-17
+
+### Fixed
+
+- Several mics: a third octave averages only the mics that heard it, paired by centre frequency, so a silent mic
+  no longer lowers the band and a missing band no longer pairs the wrong ones or aborts verify.
+- `tune align` with mics that disagree on the invert drops the step's earlier proposal, so apply cannot write it.
+- `tune phase` with mics that disagree on whether B sums with A inverted refuses the step like `align`.
+- `tune start` refuses a mic or `--mic-map` input on a reference input of any DSP.
+- `tune check` shows the take's warnings, such as the one mic per shot of a `--mic-map` take, in the CLI, the API
+  (`warnings`) and the browser; the device rig says so before the first shot plays.
+- A take JSON whose further mic records name other inputs than `mic_inputs` is refused instead of swapping mics.
+- The mic channel error names the allowed range and that the inputs must differ.
+
 ## [1.61.0] - 2026-12-17
 
 ### Added

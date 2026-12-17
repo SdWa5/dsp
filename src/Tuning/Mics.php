@@ -39,7 +39,9 @@ final class Mics
 
     /**
      * The third octaves of shot $k: the first mic's with one mic, else each band's level as the power average of the
-     * mics, with the lowest coherence and the first mic's phase; each mic without its calibration curve.
+     * mics that heard it, with their lowest coherence and the first mic's phase; each mic without its calibration
+     * curve. Bands pair by frequency, and a mic that lacks a band or reads the floor there is left out of it; a band
+     * no mic heard stays at the floor.
      *
      * @return list<array{hz: float, label: string, db: float, phase: float|null, coherence: float}>
      */
@@ -51,19 +53,31 @@ final class Mics
         }
         $others = [];
         foreach ($set->mics as $m => $mic) {
-            $others[$m] = self::calibratedBands($mic['transfers'][$k]->bands, $set->calibrations[$m + 1] ?? null);
+            foreach (self::calibratedBands($mic['transfers'][$k]->bands, $set->calibrations[$m + 1] ?? null) as $other) {
+                $others[$m][self::bandKey($other['hz'])] = $other;
+            }
         }
         foreach ($bands as $i => $band) {
-            $power = 10 ** ($band['db'] / 10);
-            foreach ($others as $micBands) {
-                $other = $micBands[$i] ?? throw new \InvalidArgumentException('The mics of a take have different third octaves.');
-                $power += 10 ** ($other['db'] / 10);
-                $bands[$i]['coherence'] = min($bands[$i]['coherence'], $other['coherence']);
+            $heard = array_filter(
+                [$band, ...array_filter(array_map(static fn (array $micBands): ?array => $micBands[self::bandKey($band['hz'])] ?? null, $others))],
+                static fn (array $b): bool => $b['db'] > Levels::FLOOR,
+            );
+            if ([] === $heard) {
+                continue;
             }
-            $bands[$i]['db'] = 10 * log10($power / $set->micCount());
+            $bands[$i]['db'] = 10 * log10(array_sum(array_map(static fn (array $b): float => 10 ** ($b['db'] / 10), $heard)) / \count($heard));
+            $bands[$i]['coherence'] = min(array_column($heard, 'coherence'));
         }
 
         return $bands;
+    }
+
+    /**
+     * A band's centre as a key, to the 0.1 Hz a take's JSON keeps.
+     */
+    private static function bandKey(float $hz): string
+    {
+        return \sprintf('%.1f', $hz);
     }
 
     private static function calibrated(Response $response, ?Response $calibration): Response
@@ -103,6 +117,30 @@ final class Mics
         if (\count(array_unique(array_filter($values, 'is_bool'))) > 1) {
             throw new \RuntimeException(\sprintf('The mics disagree on the polarity of %s (%s), so no proposal fits them all. Move the mics closer together or onto one axis and repeat.', $subject, implode(', ', array_map(static fn (string $label, Polarity|bool $p): string => $label.' '.(\is_bool($p) ? ($p ? 'inverted' : 'not inverted') : $p->value), array_keys($polarities), $polarities))));
         }
+    }
+
+    /**
+     * Whether shot 1 sums with shot 0 inverted, per mic label, for every mic with a clear arrival of both: the
+     * input of agree() for a step that takes two groups but solves no align itself.
+     *
+     * @return array<string, bool>
+     */
+    public static function inverts(TakeSet $set): array
+    {
+        $inverts = [];
+        for ($m = 0; $m < $set->micCount(); ++$m) {
+            $mic = $set->forMic($m);
+            try {
+                $solution = Align::solveTransfers($mic->transfers[0], $mic->transfers[1]);
+            } catch (\RuntimeException) {
+                $solution = null;
+            }
+            if (null !== $solution) {
+                $inverts[$set->micLabel($m)] = $solution['invert'];
+            }
+        }
+
+        return $inverts;
     }
 
     /**
