@@ -13,6 +13,7 @@
 #mic-detail svg{max-width:560px}#mic-detail svg .t-name{font-size:12px}#mic-detail svg .t-note{font-size:11px}
 #hall-view svg .t-name{font-size:26px}#hall-view svg .t-dim{font-size:24px}#hall-view svg .t-note{font-size:22px}
 #section-view svg .t-name{font-size:26px}#section-view svg .t-dim{font-size:24px}#section-view svg .t-note{font-size:22px}
+#stack-elevation svg .t-name{font-size:9px}#stack-elevation svg .t-dim{font-size:8px}#stack-elevation svg .t-note{font-size:6.5px}
 #stack-view svg .t-name{font-size:16px}#stack-view svg .t-dim{font-size:15px}#stack-view svg .t-note{font-size:14px}
 .md pre{white-space:pre}
 .red{color:var(--miss);font-weight:600}
@@ -371,6 +372,74 @@ sudo -u sdwa5-dsp php bin/sdwa5-dsp measure out3 \
 
 <section class="band" id="stack"><div class="wrap views">
   <h2>Stack spot, after the singles</h2>
+  <figure id="stack-elevation">
+    <svg viewBox="-165 -248 430 285" role="img" aria-label="The stack to scale in cm, front as seen from the mics and side from the right: two SKRAM on their sides with the mouths together, 182.8 wide and 61 high; two Flexy on them the same way, 59.1 high; Tecnare 1 on the left and Tecnare 2 on the right on top, 96 high, each centred over a Flexy, mid horns at ca. 199; the Flexy stand 15 out at the back">
+      <!-- front view, as seen from the mics; cm, y up is negative -->
+      <line x1="-160" y1="0" x2="260" y2="0" stroke="currentColor" stroke-width="2"/>
+      <text class="t-name" x="-91.4" y="-232">front, as seen from the mics</text>
+
+      <!-- SKRAM 91.4 × 61 on their sides, the mouth halves meet in the middle -->
+      <rect x="-91.4" y="-61" width="91.4" height="61" fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-width="1.5"/>
+      <rect x="0" y="-61" width="91.4" height="61" fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-width="1.5"/>
+      <rect x="-45.7" y="-61" width="91.4" height="61" fill="currentColor" fill-opacity=".14"/>
+      <text class="t-name" x="-68.55" y="-36" text-anchor="middle">SKRAM 1</text>
+      <text class="t-note" x="-68.55" y="-25" text-anchor="middle">MM14K #4 A</text>
+      <text class="t-name" x="68.55" y="-36" text-anchor="middle">SKRAM 2</text>
+      <text class="t-note" x="68.55" y="-25" text-anchor="middle">MM14K #4 B</text>
+      <text class="t-note" x="0" y="-8" text-anchor="middle">mouths</text>
+
+      <!-- Flexy 76.3 × 59.1 on their sides, mouths together -->
+      <rect x="-76.3" y="-120.1" width="76.3" height="59.1" fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-width="1.5"/>
+      <rect x="0" y="-120.1" width="76.3" height="59.1" fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-width="1.5"/>
+      <rect x="-38.15" y="-120.1" width="76.3" height="59.1" fill="currentColor" fill-opacity=".14"/>
+      <text class="t-name" x="-57.2" y="-97" text-anchor="middle">Flexy 5</text>
+      <text class="t-name" x="57.2" y="-97" text-anchor="middle">Flexy 10</text>
+      <text class="t-note" x="0" y="-80" text-anchor="middle">both MM14K #1 A, link cable</text>
+      <text class="t-note" x="0" y="-66" text-anchor="middle">mouths</text>
+
+      <!-- Tecnare 50 × 96, each centred over a Flexy, mid horn 79 above its base -->
+      <rect x="-63.15" y="-216.1" width="50" height="96" fill="var(--bg)" stroke="currentColor" stroke-width="1.5"/>
+      <rect x="13.15" y="-216.1" width="50" height="96" fill="var(--bg)" stroke="currentColor" stroke-width="1.5"/>
+      <circle cx="-38.15" cy="-199.1" r="3" fill="var(--acc)"/>
+      <circle cx="38.15" cy="-199.1" r="3" fill="var(--acc)"/>
+      <text class="t-name" x="-38.15" y="-162" text-anchor="middle">Tecnare 1</text>
+      <text class="t-note" x="-38.15" y="-151" text-anchor="middle">TIP A+B</text>
+      <text class="t-note" x="-38.15" y="-142" text-anchor="middle">Top L</text>
+      <text class="t-name" x="38.15" y="-162" text-anchor="middle">Tecnare 2</text>
+      <text class="t-note" x="38.15" y="-151" text-anchor="middle">TIP C+D</text>
+      <text class="t-note" x="38.15" y="-142" text-anchor="middle">Top R</text>
+      <text class="t-note" x="68" y="-197">mid horns ca. 199</text>
+
+      <!-- heights at the left, width below -->
+      <line x1="-93" y1="-61" x2="-146" y2="-61" stroke="currentColor" stroke-width=".8"/>
+      <line x1="-78" y1="-120.1" x2="-146" y2="-120.1" stroke="currentColor" stroke-width=".8"/>
+      <line x1="-65" y1="-216.1" x2="-146" y2="-216.1" stroke="currentColor" stroke-width=".8"/>
+      <line x1="-110" y1="0" x2="-110" y2="-61" stroke="currentColor" stroke-width="1" marker-start="url(#a2)" marker-end="url(#a2)"/>
+      <text class="t-dim" x="-114" y="-27" text-anchor="end">61</text>
+      <line x1="-110" y1="-61" x2="-110" y2="-120.1" stroke="currentColor" stroke-width="1" marker-start="url(#a2)" marker-end="url(#a2)"/>
+      <text class="t-dim" x="-114" y="-87" text-anchor="end">59.1</text>
+      <line x1="-110" y1="-120.1" x2="-110" y2="-216.1" stroke="currentColor" stroke-width="1" marker-start="url(#a2)" marker-end="url(#a2)"/>
+      <text class="t-dim" x="-114" y="-165" text-anchor="end">96</text>
+      <line x1="-140" y1="0" x2="-140" y2="-216.1" stroke="currentColor" stroke-width="1" marker-start="url(#a2)" marker-end="url(#a2)"/>
+      <text class="t-dim" x="-144" y="-105" text-anchor="end">216</text>
+      <line x1="-91.4" y1="14" x2="91.4" y2="14" stroke="currentColor" stroke-width="1" marker-start="url(#a2)" marker-end="url(#a2)"/>
+      <text class="t-dim" x="0" y="28" text-anchor="middle">182.8</text>
+
+      <!-- side view from the right, front at the left towards the mics -->
+      <text class="t-name" x="150" y="-232">side, from the right</text>
+      <rect x="150" y="-61" width="81.3" height="61" fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-width="1.5"/>
+      <rect x="150" y="-120.1" width="96.4" height="59.1" fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-width="1.5"/>
+      <rect x="150" y="-216.1" width="52" height="96" fill="var(--bg)" stroke="currentColor" stroke-width="1.5"/>
+      <circle cx="152" cy="-199.1" r="3" fill="var(--acc)"/>
+      <text class="t-dim" x="190.65" y="-27" text-anchor="middle">81.3 deep</text>
+      <text class="t-dim" x="198.2" y="-87" text-anchor="middle">96.4 deep</text>
+      <text class="t-dim" x="176" y="-165" text-anchor="middle">52 deep</text>
+      <line x1="104" y1="-160" x2="150" y2="-160" stroke="currentColor" stroke-width="1" stroke-dasharray="4 3" opacity=".7"/>
+      <text class="t-note" x="146" y="-163" text-anchor="end">mics at 160</text>
+      <text class="t-note" x="150" y="12">front, towards the mics</text>
+    </svg>
+    <figcaption>The stack to scale in cm, from the box sizes of the sdwa5-3d specs: front as seen from the mics, side from the right. Two SKRAM lie on their sides with the mouths together, two Flexy on them the same way; the shaded halves are the horn mouths. The fronts stand on one line, so the Flexy, 15 deeper than the SKRAM, stand out at the back. Tecnare 1 stands on the left as Top L on TIP A+B and Tecnare 2 on the right as Top R on TIP C+D, each centred over a Flexy; their mid horns are at ca. 199, above the mics at 160. Both Flexy run on MM14K #1 A over the link cable. Which SKRAM and Flexy stand on the left, the tops' exact places and the taped dimensions go into the session log.</figcaption>
+  </figure>
   <figure id="stack-view">
     <svg viewBox="-150 -120 960 420" role="img" aria-label="Stack spot, schematic: take 0 with the three mics taped together 200 in front of the stack, then P1 on the axis at the main listening distance, P2 at the same distance 30 degrees off axis and P3 on the axis at the farthest distance; distances 5 and 6 in red">
       <rect x="-100" y="-90" width="100" height="180" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.4"/>

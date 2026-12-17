@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Hall rig tab: the stack to scale, front and side, with box names and amplifier channels.
+
 ### Changed
 
 - Hall rig tab: floor plan and section seen from the mics, as one stands in the hall.
