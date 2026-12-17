@@ -573,6 +573,15 @@ input.fader__value:hover:not(:disabled) { border-color: var(--rider); }
 .autoeq.is-busy { cursor: progress; }
 .autoeq__status { margin: 0; padding: 8px 12px; border-radius: 4px; background: var(--title); font-weight: 600; }
 .autoeq__status.is-error { background: var(--mute); color: #fff; }
+
+/* --- DCX2496: each table scrolls sideways inside its card, the page never does --- */
+.dcx__scroll { min-width: 0; max-width: 100%; overflow-x: auto; scrollbar-width: thin; }
+.dcx .table { width: auto; }
+.dcx .table :is(th, td) { white-space: nowrap; vertical-align: top; }
+/* The channel column stays in view while a table scrolls */
+.dcx__channels > * > tr > :first-child { position: sticky; left: 0; z-index: 1; background: var(--panel); }
+.dcx__fold { margin-top: 4px; font-size: 12px; }
+.dcx summary { cursor: pointer; }
 .card { background: var(--panel); border: 1px solid var(--panel-edge); border-radius: 6px; }
 .card[hidden] { display: none; }
 .card__title { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 0; padding: 8px 12px; font-size: 15px; border-bottom: 1px solid var(--panel-edge); cursor: default; }

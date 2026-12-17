@@ -1,6 +1,9 @@
 {#
- # The DCX2496 over RS-232, read only: one readback of its outputs on request. Writes go through sdwa5-dsp:dcx.
+ # The DCX2496 over RS-232, read only: one readback on request, grouped as the device groups it (setup, inputs,
+ # outputs). App\Dcx\DcxSheet formats every value, the same strings `sdwa5-dsp:dcx state` prints; a fold cell opens
+ # into a table built from its <template>. Writes go through sdwa5-dsp:dcx.
  #}
+{% set sheet = 'App\\Dcx\\DcxSheet' %}
 <div class="autoeq dcx" data-controller="dcx">
     <section class="card">
         <h2 class="card__title">{{ 'editor.dcx.title'|trans }}</h2>
@@ -8,12 +11,31 @@
             <p class="dialog__note">{{ 'editor.dcx.note'|trans }}</p>
             <div class="dialog__buttons"><button type="button" class="big" data-dcx-target="read" data-action="dcx#read">{{ 'editor.dcx.read'|trans }}</button></div>
             <p class="autoeq__status" data-dcx-target="status" role="status"></p>
-            <table class="dcx__outputs" data-dcx-target="table" hidden>
-                <thead><tr>
-                    {% for column in ['output', 'source', 'gain', 'mute', 'polarity', 'delay', 'hpf', 'lpf', 'eq'] %}<th scope="col">{{ ('editor.dcx.' ~ column)|trans }}</th>{% endfor %}
-                </tr></thead>
-                <tbody data-dcx-target="rows"></tbody>
-            </table>
         </div>
     </section>
+    <section class="card" data-dcx-target="group" hidden>
+        <h2 class="card__title">{{ 'editor.dcx.group.setup'|trans }}</h2>
+        <div class="card__body"><div class="dcx__scroll">
+            <table class="table dcx__setup"><tbody data-dcx-target="setup">
+                {% for key in constant(sheet ~ '::SETUP') %}<tr><th scope="row">{{ ('editor.dcx.setting.' ~ key)|trans }}</th><td data-key="{{ key }}"></td></tr>{% endfor %}
+            </tbody></table>
+        </div></div>
+    </section>
+    {% for group, columns in {inputs: constant(sheet ~ '::INPUT_COLUMNS'), outputs: constant(sheet ~ '::OUTPUT_COLUMNS')} %}
+        <section class="card" data-dcx-target="group" hidden>
+            <h2 class="card__title">{{ ('editor.dcx.group.' ~ group)|trans }}</h2>
+            <div class="card__body"><div class="dcx__scroll">
+                <table class="table dcx__channels">
+                    <thead><tr>{% for column in columns %}<th scope="col">{{ ('editor.dcx.' ~ column)|trans }}</th>{% endfor %}</tr></thead>
+                    <tbody data-dcx-target="{{ group }}"></tbody>
+                </table>
+            </div></div>
+        </section>
+    {% endfor %}
+    {% for table, columns in constant(sheet ~ '::FOLDS') %}
+        <template data-dcx-target="fold" data-table="{{ table }}"><table class="table dcx__fold">
+            <thead><tr>{% for column in columns %}<th scope="col">{{ ('editor.dcx.' ~ column)|trans }}</th>{% endfor %}</tr></thead>
+            <tbody></tbody>
+        </table></template>
+    {% endfor %}
 </div>
