@@ -24,6 +24,9 @@ use App\Protocol\Channel;
  *
  * With several DSPs (DspSet) every DSP plays its own test tone and has its own reference loopback, so a shot
  * stays on one DSP and is analysed against that DSP's reference input.
+ *
+ * With several mic inputs every shot records them all at once and analyses each against the one reference, see
+ * TakeSet. An output in the mic map records its mapped input alone; a take with such a shot uses one mic per shot.
  */
 final class DeviceRig implements Rig
 {
@@ -34,16 +37,17 @@ final class DeviceRig implements Rig
     private const SKIP = 0.1;
 
     /**
-     * @param array<int, int>             $micMap     output channel index => input of the interface that records it, for outputs
-     *                                                whose way lands on another input than $micChannel, by Dsp index
-     * @param array<int, array{int, int}> $references DSP number from 2 => its reference input and reference output
+     * @param non-empty-list<int>         $micChannels the inputs of the interface with a mic, first mic first
+     * @param array<int, int>             $micMap      output channel index => input of the interface that records it, for outputs
+     *                                                 whose way lands on another input than the mics, by Dsp index
+     * @param array<int, array{int, int}> $references  DSP number from 2 => its reference input and reference output
      */
     public function __construct(
         private readonly BridgeApi $bridge,
         private readonly RecorderFactory $recorders,
         private readonly string $directory,
         private readonly string $captureDevice,
-        private readonly int $micChannel,
+        private readonly array $micChannels,
         private readonly int $referenceInput,
         private readonly int $referenceOutput,
         private readonly float $trim = -20.0,
@@ -68,14 +72,21 @@ final class DeviceRig implements Rig
         $function = new TransferFunction();
         $transfers = $levels = $warnings = $states = [];
         $files = ['json' => $json];
+        $mapped = array_values(array_filter(array_map(fn (Shot $shot): ?int => $this->micMap[$shot->outputs[0]] ?? null, $shots), 'is_int'));
+        $inputs = [] === $mapped ? $this->micChannels : [$this->micChannels[0]];
+        if ([] !== $mapped && \count($this->micChannels) > 1) {
+            $warnings[] = \sprintf('A shot plays an output of --mic-map, so this take records one mic per shot instead of inputs %s.', implode(', ', $this->micChannels));
+        }
+        $byMic = [];
         foreach ($shots as $k => $shot) {
             [$bridge, $outputs, $referenceInput, $referenceOutput] = $this->dsp($shot);
-            $mic = $this->micMap[$shot->outputs[0]] ?? $this->micChannel;
+            $mics = [] === $mapped ? $inputs : [$this->micMap[$shot->outputs[0]] ?? $inputs[0]];
+            $mic = $mics[0];
             $wav = $this->directory.\sprintf('/%s-%d.wav', $name, $k + 1);
             $files['recording-'.($k + 1)] = $wav;
             $playback = new Playback($bridge, interrupt: $this->interrupt);
             // The state to restore is read under the lock, so it never holds the mutes of another take
-            $state = $playback->exclusive(function () use ($bridge, $playback, $outputs, $referenceInput, $referenceOutput, $mic, $wav, $json, $live, $shot, $k, $progress, &$warnings): array {
+            $state = $playback->exclusive(function () use ($bridge, $playback, $outputs, $referenceInput, $referenceOutput, $mics, $mic, $wav, $json, $live, $shot, $k, $progress, &$warnings): array {
                 self::claim($json, $wav);
                 Settle::wait($bridge);
                 $state = $bridge->request('state');
@@ -84,8 +95,8 @@ final class DeviceRig implements Rig
                 }
                 $solo = Solo::plan($state, $outputs, $this->trim, $referenceOutput);
                 $warnings = [...$warnings, ...$solo->warnings];
-                $recorder = $this->recorders->create($this->captureDevice, max($mic, $referenceInput), [$mic], $referenceInput);
-                $progress(\sprintf('Playing %s, recording input %d against input %d…', $shot->label, $mic, $referenceInput));
+                $recorder = $this->recorders->create($this->captureDevice, max([...$mics, $referenceInput]), $mics, $referenceInput);
+                $progress(\sprintf('Playing %s, recording input%s %s against input %d…', $shot->label, 1 === \count($mics) ? '' : 's', implode(', ', $mics), $referenceInput));
                 $playback->run(
                     $solo->setup,
                     TestTone::parse('pink', $solo->original->freq),
@@ -108,18 +119,30 @@ final class DeviceRig implements Rig
                 return $state;
             });
             $states[$shot->label] = $state;
-            $recording = WavReader::read($wav, $mic);
-            $skip = (int) round($recording['rate'] * self::SKIP);
-            $measured = \array_slice($recording['samples'], $skip);
-            $reference = \array_slice(WavReader::read($wav, $referenceInput)['samples'], $skip);
-            $levels[] = $level = Levels::of($measured);
-            if (null !== $clipped = $level->clipWarning(\sprintf('Mic input %d, shot %s,', $mic, $shot->label))) {
-                $warnings[] = $clipped;
+            $reference = null;
+            $analysed = [];
+            foreach ($mics as $input) {
+                $recording = WavReader::read($wav, $input);
+                $skip = (int) round($recording['rate'] * self::SKIP);
+                $measured = \array_slice($recording['samples'], $skip);
+                $reference ??= \array_slice(WavReader::read($wav, $referenceInput)['samples'], $skip);
+                $level = Levels::of($measured);
+                if (null !== $clipped = $level->clipWarning(\sprintf('Mic input %d, shot %s,', $input, $shot->label))) {
+                    $warnings[] = $clipped;
+                }
+                $analysed[] = [$level, $function->analyse($reference, $measured, $recording['rate'])];
             }
-            $transfers[] = $transfer = $function->analyse($reference, $measured, $recording['rate']);
-            $live?->shot($shot->label, $k, $transfer);
+            [$levels[], $transfers[]] = $analysed[0];
+            $live?->shot($shot->label, $k, $analysed[0][1]);
+            foreach (\array_slice($analysed, 1) as $m => $pair) {
+                $byMic[$m][] = $pair;
+            }
         }
-        $set = new TakeSet($shots, $transfers, $levels, array_values(array_unique($warnings)), $files);
+        $further = [];
+        foreach ($byMic as $pairs) {
+            $further[] = ['transfers' => array_column($pairs, 1), 'levels' => array_column($pairs, 0), 'snr' => []];
+        }
+        $set = new TakeSet($shots, $transfers, $levels, array_values(array_unique($warnings)), $files, inputs: [] === $further ? [] : $inputs, mics: $further);
         file_put_contents($json, json_encode($this->describe() + ['time' => date(\DATE_ATOM), 'states' => $states] + $set->toArray(), \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_THROW_ON_ERROR));
 
         return $set;
@@ -130,7 +153,8 @@ final class DeviceRig implements Rig
         return [
             'rig' => 'device',
             'capture' => $this->captureDevice,
-            'mic_channel' => $this->micChannel,
+            'mic_channel' => $this->micChannels[0],
+        ] + (1 === \count($this->micChannels) ? [] : ['mic_channels' => $this->micChannels]) + [
             'mic_map' => array_combine(array_map(Dsp::name(...), array_keys($this->micMap)), array_values($this->micMap)),
             'reference_input' => $this->referenceInput,
             'reference_output' => Channel::name($this->referenceOutput),

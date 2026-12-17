@@ -16,7 +16,7 @@
                 </select></label>
                 <label>{{ 'editor.tuning.groups'|trans }} <input type="text" name="groups" value="low:out1 high:out2" required pattern="\s*[a-z0-9_\-]+:[a-z0-9,]+(\s+[a-z0-9_\-]+:[a-z0-9,]+)*\s*"></label>
                 <label>{{ "Capture device"|trans }} <select name="capture" data-tuning-target="devices"><option value="default">{{ "Default device"|trans }}</option></select></label>
-                <label>{{ "Mic on input"|trans }} <input type="number" name="mic_channel" min="1" max="32" value="1" required></label>
+                <label>{{ "Mic on inputs"|trans }} <input type="text" name="mic_channels" value="1" required pattern="\s*\d+(\s*,\s*\d+)*\s*" title="{{ "One input, or several such as 1,2,3 for mics recorded at once; the first mic drives the live view, align and phase"|trans }}"></label>
                 <label data-tuning-target="laptopOnly">{{ 'editor.tuning.playback'|trans }} <input type="text" name="playback" value="default" required></label>
                 <label data-tuning-target="laptopOnly">{{ 'editor.tuning.map'|trans }} <input type="text" name="map" value="out1:1,out2:2" required></label>
                 <label data-tuning-target="deviceOnly" hidden>{{ 'editor.tuning.reference_output'|trans }} <input type="text" name="reference_output" value="{{ constant('App\\Tuning\\DeviceRig::REFERENCE_OUTPUT') }}"></label>

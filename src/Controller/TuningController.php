@@ -59,7 +59,8 @@ final class TuningController
     /**
      * {"rig": {"rig": "laptop", "playback": …, "capture": …, "mic_channel": 1, "map": {"out1": 1}}, "groups":
      * {"low": "out1", "high": "out2,out3"}, "bands": [3, 2, 2], "target": "flat"}. The rig keys are those of
-     * RigFactory::create(); "dsps" adds DSPs from DSP 2, each {"socket", "reference_input",
+     * RigFactory::create(); "mic_channels": [1, 2, 3] instead of "mic_channel" records several mics per shot;
+     * "dsps" adds DSPs from DSP 2, each {"socket", "reference_input",
      * "reference_output"}, whose outputs groups name as "dsp2:out1". Backs up the device and replaces a session that changed nothing.
      */
     #[Route('/start', methods: ['POST'])]
@@ -95,7 +96,8 @@ final class TuningController
     }
 
     /**
-     * Step 1, {"expect": {"Out1": "low"}}: every output alone, one row per output. Like propose and verify it takes
+     * Step 1, {"expect": {"Out1": "low"}}: every output alone, one row per output; with several mics also "mics"
+     * (the rows of every further mic) and "spread" (arrival spread per output in ms), see Tuning::check(). Like propose and verify it takes
      * the optional "session", see own().
      */
     #[Route('/check', methods: ['POST'])]
@@ -113,7 +115,7 @@ final class TuningController
             }
             $result = $this->tuning->check($expect);
 
-            return ['rows' => $result['rows'], 'take' => $result['set']->toArray(), 'session' => $this->tuning->session()?->toArray()];
+            return ['rows' => $result['rows']] + array_intersect_key($result, ['mics' => true, 'spread' => true]) + ['take' => $result['set']->toArray(), 'session' => $this->tuning->session()?->toArray()];
         });
     }
 

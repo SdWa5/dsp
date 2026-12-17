@@ -290,3 +290,30 @@ export function verdict(verify) {
         ? t("Pass: every third-octave band within %limit% dB of the prediction (worst %worst% dB at %band%).", values)
         : t("Fail at %band%: %worst% dB off, limit %limit% dB.", values);
 }
+
+/** The mic inputs of the setup field, "1" or "1, 2, 3", as numbers; the server checks them (AutoEq::micChannels()). */
+export function micChannels(text) {
+    return String(text).split(',').map((v) => Number(v.trim()));
+}
+
+/**
+ * The rows of a check (Tuning::check()): the first mic's, then with several mics every further mic's with its
+ * input after the output, and the arrival spread over the mics among the flags of the first mic's row.
+ */
+export function checkRows(data) {
+    const row = (r, label = '', spread = null) => [
+        label ? `${r.output} · ${label}` : r.output,
+        `${r.rms.toFixed(1)} dBFS`,
+        r.coherent,
+        r.polarity,
+        null === r.delayMs ? '–' : `${r.delayMs.toFixed(2)} ms`,
+        null == r.snr ? '–' : `${r.snr.toFixed(1)} dB`,
+        [...r.flags, ...(null == spread ? [] : [t("spread %ms% ms", { ms: spread.toFixed(2) })])].join(', ') || '–',
+    ];
+    const mics = data.mics ?? [];
+
+    return [
+        ...data.rows.map((r) => row(r, 0 === mics.length ? '' : t("first mic"), data.spread?.[r.output] ?? null)),
+        ...mics.flatMap((mic) => mic.rows.map((r) => row(r, mic.mic))),
+    ];
+}

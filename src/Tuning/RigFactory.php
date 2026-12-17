@@ -2,6 +2,7 @@
 
 namespace App\Tuning;
 
+use App\AutoEq\AutoEq;
 use App\Bridge\BridgeApi;
 use App\Bridge\BridgeClient;
 use App\Measurement\Duplex;
@@ -23,8 +24,9 @@ final class RigFactory
     }
 
     /**
-     * @param array<string, mixed> $config laptop: rig, playback, capture, mic_channel, map (out1 => 1), level, periods,
-     *                                     seed (null: a fresh one per take), period (samples). device: rig, capture, mic_channel, mic_map (out5 => 7),
+     * @param array<string, mixed> $config laptop: rig, playback, capture, mic_channel or mic_channels (a list, see AutoEq::micChannels()),
+     *                                     map (out1 => 1), level, periods, seed (null: a fresh one per take), period (samples).
+     *                                     device: rig, capture, mic_channel or mic_channels, mic_map (out5 => 7),
      *                                     reference_input, reference_output, trim, seconds, settle, dsps (DSP 2
      *                                     on: socket, reference_input, reference_output; see DspSet)
      */
@@ -45,7 +47,7 @@ final class RigFactory
                 $directory,
                 (string) ($config['playback'] ?? 'default'),
                 (string) ($config['capture'] ?? 'default'),
-                (int) ($config['mic_channel'] ?? 1),
+                AutoEq::micChannels($config['mic_channels'] ?? $config['mic_channel'] ?? 1),
                 self::outputs((array) ($config['map'] ?? ['out1' => 1, 'out2' => 2])),
                 (float) ($config['level'] ?? -20.0),
                 (int) ($config['periods'] ?? 3),
@@ -57,7 +59,7 @@ final class RigFactory
                 $this->recorders,
                 $directory,
                 (string) ($config['capture'] ?? $this->recorders->defaultDevice()),
-                (int) ($config['mic_channel'] ?? 1),
+                AutoEq::micChannels($config['mic_channels'] ?? $config['mic_channel'] ?? 1),
                 (int) ($config['reference_input'] ?? 6),
                 Channel::parse((string) ($config['reference_output'] ?? DeviceRig::REFERENCE_OUTPUT)),
                 $trim,

@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.59.0] - 2026-12-17
+
+### Added
+
+- Tuning wizard with any number of mics: `tune --mic-channel=1,2,3`, the API rig key `mic_channels` and a mic list in
+  the browser record every mic per shot on both rigs. EQ, level and system EQ fit the power average of the mics;
+  align, phase and check solve per mic, propose from the first mic, show the spread and refuse opposite polarities.
+  The take JSON adds `mic_inputs` and per shot `mics`; older takes load as one mic.
+
 ## [1.58.0] - 2026-12-17
 
 ### Added

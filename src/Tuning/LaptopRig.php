@@ -11,6 +11,7 @@ use App\Measurement\Levels;
 use App\Measurement\Playback;
 use App\Measurement\SoftwareOutputs;
 use App\Measurement\TakeFile;
+use App\Measurement\Transfer;
 use App\Measurement\TransferFunction;
 use App\Measurement\WavReader;
 use App\Measurement\WavWriter;
@@ -33,6 +34,9 @@ use App\Protocol\Scale;
  *
  * The silent lead gives the take's background noise, and the JSON stores the SNR per octave of every shot (Snr).
  *
+ * With several mic inputs the recording holds them all, and each is analysed against the same excitation, see
+ * TakeSet; the first mic drives the live view, the arrival check and the decay warning.
+ *
  * A take counts as done once its JSON exists. The WAV files of a failed take are overwritten by its retry.
  */
 final class LaptopRig implements Rig
@@ -43,7 +47,8 @@ final class LaptopRig implements Rig
     private const PEAK = -1.0;
 
     /**
-     * @param array<int, int> $map DSP output channel index => laptop playback channel (1-based)
+     * @param non-empty-list<int> $micChannels captured channels with a mic (1-based), first mic first
+     * @param array<int, int>     $map         DSP output channel index => laptop playback channel (1-based)
      */
     public function __construct(
         private readonly BridgeClient $bridge,
@@ -51,7 +56,7 @@ final class LaptopRig implements Rig
         private readonly string $directory,
         private readonly string $playbackDevice,
         private readonly string $captureDevice,
-        private readonly int $micChannel = 1,
+        private readonly array $micChannels = [1],
         private readonly array $map = [8 => 1, 9 => 2],
         private readonly float $levelDb = -20.0,
         private readonly int $periods = 3,
@@ -101,7 +106,8 @@ final class LaptopRig implements Rig
             'rig' => 'laptop',
             'playback' => $this->playbackDevice,
             'capture' => $this->captureDevice,
-            'mic_channel' => $this->micChannel,
+            'mic_channel' => $this->micChannels[0],
+        ] + (1 === \count($this->micChannels) ? [] : ['mic_channels' => $this->micChannels]) + [
             'map' => array_combine(array_map(Channel::name(...), array_keys($this->map)), array_values($this->map)),
             'level' => $this->levelDb,
             'periods' => $this->periods,
@@ -176,41 +182,30 @@ final class LaptopRig implements Rig
         $tick = null === $live ? null : function (float $elapsed) use ($live, $shots, $files, $seconds, $length): void {
             // The shot that plays now, from the timeline; the unknown start offset shifts it by under a second
             $k = max(0, min(\count($shots) - 1, intdiv((int) ($elapsed * Scale::SAMPLE_RATE) - self::LEAD, self::GUARD + $length)));
-            $live->tick($files['recording'], $this->micChannel, null, $shots[$k]->label, $k, $elapsed, $seconds);
+            $live->tick($files['recording'], $this->micChannels[0], null, $shots[$k]->label, $k, $elapsed, $seconds);
         };
-        $this->duplex->run($files['play'], $seconds, $this->playbackDevice, $this->captureDevice, $this->micChannel, $files['recording'], $tick);
+        $this->duplex->run($files['play'], $seconds, $this->playbackDevice, $this->captureDevice, max($this->micChannels), $files['recording'], $tick);
 
-        $recording = WavReader::read($files['recording'], $this->micChannel)['samples'];
         $reference = Excitation::tile($period, $length, self::GUARD % $this->period);
         $function = new TransferFunction();
-        $transfers = $levels = $signal = [];
-        foreach ($shots as $k => $shot) {
-            $measured = \array_slice($recording, $starts[$k] + self::GUARD, $length);
-            if (\count($measured) < $length) {
-                throw new \RuntimeException(\sprintf('The recording ends before shot %s. Is the capture device right?', $shot->label));
-            }
-            $progress(\sprintf('Analysing %s…', $shot->label));
-            $levels[] = $level = Levels::of($measured);
-            if (null !== $clipped = $level->clipWarning(\sprintf('The mic in shot %s', $shot->label))) {
-                $warnings[] = $clipped;
-            }
-            $signal[] = Snr::octaves($measured);
-            $transfers[] = $transfer = $function->analyse($reference, $measured, Scale::SAMPLE_RATE);
-            $live?->shot($shot->label, $k, $transfer);
-            if (0 === $k && ($transfer->lag < 0 || $transfer->lag > self::GUARD / 2)) {
-                $warnings[] = \sprintf('Shot %s arrives %d samples after its playback, outside 0 to %d. The shots may overlap, check the recording.', $shot->label, $transfer->lag, self::GUARD / 2);
-            }
-        }
+        $recording = WavReader::read($files['recording'], $this->micChannels[0])['samples'];
+        ['transfers' => $transfers, 'levels' => $levels, 'snr' => $snr, 'noise' => $noise, 'warnings' => $own] = $this->analyse($recording, $shots, $starts, $length, $reference, $function, $progress, $live, 'The mic in shot %s', true);
+        $warnings = [...$warnings, ...$own];
         $last = \count($shots) - 1;
         $decay = Decay::seconds(\array_slice($recording, $starts[$last] + self::GUARD + $length + $transfers[$last]->lag, $this->period));
         if (null !== $decay && $decay >= Decay::FRACTION * $this->period / Scale::SAMPLE_RATE) {
             $warnings[] = \sprintf('The room decays for %.2f s or longer, which reaches the period of %.2f s and time-aliases the response. Pass --period=%d.', $decay, $this->period / Scale::SAMPLE_RATE, 2 * $this->period);
         }
-        $noise = Snr::noise($recording, lag: $transfers[0]->lag);
-        $snr = null === $noise ? [] : array_map(static fn (array $s): array => Snr::subtract($s, $noise), $signal);
         unset($recording);
         $warnings = [...$warnings, ...Snr::warnings($shots, $snr)];
-        $set = new TakeSet($shots, $transfers, $levels, $warnings, $files, $noise, $snr);
+        $further = [];
+        foreach (\array_slice($this->micChannels, 1) as $input) {
+            $progress(\sprintf('Analysing the mic on input %d…', $input));
+            $mic = $this->analyse(WavReader::read($files['recording'], $input)['samples'], $shots, $starts, $length, $reference, $function, static function (string $line): void {}, null, \sprintf('The mic on input %d in shot %%s', $input), false);
+            $warnings = [...$warnings, ...$mic['warnings']];
+            $further[] = ['transfers' => $mic['transfers'], 'levels' => $mic['levels'], 'snr' => $mic['snr']];
+        }
+        $set = new TakeSet($shots, $transfers, $levels, $warnings, $files, $noise, $snr, [] === $further ? [] : $this->micChannels, $further);
         $json = ['seed' => $seed] + $this->describe() + [
             'decay' => $decay,
             'time' => date(\DATE_ATOM),
@@ -220,5 +215,50 @@ final class LaptopRig implements Rig
         file_put_contents($files['json'], json_encode($json, \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_THROW_ON_ERROR));
 
         return $set;
+    }
+
+    /**
+     * One mic channel of the recording: per shot its transfer against the excitation, levels and SNR, with the
+     * noise of the silent lead.
+     *
+     * @param list<float>            $recording
+     * @param non-empty-list<Shot>   $shots
+     * @param list<int>              $starts    sample of every shot's guard in the timeline
+     * @param list<float>            $reference
+     * @param \Closure(string): void $progress
+     * @param string                 $clip      sprintf pattern of the clip warning with the shot label
+     * @param bool                   $arrival   whether the first shot's arrival is checked against the timeline
+     *
+     * @return array{transfers: non-empty-list<Transfer>, levels: non-empty-list<Levels>, snr: list<list<array{hz: float, db: float}>>, noise: list<array{hz: float, db: float}>|null, warnings: list<string>}
+     */
+    private function analyse(array $recording, array $shots, array $starts, int $length, array $reference, TransferFunction $function, \Closure $progress, ?Live $live, string $clip, bool $arrival): array
+    {
+        $transfers = $levels = $signal = $warnings = [];
+        foreach ($shots as $k => $shot) {
+            $measured = \array_slice($recording, $starts[$k] + self::GUARD, $length);
+            if (\count($measured) < $length) {
+                throw new \RuntimeException(\sprintf('The recording ends before shot %s. Is the capture device right?', $shot->label));
+            }
+            $progress(\sprintf('Analysing %s…', $shot->label));
+            $levels[] = $level = Levels::of($measured);
+            if (null !== $clipped = $level->clipWarning(\sprintf($clip, $shot->label))) {
+                $warnings[] = $clipped;
+            }
+            $signal[] = Snr::octaves($measured);
+            $transfers[] = $transfer = $function->analyse($reference, $measured, Scale::SAMPLE_RATE);
+            $live?->shot($shot->label, $k, $transfer);
+            if ($arrival && 0 === $k && ($transfer->lag < 0 || $transfer->lag > self::GUARD / 2)) {
+                $warnings[] = \sprintf('Shot %s arrives %d samples after its playback, outside 0 to %d. The shots may overlap, check the recording.', $shot->label, $transfer->lag, self::GUARD / 2);
+            }
+        }
+        $noise = Snr::noise($recording, lag: $transfers[0]->lag);
+
+        return [
+            'transfers' => $transfers,
+            'levels' => $levels,
+            'snr' => null === $noise ? [] : array_map(static fn (array $s): array => Snr::subtract($s, $noise), $signal),
+            'noise' => $noise,
+            'warnings' => $warnings,
+        ];
     }
 }
