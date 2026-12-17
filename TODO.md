@@ -450,6 +450,10 @@ also postponed. Any additional form proven to need a connection belongs here.
   `--repeats` (default 3) saving `<name>-r1..-rN`, the agreement check of `take-ways.sh` (within 1 dB where every
   take has γ² ≥ 0.9), a single take only with `--reason`. After the event, it changes the board build.
   ca. 1 Stunde
+- (proposal) **Split `src/Tuning/Tuning.php` (1026 lines since 1.63.1).** The wizard class holds every step
+  (gains, align, phase, level, eq, system, verify) beside apply, revert and the session store. Move the steps into
+  one class each behind the existing public methods, so the next wizard fixes land in small files. ca. 45 Minuten,
+  estimate `054885f1`.
 - (proposal) **Multi-mic wizard: second review findings (Codex, 2026-12-17, on 1.61.1).** Source review, not run;
   each fix gets a failing test first; findings 1 and 3 are fixed in 1.63.1. ca. 1 Stunde 30 Minuten, estimate
   `376c7ba4`.
