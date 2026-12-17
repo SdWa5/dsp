@@ -14,7 +14,8 @@ The date is the day of the readback. The table of states below says which files 
 - 8x8: File > Open preset file in the editor shows the settings, Apply to device sends them. A dump holds no groups, so
   those stay as they are, and so do phantom power and the test tone. Applying it stops the gain riders, mutes
   every output first and gives each its own mute back at the end. If it fails halfway, the outputs stay muted.
-- DCX2496: `bin/console sdwa5-dsp:dcx restore <file>`.
+- DCX2496: `bin/console sdwa5-dsp:dcx restore <file>`, with `--any-target` from another port. Every
+  output is muted while it writes, ca. 5 s. If it fails, the outputs stay muted.
 
 ## States
 

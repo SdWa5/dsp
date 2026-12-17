@@ -125,7 +125,7 @@ final class DcxState
 
     /**
      * The raw value of $value in the unit of its definition. Numbers round to their step, a numeric enum (frequency,
-     * Q) takes its nearest entry, any other enum its label.
+     * Q) takes its nearest entry, a frequency at most 1/6 octave away, any other enum its label.
      */
     public static function toRaw(int $channel, int $param, bool|int|float|string $value): int
     {
@@ -153,11 +153,18 @@ final class DcxState
         }
         $list = Tables::LISTS[(string) $definition['values']];
         if (self::isNumericList($definition) && is_numeric($value)) {
+            if ((float) $value <= 0) {
+                throw new \OutOfRangeException(\sprintf('%s takes a value above 0, got %s.', $path, $value));
+            }
             $best = 0;
             foreach ($list as $k => $entry) {
                 if (abs(log((float) $entry / (float) $value)) < abs(log((float) $list[$best] / (float) $value))) {
                     $best = $k;
                 }
+            }
+            // A slip such as 2.5 for 2.5 kHz must not send bass to a horn driver
+            if ('LOG_FREQUENCY_SCALE' === $definition['values'] && abs(log((float) $value / (float) $list[$best], 2)) > 1 / 6 + 1e-9) {
+                throw new \OutOfRangeException(\sprintf('%s takes %s..%s Hz, got %s.', $path, $list[0], $list[array_key_last($list)], $value));
             }
 
             return $best;

@@ -7,6 +7,7 @@ use App\Bridge\BridgeClient;
 use App\Bridge\BridgeException;
 use App\Dcx\Dcx;
 use App\Dcx\DcxBridge;
+use App\Dcx\DcxState;
 use App\Dcx\TtyPort;
 
 /**
@@ -69,6 +70,40 @@ final class DspSet implements BridgeApi
     public function count(): int
     {
         return \count($this->bridges);
+    }
+
+    /**
+     * Reverts the merged paths that land on a DCX2496 natively, from its per-DSP backup that $backup loads by
+     * 1-based DSP, because the 8x8 schema of its state loses values. Returns the paths left for the generic
+     * revert and the native changes, their paths such as "dsp2:out1.gain".
+     *
+     * @param list<string>            $paths
+     * @param \Closure(int): DcxState $backup
+     *
+     * @return array{rest: list<string>, native: list<array{path: string, before: mixed, after: mixed}>}
+     */
+    public function revertNative(array $paths, \Closure $backup): array
+    {
+        $rest = $byDsp = [];
+        foreach ($paths as $path) {
+            [$n, $own] = self::route($path);
+            if ($this->device($n + 1) instanceof DcxBridge) {
+                $byDsp[$n + 1][] = $own;
+            } else {
+                $rest[] = $path;
+            }
+        }
+        $native = [];
+        foreach ($byDsp as $dsp => $own) {
+            $bridge = $this->device($dsp);
+            \assert($bridge instanceof DcxBridge);
+            Settle::wait($bridge);
+            foreach ($bridge->revert($backup($dsp), $own) as $change) {
+                $native[] = ['path' => 'dsp'.$dsp.':'.$change['path']] + $change;
+            }
+        }
+
+        return ['rest' => $rest, 'native' => $native];
     }
 
     public function request(string $op, array $params = []): mixed

@@ -775,16 +775,35 @@ the distance divided by the speed of sound, 331.3 + 0.606 · T m/s with the set 
 correction is on, else 20 °C.
 
 `set` and `restore` show every change and ask before writing unless `--yes`. They save the state before to
-`var/dcx/before-<time>.json` and print the `restore` command that undoes them. A write sends at most 8 changes per
-direct command, reads back and fails when a value reads back differently. `restore` also takes the per-DSP backup
-`backup-<id>-dsp<n>.json` of a tuning session. A lock file in `/run/lock` keeps the editor and the CLI from using
-the adapter at the same time. Preset recall is not implemented: neither source covers it.
+`var/dcx/before-<time>.json` and print the `restore` command that undoes them, with this `--port` and `--id`,
+before they write, so a failed write still has its way back. A write sends at most 8 changes per direct command.
+It mutes every output that plays and switches the links off, writes the settings, switches the links on again and
+unmutes last, and reads the whole state back after each step. A step that fails leaves the outputs muted, and the error
+names the step. Expect ca. 5 s of silence; a write of mutes alone has none. `restore` writes only the
+difference it showed and refuses a device that changed since; it refuses a file saved from another port or device
+id unless `--any-target`, and also takes the per-DSP backup `backup-<id>-dsp<n>.json` of a tuning session. Ping and
+dump answers must carry the asked device id, so a second unit on the line cannot answer for it. A lock file in
+`/run/lock`, named after the device a path resolves to, keeps the editor and the CLI from using the adapter at the
+same time, also when one names `/dev/serial/by-id/…` and the other `/dev/ttyUSB0`. A line that takes no bytes for
+2 s and an unplugged adapter fail instead of hanging. A frequency more than 1/6 octave from the device's range is
+refused, so `out3.highpass_frequency=2.5` does not become 20 Hz. Preset recall is not implemented: neither source
+covers it.
+
+With a link on, the DCX2496 also changes values nobody wrote (measured in the hall on 2026-12-17). The crossover link
+moves the partner of a crossover frequency by the ratio of the write: Out2's high-pass from 184 to 2510 Hz took Out1's
+low-pass from 2510 to 20000 Hz. The stereo link A+B in configuration lhlhlh copies every setting of a way but mute, name
+and source to the same way of the other systems. The links are off while this tool writes, so `set` gives the linked
+ways the same value itself, lists them before it asks, and refuses two values for linked ways. It leaves the partner of
+a crossover frequency alone, so name both sides. The wizard's writes and its revert work the same way.
 
 In a tuning session the DCX2496 shows its six outputs in the output schema of the 8x8: gain (shown up to +12 dB),
 mute, phase as polarity, delay in samples, HPF and LPF as frequency index and slope (BW -6/-12/-18/-24/-48,
 BL -12/-24, LK -12/-24/-48), `eq_bypass` and nine PEQ bands (Peak, Low Shelf, High Shelf). A band is active while
-its number is below the DCX's EQ number, so only the last bands can be bypassed. Other changes are refused. The
-editor's DCX2496 page reads the device on request and lists its outputs; it does not write.
+its number is below the DCX's EQ number, so only the last bands can be bypassed. Other changes are refused. A write
+that does not read back right is undone natively before the error goes up. `tune apply` counts its paths as
+touched before it writes, so `tune revert` also covers a write that landed partly, and `tune revert` puts the
+DCX2496's paths back natively from its per-DSP backup, because the schema loses values (+15 dB reads as +12 dB).
+The editor's DCX2496 page reads the device on request and lists its outputs; it does not write.
 
 ### Bench test
 
@@ -798,11 +817,12 @@ lsusb                                                  # the adapter's chip: pl2
 sudo dmesg | grep -i tty                               # its node, e.g. ttyUSB0; the user needs the dialout group
 bin/console sdwa5-dsp:dcx search --port=/dev/ttyUSB0
 bin/console sdwa5-dsp:dcx state --save=var/dcx/bench.json
-bin/console sdwa5-dsp:dcx set out6.mute=on             # one write; prints its undo command
+bin/console sdwa5-dsp:dcx set out6.gain=-1             # one write that changes a value on a muted output; prints its undo
 bin/console sdwa5-dsp:dcx restore var/dcx/bench.json
 bin/console sdwa5-dsp:dcx state                        # sha256 equal to the first readback
 ```
 
 Open for the bench: whether the DCX minds the DTR and RTS that Linux raises on open, whether a dump right after a
 direct command already shows it, the most changes per direct command, whether raising the EQ number activates EQ
-slots as DCX Remote's "add EQ" does, and whether answers carry the device id.
+slots as DCX Remote's "add EQ" does, and whether answers of a unit with a nonzero id carry that id (a refused
+answer names the id it came from).

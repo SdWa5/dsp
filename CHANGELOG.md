@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.54.0] - 2026-12-17
+
+### Added
+
+- `sdwa5-dsp:dcx restore --any-target` writes a file saved from another port or device id, refused without it.
+- `sdwa5-dsp:dcx set` gives stereo-linked ways the same value and refuses two values for them or one value named twice.
+
+### Fixed
+
+- DCX2496: every write mutes the outputs that play, switches the links off, writes, switches the links on and unmutes
+  last, with the whole state compared after each step. A link no longer shifts a crossover frequency, and a write that
+  fails leaves the outputs muted.
+- DCX2496: a frequency more than 1/6 octave from the device's range is refused.
+- DCX2496: a failed write of the wizard is undone; `tune apply` records its paths before it writes.
+- DCX2496: `tune revert` puts the device's own values back from its per-DSP backup instead of the 8x8's value steps.
+- DCX2496: the undo command names port and id and is printed before the write; `restore` refuses a device that changed
+  since its state was shown.
+- DCX2496: ping and dump answers must carry the asked device id, a lost end of frame resyncs at the next start, a line
+  that takes no bytes for 2 s and an unplugged adapter fail, and one lock covers every path of an adapter.
+
 ## [1.53.0] - 2026-12-17
 
 ### Added
