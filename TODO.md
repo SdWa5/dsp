@@ -442,6 +442,15 @@ also postponed. Any additional form proven to need a connection belongs here.
 
 ## Automation
 
+- (proposal) **`measure --repeats N` (hall session, 2026-12-17).** The rule of at least three takes per setting
+  lives in project memory only, and every hall set of 16. and 17.12. is a single take. `tools/hall/take-ways.sh`
+  repeats since 2026-12-17; `measure` itself does not. To do: `--repeats` (default 3) saving `<save>-r1..-rN`,
+  the agreement check of `take-ways.sh` (within 1 dB where every take has γ² ≥ 0.9), a single take only with
+  `--reason`. After the event, it changes the board build. ca. 30 Minuten
+- (proposal) **`AGENTS.md` with the project rules (hall session, 2026-12-17).** Three repeats per take, capture
+  all context, never discard data, `/usr/sbin` paths and the pro-grade goal live only in Claude's project memory,
+  which a session started in another folder and Codex never load. To do: an `AGENTS.md` with them and a
+  `CLAUDE.md` that imports it. ca. 10 Minuten
 - (proposal) **A test for `tools/hall/take-ways.sh` (hall tools takeover, 2026-12-17).** Only `bash -n`, shellcheck
   and the argument guards were run; the guards against the board and the DCX writes were never run off the board.
   To do: a test with a fake `sudo` and `php` on `PATH` that answers `dump`, `tune status`, `dcx state`, `dcx set`
