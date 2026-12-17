@@ -5,6 +5,7 @@ namespace App\Tuning;
 use App\Bridge\BridgeApi;
 use App\Bridge\BridgeClient;
 use App\Bridge\BridgeException;
+use App\Measurement\Fade;
 use App\Measurement\Interrupt;
 use App\Measurement\Levels;
 use App\Measurement\Playback;
@@ -128,6 +129,7 @@ final class DeviceRig implements Rig
 
                         return $wav;
                     },
+                    $solo->fade(Fade::SECONDS),
                 );
 
                 return $state;

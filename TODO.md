@@ -116,6 +116,12 @@ bench and PA items run there, and the Bose home rig (`sdwa5-dsp:tune --rig=lapto
    UMC1820, with a second bridge on the same unit or a second 8x8: check, apply and revert over both sockets
    (ca. 30 minutes). A DCX2496 joins as `--dsp=dcx:<port>` once item 8 passed.
 
+- (proposal) **Auto EQ plays without a fade.** `src/AutoEq/AutoEq.php:219` runs Playback with its own PEQ bypass
+  frames and every output as set, without `Solo`, so 1.65.0's fade does not reach it; its tone starts and stops
+  abruptly on every speaker, which overshot the steady tone by 1 to 3.4 dB on the SKRAM (hall 2026-12-17). Fix:
+  build a `Fade` from the played outputs' gains in the state and pass it to `run()`. Until then no Auto EQ run on
+  the event rig.
+
 ## Realtime analyzer
 
 Very high priority, set by the owner on 2026-12-10, second only to the event items above. The MVP of 1.31.0 has

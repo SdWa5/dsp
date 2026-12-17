@@ -4,6 +4,7 @@ namespace App\Tests\Measurement;
 
 use App\Bridge\BridgeClient;
 use App\Bridge\BridgeException;
+use App\Measurement\Fade;
 use App\Measurement\Interrupt;
 use App\Measurement\Interrupted;
 use App\Measurement\Playback;
@@ -144,6 +145,51 @@ final class PlaybackTest extends TestCase
             self::assertTrue(self::out($during, $number)['mute'], 'Out'.$number);
         }
         self::assertSame($before, self::state($client));
+    }
+
+    /**
+     * The frames of every write so far, in order.
+     *
+     * @return list<mixed>
+     */
+    private static function writes(ScriptedBridge $bridge): array
+    {
+        return array_values(array_map(
+            static fn (array $request): mixed => $request['frames'] ?? null,
+            array_filter($bridge->log(), static fn (array $request): bool => 'write' === ($request['op'] ?? null)),
+        ));
+    }
+
+    public function testFadesTheOutputsInAfterTheToneAndOutBeforeItStops(): void
+    {
+        $bridge = $this->scripted([[]]);
+        $gain = static fn (float $db): string => Playback::hex(Commands::gain(10, Scale::dbToGain($db)));
+        $fade = new Fade(
+            [Commands::gain(10, Scale::dbToGain(-60.0))],
+            [[Commands::gain(10, Scale::dbToGain(-40.0))], [Commands::gain(10, Scale::dbToGain(-20.0))]],
+            [[Commands::gain(10, Scale::dbToGain(-40.0))], [Commands::gain(10, Scale::dbToGain(-60.0))]],
+            [Commands::gain(10, Scale::dbToGain(0.0))],
+            0.0,
+        );
+        $seen = null;
+
+        (new Playback($bridge->client()))->run(
+            [Commands::mute(8, true)], new TestTone(TestTone::PINK), new TestTone(TestTone::ANALOG), [Commands::mute(8, false)], 0.0,
+            static function () use ($bridge, &$seen): void {
+                $seen = self::writes($bridge);
+            },
+            $fade,
+        );
+
+        // The floor goes out with the setup and before the tone, then the steps up, all before the recording
+        $up = [
+            [Playback::hex(Commands::mute(8, true)), $gain(-60.0), Playback::hex(Commands::testTone(TestTone::PINK, 0))],
+            [$gain(-40.0)],
+            [$gain(-20.0)],
+        ];
+        self::assertSame($up, $seen);
+        // The steps down come before the tone stops, and the restore puts the faded output back
+        self::assertSame([...$up, [$gain(-40.0)], [$gain(-60.0)], [...self::restoreFrames(), $gain(0.0)]], self::writes($bridge));
     }
 
     public function testAFailedRecordingRestoresAndRethrows(): void

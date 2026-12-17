@@ -2,6 +2,7 @@
 
 namespace App\Tests\Measurement;
 
+use App\Measurement\Fade;
 use App\Measurement\Solo;
 use App\Protocol\Channel;
 use App\Protocol\Commands;
@@ -127,6 +128,46 @@ final class SoloTest extends TestCase
 
         $solo = Solo::plan(self::demo(), [Channel::output(7)], -70.0);
         self::assertSame([14 => ['from' => 0.0, 'to' => -60.0]], $solo->gains);
+    }
+
+    public function testTheFadeStepsTheAskedOutputsButNotTheReference(): void
+    {
+        // Out3 alone at -20 dB against the reference Out7: ten steps of 0.05 s from -60 dB to the trimmed gain
+        $out3 = Channel::output(3);
+        $solo = Solo::plan(self::demo(), [$out3], -20.0, Channel::output(7));
+        $fade = $solo->fade(0.5);
+
+        self::assertNotNull($fade);
+        self::assertSame([$out3], array_keys($solo->levels));
+        self::assertEqualsWithDelta(0.05, $fade->step, 1e-9);
+        self::assertCount(10, $fade->up);
+        self::assertCount(10, $fade->down);
+
+        $floor = Scale::dbToGain(Fade::FLOOR_DB);
+        $from = Scale::gainToDb($floor);
+        $to = Scale::gainToDb($solo->levels[$out3]['during']);
+        self::assertSame(self::hex([Commands::gain($out3, $floor)]), self::hex($fade->floor));
+        self::assertSame(self::hex([Commands::gain($out3, Scale::dbToGain($from + ($to - $from) * 0.1))]), self::hex($fade->up[0]));
+        self::assertSame(self::hex([Commands::gain($out3, Scale::dbToGain($from + ($to - $from) * 0.5))]), self::hex($fade->up[4]));
+        self::assertSame(self::hex([Commands::gain($out3, $solo->levels[$out3]['during'])]), self::hex($fade->up[9]));
+        self::assertSame(self::hex([Commands::gain($out3, Scale::dbToGain($from + ($to - $from) * 0.9))]), self::hex($fade->down[0]));
+        self::assertSame(self::hex($fade->floor), self::hex($fade->down[9]));
+        self::assertSame(self::hex([Commands::gain($out3, $solo->levels[$out3]['raw'])]), self::hex($fade->back));
+        self::assertSame(Scale::dbToGain($solo->gains[$out3]['to']), $solo->levels[$out3]['during']);
+
+        self::assertNull($solo->fade(0.0));
+    }
+
+    public function testWithoutATrimTheFadeEndsAtTheGainAsSet(): void
+    {
+        $out4 = Channel::output(4);
+        $solo = Solo::plan(self::demo(), [$out4]);
+        $fade = $solo->fade(0.1);
+
+        self::assertNotNull($fade);
+        self::assertCount(2, $fade->up);
+        self::assertSame($solo->levels[$out4]['raw'], $solo->levels[$out4]['during']);
+        self::assertSame(self::hex([Commands::gain($out4, $solo->levels[$out4]['raw'])]), self::hex($fade->up[1]));
     }
 
     public function testSetupThenRestoreEndsInTheSnapshot(): void

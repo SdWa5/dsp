@@ -5,6 +5,7 @@ namespace App\Command;
 use App\Bridge\BridgeClient;
 use App\Bridge\BridgeException;
 use App\Measurement\Calibration;
+use App\Measurement\Fade;
 use App\Measurement\Interrupt;
 use App\Measurement\Jit;
 use App\Measurement\Levels;
@@ -78,6 +79,7 @@ final class MeasureCommand extends Command implements SignalableCommandInterface
             ->addOption('reference-output', null, InputOption::VALUE_REQUIRED, 'Output that keeps playing untrimmed for the loopback, or none', 'out8')
             ->addOption('seconds', null, InputOption::VALUE_REQUIRED, 'Recording length in whole seconds', '10')
             ->addOption('settle', null, InputOption::VALUE_REQUIRED, 'Seconds of tone before the recording', '2')
+            ->addOption('fade', null, InputOption::VALUE_REQUIRED, 'Seconds over which the played outputs, not the reference, fade in after the tone starts and out before it stops; 0 for none', (string) Fade::SECONDS)
             ->addOption('cal', null, InputOption::VALUE_REQUIRED | InputOption::VALUE_IS_ARRAY, 'Mic calibration file for the first channel, or <channel>:<file> (repeatable, corrects the bands only)')
             ->addOption('relative', null, InputOption::VALUE_REQUIRED, 'Show the other channels relative to this one')
             ->addOption('reference', null, InputOption::VALUE_REQUIRED, 'Input that records the reference loopback, for the transfer function of every other channel')
@@ -192,7 +194,7 @@ final class MeasureCommand extends Command implements SignalableCommandInterface
     /**
      * The playback options, checked before anything talks to the bridge.
      *
-     * @return array{outputs: list<int>|null, trim: float, reference: int|null, signal: string, seconds: int, settle: float, device: string, socket: string}
+     * @return array{outputs: list<int>|null, trim: float, reference: int|null, signal: string, seconds: int, settle: float, fade: float, device: string, socket: string}
      */
     private function plan(InputInterface $input): array
     {
@@ -231,18 +233,22 @@ final class MeasureCommand extends Command implements SignalableCommandInterface
         if ($settle < 0) {
             throw new \InvalidArgumentException('--settle must not be negative.');
         }
+        $fade = self::number($input, 'fade');
+        if ($fade < 0) {
+            throw new \InvalidArgumentException('--fade must not be negative.');
+        }
 
         return [
             'outputs' => $outputs, 'trim' => $trim, 'reference' => $reference, 'signal' => $signal, 'seconds' => $seconds,
-            'settle' => $settle, 'device' => (string) self::optional($input, 'device'), 'socket' => self::optional($input, 'socket') ?? $this->defaultSocket,
+            'settle' => $settle, 'fade' => $fade, 'device' => (string) self::optional($input, 'device'), 'socket' => self::optional($input, 'socket') ?? $this->defaultSocket,
         ];
     }
 
     /**
      * Plays and records, and returns what the JSON keeps about it.
      *
-     * @param array{outputs: list<int>|null, trim: float, reference: int|null, signal: string, seconds: int, settle: float, device: string, socket: string} $plan
-     * @param non-empty-list<int>                                                                                                                           $channels
+     * @param array{outputs: list<int>|null, trim: float, reference: int|null, signal: string, seconds: int, settle: float, fade: float, device: string, socket: string} $plan
+     * @param non-empty-list<int>                                                                                                                                        $channels
      *
      * @return array<string, mixed>
      */
@@ -271,7 +277,7 @@ final class MeasureCommand extends Command implements SignalableCommandInterface
         }
         $recorder = $this->recorders->create($plan['device'], max($channels), $channels);
         $io->writeln(\sprintf('Recording %d s from %s…', $plan['seconds'], $plan['device']));
-        (new Playback($bridge, interrupt: $this->interrupt))->run($solo->setup, $tone, $solo->original, $solo->restore, $plan['settle'], static fn (): string => $recorder->record($plan['seconds'], $wav));
+        (new Playback($bridge, interrupt: $this->interrupt))->run($solo->setup, $tone, $solo->original, $solo->restore, $plan['settle'], static fn (): string => $recorder->record($plan['seconds'], $wav), $solo->fade($plan['fade']));
 
         return [
             'time' => date(\DATE_ATOM),
@@ -285,6 +291,7 @@ final class MeasureCommand extends Command implements SignalableCommandInterface
             'warnings' => $solo->warnings,
             'seconds' => $plan['seconds'],
             'settle' => $plan['settle'],
+            'fade' => $plan['fade'],
         ];
     }
 

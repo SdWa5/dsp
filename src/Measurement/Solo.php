@@ -43,6 +43,7 @@ final readonly class Solo
      * @param list<Frame>                               $restore
      * @param list<string>                              $notes
      * @param list<string>                              $warnings
+     * @param array<int, array{raw: int, during: int}>  $levels   asked outputs (the reference left out), their raw gain before and during the recording
      */
     public function __construct(
         public array $played,
@@ -54,6 +55,7 @@ final readonly class Solo
         public array $restore,
         public array $notes,
         public array $warnings,
+        public array $levels = [],
     ) {
     }
 
@@ -136,12 +138,56 @@ final readonly class Solo
             }
         }
 
+        $levels = [];
+        foreach ($asked as $channel) {
+            $raw = self::int($channels[$channel], 'gain', Scale::GAIN_UNITY);
+            $levels[$channel] = ['raw' => $raw, 'during' => isset($gains[$channel]) ? Scale::dbToGain($gains[$channel]['to']) : $raw];
+        }
+
         $original = TestTone::fromState($state);
 
         return new self(
             $played, $reference, null !== $outputs, $original, $gains,
             [...$mute, ...$exact, ...$trims, ...$unmute], [...$remute, ...$gainsBack, ...$compressorsBack, ...$unmuteOthers],
             array_values(array_unique($notes)), self::warnings($state, $channels, $asked, $played, $reference, $original, $exactGain),
+            $levels,
+        );
+    }
+
+    /**
+     * The fade of the asked outputs over $seconds, in steps of Fade::STEP_SECONDS, at least two. Null for 0 s or
+     * when no output is asked. Each step moves every faded output the same share of its way in dB between
+     * Fade::FLOOR_DB and its gain during the recording; the last step up writes that gain exactly.
+     */
+    public function fade(float $seconds): ?Fade
+    {
+        if ($seconds <= 0.0 || [] === $this->levels) {
+            return null;
+        }
+        $steps = max(2, (int) round($seconds / Fade::STEP_SECONDS));
+        $floor = Scale::dbToGain(Fade::FLOOR_DB);
+        $at = function (float $share): array {
+            $frames = [];
+            foreach ($this->levels as $channel => $level) {
+                $from = Scale::gainToDb(Scale::dbToGain(Fade::FLOOR_DB));
+                $to = Scale::gainToDb($level['during']);
+                $frames[] = Commands::gain($channel, $share >= 1.0 ? $level['during'] : Scale::dbToGain($from + ($to - $from) * $share));
+            }
+
+            return $frames;
+        };
+        $up = $down = [];
+        for ($step = 1; $step <= $steps; ++$step) {
+            $up[] = $at($step / $steps);
+            $down[] = $at(1.0 - $step / $steps);
+        }
+
+        return new Fade(
+            array_map(static fn (int $channel): Frame => Commands::gain($channel, $floor), array_keys($this->levels)),
+            $up,
+            $down,
+            array_map(static fn (int $channel, array $level): Frame => Commands::gain($channel, $level['raw']), array_keys($this->levels), $this->levels),
+            $seconds / $steps,
         );
     }
 
