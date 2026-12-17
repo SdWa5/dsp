@@ -442,11 +442,13 @@ also postponed. Any additional form proven to need a connection belongs here.
 
 ## Automation
 
-- (proposal) **`measure --repeats N` (hall session, 2026-12-17).** The rule of at least three takes per setting
-  lives in project memory only, and every hall set of 16. and 17.12. is a single take. `tools/hall/take-ways.sh`
-  repeats since 2026-12-17; `measure` itself does not. To do: `--repeats` (default 3) saving `<save>-r1..-rN`,
-  the agreement check of `take-ways.sh` (within 1 dB where every take has γ² ≥ 0.9), a single take only with
-  `--reason`. After the event, it changes the board build. ca. 30 Minuten
+- (proposal) **Three takes by default in every recording path (hall session, 2026-12-17).** The rule of at
+  least three takes per setting lives in project memory only, and every hall set of 16. and 17.12. is a single
+  take. Only `tools/hall/take-ways.sh` repeats (since 2026-12-17). One take per call: `measure`, `tune take` and
+  the wizard shots, `auto-eq`, `bench`, `filter-shapes` and `tools/home-rig/take.sh`. To do: one shared
+  `--repeats` (default 3) saving `<name>-r1..-rN`, the agreement check of `take-ways.sh` (within 1 dB where every
+  take has γ² ≥ 0.9), a single take only with `--reason`. After the event, it changes the board build.
+  ca. 1 Stunde
 - (proposal) **`AGENTS.md` with the project rules (hall session, 2026-12-17).** Three repeats per take, capture
   all context, never discard data, `/usr/sbin` paths and the pro-grade goal live only in Claude's project memory,
   which a session started in another folder and Codex never load. To do: an `AGENTS.md` with them and a
