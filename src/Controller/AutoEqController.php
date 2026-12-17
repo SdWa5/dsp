@@ -12,6 +12,7 @@ use App\Bridge\BridgeException;
 use App\Measurement\Calibration;
 use App\Measurement\FileLock;
 use App\Measurement\Response as Spectrum;
+use App\Measurement\TakeFile;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Attribute\AsController;
@@ -92,9 +93,9 @@ final class AutoEqController
             $verify = true === ($body['verify'] ?? false);
             set_time_limit($session->seconds + (int) ceil($session->settle) + 60);
             $n = \count($session->recordings) + 1;
-            $path = $this->autoEq->path(\sprintf('measure-%s-%d.wav', $session->id, $n));
+            $path = $this->autoEq->recordingPath('measure', $session->id);
             $state = $this->autoEq->state();
-            $this->autoEq->record($state, $session->outputs, $verify ? 0 : $session->bands, $session->device, $session->micChannels, $session->seconds, $session->settle, $path);
+            $this->autoEq->record($session->outputs, $verify ? 0 : $session->bands, $session->device, $session->micChannels, $session->seconds, $session->settle, $path);
 
             return [...$this->add($session, $path, ($verify ? 'Verify ' : 'Position ').$n, $verify), 'warnings' => [...AutoEq::clipWarnings($path, $session->micChannels), ...AutoEq::warnings($state, $session->outputs, $session->bands)]];
         });
@@ -113,7 +114,7 @@ final class AutoEqController
                 throw new \InvalidArgumentException('Send a WAV file of up to 64 MB.');
             }
             $n = \count($session->recordings) + 1;
-            $path = $this->autoEq->path(\sprintf('upload-%s-%d.wav', $session->id, $n));
+            $path = $this->autoEq->recordingPath('upload', $session->id);
             file_put_contents($path, $content);
             $name = trim((string) $request->query->get('name', ''));
 
@@ -133,7 +134,7 @@ final class AutoEqController
             if (!isset($session->recordings[$index])) {
                 throw new \InvalidArgumentException('No such recording.');
             }
-            @unlink($session->recordings[$index]['file']);
+            TakeFile::setAside($session->recordings[$index]['file'], 'dropped');
             array_splice($session->recordings, $index, 1);
             $this->autoEq->saveSession($session);
 
@@ -264,7 +265,7 @@ final class AutoEqController
     }
 
     /**
-     * Ends the session and deletes its recordings. Backups stay.
+     * Ends the session. Its recordings and the backups stay.
      */
     #[Route('/discard', methods: ['POST'])]
     public function discard(): JsonResponse
@@ -285,7 +286,7 @@ final class AutoEqController
         try {
             $spectrum = AutoEq::spectrum($path, $session->micChannels);
         } catch (\Throwable $e) {
-            @unlink($path);
+            TakeFile::setAside($path, 'failed');
             throw $e instanceof \InvalidArgumentException || $e instanceof \RuntimeException ? $e : new \InvalidArgumentException($e->getMessage(), 0, $e);
         }
         $session->recordings[] = ['name' => $name, 'file' => $path, 'db' => array_map(static fn (float $v): float => round($v, 3), $spectrum->db), 'verify' => $verify];
@@ -294,12 +295,12 @@ final class AutoEqController
         return ['session' => $session->toPublic()];
     }
 
+    /**
+     * Deletes the session's copy of the mic calibration. Its recordings stay.
+     */
     private function discardFiles(): void
     {
         $session = $this->autoEq->session();
-        foreach ($session->recordings ?? [] as $recording) {
-            @unlink($recording['file']);
-        }
         if (null !== $session?->calibration) {
             @unlink($session->calibration);
         }

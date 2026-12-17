@@ -7,10 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.57.0] - 2026-12-17
+
 ### Added
 
 - Wiring tab: drawings of the whole chain, the NL4 pinout and the board's connections. Hall rig tab: serials of the
   Tecnare 1 and 2.
+- Wizard takes on the device rig store the whole device state before each shot (`states`).
+- The editor says when the board has not confirmed a change after 2 s.
+
+### Fixed
+
+- On a stalled wifi a write ends after 6 s with a message, so a Mute waits behind it no longer than that, and the
+  controls show what the bridge last reported. A silent event stream is opened again after 10 s.
+- Wizard, Auto EQ and `filter-shapes` read the state they restore under the measurement lock.
+- Retries, removed positions, a new Auto EQ session and `filter-shapes` keep every recording.
 
 ## [1.56.0] - 2026-12-17
 

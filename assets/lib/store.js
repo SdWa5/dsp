@@ -69,6 +69,20 @@ export class Store {
         this.notify();
     }
 
+    /** Drops the edits up to a time, whose write failed, and shows the last state from the bridge with the newer ones. */
+    fallBack(until) {
+        for (const [path, edit] of this.edits) {
+            if (edit.at <= until) {
+                this.edits.delete(path);
+            } else {
+                edit.at = this.clock();
+            }
+        }
+        if (null !== this.remote) {
+            this.replace(this.remote);
+        }
+    }
+
     onEdit(listener) {
         this.editListeners.add(listener);
         return () => this.editListeners.delete(listener);

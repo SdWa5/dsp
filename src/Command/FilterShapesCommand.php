@@ -12,6 +12,7 @@ use App\Measurement\Playback;
 use App\Measurement\RecorderFactory;
 use App\Measurement\ShapeMatch;
 use App\Measurement\Solo;
+use App\Measurement\TakeFile;
 use App\Measurement\TestTone;
 use App\Measurement\Transfer;
 use App\Measurement\TransferFunction;
@@ -124,22 +125,26 @@ final class FilterShapesCommand extends Command implements SignalableCommandInte
         }
 
         $device = (string) $input->getOption('device');
-        $wav = null;
         try {
             $json = self::path((string) ($input->getOption('dir') ?? $this->defaultDirectory), $name.'.json');
             $bridge = new BridgeClient((string) ($input->getOption('socket') ?? $this->defaultSocket));
-            $state = $bridge->request('state');
-            if (!\is_array($state)) {
-                throw new BridgeException('The bridge sent no device state.', 409);
-            }
-            $set = self::output($state, $channel);
-            $solo = Solo::plan($state, [$channel], 0.0, $referenceOutput);
-            if ([] !== $solo->warnings) {
-                $io->warning($solo->warnings);
-            }
-            $io->writeln(\sprintf('Pink noise on %s, the other outputs muted. %d setting%s of %s, recorded on input %d against input %d, %d s each.', implode(', ', array_map(Channel::label(...), $solo->played)), \count($cases), 1 === \count($cases) ? '' : 's', Channel::label($channel), $recorded, $reference, $seconds));
-            $wav = (string) tempnam(sys_get_temp_dir(), 'sdwa5-dsp-shapes-');
-            $transfers = $this->walk($bridge, $solo, $set, $channel, $cases, $device, max($recorded, $reference), $recorded, $reference, (int) $seconds, $settle, $wav, $io);
+            $base = substr($json, 0, -\strlen('.json'));
+            $playback = new Playback($bridge, interrupt: $this->interrupt);
+            // The state to restore is read under the lock, so it never holds the mutes of another take
+            [$set, $transfers] = $playback->exclusive(function () use ($bridge, $playback, $channel, $referenceOutput, $cases, $device, $recorded, $reference, $seconds, $settle, $base, $io): array {
+                $state = $bridge->request('state');
+                if (!\is_array($state)) {
+                    throw new BridgeException('The bridge sent no device state.', 409);
+                }
+                $set = self::output($state, $channel);
+                $solo = Solo::plan($state, [$channel], 0.0, $referenceOutput);
+                if ([] !== $solo->warnings) {
+                    $io->warning($solo->warnings);
+                }
+                $io->writeln(\sprintf('Pink noise on %s, the other outputs muted. %d setting%s of %s, recorded on input %d against input %d, %d s each.', implode(', ', array_map(Channel::label(...), $solo->played)), \count($cases), 1 === \count($cases) ? '' : 's', Channel::label($channel), $recorded, $reference, $seconds));
+
+                return [$set, $this->walk($playback, $solo, $set, $channel, $cases, $device, max($recorded, $reference), $recorded, $reference, (int) $seconds, $settle, $base, $io)];
+            });
             $results = self::report($set, $cases, $transfers, $io);
             file_put_contents($json, json_encode([
                 'time' => date(\DATE_ATOM),
@@ -159,10 +164,6 @@ final class FilterShapesCommand extends Command implements SignalableCommandInte
             $io->error($e->getMessage());
 
             return Command::FAILURE;
-        } finally {
-            if (null !== $wav) {
-                @unlink($wav);
-            }
         }
 
         return Command::SUCCESS;
@@ -184,21 +185,20 @@ final class FilterShapesCommand extends Command implements SignalableCommandInte
     }
 
     /**
-     * Plays once and records every case, and returns the transfer function of each by case id.
+     * Plays once and records every case to $base-<case id>.wav, and returns the transfer function of each by case id.
      *
      * @param array<string, mixed>       $set
      * @param non-empty-list<FilterCase> $cases
      *
      * @return array<string, Transfer>
      */
-    private function walk(BridgeClient $bridge, Solo $solo, array $set, int $channel, array $cases, string $device, int $channels, int $recorded, int $reference, int $seconds, float $settle, string $wav, SymfonyStyle $io): array
+    private function walk(Playback $playback, Solo $solo, array $set, int $channel, array $cases, string $device, int $channels, int $recorded, int $reference, int $seconds, float $settle, string $base, SymfonyStyle $io): array
     {
         $recorder = $this->recorders->create($device, $channels, [$recorded], $reference);
         $function = new TransferFunction();
-        $playback = new Playback($bridge, interrupt: $this->interrupt);
         $restore = [...FilterCase::restore($set, $channel, $cases), ...$solo->restore];
 
-        return $playback->run($solo->setup, TestTone::parse('pink', $solo->original->freq), $solo->original, $restore, $settle, static function () use ($playback, $recorder, $function, $set, $channel, $cases, $recorded, $reference, $seconds, $settle, $wav, $io): array {
+        return $playback->run($solo->setup, TestTone::parse('pink', $solo->original->freq), $solo->original, $restore, $settle, static function () use ($playback, $recorder, $function, $set, $channel, $cases, $recorded, $reference, $seconds, $settle, $base, $io): array {
             $transfers = [];
             $previous = null;
             foreach ($cases as $i => $case) {
@@ -206,6 +206,8 @@ final class FilterShapesCommand extends Command implements SignalableCommandInte
                     $playback->apply($case->transition($set, $channel, $previous), $settle);
                 }
                 $io->writeln(\sprintf('%2d/%d %s', $i + 1, \count($cases), $case->label));
+                $wav = $base.'-'.$case->id.'.wav';
+                TakeFile::setAside($wav, 'failed');
                 $recorder->record($seconds, $wav);
                 $transfers[$case->id] = self::transfer($function, $wav, $recorded, $reference);
                 if (null === $previous && ($coherence = $transfers[$case->id]->meanCoherence()) < self::MIN_COHERENCE) {

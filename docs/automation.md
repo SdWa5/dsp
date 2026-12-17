@@ -136,7 +136,7 @@ warnings before it measures. Neither refuses to measure.
    new measurement.
 4. **Apply and verify.** **Apply** writes the bands. **Record verify position** then measures with the bands
    on, and the next fit shows it as the verified curve next to the prediction. **Revert to backup** restores
-   the PEQ of the outputs, **End session** deletes the recordings. Backups stay and are listed at the end of
+   the PEQ of the outputs, **End session** ends it. Recordings and backups stay, the backups are listed at the end of
    the page with a Revert button each.
 
 A target file (`file:`) is available on the command line only, so the web page cannot read files of the
@@ -148,12 +148,12 @@ server.
 | POST | `/api/autoeq/start` | `{"outputs": [8, 9], "bands": 7, "device": "default", "mic_channels": [5, 6], "seconds": 8, "settle": 2}` | backup, new session. The older `"mic_channel": 1` is still accepted. Without `device` it records from `SDWA5_DSP_CAPTURE_DEVICE` |
 | POST | `/api/autoeq/record` | `{"verify": false}` | records one position, blocks until done, 409 while another measurement runs on the bridge |
 | POST | `/api/autoeq/upload?name=&verify=1` | a WAV file of up to 64 MB | adds it as a position, as a verify position with `verify=1` |
-| POST | `/api/autoeq/remove` | `{"index": 0}` | removes one recording |
+| POST | `/api/autoeq/remove` | `{"index": 0}` | removes one recording from the fit, its file stays as `….dropped-1.wav` |
 | POST | `/api/autoeq/calibration` | "frequency dB" lines, empty to remove | sets the mic calibration |
 | POST | `/api/autoeq/fit` | `{"target": "flat", "low": 60, "high": 16000, "max_boost": 3, "max_cut": 9, "max_q": 5, "tolerance": 1}` | fits, the result has the bands and the curves |
 | POST | `/api/autoeq/apply` | – | writes the bands of the last fit |
 | POST | `/api/autoeq/revert` | `{"backup": "backup-<time>.json"}`, the session's backup without it | restores the PEQ |
-| POST | `/api/autoeq/discard` | – | ends the session and deletes its recordings |
+| POST | `/api/autoeq/discard` | – | ends the session, its recordings stay |
 
 Every answer except `GET` carries the session as `{"session": ...}`. Errors are `{"error": "..."}` with 400,
 409 (no device, or a measurement running), 500 (the recording failed), 503 or 504 as in the rest of the API.
@@ -608,11 +608,12 @@ laptop rig plays one DSP only. A DCX2496 joins as `--dsp=dcx:<serial port>[,<dev
 `{dcx, id}`), see [DCX2496](#dcx2496-over-rs-232-sdwa5-dspdcx). It has no test tone, so its outputs are set by
 the session but not measured on their own.
 
-Every take writes `<name>.json` with the rig, the settings of the played outputs, the transfer summary of every
+Every take writes `<name>.json` with the rig, the device settings (the whole state before each shot as `states` on the
+device rig, the played outputs as `settings` on the laptop rig), the transfer summary of every
 shot and its response on 1/48-octave points. The laptop rig also keeps `<name>.play.wav` and `<name>.wav`, the
 device rig one recording per shot. Takes share the measurement lock with `sdwa5-dsp:measure` and the auto EQ.
 A take counts as done once its JSON exists, so a take that failed is retried under the same name and its WAV
-files are overwritten.
+files are renamed to `<name>.failed-1.wav` and so on. Nothing deletes a recording.
 
 ### Writes
 

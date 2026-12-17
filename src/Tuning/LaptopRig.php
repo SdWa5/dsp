@@ -10,6 +10,7 @@ use App\Measurement\Excitation;
 use App\Measurement\Levels;
 use App\Measurement\Playback;
 use App\Measurement\SoftwareOutputs;
+use App\Measurement\TakeFile;
 use App\Measurement\TransferFunction;
 use App\Measurement\WavReader;
 use App\Measurement\WavWriter;
@@ -116,6 +117,11 @@ final class LaptopRig implements Rig
      */
     private function measure(array $shots, array $files, \Closure $progress, ?Live $live, int $seed): TakeSet
     {
+        if (file_exists($files['json'])) {
+            throw new \RuntimeException(\sprintf('%s exists already. Choose another name.', $files['json']));
+        }
+        TakeFile::setAside($files['play'], 'failed');
+        TakeFile::setAside($files['recording'], 'failed');
         $state = $this->bridge->request('state');
         if (!\is_array($state) || !\is_array($state['outputs'] ?? null)) {
             throw new BridgeException('The bridge sent no device state.', 409);

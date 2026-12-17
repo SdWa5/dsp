@@ -193,7 +193,7 @@ final class AutoEqCommand extends Command implements SignalableCommandInterface
                 $io->ask(\sprintf('Put the mic at position %d of %d and press Enter', $p, $positions), '');
             }
             $io->writeln(\sprintf('Recording position %d for %d s…', $p, $seconds));
-            $files[] = $autoEq->record($state, $outputs, $bands, $device, $micChannels, $seconds, $settle, $autoEq->path(\sprintf('measure-%s-%d.wav', $stamp, $p)));
+            $files[] = $autoEq->record($outputs, $bands, $device, $micChannels, $seconds, $settle, $autoEq->path(\sprintf('measure-%s-%d.wav', $stamp, $p)));
         }
 
         return $files;

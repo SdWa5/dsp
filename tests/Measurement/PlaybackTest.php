@@ -512,6 +512,29 @@ final class PlaybackTest extends TestCase
         self::assertSame('/run/x/bridge.measure.restore.json', Playback::restoreFile('/run/x/bridge.sock'));
     }
 
+    /**
+     * A take reads the state it restores and runs under one lock, which a second object still cannot take.
+     */
+    public function testARunInsideExclusiveKeepsTheLock(): void
+    {
+        $bridge = $this->scripted([[]]);
+        $playback = new Playback($bridge->client());
+
+        $playback->exclusive(static function () use ($playback, $bridge): void {
+            self::mutingOut8($playback, static fn (): string => 'recorded');
+            try {
+                (new Playback($bridge->client()))->exclusive(self::refused('The lock is taken.'));
+                self::fail('A second measurement must not start.');
+            } catch (BridgeException $e) {
+                self::assertSame(409, $e->getCode());
+            }
+        });
+
+        $ran = 0;
+        (new Playback($bridge->client()))->exclusive(static function () use (&$ran): void { ++$ran; });
+        self::assertSame(1, $ran, 'free again afterwards');
+    }
+
     public function testExclusiveReturnsTheResultAndSharesTheLock(): void
     {
         $bridge = $this->scripted([[]]);
