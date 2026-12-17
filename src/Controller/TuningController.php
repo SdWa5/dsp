@@ -131,8 +131,9 @@ final class TuningController
     }
 
     /**
-     * Steps 3 to 7 measure and propose: eq {"group"}, level {"a", "b", "offset"}, align and phase {"a", "b"},
-     * system {}.
+     * Steps 3 to 7 measure and propose: eq {"group"}, level {"a", "b", "offset"}, align {"a", "b", "runs", "from",
+     * "to"}, phase {"a", "b", "from", "to"}, system {}. "from" and "to" in Hz replace the automatic region, see
+     * Tuning::align().
      */
     #[Route('/propose/{step}', methods: ['POST'])]
     public function propose(string $step, Request $request): JsonResponse
@@ -146,8 +147,8 @@ final class TuningController
             $proposal = match ($step) {
                 'eq' => $this->tuning->equalise(self::string($body, 'group', '')),
                 'level' => $this->tuning->level(self::string($body, 'a', ''), self::string($body, 'b', ''), self::float($body, 'offset', 0.0)),
-                'align' => $this->tuning->align(self::string($body, 'a', ''), self::string($body, 'b', ''), runs: self::whole($body, 'runs', 1)),
-                'phase' => $this->tuning->phase(self::string($body, 'a', ''), self::string($body, 'b', '')),
+                'align' => $this->tuning->align(self::string($body, 'a', ''), self::string($body, 'b', ''), runs: self::whole($body, 'runs', 1), from: self::hz($body, 'from'), to: self::hz($body, 'to')),
+                'phase' => $this->tuning->phase(self::string($body, 'a', ''), self::string($body, 'b', ''), from: self::hz($body, 'from'), to: self::hz($body, 'to')),
                 default => $this->tuning->system(),
             };
 
@@ -306,6 +307,21 @@ final class TuningController
         }
 
         return (float) $value;
+    }
+
+    /**
+     * An optional frequency in Hz, null when absent; the range is Align::check()'s.
+     *
+     * @param array<mixed> $body
+     */
+    private static function hz(array $body, string $key): ?float
+    {
+        $value = $body[$key] ?? null;
+        if (null !== $value && !is_numeric($value)) {
+            throw new \InvalidArgumentException(\sprintf('"%s" must be a frequency in Hz.', $key));
+        }
+
+        return null === $value ? null : (float) $value;
     }
 
     /**

@@ -182,6 +182,25 @@ final class TuningStepsTest extends TestCase
         self::assertContains(reset($types), [5, 6]);
     }
 
+    public function testPhaseKeepsTheAllpassInsideAGivenRegion(): void
+    {
+        $this->mismatchedCrossover();
+        $proposal = $this->tuning->phase('low', 'high', from: 500.0, to: 2000.0);
+
+        self::assertEquals(['manual', 500, 2000], [$proposal['region'], $proposal['from'], $proposal['to']]);
+        self::assertStringStartsWith('Given region 500 to 2000 Hz, centre 1000 Hz. ', $proposal['summary']);
+        self::assertLessThan($proposal['loss_before'] - 0.1, $proposal['loss_after']);
+        $freqs = array_filter(self::after($proposal), static fn (string $path): bool => str_ends_with($path, '.freq'), \ARRAY_FILTER_USE_KEY);
+        self::assertCount(1, $freqs);
+        self::assertGreaterThanOrEqual(500.0, Scale::indexToHz(reset($freqs)));
+        self::assertLessThanOrEqual(2000.0, Scale::indexToHz(reset($freqs)));
+        $takes = $this->tuning->session()?->step('phase')['takes'] ?? [];
+        $take = json_decode((string) file_get_contents($takes[0]), true, flags: \JSON_THROW_ON_ERROR);
+        self::assertEquals(['manual', 500, 2000], [$take['phase']['region'], $take['phase']['from'], $take['phase']['to']]);
+        self::assertArrayNotHasKey('predicted', $take['phase']);
+        self::assertSame('auto', $this->tuning->phase('low', 'high')['region']);
+    }
+
     public function testPhaseReplacesTheBandItMeasured(): void
     {
         $this->mismatchedCrossover();

@@ -202,6 +202,14 @@ final class TuneCommandTest extends KernelTestCase
         $refused = $this->tune(['action' => 'align', 'args' => ['low', 'high'], '--runs' => 'two']);
         self::assertSame(Command::FAILURE, $refused->getStatusCode());
         self::assertStringContainsString('--runs must be a whole number.', $refused->getDisplay());
+
+        $given = $this->tune(['action' => 'align', 'args' => ['low', 'high'], '--from' => '500', '--to' => '2000']);
+        self::assertSame(Command::SUCCESS, $given->getStatusCode(), $given->getDisplay());
+        self::assertStringContainsString('Given region 500 to 2000 Hz, centre 1000 Hz.', $given->getDisplay());
+        foreach ([['--from' => 'x', '--to' => '2000'], ['--from' => '500']] as $options) {
+            $refused = $this->tune(['action' => 'phase', 'args' => ['low', 'high']] + $options);
+            self::assertSame(Command::FAILURE, $refused->getStatusCode(), $refused->getDisplay());
+        }
     }
 
     public function testSessionActionsAlignApplyAndRevert(): void

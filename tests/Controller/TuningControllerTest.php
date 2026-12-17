@@ -186,6 +186,9 @@ final class TuningControllerTest extends WebTestCase
         $this->call('POST', '/api/tuning/propose/align', ['a' => 'low'], 400);
         $this->call('POST', '/api/tuning/propose/align', ['a' => 'low', 'b' => 'high', 'runs' => 'many'], 400);
         $this->call('POST', '/api/tuning/propose/align', ['a' => 'low', 'b' => 'high', 'runs' => '99999999999999999999'], 400);
+        $this->call('POST', '/api/tuning/propose/align', ['a' => 'low', 'b' => 'high', 'from' => 'low'], 400);
+        $this->call('POST', '/api/tuning/propose/align', ['a' => 'low', 'b' => 'high', 'from' => 40], 400);
+        $this->call('POST', '/api/tuning/propose/phase', ['a' => 'low', 'b' => 'high', 'from' => 40, 'to' => 60], 400);
         $this->call('POST', '/api/tuning/apply', ['step' => 'align'], 500);
         $this->call('GET', '/api/tuning/live?since=x', status: 400);
     }

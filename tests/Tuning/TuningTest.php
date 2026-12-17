@@ -91,6 +91,8 @@ final class TuningTest extends TestCase
         $take = json_decode((string) file_get_contents($takes[0]), true, flags: \JSON_THROW_ON_ERROR);
         self::assertEqualsWithDelta($proposal['delay'], $take['align']['delay'], 0.005);
         self::assertSame($proposal['invert'], $take['align']['invert']);
+        self::assertSame('auto', $proposal['region']);
+        self::assertSame('auto', $take['align']['region']);
         self::assertGreaterThan(1.0, $proposal['loss_before']);
         self::assertSame([
             ['path' => 'outputs.1.delay', 'before' => 12, 'after' => 0],
@@ -313,6 +315,37 @@ final class TuningTest extends TestCase
         $step = $this->tuning->session()?->step('align') ?? [];
         self::assertNull($step['proposal'] ?? null);
         self::assertCount(2, $step['takes'] ?? []);
+    }
+
+    public function testAlignTakesAGivenRegion(): void
+    {
+        $this->tuning->start(['rig' => 'laptop', 'seed' => 1], ['low' => [8], 'high' => [9]]);
+        $this->set(['outputs.1.phase' => true, 'outputs.1.delay' => 12]);
+
+        $proposal = $this->tuning->align('low', 'high', from: 500.0, to: 2000.0);
+        self::assertEquals(['manual', 500, 2000, 1000], [$proposal['region'], $proposal['from'], $proposal['to'], $proposal['fx']]);
+        self::assertStringStartsWith('Given region 500 to 2000 Hz, centre 1000 Hz. Shift high by ', $proposal['summary']);
+        self::assertTrue($proposal['invert']);
+        self::assertEqualsWithDelta(-12.0, $proposal['delay'], 0.5);
+        $takes = $this->tuning->session()?->step('align')['takes'] ?? [];
+        $take = json_decode((string) file_get_contents($takes[0]), true, flags: \JSON_THROW_ON_ERROR);
+        self::assertEquals(['manual', 500, 2000], [$take['align']['region'], $take['align']['from'], $take['align']['to']]);
+    }
+
+    public function testAlignAndPhaseRefuseABadRegionBeforeAnySound(): void
+    {
+        $this->tuning->start(['rig' => 'laptop', 'seed' => 1], ['low' => [8], 'high' => [9]]);
+
+        foreach ([[500.0, null], [5.0, 2000.0], [500.0, 900.0]] as [$from, $to]) {
+            foreach (['align', 'phase'] as $step) {
+                try {
+                    $this->tuning->{$step}('low', 'high', from: $from, to: $to);
+                    self::fail(\sprintf('%s accepted %s to %s', $step, var_export($from, true), var_export($to, true)));
+                } catch (\InvalidArgumentException) {
+                }
+                self::assertSame([], $this->tuning->session()?->step($step)['takes'] ?? []);
+            }
+        }
     }
 
     public function testAlignRefusesRunsOutsideOneToTen(): void

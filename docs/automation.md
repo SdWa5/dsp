@@ -713,7 +713,7 @@ measures, writes no event and leaves the running take's events alone; its answer
 | `POST /api/tuning/start` | `{rig: {rig, mic_channels: [1, 2, 3], …RigFactory keys}, groups: {low: "out1"}, bands: [3, 2, 2], target}` | backup and new session; `mic_channel: 1` still works |
 | `POST /api/tuning/check` | `{expect: {Out1: "low"}}` | step 1 |
 | `GET /api/tuning/gains` | – | step 2 |
-| `POST /api/tuning/propose/<eq\|level\|align\|phase\|system>` | `{group}`, `{a, b, offset}`, `{a, b, runs}` or `{}` | steps 3 to 7 |
+| `POST /api/tuning/propose/<eq\|level\|align\|phase\|system>` | `{group}`, `{a, b, offset}`, `{a, b, runs, from, to}`, `{a, b, from, to}` or `{}` | steps 3 to 7 |
 | `POST /api/tuning/edit` | `{step, values: {"outputs.1.delay": 6}}` | correct the proposal before apply, `{}` restores it |
 | `POST /api/tuning/apply`, `/verify` | `{step}` | write, measure again |
 | `POST /api/tuning/revert`, `/discard` | – | revert, end the session (409 while changes are not reverted) |
@@ -738,8 +738,8 @@ value of every touched path. `discard` refuses while something is touched.
 | 2 | `gains` | nothing | none; lists the output gains every later step starts from |
 | 3 | `eq <group>` | the group alone | peaking bands on the group bands of its outputs, fitted to `--target` inside its coherent range |
 | 4 | `level <A> <B> [--offset=0]` | group A alone, group B alone | the gain of group B so that its passband mean sits `--offset` dB above A's |
-| 5 | `align <A> <B>` | group A alone, group B alone | delay and polarity of B (or A's delay when B would go negative) for the best sum an octave each side of the crossing |
-| 6 | `phase <A> <B>` | group A alone, group B alone | an Allpass1 or Allpass2 band on one group that lowers the sum loss across the crossing |
+| 5 | `align <A> <B> [--from=HZ --to=HZ] [--runs=N]` | group A alone, group B alone | delay and polarity of B (or A's delay when B would go negative) for the best sum an octave each side of the crossing, or across `--from` to `--to` |
+| 6 | `phase <A> <B> [--from=HZ --to=HZ]` | group A alone, group B alone | an Allpass1 or Allpass2 band on one group that lowers the sum loss across the crossing, or with its frequency inside `--from` to `--to` |
 | 7 | `system` | all groups together, once per call | peaking bands on the system bands of every tuned output, fitted to the average of the `system` takes since the last apply or revert, from 40 Hz to 16 kHz |
 
 `start --bands=3,2,2` splits the seven PEQ bands of every tuned output into group EQ (bands 1 to 3), allpass
@@ -750,7 +750,7 @@ since raw 0 (-60 dB) mutes, and moves an output at compressor 1:1.0 to 1:1.1 fro
 a solo measurement does. On the device rig with `--trim=0` it also names every output at 1:1.0 with a gain off
 0 dB, which that measurement hears exaggerated. Step 6 first warns when the crossover types of both groups differ,
 since matching them sets most of the phase, then searches the allpass frequency (and Q for Allpass2) on either
-group. The allpass takes the place of what its band holds, so the search and the prediction take that band out of
+group, two octaves around the crossing or, with `--from` and `--to`, inside that region, as for `align`. The allpass takes the place of what its band holds, so the search and the prediction take that band out of
 the measurement; a peak or shelf there gets a warning, and a low or high pass refuses the step. Step 7 takes
 several positions by calling `system` once per mic position; each call adds a take and proposes from the average
 of the takes since the last apply or revert, because every write makes the earlier positions stale.
@@ -769,7 +769,13 @@ the majority polarity (none on an even split, so use an odd count) with the mean
 repeatability gate: every run the same polarity and the 95 % prediction half width of the delays at most 3 samples
 (`Tuning::ALIGN_GATE_SAMPLES`). The summary names the half width; a failed gate adds the warning "align does not
 repeat", and apply stays possible. A run without a clear arrival refuses the whole align and names the run. The
-API takes `runs` in the body of `propose/align`. `verify <step>` measures the shots of the step again and reports the deviation of the last one from
+API takes `runs` in the body of `propose/align`.
+
+`--from=40 --to=160` (API `from`, `to` for `align` and `phase`) replaces the automatic region by a given one, for
+groups that share a band and cross several times in it, such as two subs, where the loudest crossing depends on the
+ripple at the mic. The delay window then uses the region's geometric centre as the crossing. Both bounds are needed,
+within 20 to 20000 Hz and at least an octave apart, or the step refuses before any sound. Proposal and take record
+`from`, `to` and `region` (`manual` or `auto`), and the summary names the region. `verify <step>` measures the shots of the step again and reports the deviation of the last one from
 the predicted curve inside the step's range, after removing their mean offset, so only the shape counts. It also
 gives a verdict on the third-octave bands in the range: pass when every band lies within 1 dB of the prediction
 (`Tuning::ACCEPT_DB`, the acceptance band of home session A3), else fail at the worst band. With fewer than two

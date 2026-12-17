@@ -121,17 +121,18 @@ final class Mics
 
     /**
      * Whether shot 1 sums with shot 0 inverted, per mic label, for every mic with a clear arrival of both: the
-     * input of agree() for a step that takes two groups but solves no align itself.
+     * input of agree() for a step that takes two groups but solves no align itself. $from and $to give the region,
+     * see Align::region().
      *
      * @return array<string, bool>
      */
-    public static function inverts(TakeSet $set): array
+    public static function inverts(TakeSet $set, ?float $from = null, ?float $to = null): array
     {
         $inverts = [];
         for ($m = 0; $m < $set->micCount(); ++$m) {
             $mic = $set->forMic($m);
             try {
-                $solution = Align::solveTransfers($mic->transfers[0], $mic->transfers[1]);
+                $solution = Align::solveTransfers($mic->transfers[0], $mic->transfers[1], $from, $to);
             } catch (\RuntimeException) {
                 $solution = null;
             }
@@ -181,7 +182,7 @@ final class Mics
     /**
      * The phase step on every further mic of the take, with $first the first mic's match: the proposal keys (every
      * mic's allpass and the spread of their centre frequencies in Hz), the summary's sentence and a warning per mic
-     * without a solution.
+     * without a solution. $from and $to give the region, see Align::region().
      *
      * @param array{side: 'a'|'b'|null, freq: int, lossBefore: float, lossAfter: float} $first
      * @param array<string, mixed>                                                      $state
@@ -190,13 +191,13 @@ final class Mics
      *
      * @return array{array{mics: list<array{mic: string, side: 'a'|'b'|null, hz: float|null, loss_before: float|null, loss_after: float|null}>, mic_spread: float|null}, string, list<string>}
      */
-    public static function phase(TakeSet $set, array $first, array $state, array $a, array $b, int $band, string $groupA, string $groupB): array
+    public static function phase(TakeSet $set, array $first, array $state, array $a, array $b, int $band, string $groupA, string $groupB, ?float $from = null, ?float $to = null): array
     {
         $matches = [$set->micLabel(0) => $first];
         $warnings = [];
         foreach ($set->mics as $m => $mic) {
             try {
-                $matches[$set->micLabel($m + 1)] = PhaseMatch::propose(ComplexResponse::fromTransfer($mic['transfers'][0]), ComplexResponse::fromTransfer($mic['transfers'][1]), $state, $a, $b, $band);
+                $matches[$set->micLabel($m + 1)] = PhaseMatch::propose(ComplexResponse::fromTransfer($mic['transfers'][0]), ComplexResponse::fromTransfer($mic['transfers'][1]), $state, $a, $b, $band, from: $from, to: $to);
             } catch (\RuntimeException $e) {
                 $matches[$set->micLabel($m + 1)] = $e->getMessage();
                 $warnings[] = \sprintf('The mic on %s gives no solution, so it is left out of the spread: %s', $set->micLabel($m + 1), $e->getMessage());

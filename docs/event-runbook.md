@@ -119,6 +119,10 @@ $console tune start --rig=device --mic-channel=1,2,3 \
   polarity per mic.
 - Polarity, sub/top alignment (`align`, `phase`) and levels (`gains`, `level`) first, room EQ (`eq`, `system`)
   last.
+- From 1.64.0 the two sub groups share 40 to 160 Hz, so they get a given region:
+  `tune align <skram group> <flexy group> --from=40 --to=160 --runs=5`, then
+  `tune phase <skram group> <flexy group> --from=40 --to=160`. Read the printed region and both losses before
+  `apply`.
 - Groups hold 8x8 outputs only (out3, out4, out5 with out6), never DCX outputs directly. No `--mic-map`.
 - `apply` only right after a fresh proposal that ran without an error or refusal; otherwise propose again.
 - A `verify` counts only with real levels on all three mics.

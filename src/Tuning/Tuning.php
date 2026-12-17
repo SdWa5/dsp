@@ -179,19 +179,24 @@ final class Tuning
      * that disagree on the invert refuse the step and drop its earlier proposal (see Mics). A further mic without a
      * clear arrival only warns.
      *
+     * $from and $to in Hz replace the automatic region around the loudest crossing (see Align::region()), for groups
+     * that share a band; a bad pair is refused before any sound. The proposal records them with 'region' "manual",
+     * otherwise the automatic region with "auto".
+     *
      * @return array<string, mixed> the proposal
      */
-    public function align(string $groupA, string $groupB, ?\Closure $progress = null, int $runs = 1): array
+    public function align(string $groupA, string $groupB, ?\Closure $progress = null, int $runs = 1, ?float $from = null, ?float $to = null): array
     {
         $lock = $this->lock();
         if ($runs < 1 || $runs > self::ALIGN_MAX_RUNS) {
             throw new \InvalidArgumentException(\sprintf('Runs must be 1 to %d, got %d.', self::ALIGN_MAX_RUNS, $runs));
         }
+        Align::check($from, $to);
         $session = $this->require();
         [$a, $b] = [$session->group($groupA), $session->group($groupB)];
         $results = [];
         for ($i = 0; $i < $runs; ++$i) {
-            $results[] = $this->alignRun($session, $a, $b, $groupA, $groupB, $progress, 1 === $runs ? '' : \sprintf('Run %d of %d: ', $i + 1, $runs));
+            $results[] = $this->alignRun($session, $a, $b, $groupA, $groupB, $progress, 1 === $runs ? '' : \sprintf('Run %d of %d: ', $i + 1, $runs), $from, $to);
         }
         $invert = 2 * \count(array_filter($results, static fn (array $r): bool => $r['solution']['invert'])) > $runs;
         $majority = array_values(array_filter($results, static fn (array $r): bool => $r['solution']['invert'] === $invert));
@@ -248,8 +253,8 @@ final class Tuning
 
         return $this->store($session, 'align', $state, $after, [$a, $b, [...$a, ...$b]], $repeat + [
             'summary' => \sprintf(
-                'Crossing at %.0f Hz, region %.0f to %.0f Hz. Shift %s by %+.2f samples (%+.3f ms)%s. Sum loss %.2f dB before, %.2f dB predicted.%s',
-                $solution['fx'], $solution['from'], $solution['to'], $groupB, $solution['delay'], $solution['delay'] / 48, $solution['invert'] ? ' and invert it' : '', $solution['lossBefore'], $solution['lossAfter'], $repeats,
+                '%s Shift %s by %+.2f samples (%+.3f ms)%s. Sum loss %.2f dB before, %.2f dB predicted.%s',
+                self::region($solution), $groupB, $solution['delay'], $solution['delay'] / 48, $solution['invert'] ? ' and invert it' : '', $solution['lossBefore'], $solution['lossAfter'], $repeats,
             ).$micText,
             'warnings' => $warnings,
             'delay' => round($solution['delay'], 2),
@@ -257,6 +262,7 @@ final class Tuning
             'fx' => round($solution['fx'], 1),
             'from' => round($solution['from'], 1),
             'to' => round($solution['to'], 1),
+            'region' => $solution['region'],
             'loss_before' => round($solution['lossBefore'], 2),
             'loss_after' => round($solution['lossAfter'], 2),
             'curves' => [
@@ -275,12 +281,12 @@ final class Tuning
      * @param non-empty-list<int> $a
      * @param non-empty-list<int> $b
      *
-     * @return array{set: TakeSet, solution: array{delay: float, invert: bool, fx: float, from: float, to: float, lossBefore: float, lossAfter: float}, mics: array<string, array{delay: float, invert: bool, fx: float, from: float, to: float, lossBefore: float, lossAfter: float}|string>}
+     * @return array{set: TakeSet, solution: array{delay: float, invert: bool, fx: float, from: float, to: float, region: 'auto'|'manual', lossBefore: float, lossAfter: float}, mics: array<string, array{delay: float, invert: bool, fx: float, from: float, to: float, region: 'auto'|'manual', lossBefore: float, lossAfter: float}|string>}
      */
-    private function alignRun(Session $session, array $a, array $b, string $groupA, string $groupB, ?\Closure $progress, string $label): array
+    private function alignRun(Session $session, array $a, array $b, string $groupA, string $groupB, ?\Closure $progress, string $label, ?float $from, ?float $to): array
     {
         $set = $this->take($session, 'align', [self::shot($a), self::shot($b)], $progress);
-        $solution = Align::solveTransfers($set->transfers[0], $set->transfers[1]);
+        $solution = Align::solveTransfers($set->transfers[0], $set->transfers[1], $from, $to);
         // Without a clear arrival the hint would be the pass-1 lag, which can be far off at a low signal-to-noise ratio.
         // The refusal drops the step's earlier proposal, because this repeat no longer confirms it.
         if (null === $solution) {
@@ -292,22 +298,14 @@ final class Tuning
             $mics[$set->micLabel(0)] = $solution;
             foreach ($set->mics as $m => $mic) {
                 try {
-                    $mics[$set->micLabel($m + 1)] = Align::solveTransfers($mic['transfers'][0], $mic['transfers'][1]) ?? 'No clear arrival of both groups.';
+                    $mics[$set->micLabel($m + 1)] = Align::solveTransfers($mic['transfers'][0], $mic['transfers'][1], $from, $to) ?? 'No clear arrival of both groups.';
                 } catch (\RuntimeException $e) {
                     $mics[$set->micLabel($m + 1)] = $e->getMessage();
                 }
             }
         }
 
-        if (isset($set->files['json'])) {
-            $path = $set->files['json'];
-            $take = json_decode((string) file_get_contents($path), true, flags: \JSON_THROW_ON_ERROR);
-            $take['align'] = $solution;
-            if ([] !== $mics) {
-                $take['align_mics'] = $mics;
-            }
-            (new Filesystem())->dumpFile($path, json_encode($take, \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_THROW_ON_ERROR));
-        }
+        self::annotate($set, ['align' => $solution] + ([] === $mics ? [] : ['align_mics' => $mics]));
         // After the save, so a refused take keeps every mic's solution
         try {
             Mics::agree($groupB.' against '.$groupA, array_map(static fn (array $s): bool => $s['invert'], array_filter($mics, 'is_array')));
@@ -402,11 +400,15 @@ final class Tuning
      * centre frequencies in Hz. Mics that disagree on whether B sums with A inverted refuse the step and drop its
      * earlier proposal (see Mics::inverts()).
      *
+     * $from and $to give the region as in align(); the allpass frequency then stays inside it. The take saves the
+     * first mic's match without its curve under 'phase'.
+     *
      * @return array<string, mixed> the proposal
      */
-    public function phase(string $groupA, string $groupB, ?\Closure $progress = null): array
+    public function phase(string $groupA, string $groupB, ?\Closure $progress = null, ?float $from = null, ?float $to = null): array
     {
         $lock = $this->lock();
+        Align::check($from, $to);
         $session = $this->require();
         [$a, $b] = [$session->group($groupA), $session->group($groupB)];
         $bands = $session->bandIndices('allpass');
@@ -416,20 +418,21 @@ final class Tuning
         $set = $this->take($session, 'phase', [self::shot($a), self::shot($b)], $progress);
         if ([] !== $set->mics) {
             try {
-                Mics::agree($groupB.' against '.$groupA, Mics::inverts($set));
+                Mics::agree($groupB.' against '.$groupA, Mics::inverts($set, $from, $to));
             } catch (\RuntimeException $e) {
                 $this->refuse($session, 'phase', $e);
             }
         }
         [$ra, $rb] = [ComplexResponse::fromTransfer($set->transfers[0]), ComplexResponse::fromTransfer($set->transfers[1])];
         $state = $this->state();
-        $match = PhaseMatch::propose($ra, $rb, $state, $a, $b, $bands[0]);
-        [$micPart, $micText, $micWarnings] = [] === $set->mics ? [[], '', []] : Mics::phase($set, $match, $state, $a, $b, $bands[0], $groupA, $groupB);
+        $match = PhaseMatch::propose($ra, $rb, $state, $a, $b, $bands[0], from: $from, to: $to);
+        self::annotate($set, ['phase' => array_diff_key($match, ['after' => true, 'warnings' => true, 'predicted' => true])]);
+        [$micPart, $micText, $micWarnings] = [] === $set->mics ? [[], '', []] : Mics::phase($set, $match, $state, $a, $b, $bands[0], $groupA, $groupB, $from, $to);
         $match['warnings'] = [...$match['warnings'], ...$micWarnings];
 
         return $this->store($session, 'phase', $state, $match['after'], [$a, $b, [...$a, ...$b]], [
-            'summary' => (null === $match['side']
-                ? \sprintf('No allpass improves the sum around %.0f Hz by %.1f dB or more. Sum loss %.2f dB.', $match['fx'], 0.1, $match['lossBefore'])
+            'summary' => self::region($match).' '.(null === $match['side']
+                ? \sprintf('No allpass improves the sum by %.1f dB or more. Sum loss %.2f dB.', 0.1, $match['lossBefore'])
                 : \sprintf(
                     '%s at %s%s on %s, band %d. Sum loss %.2f dB before, %.2f dB predicted.',
                     Labels::PEQ_TYPES[$match['type']], Scale::formatHz(Scale::indexToHz($match['freq'])), PhaseMatch::ALLPASS2 === $match['type'] ? \sprintf(' Q %.2f', Scale::indexToQ($match['q'])) : '',
@@ -438,6 +441,7 @@ final class Tuning
             'fx' => round($match['fx'], 1),
             'from' => round($match['from'], 1),
             'to' => round($match['to'], 1),
+            'region' => $match['region'],
             'loss_before' => round($match['lossBefore'], 2),
             'loss_after' => round($match['lossAfter'], 2),
             'warnings' => [...$set->warnings, ...$match['warnings']],
@@ -916,6 +920,33 @@ final class Tuning
     public static function livePath(string $directory): string
     {
         return $directory.'/live.ndjson';
+    }
+
+    /**
+     * The summary sentence on the region of align or phase: the automatic one around the crossing, or the given one.
+     *
+     * @param array{fx: float, from: float, to: float, region: 'auto'|'manual'} $solution
+     */
+    private static function region(array $solution): string
+    {
+        return 'manual' === $solution['region']
+            ? \sprintf('Given region %.0f to %.0f Hz, centre %.0f Hz.', $solution['from'], $solution['to'], $solution['fx'])
+            : \sprintf('Crossing at %.0f Hz, region %.0f to %.0f Hz.', $solution['fx'], $solution['from'], $solution['to']);
+    }
+
+    /**
+     * Adds keys to the JSON of a saved take; a take without a file is left as it is.
+     *
+     * @param array<string, mixed> $keys
+     */
+    private static function annotate(TakeSet $set, array $keys): void
+    {
+        if (!isset($set->files['json'])) {
+            return;
+        }
+        $path = $set->files['json'];
+        $take = json_decode((string) file_get_contents($path), true, flags: \JSON_THROW_ON_ERROR);
+        (new Filesystem())->dumpFile($path, json_encode(array_replace($take, $keys), \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_THROW_ON_ERROR));
     }
 
     /**
