@@ -10,7 +10,8 @@ namespace App\Measurement;
  *
  * The caller hands in windows that are already aligned: the reference window is read as many frames earlier as
  * the removed delay (a delay line), so both hold the same content and the phase shows what is left after the time
- * of flight. The delay itself comes from DelaySearch.
+ * of flight. The delay itself comes from DelaySearch. computeMany() takes several mics that share one reference
+ * window and transforms that reference once.
  */
 final class AnalyzerFrame
 {
@@ -21,6 +22,12 @@ final class AnalyzerFrame
     /** @var array<int, Fft> */
     private static array $ffts = [];
 
+    /** @var array<string, list<float>> windows by name and size */
+    private static array $windows = [];
+
+    /** @var array<string, list<array{int, int}>> band bins by size, rate and resolution */
+    private static array $bins = [];
+
     /**
      * @param list<float>      $mic       at least $size samples, else padded with silence in front
      * @param list<float>|null $reference same length as $mic and aligned with it, null for the spectrum alone
@@ -29,47 +36,71 @@ final class AnalyzerFrame
      */
     public static function compute(array $mic, ?array $reference, int $size = 8192, string $window = 'hann', int $perOctave = 12, int $rate = Recorder::RATE): array
     {
+        $many = self::computeMany([$mic], $reference, $size, $window, $perOctave, $rate);
+        $one = $many['mics'][0];
+
+        return ['freqs' => $many['freqs'], 'mic' => $one['mic'], 'ref' => $many['ref'], 're' => $one['re'], 'im' => $one['im'], 'rms' => $one['rms']];
+    }
+
+    /**
+     * Several mics against one reference window: the reference is transformed once, each mic once.
+     *
+     * @param non-empty-array<int, list<float>> $mics      samples by input, each as in compute()
+     * @param list<float>|null                  $reference aligned with every mic, null for the spectra alone
+     *
+     * @return array{freqs: list<float>, ref: list<float>|null, mics: non-empty-array<int, array{mic: list<float>, re: list<float>|null, im: list<float>|null, rms: float}>}
+     */
+    public static function computeMany(array $mics, ?array $reference, int $size = 8192, string $window = 'hann', int $perOctave = 12, int $rate = Recorder::RATE): array
+    {
         if (!\in_array($size, self::SIZES, true)) {
             throw new \InvalidArgumentException(\sprintf('The FFT size must be one of %s.', implode(', ', self::SIZES)));
         }
         if (!\in_array($perOctave, self::RESOLUTIONS, true)) {
             throw new \InvalidArgumentException(\sprintf('The band resolution must be one of %s per octave.', implode(', ', self::RESOLUTIONS)));
         }
-        $w = self::window($window, $size);
+        $w = self::$windows[$window.'|'.$size] ??= self::window($window, $size);
         // Parseval: a full-scale sine reads 0 dB in its band, whatever the window spreads it over
         $scale = 4 / ($size * array_sum(array_map(static fn (float $v): float => $v * $v, $w)));
         $fft = self::$ffts[$size] ??= new Fft($size);
-        $mic = self::newest($mic, $size);
-        [$xr, $xi] = $fft->transform(array_map(static fn (float $x, float $v): float => $x * $v, $mic, $w));
-        $bins = self::bins($size, $rate, $perOctave);
+        $bins = self::$bins[$size.'|'.$rate.'|'.$perOctave] ??= self::bins($size, $rate, $perOctave);
         $half = $size >> 1;
-        $micPower = $refPower = $cre = $cim = [];
-        for ($k = 0; $k <= $half; ++$k) {
-            $micPower[] = $xr[$k] * $xr[$k] + $xi[$k] * $xi[$k];
-        }
+        $rr = $ri = null;
         $result = [
             'freqs' => array_map(static fn (float $f): float => round($f, 1), Response::grid(20.0, 20000.0, $perOctave)),
-            'mic' => self::sum($micPower, $bins, $scale),
-            'ref' => null, 're' => null, 'im' => null,
-            'rms' => round(Levels::of($mic)->rms, 1),
+            'ref' => null,
+            'mics' => [],
         ];
-        if (null === $reference) {
-            return $result;
+        if (null !== $reference) {
+            [$rr, $ri] = $fft->transform(array_map(static fn (float $x, float $v): float => $x * $v, self::newest($reference, $size), $w));
+            $refPower = [];
+            for ($k = 0; $k <= $half; ++$k) {
+                $refPower[] = $rr[$k] * $rr[$k] + $ri[$k] * $ri[$k];
+            }
+            $result['ref'] = self::sum($refPower, $bins, $scale);
         }
-        $reference = self::newest($reference, $size);
-        [$rr, $ri] = $fft->transform(array_map(static fn (float $x, float $v): float => $x * $v, $reference, $w));
-        for ($k = 0; $k <= $half; ++$k) {
-            $refPower[] = $rr[$k] * $rr[$k] + $ri[$k] * $ri[$k];
-            // Cross spectrum conj(R)·M
-            $cre[] = $rr[$k] * $xr[$k] + $ri[$k] * $xi[$k];
-            $cim[] = $rr[$k] * $xi[$k] - $ri[$k] * $xr[$k];
+        foreach ($mics as $input => $samples) {
+            $samples = self::newest($samples, $size);
+            [$xr, $xi] = $fft->transform(array_map(static fn (float $x, float $v): float => $x * $v, $samples, $w));
+            $micPower = $cre = $cim = [];
+            for ($k = 0; $k <= $half; ++$k) {
+                $micPower[] = $xr[$k] * $xr[$k] + $xi[$k] * $xi[$k];
+            }
+            if (null !== $rr) {
+                for ($k = 0; $k <= $half; ++$k) {
+                    // Cross spectrum conj(R)·M
+                    $cre[] = $rr[$k] * $xr[$k] + $ri[$k] * $xi[$k];
+                    $cim[] = $rr[$k] * $xi[$k] - $ri[$k] * $xr[$k];
+                }
+            }
+            $result['mics'][$input] = [
+                'mic' => self::sum($micPower, $bins, $scale),
+                're' => null === $rr ? null : self::sum($cre, $bins, $scale),
+                'im' => null === $rr ? null : self::sum($cim, $bins, $scale),
+                'rms' => round(Levels::of($samples)->rms, 1),
+            ];
         }
 
-        return [
-            'ref' => self::sum($refPower, $bins, $scale),
-            're' => self::sum($cre, $bins, $scale),
-            'im' => self::sum($cim, $bins, $scale),
-        ] + $result;
+        return $result;
     }
 
     /**

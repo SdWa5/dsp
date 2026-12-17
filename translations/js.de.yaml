@@ -366,6 +366,7 @@
 "Take ended. The analyzer goes on %gap% s after the last measurement.": "Messung beendet. Der Analyzer macht %gap% s nach der letzten Messung weiter."
 "input": "Eingang"
 "Reference: played signal": "Referenz: abgespieltes Signal"
+"Enter the mic inputs as numbers separated by commas, each once.": "Gib die Mikrofoneingänge als Zahlen mit Kommas getrennt ein, jede einmal."
 "Measuring: keep quiet": "Messung läuft: bitte ruhig sein"
 "Measuring: keep quiet. Analyzer listening (holds the audio interface)": "Messung läuft: bitte ruhig sein. Analyzer hört mit (belegt das Audio-Interface)"
 "Analyzer listening (holds the audio interface)": "Analyzer hört mit (belegt das Audio-Interface)"

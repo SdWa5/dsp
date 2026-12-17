@@ -98,7 +98,8 @@ final class AnalyzerTest extends TestCase
         self::assertIsArray($frame);
         self::assertArrayNotHasKey('error', $frame);
         self::assertSame(3, $frame['seq']);
-        self::assertGreaterThan(-20.0, max($frame['mic']));
+        self::assertSame(1, $frame['mics'][0]['input']);
+        self::assertGreaterThan(-20.0, max($frame['mics'][0]['mic']));
         self::assertTrue($status['running']);
         self::assertTrue($status['following']);
         self::assertFalse($status['ended']);
@@ -159,10 +160,10 @@ final class AnalyzerTest extends TestCase
 
         self::assertIsArray($frame);
         self::assertSame('played', $frame['reference_source']);
-        self::assertSame(100, $frame['delay']);
-        self::assertSame(1, $frame['polarity']);
+        self::assertSame(100, $frame['mics'][0]['delay']);
+        self::assertSame(1, $frame['mics'][0]['polarity']);
         self::assertIsArray($next);
-        self::assertSame(100, $next['delay'], 'frames between searches show the last result');
+        self::assertSame(100, $next['mics'][0]['delay'], 'frames between searches show the last result');
     }
 
     public function testTheDelayLineAlignsALongDelayAtASmallFftSize(): void
@@ -179,7 +180,7 @@ final class AnalyzerTest extends TestCase
 
         self::assertIsArray($aligned);
         self::assertIsArray($unaligned);
-        self::assertSame(7700, $aligned['delay']);
+        self::assertSame(7700, $aligned['mics'][0]['delay']);
         $coherence = self::coherence($aligned);
         self::assertNotEmpty($coherence);
         self::assertGreaterThan(0.95, min([1.0, ...$coherence]), 'every band 1 to 10 kHz');
@@ -200,7 +201,7 @@ final class AnalyzerTest extends TestCase
         $frame = $analyzer->step(2);
 
         self::assertIsArray($frame);
-        self::assertNull($frame['delay']);
+        self::assertNull($frame['mics'][0]['delay']);
     }
 
     public function testATakeWithoutAPlayFileUsesTheReferenceInput(): void
@@ -232,22 +233,77 @@ final class AnalyzerTest extends TestCase
     }
 
     /**
-     * Coherence |Sxy|²/(Sxx·Syy) of one frame per band from 1 to 10 kHz.
+     * Coherence |Sxy|²/(Sxx·Syy) of one mic of a frame per band from 1 to 10 kHz.
      *
      * @param array<string, mixed> $frame
      *
      * @return list<float>
      */
-    private static function coherence(array $frame): array
+    private static function coherence(array $frame, int $index = 0): array
     {
         $coherence = [];
+        $mic = $frame['mics'][$index];
         foreach ($frame['freqs'] as $i => $hz) {
             if ($hz >= 1000 && $hz <= 10000) {
-                $coherence[] = ($frame['re'][$i] ** 2 + $frame['im'][$i] ** 2) / ($frame['mic'][$i] * $frame['ref'][$i]);
+                $coherence[] = ($mic['re'][$i] ** 2 + $mic['im'][$i] ** 2) / ($mic['mic'][$i] * $mic['ref'][$i]);
             }
         }
 
         return $coherence;
+    }
+
+    public function testEveryMicOfOneCaptureGetsItsOwnEntry(): void
+    {
+        $sine = array_map(static fn (int $i): float => 0.5 * sin(2 * M_PI * 1000 * $i / 48000), range(0, 8191));
+        $quarter = array_map(static fn (float $v): float => 0.25 * $v, $sine);
+        WavWriter::write($this->directory.'/live.wav', [$sine, $quarter, $sine, $sine]);
+        $this->state(1, 4, ['mics' => [1, 2, 3]]);
+        $analyzer = new Analyzer($this->directory);
+
+        $frame = $analyzer->step();
+        $status = $analyzer->status();
+
+        self::assertIsArray($frame);
+        self::assertSame([1, 2, 3], array_column($frame['mics'], 'input'));
+        self::assertSame($frame['mics'][0]['ref'], $frame['mics'][2]['ref'], 'one reference window for equal delays');
+        self::assertEqualsWithDelta(12.04, $frame['mics'][0]['rms'] - $frame['mics'][1]['rms'], 0.15, 'rms is rounded to 0.1 dB');
+        self::assertSame([1, 2, 3], $status['mics']);
+        self::assertSame(1, $status['mic']);
+    }
+
+    public function testEachMicHasItsOwnDelayLineAndSearch(): void
+    {
+        $frames = DelaySearch::SPAN + DelaySearch::RANGE + 8192;
+        mt_srand(11);
+        $noise = [];
+        for ($i = 0; $i < $frames; ++$i) {
+            $noise[] = mt_rand(-1000, 1000) / 4000;
+        }
+        $late = static fn (int $delay): array => array_merge(array_fill(0, $delay, 0.0), \array_slice($noise, 0, $frames - $delay));
+        WavWriter::write($this->directory.'/live.wav', [$late(100), $late(3000), $noise]);
+        $this->state(1, 3, ['mics' => [1, 2]]);
+        $analyzer = new Analyzer($this->directory);
+
+        $first = $analyzer->step(1);
+        $second = $analyzer->step(1 + DelaySearch::EVERY);
+        file_put_contents($this->directory.'/settings.json', json_encode(['delays' => [1 => 100, 2 => 3000]]));
+        $aligned = $analyzer->step(2 + DelaySearch::EVERY);
+
+        self::assertIsArray($first);
+        self::assertSame([100, null], array_column($first['mics'], 'delay'), 'the first search finds the first mic');
+        self::assertIsArray($second);
+        self::assertSame([100, 3000], array_column($second['mics'], 'delay'), 'the next search the next mic, the first stays');
+        self::assertIsArray($aligned);
+        self::assertSame([1 => 100, 2 => 3000], $aligned['settings']['delays']);
+        self::assertGreaterThan(0.95, min([1.0, ...self::coherence($aligned, 0)]));
+        self::assertGreaterThan(0.95, min([1.0, ...self::coherence($aligned, 1)]));
+    }
+
+    public function testDelaysPerInputAreChecked(): void
+    {
+        self::assertSame([2 => 5, 3 => 0], Analyzer::settings(['delays' => [3 => 0, 2 => 5]])['delays']);
+        $this->expectException(\InvalidArgumentException::class);
+        Analyzer::settings(['delays' => [0 => 5]]);
     }
 
     public function testFollowOffKeepsTheShownInputs(): void
@@ -273,6 +329,7 @@ final class AnalyzerTest extends TestCase
         self::assertTrue($status['follow']);
         self::assertTrue($status['following']);
         self::assertSame('hw:take', $status['device']);
+        self::assertSame([2], $status['mics']);
         self::assertSame(2, $status['mic']);
         self::assertSame(3, $status['reference']);
         self::assertSame('take', $status['takes'][0]['name']);
@@ -302,13 +359,29 @@ final class AnalyzerTest extends TestCase
         self::assertSame($second, $analyzer->status()['selected']['source']);
         self::assertSame(2, $analyzer->status()['reference']);
 
-        $status = $analyzer->select($first, 2);
-        self::assertSame(['source' => $first, 'mic' => 2], $status['selected']);
+        $status = $analyzer->select($first, [2]);
+        self::assertSame(['source' => $first, 'mics' => [2]], $status['selected']);
         self::assertNull($status['reference']);
         self::assertCount(2, $status['takes']);
+        self::assertSame([1, 2], $analyzer->select($first)['mics'], 'without mics every mic of the take');
 
         $this->expectException(\InvalidArgumentException::class);
-        $analyzer->select($first, 3);
+        $analyzer->select($first, [3]);
+    }
+
+    public function testATakeShowsAllItsMicsWithoutItsReference(): void
+    {
+        $analyzer = new Analyzer($this->directory);
+        $analyzer->setFollow(true);
+
+        $analyzer->follow($this->take(4), 'hw:take', [1, 2, 4, 3], 4);
+        $status = $analyzer->status();
+
+        self::assertSame([1, 2, 3], $status['mics']);
+        self::assertSame(4, $status['reference']);
+        $frame = $analyzer->step();
+        self::assertIsArray($frame);
+        self::assertSame([1, 2, 3], array_column($frame['mics'], 'input'));
     }
 
     public function testResumesOnlyAfterTheShotGap(): void
@@ -370,6 +443,8 @@ final class AnalyzerTest extends TestCase
     }
 
     /**
+     * A state.json as written before 1.69.0, with a single mic; $extra may add mics.
+     *
      * @param array<string, mixed> $extra
      */
     private function state(int $mic, ?int $reference, array $extra = []): void

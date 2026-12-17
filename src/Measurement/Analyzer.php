@@ -23,14 +23,17 @@ use Symfony\Component\Process\Process;
  * SHOT_GAP lies above the free time between the shots of one run (1 s on the laptop rig, measured; analysis and
  * settle on the device rig, estimated at 3 s).
  *
- * The removed delay works as a delay line: the reference window is read that many frames earlier than the mic
- * window. Every DelaySearch::EVERY-th frame searches the delay over DelaySearch's own, longer windows; the frames
- * between show the last result of the same take and reference.
+ * One capture holds every chosen mic input and the reference; each frame carries one entry per mic (mics), and the
+ * browser draws them and their average. The removed delay works as a delay line per mic: the reference window is
+ * read that many frames earlier than that mic's window, and mics with the same delay share one reference FFT.
+ * Every DelaySearch::EVERY-th frame searches the delay of the next mic in turn over DelaySearch's own, longer
+ * windows, so the search costs the same for any number of mics; the frames between show each mic's last result of
+ * the same take and reference.
  *
- * Files in $directory: state.json {pid, worker, device, channels, mic, reference, started, seconds, source, followed,
- * own, takes, selected} with the effective inputs, own the settings of Start, follow.json {on}, settings.json
- * {size, window, per_octave, delay, interval} as the last poll asked, frame.json the newest frame with its seq and
- * settings.
+ * Files in $directory: state.json {pid, worker, device, channels, mics, reference, started, seconds, source,
+ * followed, own, takes, selected} with the effective inputs (a single mic of before 1.69.0 still reads), own the
+ * settings of Start, follow.json {on}, settings.json {size, window, per_octave, delay, delays, interval} as the last
+ * poll asked, frame.json the newest frame with its seq and settings.
  */
 class Analyzer
 {
@@ -40,11 +43,13 @@ class Analyzer
     public const FOLLOW_IDLE = 10;
     public const SHOT_GAP = 5;
     public const TAKES = 8;
+    /** Mic inputs of one capture at most: each costs one FFT per frame on the board. */
+    public const MICS = 8;
     // Linux signal numbers; the named signal constants come from pcntl, which PHP-FPM does not load
     private const TERM = 15;
     private const KILL = 9;
 
-    /** @var array{origin: string, delay: int, polarity: int}|null the last delay search of this worker */
+    /** @var array{origin: string, found: array<int, array{delay: int, polarity: int}>}|null the last delay search per mic input of this worker */
     private ?array $search = null;
 
     /**
@@ -56,14 +61,18 @@ class Analyzer
     }
 
     /**
-     * Stops a running capture and starts a new one with its worker.
+     * Stops a running capture and starts a new one with its worker. One arecord records every mic and the reference.
+     *
+     * @param list<int> $mics the mic inputs, 1 to MICS of them
      *
      * @return array<string, mixed> the status
      */
-    public function start(string $device, int $mic, ?int $reference, int $seconds = self::MAX_SECONDS): array
+    public function start(string $device, array $mics, ?int $reference, int $seconds = self::MAX_SECONDS): array
     {
-        if ($mic < 1 || $mic > 32 || (null !== $reference && ($reference < 1 || $reference > 32 || $reference === $mic))) {
-            throw new \InvalidArgumentException('Mic and reference are different inputs from 1 to 32.');
+        $inputs = [...$mics, ...(null === $reference ? [] : [$reference])];
+        $valid = array_filter($inputs, static fn (int $input): bool => $input >= 1 && $input <= 32);
+        if ([] === $mics || \count($mics) > self::MICS || \count($valid) !== \count($inputs) || \count(array_unique($inputs)) !== \count($inputs)) {
+            throw new \InvalidArgumentException(\sprintf('Mics and reference are 1 to %d different inputs from 1 to 32, the reference none of the mics.', self::MICS));
         }
         $seconds = max(10, min(self::MAX_SECONDS, $seconds));
         $this->stop();
@@ -72,15 +81,15 @@ class Analyzer
         }
         @unlink($this->wav());
         @unlink($this->path('frame.json'));
-        $channels = max($mic, $reference ?? 0);
+        $channels = max($reference ?? 0, ...$mics);
         $pid = self::detach((new Recorder($device, $channels))->command($seconds, $this->wav()));
         if (null === $pid) {
             throw new \RuntimeException(\sprintf('arecord did not start on "%s".', $device));
         }
         self::write($this->path('state.json'), [
-            'pid' => $pid, 'worker' => null, 'device' => $device, 'channels' => max(2, $channels), 'mic' => $mic,
+            'pid' => $pid, 'worker' => null, 'device' => $device, 'channels' => max(2, $channels), 'mics' => $mics,
             'reference' => $reference, 'started' => time(), 'seconds' => $seconds, 'source' => null,
-            'own' => ['device' => $device, 'mic' => $mic, 'reference' => $reference, 'seconds' => $seconds], 'takes' => [], 'selected' => null,
+            'own' => ['device' => $device, 'mics' => $mics, 'reference' => $reference, 'seconds' => $seconds], 'takes' => [], 'selected' => null,
         ]);
         $this->spawnWorker();
 
@@ -90,7 +99,7 @@ class Analyzer
     /**
      * Hands the interface to a take that starts recording into $wav: the own arecord ends (SIGKILL after one
      * second) and the worker reads $wav instead. Nothing happens while no analyzer runs, unless "Follow
-     * measurements" is on: then an idle analyzer starts, and the take's mic and reference replace the shown ones.
+     * measurements" is on: then an idle analyzer starts, and the take's mics and reference replace the shown ones.
      * Throws when the own arecord cannot be stopped, so the take fails with that reason instead of a busy device.
      * This is the hook of every capture under the measurement lock (RecorderFactory::create()); a phone capture
      * calls it the same way once it records under that lock.
@@ -109,7 +118,7 @@ class Analyzer
             @mkdir($this->directory, 0o775, true);
         }
         $state ??= [
-            'pid' => 0, 'worker' => null, 'device' => $device, 'channels' => max(2, $reference ?? 0, ...$mics), 'mic' => $mics[0] ?? 1,
+            'pid' => 0, 'worker' => null, 'device' => $device, 'channels' => max(2, $reference ?? 0, ...$mics), 'mics' => [] === $mics ? [1] : $mics,
             'reference' => $reference, 'started' => time(), 'seconds' => self::MAX_SECONDS, 'source' => null, 'followed' => 0,
             'own' => null, 'takes' => [], 'selected' => null,
         ];
@@ -152,20 +161,23 @@ class Analyzer
     }
 
     /**
-     * Shows $mic of a followed take instead of the newest take. Throws InvalidArgumentException for a take or
-     * input not in the list.
+     * Shows $mics of a followed take, all of its mics when null, instead of the newest take. Throws
+     * InvalidArgumentException for a take or input not in the list.
+     *
+     * @param list<int>|null $mics
      *
      * @return array<string, mixed> the status
      */
-    public function select(string $source, int $mic): array
+    public function select(string $source, ?array $mics = null): array
     {
         $state = $this->state();
         $take = null === $state ? null : self::take($state['takes'], $source);
-        if (null === $state || null === $take || !\in_array($mic, $take['mics'], true)) {
-            throw new \InvalidArgumentException('Choose an input of a followed take.');
+        $mics ??= $take['mics'] ?? [];
+        if (null === $state || null === $take || [] === $mics || [] !== array_diff($mics, $take['mics'])) {
+            throw new \InvalidArgumentException('Choose inputs of a followed take.');
         }
         @unlink($this->path('frame.json'));
-        self::write($this->path('state.json'), self::apply(['selected' => ['source' => $source, 'mic' => $mic]] + $state));
+        self::write($this->path('state.json'), self::apply(['selected' => ['source' => $source, 'mics' => array_values(array_unique($mics))]] + $state));
 
         return $this->status();
     }
@@ -240,10 +252,10 @@ class Analyzer
     }
 
     /**
-     * {running, following, ended, device, mic, reference, remaining, follow, takes, selected, shot_gap} of the last
-     * capture, running false when none runs. following: a take's WAV is read; ended: the newest take stopped writing
-     * it; follow: "Follow measurements" is on; takes: the followed takes, oldest first; selected: the shown take
-     * and input while takes are listed.
+     * {running, following, ended, device, mics, mic, reference, remaining, follow, takes, selected, shot_gap} of the
+     * last capture, running false when none runs. mic is the first of mics; following: a take's WAV is read; ended:
+     * the newest take stopped writing it; follow: "Follow measurements" is on; takes: the followed takes, oldest
+     * first; selected: the shown take and inputs while takes are listed.
      *
      * @return array<string, mixed>
      */
@@ -260,28 +272,32 @@ class Analyzer
             'following' => $following,
             'ended' => null !== $state && null !== $state['source'] && !$following,
             'device' => $state['device'] ?? null,
-            'mic' => $state['mic'] ?? null,
+            'mics' => $state['mics'] ?? [],
+            'mic' => $state['mics'][0] ?? null,
             'reference' => $state['reference'] ?? null,
             'remaining' => $capturing ? max(0, $state['started'] + $state['seconds'] - time()) : 0,
             'follow' => $this->following(),
             'takes' => array_map(static fn (array $take): array => ['name' => basename($take['source'], '.wav')] + $take, $state['takes'] ?? []),
-            'selected' => null === $state || [] === $state['takes'] ? null : ['source' => $state['source'], 'mic' => $state['mic']],
+            'selected' => null === $state || [] === $state['takes'] ? null : ['source' => $state['source'], 'mics' => $state['mics']],
             'shot_gap' => self::SHOT_GAP,
         ];
     }
 
     /**
      * Asks the worker for these settings and returns the newest frame it wrote, null before its first. The frame
-     * carries the settings it was computed with, which lag one interval behind a change.
+     * carries the settings it was computed with, which lag one interval behind a change. $delay is removed from
+     * every mic, $delays by input instead of it.
+     *
+     * @param array<int, int> $delays
      *
      * @return array<string, mixed>|null
      */
-    public function frame(int $size, string $window, int $perOctave, int $delay, float $interval = 0.5): ?array
+    public function frame(int $size, string $window, int $perOctave, int $delay, float $interval = 0.5, array $delays = []): ?array
     {
         if (null === $this->state()) {
             throw new \RuntimeException('The analyzer is not running.');
         }
-        $settings = self::settings(['size' => $size, 'window' => $window, 'per_octave' => $perOctave, 'delay' => $delay, 'interval' => $interval]);
+        $settings = self::settings(['size' => $size, 'window' => $window, 'per_octave' => $perOctave, 'delay' => $delay, 'delays' => $delays, 'interval' => $interval]);
         if ($settings !== $this->readJson('settings.json')) {
             self::write($this->path('settings.json'), $settings);
         }
@@ -306,45 +322,56 @@ class Analyzer
         $settings = self::settings($this->readJson('settings.json') ?? []);
         $play = null !== $state['source'] && str_ends_with($state['source'], '.wav') ? substr($state['source'], 0, -4).'.play.wav' : null;
         $play = null !== $play && is_file($play) ? $play : null;
-        $channels = null !== $play || null === $state['reference'] ? [$state['mic']] : [$state['mic'], $state['reference']];
+        $mics = $state['mics'];
         $file = $state['source'] ?? $this->wav();
+        // The reference: the take's played signal (aplay's start offset is part of the delay) or its input
+        $refFile = $play ?? $file;
+        $refChannels = null === $play && null !== $state['reference'] ? [$state['reference']] : null;
+        $source = null !== $play ? 'played' : (null === $state['reference'] ? null : 'input');
+        $origin = $state['source'].'|'.$source;
         $started = hrtime(true);
         try {
-            $tail = WavTail::newest($file, $settings['size'], $channels);
+            $tail = WavTail::newest($file, $settings['size'], $mics);
             if (null === $tail) {
                 return null;
             }
-            $mic = $tail['samples'][$state['mic']];
             $end = $tail['end'];
-            // The reference: the take's played signal (aplay's start offset is part of the delay) or its input
-            $refFile = $play ?? $file;
-            $refChannels = null === $play && null !== $state['reference'] ? [$state['reference']] : null;
-            $source = null !== $play ? 'played' : (null === $state['reference'] ? null : 'input');
-            $reference = null;
-            if (null !== $source) {
-                // Delay line: the reference window ends the removed delay earlier than the mic window
-                $read = WavTail::range($refFile, $end - \count($mic) - $settings['delay'], \count($mic), $refChannels);
-                $reference = null !== $read && $read['rate'] === $tail['rate'] ? $read['samples'] : null;
+            $length = \count($tail['samples'][$mics[0]]);
+            // Mics with the same removed delay share one reference window and its FFT
+            $groups = [];
+            foreach ($mics as $input) {
+                $groups[$settings['delays'][$input] ?? $settings['delay']][$input] = $tail['samples'][$input];
             }
-            $origin = $state['source'].'|'.$source;
+            $computed = [];
+            foreach ($groups as $delay => $group) {
+                $reference = null;
+                if (null !== $source) {
+                    // Delay line: the reference window ends the removed delay earlier than the mic window
+                    $read = WavTail::range($refFile, $end - $length - $delay, $length, $refChannels);
+                    $reference = null !== $read && $read['rate'] === $tail['rate'] ? $read['samples'] : null;
+                }
+                $computed[] = AnalyzerFrame::computeMany($group, $reference, $settings['size'], $settings['window'], $settings['per_octave'], $tail['rate']);
+            }
             if (null !== $source && 1 === $seq % DelaySearch::EVERY) {
-                $searchMic = WavTail::range($file, $end - DelaySearch::SPAN, DelaySearch::SPAN, [$state['mic']]);
-                $searchRef = WavTail::range($refFile, $end - DelaySearch::SPAN - DelaySearch::RANGE, DelaySearch::SPAN + DelaySearch::RANGE, $refChannels);
-                $found = null !== $searchMic && null !== $searchRef && $searchRef['rate'] === $tail['rate'] ? DelaySearch::find($searchMic['samples'], $searchRef['samples']) : null;
-                $this->search = null === $found ? null : ['origin' => $origin] + $found;
+                $this->searchDelay($mics[intdiv($seq, DelaySearch::EVERY) % \count($mics)], $origin, $file, $refFile, $refChannels, $end, $tail['rate']);
             }
         } catch (\InvalidArgumentException) {
-            $missing = null !== $state['reference'] && $state['reference'] > $state['mic'] ? $state['reference'] : $state['mic'];
-            $frame = ['error' => \sprintf('This take records no input %d.', $missing), 'seq' => $seq, 'settings' => $settings];
+            $frame = ['error' => \sprintf('This take records no input %d.', max($state['reference'] ?? 0, ...$mics)), 'seq' => $seq, 'settings' => $settings];
             self::write($this->path('frame.json'), $frame);
 
             return $frame;
         }
-        $search = null !== $this->search && $origin === $this->search['origin'] ? $this->search : null;
-        $frame = AnalyzerFrame::compute($mic, $reference, $settings['size'], $settings['window'], $settings['per_octave'], $tail['rate']);
-        $frame += [
-            'delay' => $search['delay'] ?? null,
-            'polarity' => $search['polarity'] ?? null,
+        $found = null !== $this->search && $origin === $this->search['origin'] ? $this->search['found'] : [];
+        $entries = [];
+        foreach ($computed as $group) {
+            foreach ($group['mics'] as $input => $one) {
+                $entries[$input] = ['input' => $input, 'mic' => $one['mic'], 'ref' => $group['ref'], 're' => $one['re'], 'im' => $one['im'], 'rms' => $one['rms'],
+                    'delay' => $found[$input]['delay'] ?? null, 'polarity' => $found[$input]['polarity'] ?? null];
+            }
+        }
+        $frame = [
+            'freqs' => $computed[0]['freqs'],
+            'mics' => array_map(static fn (int $input): array => $entries[$input], $mics),
             'seq' => $seq,
             'settings' => $settings,
             'source' => $state['source'],
@@ -354,6 +381,27 @@ class Analyzer
         self::write($this->path('frame.json'), $frame);
 
         return $frame;
+    }
+
+    /**
+     * Searches the delay of one mic input over DelaySearch's windows ending at frame $end and keeps it per input;
+     * a new take or reference forgets the results of all inputs.
+     *
+     * @param non-empty-list<int>|null $refChannels
+     */
+    private function searchDelay(int $input, string $origin, string $file, string $refFile, ?array $refChannels, int $end, int $rate): void
+    {
+        if (null === $this->search || $origin !== $this->search['origin']) {
+            $this->search = ['origin' => $origin, 'found' => []];
+        }
+        $mic = WavTail::range($file, $end - DelaySearch::SPAN, DelaySearch::SPAN, [$input]);
+        $reference = WavTail::range($refFile, $end - DelaySearch::SPAN - DelaySearch::RANGE, DelaySearch::SPAN + DelaySearch::RANGE, $refChannels);
+        $found = null !== $mic && null !== $reference && $reference['rate'] === $rate ? DelaySearch::find($mic['samples'], $reference['samples']) : null;
+        if (null === $found) {
+            unset($this->search['found'][$input]);
+        } else {
+            $this->search['found'][$input] = $found;
+        }
     }
 
     /**
@@ -400,11 +448,12 @@ class Analyzer
     }
 
     /**
-     * Settings with defaults, checked; throws InvalidArgumentException on a bad value.
+     * Settings with defaults, checked; throws InvalidArgumentException on a bad value. delay is removed from every
+     * mic, delays by input instead of it.
      *
      * @param array<mixed> $values
      *
-     * @return array{size: int, window: string, per_octave: int, delay: int, interval: float}
+     * @return array{size: int, window: string, per_octave: int, delay: int, delays: array<int, int>, interval: float}
      */
     public static function settings(array $values): array
     {
@@ -413,8 +462,16 @@ class Analyzer
             'window' => \is_string($values['window'] ?? null) ? $values['window'] : 'hann',
             'per_octave' => \is_int($values['per_octave'] ?? null) ? $values['per_octave'] : 12,
             'delay' => \is_int($values['delay'] ?? null) ? $values['delay'] : 0,
+            'delays' => [],
             'interval' => is_numeric($values['interval'] ?? null) ? (float) $values['interval'] : 0.5,
         ];
+        foreach (\is_array($values['delays'] ?? null) ? $values['delays'] : [] as $input => $delay) {
+            if (!\is_int($input) || $input < 1 || $input > 32 || !\is_int($delay) || $delay < 0 || $delay > DelaySearch::RANGE) {
+                throw new \InvalidArgumentException(\sprintf('Each delay is an input from 1 to 32 with 0 to %d samples.', DelaySearch::RANGE));
+            }
+            $settings['delays'][$input] = $delay;
+        }
+        ksort($settings['delays']);
         if (!\in_array($settings['size'], AnalyzerFrame::SIZES, true)) {
             throw new \InvalidArgumentException(\sprintf('The FFT size must be one of %s.', implode(', ', AnalyzerFrame::SIZES)));
         }
@@ -442,13 +499,13 @@ class Analyzer
         $own = $state['own'];
         @unlink($this->wav());
         @unlink($this->path('frame.json'));
-        $channels = max($own['mic'], $own['reference'] ?? 0);
+        $channels = max($own['reference'] ?? 0, ...$own['mics']);
         $pid = self::detach((new Recorder($own['device'], $channels))->command($own['seconds'], $this->wav()));
         if (null === $pid) {
             return false;
         }
         self::write($this->path('state.json'), [
-            'pid' => $pid, 'device' => $own['device'], 'channels' => max(2, $channels), 'mic' => $own['mic'], 'reference' => $own['reference'],
+            'pid' => $pid, 'device' => $own['device'], 'channels' => max(2, $channels), 'mics' => $own['mics'], 'reference' => $own['reference'],
             'started' => time(), 'seconds' => $own['seconds'], 'source' => null, 'takes' => [], 'selected' => null,
         ] + $state);
 
@@ -456,8 +513,9 @@ class Analyzer
     }
 
     /**
-     * The state showing the selected take and input, else the newest take's first mic; a take without known mics
-     * keeps the shown inputs.
+     * The state showing the selected take and inputs, else every mic of the newest take; a take without known mics
+     * keeps the shown inputs. A reference input listed among the mics is dropped from them, or, when it is the only
+     * one, shown as the mic without a reference.
      *
      * @param array<string, mixed> $state
      *
@@ -471,8 +529,13 @@ class Analyzer
             $selected = null;
             $take = $state['takes'][\count($state['takes']) - 1];
         }
-        $mic = $selected['mic'] ?? $take['mics'][0] ?? null;
-        $inputs = null === $mic ? [] : ['mic' => $mic, 'reference' => $take['reference'] === $mic ? null : $take['reference']];
+        $mics = $selected['mics'] ?? $take['mics'];
+        $others = array_values(array_diff($mics, [$take['reference']]));
+        $inputs = match (true) {
+            [] === $mics => [],
+            [] === $others => ['mics' => array_values($mics), 'reference' => null],
+            default => ['mics' => $others, 'reference' => $take['reference']],
+        };
 
         return ['source' => $take['source'], 'device' => $take['device'], 'selected' => $selected] + $inputs + $state;
     }
@@ -588,19 +651,21 @@ class Analyzer
     }
 
     /**
-     * @return array{pid: int, worker: int|null, device: string, channels: int, mic: int, reference: int|null, started: int, seconds: int, source: string|null, followed: int, own: array{device: string, mic: int, reference: int|null, seconds: int}|null, takes: list<array{source: string, device: string, mics: list<int>, reference: int|null}>, selected: array{source: string, mic: int}|null}|null
+     * @return array{pid: int, worker: int|null, device: string, channels: int, mics: non-empty-list<int>, reference: int|null, started: int, seconds: int, source: string|null, followed: int, own: array{device: string, mics: non-empty-list<int>, reference: int|null, seconds: int}|null, takes: list<array{source: string, device: string, mics: list<int>, reference: int|null}>, selected: array{source: string, mics: non-empty-list<int>}|null}|null
      */
     private function state(): ?array
     {
         $state = $this->readJson('state.json');
-        if (null === $state || !\is_int($state['pid'] ?? null) || !\is_string($state['device'] ?? null) || !\is_int($state['mic'] ?? null)) {
+        $mics = \is_array($state) ? self::mics($state) : null;
+        if (null === $state || null === $mics || !\is_int($state['pid'] ?? null) || !\is_string($state['device'] ?? null)) {
             return null;
         }
         $reference = $state['reference'] ?? null;
         $worker = $state['worker'] ?? null;
         $own = $state['own'] ?? null;
-        $own = \is_array($own) && \is_string($own['device'] ?? null) && \is_int($own['mic'] ?? null) ? [
-            'device' => $own['device'], 'mic' => $own['mic'], 'reference' => \is_int($own['reference'] ?? null) ? $own['reference'] : null,
+        $ownMics = \is_array($own) ? self::mics($own) : null;
+        $own = \is_array($own) && \is_string($own['device'] ?? null) && null !== $ownMics ? [
+            'device' => $own['device'], 'mics' => $ownMics, 'reference' => \is_int($own['reference'] ?? null) ? $own['reference'] : null,
             'seconds' => \is_int($own['seconds'] ?? null) ? $own['seconds'] : self::MAX_SECONDS,
         ] : null;
         $takes = [];
@@ -614,14 +679,15 @@ class Analyzer
             }
         }
         $selected = $state['selected'] ?? null;
-        $selected = \is_array($selected) && \is_string($selected['source'] ?? null) && \is_int($selected['mic'] ?? null) ? ['source' => $selected['source'], 'mic' => $selected['mic']] : null;
+        $selectedMics = \is_array($selected) ? self::mics($selected) : null;
+        $selected = \is_array($selected) && \is_string($selected['source'] ?? null) && null !== $selectedMics ? ['source' => $selected['source'], 'mics' => $selectedMics] : null;
 
         return [
             'pid' => $state['pid'],
             'worker' => \is_int($worker) ? $worker : null,
             'device' => $state['device'],
             'channels' => \is_int($state['channels'] ?? null) ? $state['channels'] : 2,
-            'mic' => $state['mic'],
+            'mics' => $mics,
             'reference' => \is_int($reference) ? $reference : null,
             'started' => \is_int($state['started'] ?? null) ? $state['started'] : 0,
             'seconds' => \is_int($state['seconds'] ?? null) ? $state['seconds'] : 0,
@@ -631,6 +697,23 @@ class Analyzer
             'takes' => $takes,
             'selected' => $selected,
         ];
+    }
+
+    /**
+     * The mic inputs of a stored record: its mics, or its single mic as written before 1.69.0; null for neither.
+     *
+     * @param array<mixed> $record
+     *
+     * @return non-empty-list<int>|null
+     */
+    private static function mics(array $record): ?array
+    {
+        $mics = \is_array($record['mics'] ?? null) ? array_values(array_filter($record['mics'], 'is_int')) : [];
+        if ([] !== $mics) {
+            return $mics;
+        }
+
+        return \is_int($record['mic'] ?? null) ? [$record['mic']] : null;
     }
 
     /**

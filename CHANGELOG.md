@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [1.68.3] - 2026-12-18
+## [1.69.1] - 2026-12-18
 
 ### Fixed
 
@@ -22,6 +22,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `GET /api/measuring`: `listening` and an `analyzer` flag per capture; `Analyzer::livePid()` and
   `Analyzer::refuseWhileLive()`.
+
+## [1.69.0] - 2026-12-18
+
+### Added
+
+- The realtime analyzer captures several mics at once: one `arecord` records every chosen mic input (up to 8) with
+  the reference, and every frame carries the spectrum and, with a reference, the cross spectrum of each mic. Mics
+  with the same removed delay share one reference FFT.
+- Each mic is a thin trace in its own colour and the power average over the chosen mics a bold one (mean of |X|²
+  and of |H|², mean coherence; no phase). Per mic two toggles, kept per browser, choose shown and in the average;
+  both start on.
+- A delay line and a delay search per mic: the search takes the mics in turn on every fourth frame, and Find delay
+  removes each mic's own delay (`delays=1:100,2:300` on `GET /api/analyzer/frame`).
+- The spectrogram shows the average by default, or one mic chosen in the view.
+- `POST /api/analyzer/start` takes `"mics": [1, 2, 3]`; `POST /api/analyzer/select` takes `"mics"` and shows every
+  mic of the take without it.
+
+### Changed
+
+- A followed take shows all its mics instead of the first; the take list offers one entry per take.
+- The frame of `GET /api/analyzer/frame` holds the per-mic curves under `mics`, not at its top level.
+- The level to target reads the power average of the mics in the average.
 
 ## [1.68.2] - 2026-12-18
 
