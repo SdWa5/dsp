@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.65.0] - 2026-12-17
+
 ### Changed
 
 - `tools/hall/take-ways.sh` takes every set three times in a row by default (`--repeats=N`, `--repeats=1` only with
@@ -15,6 +17,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- Hall sessions page: a set of repeats `<set>-r1 … -rN` draws its mean per mic with the ±1 SD band of its takes
+  (sample SD per third-octave band); a set of one take keeps its line and the caption `Single takes, no scatter
+  band.`, a section with both says which lines have no band.
+- Hall sessions page: under every box, Tecnare and difference chart the zoom of its evaluated range, 20 to 200 Hz
+  for the subs, 1.25 to 5 kHz around the DCX crossover for the tops, 100 to 400 Hz around the subs' low-pass for
+  the stack and `match`; bands fade outside it.
+- Hall sessions page: one section per set of repeats no fixed section draws, `<set>-base` beside `<set>` in one
+  chart (base and show).
+- `SessionCharts::stackSvg()` stacks rendered SVGs; zoom charts spanning at most a decade get ticks down to 20 Hz.
 - `docs/event-runbook.md`: packing list, setup order, restore of the show base, pre-event check with the expected
   output per line, mic check, event wizard, logging, fallbacks and a rehearsal timing table for Krampustek, linked
   from the README and the Krampustek routing.

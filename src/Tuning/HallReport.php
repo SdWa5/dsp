@@ -19,9 +19,11 @@ use App\Tuning\Report\Sections;
  *
  * Every take lands in a section: the bench loopbacks, the noise floors, one section per box (SKRAM, Flexy, each
  * Tecnare), the probes, and the comparisons Tecnare against Tecnare per way, box against box and raw against show.
- * A take no section claims goes to "Other takes", so a new kind of take gets plots by running the command again.
- * Every caption says when its takes are single takes without repeats, every section what the notebook's fans did
- * during its takes, and the last section lists the fans per take.
+ * A set of repeats <set>-r1 … -rN that no section claims gets a section of its own, <set>-base beside <set>; a
+ * single take no section claims goes to "Other takes", so a new kind of take gets plots by running the command
+ * again. A set of repeats draws its mean with a ±1 SD band, and every chart with an evaluated range
+ * (HallCharts::range()) its zoom. Every caption says when its takes are single takes without repeats, every section
+ * what the notebook's fans did during its takes, and the last section lists the fans per take.
  */
 final class HallReport
 {
@@ -46,12 +48,12 @@ final class HallReport
     public function sections(): array
     {
         $sections = $this->plan();
-        $other = array_values(array_filter(
+        $other = array_values(array_unique(array_map(HallTakes::set(...), array_filter(
             array_keys($this->takes->takes),
             fn (string $name): bool => [] === array_filter($sections, static fn (HallSection $s): bool => $s->claims($name)),
-        ));
+        ))));
         if ([] !== $other) {
-            $sections[] = new GroupSection('other', 'Other takes', '/^('.implode('|', array_map(static fn (string $n): string => preg_quote($n, '/'), $other)).')$/', 'Takes that no section above draws yet.');
+            $sections[] = new GroupSection('other', 'Other takes', self::exactly($other), 'Takes that no section above draws yet.');
         }
 
         $built = array_map(fn (HallSection $section): array => $this->mark($section, $section->build($this->takes)), $sections);
@@ -110,8 +112,11 @@ final class HallReport
         if ([] === $names) {
             return $built;
         }
-        if ([] === preg_grep(HallTakes::REPEAT, $names)) {
+        $repeats = array_filter($names, static fn (string $name): bool => HallTakes::set($name) !== $name);
+        if ([] === $repeats) {
             $built['read'] = rtrim($built['read']).' Single takes, no scatter band.';
+        } elseif (\count($repeats) !== \count($names)) {
+            $built['read'] = rtrim($built['read']).' Lines without a band are single takes.';
         }
         $fan = $this->fanNote($names, $section instanceof FloorSection || $section instanceof ProbeSection);
         if (null !== $fan) {
@@ -187,7 +192,7 @@ final class HallReport
     private function plan(): array
     {
         $tecnares = [];
-        foreach ($this->takes->named(WaySection::TAKES) as $name) {
+        foreach (array_keys($this->takes->sets(WaySection::TAKES)) as $name) {
             if (1 !== preg_match(WaySection::TAKES, $name, $m)) {
                 continue;
             }
@@ -195,15 +200,15 @@ final class HallReport
         }
         ksort($tecnares);
 
-        return [
+        $fixed = [
             new BenchSection(),
             new FloorSection(),
             new GroupSection('skram', 'SKRAM', '/^skram-\d+(-raw)?$/', 'The SKRAM subwoofers one at a time on spot S, through the show chain of their output and, as -raw, with its low-pass off.'),
             new GroupSection('flexy', 'Flexy', '/^flexy-\d+(-raw)?$/', 'The Flexy subwoofers one at a time on spot S, named by their box number, through the show chain and, as -raw, with its low-pass off.'),
             new DifferenceSection('box-against-box', 'Box against box', 'Each box against the first of its model, and the Flexy against the SKRAM.', static fn (HallTakes $t): array => DifferenceSection::family($t, 'flexy', '10', 'Flexy')
                 + DifferenceSection::family($t, 'skram', '1', 'SKRAM')
-                + (isset($t->takes['flexy-10'], $t->takes['skram-2']) ? ['Flexy 10 − SKRAM 2' => ['flexy-10', 'skram-2']] : [])),
-            new DifferenceSection('raw-against-show', 'Raw against show', 'The same box with the low-pass of its output off, against its show chain.', DifferenceSection::raw(...)),
+                + (isset($t->takes['flexy-10'], $t->takes['skram-2']) ? ['Flexy 10 − SKRAM 2' => ['flexy-10', 'skram-2']] : []), HallCharts::SUB_BAND),
+            new DifferenceSection('raw-against-show', 'Raw against show', 'The same box with the low-pass of its output off, against its show chain.', DifferenceSection::raw(...), HallCharts::SUB_BAND),
             new WaySection('hf'),
             new WaySection('lf'),
             new WaySection(''),
@@ -217,7 +222,55 @@ final class HallReport
                 array_map('strval', array_keys($tecnares)),
                 array_values($tecnares),
             ),
-            new ProbeSection(),
         ];
+
+        return [...$fixed, ...$this->repeatSections($fixed), new ProbeSection()];
+    }
+
+    /**
+     * One section per set of repeats that no fixed section draws, a base set beside its show set: <set>-base and
+     * <set> share the section <set>, in the order of their first take.
+     *
+     * @param list<HallSection> $fixed
+     *
+     * @return list<GroupSection>
+     */
+    private function repeatSections(array $fixed): array
+    {
+        $groups = [];
+        foreach ($this->takes->sets() as $set => $names) {
+            if ($set === $names[0]) {
+                // a take without -r<n>
+                continue;
+            }
+            if ([] !== array_filter($fixed, static fn (HallSection $s): bool => $s->claims($names[0]))) {
+                continue;
+            }
+            $groups[preg_replace('/-base$/', '', $set) ?? $set][] = $set;
+        }
+        $sections = [];
+        foreach ($groups as $show => $sets) {
+            $paired = \count($sets) > 1;
+            $sections[] = new GroupSection(
+                'set-'.$show,
+                $paired ? $show.': base and show' : $show,
+                self::exactly($sets),
+                $paired
+                    ? \sprintf('Set %s with the event filters (show) beside %s-base, the same with the low-pass of 8x8 OUT3 and OUT4 off (base).', $show, $show)
+                    : \sprintf('Set %s, three or more repeats in a row.', $show),
+            );
+        }
+
+        return $sections;
+    }
+
+    /**
+     * A regex that matches exactly these names.
+     *
+     * @param list<string> $names
+     */
+    private static function exactly(array $names): string
+    {
+        return '/^('.implode('|', array_map(static fn (string $n): string => preg_quote($n, '/'), $names)).')$/';
     }
 }

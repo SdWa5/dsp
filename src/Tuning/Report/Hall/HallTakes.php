@@ -3,6 +3,7 @@
 namespace App\Tuning\Report\Hall;
 
 use App\Measurement\Transfer;
+use App\Tuning\Statistics;
 
 /**
  * The `measure` takes of one or more directories, as every HallSection reads them, and the log rows of the
@@ -102,6 +103,74 @@ final class HallTakes
     public function named(string $pattern): array
     {
         return array_values(array_filter(array_keys($this->takes), static fn (string $n): bool => 1 === preg_match($pattern, $n)));
+    }
+
+    /**
+     * The set a take belongs to: its name without -r<n>, or the name itself for a take without repeats.
+     */
+    public static function set(string $name): string
+    {
+        return 1 === preg_match(self::REPEAT, $name, $m) ? $m[1] : $name;
+    }
+
+    /**
+     * The takes grouped by set, the sets and their takes in the order of their first take time.
+     *
+     * @param string|null $pattern regex of the set names, null for every set
+     *
+     * @return array<string, list<string>> set => take names
+     */
+    public function sets(?string $pattern = null): array
+    {
+        $sets = [];
+        foreach (array_keys($this->takes) as $name) {
+            $set = self::set($name);
+            if (null === $pattern || 1 === preg_match($pattern, $set)) {
+                $sets[$set][] = $name;
+            }
+        }
+
+        return $sets;
+    }
+
+    /**
+     * The transfer of one input over the takes of a set, per third-octave band: the mean dB, the sample standard
+     * deviation (n − 1, 0 for one take) and the mean γ². Bands missing in a take are left out, so every band holds
+     * all takes.
+     *
+     * @param list<string> $names the takes of one set
+     *
+     * @return list<array{hz: float, label: string, db: float, sd: float, coherence: float, n: int}>
+     */
+    public function setTransfer(array $names, int $input): array
+    {
+        $runs = [];
+        foreach ($names as $name) {
+            $byHz = [];
+            foreach ($this->transfer($name, $input)['bands'] ?? [] as $band) {
+                $byHz[(string) round((float) $band['hz'])] = $band;
+            }
+            $runs[] = $byHz;
+        }
+        $bands = [];
+        foreach ($runs[0] ?? [] as $key => $first) {
+            $row = array_map(static fn (array $run): ?array => $run[$key] ?? null, $runs);
+            if (\in_array(null, $row, true)) {
+                continue;
+            }
+            [$mean, $sd] = Statistics::meanAndSigma(array_map(static fn (array $b): float => (float) $b['db'], $row));
+            $coherence = array_map(static fn (array $b): float => (float) ($b['coherence'] ?? 1.0), $row);
+            $bands[] = [
+                'hz' => (float) $first['hz'],
+                'label' => (string) ($first['label'] ?? ''),
+                'db' => $mean,
+                'sd' => $sd,
+                'coherence' => array_sum($coherence) / \count($coherence),
+                'n' => \count($row),
+            ];
+        }
+
+        return $bands;
     }
 
     /**

@@ -32,6 +32,8 @@ final class SessionCharts
     public const BAND_FILL_FADED = '1a';
     public const MARK = '#7a7a7a';
     public const GRID_LINES = 6;
+    /** Frequency ticks of a chart that spans at most a decade, such as a zoom chart */
+    private const ZOOM_TICKS = [20, 25, 30, 40, 50, 60, 80, 100, 125, 150, 200, 250, 300, 400, 500, 600, 800, 1000, 1500, 2000, 2500, 3000, 4000, 5000, 6000, 8000, 10000, 15000, 20000];
     private const BOTTOM_MARGIN = 55;
     /** Hex alpha appended to a colour for the parts outside the evaluated range */
     public const FADED = '40';
@@ -119,7 +121,7 @@ final class SessionCharts
         // A nice step (1, 2 or 5 × 10^n) also for a given range, so 0 gets a grid line whenever the range spans it.
         [$min, $max, $steps] = self::niceRange($min ?? min($values) - 0.2, $max ?? max($values) + 0.2);
         $ticks = array_values(array_filter(
-            array_map('log10', $toHz / $fromHz > 10 ? [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000] : [1000, 1500, 2000, 2500, 3000, 4000, 5000, 6000, 8000]),
+            array_map('log10', $toHz / $fromHz > 10 ? [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000] : self::ZOOM_TICKS),
             static fn (float $x): bool => $x >= $from - 1e-9 && $x <= $to + 1e-9,
         ));
 
@@ -207,6 +209,25 @@ final class SessionCharts
             $svg = $chart->render();
             $inner .= \sprintf('<g transform="translate(0 %d)">%s</g>', $offset, self::inner($svg));
             $offset += (int) round($chart->bottom()) + self::BOTTOM_MARGIN;
+        }
+
+        return \sprintf('<svg xmlns="http://www.w3.org/2000/svg" width="%2$d" height="%3$d" viewBox="0 0 %2$d %3$d">%1$s</svg>', $inner, self::WIDTH, $offset);
+    }
+
+    /**
+     * Rendered SVGs one under the other in one SVG, each as high as its root element says, such as a zoomChart()
+     * with a coherence chart under it.
+     */
+    public static function stackSvg(string ...$svgs): string
+    {
+        $inner = '';
+        $offset = 0;
+        foreach ($svgs as $svg) {
+            if (1 !== preg_match('/^\s*<svg\b[^>]*\bheight="(\d+(?:\.\d+)?)"/', $svg, $m)) {
+                throw new \InvalidArgumentException('An SVG to stack needs a height on its root element.');
+            }
+            $inner .= \sprintf('<g transform="translate(0 %d)">%s</g>', $offset, self::inner($svg));
+            $offset += (int) round((float) $m[1]);
         }
 
         return \sprintf('<svg xmlns="http://www.w3.org/2000/svg" width="%2$d" height="%3$d" viewBox="0 0 %2$d %3$d">%1$s</svg>', $inner, self::WIDTH, $offset);
