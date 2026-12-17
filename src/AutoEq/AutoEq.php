@@ -188,7 +188,7 @@ final class AutoEq
             $channels[] = $item;
         }
         if ([] === $channels) {
-            throw new \InvalidArgumentException(\sprintf('The mic channels count from 1, e.g. 5 or 5,6, got "%s".', \is_array($value) ? implode(',', array_map(strval(...), array_filter($value, 'is_scalar'))) : (\is_scalar($value) ? (string) $value : get_debug_type($value))));
+            throw new \InvalidArgumentException(\sprintf('The mic channels are distinct inputs from 1 to 32, e.g. 5 or 5,6, got "%s".', \is_array($value) ? implode(',', array_map(strval(...), array_filter($value, 'is_scalar'))) : (\is_scalar($value) ? (string) $value : get_debug_type($value))));
         }
 
         return $channels;

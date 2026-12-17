@@ -468,6 +468,10 @@ also postponed. Any additional form proven to need a connection belongs here.
   inside shares, and put it into the JSON. ca. 20 Minuten
 - (proposal) **Calibration files with decimal commas (review of 2026-12-16, M11).** The line `31,5 0,8` is read as +5
   dB at 31 Hz without an error (`src/Measurement/Calibration.php:25`). Refuse or convert them. ca. 10 Minuten
+- (proposal) **Cross-mic polarity in a `--mic-map` check (Codex review of 1.60.0, #6).** A take with a mapped shot
+  records one mic per shot, so `check` with `--mic-channel=1,2,3 --mic-map=out6:2` skips the polarity agreement of
+  the mics (`DeviceRig::take()`, `Tuning::check()`); since 1.61.1 it warns. To do: decide between refusing that
+  mix and checking the unmapped outputs on every mic. ca. 25 Minuten
 - (proposal) **Left over from the Codex review of 1.54.0.** With three DSPs, a refusal by the last one rolls an earlier
   DCX2496 back through the 8x8's value steps (`DspSet::rollBack()`), which loses gains over 12 dB. A DCX file names its
   port by node, so the same adapter as `/dev/ttyUSB1` needs `--any-target`. Which settings the stereo link copies in the

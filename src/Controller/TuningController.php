@@ -98,7 +98,8 @@ final class TuningController
 
     /**
      * Step 1, {"expect": {"Out1": "low"}}: every output alone, one row per output; with several mics also "mics"
-     * (the rows of every further mic) and "spread" (arrival spread per output in ms), see Tuning::check(). Like propose and verify it takes
+     * (the rows of every further mic) and "spread" (arrival spread per output in ms), and "warnings" when the take has
+     * any, see Tuning::check(). Like propose and verify it takes
      * the optional "session", see own().
      */
     #[Route('/check', methods: ['POST'])]
@@ -116,7 +117,7 @@ final class TuningController
             }
             $result = $this->tuning->check($expect);
 
-            return ['rows' => $result['rows']] + array_intersect_key($result, ['mics' => true, 'spread' => true]) + ['take' => $result['set']->toArray(), 'session' => $this->tuning->session()?->toArray()];
+            return ['rows' => $result['rows']] + array_intersect_key($result, ['mics' => true, 'spread' => true, 'warnings' => true]) + ['take' => $result['set']->toArray(), 'session' => $this->tuning->session()?->toArray()];
         });
     }
 

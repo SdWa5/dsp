@@ -647,13 +647,14 @@ inputs 1 to 3 with the loopback on input 6. The first mic drives the live view. 
 
 | Step | With several mics |
 |---|---|
-| `eq`, `level`, `system`, their `verify` | fit the power average of the mics' magnitudes and third octaves, inside the first mic's coherent range |
-| `align` | solves per mic and proposes from the first; the proposal lists every mic (`mics`) and the delay spread in samples (`mic_spread`); mics that disagree on the invert refuse the step |
-| `phase` | solves per mic and proposes from the first; `mics` lists every mic's allpass, `mic_spread` the spread of their centre frequencies in Hz |
+| `eq`, `level`, `system`, their `verify` | fit the power average of the mics' magnitudes and third octaves, inside the first mic's coherent range; a third octave averages only the mics that heard it, paired by centre frequency |
+| `align` | solves per mic and proposes from the first; the proposal lists every mic (`mics`) and the delay spread in samples (`mic_spread`); mics that disagree on the invert refuse the step and drop its earlier proposal |
+| `phase` | solves per mic and proposes from the first; `mics` lists every mic's allpass, `mic_spread` the spread of their centre frequencies in Hz; mics that disagree on whether B sums with A inverted refuse the step like `align` |
 | `check` | prints a table per mic and the arrival spread per output; mics that hear an output with opposite polarities refuse the step |
 
 A further mic that gives no solution only warns. An output in `--mic-map` records its mapped input alone, so a take
-with such a shot falls back to one mic per shot and says so. The take JSON keeps the first mic where one-mic readers
+with such a shot falls back to one mic per shot and says so before it plays and in the step's result,
+`check` included. `start` refuses a mic or `--mic-map` input on a reference input of any DSP. The take JSON keeps the first mic where one-mic readers
 find it and adds `mic_inputs` and per shot `mics`; a take without them, also an older one, is a one-mic take. With
 one mic every result and every JSON stays as before.
 

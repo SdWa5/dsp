@@ -28,6 +28,8 @@ use App\Protocol\Channel;
  *
  * With several mic inputs every shot records them all at once and analyses each against the one reference, see
  * TakeSet. An output in the mic map records its mapped input alone; a take with such a shot uses one mic per shot.
+ * A mic or mapped input on a reference input of any DSP is refused, because it would analyse the loopback against
+ * itself.
  */
 final class DeviceRig implements Rig
 {
@@ -62,6 +64,12 @@ final class DeviceRig implements Rig
         private readonly array $references = [],
         private readonly array $calibrations = [],
     ) {
+        $loopbacks = [$referenceInput, ...array_column($references, 0)];
+        foreach ([...$micChannels, ...array_values($micMap)] as $input) {
+            if (\in_array($input, $loopbacks, true)) {
+                throw new \InvalidArgumentException(\sprintf('Input %d records a reference loopback, so it cannot record a mic.', $input));
+            }
+        }
     }
 
     public function take(array $shots, string $name, ?\Closure $progress = null, ?Live $live = null): TakeSet
@@ -81,6 +89,7 @@ final class DeviceRig implements Rig
         $inputs = [] === $mapped ? $this->micChannels : [$this->micChannels[0]];
         if ([] !== $mapped && \count($this->micChannels) > 1) {
             $warnings[] = \sprintf('A shot plays an output of --mic-map, so this take records one mic per shot instead of inputs %s.', implode(', ', $this->micChannels));
+            $progress($warnings[0]);
         }
         $byMic = [];
         foreach ($shots as $k => $shot) {

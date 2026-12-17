@@ -80,6 +80,7 @@ export default class extends Controller {
         const data = await this.measure(t("Checking every output…"), 'tuning/check', {});
         if (data) {
             this.showTable([t("Output"), t("RMS"), t("Coherent"), t("Polarity"), t("Delay"), t("SNR"), t("Flags")], checkRows(data));
+            this.warningsTarget.replaceChildren(...(data.warnings ?? []).map((text) => Object.assign(document.createElement('li'), { textContent: text })));
         }
     }
 
