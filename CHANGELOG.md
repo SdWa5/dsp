@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.66.1] - 2026-12-17
+
+### Fixed
+
+- The editor's DCX2496 page found no `/dev/ttyUSB0` and the capture device lists were empty on the board, because
+  Debian's php8.4-fpm runs with `PrivateDevices=true`. New drop-in `deploy/vim3/php8.4-fpm-sdwa5-dsp-devices.conf`
+  (real `/dev`, device cgroup closed to all but the pseudo devices, ALSA and USB serial), install in `docs/vim3.md`.
+
 ## [1.66.0] - 2026-12-17
 
 ### Added

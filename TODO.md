@@ -439,15 +439,10 @@ also postponed. Any additional form proven to need a connection belongs here.
 
 ## VIM3
 
-- (proposal) **PHP-FPM sees no sound card, so the editor offers only "Default device".** Measured on 2026-12-12:
-  Ubuntu's `php8.4-fpm.service` runs with `PrivateDevices=yes`, the pool's workers have no `/dev/snd`, and
-  `RecorderFactory::devices()` gets an empty `arecord -l` (Analyzer, Auto EQ and Tuning pages). Fixed by hand on
-  the board with `/etc/systemd/system/php8.4-fpm.service.d/sdwa5-dsp-audio.conf` (`BindPaths=/dev/snd`,
-  `DeviceAllow=char-alsa rw`). Ship that drop-in with the install, document it in `docs/`, and let the page say
-  "no capture device visible to the web server" instead of a bare default. The serial adapter is probably missing
-  there too, because the drop-in binds `/dev/snd` only, so the editor's DCX2496 page finds no `/dev/ttyUSB0`
-  (inferred, review of 2026-12-16, D8; open the page on the board to check). The drop-in then needs the adapter as
-  well, in a form that survives a replug. ca. 15 Minuten
+- (proposal) **The editor's device lists say nothing when the web server sees no device.** Since 1.66.1 the
+  php-fpm drop-in shows ALSA and the RS-232 adapter (`docs/vim3.md`). Without it the Analyzer, Auto EQ and Tuning
+  pages offered only "Default device"; let them say "no capture device visible to the web server" instead.
+  ca. 10 Minuten
 
 - **Board after the reflash of 2026-12-12 (blocking for the event).** At MARK the board was reflashed on site over
   USB-C with Khadas Ubuntu 24.04.3 server (Fenix 1.7.5, kernel 5.15.137) and ran sdwa5-dsp 1.50.0, and the new
