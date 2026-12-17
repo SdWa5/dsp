@@ -14,9 +14,9 @@ Review of 2026-12-16 at 1.51.0, read in the code, not run on the rig. The ids (S
   event moves a fader one step, whatever the distance (`assets/controllers/fader_controller.js:43`), so 15 events take
   a compressor from Limit to 1:1.0. A double click resets a fader (`templates/editor/_widgets.html.twig:30`), a
   threshold to +20 dB, which is off. To do: ask on touch with the old and the new value, take the wheel only on the
-  focused fader and one step per 100 px, ask on a double click on gain, compressor and PEQ faders. Open decision: a
-  show lock per browser instead, which lets only Mute and lower gains through (ca. 30 Minuten). Until then "Mark
-  changed settings" is off on every phone and scrolling starts beside the faders. ca. 40 Minuten
+  focused fader and one step per 100 px, ask on a double click on gain, compressor and PEQ faders. No show lock per
+  browser (owner, 2026-12-17). Until then "Mark changed settings" is off on every phone and scrolling starts beside
+  the faders. ca. 40 Minuten
 - (proposal) **Blocker: undo switches the test tone on again (S2).** `tone_mode` is an undoable setting
   (`src/Bridge/HistoryPatch.php:62`), so Ctrl+Z after "tone off" plays pink noise on every routed output at show gain.
   A running tone shows only inside its own dialog, and the measurement state light stays green. To do: leave
