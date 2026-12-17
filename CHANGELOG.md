@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.68.2] - 2026-12-18
+
+### Fixed
+
+- `measure`, the device rig and Auto EQ put gains and mutes back 0.2 s after the tone is off. The tone dies away
+  over ca. 70 ms, and in the same write the played output, back at its untrimmed gain, played it as a burst below
+  200 Hz at the end of every shot (measured in the hall, Out3 +24 dB over the room floor).
+
 ## [1.68.1] - 2026-12-18
 
 ### Fixed

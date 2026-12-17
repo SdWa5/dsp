@@ -192,7 +192,7 @@ final class PlaybackTest extends TestCase
         self::assertSame([...$up, [$gain(-40.0)], [$gain(-60.0)], [...self::restoreFrames(), $gain(0.0)]], self::writes($bridge));
     }
 
-    public function testWithAQuietTimeTheToneStartsInAWriteAfterTheSetupAndTheFloor(): void
+    public function testWithAQuietTimeTheToneStartsAfterTheSetupAndStopsBeforeTheRestore(): void
     {
         $bridge = $this->scripted([[]]);
         $fade = new Fade([Commands::gain(10, Scale::dbToGain(-60.0))], [], [], [Commands::gain(10, Scale::dbToGain(0.0))], 0.0);
@@ -212,6 +212,12 @@ final class PlaybackTest extends TestCase
             [Playback::hex(Commands::testTone(TestTone::PINK, 0))],
         ], $seen);
         self::assertGreaterThanOrEqual(0.05, microtime(true) - $began);
+        // At the end the tone goes off alone, the restore and the faded gain follow in the next write
+        self::assertSame([
+            [Playback::hex(Commands::testTone(TestTone::ANALOG, 0))],
+            [Playback::hex(Commands::mute(8, false)), Playback::hex(Commands::gain(10, Scale::dbToGain(0.0)))],
+        ], \array_slice(self::writes($bridge), 2));
+        self::assertGreaterThanOrEqual(0.1, microtime(true) - $began);
     }
 
     public function testAFailedRecordingRestoresAndRethrows(): void

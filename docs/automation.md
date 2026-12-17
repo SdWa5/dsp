@@ -268,8 +268,8 @@ output plays as set. One run does this:
    burst of it (measured in the hall on 2026-12-17, `Playback::QUIET`).
 3. Waits until the device has taken these writes, fades the played outputs in over `--fade` seconds, lets the
    tone settle for `--settle` seconds and records `--seconds` from `--device`.
-4. Fades the played outputs out, switches the tone back to what it was, puts the gains, the compressors and the
-   mutes back and starts the riders again. This also happens when the recording fails. Ctrl+C before or during the recording skips it
+4. Fades the played outputs out, switches the tone back to what it was and, 0.2 s later when the tone has died
+   away, puts the gains, the compressors and the mutes back and starts the riders again. This also happens when the recording fails. Ctrl+C before or during the recording skips it
    and puts the device back.
 5. Prints the levels and the bands, with `--reference` also the transfer functions, and saves the recording
    and its JSON file in `--dir`.

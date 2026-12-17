@@ -36,7 +36,9 @@ final class Playback
      * Seconds between the setup and the tone for callers that play through speakers. With the tone in the same
      * write as the mutes, outputs about to be muted still played it: in the hall on 2026-12-17 a measure of Out3
      * started with a full-band burst ca. 30 ms long, 29 dB over the room floor and 35 dB above 1 kHz, where the
-     * faded sub alone has nothing. With the setup 1.5 s ahead of the tone the start was clean.
+     * faded sub alone has nothing. With the setup 1.5 s ahead of the tone the start was clean. The tone also dies
+     * away over ca. 70 ms after it is switched off, so the gains and mutes go back that much later as well: in
+     * the same write, Out3 back at its untrimmed gain played the decaying tone as a burst below 200 Hz.
      */
     public const QUIET = 0.2;
 
@@ -58,7 +60,7 @@ final class Playback
      *                                ahead of the tone
      * @param TestTone      $tone     played for the recording
      * @param TestTone      $original switched back to afterwards
-     * @param list<Frame>   $restore  written after the tone is back
+     * @param list<Frame>   $restore  written after the tone is back; with a quiet time that long after it
      * @param \Closure(): T $record
      * @param Fade|null     $fade     steps the played outputs up after the tone starts and down before it stops;
      *                                its floor goes out with the setup and its way back with the restore. An
@@ -265,6 +267,12 @@ final class Playback
     {
         $first = null;
         try {
+            if ($this->quiet > 0.0 && \count($frames) > 1) {
+                // The tone first, the rest once it has died away, see QUIET
+                $this->resend(\array_slice($frames, 0, 1));
+                usleep((int) (1e6 * $this->quiet));
+                $frames = \array_slice($frames, 1);
+            }
             $this->resend($frames);
         } catch (BridgeException $e) {
             $first = $e;
