@@ -203,6 +203,29 @@ final class Device
     }
 
     /**
+     * A file of `sdwa5-dsp:dump`: the raw configuration and nothing else. It starts with two bytes FF, two bytes 00
+     * in the factory configuration.
+     */
+    public static function isDump(string $file): bool
+    {
+        return self::CONFIG_SIZE === \strlen($file) && \in_array(substr($file, 0, 2), ["\xFF\xFF", "\x00\x00"], true);
+    }
+
+    /**
+     * A dump lacks the groups, which the device reports on their own, so an upload leaves those alone.
+     */
+    public static function fromDump(string $file): self
+    {
+        if (!self::isDump($file)) {
+            throw new \LengthException(\sprintf('A dump has %d bytes, this file %d.', self::CONFIG_SIZE, \strlen($file)));
+        }
+        $d = self::parse($file);
+        $d->groups = [];
+
+        return $d;
+    }
+
+    /**
      * Restores the configuration from the raw hex and the remembered values that are not part of it.
      */
     public static function fromJson(string $json): self
@@ -259,11 +282,14 @@ final class Device
      * the unit, not of a preset) and the preset name in the header, which only storing a preset writes.
      * An activate follows the last frame, like after a link change in the vendor editor.
      *
+     * Every output is muted first and gets its own mute back last, so no speaker plays with half of its routing,
+     * crossover and limiter written. A write that fails halfway leaves the outputs muted.
+     *
      * @return list<Frame>
      */
     public function allFrames(): array
     {
-        $frames = [];
+        $frames = array_map(static fn (int $k): Frame => Commands::mute(Channel::output($k + 1), true), array_keys($this->outputs));
         foreach ($this->inputs as $ch => $c) {
             array_push(
                 $frames,
@@ -297,7 +323,6 @@ final class Device
                 Commands::channelName($ch, $c->name),
                 Commands::routing($ch, $c->route),
                 Commands::gain($ch, $c->gain),
-                Commands::mute($ch, $c->mute),
                 Commands::phase($ch, $c->phase),
                 Commands::delay($ch, $c->delay),
                 Commands::highPass($ch, $c->hpf->freq, $c->hpf->slope),
@@ -345,6 +370,9 @@ final class Device
         }
         if (null !== $this->delayUnit) {
             $frames[] = Commands::delayUnit($this->delayUnit);
+        }
+        foreach ($this->outputs as $k => $c) {
+            $frames[] = Commands::mute(Channel::output($k + 1), $c->mute);
         }
         $frames[] = Commands::activate();
 

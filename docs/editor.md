@@ -459,7 +459,8 @@ function-page marks from one state comparison. Tests cover each page, counts, re
 
 ## Inspecting preset files
 
-File > Open preset file opens JSON and vendor `.prs` settings in a read-only dialog, even without a bridge.
+File > Open preset file opens JSON files, raw `.bin` dumps of `sdwa5-dsp:dump` and vendor `.prs` settings in a
+read-only dialog, even without a bridge. Versioned states of the rig are in `files/presets/`.
 Choose a section to inspect each input, output, Aux, Aux functions, Sub/Group controls or saved gain riders.
 The file owns its preview data; live events cannot replace it. Missing values show “Not stored in this file”,
 including EQ bypass and delay units absent from `.prs`. A delay with no stored display unit uses milliseconds.
@@ -467,7 +468,7 @@ No imported value is sent or committed to the live store during inspection.
 
 Apply to device is a separate button, enabled only with live state and a connected device. It asks for
 confirmation, then uploads the original bytes through the existing validated upload endpoint and refreshes
-live state. A parse error clears the prior preview and disables Apply. Both endpoints use the same parser and
+live state. The outputs are muted while the settings are written and get the file's mutes at the end. A parse error clears the prior preview and disables Apply. Both endpoints use the same parser and
 command validation. Applying also replaces running gain riders with those saved in the file; a file without
 riders stops them. Test tone and device identity remain outside the existing preset upload operation.
 

@@ -1,0 +1,24 @@
+# Presets
+
+States of the rig's two processors, kept in git. Add the files of a state after every change worth returning to.
+
+| File | Device | Saved with |
+|---|---|---|
+| `<date>-<label>.bin` | 8x8 | `bin/console sdwa5-dsp:dump <file>` |
+| `<date>-<label>.dcx.json` | DCX2496 | `bin/console sdwa5-dsp:dcx state --save=<file>` |
+
+The date is the day of the readback. The table of states below says which files belong together.
+
+## Load a preset
+
+- 8x8: File > Open preset file in the editor shows the settings, Apply to device sends them. A dump holds no groups, so
+  those stay as they are, and so do phantom power and the test tone. Applying it stops the gain riders, mutes
+  every output first and gives each its own mute back at the end. If it fails halfway, the outputs stay muted.
+- DCX2496: `bin/console sdwa5-dsp:dcx restore <file>`.
+
+## States
+
+| 8x8 | DCX2496 | Content |
+|---|---|---|
+| `2026-12-17-named` | `2026-12-17-links` | Krampustek, current: as the row below, with names for every 8x8 channel and the DCX's stereo link A+B and crossover link on; the stereo link copied the ways to the muted DCX outputs 5 and 6 |
+| `2026-12-17-optimal-order` | `2026-12-17-optimal-order` | Krampustek: 8x8 OUT3 SKRAM, OUT4 Flexy, OUT5 left and OUT6 right to the DCX; DCX outputs Left Low, Left Hi, Right Low, Right Hi, links off |

@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.53.0] - 2026-12-17
+
+### Added
+
+- `files/presets/`: versioned states of the 8x8 and the DCX2496, two pairs of 2026-12-17.
+- File > Open preset file, `/api/preset` and `/api/upload` take a raw `.bin` dump of `sdwa5-dsp:dump`.
+- VIM3 environment: `10.42.0.69` is a trusted host.
+
+### Fixed
+
+- Applying a preset file stops the gain riders and mutes every output first, and gives the outputs their own mutes back
+  last, so no speaker plays with half of its routing, crossover and limiter written.
+
 ## [1.52.0] - 2026-12-17
 
 ### Added

@@ -114,7 +114,7 @@ talks to the bridge through the JSON API below. A ddev with another `project_tld
 - Help > Language chooses English, Deutsch or Automatic. A choice is remembered for this browser. Automatic
   uses `SDWA5_DSP_LOCALE=en` or `de` from `.env.local`, then the browser language, then English. The CLI and
   messages returned by the bridge and API stay in English. See [docs/editor.md](docs/editor.md).
-- File > Open preset file inspects a sdwa5-dsp JSON file or vendor `.prs` file without a bridge or connected
+- File > Open preset file inspects a sdwa5-dsp JSON file, a `.bin` dump or a vendor `.prs` file without a bridge or connected
   device. The read-only dialog shows channel settings and Aux, Sub, Group and rider settings independently of
   live state. Apply to device is a separate confirmed action, available when connected. The two inspected `.prs` samples carry no test tone, delay unit or EQ bypass, so those
   stay as they are. The second sample saved with these controls changed is byte-identical to the first.
