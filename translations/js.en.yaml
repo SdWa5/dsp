@@ -366,3 +366,8 @@
 "Reference: played signal": "Reference: played signal"
 "Measuring: keep quiet (%n% capture)": "Measuring: keep quiet (%n% capture)"
 "No measurement running": "No measurement running"
+"Reset %setting% from %before% to %after%?": "Reset %setting% from %before% to %after%?"
+"Test tone on: %tone%": "Test tone on: %tone%"
+"Play pink noise at full gain on every routed output that is not muted? Measured: %outputs%": "Play pink noise at full gain on every routed output that is not muted? Measured: %outputs%"
+"Play noise at %level% dBFS? Outputs: %outputs%": "Play noise at %level% dBFS? Outputs: %outputs%"
+"Play pink noise with the gain changed by %trim% dB? Outputs, with the ones linked to them: %outputs%. The reference output %reference% plays at its own gain.": "Play pink noise with the gain changed by %trim% dB? Outputs, with the ones linked to them: %outputs%. The reference output %reference% plays at its own gain."

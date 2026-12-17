@@ -7,6 +7,8 @@ use App\Bridge\BridgeApi;
 use App\Bridge\BridgeClient;
 use App\Bridge\BridgeException;
 use App\Bridge\HistoryPatch;
+use App\Measurement\FileLock;
+use App\Measurement\Playback;
 use App\Measurement\Response;
 use App\Measurement\TransferFunction;
 use App\Model\Device;
@@ -18,9 +20,11 @@ use Symfony\Component\Filesystem\Filesystem;
  * The tuning steps on a session: take, propose, apply, verify, revert.
  *
  * start() saves the whole state as a preset file (the format of /api/download), so the editor can restore it by
- * hand. Every write goes through the bridge's guarded history op: apply sends the changes of the proposal with
- * the values they were proposed against, so a setting changed since then is refused with a 409 instead of being
- * overwritten. revert() puts every touched path back to its backup value.
+ * hand. Every step that changes the session holds its lock, since a take writes back the session it read at its
+ * start and would lose what the console or another browser applied meanwhile. Every write goes through the
+ * bridge's guarded history op: apply sends the changes of the proposal with the values they were proposed against,
+ * so a setting changed since then is refused with a 409 instead of being overwritten. revert() puts every touched
+ * path back to its backup value.
  */
 final class Tuning
 {
@@ -56,6 +60,7 @@ final class Tuning
      */
     public function start(array $rig, array $groups, array $bands = [3, 2, 2], string $target = 'flat'): Session
     {
+        $lock = $this->lock();
         $old = $this->session();
         if (null !== $old && [] !== $old->touched) {
             throw new BridgeException('The running session changed settings. Revert or discard it first.', 409);
@@ -100,6 +105,7 @@ final class Tuning
      */
     public function discard(): void
     {
+        $lock = $this->lock();
         $session = $this->session();
         if (null !== $session && [] !== $session->touched) {
             throw new BridgeException('The session changed settings. Revert it first.', 409);
@@ -116,6 +122,7 @@ final class Tuning
      */
     public function check(array $expect = [], ?\Closure $progress = null): array
     {
+        $lock = $this->lock();
         $session = $this->require();
         $shots = [];
         foreach (array_unique(array_merge(...array_values($session->groups))) as $ch) {
@@ -144,6 +151,7 @@ final class Tuning
      */
     public function align(string $groupA, string $groupB, ?\Closure $progress = null, int $runs = 1): array
     {
+        $lock = $this->lock();
         if ($runs < 1 || $runs > self::ALIGN_MAX_RUNS) {
             throw new \InvalidArgumentException(\sprintf('Runs must be 1 to %d, got %d.', self::ALIGN_MAX_RUNS, $runs));
         }
@@ -275,6 +283,7 @@ final class Tuning
      */
     public function equalise(string $group, ?\Closure $progress = null): array
     {
+        $lock = $this->lock();
         $session = $this->require();
         $outputs = $session->group($group);
         $set = $this->take($session, 'eq', [self::shot($outputs)], $progress);
@@ -299,6 +308,7 @@ final class Tuning
      */
     public function level(string $groupA, string $groupB, float $offsetDb = 0.0, ?\Closure $progress = null): array
     {
+        $lock = $this->lock();
         $session = $this->require();
         [$a, $b] = [$session->group($groupA), $session->group($groupB)];
         $set = $this->take($session, 'level', [self::shot($a), self::shot($b)], $progress);
@@ -328,6 +338,7 @@ final class Tuning
      */
     public function phase(string $groupA, string $groupB, ?\Closure $progress = null): array
     {
+        $lock = $this->lock();
         $session = $this->require();
         [$a, $b] = [$session->group($groupA), $session->group($groupB)];
         $bands = $session->bandIndices('allpass');
@@ -365,6 +376,7 @@ final class Tuning
      */
     public function system(?\Closure $progress = null): array
     {
+        $lock = $this->lock();
         $session = $this->require();
         $outputs = array_values(array_unique(array_merge(...array_values($session->groups))));
         if ([] === $outputs) {
@@ -413,11 +425,21 @@ final class Tuning
     /**
      * Writes the proposal of $step, reads the device back and returns the values now at the changed paths. A step
      * that is applied is refused until it is proposed again or reverted. A write starts the positions of step 7
-     * anew, see restartPositions().
+     * anew, see restartPositions(). Refused with a 409 while anything measures on the bridge, as is revert().
      *
      * @return array<string, mixed>
      */
     public function apply(string $step): array
+    {
+        $lock = $this->lock();
+
+        return (new Playback($this->primary))->exclusive(fn (): array => $this->applyLocked($step));
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function applyLocked(string $step): array
     {
         $session = $this->require();
         $proposal = $session->step($step)['proposal'] ?? throw new \RuntimeException(\sprintf('Step %s has no proposal.', $step));
@@ -466,6 +488,7 @@ final class Tuning
      */
     public function edit(string $step, array $values): array
     {
+        $lock = $this->lock();
         $session = $this->require();
         $proposal = $session->step($step)['proposal'] ?? throw new \RuntimeException(\sprintf('Step %s has no proposal.', $step));
         if (null !== $session->step($step)['applied']) {
@@ -591,6 +614,7 @@ final class Tuning
      */
     public function verify(string $step, ?\Closure $progress = null): array
     {
+        $lock = $this->lock();
         $session = $this->require();
         $proposal = $session->step($step)['proposal'] ?? throw new \RuntimeException(\sprintf('Step %s has no proposal.', $step));
         $shots = [];
@@ -667,19 +691,23 @@ final class Tuning
     }
 
     /**
-     * Records settings written outside a step, such as by `tune set`, so revert() restores them too.
-     * Without a session it does nothing.
+     * Runs a write outside a step, such as that of `tune set`, under the locks of apply(). The session, if there is
+     * one, records the paths first, so revert() also restores a write that failed halfway.
      *
-     * @param list<string> $paths
+     * @param list<string>     $paths
+     * @param \Closure(): void $write
      */
-    public function touch(array $paths): void
+    public function touch(array $paths, \Closure $write): void
     {
-        $session = $this->session();
-        if (null === $session) {
-            return;
-        }
-        $session->touched = array_values(array_unique([...$session->touched, ...$paths]));
-        $this->save($session);
+        $lock = $this->lock();
+        (new Playback($this->primary))->exclusive(function () use ($paths, $write): void {
+            $session = $this->session();
+            if (null !== $session) {
+                $session->touched = array_values(array_unique([...$session->touched, ...$paths]));
+                $this->save($session);
+            }
+            $write();
+        });
     }
 
     /**
@@ -688,6 +716,16 @@ final class Tuning
      * @return list<array{path: string, before: mixed, after: mixed}>
      */
     public function revert(): array
+    {
+        $lock = $this->lock();
+
+        return (new Playback($this->primary))->exclusive(fn (): array => $this->revertLocked());
+    }
+
+    /**
+     * @return list<array{path: string, before: mixed, after: mixed}>
+     */
+    private function revertLocked(): array
     {
         $session = $this->require();
         if ([] === $session->touched) {
@@ -813,6 +851,26 @@ final class Tuning
         return DspSet::fromRig($this->primary, ($session ?? $this->require())->rig);
     }
 
+    /**
+     * The lock of the session, held until the returned handle goes out of scope at the end of the calling step. A
+     * held lock throws a BridgeException with code 409.
+     *
+     * @return resource
+     */
+    private function lock()
+    {
+        self::directory($this->directory);
+
+        return FileLock::acquire($this->path('session.lock'), 'Another step of this tuning session is running.');
+    }
+
+    private static function directory(string $directory): void
+    {
+        if (!is_dir($directory) && !@mkdir($directory, 0o775, true) && !is_dir($directory)) {
+            throw new \RuntimeException(\sprintf('Cannot create "%s".', $directory));
+        }
+    }
+
     private function require(): Session
     {
         return $this->session() ?? throw new \InvalidArgumentException('No tuning session. Start one first.');
@@ -833,10 +891,7 @@ final class Tuning
      */
     private static function write(string $path, array $data): void
     {
-        $directory = \dirname($path);
-        if (!is_dir($directory) && !@mkdir($directory, 0o775, true) && !is_dir($directory)) {
-            throw new \RuntimeException(\sprintf('Cannot create "%s".', $directory));
-        }
+        self::directory(\dirname($path));
         $temporary = $path.'.tmp';
         if (false === @file_put_contents($temporary, json_encode($data, \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_THROW_ON_ERROR)) || !@rename($temporary, $path)) {
             @unlink($temporary);

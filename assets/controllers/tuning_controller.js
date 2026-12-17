@@ -3,7 +3,7 @@ import { Controller } from '@hotwired/stimulus';
 import { api, getLabels, history } from '../lib/device.js';
 import { drawGrid, Plot, prepare } from '../lib/eq.js';
 import { describeSetting } from '../lib/history.js';
-import { centred, changeRows, editor, emptyLive, foldLive, groupText, liveText, plotSeries, proposeBody, PROPOSE_STEPS, shownChanges, verdict } from '../lib/tuning.js';
+import { centred, changeRows, editor, emptyLive, foldLive, groupText, liveText, noiseQuestion, plotSeries, proposeBody, PROPOSE_STEPS, shownChanges, verdict } from '../lib/tuning.js';
 
 const POLL_MS = 500;
 const SPECTRUM = [['mic', '#ffee58'], ['ref', '#9e9e9e']];
@@ -195,22 +195,36 @@ export default class extends Controller {
         return data;
     }
 
-    /** A call that records: the live panel polls meanwhile, and the history waits. */
+    /**
+     * A call that records, after a question, since a session left open would otherwise play noise on one tap. The
+     * live panel polls meanwhile, and the history waits.
+     */
     async measure(message, path, body) {
+        if (this.busy || !window.confirm(noiseQuestion(this.session))) {
+            return null;
+        }
         this.poller = setInterval(() => this.poll(), POLL_MS);
         history.suspended = true;
         history.history.notify();
         try {
-            return await this.call(message, path, body);
+            return await this.call(message, path, { ...body, session: this.session?.id });
         } finally {
             clearInterval(this.poller);
             history.suspended = false;
             history.history.notify();
+            // A poll still under way may have missed the last events
+            await this.polling;
             await this.poll();
         }
     }
 
-    async poll() {
+    /** Asks for the live events, one request at a time: a slow answer must not pile up requests on the server. */
+    poll() {
+        this.polling ??= this.fetchLive().finally(() => { this.polling = null; });
+        return this.polling;
+    }
+
+    async fetchLive() {
         try {
             const data = await api(`tuning/live?since=${this.view.seq}`, undefined, 'GET');
             this.view = foldLive(this.view, data.events);

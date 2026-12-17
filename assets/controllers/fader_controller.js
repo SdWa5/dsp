@@ -2,12 +2,14 @@ import { t } from '../lib/i18n.js';
 import BoundController from '../lib/bound_controller.js';
 import { getDefaults, getLabels, store } from '../lib/device.js';
 import { compActive } from '../lib/meters.js';
-import { faderDefault, knobHollow, knobMuted, paintRange } from '../lib/range.js';
+import { faderDefault, knobHollow, knobMuted, paintRange, wheelSteps } from '../lib/range.js';
+import { resetQuestion } from '../lib/reset.js';
 import { parse } from '../lib/scale.js';
 
 /**
  * A slider with a value field. Type a value into the field ("-6", "200ms", "1:4"), or double-click the
- * slider to go back to the default value. A gain fader's knob turns red while its gain sits at raw 0, the bottom,
+ * slider to go back to the default value, after a question. The wheel moves the slider only while it has the
+ * focus, so scrolling the page across it writes nothing. A gain fader's knob turns red while its gain sits at raw 0, the bottom,
  * or while the mute named by muted-by is set, the way a gain at raw 0 lights the Mute button. A compressor fader's
  * knob turns red while the compressor named by comp is off (ratio 1:1.0 or threshold +20 dB), a delay fader's while
  * it is at 0. The track keeps its colour.
@@ -34,25 +36,37 @@ export default class extends BoundController {
         this.commit(value);
     }
 
-    /** Mouse wheel moves one step. */
+    /** The mouse wheel moves the focused fader, one step per notch (wheelSteps()). */
     wheel(event) {
-        if (this.inputTarget.disabled) {
+        if (this.inputTarget.disabled || document.activeElement !== this.inputTarget) {
             return;
         }
         event.preventDefault();
-        this.set(Number(this.inputTarget.value) + (event.deltaY < 0 ? 1 : -1));
+        const { steps, rest } = wheelSteps(this.wheelRest ?? 0, event);
+        this.wheelRest = rest;
+        if (0 !== steps) {
+            this.set(Number(this.inputTarget.value) + steps);
+        }
     }
 
+    /** A double-click asks first, since it also comes from two quick taps. */
     reset() {
-        if (this.inputTarget.disabled) return;
-        const value = faderDefault(getDefaults(), this.bindValue, Number(this.inputTarget.min),
-            Number(this.inputTarget.max), this.hasDefaultValue ? this.defaultValue : undefined);
-        if (null !== value) this.set(value);
+        const change = this.inputTarget.disabled ? null : this.resetChange();
+        if (null !== change && window.confirm(resetQuestion(change))) {
+            this.resetToDefault();
+        }
     }
 
-    /** The changed mark resets a fader as its double-click does, with the default the page gives it. */
+    /** The default the page gives the fader, else the factory value. */
+    get resetValue() {
+        return faderDefault(getDefaults(), this.bindValue, Number(this.inputTarget.min),
+            Number(this.inputTarget.max), this.hasDefaultValue ? this.defaultValue : undefined);
+    }
+
+    /** The changed mark resets a fader with the same default as its double-click. */
     resetToDefault() {
-        this.reset();
+        const value = this.resetValue;
+        if (!this.inputTarget.disabled && null !== value) this.set(value);
     }
 
     typed() {

@@ -628,6 +628,12 @@ corrections as the editor shows its values (a delay in samples, or in ms with "m
 marks the edited rows, and "Back to the proposal" restores it. "Apply" writes after a confirmation as one undo step of the
 editor's history, "Measure again" overlays the verify take, and "Revert all changes" writes the backup values.
 
+Every step that changes the session holds the lock `session.lock` in the session's directory, so the console and
+every browser take turns and a second step answers 409. Apply and revert also take the measurement lock, so neither
+writes into a running take. Auto EQ locks its session the same way. The page asks before every take, with the level and
+the outputs, as Auto EQ does, and sends the id of the session it asked about as `session`: a 409 answers when another
+browser replaced that session meanwhile.
+
 While a take records, the measuring request blocks and the page polls `GET /api/tuning/live?since=<n>` every
 0.5 s. The rig appends numbered events to `var/tuning/live.ndjson` (`App\Tuning\Live`): `start`, then about every
 0.5 s a `record` event with the shot, the elapsed time, the mic RMS and an 8192-point Hann FFT of the newest

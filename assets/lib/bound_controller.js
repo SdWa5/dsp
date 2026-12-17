@@ -3,6 +3,7 @@ import { store, send, getDefaults, getLabels } from './device.js';
 import { factoryValue, isChanged } from './defaults.js';
 import { linkedMembers } from './link.js';
 import { format } from './scale.js';
+import { formatChange } from './tuning.js';
 
 /**
  * Base of the widgets that show one state value and write it back.
@@ -51,12 +52,31 @@ export default class extends Controller {
         return 0 < this.sendValue.length && !/(?:^|\.)(?:name|link)$/.test(this.bindValue) && !this.element.classList.contains('is-disabled');
     }
 
+    /** The value resetToDefault() writes, null without a default. */
+    get resetValue() {
+        return factoryValue(getDefaults(), this.bindValue, this.current, this.bitValue ?? -1);
+    }
+
+    /** What resetToDefault() changes, with both values as text for resetQuestion(), null when nothing changes. */
+    resetChange() {
+        const value = this.resetValue;
+        if (null === value || value === this.current) {
+            return null;
+        }
+        return { path: this.bindValue, before: this.valueText(this.current), after: this.valueText(value), bit: this.bitValue ?? -1 };
+    }
+
     /** Writes the factory value through the widget's own write, so linked channels follow. */
     resetToDefault() {
-        const value = factoryValue(getDefaults(), this.bindValue, this.current, this.bitValue ?? -1);
+        const value = this.resetValue;
         if (null !== value && value !== this.current) {
             this.commit(value);
         }
+    }
+
+    /** A value as resetQuestion() shows it. */
+    valueText(value) {
+        return this.fmtValue ? this.text(value) : formatChange(this.bindValue, value, getLabels());
     }
 
     setDisabled(disabled) {

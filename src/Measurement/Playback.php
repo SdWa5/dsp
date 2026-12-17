@@ -23,6 +23,7 @@ use App\Protocol\Frame;
  *
  * An Interrupt set by a signal handler stops a run before the recording starts. The settle and the wait for
  * the writes check it every 0.1 s, and a recording that ends after it is thrown away. The restore ignores it.
+ * A test tone somebody switched off during the recording ends the run the same way, so the next shot stays silent.
  *
  * A lock next to the bridge socket keeps the measurements on one bridge apart: the auto EQ page,
  * sdwa5-dsp:autoeq and sdwa5-dsp:measure.
@@ -75,6 +76,7 @@ final class Playback
                     $recording = $record();
                     // arecord gets the signal too and may end early without an error
                     $this->checkInterrupt('Interrupted during the recording.');
+                    $this->checkTone($tone);
 
                     return $recording;
                 },
@@ -276,18 +278,7 @@ final class Playback
      */
     private function lock()
     {
-        $path = self::lockPath($this->bridge->socketPath());
-        $lock = @fopen($path, 'c');
-        if (false === $lock) {
-            throw new BridgeException(\sprintf('Cannot open the measurement lock %s. Is the bridge running?', $path), 503);
-        }
-        if (!flock($lock, \LOCK_EX | \LOCK_NB)) {
-            fclose($lock);
-
-            throw new BridgeException('Another measurement is running on this bridge.', 409);
-        }
-
-        return $lock;
+        return FileLock::acquire(self::lockPath($this->bridge->socketPath()), 'Another measurement is running on this bridge.');
     }
 
     /**
@@ -331,6 +322,22 @@ final class Playback
     {
         if ($this->interrupt?->triggered()) {
             throw new Interrupted($message);
+        }
+    }
+
+    /**
+     * The editor's Switch off button is the stop of a take that plays too loud. A device that dropped off at the end
+     * of the recording tells nothing, so the recording stays.
+     */
+    private function checkTone(TestTone $tone): void
+    {
+        try {
+            $state = $this->bridge->request('state');
+        } catch (BridgeException) {
+            return;
+        }
+        if (TestTone::ANALOG !== $tone->mode && \is_array($state) && TestTone::ANALOG === ($state['tone_mode'] ?? null)) {
+            throw new Interrupted('The test tone was switched off during the recording, so the measurement stopped.');
         }
     }
 

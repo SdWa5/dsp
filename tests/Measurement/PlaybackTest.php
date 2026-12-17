@@ -193,8 +193,9 @@ final class PlaybackTest extends TestCase
         self::assertSame(['status', 'write', 'status', 'status', 'status'], $seen);
         $log = $bridge->log();
         self::assertSame([Playback::hex(Commands::mute(8, true)), Playback::hex(Commands::testTone(TestTone::PINK, 0))], $log[1]['frames']);
-        self::assertSame(self::restoreFrames(), $log[5]['frames']);
-        self::assertSame('status', $log[6]['op']);
+        self::assertSame('state', $log[5]['op']);
+        self::assertSame(self::restoreFrames(), $log[6]['frames']);
+        self::assertSame('status', $log[7]['op']);
     }
 
     public function testRestoresWhenTheWritesDoNotGetThrough(): void
@@ -261,8 +262,8 @@ final class PlaybackTest extends TestCase
         $result = self::mutingOut8(new Playback($bridge->client()), static fn (): string => 'recorded');
 
         self::assertSame('recorded', $result);
-        self::assertSame(['status', 'write', 'status', 'write', 'status', 'status', 'write', 'status'], $bridge->ops());
-        self::assertSame(self::restoreFrames(), $bridge->log()[6]['frames']);
+        self::assertSame(['status', 'write', 'status', 'state', 'write', 'status', 'status', 'write', 'status'], $bridge->ops());
+        self::assertSame(self::restoreFrames(), $bridge->log()[7]['frames']);
         self::assertFileDoesNotExist(Playback::restoreFile($bridge->socket));
     }
 
@@ -281,8 +282,8 @@ final class PlaybackTest extends TestCase
         self::assertSame(self::restoreFrames(), $saved['frames']);
         self::assertSame($riders, $saved['riders']);
         self::assertFileDoesNotExist($file);
-        self::assertSame(['status', 'unride', 'write', 'status', 'write', 'status', 'ride'], $bridge->ops());
-        self::assertSame(['op' => 'ride', 'channel' => 1, 'settings' => $riders[0]], array_diff_key($bridge->log()[6], ['id' => true]));
+        self::assertSame(['status', 'unride', 'write', 'status', 'state', 'write', 'status', 'ride'], $bridge->ops());
+        self::assertSame(['op' => 'ride', 'channel' => 1, 'settings' => $riders[0]], array_diff_key($bridge->log()[7], ['id' => true]));
     }
 
     public function testRefusesWhileARestoreFileIsThere(): void
@@ -473,5 +474,24 @@ final class PlaybackTest extends TestCase
             flock($lock, \LOCK_UN);
             fclose($lock);
         }
+    }
+
+    /**
+     * The editor's Switch off button stops the take: the recording is dropped and the next shot never plays.
+     */
+    public function testATestToneSwitchedOffByHandStopsTheRun(): void
+    {
+        $client = $this->demo();
+        try {
+            self::mutingOut8(new Playback($client), static function () use ($client): string {
+                $client->request('write', ['frames' => [Playback::hex(Commands::testTone(TestTone::ANALOG, 0))]]);
+
+                return 'take.wav';
+            });
+            self::fail('The run went on.');
+        } catch (Interrupted $e) {
+            self::assertStringContainsString('switched off', $e->getMessage());
+        }
+        self::assertFileDoesNotExist(Playback::restoreFile($client->socketPath()));
     }
 }

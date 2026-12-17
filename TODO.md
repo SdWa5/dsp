@@ -8,31 +8,18 @@ comes before it on 2026-12-12, indoors as well (owner, 2026-12-09). Both run on 
 Review of 2026-12-16 at 1.51.0, read in the code, not run on the rig. The ids (S1, D1 and so on) are those of its report
 `~/.claude/plans/review-sdwa5-dsp-2026-12-16-report.md` on stefan-notebook, which also holds the workarounds.
 
-- (proposal) **Blocker: one stray tap, scroll or double click writes to the device (S1, S4).** On touch a tap within
-  12 px of a changed field's left edge resets it to the factory value without a question
-  (`assets/controllers/changes_controller.js:132`), which switches a limiter or the subs' low-pass off. Every wheel
-  event moves a fader one step, whatever the distance (`assets/controllers/fader_controller.js:43`), so 15 events take
-  a compressor from Limit to 1:1.0. A double click resets a fader (`templates/editor/_widgets.html.twig:30`), a
-  threshold to +20 dB, which is off. To do: ask on touch with the old and the new value, take the wheel only on the
-  focused fader and one step per 100 px, ask on a double click on gain, compressor and PEQ faders. No show lock per
-  browser (owner, 2026-12-17). Until then "Mark changed settings" is off on every phone and scrolling starts beside
-  the faders. ca. 40 Minuten
-- (proposal) **Blocker: undo switches the test tone on again (S2).** `tone_mode` is an undoable setting
-  (`src/Bridge/HistoryPatch.php:62`), so Ctrl+Z after "tone off" plays pink noise on every routed output at show gain.
-  A running tone shows only inside its own dialog, and the measurement state light stays green. To do: leave
-  `tone_mode` and `phantom` out of `EditHistory` (`units()` also feeds the resets) and show a red "Test tone on"
-  banner with Off. Until then Edit > Clear History follows every use of the dialog. ca. 15 Minuten
-- (proposal) **Blocker: Mute waits while a take from the browser runs (S3, with S10 and S11).** Every API request
-  opens the PHP session, and only the event stream releases it early (`src/Controller/EventsController.php:33`).
-  `tuning/check`, `tuning/propose`, `tuning/verify` and `autoeq/record` hold its lock for the whole take, so a Mute
-  from the same browser waits for the end. The wizard polls every 500 ms without waiting for the answer
-  (`assets/controllers/tuning_controller.js:200`) and fills the 16 PHP-FPM workers in about 7 s, then every other
-  device waits too. Check first with the amplifiers off: start Check outputs, tap Mute on another output. To do: a
-  listener after the firewall saves the session for `/api/`, and the poll waits for its answer. In the same change a
-  lock per tuning session, because a take writes its old copy of the session back (`src/Tuning/Tuning.php:754`) and
-  loses the paths that another browser or the console applied meanwhile, and a question with outputs and level before
-  a page plays noise (`assets/controllers/autoeq_controller.js:79`). Until then takes start from the console only, and
-  no session stays open for the show. ca. 1 Stunde 5 Minuten
+- (proposal) **Merge or drop the parked branches of 2026-12-11, after the event.** 18 branches on `origin` were never
+  merged, because 1Password was locked that night: the stack from `feature/tune-compare` (1.50.0) to
+  `feature/crossover-pairs` (1.65.0), each on top of the one before, with the analyzer, the wizard analyzer and the take
+  countdown, and `feature/dcx2496-review-fixes`. Their version numbers collide with `main`, and the top one conflicts
+  in `CHANGELOG.md`, `README.md`, `TODO.md` and `composer.json`. To do: merge the stack in one go with new versions,
+  run the CI and the browser checks, delete the branches. ca. 1 Stunde
+- (proposal) **Left over from the Codex review of 1.52.0.** A logout in one tab during a take in another can be undone,
+  because Symfony's `ContextListener` writes the login back when the take answers. `Tuning::apply()` and `revert()`
+  lock the measurements of DSP 1 only, not those of a second 8x8. The open event streams and the takes share the 16
+  PHP-FPM workers with Mute (`deploy/vim3/php-fpm-sdwa5-dsp.conf:10`), so 15 open editors plus a take leave none. To
+  do: no write-back for API answers, the lock of every DSP in a fixed order, a pool of its own for `/api/events`.
+  ca. 55 Minuten
 - (proposal) **A cut-off take leaves the tone and the solo's mutes on (S5 to S8).** A closed terminal or a dropped
   `ssh -t` sends SIGHUP, which no command handles (`src/Command/MeasureCommand.php:160` and the same line in `tune`,
   `autoeq`, `bench` and `filter-shapes`). After a kill or a board restart only `measure --restore` replays the restore

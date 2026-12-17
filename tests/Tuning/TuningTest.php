@@ -5,6 +5,7 @@ namespace App\Tests\Tuning;
 use App\Bridge\BridgeClient;
 use App\Bridge\BridgeException;
 use App\Bridge\HistoryPatch;
+use App\Measurement\Playback;
 use App\Measurement\RecorderFactory;
 use App\Measurement\Response;
 use App\Tests\Support\BridgeProcess;
@@ -110,6 +111,36 @@ final class TuningTest extends TestCase
         self::assertFalse($state['outputs'][1]['phase']);
         self::assertSame(10, $state['outputs'][1]['hpf']['slope']);
         self::assertSame([], $this->tuning->revert());
+    }
+
+    /**
+     * The console measures while a browser applies: without the lock the take would write back the session it read
+     * at its start, and revert() would miss what was applied.
+     */
+    public function testARunningStepRefusesEveryOther(): void
+    {
+        $this->tuning->start(['rig' => 'laptop', 'seed' => 1], ['low' => [8], 'high' => [9]]);
+        $browser = new Tuning($this->client, $this->directory, new RigFactory(new FakeDuplex(new RecorderFactory())));
+        $refused = 0;
+        $this->tuning->check(progress: static function () use ($browser, &$refused): void {
+            foreach ([static fn () => $browser->apply('align'), static fn () => $browser->revert(), static fn () => $browser->touch(['outputs.0.gain'], self::fail(...)), static fn () => $browser->discard()] as $step) {
+                self::refused($step, 'Another step of this tuning session is running.', 409);
+                ++$refused;
+            }
+        });
+        self::assertGreaterThan(0, $refused);
+
+        // The lock is free again
+        $browser->touch(['outputs.0.gain'], static function (): void {});
+        self::assertSame(['outputs.0.gain'], $this->tuning->session()?->touched);
+    }
+
+    public function testApplyAndRevertWaitForNoOtherMeasurement(): void
+    {
+        $this->tuning->start(['rig' => 'laptop', 'seed' => 1], ['low' => [8], 'high' => [9]]);
+        (new Playback($this->client))->exclusive(function (): void {
+            self::refused(fn () => $this->tuning->revert(), 'Another measurement is running on this bridge.', 409);
+        });
     }
 
     public function testBandVerdictFailsOneBandOffByMoreThanTheLimit(): void

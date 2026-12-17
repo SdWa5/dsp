@@ -273,6 +273,8 @@ regression intercepts every API request and checks 1440 px and 390 px views, hid
 both matrix orientations, every link placement and settings/shortcut synchronization. It also checks
 reloads, panel expansion, per-channel plot choices and storage fallback. Its `check-eq-overview.mjs` helper covers
 combined/separate layouts, canvas-specific hover, empty plots, live EQ changes and layout switches while collapsed.
+`tools/test-gestures.mjs` checks the wheel, the double click, the tap on a changed field and the test tone notice at
+both widths. It logs in with `SDWA5_DSP_TEST_PASSWORD`.
 Provide an installed Playwright module and a running editor. The browser checks in `tools/` open
 `https://sdwa5-dsp.ddev.site`, which is ddev's default domain. Set `SDWA5_DSP_TEST_URL` when the project runs
 under another domain.
@@ -392,6 +394,17 @@ every editable command family and checks routing bits 0, 7 and 8, compound comma
 conflict queues nothing. `node tools/test-history.mjs` runs mocked desktop/mobile checks for the menu, shortcuts,
 native text undo, linked edits, masks, bulk operations, conflicts and display changes.
 
+The test tone and phantom power never enter the history (`NEVER_REPLAYED` in `history.js`): an undo after "tone
+off" would play noise on every routed output at show gain, and phantom power switches with a pop. Resets
+reach neither, since both lack a factory default.
+
+While the device plays its test tone, a red notice with a Switch off button stands in the footer of every page
+(`tone_controller.js`), in every browser and also during a measurement. Switching it off there is the stop of a take:
+the recording runs out in silence and is dropped, the remaining shots do not play and the device is put back.
+
+An undo, a recall or a tuning write blocks the editor until the device has settled, except Mute, that button and the
+history's own buttons (`ALWAYS` in `history_controller.js`).
+
 ## Page change marks
 
 Every function tab shows the number of its settings that differ from `resources/factory_config.bin` as a badge
@@ -420,7 +433,8 @@ but is not resettable. The bulk resets write the store once and send one command
 uses, and `HistoryPatchTest` checks that every factory default but names and links has such a unit. Every reset is
 one history entry, "Reset setting", "Reset channel" or "Reset page". Nothing reacts while the marks are off,
 offline or during a replay. On touch, where nothing hovers, a tap within 12 px of a changed field's left edge
-counts as a click on its bar.
+counts as a click on its bar. It asks first, with the setting, its value and the default (`resetQuestion()`), since
+a scroll starts with a tap as well.
 
 Display Settings > Changed settings holds two switches, kept per browser under `sdwa5-dsp-changed-view` by
 `assets/lib/changeview.js`. "Mark changed settings" covers the bar on a field (`.is-changed`), the triangle on a
@@ -509,7 +523,11 @@ Double-clicking a PEQ, HPF or LPF point toggles its individual Bypass through th
 A global EQ Bypass still overrides PEQ bands. Blank plot space changes nothing; overlapping points choose
 the closest handle, then the one painted last on a tie.
 
-Double-clicking any fader restores its numeric factory default through the existing command path. Explicit
+The wheel moves a fader only while the fader has the focus, one step per 100 px or mouse notch (`wheelSteps()` in
+`assets/lib/range.js`). Over any other fader the page scrolls and nothing is written.
+
+Double-clicking any fader restores its numeric factory default through the existing command path, after a question
+that names both values. Explicit
 widget defaults take precedence, preserving gain unity (raw 280) and delay 0. PEQ frequency, Q and gain
 use the selected band’s factory values; HPF/LPF use the channel’s factory frequency without altering bypass.
 Defaults are clamped to the fader range. Disabled controls and missing defaults send nothing.

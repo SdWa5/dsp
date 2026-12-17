@@ -10,6 +10,7 @@ use App\AutoEq\Session;
 use App\AutoEq\TargetCurve;
 use App\Bridge\BridgeException;
 use App\Measurement\Calibration;
+use App\Measurement\FileLock;
 use App\Measurement\Response as Spectrum;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -56,7 +57,7 @@ final class AutoEqController
     #[Route('/start', methods: ['POST'])]
     public function start(Request $request): JsonResponse
     {
-        return $this->call(function () use ($request): array {
+        return $this->change(function () use ($request): array {
             $body = self::body($request);
             $state = $this->autoEq->state();
             $outputs = array_values(array_unique(array_filter((array) ($body['outputs'] ?? []), 'is_int')));
@@ -76,14 +77,19 @@ final class AutoEqController
 
     /**
      * Records one position with pink noise, {"verify": true} with the bands on. Blocks for the recording, and
-     * answers 409 while another measurement runs on the bridge (see Playback).
+     * answers 409 while another measurement runs on the bridge (see Playback), or when the optional "session" is not
+     * the id of the running session.
      */
     #[Route('/record', methods: ['POST'])]
     public function record(Request $request): JsonResponse
     {
-        return $this->call(function () use ($request): array {
+        return $this->change(function () use ($request): array {
             $session = $this->session();
-            $verify = true === (self::body($request)['verify'] ?? false);
+            $body = self::body($request);
+            if (isset($body['session']) && $body['session'] !== $session->id) {
+                throw new BridgeException('The Auto EQ session was replaced meanwhile. Reload the page.', 409);
+            }
+            $verify = true === ($body['verify'] ?? false);
             set_time_limit($session->seconds + (int) ceil($session->settle) + 60);
             $n = \count($session->recordings) + 1;
             $path = $this->autoEq->path(\sprintf('measure-%s-%d.wav', $session->id, $n));
@@ -100,7 +106,7 @@ final class AutoEqController
     #[Route('/upload', methods: ['POST'])]
     public function upload(Request $request): JsonResponse
     {
-        return $this->call(function () use ($request): array {
+        return $this->change(function () use ($request): array {
             $session = $this->session();
             $content = $request->getContent();
             if ('' === $content || \strlen($content) > self::MAX_UPLOAD) {
@@ -121,7 +127,7 @@ final class AutoEqController
     #[Route('/remove', methods: ['POST'])]
     public function remove(Request $request): JsonResponse
     {
-        return $this->call(function () use ($request): array {
+        return $this->change(function () use ($request): array {
             $session = $this->session();
             $index = self::int(self::body($request), 'index', -1);
             if (!isset($session->recordings[$index])) {
@@ -141,7 +147,7 @@ final class AutoEqController
     #[Route('/calibration', methods: ['POST'])]
     public function calibration(Request $request): JsonResponse
     {
-        return $this->call(function () use ($request): array {
+        return $this->change(function () use ($request): array {
             $session = $this->session();
             if (null !== $session->calibration) {
                 @unlink($session->calibration);
@@ -166,7 +172,7 @@ final class AutoEqController
     #[Route('/fit', methods: ['POST'])]
     public function fit(Request $request): JsonResponse
     {
-        return $this->call(function () use ($request): array {
+        return $this->change(function () use ($request): array {
             $session = $this->session();
             $body = self::body($request);
             $maxQ = self::float($body, 'max_q', 5.0);
@@ -212,7 +218,7 @@ final class AutoEqController
     #[Route('/apply', methods: ['POST'])]
     public function apply(): JsonResponse
     {
-        return $this->call(function (): array {
+        return $this->change(function (): array {
             $session = $this->session();
             $result = $session->fit['result'] ?? null;
             $bands = \is_array($result) ? ($result['bands'] ?? null) : null;
@@ -240,7 +246,7 @@ final class AutoEqController
     #[Route('/revert', methods: ['POST'])]
     public function revert(Request $request): JsonResponse
     {
-        return $this->call(function () use ($request): array {
+        return $this->change(function () use ($request): array {
             $session = $this->autoEq->session();
             $name = self::body($request)['backup'] ?? (null === $session ? '' : basename($session->backup));
             if (!\is_string($name) || !preg_match('/^backup-[\w-]+\.json$/', $name) || null === $path = $this->autoEq->file($name)) {
@@ -262,7 +268,7 @@ final class AutoEqController
     #[Route('/discard', methods: ['POST'])]
     public function discard(): JsonResponse
     {
-        return $this->call(function (): array {
+        return $this->change(function (): array {
             $this->discardFiles();
             $this->autoEq->clearSession();
 
@@ -301,6 +307,21 @@ final class AutoEqController
     private function session(): Session
     {
         return $this->autoEq->session() ?? throw new \InvalidArgumentException('Start an auto EQ session first.');
+    }
+
+    /**
+     * A call that changes the session or the device. It holds the session's lock, since a recording writes back the
+     * session it read at its start. A second one answers 409.
+     *
+     * @param \Closure(): array<string, mixed> $call
+     */
+    private function change(\Closure $call): JsonResponse
+    {
+        return $this->call(function () use ($call): array {
+            $lock = FileLock::acquire($this->autoEq->path('session.lock'), 'Another step of this Auto EQ session is running.');
+
+            return $call();
+        });
     }
 
     /**

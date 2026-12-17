@@ -169,6 +169,9 @@ Every page, the API, the event stream and the uploads need the crew login (Symfo
 and its bcrypt hash in `SDWA5_DSP_PASSWORD_HASH`. A login lasts 30 days per browser (remember-me cookie). Five
 wrong passwords within a minute block that address for a minute. File > Log out ends it.
 
+API requests release the PHP session once the login is read (`SessionReleaseListener`), so a take that runs for a
+minute holds back neither Mute in the same browser nor the PHP-FPM workers.
+
 The API answers `401` without a login, the editor then opens the login form. Writes still need the header
 `X-Sdwa5-Dsp` (`App\EventListener\ApiGuardListener`), which keeps other websites in the same browser from using
 the login.

@@ -203,14 +203,14 @@ talks to the bridge through the JSON API below. A ddev with another `project_tld
   once, and linked channels follow. The triangle of a channel tab resets the channel with its linked channels,
   and the bar of a page tab resets that page on every channel, hidden ones included. Both ask first and say how
   many settings change. Names and link groups are never reset. Every reset is one undo step. On touch a tap on
-  the left edge of a field hits its bar.
+  the left edge of a field hits its bar, and the editor asks before it resets.
 - Hovering a control shows what it does and its unit, in English or German. Every fader, switch and list shows
   the same tooltip on every page and in every dialog. Every section and dialog title says what the section holds,
   and the ones with abbreviations spell them out, for example FBQ, HPF, LPF, PEQ, Sub Control and Group Control.
   The device ID and the connection button in the top bar and every element of the footer have tooltips as well.
 - The store and recall dialogs show which user slots are empty. An empty slot cannot be recalled.
 - A fader value can be typed, with or without its unit ("-6", "2k", "200ms", "1:4"). Double-clicking any fader
-  restores its factory default. Gain keeps its unity override; delay returns to no delay.
+  restores its factory default after a question. The wheel moves a fader only while it has the focus. Gain keeps its unity override; delay returns to no delay.
 - A gain at its lowest step shows as "Muted", because raw 0 mutes the channel although the vendor editor shows
   it as -60 dB. Typing "mute" sets it. -59.5 dB is the lowest gain that passes signal. The channel's Mute button lights up then as well,
   without setting the mute flag. It is outlined in red then, where its own mute fills it.
@@ -251,13 +251,14 @@ talks to the bridge through the JSON API below. A ddev with another `project_tld
   colour, the group's while Channels shows link colours, else the first member's. Pointing at a curve or a switch
   greys out every other curve and switch, except the rest of its link group. With stacked placement the whole
   block of a link group works as its switch.
+- While the device plays its test tone, a red notice in the footer says so on every page and switches it off.
 - The Gain page also carries Sub Control next to the channel strips and Group Control below them, the same
   controls as in their dialogs.
 - Edit > Undo and Redo, or Ctrl/Cmd+Z, Ctrl/Cmd+Shift+Z and Ctrl+Y, step through up to 100 device edits of this
   browser session. A drag, a group selection, a preset recall, an applied preset file or Auto EQ Apply counts as
   one action, and linked members are undone together. Replay restores only the changed fields and bits, so later
   changes elsewhere stay. If a setting changed since, the step is refused and the setting named. Display
-  preferences, navigation and incoming device state are not recorded. A reload, disconnect or target change
+  preferences, navigation, the test tone, phantom power and incoming device state are not recorded. A reload, disconnect or target change
   clears history. See [docs/editor.md](docs/editor.md#undo-and-redo).
 - The Gain page starts and shows the gain riders. A rider on a linked input rides its link group as one, and
   starting, changing or stopping it on any member does so for the whole group. A user preset stores the running

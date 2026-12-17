@@ -3,6 +3,9 @@ import { history as service, on, status, store } from '../lib/device.js';
 import { nativeUndo, describeSetting, historyMessage } from '../lib/history.js';
 import { t } from '../lib/i18n.js';
 
+/** What an undo, a recall or a tuning write must not block: silence, and the history's own buttons. */
+const ALWAYS = '[data-history-target], .toggle--mute, .tone-on';
+
 /** Native text undo stays local. DSP gestures, wheel bursts and keyboard range edits share session history. */
 export default class extends Controller {
     static targets = ['undo', 'redo', 'clear', 'announcement'];
@@ -18,7 +21,7 @@ export default class extends Controller {
             blur: () => { this.pointer = null; service.release('pointer'); service.release('keyboard'); },
         };
         Object.entries(this.handlers).forEach(([name, handler]) => window.addEventListener(name, handler, true));
-        this.block = e => { if (service.locked && !e.target.closest('[data-history-target]')) { e.preventDefault(); e.stopImmediatePropagation(); } };
+        this.block = e => { if (service.locked && !e.target.closest(ALWAYS)) { e.preventDefault(); e.stopImmediatePropagation(); } };
         this.blockedEvents = ['pointerdown', 'click', 'dblclick', 'wheel', 'keydown', 'change', 'input', 'submit'];
         this.blockedEvents.forEach(name => this.element.addEventListener(name, this.block, true));
         this.render();

@@ -95,15 +95,17 @@ final class TuningController
     }
 
     /**
-     * Step 1, {"expect": {"Out1": "low"}}: every output alone, one row per output.
+     * Step 1, {"expect": {"Out1": "low"}}: every output alone, one row per output. Like propose and verify it takes
+     * the optional "session", see own().
      */
     #[Route('/check', methods: ['POST'])]
     public function check(Request $request): JsonResponse
     {
         return $this->call(function () use ($request): array {
             set_time_limit(self::TIME_LIMIT);
+            $body = $this->own($request);
             $expect = [];
-            foreach ((array) (self::body($request)['expect'] ?? []) as $output => $side) {
+            foreach ((array) ($body['expect'] ?? []) as $output => $side) {
                 if (!\is_string($output) || !\in_array($side, ['low', 'high'], true)) {
                     throw new \InvalidArgumentException('"expect" maps outputs such as Out1 to low or high.');
                 }
@@ -136,7 +138,7 @@ final class TuningController
                 throw new \InvalidArgumentException(\sprintf('Unknown step "%s", expected one of %s.', $step, implode(', ', self::STEPS)));
             }
             set_time_limit(self::TIME_LIMIT);
-            $body = self::body($request);
+            $body = $this->own($request);
             $proposal = match ($step) {
                 'eq' => $this->tuning->equalise(self::string($body, 'group', '')),
                 'level' => $this->tuning->level(self::string($body, 'a', ''), self::string($body, 'b', ''), self::float($body, 'offset', 0.0)),
@@ -187,7 +189,7 @@ final class TuningController
         return $this->call(function () use ($request): array {
             set_time_limit(self::TIME_LIMIT);
 
-            return ['verify' => $this->tuning->verify(self::string(self::body($request), 'step', '')), 'session' => $this->tuning->session()?->toArray()];
+            return ['verify' => $this->tuning->verify(self::string($this->own($request), 'step', '')), 'session' => $this->tuning->session()?->toArray()];
         });
     }
 
@@ -240,6 +242,22 @@ final class TuningController
         } catch (\RuntimeException $e) {
             return new JsonResponse(['error' => $e->getMessage()], 500);
         }
+    }
+
+    /**
+     * The body of a request that plays noise. Its optional "session" is the id of the session the page asked about,
+     * and a 409 answers when another browser replaced that one, since outputs and level may differ.
+     *
+     * @return array<mixed>
+     */
+    private function own(Request $request): array
+    {
+        $body = self::body($request);
+        if (isset($body['session']) && $body['session'] !== $this->tuning->session()?->id) {
+            throw new BridgeException('The tuning session was replaced meanwhile. Reload the page.', 409);
+        }
+
+        return $body;
     }
 
     /**

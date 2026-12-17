@@ -26,6 +26,11 @@ export default class extends BoundController {
         return isChanged(state, getDefaults(), this.bindValue, this.bitValue);
     }
 
+    /** A bit of a mask reads as on or off, not as the whole mask. */
+    valueText(value) {
+        return super.valueText(this.bitValue >= 0 ? Boolean(((value ?? 0) >> this.bitValue) & 1) : value);
+    }
+
     render(value) {
         const byGain = '' !== this.mutedByValue && GAIN_MUTED === store.get(this.mutedByValue);
         const own = this.bitValue >= 0 ? Boolean(((value ?? 0) >> this.bitValue) & 1) : Boolean(value);

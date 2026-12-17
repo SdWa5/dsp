@@ -261,6 +261,22 @@ export function groupText(session) {
 }
 
 /**
+ * The question before a take: the session's outputs, and how loud. The device rig lowers the outputs by its trim and
+ * plays the reference output, if it has one, at its own gain (Solo); the laptop rig has a playback level. Both
+ * default to −20 dB in RigFactory.
+ */
+export function noiseQuestion(session) {
+    const rig = session?.rig ?? {};
+    const outputs = groupText(session);
+    if ('device' !== rig.rig) {
+        return t("Play noise at %level% dBFS? Outputs: %outputs%", { level: rig.level ?? -20, outputs });
+    }
+    return t("Play pink noise with the gain changed by %trim% dB? Outputs, with the ones linked to them: %outputs%. The reference output %reference% plays at its own gain.", {
+        trim: rig.trim ?? -20, outputs, reference: rig.reference_output ?? '–',
+    });
+}
+
+/**
  * The third-octave verdict of a verification (Tuning::bandVerdict()), empty without one.
  */
 export function verdict(verify) {

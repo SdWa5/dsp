@@ -4,6 +4,7 @@ namespace App\Tests\Controller;
 
 use App\AutoEq\FittedBand;
 use App\Bridge\BridgeClient;
+use App\Measurement\FileLock;
 use App\Measurement\Playback;
 use App\Protocol\Commands;
 use App\Protocol\Scale;
@@ -211,5 +212,17 @@ final class AutoEqControllerTest extends WebTestCase
 
         $this->browser->request('POST', '/api/autoeq/discard');
         self::assertSame(403, $this->browser->getResponse()->getStatusCode());
+    }
+
+    public function testASecondStepAndAReplacedSessionAreRefused(): void
+    {
+        $session = $this->call('POST', '/api/autoeq/start', ['outputs' => [8], 'bands' => 2])['session'];
+        $lock = FileLock::acquire($this->directory.'/session.lock', 'busy');
+        self::assertStringContainsString('Another step', $this->call('POST', '/api/autoeq/revert', [], 409)['error']);
+        // Reading stays possible
+        self::assertSame($session['id'], $this->call('GET', '/api/autoeq')['session']['id']);
+        fclose($lock);
+
+        self::assertStringContainsString('replaced', $this->call('POST', '/api/autoeq/record', ['session' => 'other'], 409)['error']);
     }
 }

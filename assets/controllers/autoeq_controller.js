@@ -84,8 +84,12 @@ export default class extends Controller {
         await this.recording(true);
     }
 
+    /** Asks first: a session left open would otherwise play noise at full gain on one tap. */
     async recording(verify) {
         const session = this.session;
+        if (this.busy || !window.confirm(t("Play pink noise at full gain on every routed output that is not muted? Measured: %outputs%", { outputs: this.outputNames() }))) {
+            return;
+        }
         let left = Math.ceil(session.settle + session.seconds);
         const what = verify ? t("Verify recording with the bands on") : t("Recording position %position%", { position: this.positions().length + 1 });
         const tick = () => this.say(t("%what%: pink noise is playing, %seconds% s left…", { what, seconds: left }));
@@ -93,7 +97,7 @@ export default class extends Controller {
         this.timer = setInterval(() => { left = Math.max(0, left - 1); tick(); }, 1000);
         let done = false;
         try {
-            done = await this.step(null, 'autoeq/record', verify ? { verify: true } : {});
+            done = await this.step(null, 'autoeq/record', { verify, session: session.id });
         } finally {
             clearInterval(this.timer);
         }

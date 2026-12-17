@@ -6,10 +6,16 @@ const clone = value => value === undefined ? null : structuredClone(value);
 export const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
 export const maskPath = path => /\.(route|select|mask)$/.test(path);
 
+/**
+ * Commands undo and redo never send: the test tone would play on every routed output at show gain, and phantom
+ * power switches with a pop. Both stay editable.
+ */
+const NEVER_REPLAYED = ['testTone', 'phantom'];
+
 /** History owns logical actions, never meter events or browser preferences. */
 export class EditHistory {
     constructor(units = [], limit = 100) {
-        this.paths = [...new Set(units.flatMap(unit => Object.values(unit.args).filter(v => typeof v === 'string' && v.startsWith('@')).map(v => v.slice(1))))];
+        this.paths = [...new Set(units.filter(unit => !NEVER_REPLAYED.includes(unit.command)).flatMap(unit => Object.values(unit.args).filter(v => typeof v === 'string' && v.startsWith('@')).map(v => v.slice(1))))];
         this.limit = limit;
         this.undo = [];
         this.redo = [];

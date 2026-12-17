@@ -85,3 +85,19 @@ test('native undo respects text inputs and contenteditable', () => {
     assert.equal(nativeUndo({closest:() => ({})}),true);
     assert.equal(nativeUndo({closest:() => null}),false);
 });
+
+test('undo never holds the test tone or phantom power', () => {
+    const units = [
+        { command: 'testTone', args: { mode: '@tone_mode', freqIndex: '@tone_freq' } },
+        { command: 'phantom', args: { channel: 0, on: '@inputs.0.phantom' } },
+        { command: 'gain', args: { channel: 0, raw: '@inputs.0.gain' } },
+    ];
+    const h = new EditHistory(units);
+    assert.deepEqual(h.paths, ['inputs.0.gain']);
+    const on = { tone_mode: 1, inputs: [{ gain: 280, phantom: true }] };
+    h.change('tone_mode', 1, 0, on);
+    h.end({ ...on, tone_mode: 0 });
+    h.change('inputs.0.phantom', true, false, on);
+    h.end(on);
+    assert.equal(h.pending.length, 0);
+});
