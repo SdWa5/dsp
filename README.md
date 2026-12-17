@@ -341,13 +341,14 @@ bin/console sdwa5-dsp:measure --restore                             # put the de
 bin/console sdwa5-dsp:filter-shapes out7 -i 5 -r 6                 # measure the PEQ, HPF and LPF shapes against the model
 bin/console sdwa5-dsp:bench                                         # bench checks B0 to B6 of the device rig on loopbacks
 tools/home-rig/take.sh <name> plughw:CARD=PCH,DEV=0 -15 out1 out2 out1,out2   # home rig take into the archive, see tools/home-rig/README.md
+tools/hall/countdown.sh start                                      # 30 s of chimes to leave the hall before a take; end: two chimes after it
 bin/console sdwa5-dsp:tune take out1 out2 --rig=laptop --playback=plughw:CARD=PCH,DEV=0   # home rig, simulated device; warns per shot below 10 dB SNR, exit 1 when no shot reaches 3 dB
 bin/console sdwa5-dsp:tune run out1 out2 --save='dev-{speakers}-{mic}-{seed}' --floor=headset:<take>   # take series over speaker × mic cells, retakes on room noise
 bin/console sdwa5-dsp:tune start --group=low:out1 --group=high:out2  # --dsp=<socket>,<ref input> adds a DSP (dsp2:out1), --dsp=dcx:/dev/ttyUSB0 a DCX2496; then check, gains, eq, level, align, phase, system, edit, apply, verify, revert
 bin/console sdwa5-dsp:dcx state --save=var/dcx/now.json           # DCX2496 over RS-232: search, ping, state, set out2.gain=-3, restore <file>
 bin/console sdwa5-dsp:rig-geometry                                  # home rig geometry, derived values with uncertainty, checks
-bin/console sdwa5-dsp:rig-geometry --page=docs/home-rig.html        # the same values as the table of the Rig geometry tab
-bin/console sdwa5-dsp:session-report tests/fixtures/home-bose tests/fixtures/home-bose-b tests/fixtures/home-laptop-speakers tests/fixtures/home-bose-c tests/fixtures/home-matrix tests/fixtures/home-crossover  # Session plots, including verification
+bin/console sdwa5-dsp:rig-geometry --page=docs/home-rig.html        # the same values as the table of the Home rig tab
+bin/console sdwa5-dsp:session-report tests/fixtures/home-bose tests/fixtures/home-bose-b tests/fixtures/home-laptop-speakers tests/fixtures/home-bose-c tests/fixtures/home-matrix tests/fixtures/home-crossover  # Home sessions, including verification
 bin/console sdwa5-dsp:render-routing                               # routing diagrams of docs/routing/*.yaml as SVG, one per collapse level; needs Graphviz, run before render-docs
 bin/console sdwa5-dsp:render-docs                                  # docs/measurements.md and docs/routing.md as HTML with the tabs; re-run after every edit, a test fails otherwise
 ```

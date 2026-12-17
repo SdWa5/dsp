@@ -829,7 +829,7 @@ box front, and fail beyond twice their combined uncertainty; the command then ex
 depth read 30 cm off on 2026-12-08. Any reading that changes, such as a moved box or the mic readings after
 setup, is updated in the file first, and the derived values are taken from the command, not computed by hand.
 
-[Rig geometry](home-rig.html) draws the rig to scale as a top view and a side view, with the couch, the carpet,
+[Home rig](home-rig.html) draws the rig to scale as a top view and a side view, with the couch, the carpet,
 the mic zone and the readings still missing. It is drawn by hand from the fixture, so it is updated together with
 the fixture, and the command's values take precedence when the two disagree. The mic zone comes from a sweep of
 the first reflection over mic positions on the centre line. Between 70 and 110 cm in front of the box fronts and
@@ -863,7 +863,7 @@ ddev exec bin/sdwa5-dsp tune context --dir=var/tuning --thermal=var/thermal-log.
 
 A take's span ends at its JSON time stamp and lasts as long as its recording, or 60 s for a fixture without it;
 the samples 10 s around it count. All takes from the first home take of 2026-12-08 on, fixtures included, carry
-it. [Session plots](home-sessions.html#context) list each take's fans, peak temperature, load and settings and
+it. [Home sessions](home-sessions.html#context) list each take's fans, peak temperature, load and settings and
 mark a take whose fans ran more than 10 % off the median of that day's takes or that throttled. Takes of the tuning wizard
 get only the thermal part, through `tune context`.
 
@@ -882,7 +882,7 @@ the right box, a high-pass, both LK-24 at frequency index 210 (2520 Hz). Only ar
 play, so only there do their delay and polarity decide whether the sum stays flat. The crossover lies inside the
 1 to 8 kHz the headset mic hears.
 
-The [Fake 2-way chart](home-sessions.html#two-way) on Session plots shows both filters and their flat sum, and
+The [Fake 2-way chart](home-sessions.html#two-way) on Home sessions shows both filters and their flat sum, and
 each filter and the sum as measured: the mean c1-xo take minus the mean a2-full take, with a ±1 SD band. The
 measured sum compares the c1-xo shot with both outputs to the complex mean of the a2-full solo shots; at 2520 Hz
 it reads +0.1 dB against 0.0 in theory. A zoom chart shows the evaluated range 1 to 8 kHz.
@@ -897,7 +897,7 @@ tools/take-fixture.sh tests/fixtures/home-bose var/tuning/a3-cut.json
 ```
 
 The derived JSON of all 17 takes is in `tests/fixtures/home-bose/`, and `HomeBoseTest` checks it.
-[Session plots](home-sessions.html) shows repeatability, the planted cut, arrivals, the fake 2-way filter
+[Home sessions](home-sessions.html) shows repeatability, the planted cut, arrivals, the fake 2-way filter
 responses, align solutions, verification by case, microphone coherence and the SNR per octave of every take
 that stores its lead noise (laptop rig from 1.30.0). Align uses the solution computed
 from all FFT bins when the take was recorded or re-analysed. Groups of three or more takes get a 95 % prediction
@@ -958,7 +958,7 @@ tools/take-fixture.sh tests/fixtures/home-bose var/reanalysed/c1-xo-3.json
 Session B tested `tune align` on the fake 2-way, with planted polarity and delay errors at one mic spot and a
 second spot for the geometry (A4 to A7 of the plan). The takes, the notes and `metadata.json` of both runs are in
 `files/measurements/2026-12-09-home-bose-b/`, the gate takes of run 2 as fixtures in `tests/fixtures/home-bose-b/`
-(`p1-align-*` at R1, `p2-align-*` at R2, each with its `geometry-<prefix>.json`). [Rig geometry](home-rig.html)
+(`p1-align-*` at R1, `p2-align-*` at R2, each with its `geometry-<prefix>.json`). [Home rig](home-rig.html)
 draws the spots.
 
 Run 1 (align 1.19.1, P1 88/90/85 cm to Out1/Out2/height) split the gate into two clusters, +8.6 inverted and 0

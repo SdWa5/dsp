@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.58.0] - 2026-12-17
+
+### Added
+
+- `tools/hall/countdown.sh`: chimes to leave the hall before a take, and two after it.
+
+### Changed
+
+- Tabs Home rig and Home sessions, formerly Rig geometry and Session plots; every page's title and heading match its
+  tab.
+- Hall rig tab: the hall's floor plan is turned like the section across the hall and stands above it at its scale.
+
 ## [1.57.0] - 2026-12-17
 
 ### Added

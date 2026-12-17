@@ -25,7 +25,7 @@ final class AlignSection implements ReportSection
             'align',
             'Align per take',
             'One dot per take: the shift align would give Out2. A mic that can judge alignment puts the dots of a group close together, inside their band.',
-            'What align would do for each crossover take with nothing planted: shift Out2 by S samples (y) so both ways add up best at the crossover, keeping or also inverting its polarity. Inverting and shifting half a period (ca. 10 samples at 2.5 kHz) sound nearly the same, so two dots that far apart in different colours are one answer the mic cannot tell apart. A group of three or more runs gets a band where a further run of the same group lands with 95 % probability; session B\'s mode Q needs it at most ±3 samples wide at R1. p1-align-* stood at R1 and p2-align-* at R2 of session B run 2 (Rig geometry); a2-full, a3-cut and c1-xo are session A.',
+            'What align would do for each crossover take with nothing planted: shift Out2 by S samples (y) so both ways add up best at the crossover, keeping or also inverting its polarity. Inverting and shifting half a period (ca. 10 samples at 2.5 kHz) sound nearly the same, so two dots that far apart in different colours are one answer the mic cannot tell apart. A group of three or more runs gets a band where a further run of the same group lands with 95 % probability; session B\'s mode Q needs it at most ±3 samples wide at R1. p1-align-* stood at R1 and p2-align-* at R2 of session B run 2 (Home rig); a2-full, a3-cut and c1-xo are session A.',
         );
         $names = $points = $refused = $groups = $answers = $missing = [];
         foreach ($takes->named(SessionReport::ALIGN_TAKES) as $name) {
