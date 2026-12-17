@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.52.0] - 2026-12-17
+
+### Added
+
+- Editor: red notice with a Switch off button in the footer while the test tone plays.
+- Editor: the tuning wizard and Auto EQ ask before they play noise, with level and outputs.
+- Tuning and Auto EQ: a session lock, 409 for a second step from the console or another browser; apply and revert take
+  the measurement lock.
+- API: optional `session` in the requests of tuning and Auto EQ that play noise, 409 when that session was replaced.
+- Switching the test tone off during a take stops the take and its remaining shots.
+- `tools/test-gestures.mjs`: browser checks of wheel, double click, touch tap and test tone notice.
+- TODO: the branches parked on 2026-12-11.
+
 ### Changed
 
 - TODO: the event's routing item records the first RS-232 read of the DCX, its output layout and its
@@ -18,6 +31,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Editor: a tap on the bar of a changed field and a double click on a fader ask before the reset, with both values.
+- Editor: the wheel moves only the focused fader, one step per 100 px instead of one per event.
+- Editor: undo and redo leave out the test tone and phantom power.
+- API: requests release the PHP session before the controller runs, so Mute no longer waits for a take of the same
+  browser; the wizard sends one live poll at a time.
+- Editor: Mute and the test tone's Switch off work while an undo, a recall or a tuning write runs.
+- `sdwa5-dsp:tune set` records the paths before the write and holds the locks of apply.
+- Measurement lock: a lock file created by another user works.
 - `docs/hall-rig.html` and TODO: the take command names the reference input in `--channels`.
 
 ## [1.51.0] - 2026-12-16

@@ -677,3 +677,4 @@ login:
     submit: 'Log in'
     hint: 'The crew login is in Vaultwarden, item "SdWa5 DSP editor".'
     logout: 'Log out'
+"Switch off": "Switch off"

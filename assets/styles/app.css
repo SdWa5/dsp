@@ -238,6 +238,8 @@ input[type=text], input[type=number], select { background: var(--field); color: 
     display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 6px 16px;
     background: var(--panel); border-top: 1px solid var(--panel-edge); box-shadow: 0 -2px 6px #0002;
 }
+.tone-on { display: inline-flex; align-items: center; gap: 10px; padding: 4px 6px 4px 14px; border-radius: 14px; background: #c62828; color: #fff; }
+.tone-on[hidden] { display: none; }
 .pill { display: inline-flex; gap: 10px; align-items: center; padding: 4px 16px; border-radius: 14px; background: #3b4a5c; color: #fff; }
 .pill b { color: #c6e7ff; }
 .big {

@@ -6,6 +6,12 @@ export default class extends BoundController {
         this.commit(Number(event.target.value));
     }
 
+    /** The label of the option, else the value as it is. */
+    valueText(value) {
+        const option = this.element.querySelector(`option[value="${value}"], input[type=radio][value="${value}"]`);
+        return (option?.matches('input') ? option.closest('label') : option)?.textContent.trim() || super.valueText(value);
+    }
+
     render(value) {
         const select = this.element.matches('select') ? this.element : null;
         if (select) {

@@ -1,11 +1,22 @@
 // Plans the resets of changed settings to their factory default: a whole channel or a whole function page.
 // Pure, so the editor only applies what these functions return.
 import { changedPaths, pageChanges } from './defaults.js';
+import { describeSetting } from './history.js';
+import { t } from './i18n.js';
 import { linkedMembers } from './link.js';
 import { getPath, setPath } from './store.js';
 
 /** Names are what the user calls a channel and link membership how channels are grouped. A reset keeps both. */
 export const isKept = (path) => /(?:^|\.)(?:name|link)$/.test(path);
+
+/**
+ * The question before one setting goes back to its default, with the old and the new value as the editor shows
+ * them. bit >= 0 names the source of that bit in a routing mask.
+ */
+export function resetQuestion({ path, before, after, bit = -1 }) {
+    const source = bit >= 0 && path.endsWith('.route') ? ` ${bit < 8 ? `In${bit + 1}` : 'Aux'}` : '';
+    return t("Reset %setting% from %before% to %after%?", { setting: describeSetting(path) + source, before, after });
+}
 
 const plan = (defaults, paths) => {
     const writes = paths.filter((path) => !isKept(path)).map((path) => ({ path, value: getPath(defaults, path) }));

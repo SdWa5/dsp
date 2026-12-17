@@ -6,7 +6,9 @@ import { linkedMembers } from '../lib/link.js';
 import { faderDefault, paintRange } from '../lib/range.js';
 import { onPref } from '../lib/prefs.js';
 import { filterLabels, setFilterLabels } from '../lib/displayprefs.js';
+import { resetQuestion } from '../lib/reset.js';
 import { getPath } from '../lib/store.js';
+import { formatChange } from '../lib/tuning.js';
 import { bandBypassed, bandIdle, bandPlotLabels, crossoverPlotLabels, curveRuns, drawFilterLabels, filterIdle, drawGrid, eqView, loadEqView, plotFor, plotHit, prepare, resetEqBands, response, saveEqView, singleFilter, stepFilterType } from '../lib/eq.js';
 import * as S from '../lib/scale.js';
 
@@ -167,13 +169,14 @@ export default class extends Controller {
         this.setBand(this.selected, { [field]: Number(event.target.value) });
     }
 
-    /** Restore only the double-clicked fader from this channel's factory defaults, preserving bypass. */
+    /** Restore only the double-clicked fader from this channel's factory defaults, preserving bypass, after a question. */
     resetFader(event) {
         if (!this.channel || event.target.disabled) return;
         const { field, kind } = event.params;
         const path = `${this.pathValue}.${kind ? kind : `peq.${this.selected}`}.${field}`;
         const value = faderDefault(getDefaults(), path, Number(event.target.min), Number(event.target.max));
-        if (null === value) return;
+        const change = this.change(path, value);
+        if (null === change || !window.confirm(resetQuestion(change))) return;
         if (kind) {
             store.set(path, value);
             this.sendFilter(kind);
@@ -210,6 +213,21 @@ export default class extends Controller {
         });
         send(commands);
         store.notify();
+    }
+
+    /** A value going to path with the old and the new value as text for resetQuestion(), null when nothing changes. */
+    change(path, value) {
+        const before = getPath(store.state, path);
+        return undefined === value || null === value || value === before
+            ? null
+            : { path, before: formatChange(path, before, getLabels()), after: formatChange(path, value, getLabels()) };
+    }
+
+    /** What resetField() changes, null when nothing changes. */
+    resetChange(node) {
+        const path = node.dataset.resetPath;
+        const full = `${this.pathValue}.${path}`;
+        return path && this.channel ? this.change(full, getPath(getDefaults(), full)) : null;
     }
 
     /** Sets one marked field (a band value, a filter value or EQ Bypass) back to its factory value, on linked channels too. */

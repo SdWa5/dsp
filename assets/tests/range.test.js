@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { faderDefault, knobHollow, knobMuted, rangeFill } from '../lib/range.js';
+import { faderDefault, knobHollow, knobMuted, rangeFill, wheelSteps } from '../lib/range.js';
 
 test('the fill runs from 0 at min to 1 at max', () => {
     assert.equal(rangeFill(0, 0, 400), 0);
@@ -64,4 +64,24 @@ test('a gain knob muted by its lowest step alone is hollow', () => {
     assert.equal(knobHollow('gain', 280, false), false);
     assert.equal(knobHollow('percent', 0, false), false);
     assert.equal(knobHollow('delay', 0, false), false);
+});
+
+test('the wheel moves a fader one step per notch, not per event', () => {
+    // A mouse notch in pixels and in Firefox's three lines
+    assert.deepEqual(wheelSteps(0, { deltaY: -100 }), { steps: 1, rest: 0 });
+    assert.equal(wheelSteps(0, { deltaY: 3, deltaMode: 1 }).steps, -1);
+    assert.equal(wheelSteps(0, { deltaY: 250 }).steps, -2);
+    // A touchpad swipe of 15 events moves one step, not fifteen
+    let rest = 0;
+    let moved = 0;
+    for (let i = 0; i < 15; i++) {
+        const turn = wheelSteps(rest, { deltaY: 8, deltaMode: 0 });
+        rest = turn.rest;
+        moved += turn.steps;
+    }
+    assert.equal(moved, -1);
+    // A change of direction drops the distance left over
+    assert.deepEqual(wheelSteps(90, { deltaY: -20 }), { steps: 0, rest: -20 });
+    // Sideways
+    assert.deepEqual(wheelSteps(40, { deltaY: 0 }), { steps: 0, rest: 40 });
 });

@@ -366,3 +366,8 @@
 "Reference: played signal": "Referenz: abgespieltes Signal"
 "Measuring: keep quiet (%n% capture)": "Messung läuft: bitte ruhig sein (%n% Aufnahme)"
 "No measurement running": "Keine Messung"
+"Reset %setting% from %before% to %after%?": "%setting% von %before% auf %after% zurücksetzen?"
+"Test tone on: %tone%": "Testton an: %tone%"
+"Play pink noise at full gain on every routed output that is not muted? Measured: %outputs%": "Rosa Rauschen mit vollem Pegel auf jedem gerouteten, nicht stummen Ausgang abspielen? Gemessen: %outputs%"
+"Play noise at %level% dBFS? Outputs: %outputs%": "Rauschen mit %level% dBFS abspielen? Ausgänge: %outputs%"
+"Play pink noise with the gain changed by %trim% dB? Outputs, with the ones linked to them: %outputs%. The reference output %reference% plays at its own gain.": "Rosa Rauschen mit um %trim% dB verändertem Pegel abspielen? Ausgänge samt den damit verknüpften: %outputs%. Der Referenzausgang %reference% spielt mit seinem eigenen Pegel."

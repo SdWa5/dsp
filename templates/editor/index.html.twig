@@ -147,6 +147,10 @@
         </main>
 
         <footer class="editor__foot">
+            <span class="tone-on" data-controller="tone" data-tone-bind-value="tone_mode" data-tone-send-value="{{ [{command: 'testTone', args: {mode: '@tone_mode', freqIndex: '@tone_freq'}}]|json_encode }}" role="alert" hidden>
+                <b data-tone-target="text"></b>
+                <button type="button" class="big" data-action="tone#off">{{ 'Switch off'|trans }}</button>
+            </span>
             <span class="pill" title="{{ 'editor.tip.foot.number'|trans }}"><b>{{ 'editor.foot.number'|trans }}</b> <span data-editor-target="number">–</span></span>
             <span class="pill" title="{{ 'editor.tip.foot.name'|trans }}"><b>{{ 'editor.foot.name'|trans }}</b> {{ w.value('preset_name') }}</span>
             <button type="button" class="big" data-action="editor#open" data-editor-dialog-param="store" title="{{ 'editor.tip.panel.store'|trans }}">{{ 'editor.foot.store'|trans }}</button>

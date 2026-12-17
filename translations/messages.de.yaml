@@ -676,3 +676,4 @@ login:
     submit: 'Anmelden'
     hint: 'Die Crew-Anmeldung steht in Vaultwarden, Eintrag „SdWa5 DSP editor“.'
     logout: 'Abmelden'
+"Switch off": "Ausschalten"

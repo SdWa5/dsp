@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { channelReset, isKept, pageReset, resetCommands } from '../lib/reset.js';
+import { channelReset, isKept, pageReset, resetCommands, resetQuestion } from '../lib/reset.js';
 
 const channel = (extra = {}) => ({ name: 'In', gain: 280, mute: false, link: 0, gate: { threshold: 0, attack: 0, release: 0 }, ...extra });
 const output = (extra = {}) => ({ name: 'Out', gain: 280, mute: false, link: 0, route: 1, delay: 0, comp: { ratio: 0, threshold: 0 }, ...extra });
@@ -90,4 +90,10 @@ test('an Aux reset covers the Aux alone and keeps its name', () => {
     assert.deepEqual(plan.writes, [{ path: 'aux.gain', value: 280 }, { path: 'aux.select', value: 0 }]);
     assert.equal(plan.kept, 1);
     assert.deepEqual(plan.members, [0]);
+});
+
+test('the question names the setting, its value and the value it goes to', () => {
+    assert.equal(resetQuestion({ path: 'outputs.2.lpf.slope', before: 'LK -24', after: 'Bypass' }), 'Reset Out3 LPF slope from LK -24 to Bypass?');
+    assert.equal(resetQuestion({ path: 'outputs.0.route', before: 'On', after: 'Off', bit: 2 }), 'Reset Out1 Routing In3 from On to Off?');
+    assert.equal(resetQuestion({ path: 'outputs.0.route', before: 'On', after: 'Off', bit: 8 }), 'Reset Out1 Routing Aux from On to Off?');
 });

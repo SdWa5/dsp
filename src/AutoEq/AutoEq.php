@@ -283,7 +283,7 @@ final class AutoEq
     }
 
     /**
-     * Writes the fitted bands into the free owned bands from band 1 up. The other free bands are set flat and
+     * Writes the fitted bands into the free owned bands from band 1 up, refused while a measurement runs. The other free bands are set flat and
      * bypassed; pass and allpass bands stay (kept()).
      *
      * @param array<mixed>     $state
@@ -306,7 +306,7 @@ final class AutoEq
                     : Commands::peq($channel, $n, $fit->gain, $fit->freq, $fit->q, 0, false));
             }
         }
-        $this->write($frames);
+        $this->playback->exclusive(fn () => $this->write($frames));
     }
 
     /**
@@ -325,7 +325,7 @@ final class AutoEq
         }
         $named = \is_array($data['autoeq'] ?? null) ? array_values(array_filter((array) ($data['autoeq']['outputs'] ?? []), 'is_int')) : [];
         $outputs ??= [] !== $named ? $named : range(Channel::output(1), Channel::output(Channel::OUTPUTS));
-        $this->write(self::restoreFrames($data['device'], $outputs, 7));
+        $this->playback->exclusive(fn () => $this->write(self::restoreFrames($data['device'], $outputs, 7)));
 
         return $outputs;
     }

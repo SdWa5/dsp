@@ -3,7 +3,7 @@ import { t } from '../lib/i18n.js';
 import { getDefaults, getUnits, history, send, store } from '../lib/device.js';
 import { getChangeView } from '../lib/changeview.js';
 import { channelId } from '../lib/channels.js';
-import { channelReset, pageReset, resetCommands } from '../lib/reset.js';
+import { channelReset, pageReset, resetCommands, resetQuestion } from '../lib/reset.js';
 
 /** The fields that carry a changed bar (app.css), the fader by its value field. */
 const FIELD = ':is(.toggle, .choice, .radios, .text, .value, input, select, output, button):not(.tab).is-changed, .fader.is-changed';
@@ -12,7 +12,8 @@ const EDGE = 12;
 
 /**
  * Resets changed settings to their factory default by a click on their mark. Over a changed field a small button
- * covers its bar and resets that field through the widget's own write, so linked channels follow. The triangle of a
+ * covers its bar and resets that field through the widget's own write, so linked channels follow. On touch, where
+ * nothing hovers and a scroll starts with a tap, a tap on the bar asks first. The triangle of a
  * channel tab resets the channel and its linked channels, the bar of a page tab resets that page on every channel,
  * both after a confirmation. Names and link membership stay. Every reset is one undo step. Nothing reacts while the
  * marks are switched off, offline or while the history replays.
@@ -31,7 +32,7 @@ export default class extends Controller {
             const field = this.field;
             this.hide();
             if (field && this.active) {
-                this.resetField(field);
+                this.resetField(field, 'touch' === this.pointerType);
             }
         });
         this.element.append(this.mark);
@@ -130,7 +131,7 @@ export default class extends Controller {
         } else if ('touch' === this.pointerType) {
             const field = this.fieldAt(event.target);
             if (field && event.clientX - this.anchor(field).getBoundingClientRect().left <= EDGE) {
-                this.resetField(field);
+                this.resetField(field, true);
                 done = true;
             }
         }
@@ -140,7 +141,12 @@ export default class extends Controller {
         }
     }
 
-    resetField(field) {
+    /** ask: name the old and the new value first. */
+    resetField(field, ask = false) {
+        const change = this.widget(field)?.resetChange() ?? this.peq(field)?.resetChange(field) ?? null;
+        if (null === change || (ask && !window.confirm(resetQuestion(change)))) {
+            return;
+        }
         history.begin('Reset setting');
         const widget = this.widget(field);
         if (widget) {

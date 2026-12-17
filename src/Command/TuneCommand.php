@@ -381,9 +381,10 @@ final class TuneCommand extends Command implements SignalableCommandInterface
         }
         // Builds the frames locally first, so a value out of the device range fails before any write
         HistoryPatch::frames($state, $changes);
-        $bridge->request('history', ['changes' => $changes]);
-        $tuning->touch(array_column($changes, 'path'));
-        Settle::wait($bridge);
+        $tuning->touch(array_column($changes, 'path'), static function () use ($bridge, $changes): void {
+            $bridge->request('history', ['changes' => $changes]);
+            Settle::wait($bridge);
+        });
         $now = $bridge->request('state');
         $io->table(['Setting', 'Before', 'After'], array_map(static fn (array $change): array => [
             $change['path'],

@@ -103,3 +103,10 @@ test('the verify verdict names the worst band, none without one', () => {
     assert.equal(T.verdict({ pass: null, worst: null, limit: 1, bands: [] }), '');
     assert.equal(T.verdict({ max: 0.3 }), '');
 });
+
+test('the question before a take names the level and the outputs', () => {
+    const groups = { low: [8], high: [9, 10] };
+    assert.equal(T.noiseQuestion({ rig: { rig: 'device', trim: -12, reference_output: 'out7' }, groups }),
+        'Play pink noise with the gain changed by -12 dB? Outputs, with the ones linked to them: low = Out1, high = Out2+Out3. The reference output out7 plays at its own gain.');
+    assert.equal(T.noiseQuestion({ rig: { rig: 'laptop' }, groups }), 'Play noise at -20 dBFS? Outputs: low = Out1, high = Out2+Out3');
+});
