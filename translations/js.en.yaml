@@ -366,6 +366,7 @@
 "Take ended. The analyzer goes on %gap% s after the last measurement.": "Take ended. The analyzer goes on %gap% s after the last measurement."
 "input": "input"
 "Reference: played signal": "Reference: played signal"
+"Enter the mic inputs as numbers separated by commas, each once.": "Enter the mic inputs as numbers separated by commas, each once."
 "Measuring: keep quiet (%n% capture)": "Measuring: keep quiet (%n% capture)"
 "No measurement running": "No measurement running"
 "The board did not answer within %n% s. Check the wifi.": "The board did not answer within %n% s. Check the wifi."

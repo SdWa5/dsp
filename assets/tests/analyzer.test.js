@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
-import { Averager, Axes, bandLevel, delayMs, derive, meterReading, takeOptions, ticks } from '../lib/analyzer.js';
+import { Averager, Axes, MicAverager, bandLevel, combine, delayMs, delayParam, derive, meterReading, micChoice, micFrames, parseMics, rowLevels, setMicChoice, takeOptions, ticks } from '../lib/analyzer.js';
 
 const frame = (scale, extra = {}) => ({ freqs: [100, 1000], mic: [scale, scale], ref: [1, 1], re: [-0.5 * 1, -0.5], im: [0, 0], ...extra });
 
@@ -78,10 +78,104 @@ test('meter reading points down when too loud and is OK within tolerance', () =>
     assert.equal(meterReading(-20.5, -20, 1).ok, true);
 });
 
-test('takeOptions lists every mic of every followed take', () => {
+test('takeOptions lists every followed take with known mics, all its mics in one choice', () => {
     const takes = [{ source: '/t/a:1.wav', name: 'a:1', mics: [1, 2] }, { source: '/t/b.wav', name: 'b', mics: [] }];
-    assert.deepEqual(takeOptions(takes, 'in'), [
-        { value: '1:/t/a:1.wav', text: 'a:1 · in 1' },
-        { value: '2:/t/a:1.wav', text: 'a:1 · in 2' },
-    ]);
+    assert.deepEqual(takeOptions(takes, 'in'), [{ value: '/t/a:1.wav', text: 'a:1 · in 1, 2' }]);
+});
+
+// A frame of the multi-mic API: one entry per mic, H of each mic given by its scale against ref 1
+const multi = (scales, extra = {}) => ({
+    freqs: [100, 1000],
+    mics: scales.map((scale, n) => ({ input: n + 1, mic: [scale ** 2, scale ** 2], ref: [1, 1], re: [scale, scale], im: [0, 0], rms: -20, delay: null, polarity: null })),
+    ...extra,
+});
+const near = (actual, expected, delta = 1e-9) => assert.ok(Math.abs(actual - expected) < delta, `${actual} is not ${expected}`);
+
+test('micFrames gives each mic as a single frame with the bands', () => {
+    const entries = micFrames(multi([1, 0.5]));
+    assert.deepEqual(entries.map((entry) => entry.input), [1, 2]);
+    assert.deepEqual(entries[1].freqs, [100, 1000]);
+    assert.deepEqual(derive(entries[1]).mic.map(Math.round), [-6, -6]);
+});
+
+test('combine is the power average: mean |X|² and mean |H|², not the mean of dB', () => {
+    // 0 dB and −20 dB: the power mean is 10·log10((1 + 0.01) / 2) = −2.97 dB, the dB mean would be −10 dB
+    const average = combine(micFrames(multi([1, 0.1])));
+    near(average.mic[0], 10 * Math.log10(1.01 / 2));
+    near(average.magnitude[0], 10 * Math.log10(1.01 / 2));
+    near(average.ref[0], 0);
+    assert.equal(average.phase, null, 'an average has no phase');
+    near(average.power[0], 1.01 / 2);
+});
+
+test('the coherence of the average is the mean of the coherences', () => {
+    const coherent = micFrames(multi([1]))[0];
+    // |Sxy|² = 0.25 against Sxx·Syy = 1: coherence 0.25
+    const noisy = { ...coherent, input: 2, mic: [1, 1], re: [0.5, 0.5] };
+    near(combine([coherent, noisy]).coherence[0], (1 + 0.25) / 2);
+});
+
+test('combine without a reference gives the spectrum alone, and null without mics', () => {
+    const average = combine([{ freqs: [100], mic: [1], ref: null, re: null, im: null }, { freqs: [100], mic: [0.5], ref: null, re: null, im: null }]);
+    near(average.power[0], 0.75);
+    assert.equal(average.magnitude, null);
+    assert.equal(combine([]), null);
+});
+
+test('MicAverager averages every mic in one pass and drops a mic that leaves', () => {
+    const averager = new MicAverager('exp', 0.5);
+    averager.add(multi([1, 0.5, 0.25]));
+    const averages = averager.add(multi([3, 0.5, 0.25]));
+    assert.deepEqual([...averages.keys()], [1, 2, 3]);
+    assert.deepEqual(averages.get(1).mic, [5, 5]);
+    assert.equal(averager.add(multi([1])).size, 1);
+    assert.deepEqual([...averager.mics.keys()], [1]);
+});
+
+test('MicAverager tracks the spread of the average over the chosen mics only', () => {
+    const averager = new MicAverager('fixed', 0.3, 2);
+    averager.add(multi([1, 0.1]), (input) => 1 === input);
+    averager.add(multi([10, 0.001]), (input) => 1 === input);
+    // Mic 1 alone: 0 dB and 20 dB give an SD of sqrt(200) dB
+    near(averager.spread.mic[0], Math.sqrt(200));
+    averager.restartSpread();
+    assert.equal(averager.spread, null);
+    averager.add(multi([1, 1]), () => false);
+    assert.equal(averager.spread, null, 'no mic in the average, no spread');
+    averager.configure({ count: 5 });
+    assert.equal(averager.mics.get(1).count, 5);
+    assert.equal(averager.total.count, 5);
+});
+
+test('rowLevels shows the average of the chosen mics or one mic', () => {
+    const frame = multi([1, 0.1]);
+    near(rowLevels(frame, '')[0], 10 * Math.log10(1.01 / 2));
+    near(rowLevels(frame, '2')[0], -20);
+    near(rowLevels(frame, '', (input) => 2 === input)[0], -20);
+    near(rowLevels(frame, '', () => false)[0], 10 * Math.log10(1.01 / 2), 1e-9);
+    near(rowLevels(frame, '7')[0], 10 * Math.log10(1.01 / 2), 1e-9);
+});
+
+test('parseMics reads a list of inputs and refuses anything else', () => {
+    assert.deepEqual(parseMics('1, 2,3'), [1, 2, 3]);
+    assert.deepEqual(parseMics(' 4 '), [4]);
+    assert.equal(parseMics('1, 1'), null);
+    assert.equal(parseMics('1, x'), null);
+    assert.equal(parseMics(''), null);
+});
+
+test('delayParam lists the removed delays by rising input', () => {
+    assert.equal(delayParam({ 3: 96, 1: 120 }), '1:120,3:96');
+    assert.equal(delayParam({}), '');
+    assert.equal(delayParam([]), '', 'PHP encodes an empty map as a list');
+});
+
+test('mic choices default to shown and in the average and toggle per input', () => {
+    let choices = {};
+    assert.deepEqual(micChoice(choices, 2), { shown: true, average: true });
+    choices = setMicChoice(choices, 2, 'average', false);
+    choices = setMicChoice(choices, 3, 'shown', false);
+    assert.deepEqual(choices, { excluded: [2], hidden: [3] });
+    assert.deepEqual(micChoice(choices, 2), { shown: true, average: false });
+    assert.deepEqual(micChoice(setMicChoice(choices, 2, 'average', true), 2), { shown: true, average: true });
 });

@@ -2,35 +2,48 @@ import { t } from '../lib/i18n.js';
 import { Controller } from '@hotwired/stimulus';
 import { api } from '../lib/device.js';
 import { prepare } from '../lib/eq.js';
-import { Averager, Axes, bandLevel, delayMs, derive, meterReading, takeOptions, ticks } from '../lib/analyzer.js';
+import { readPref, writePref } from '../lib/prefs.js';
+import { Axes, MicAverager, bandLevel, combine, delayMs, delayParam, derive, meterReading, micChoice, parseMics, rowLevels, setMicChoice, takeOptions, ticks } from '../lib/analyzer.js';
 import { Waterfall } from '../lib/spectrogram.js';
 
+// key, curve, colour of a single mic and of the average, plot, line dash of the thin per-mic traces
 const TRACES = [
-    ['mic', 'mic', '#ffee58', 'magnitude'],
-    ['ref', 'ref', '#9e9e9e', 'magnitude'],
-    ['mag', 'magnitude', '#40c4ff', 'magnitude'],
-    ['phase', 'phase', '#ff8a65', 'phase'],
-    ['coh', 'coherence', '#69f0ae', 'phase'],
+    ['mic', 'mic', '#ffee58', 'magnitude', [5, 3]],
+    ['ref', 'ref', '#9e9e9e', 'magnitude', null],
+    ['mag', 'magnitude', '#40c4ff', 'magnitude', []],
+    ['phase', 'phase', '#ff8a65', 'phase', []],
+    ['coh', 'coherence', '#69f0ae', 'phase', [1, 3]],
 ];
+// One colour per mic of a multi-mic capture, apart from the trace colours of the average
+const MIC_COLORS = ['#f48fb1', '#b39ddb', '#80deea', '#ffcc80', '#a5d6a7', '#bcaaa4', '#ef9a9a', '#9fa8da'];
+const MICS_PREF = 'analyzer.mics';
 const WATCH = 2000;
 const GRID_HZ = [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000];
 
 /**
- * The realtime analyzer page. Start runs the capture on the board; then the page polls /api/analyzer/frame,
- * averages the band sums and draws the spectrum, and with a reference the transfer magnitude (on the level axis
- * shifted to 0 dB at the top third), the phase and the coherence. With "Follow measurements" on, an idle page
- * watches /api/analyzer every WATCH ms and shows the analyzer as soon as a take starts it. Below the spectrum the
- * spectrogram draws each new frame's mic spectrum as one row (lib/spectrogram.js).
+ * The realtime analyzer page. Start runs the capture of one or more mics on the board; then the page polls
+ * /api/analyzer/frame, averages the band sums of every mic and draws the spectrum, and with a reference the
+ * transfer magnitude (on the level axis shifted to 0 dB at the top third), the phase and the coherence. With
+ * several mics each mic is a thin trace in its own colour and the power average over the mics chosen for it a bold
+ * one; per mic two toggles, kept in the preferences, choose shown and in the average. The phase has no average.
+ * With "Follow measurements" on, an idle page watches /api/analyzer every WATCH ms and shows the analyzer as soon
+ * as a take starts it. Below the spectrum the spectrogram draws each new frame's average or one mic as one row
+ * (lib/spectrogram.js). While the browser tab is hidden nothing is drawn.
  */
 export default class extends Controller {
-    static targets = ['status', 'follow', 'take', 'capture', 'devices', 'source', 'sourceLabel', 'startButton', 'stopButton', 'delay', 'magnitude', 'spectrogram', 'phase', 'legend', 'view', 'meter', 'meterLevel', 'meterDeviation'];
+    static targets = ['status', 'follow', 'take', 'capture', 'devices', 'source', 'sourceLabel', 'startButton', 'stopButton', 'delay', 'magnitude', 'spectrogram', 'spectrogramMic', 'phase', 'legend', 'mics', 'view', 'meter', 'meterLevel', 'meterDeviation'];
+    static values = { input: String, shown: String, inAverage: String, average: String };
 
     connect() {
-        this.averager = new Averager();
+        this.averager = new MicAverager();
+        this.averages = new Map();
         this.curves = null;
-        this.delaySamples = 0;
+        this.delays = {};
         this.origin = null;
-        this.lastDelay = null;
+        this.frame = null;
+        this.inputs = '';
+        this.choices = readPref(MICS_PREF, {});
+        this.inAverage = (input) => micChoice(this.choices, input).average;
         this.waterfall = new Waterfall(this.spectrogramTarget);
         this.configure();
         this.resize = new ResizeObserver(() => {
@@ -39,8 +52,13 @@ export default class extends Controller {
         });
         this.resize.observe(this.magnitudeTarget);
         this.resize.observe(this.spectrogramTarget);
-        // A hidden browser tab only buffers rows; shown again it redraws them
-        this.shown = () => document.hidden || this.drawSpectrogram();
+        // A hidden browser tab draws nothing and only buffers spectrogram rows; shown again it redraws
+        this.shown = () => {
+            if (!document.hidden) {
+                this.draw();
+                this.drawSpectrogram();
+            }
+        };
         document.addEventListener('visibilitychange', this.shown);
         this.load();
     }
@@ -97,10 +115,15 @@ export default class extends Controller {
     async start(event) {
         event.preventDefault();
         const form = this.captureTarget.elements;
+        const mics = parseMics(form.mics.value);
+        if (null === mics) {
+            this.say(t("Enter the mic inputs as numbers separated by commas, each once."));
+            return;
+        }
         try {
             await api('analyzer/start', {
                 device: form.device.value,
-                mic: Number(form.mic.value),
+                mics,
                 reference: '' === form.reference.value ? null : Number(form.reference.value),
             });
             this.averager.reset();
@@ -120,11 +143,10 @@ export default class extends Controller {
         }
     }
 
+    /** Shows every mic of the chosen take; the toggles choose among them. */
     async selectTake() {
-        const value = this.takeTarget.value;
-        const split = value.indexOf(':');
         try {
-            this.showTakes(await api('analyzer/select', { source: value.slice(split + 1), mic: Number(value.slice(0, split)) }));
+            this.showTakes(await api('analyzer/select', { source: this.takeTarget.value }));
             this.averager.reset();
             this.waterfall.clear();
         } catch (error) {
@@ -138,11 +160,11 @@ export default class extends Controller {
         this.takeTarget.replaceChildren(...options.map((o) => new Option(o.text, o.value)));
         this.takeTarget.hidden = 0 === options.length;
         if (status.selected) {
-            this.takeTarget.value = `${status.selected.mic}:${status.selected.source}`;
+            this.takeTarget.value = status.selected.source;
         }
         if (status.running) {
             const form = this.captureTarget.elements;
-            form.mic.value = status.mic;
+            form.mics.value = (status.mics ?? []).join(', ');
             form.reference.value = status.reference ?? '';
         }
     }
@@ -172,16 +194,36 @@ export default class extends Controller {
         await api('analyzer/stop').catch((error) => this.say(error.message));
     }
 
+    /** Removes each mic's last found delay from it. */
     findDelay() {
-        if (null !== this.lastDelay) {
-            this.delaySamples = this.lastDelay;
+        const found = (this.frame?.mics ?? []).filter((mic) => null !== mic.delay);
+        if (found.length) {
+            this.delays = Object.fromEntries(found.map((mic) => [mic.input, mic.delay]));
             this.averager.reset();
         }
     }
 
     zeroDelay() {
-        this.delaySamples = 0;
+        this.delays = {};
         this.averager.reset();
+    }
+
+    /** One mic's toggle "shown" or "in the average" changed; kept per browser. */
+    toggleMic(event) {
+        const box = event.target;
+        if (!box.dataset.role) {
+            return;
+        }
+        this.choices = setMicChoice(this.choices, Number(box.dataset.input), box.dataset.role, box.checked);
+        writePref(MICS_PREF, this.choices);
+        if ('average' === box.dataset.role) {
+            this.averager.restartSpread();
+        }
+        this.curves = this.derived();
+        if (this.frame) {
+            this.meter();
+        }
+        this.draw();
     }
 
     noop(event) {
@@ -199,8 +241,13 @@ export default class extends Controller {
             traces: new Set(TRACES.map(([key]) => key).filter((key) => f[`trace_${key}`].checked)),
         };
         this.spectrogramTarget.hidden = !f.spectrogram.checked;
+        if (f.spectrogram_mic.value !== this.rowSource) {
+            // Rows of another source would mix in the image
+            this.rowSource = f.spectrogram_mic.value;
+            this.waterfall.clear();
+        }
         this.drawSpectrogram();
-        Object.assign(this.averager, { mode: f.mode.value, alpha: Number(f.alpha.value), count: Number(f.count.value) });
+        this.averager.configure({ mode: f.mode.value, alpha: Number(f.alpha.value), count: Number(f.count.value) });
         if (fft !== this.fft) {
             this.fft = fft;
             this.averager.reset();
@@ -224,7 +271,7 @@ export default class extends Controller {
         }
         const s = this.settings;
         try {
-            const data = await api(`analyzer/frame?size=${s.size}&window=${s.window}&per_octave=${s.perOctave}&delay=${this.delaySamples}&interval=${s.interval / 1000}`, undefined, 'GET');
+            const data = await api(`analyzer/frame?size=${s.size}&window=${s.window}&per_octave=${s.perOctave}&delay=0&delays=${delayParam(this.delays)}&interval=${s.interval / 1000}`, undefined, 'GET');
             const origin = data.frame ? `${data.frame.source}|${data.frame.reference_source}` : this.origin;
             if (origin !== this.origin) {
                 // aplay starts each take at another offset: a delay found before does not apply
@@ -234,16 +281,17 @@ export default class extends Controller {
             if (data.frame?.error) {
                 // A followed take that lacks the analyzer's inputs
                 this.say(data.frame.error);
-            } else if (data.frame && current(data.frame, s, this.delaySamples) && data.frame.seq !== this.seq) {
+            } else if (data.frame?.mics && current(data.frame, s, this.delays) && data.frame.seq !== this.seq) {
                 // The worker computes once per interval for every browser: skip a frame seen before or of older settings
                 this.seq = data.frame.seq;
-                const average = this.averager.add(data.frame);
+                this.frame = data.frame;
+                // One pass over all mics; the toggles and spectrogram choice follow the frame's inputs
+                this.averages = this.averager.add(data.frame, this.inAverage);
+                this.showMics();
                 // The raw frame, not the average: the spectrogram shows how the spectrum moves
-                this.waterfall.add({ freqs: data.frame.freqs, levels: derive(data.frame).mic, seq: data.frame.seq, interval: data.frame.settings?.interval ?? s.interval / 1000 });
-                this.curves = derive(average);
-                this.spread = this.averager.spread;
-                this.meter(average);
-                this.lastDelay = data.frame.delay;
+                this.waterfall.add({ freqs: data.frame.freqs, levels: rowLevels(data.frame, this.rowSource, this.inAverage), seq: data.frame.seq, interval: data.frame.settings?.interval ?? s.interval / 1000 });
+                this.curves = this.derived();
+                this.meter();
                 this.say((data.frame.following ? `${t("Following take")} · ` : '') + this.text(data.frame));
                 this.startButtonTarget.disabled = true;
                 this.draw();
@@ -275,12 +323,17 @@ export default class extends Controller {
     }
 
     text(frame) {
-        const parts = [t("RMS %rms% dBFS", { rms: frame.rms }), t("FFT %ms% ms on the board", { ms: frame.compute_ms })];
-        if (null !== frame.delay) {
-            parts.push(t("Delay found %found% ms, removed %removed% ms, polarity %polarity%", {
-                found: delayMs(frame.delay).toFixed(2),
-                removed: delayMs(this.delaySamples).toFixed(2),
-                polarity: frame.polarity > 0 ? '+' : '−',
+        const several = frame.mics.length > 1;
+        const label = (mic) => (several ? `${this.inputValue} ${mic.input}: ` : '');
+        const parts = [
+            t("RMS %rms% dBFS", { rms: frame.mics.map((mic) => (several ? `${mic.input}: ${mic.rms}` : mic.rms)).join(' / ') }),
+            t("FFT %ms% ms on the board", { ms: frame.compute_ms }),
+        ];
+        for (const mic of frame.mics.filter((entry) => null !== entry.delay)) {
+            parts.push(label(mic) + t("Delay found %found% ms, removed %removed% ms, polarity %polarity%", {
+                found: delayMs(mic.delay).toFixed(2),
+                removed: delayMs(this.delays[mic.input] ?? 0).toFixed(2),
+                polarity: mic.polarity > 0 ? '+' : '−',
             }));
         }
         if ('played' === frame.reference_source) {
@@ -289,10 +342,62 @@ export default class extends Controller {
         return parts.join(' · ');
     }
 
-    /** The level-to-target meter: mic level in its band against the target, while someone turns a gain. */
-    meter(average) {
+    /**
+     * The curves to draw: per mic {input, color, curves, spread} in the frame's order, and the power average over
+     * the mics in it with the SD of the average over frames.
+     */
+    derived() {
+        const mics = [...this.averages].map(([input, sums], index) => ({
+            input, sums, color: MIC_COLORS[index % MIC_COLORS.length], curves: derive(sums), spread: this.averager.micSpread(input),
+        }));
+        return { mics, average: combine(mics.filter((mic) => this.inAverage(mic.input)).map((mic) => mic.sums)), spread: this.averager.spread };
+    }
+
+    /** Builds the per-mic toggles and the spectrogram's mic choice once the frame's inputs change. */
+    showMics() {
+        const inputs = this.frame.mics.map((mic) => mic.input);
+        if (inputs.join(',') === this.inputs) {
+            return;
+        }
+        this.inputs = inputs.join(',');
+        const rows = inputs.map((input, index) => {
+            const row = document.createElement('span');
+            row.className = 'analyzer__mic';
+            row.style.setProperty('--c', MIC_COLORS[index % MIC_COLORS.length]);
+            const name = document.createElement('b');
+            name.textContent = `${this.inputValue} ${input}`;
+            const choice = micChoice(this.choices, input);
+            row.append(name, this.micToggle(input, 'shown', this.shownValue, choice.shown), this.micToggle(input, 'average', this.inAverageValue, choice.average));
+            return row;
+        });
+        this.micsTarget.replaceChildren(...rows);
+        this.micsTarget.hidden = inputs.length < 2;
+        const select = this.spectrogramMicTarget;
+        const chosen = select.value;
+        select.replaceChildren(select.options[0], ...inputs.map((input) => new Option(`${this.inputValue} ${input}`, String(input))));
+        select.value = inputs.map(String).includes(chosen) ? chosen : '';
+        select.closest('label').hidden = inputs.length < 2;
+        if (select.value !== this.rowSource) {
+            this.rowSource = select.value;
+            this.waterfall.clear();
+        }
+    }
+
+    micToggle(input, role, text, checked) {
+        const label = document.createElement('label');
+        const box = document.createElement('input');
+        Object.assign(box, { type: 'checkbox', checked });
+        Object.assign(box.dataset, { input: String(input), role });
+        label.append(box, ` ${text}`);
+        return label;
+    }
+
+    /** The level-to-target meter: the level of the mics in the average (all when none is) in its band against the target. */
+    meter() {
+        const sums = [...this.averages].filter(([input]) => this.inAverage(input)).map(([, average]) => average);
+        const average = combine(sums.length ? sums : [...this.averages.values()]);
         const f = this.meterTarget.elements;
-        const level = bandLevel(average, Number(f.m_low.value), Number(f.m_high.value));
+        const level = null === average ? null : bandLevel({ freqs: average.freqs, mic: average.power }, Number(f.m_low.value), Number(f.m_high.value));
         if (null === level) {
             this.meterLevelTarget.textContent = '–';
             this.meterDeviationTarget.textContent = '';
@@ -316,8 +421,15 @@ export default class extends Controller {
         this.waterfall.render({ fLow: s.fLow, fHigh: s.fHigh, vLow: s.vLow, vHigh: s.vHigh });
     }
 
+    /**
+     * Draws the plots: one mic as before (each trace with its SD band); several mics thin in their colours, one
+     * line style per trace, and the average bold in the trace colours with its SD band. Nothing while hidden.
+     */
     draw() {
         const s = this.settings;
+        if (document.hidden) {
+            return;
+        }
         const magnitude = prepare(this.magnitudeTarget);
         const phase = prepare(this.phaseTarget);
         if (null === magnitude || null === phase) {
@@ -332,56 +444,40 @@ export default class extends Controller {
         for (const view of Object.values(views)) {
             grid(view.canvas.g, view.axes, view.step, view.unit);
         }
+        const c = this.curves;
         const shown = [];
-        for (const [key, field, color, target] of TRACES) {
-            const values = this.curves?.[field];
-            if (!s.traces.has(key) || !values) {
-                continue;
-            }
-            const { g } = views[target].canvas;
-            const axes = views[target].axes;
+        const label = (key) => this.element.querySelector(`input[name="trace_${key}"]`)?.parentElement?.textContent.trim() ?? key;
+        const draw = (field, target, values, style) => {
             const map = { magnitude: (v) => v + transferOffset, coherence: (v) => -180 + 360 * v }[field] ?? ((v) => v);
-            const visible = (f) => f >= s.fLow && f <= s.fHigh;
-            const sd = this.spread?.[field];
-            if (sd) {
-                // Mean ± SD of the averaged frames, shaded behind the trace like the take plots
-                const upper = [];
-                const lower = [];
-                this.curves.freqs.forEach((f, i) => {
-                    if (visible(f)) {
-                        upper.push([axes.x(f), axes.y(map(values[i] + sd[i]))]);
-                        lower.unshift([axes.x(f), axes.y(map(values[i] - sd[i]))]);
-                    }
-                });
-                g.fillStyle = `${color}33`;
-                g.beginPath();
-                [...upper, ...lower].forEach(([x, y], n) => (n ? g.lineTo(x, y) : g.moveTo(x, y)));
-                g.fill();
+            trace(views[target].canvas.g, views[target].axes, c.mics[0].curves.freqs, values, map, { ...style, wrap: 'phase' === field, fLow: s.fLow, fHigh: s.fHigh });
+        };
+        if (c?.mics.length === 1) {
+            const [mic] = c.mics;
+            for (const [key, field, color, target] of TRACES) {
+                if (s.traces.has(key) && mic.curves[field]) {
+                    draw(field, target, mic.curves[field], { color, width: 'phase' === field ? 1 : 2, sd: mic.spread?.[field] });
+                    shown.push([label(key), color]);
+                }
             }
-            g.strokeStyle = color;
-            g.lineWidth = 'phase' === field ? 1 : 2;
-            g.beginPath();
-            let pen = false;
-            this.curves.freqs.forEach((f, i) => {
-                if (!visible(f)) {
-                    return;
+        } else if (c?.mics.length) {
+            for (const mic of c.mics.filter((entry) => micChoice(this.choices, entry.input).shown)) {
+                for (const [key, field, , target, dash] of TRACES) {
+                    if (null !== dash && s.traces.has(key) && mic.curves[field]) {
+                        draw(field, target, mic.curves[field], { color: mic.color, width: 1, dash });
+                    }
                 }
-                const [x, y] = [axes.x(f), axes.y(map(values[i]))];
-                if ('phase' === field) {
-                    // No line across a wrap from +180 to −180
-                    const jump = i > 0 && Math.abs(values[i] - values[i - 1]) > 180;
-                    jump || !pen ? g.moveTo(x, y) : g.lineTo(x, y);
-                } else {
-                    pen ? g.lineTo(x, y) : g.moveTo(x, y);
+                shown.push([`${this.inputValue} ${mic.input}`, mic.color]);
+            }
+            for (const [key, field, color, target] of TRACES) {
+                if (s.traces.has(key) && c.average?.[field]) {
+                    draw(field, target, c.average[field], { color, width: 2.5, sd: c.spread?.[field] });
+                    shown.push([`${this.averageValue}: ${label(key)}`, color]);
                 }
-                pen = true;
-            });
-            g.stroke();
-            shown.push([key, color]);
+            }
         }
-        this.legendTarget.replaceChildren(...shown.map(([key, color]) => {
+        this.legendTarget.replaceChildren(...shown.map(([text, color]) => {
             const item = document.createElement('li');
-            item.textContent = this.element.querySelector(`input[name="trace_${key}"]`)?.parentElement?.textContent.trim() ?? key;
+            item.textContent = text;
             item.style.setProperty('--c', color);
             return item;
         }));
@@ -393,9 +489,48 @@ export default class extends Controller {
     }
 }
 
-function current(frame, s, delay) {
+function current(frame, s, delays) {
     const f = frame.settings;
-    return !f || (f.size === s.size && f.window === s.window && f.per_octave === s.perOctave && f.delay === delay);
+    return !f || (f.size === s.size && f.window === s.window && f.per_octave === s.perOctave && 0 === f.delay && delayParam(f.delays) === delayParam(delays));
+}
+
+/**
+ * One curve over the visible frequencies: the SD band (sd) shaded behind it, a dash pattern, and for the phase
+ * (wrap) no line across a jump from +180 to −180.
+ */
+function trace(g, axes, freqs, values, map, { color, width, dash = [], sd = null, wrap = false, fLow, fHigh }) {
+    const visible = (f) => f >= fLow && f <= fHigh;
+    if (sd) {
+        // Mean ± SD of the averaged frames, shaded behind the trace like the take plots
+        const upper = [];
+        const lower = [];
+        freqs.forEach((f, i) => {
+            if (visible(f)) {
+                upper.push([axes.x(f), axes.y(map(values[i] + sd[i]))]);
+                lower.unshift([axes.x(f), axes.y(map(values[i] - sd[i]))]);
+            }
+        });
+        g.fillStyle = `${color}33`;
+        g.beginPath();
+        [...upper, ...lower].forEach(([x, y], n) => (n ? g.lineTo(x, y) : g.moveTo(x, y)));
+        g.fill();
+    }
+    g.strokeStyle = color;
+    g.lineWidth = width;
+    g.setLineDash(dash);
+    g.beginPath();
+    let pen = false;
+    freqs.forEach((f, i) => {
+        if (!visible(f)) {
+            return;
+        }
+        const [x, y] = [axes.x(f), axes.y(map(values[i]))];
+        const jump = wrap && i > 0 && Math.abs(values[i] - values[i - 1]) > 180;
+        jump || !pen ? g.moveTo(x, y) : g.lineTo(x, y);
+        pen = true;
+    });
+    g.stroke();
+    g.setLineDash([]);
 }
 
 function niceStep(span) {

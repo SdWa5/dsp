@@ -1,9 +1,13 @@
 {#
- # The realtime analyzer: spectrum (RTA) of the mic, and with a reference input the transfer function magnitude,
- # phase and coherence, and below the spectrum the spectrogram of the last 20 s. The capture runs on the board
- # (/api/analyzer), the averaging and the view here.
+ # The realtime analyzer: spectrum (RTA) of one or more mics, and with a reference input the transfer function
+ # magnitude, phase and coherence, each mic as a thin trace and their power average bold, and below the spectrum
+ # the spectrogram of the last 20 s. The capture runs on the board (/api/analyzer), the averaging and the view here.
  #}
-<div class="autoeq analyzer" data-controller="analyzer">
+<div class="autoeq analyzer" data-controller="analyzer"
+     data-analyzer-input-value="{{ 'editor.analyzer.input'|trans }}"
+     data-analyzer-shown-value="{{ 'editor.analyzer.mic_shown'|trans }}"
+     data-analyzer-in-average-value="{{ 'editor.analyzer.mic_average'|trans }}"
+     data-analyzer-average-value="{{ 'editor.analyzer.average'|trans }}">
     <p class="autoeq__status" data-analyzer-target="status" role="status" hidden></p>
 
     <section class="card">
@@ -12,7 +16,7 @@
             <div class="form-grid">
                 <label title="{{ 'editor.analyzer.tip.device'|trans }}">{{ 'editor.analyzer.device'|trans }} <select name="device" data-analyzer-target="devices" data-action="analyzer#loadSources"><option value="default">default</option></select></label>
                 <label title="{{ 'editor.analyzer.tip.source'|trans }}" data-analyzer-target="sourceLabel" hidden>{{ 'editor.analyzer.source'|trans }} <select name="source" data-analyzer-target="source" data-action="analyzer#selectSource"></select></label>
-                <label title="{{ 'editor.analyzer.tip.mic'|trans }}">{{ 'editor.analyzer.mic'|trans }} <input type="number" name="mic" min="1" max="32" value="1" required></label>
+                <label title="{{ 'editor.analyzer.tip.mic'|trans }}">{{ 'editor.analyzer.mic'|trans }} <input type="text" name="mics" value="1" inputmode="numeric" size="8" pattern="\s*\d{1,2}(\s*[,; ]\s*\d{1,2})*\s*" required></label>
                 <label title="{{ 'editor.analyzer.tip.reference'|trans }}">{{ 'editor.analyzer.reference'|trans }} <input type="number" name="reference" min="1" max="32" value="6" placeholder="{{ 'editor.analyzer.reference_hint'|trans }}"></label>
                 <label title="{{ 'editor.analyzer.tip.follow'|trans }}"><input type="checkbox" name="follow" data-analyzer-target="follow" data-action="analyzer#toggleFollow"> {{ 'editor.analyzer.follow'|trans }}</label>
                 <select name="take" title="{{ 'editor.analyzer.tip.take'|trans }}" data-analyzer-target="take" data-action="analyzer#selectTake" hidden></select>
@@ -46,6 +50,7 @@
             <canvas class="analyzer__spectrogram" data-analyzer-target="spectrogram" role="img" aria-label="{{ 'editor.analyzer.spectrogram'|trans }}" title="{{ 'editor.analyzer.tip.spectrogram'|trans }}"></canvas>
             <canvas class="autoeq__plot analyzer__phase" data-analyzer-target="phase"></canvas>
             <ul class="legend" data-analyzer-target="legend"></ul>
+            <div class="analyzer__mics" data-analyzer-target="mics" data-action="change->analyzer#toggleMic" title="{{ 'editor.analyzer.tip.mics'|trans }}" hidden></div>
         </div>
     </section>
 
@@ -66,6 +71,7 @@
                 <label title="{{ 'editor.analyzer.tip.interval'|trans }}">{{ 'editor.analyzer.interval'|trans }} <span class="unit-input"><input type="number" name="interval" min="0.25" max="5" step="0.25" value="0.5">s</span></label>
                 <label title="{{ 'editor.analyzer.tip.freq'|trans }}">{{ 'editor.analyzer.freq'|trans }} <span class="unit-input"><input type="number" name="f_low" min="10" max="20000" value="20">–<input type="number" name="f_high" min="20" max="24000" value="20000">Hz</span></label>
                 <label title="{{ 'editor.analyzer.tip.spectrogram'|trans }}"><input type="checkbox" name="spectrogram" checked> {{ 'editor.analyzer.spectrogram'|trans }}</label>
+                <label title="{{ 'editor.analyzer.tip.spectrogram_mic'|trans }}" hidden>{{ 'editor.analyzer.spectrogram_mic'|trans }} <select name="spectrogram_mic" data-analyzer-target="spectrogramMic"><option value="">{{ 'editor.analyzer.average'|trans }}</option></select></label>
                 <label title="{{ 'editor.analyzer.tip.level'|trans }}">{{ 'editor.analyzer.level'|trans }} <span class="unit-input"><input type="number" name="v_low" min="-200" max="50" value="-100">–<input type="number" name="v_high" min="-150" max="50" value="0">dB</span></label>
             </div>
             <fieldset>

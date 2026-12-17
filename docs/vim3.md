@@ -153,8 +153,22 @@ and the browser averages and draws on canvas.
 The delay search (`DelaySearch`, three FFTs of 32768 on every fourth frame) took 39.2 ms on the x86 desktop in
 ddev (2026-12-10), ca. 200 ms on the VIM3 at 5×, ca. 10 % of one core at 2 frames/s, whatever the FFT size.
 
+Each further mic adds one FFT of the frame size, and once Find delay gave the mics different delays one more for
+its own reference window; the delay search stays one mic per fourth frame. Measured on the x86 desktop in ddev
+(2026-12-18, mean of 12 frames, JIT on, without the search frames; VIM3 at 5×, at 2 frames/s):
+
+| FFT size | 1 mic + reference | 3 mics, one delay | 3 mics, own delays | 3 mics, own delays, VIM3 estimate |
+|---|---|---|---|---|
+| 8192 | 3.6 ms | 7.5 ms | 11.2 ms | ca. 56 ms, ca. 11 % of one core |
+| 32768 | 15.3 ms | 31.6 ms | 48.2 ms | ca. 240 ms, ca. 48 % |
+| 65536 | 36.0 ms | 72.3 ms | 107.7 ms | ca. 540 ms, more than the 0.5 s interval |
+
+At 65536 with three mics the worker then runs slower than the interval and uses one core; frames come every
+ca. 0.55 s instead of 0.5 s. A frame with three mics is ca. 13 to 16 kB of JSON at 1/12 octave against ca. 5 to 6 kB
+for one, so at 2 polls/s a client takes ca. 32 kB/s of the crew wifi.
+
 The VIM3 column is an estimate until the manual test below measures it; the board has six cores. The status line
-of the Analyzer tab shows the measured `compute_ms` of every frame. A 1/12-octave frame is under 8 kB of JSON
+of the Analyzer tab shows the measured `compute_ms` of every frame. A 1/12-octave frame of one mic is under 8 kB of JSON
 (test-checked), so at 2 polls/s a client takes under 16 kB/s of the crew wifi.
 
 There is no Fast or Quality setting. It is added only if the measurement shows lag, xruns or a busy bridge at
