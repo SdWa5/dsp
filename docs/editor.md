@@ -46,7 +46,9 @@ filter controls name their key under `editor.tip.panel` or `editor.tip` directly
 shows `editor.tip.device_id` and the connection button `editor.tip.bar.online`. A tooltip says what the control
 does in one sentence and names the unit where the value has one.
 
-Every fader puts the double-click default hint after its tooltip. A gain fader turns its knob red (`is-muted`)
+On touch a tap on a fader only focuses it and a drag moves it from its value, never to the touch point
+(`assets/lib/fader_tap.js`); mouse and pen keep the native jump to the click. Every fader puts the double-click
+default hint after its tooltip. A gain fader turns its knob red (`is-muted`)
 while its gain sits at raw 0, the bottom, or while the mute named by `options.muted_by` is set, and the mute puts
 "Muted by its Mute button" above its tooltip. A gain at raw 0 without that mute also gets `is-muted-gain`
 (`knobHollow()` in `assets/lib/range.js`), which draws the knob as a red ring. Its Mute button gets `is-gain` in

@@ -2,6 +2,7 @@ import { t } from '../lib/i18n.js';
 import BoundController from '../lib/bound_controller.js';
 import { getDefaults, getLabels, store } from '../lib/device.js';
 import { compActive } from '../lib/meters.js';
+import { endTouch, moveTouch, startTouch } from '../lib/fader_tap.js';
 import { faderDefault, knobHollow, knobMuted, paintRange, wheelSteps } from '../lib/range.js';
 import { resetQuestion } from '../lib/reset.js';
 import { parse } from '../lib/scale.js';
@@ -13,23 +14,97 @@ import { parse } from '../lib/scale.js';
  * or while the mute named by muted-by is set, the way a gain at raw 0 lights the Mute button. A compressor fader's
  * knob turns red while the compressor named by comp is off (ratio 1:1.0 or threshold +20 dB), a delay fader's while
  * it is at 0. The track keeps its colour.
+ *
+ * On touch a tap only focuses the fader and a drag moves it from its value, never to the touch point
+ * (fader_tap.js), so a tap on a phone cannot jump a level. Mouse and pen keep the native range behaviour.
  */
+/** The knob's size in pixels: the track minus it is the distance the knob travels (app.css) */
+const KNOB = 18;
+
 export default class extends BoundController {
     static targets = ['input', 'label'];
     static values = { ...BoundController.values, default: Number, mutedBy: String, comp: String };
 
     connect() {
-        this.inputTarget.addEventListener('pointerdown', () => { this.busy = true; });
+        this.inputTarget.addEventListener('pointerdown', this.down = (event) => this.pointerDown(event));
+        this.inputTarget.addEventListener('pointermove', this.move = (event) => this.pointerMove(event));
+        this.inputTarget.addEventListener('pointerup', this.up = (event) => this.pointerEnd(event));
+        this.inputTarget.addEventListener('pointercancel', this.up);
         window.addEventListener('pointerup', this.release = () => { this.busy = false; });
         super.connect();
     }
 
     disconnect() {
+        this.inputTarget.removeEventListener('pointerdown', this.down);
+        this.inputTarget.removeEventListener('pointermove', this.move);
+        this.inputTarget.removeEventListener('pointerup', this.up);
+        this.inputTarget.removeEventListener('pointercancel', this.up);
         window.removeEventListener('pointerup', this.release);
+        this.gesture = null;
         super.disconnect();
     }
 
-    input() {
+    /** A touch starts a gesture and stops the native jump to the touch point; mouse and pen go on natively. */
+    pointerDown(event) {
+        this.busy = true;
+        if ('touch' === event.pointerType && this.gesture) {
+            // A second finger neither jumps the value nor starts a second gesture
+            event.preventDefault();
+            return;
+        }
+        const gesture = this.inputTarget.disabled ? null : startTouch(event.pointerType, event.clientX, event.clientY, Number(this.inputTarget.value));
+        if (null === gesture) {
+            return;
+        }
+        event.preventDefault();
+        this.gesture = { ...gesture, id: event.pointerId };
+        this.inputTarget.setPointerCapture?.(event.pointerId);
+    }
+
+    /** A drag past the tap slop moves the value along the fader, scaled by the knob's travel. */
+    pointerMove(event) {
+        if (!this.gesture || event.pointerId !== this.gesture.id) {
+            return;
+        }
+        event.preventDefault();
+        const rect = this.inputTarget.getBoundingClientRect();
+        const vertical = rect.height > rect.width;
+        const track = {
+            travel: (vertical ? rect.height : rect.width) - KNOB,
+            min: Number(this.inputTarget.min),
+            max: Number(this.inputTarget.max),
+            vertical,
+        };
+        const next = { ...moveTouch(this.gesture, event.clientX, event.clientY, track), id: this.gesture.id };
+        const changed = next.value !== this.gesture.value;
+        this.gesture = next;
+        if (changed) {
+            this.set(next.value);
+        }
+    }
+
+    /** Lifting or losing the finger ends the gesture: a tap focuses the fader and keeps its value. */
+    pointerEnd(event) {
+        if (!this.gesture || event.pointerId !== this.gesture.id) {
+            return;
+        }
+        const { tap, value } = endTouch(this.gesture);
+        this.gesture = null;
+        this.busy = false;
+        if (tap && Number(this.inputTarget.value) !== value) {
+            this.inputTarget.value = value;
+            this.paint();
+        }
+        this.inputTarget.focus({ preventScroll: true });
+    }
+
+    /** A native input event; set() calls it without one. During a touch the native value is put back. */
+    input(event) {
+        if (event && this.gesture) {
+            this.inputTarget.value = this.gesture.value;
+            this.paint();
+            return;
+        }
         const value = Number(this.inputTarget.value);
         this.labelTarget.value = this.text(value);
         this.paint();
