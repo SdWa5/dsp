@@ -24,6 +24,7 @@ async function open(width) {
 
     let remote = null;
     let cutOff = null;
+    let stalled = false;
     await page.route('**/api/**', async (route) => {
         const name = new URL(route.request().url()).pathname.replace('/api/', '');
         let result = {};
@@ -38,6 +39,8 @@ async function open(width) {
         } else if ('measuring/restore' === name) {
             cutOff = null;
             result = { restored: true };
+        } else if ('write' === name && stalled) {
+            return; // the wifi hangs: no answer at all
         } else if ('write' === name) {
             commands.push(...route.request().postDataJSON().commands);
             // What the editor wrote is what the device now holds
@@ -65,6 +68,8 @@ async function open(width) {
                     this.dispatchEvent(new MessageEvent('status', { data: JSON.stringify({ connected: true, bridge: true, target: 'mock', riders: [], queued: 0, resync: null }) }));
                     this.dispatchEvent(new MessageEvent('state', { data: JSON.stringify(state) }));
                     window.baseline = state;
+                    // The meters are the stream's sign of life
+                    setInterval(() => this.dispatchEvent(new MessageEvent('meters', { data: JSON.stringify({ levels: Array(16).fill(-90) }) })), 500);
                 }, 30);
             }
 
@@ -86,6 +91,7 @@ async function open(width) {
         page, commands, errors, dialogs,
         answer: (yes) => { accept = yes; },
         cutOff: (time) => { cutOff = time; },
+        stall: (on) => { stalled = on; },
         show: (name) => page.locator(`button[role=tab][data-page=${name}]`).click(),
         value: (path) => page.evaluate((p) => window.testDevice.store.get(p), path),
         /** Waits until the queue and the history are through, then returns and forgets what was sent. */
@@ -100,7 +106,7 @@ async function open(width) {
 
 try {
     for (const width of [1440, 390]) {
-        const { page, errors, dialogs, answer, cutOff, show, value, sent } = await open(width);
+        const { page, errors, dialogs, answer, cutOff, stall, show, value, sent } = await open(width);
         await show('comp');
         const fader = page.locator('section[data-page=comp] [data-fader-bind-value="outputs.0.comp.ratio"]');
         const slider = fader.locator('input[type=range]');
@@ -197,6 +203,21 @@ try {
         await page.evaluate(() => { window.testDevice.history.locked = false; });
         assert.deepEqual((await sent()).map((command) => [command.command, command.args.channel, command.args.on]), [['mute', 9, true]]);
 
+        // On a stalled wifi a mute says that it has not arrived, then springs back, and the next one goes through
+        stall(true);
+        const mute = strip('outputs.2.mute');
+        const message = page.locator('[data-editor-target=error]');
+        await mute.click();
+        assert.equal(await value('outputs.2.mute'), true);
+        await page.waitForTimeout(2500);
+        assert.equal(await message.textContent(), 'The board has not confirmed the last change yet.');
+        await page.waitForFunction(() => false === window.testDevice.store.get('outputs.2.mute'), null, { timeout: 6000 });
+        assert.equal(await message.textContent(), 'The board did not answer within 6 s. Check the wifi.');
+        stall(false);
+        await sent();
+        await mute.click();
+        assert.deepEqual((await sent()).map((command) => [command.command, command.args.channel, command.args.on]), [['mute', 10, true]]);
+
         // A measurement that was cut off shows a notice, whose button puts the device back
         const notice = page.locator('.tone-on[data-controller=restore]');
         assert.equal(await notice.isVisible(), false);
@@ -216,7 +237,7 @@ try {
         assert.equal(await notice.isVisible(), false, 'the next poll keeps it hidden');
 
         assert.deepEqual(errors, []);
-        console.log(`${width} px: wheel, double click, tap, test tone and restore notice ok`);
+        console.log(`${width} px: wheel, double click, tap, test tone, stalled wifi and restore notice ok`);
         await page.close();
     }
 } finally {

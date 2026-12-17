@@ -10,6 +10,7 @@ use App\Measurement\Levels;
 use App\Measurement\Playback;
 use App\Measurement\RecorderFactory;
 use App\Measurement\Solo;
+use App\Measurement\TakeFile;
 use App\Measurement\TestTone;
 use App\Measurement\TransferFunction;
 use App\Measurement\WavReader;
@@ -65,40 +66,48 @@ final class DeviceRig implements Rig
             throw new \RuntimeException(\sprintf('Cannot create "%s".', $this->directory));
         }
         $function = new TransferFunction();
-        $transfers = $levels = $warnings = [];
+        $transfers = $levels = $warnings = $states = [];
         $files = ['json' => $json];
         foreach ($shots as $k => $shot) {
             [$bridge, $outputs, $referenceInput, $referenceOutput] = $this->dsp($shot);
-            Settle::wait($bridge);
-            $state = $bridge->request('state');
-            if (!\is_array($state)) {
-                throw new BridgeException('The bridge sent no device state.', 409);
-            }
-            $solo = Solo::plan($state, $outputs, $this->trim, $referenceOutput);
-            $warnings = [...$warnings, ...$solo->warnings];
             $mic = $this->micMap[$shot->outputs[0]] ?? $this->micChannel;
             $wav = $this->directory.\sprintf('/%s-%d.wav', $name, $k + 1);
             $files['recording-'.($k + 1)] = $wav;
-            $recorder = $this->recorders->create($this->captureDevice, max($mic, $referenceInput), [$mic], $referenceInput);
-            $progress(\sprintf('Playing %s, recording input %d against input %d…', $shot->label, $mic, $referenceInput));
-            (new Playback($bridge, interrupt: $this->interrupt))->run(
-                $solo->setup,
-                TestTone::parse('pink', $solo->original->freq),
-                $solo->original,
-                $solo->restore,
-                $this->settle,
-                function () use ($recorder, $wav, $live, $mic, $shot, $k, $referenceInput): string {
-                    $process = $recorder->start($this->seconds, $wav);
-                    $started = microtime(true);
-                    while ($process->isRunning()) {
-                        $live?->tick($wav, $mic, $referenceInput, $shot->label, $k, microtime(true) - $started, $this->seconds);
-                        usleep(100_000);
-                    }
-                    $recorder->check($process);
+            $playback = new Playback($bridge, interrupt: $this->interrupt);
+            // The state to restore is read under the lock, so it never holds the mutes of another take
+            $state = $playback->exclusive(function () use ($bridge, $playback, $outputs, $referenceInput, $referenceOutput, $mic, $wav, $json, $live, $shot, $k, $progress, &$warnings): array {
+                self::claim($json, $wav);
+                Settle::wait($bridge);
+                $state = $bridge->request('state');
+                if (!\is_array($state)) {
+                    throw new BridgeException('The bridge sent no device state.', 409);
+                }
+                $solo = Solo::plan($state, $outputs, $this->trim, $referenceOutput);
+                $warnings = [...$warnings, ...$solo->warnings];
+                $recorder = $this->recorders->create($this->captureDevice, max($mic, $referenceInput), [$mic], $referenceInput);
+                $progress(\sprintf('Playing %s, recording input %d against input %d…', $shot->label, $mic, $referenceInput));
+                $playback->run(
+                    $solo->setup,
+                    TestTone::parse('pink', $solo->original->freq),
+                    $solo->original,
+                    $solo->restore,
+                    $this->settle,
+                    function () use ($recorder, $wav, $live, $mic, $shot, $k, $referenceInput): string {
+                        $process = $recorder->start($this->seconds, $wav);
+                        $started = microtime(true);
+                        while ($process->isRunning()) {
+                            $live?->tick($wav, $mic, $referenceInput, $shot->label, $k, microtime(true) - $started, $this->seconds);
+                            usleep(100_000);
+                        }
+                        $recorder->check($process);
 
-                    return $wav;
-                },
-            );
+                        return $wav;
+                    },
+                );
+
+                return $state;
+            });
+            $states[$shot->label] = $state;
             $recording = WavReader::read($wav, $mic);
             $skip = (int) round($recording['rate'] * self::SKIP);
             $measured = \array_slice($recording['samples'], $skip);
@@ -111,7 +120,7 @@ final class DeviceRig implements Rig
             $live?->shot($shot->label, $k, $transfer);
         }
         $set = new TakeSet($shots, $transfers, $levels, array_values(array_unique($warnings)), $files);
-        file_put_contents($json, json_encode($this->describe() + ['time' => date(\DATE_ATOM)] + $set->toArray(), \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_THROW_ON_ERROR));
+        file_put_contents($json, json_encode($this->describe() + ['time' => date(\DATE_ATOM), 'states' => $states] + $set->toArray(), \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_THROW_ON_ERROR));
 
         return $set;
     }
@@ -132,6 +141,17 @@ final class DeviceRig implements Rig
             static fn (array $reference): array => ['reference_input' => $reference[0], 'reference_output' => Channel::name($reference[1])],
             array_values($this->references),
         )]);
+    }
+
+    /**
+     * Under the measurement lock: refuses a name another take has finished meanwhile and keeps what a failed one left.
+     */
+    private static function claim(string $json, string $wav): void
+    {
+        if (file_exists($json)) {
+            throw new \RuntimeException(\sprintf('%s exists already. Choose another name.', $json));
+        }
+        TakeFile::setAside($wav, 'failed');
     }
 
     /**

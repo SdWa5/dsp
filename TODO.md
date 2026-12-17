@@ -293,16 +293,11 @@ also postponed. Any additional form proven to need a connection belongs here.
 
 ## Editor
 
-- (proposal) **Mute gets through at any time (review of 2026-12-16, S14, S15).** During an undo, recall, copy or link
-  the editor blocks its controls (`assets/controllers/history_controller.js:21`), up to 30 s per wait
-  (`assets/lib/historyservice.js:49`). API calls have no timeout (`assets/lib/device.js:60`,
-  `assets/lib/queue.js:48`), so on a stalled wifi later writes wait behind the open one, while Mute shows muted. To
-  do: exempt Mute from the block, `AbortSignal.timeout()`, a visible "not sent yet", a watchdog on the event stream.
-  ca. 45 Minuten
-- (proposal) **A preset upload mutes first and unmutes last (review of 2026-12-16, S16).** `Device::allFrames()` sends
-  an output's mute before its filters, limiter and PEQ (`src/Model/Device.php:300`), so a muted output opens for a
-  moment without them. ca. 15 Minuten
-
+- (proposal) **Mute first, and shown as pending until the device has it (Codex review of 1.57.0).** A mute shows as set
+  when it is pressed, and the bridge reports it before the device has acknowledged it (`src/Bridge/Bridge.php`,
+  `write()`). It also waits behind ordinary writes and a preset upload in both queues (`assets/lib/queue.js`,
+  `src/Bridge/WriteQueue.php`). To do: mute-on goes to the front of both, an older queued unmute cannot follow it, and
+  the button shows pending until the acknowledgement. ca. 45 Minuten
 - (proposal) **A tap on a fader only selects it (owner, 2026-12-12 at MARK), maybe only in the phone UI (owner,
   2026-12-16).** Today a tap or a click on the track jumps the value to that point, the native
   `<input type="range">` behaviour; `assets/controllers/fader_controller.js` treats touch and mouse alike. On touch
@@ -458,18 +453,15 @@ also postponed. Any additional form proven to need a connection belongs here.
 
 ## Automation
 
-- (proposal) **`measure` takes the reference by itself and reads the state under the lock (review of 2026-12-16, M1,
-  S13).** `--channels=1,2,3 --reference=6` is refused, because the reference has to be in `--channels` as well
-  (`src/Command/MeasureCommand.php:106`). `measure`, `filter-shapes` and the device rig read the state before they
-  hold the measurement lock (`MeasureCommand.php:252`, `src/Command/FilterShapesCommand.php:123`,
-  `src/Tuning/DeviceRig.php:73`), so a take started in the ms in which another one ends would "restore" its solo and
-  its tone. To do: add the reference to the channels, read the state inside `Playback::exclusive()`. ca. 20 Minuten
-- (proposal) **Keep every recording and the settings it ran with (review of 2026-12-16, M2, M3, M6).** A retry writes
-  over the WAV files of the failed take (`src/Tuning/DeviceRig.php:80`), Auto EQ deletes its recordings on a new
-  session, Remove and End session (`src/Controller/AutoEqController.php:294`), and `filter-shapes` writes every case
-  into one file and deletes it (`src/Command/FilterShapesCommand.php:156`). A take stores no device settings, although
-  `docs/automation.md` says so (`DeviceRig.php:111`). To do: a new number per attempt, dropped files marked instead of
-  deleted, the played outputs' settings in the JSON of the wizard and of `measure`. ca. 35 Minuten
+- (proposal) **Kept recordings need room (Codex review of 1.57.0).** Nothing deletes a recording any more, and 60 s of 32
+  channels take ca. 369 MB. To do: refuse a take without free space for it and the restore file, name the size of
+  `var/` in the editor, check the writes of the take JSON. ca. 20 Minuten
+- (proposal) **`measure` takes the reference by itself, reads the state under the lock and stores it (review of
+  2026-12-16, M1, S13, M3).** `--channels=1,2,3 --reference=6` is refused, because the reference has to be in
+  `--channels` as well. `measure` reads the state before it holds the measurement lock, so a take started
+  in the ms in which another one ends would "restore" its solo and its tone. The JSON of `measure` lacks the device
+  settings. To do: add the reference to the channels, read the state inside `Playback::exclusive()`, which a `run()`
+  inside shares, and put it into the JSON. ca. 20 Minuten
 - (proposal) **Calibration files with decimal commas (review of 2026-12-16, M11).** The line `31,5 0,8` is read as +5
   dB at 31 Hz without an error (`src/Measurement/Calibration.php:25`). Refuse or convert them. ca. 10 Minuten
 - (proposal) **Left over from the Codex review of 1.54.0.** With three DSPs, a refusal by the last one rolls an earlier

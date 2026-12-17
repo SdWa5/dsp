@@ -32,6 +32,8 @@ final class Playback
 {
     private const SLICE = 0.1;
 
+    private bool $locked = false;
+
     public function __construct(
         private readonly BridgeClient $bridge,
         private readonly float $drainTimeout = 15.0,
@@ -143,7 +145,8 @@ final class Playback
 
     /**
      * Runs $work under the measurement lock of the bridge, so that no other measurement, auto EQ recording or
-     * tuning take runs at the same time. A held lock throws a BridgeException with code 409.
+     * tuning take runs at the same time. A held lock throws a BridgeException with code 409, except inside $work of
+     * the same object, so that a take can read the state it restores later under the lock of its run().
      *
      * @template T
      *
@@ -153,10 +156,15 @@ final class Playback
      */
     public function exclusive(\Closure $work): mixed
     {
+        if ($this->locked) {
+            return $work();
+        }
         $lock = $this->lock();
+        $this->locked = true;
         try {
             return $work();
         } finally {
+            $this->locked = false;
             flock($lock, \LOCK_UN);
             fclose($lock);
         }

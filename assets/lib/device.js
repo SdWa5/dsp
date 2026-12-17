@@ -3,6 +3,8 @@
 import { referenceDefaults } from './defaults.js';
 import { commandKey, SendQueue } from './queue.js';
 import { Store } from './store.js';
+import { t } from './i18n.js';
+import { limitOf, noticeLate, Watchdog } from './net.js';
 import { HistoryService } from './historyservice.js';
 import { historyMessage } from './history.js';
 
@@ -57,18 +59,46 @@ export async function api(path, body = undefined, method = 'POST') {
         options.body = raw ? body : JSON.stringify(body);
         options.headers['Content-Type'] = raw && body instanceof Blob ? 'application/octet-stream' : 'application/json';
     }
-    const response = await fetch(`/api/${path}`, options);
+    const limit = limitOf(path);
+    if (null !== limit) {
+        options.signal = AbortSignal.timeout(1000 * limit);
+    }
+    const failed = (error) => {
+        throw 'TimeoutError' === error.name ? new ApiError(t("The board did not answer within %n% s. Check the wifi.", { n: limit })) : error;
+    };
+    const response = await fetch(`/api/${path}`, options).catch(failed);
     if (401 === response.status) {
         toLogin();
     }
-    const data = await response.json().catch(() => ({}));
+    // An answer that is no JSON is fine, one that breaks off is not
+    const data = await response.json().catch((error) => (error instanceof SyntaxError ? {} : failed(error)));
     if (!response.ok) {
         throw new ApiError(data.error ?? `HTTP ${response.status}`);
     }
     return data;
 }
 
-export const queue = new SendQueue((commands) => api('write', { commands }), (error) => emit('error', error.message));
+/** Seconds until a write that is still on its way shows as such. */
+const LATE = 2;
+
+let sentAt = 0;
+
+export const queue = new SendQueue(
+    (commands) => {
+        sentAt = Date.now();
+        return noticeLate(
+            () => api('write', { commands }),
+            LATE,
+            () => emit('error', t("The board has not confirmed the last change yet.")),
+            (late) => { if (late) emit('error', ''); },
+        );
+    },
+    (error) => {
+        emit('error', error.message);
+        // The controls fall back to what the bridge last reported, so a mute that never arrived does not show as set
+        store.fallBack(sentAt);
+    },
+);
 
 let units = null;
 
@@ -101,11 +131,39 @@ export function send(commands, merge = true) {
 
 let source = null;
 
-/** Opens the event stream. EventSource reconnects by itself after the stream ends. */
+/**
+ * The meters come about three times a second while a device is connected, so their silence means a dead stream. A
+ * second look 2 s later spares a notebook that just woke up and has its events still waiting.
+ */
+const watchdog = new Watchdog(10);
+let silentBefore = false;
+
+/**
+ * Opens the event stream. EventSource reconnects by itself after the stream ends, and the watchdog opens a new one
+ * when the wifi dropped without ending it.
+ */
 export function listen() {
     if (null !== source) {
         return;
     }
+    open();
+    setInterval(() => {
+        const silent = status.connected && watchdog.silent;
+        if (!silent || !silentBefore) {
+            silentBefore = silent;
+        } else {
+            silentBefore = false;
+            source.close();
+            Object.assign(status, { bridge: false, error: t("No data from the board for %n% s. Check the wifi.", { n: watchdog.seconds }) });
+            emit('status', status);
+            open();
+        }
+    }, 2000);
+}
+
+function open() {
+    // Also a new stream has to bring something
+    watchdog.seen();
     source = new EventSource('/api/events');
     // A stream refused with 401 closes for good instead of reconnecting: the login ran out
     source.addEventListener('error', () => {
@@ -115,6 +173,7 @@ export function listen() {
     });
     source.addEventListener('status', (e) => {
         const data = JSON.parse(e.data);
+        watchdog.seen();
         if (!data.connected || (status.target && data.target !== status.target)) history.reset('History cleared after disconnecting.');
         Object.assign(status, { bridge: true }, data);
         if (!status.connected) {
@@ -125,6 +184,7 @@ export function listen() {
     source.addEventListener('state', (e) => store.replace(JSON.parse(e.data)));
     source.addEventListener('meters', (e) => {
         const data = JSON.parse(e.data);
+        watchdog.seen();
         emit('meters', data.levels);
         emit('limiting', data.limiting ?? 0);
         emit('riders', data.riders ?? []);

@@ -75,6 +75,7 @@ export class HistoryService {
         }
     }
     async recover(error) {
+        this.failed = false; // told here, so the next change does not report it again
         this.history.clear('History cleared after a failed write.');
         this.report(error.message);
         try { await this.api('refresh'); await this.settled(); this.store.edits.clear(); this.store.replace(await this.api('state', undefined, 'GET')); }

@@ -198,25 +198,42 @@ final class AutoEq
      * Records one mic position with pink noise and the owned bands bypassed, then restores the device. The
      * recording holds every input up to the highest mic channel.
      *
-     * @param array<mixed>        $state
      * @param list<int>           $outputs
      * @param non-empty-list<int> $micChannels
      */
-    public function record(array $state, array $outputs, int $bands, string $device, array $micChannels, int $seconds, float $settle, string $path): string
+    public function record(array $outputs, int $bands, string $device, array $micChannels, int $seconds, float $settle, string $path): string
     {
         $recorder = $this->recorders->create($device, max($micChannels), $micChannels);
-        $bypass = [];
-        foreach ($outputs as $channel) {
-            foreach (self::free($state, $channel, $bands) as $n => $band) {
-                $bypass[] = Commands::peq($channel, $n, $band['gain'], $band['freq'], $band['q'], $band['type'], true);
-            }
-        }
-        $original = TestTone::fromState($state);
 
-        return $this->playback->run(
-            $bypass, new TestTone(TestTone::PINK, $original->freq), $original, self::peqFrames($state, $outputs, $bands), $settle,
-            static fn (): string => $recorder->record($seconds, $path),
-        );
+        // The state to restore is read under the lock, so it never holds the tone or the bands of another take
+        return $this->playback->exclusive(function () use ($recorder, $outputs, $bands, $seconds, $settle, $path): string {
+            $state = $this->state();
+            $bypass = [];
+            foreach ($outputs as $channel) {
+                foreach (self::free($state, $channel, $bands) as $n => $band) {
+                    $bypass[] = Commands::peq($channel, $n, $band['gain'], $band['freq'], $band['q'], $band['type'], true);
+                }
+            }
+            $original = TestTone::fromState($state);
+
+            return $this->playback->run(
+                $bypass, new TestTone(TestTone::PINK, $original->freq), $original, self::peqFrames($state, $outputs, $bands), $settle,
+                static fn (): string => $recorder->record($seconds, $path),
+            );
+        });
+    }
+
+    /**
+     * The file of a session's next recording, past every one it recorded before, also the removed ones.
+     */
+    public function recordingPath(string $kind, string $session): string
+    {
+        $n = \count(glob($this->path($kind.'-'.$session.'-*.wav')) ?: []);
+        do {
+            $path = $this->path(\sprintf('%s-%s-%d.wav', $kind, $session, ++$n));
+        } while (file_exists($path));
+
+        return $path;
     }
 
     /**

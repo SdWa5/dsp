@@ -165,7 +165,7 @@ final class AutoEqControllerTest extends WebTestCase
 
         self::assertSame($session['backup'], $this->call('GET', '/api/autoeq')['backups'][0]['file']);
         self::assertNull($this->call('POST', '/api/autoeq/discard')['session']);
-        self::assertSame([], glob($this->directory.'/measure-*') ?: []);
+        self::assertNotSame([], glob($this->directory.'/measure-*') ?: [], 'the recordings stay');
         self::assertCount(1, glob($this->directory.'/backup-*') ?: []);
     }
 

@@ -273,8 +273,8 @@ regression intercepts every API request and checks 1440 px and 390 px views, hid
 both matrix orientations, every link placement and settings/shortcut synchronization. It also checks
 reloads, panel expansion, per-channel plot choices and storage fallback. Its `check-eq-overview.mjs` helper covers
 combined/separate layouts, canvas-specific hover, empty plots, live EQ changes and layout switches while collapsed.
-`tools/test-gestures.mjs` checks the wheel, the double click, the tap on a changed field, the test tone notice and
-the notice after a cut-off measurement at both widths. It logs in with `SDWA5_DSP_TEST_PASSWORD`.
+`tools/test-gestures.mjs` checks the wheel, the double click, the tap on a changed field, the test tone notice, a
+stalled wifi and the notice after a cut-off measurement at both widths. It logs in with `SDWA5_DSP_TEST_PASSWORD`.
 Provide an installed Playwright module and a running editor. The browser checks in `tools/` open
 `https://sdwa5-dsp.ddev.site`, which is ddev's default domain. Set `SDWA5_DSP_TEST_URL` when the project runs
 under another domain.
