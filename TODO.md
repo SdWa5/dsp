@@ -474,6 +474,19 @@ also postponed. Any additional form proven to need a connection belongs here.
   `SDWA5_DSP_TRUSTED_HOSTS` (`deploy/vim3/env.local.dist:11`) lack `10.42.0.69`, so after the rollout the editor is
   gone over the cable. `10.43.0.1/24` lies outside the root CA's name constraints (`sdwa5-cert.sh:51`) and would need
   a new root, an address inside `10.42.0.0/24` does not. ca. 30 Minuten
+- (proposal) **Use the VIM3's hardware for measurements, analysis and the live analyzer, and the notebook where it
+  helps.** Owner, 2026-12-18: make it sweat, but not so much that it stutters. Measured on 2026-12-18 00:11 with the
+  analyzer live: 88.6 % idle; the analyzer worker (nice 10) uses 34 % of one core and is single-threaded; 4 A73 at
+  2.2 GHz and 2 A53 at 1.8 GHz, governor `performance`, 1.3 of 1.9 GB free, 36 °C; CLI opcache and JIT off, FFI
+  loaded; Mali GPU and NPU unused. Covers the JIT item below and the analyzer load item in Realtime analyzer.
+  Profile first (`measure` analysis, wizard steps, analyzer frame, Auto EQ), then in this order: JIT for the CLI and
+  the worker, an FFT through FFI (`libfftw3`, Debian) if it beats the JIT, per-mic work in parallel processes on the
+  A73 cores (multi-mic analyzer and takes), a CPU budget that keeps one big core and the A53s for bridge, arecord and
+  PHP-FPM, checked by arecord overruns, bridge write latency and the editor's frame rate under load. Then measure
+  whether the notebook (i9-13900HX, 32 threads, 62 GB, `10.42.0.1` on the board's cable) shortens the wizard or the
+  analysis enough to offload it, e.g. the board records and the notebook analyses the WAVs, with the board alone as
+  the fallback. ca. 2 Stunden
+
 - JIT on the board with the next deployment. Set `opcache.jit=off` and `opcache.jit_buffer_size=64M` for the
   CLI (`/etc/php/8.4/cli/conf.d/`) as in `.ddev/php/jit.ini`, so that `sdwa5-dsp:measure` and `sdwa5-dsp:autoeq`
   can switch the JIT on for their FFTs. Check that the JIT is available on ARM64 and time a transfer function
