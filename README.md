@@ -343,6 +343,7 @@ bin/console sdwa5-dsp:filter-shapes out7 -i 5 -r 6                 # measure the
 bin/console sdwa5-dsp:bench                                         # bench checks B0 to B6 of the device rig on loopbacks
 tools/home-rig/take.sh <name> plughw:CARD=PCH,DEV=0 -15 out1 out2 out1,out2   # home rig take into the archive, see tools/home-rig/README.md
 tools/hall/countdown.sh start                                      # 30 s of chimes to leave the hall before a take; end: two chimes after it
+tools/hall/take-ways.sh tec-4 out5 --probe-only                    # hall take scripts on the board and the notebook, see tools/hall/README.md
 bin/console sdwa5-dsp:tune take out1 out2 --rig=laptop --playback=plughw:CARD=PCH,DEV=0   # home rig, simulated device; warns per shot below 10 dB SNR, exit 1 when no shot reaches 3 dB
 bin/console sdwa5-dsp:tune run out1 out2 --save='dev-{speakers}-{mic}-{seed}' --floor=headset:<take>   # take series over speaker × mic cells, retakes on room noise
 bin/console sdwa5-dsp:tune start --group=low:out1 --group=high:out2  # --mic-channel=1,2,3 records three mics per shot, --dsp=<socket>,<ref input> adds a DSP (dsp2:out1), --dsp=dcx:/dev/ttyUSB0 a DCX2496; then check, gains, eq, level, align, phase, system, edit, apply, verify, revert

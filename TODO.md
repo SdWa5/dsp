@@ -442,6 +442,10 @@ also postponed. Any additional form proven to need a connection belongs here.
 
 ## Automation
 
+- (proposal) **A test for `tools/hall/take-ways.sh` (hall tools takeover, 2026-12-17).** Only `bash -n`, shellcheck
+  and the argument guards were run; the guards against the board and the DCX writes were never run off the board.
+  To do: a test with a fake `sudo` and `php` on `PATH` that answers `dump`, `tune status`, `dcx state`, `dcx set`
+  and `dcx restore` from fixture files, and checks every STOP and the order of the writes. ca. 30 Minuten
 - (proposal) **Kept recordings need room (Codex review of 1.57.0).** Nothing deletes a recording any more, and 60 s of 32
   channels take ca. 369 MB. To do: refuse a take without free space for it and the restore file, name the size of
   `var/` in the editor, check the writes of the take JSON. ca. 20 Minuten
