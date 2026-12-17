@@ -2,6 +2,7 @@
 
 namespace App\Tuning\Report\Hall;
 
+use App\Tuning\Band;
 use App\Tuning\Report\Sections;
 use App\Tuning\SessionCharts;
 use Maantje\Charts\Annotations\YAxis\YAxisLineAnnotation;
@@ -9,7 +10,8 @@ use Maantje\Charts\Line\Line;
 
 /**
  * Curves and charts of the hall page: third-octave curves whose bands below HallTakes::COHERENT fade, differences
- * of two takes, and a magnitude chart with its coherence chart under it.
+ * of two takes, the ±1 SD band of a set's repeats, and a magnitude chart with the zoom of its evaluated range and
+ * its coherence chart under it.
  */
 final class HallCharts
 {
@@ -19,12 +21,59 @@ final class HallCharts
      */
     public const SERIES = ['#257de0', '#f47230', '#00b894', '#d28e05', '#e24d8b', '#008a17', '#6a4ce2'];
 
+    /**
+     * Evaluated range of a sub take in Hz: from the SKRAM's high-pass (OUT3, 19.7 Hz) to past the subs' low-pass
+     * (OUT3/OUT4, 185.1 Hz), as `8x8-show-flexy-hpf35.bin` of 17.12. decodes.
+     */
+    public const SUB_BAND = [20.0, 200.0];
+
+    /** Evaluated range of a top take in Hz: one octave either side of the DCX crossover at 2510 Hz (dcx-links.json) */
+    public const TOP_CROSSOVER = [1250.0, 5000.0];
+
+    /**
+     * Evaluated range of a stack take (subs and tops together) in Hz: about one octave either side of the subs'
+     * 185 Hz low-pass, on the nominal bands 100 to 400 Hz.
+     */
+    public const SUB_CROSSOVER = [100.0, 400.0];
+
     /** Nominal third-octave centres (ISO 266), as the page names a band */
     private const NOMINAL = [20, 25, 31.5, 40, 50, 63, 80, 100, 125, 160, 200, 250, 315, 400, 500, 630, 800, 1000, 1250, 1600, 2000, 2500, 3150, 4000, 5000, 6300, 8000, 10000, 12500, 16000, 20000];
 
     public static function color(int $index): string
     {
         return self::SERIES[$index % \count(self::SERIES)];
+    }
+
+    /**
+     * The evaluated range of a set by its name: SUB_BAND for skram-* and flexy-*, TOP_CROSSOVER for tec-* and
+     * tops*, SUB_CROSSOVER for stack* and match*; null for anything else, which gets no zoom.
+     *
+     * @return array{float, float}|null
+     */
+    public static function range(string $set): ?array
+    {
+        return match (true) {
+            1 === preg_match('/^(skram|flexy)-/', $set) => self::SUB_BAND,
+            1 === preg_match('/^(tec-|tops(-|$))/', $set) => self::TOP_CROSSOVER,
+            1 === preg_match('/^(stack|match)(-|$)/', $set) => self::SUB_CROSSOVER,
+            default => null,
+        };
+    }
+
+    /**
+     * The ±1 SD band of a set's transfer as [log10(Hz), mean − s, mean + s], null for a set of one take.
+     *
+     * @param list<array{hz: float, db: float, sd: float, n: int}> $bands as HallTakes::setTransfer() gives them
+     *
+     * @return list<array{float, float, float}>|null
+     */
+    public static function sdBand(array $bands): ?array
+    {
+        if ([] === $bands || $bands[0]['n'] < 2) {
+            return null;
+        }
+
+        return array_map(static fn (array $b): array => [log10($b['hz']), $b['db'] - $b['sd'], $b['db'] + $b['sd']], $bands);
     }
 
     /**
@@ -143,39 +192,63 @@ final class HallCharts
     }
 
     /**
-     * Magnitude over the full audio range with the coherence of the same takes under it, in one SVG.
+     * Magnitude over the full audio range, with a ±1 SD band per series that has one, then the zoom of the
+     * evaluated range when there is one, and the coherence of the same takes under it, in one SVG. Outside the
+     * evaluated range the bands fade, and two dashed marks show its edges.
      *
-     * @param list<array{curve: list<array{float, float, bool}>, coherence: list<array{float, float}>, color: string}> $series
+     * @param list<array{curve: list<array{float, float, bool}>, coherence: list<array{float, float}>, color: string, band?: list<array{float, float, float}>|null}> $series
+     * @param array{float, float}|null                                                                                                                               $range  evaluated range in Hz, null for no zoom
      */
-    public static function transferPanel(array $series): string
+    public static function transferPanel(array $series, ?array $range = null): string
     {
-        $magnitude = $coherence = [];
+        $magnitude = $coherence = $bands = $zoomBands = [];
         foreach ($series as $s) {
             array_push($magnitude, ...self::lines($s['curve'], $s['color']));
             $coherence[] = new Line(array_map(static fn (array $p): array => [log10($p[0]), $p[1]], $s['coherence']), size: SessionCharts::THIN, color: $s['color']);
+            $band = $s['band'] ?? null;
+            if (null === $band) {
+                continue;
+            }
+            if (null === $range) {
+                $bands[] = new Band($band, $s['color'].SessionCharts::BAND_FILL, $s['color'].SessionCharts::FADED);
+            } else {
+                array_push($bands, ...SessionCharts::fadedBand($band, $s['color'], $range[0], $range[1]));
+                $zoomBands[] = new Band($band, $s['color'].SessionCharts::BAND_FILL, $s['color'].SessionCharts::FADED);
+            }
         }
         $mark = new YAxisLineAnnotation(y: HallTakes::COHERENT, color: SessionCharts::MARK, size: 1, dash: '6 3', labelBackgroundColor: 'none');
+        $lower = SessionCharts::frequencyPlot($coherence, 'γ²', min: 0.0, max: 1.0, yAnnotations: [$mark], height: SessionCharts::SMALL_HEIGHT);
+        if (null === $range) {
+            return SessionCharts::stack(SessionCharts::frequencyPlot($magnitude, 'dB', bands: $bands), $lower);
+        }
+        $upper = SessionCharts::frequencyPlot($magnitude, 'dB', SessionCharts::rangeMarks($range[0], $range[1]), bands: $bands);
 
-        return SessionCharts::stack(
-            SessionCharts::frequencyPlot($magnitude, 'dB'),
-            SessionCharts::frequencyPlot($coherence, 'γ²', min: 0.0, max: 1.0, yAnnotations: [$mark], height: SessionCharts::SMALL_HEIGHT),
+        return SessionCharts::stackSvg(
+            SessionCharts::zoomChart($upper, $magnitude, $zoomBands, fromHz: $range[0], toHz: $range[1]),
+            $lower->render(),
         );
     }
 
     /**
-     * One chart of curves, incoherent bands faded or, with $coherentOnly, left out; a dashed zero line on request.
+     * One chart of curves, incoherent bands faded or, with $coherentOnly, left out; a dashed zero line on request,
+     * and the zoom of the evaluated range under it when there is one.
      *
      * @param list<array{curve: list<array{float, float, bool}>, color: string}> $series
+     * @param array{float, float}|null                                           $range  evaluated range in Hz, null for no zoom
      */
-    public static function curveChart(array $series, string $unit = 'dB', bool $coherentOnly = false, bool $zero = false): string
+    public static function curveChart(array $series, string $unit = 'dB', bool $coherentOnly = false, bool $zero = false, ?array $range = null): string
     {
         $lines = [];
         foreach ($series as $s) {
             array_push($lines, ...self::lines($s['curve'], $s['color'], $coherentOnly));
         }
-        $marks = $zero ? [new YAxisLineAnnotation(y: 0.0, color: SessionCharts::MARK, size: 1, dash: '6 3', labelBackgroundColor: 'none')] : [];
+        $zeroMark = static fn (): array => $zero ? [new YAxisLineAnnotation(y: 0.0, color: SessionCharts::MARK, size: 1, dash: '6 3', labelBackgroundColor: 'none')] : [];
+        if (null === $range) {
+            return SessionCharts::frequencyPlot($lines, $unit, yAnnotations: $zeroMark())->render();
+        }
+        $upper = SessionCharts::frequencyPlot($lines, $unit, SessionCharts::rangeMarks($range[0], $range[1]), yAnnotations: $zeroMark());
 
-        return SessionCharts::frequencyPlot($lines, $unit, yAnnotations: $marks)->render();
+        return SessionCharts::zoomChart($upper, $lines, [], unit: $unit, fromHz: $range[0], toHz: $range[1], yAnnotations: $zeroMark());
     }
 
     /**

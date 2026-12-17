@@ -7,14 +7,33 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.65.0] - 2026-12-17
+
 ### Changed
 
+- Wiring page: OUT4's high-pass 35.1 Hz (29.8 Hz until 2026-12-17 22:15) and the low-pass 185.1 Hz of OUT3 and OUT4,
+  OUT3's high-pass 19.7 Hz, as `8x8-show-flexy-hpf35.bin` decodes; Stored states name that dump and mark the preset
+  in `files/presets/` as still at 29.8 Hz.
+- Wiring page: a dotted line parts the inputs from the outputs of the 8x8 and the DCX2496 in the wiring drawing.
 - `tools/hall/take-ways.sh` takes every set three times in a row by default (`--repeats=N`, `--repeats=1` only with
   `--reason`), saved as `<set>-r1 … -rN`, and prints per set and input the largest transfer spread over the bands
   with γ² ≥ 0.9 in every take, `set accepted` at ≤ 1.0 dB, otherwise `set NOT accepted: repeat`.
 
 ### Added
 
+- Hall sessions page: a set of repeats `<set>-r1 … -rN` draws its mean per mic with the ±1 SD band of its takes
+  (sample SD per third-octave band); a set of one take keeps its line and the caption `Single takes, no scatter
+  band.`, a section with both says which lines have no band.
+- Hall sessions page: under every box, Tecnare and difference chart the zoom of its evaluated range, 20 to 200 Hz
+  for the subs, 1.25 to 5 kHz around the DCX crossover for the tops, 100 to 400 Hz around the subs' low-pass for
+  the stack and `match`; bands fade outside it.
+- Hall sessions page: one section per set of repeats no fixed section draws, `<set>-base` beside `<set>` in one
+  chart (base and show).
+- `SessionCharts::stackSvg()` stacks rendered SVGs; zoom charts spanning at most a decade get ticks down to 20 Hz.
+- Wiring page: a routing and wiring drawing under the wiring drawing, with the routing inside the 8x8 and the
+  DCX2496 and the cables between the devices, sized for a phone; a note why OUT7 goes to UMC IN6 and OUT8 to IN5.
+- TODO: the follow-up review's findings F1 to F9, decisions 1 to 3 of the first review as decided, the 35.1 Hz
+  show state as a preset, and the OUT7/OUT8 order on the UMC1820 for the owner.
 - `docs/event-runbook.md`: packing list, setup order, restore of the show base, pre-event check with the expected
   output per line, mic check, event wizard, logging, fallbacks and a rehearsal timing table for Krampustek, linked
   from the README and the Krampustek routing.

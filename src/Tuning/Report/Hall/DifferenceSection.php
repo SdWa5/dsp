@@ -12,12 +12,14 @@ final class DifferenceSection implements HallSection
 {
     /**
      * @param \Closure(HallTakes): array<string, array{string, string}> $pairs label => [take, take it is held against]
+     * @param array{float, float}|null                                  $range evaluated range in Hz for the zoom, null for none
      */
     public function __construct(
         private readonly string $id,
         private readonly string $title,
         private readonly string $about,
         private readonly \Closure $pairs,
+        private readonly ?array $range = null,
     ) {
     }
 
@@ -70,7 +72,7 @@ final class DifferenceSection implements HallSection
         $section = Sections::section(
             $this->id,
             $this->title,
-            trim($this->about.' One panel per mic, one line per pair: the first take minus the second, drawn only in the third-octave bands where both are coherent.'),
+            trim($this->about.' One panel per mic, one line per pair: the first take minus the second, drawn only in the third-octave bands where both are coherent'.(null === $this->range ? '' : \sprintf(', with the zoom of %s to %s below', HallCharts::hz($this->range[0]), HallCharts::hz($this->range[1]))).'.'),
             \sprintf('Both takes measured with --reference=6 on the same spot and mics, so their difference cancels the room and the mics. Bands below γ² %.1f in either take are left out; the result averages the drawn bands.', HallTakes::COHERENT),
         );
         $pairs = ($this->pairs)($takes);
@@ -92,7 +94,7 @@ final class DifferenceSection implements HallSection
         }
         $panels = [];
         foreach (HallTakes::MICS as $input => $mic) {
-            $panels[] = ['title' => $mic, 'svg' => HallCharts::curveChart($series[$input], coherentOnly: true, zero: true)];
+            $panels[] = ['title' => $mic, 'svg' => HallCharts::curveChart($series[$input], coherentOnly: true, zero: true, range: $this->range)];
         }
         $names = array_values(array_unique(array_merge(...array_values($pairs))));
 
