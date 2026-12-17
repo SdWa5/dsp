@@ -134,7 +134,9 @@ editor:
         t_coh: Kohärenz
         source: Aufnahmequelle
         open: Analyzer
+        spectrogram: Spektrogramm
         tip:
+            spectrogram: "Mic-Spektrum der letzten 20 s, das neueste oben, eine Zeile pro Frame, Farbe über den Pegelbereich. Frequenzachse wie im Spektrum."
             meter: "Live-Mikrofonpegel in einem Band gegen ein Ziel, während jemand einen analogen Regler dreht (Verstärker, TV-Lautstärke). ▼ leiser, ▲ lauter, ✓ im OK-Bereich."
             meter_band: "Frequenzband, über das der Pegel summiert wird; über dem Lüfterrauschen, z. B. 500 bis 4000 Hz."
             target: "Mikrofonpegel, den der Regler erreichen soll, in dBFS."
@@ -156,8 +158,8 @@ editor:
             alpha: "Gewicht des neuesten Frames in der exponentiellen Mittelung. Kleiner ist ruhiger und träger."
             count: "Anzahl Frames der festen Mittelung."
             interval: "Wie oft das Board einen Frame berechnet. Kürzer reagiert schneller und kostet mehr CPU."
-            freq: "Frequenzbereich beider Diagramme."
-            level: "Pegelbereich des Spektrumdiagramms. Der Übertragungsbetrag hat 0 dB im oberen Drittel."
+            freq: "Frequenzbereich der Diagramme und des Spektrogramms."
+            level: "Pegelbereich des Spektrumdiagramms und der Farben des Spektrogramms. Der Übertragungsbetrag hat 0 dB im oberen Drittel."
             t_mic: "Spektrum des Mikrofoneingangs."
             t_ref: "Spektrum des Referenzeingangs."
             t_mag: "Pegel des Mikrofons relativ zur Referenz: was das System mit dem Signal macht."

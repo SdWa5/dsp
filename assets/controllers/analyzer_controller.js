@@ -3,6 +3,7 @@ import { Controller } from '@hotwired/stimulus';
 import { api } from '../lib/device.js';
 import { prepare } from '../lib/eq.js';
 import { Averager, Axes, bandLevel, delayMs, derive, meterReading, takeOptions, ticks } from '../lib/analyzer.js';
+import { Waterfall } from '../lib/spectrogram.js';
 
 const TRACES = [
     ['mic', 'mic', '#ffee58', 'magnitude'],
@@ -18,10 +19,11 @@ const GRID_HZ = [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000];
  * The realtime analyzer page. Start runs the capture on the board; then the page polls /api/analyzer/frame,
  * averages the band sums and draws the spectrum, and with a reference the transfer magnitude (on the level axis
  * shifted to 0 dB at the top third), the phase and the coherence. With "Follow measurements" on, an idle page
- * watches /api/analyzer every WATCH ms and shows the analyzer as soon as a take starts it.
+ * watches /api/analyzer every WATCH ms and shows the analyzer as soon as a take starts it. Below the spectrum the
+ * spectrogram draws each new frame's mic spectrum as one row (lib/spectrogram.js).
  */
 export default class extends Controller {
-    static targets = ['status', 'follow', 'take', 'capture', 'devices', 'source', 'sourceLabel', 'startButton', 'stopButton', 'delay', 'magnitude', 'phase', 'legend', 'view', 'meter', 'meterLevel', 'meterDeviation'];
+    static targets = ['status', 'follow', 'take', 'capture', 'devices', 'source', 'sourceLabel', 'startButton', 'stopButton', 'delay', 'magnitude', 'spectrogram', 'phase', 'legend', 'view', 'meter', 'meterLevel', 'meterDeviation'];
 
     connect() {
         this.averager = new Averager();
@@ -29,14 +31,23 @@ export default class extends Controller {
         this.delaySamples = 0;
         this.origin = null;
         this.lastDelay = null;
+        this.waterfall = new Waterfall(this.spectrogramTarget);
         this.configure();
-        this.resize = new ResizeObserver(() => this.draw());
+        this.resize = new ResizeObserver(() => {
+            this.draw();
+            this.drawSpectrogram();
+        });
         this.resize.observe(this.magnitudeTarget);
+        this.resize.observe(this.spectrogramTarget);
+        // A hidden browser tab only buffers rows; shown again it redraws them
+        this.shown = () => document.hidden || this.drawSpectrogram();
+        document.addEventListener('visibilitychange', this.shown);
         this.load();
     }
 
     disconnect() {
         this.resize?.disconnect();
+        document.removeEventListener('visibilitychange', this.shown);
         clearTimeout(this.timer);
         clearTimeout(this.watcher);
     }
@@ -93,6 +104,7 @@ export default class extends Controller {
                 reference: '' === form.reference.value ? null : Number(form.reference.value),
             });
             this.averager.reset();
+            this.waterfall.clear();
             this.running(true);
         } catch (error) {
             this.say(error.message);
@@ -114,6 +126,7 @@ export default class extends Controller {
         try {
             this.showTakes(await api('analyzer/select', { source: value.slice(split + 1), mic: Number(value.slice(0, split)) }));
             this.averager.reset();
+            this.waterfall.clear();
         } catch (error) {
             this.say(error.message);
         }
@@ -185,6 +198,8 @@ export default class extends Controller {
             fLow: Number(f.f_low.value), fHigh: Number(f.f_high.value), vLow: Number(f.v_low.value), vHigh: Number(f.v_high.value),
             traces: new Set(TRACES.map(([key]) => key).filter((key) => f[`trace_${key}`].checked)),
         };
+        this.spectrogramTarget.hidden = !f.spectrogram.checked;
+        this.drawSpectrogram();
         Object.assign(this.averager, { mode: f.mode.value, alpha: Number(f.alpha.value), count: Number(f.count.value) });
         if (fft !== this.fft) {
             this.fft = fft;
@@ -223,6 +238,8 @@ export default class extends Controller {
                 // The worker computes once per interval for every browser: skip a frame seen before or of older settings
                 this.seq = data.frame.seq;
                 const average = this.averager.add(data.frame);
+                // The raw frame, not the average: the spectrogram shows how the spectrum moves
+                this.waterfall.add({ freqs: data.frame.freqs, levels: derive(data.frame).mic, seq: data.frame.seq, interval: data.frame.settings?.interval ?? s.interval / 1000 });
                 this.curves = derive(average);
                 this.spread = this.averager.spread;
                 this.meter(average);
@@ -291,6 +308,12 @@ export default class extends Controller {
     say(text) {
         this.statusTarget.hidden = !text;
         this.statusTarget.textContent = text;
+    }
+
+    /** Redraws the whole spectrogram; new rows draw themselves in Waterfall.add(). */
+    drawSpectrogram() {
+        const s = this.settings;
+        this.waterfall.render({ fLow: s.fLow, fHigh: s.fHigh, vLow: s.vLow, vHigh: s.vHigh });
     }
 
     draw() {

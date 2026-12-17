@@ -135,7 +135,9 @@ editor:
         t_coh: Coherence
         source: Capture source
         open: Analyzer
+        spectrogram: Spectrogram
         tip:
+            spectrogram: "Mic spectrum over the last 20 s, newest on top, one row per frame, colour on the level range. Frequency axis as in the spectrum plot."
             meter: "Live mic level in a band against a target while someone turns an analog gain (amp knob, TV volume). ▼ turn down, ▲ turn up, ✓ inside the OK zone."
             meter_band: "Frequency band the level is summed over; above the fan noise, e.g. 500 to 4000 Hz."
             target: "Mic level the gain should reach, in dBFS."
@@ -157,8 +159,8 @@ editor:
             alpha: "Weight of the newest frame in the exponential average. Smaller is calmer and slower."
             count: "Number of frames in the fixed average."
             interval: "How often the board computes a frame. Shorter reacts faster and costs more CPU."
-            freq: "Frequency range of both plots."
-            level: "Level range of the spectrum plot. The transfer magnitude has its 0 dB in the upper third."
+            freq: "Frequency range of the plots and the spectrogram."
+            level: "Level range of the spectrum plot and of the spectrogram's colours. The transfer magnitude has its 0 dB in the upper third."
             t_mic: "Spectrum of the mic input."
             t_ref: "Spectrum of the reference input."
             t_mag: "Level of mic relative to reference: what the system does to the signal."

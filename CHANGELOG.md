@@ -7,7 +7,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
-## [1.67.0] - 2026-12-17
+## [1.68.0] - 2026-12-17
 
 ### Added
 
@@ -21,6 +21,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - `sdwa5-dsp:dcx state` builds its table from `DcxSheet`, so the page and the CLI print the same strings.
+
+## [1.67.0] - 2026-12-17
+
+### Added
+
+- Analyzer tab: a live spectrogram below the spectrum plot, the mic spectrum of the last 20 s with the newest row
+  on top, one row per frame, on the plot's frequency axis and level range with a colour bar in dB; drawn one row
+  at a time and paused while hidden; switched off in the view (`assets/lib/spectrogram.js`).
+- `Axes.f()`, the frequency at an x position.
 
 ## [1.66.1] - 2026-12-17
 
