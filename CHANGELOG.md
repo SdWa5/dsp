@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Wiring tab: drawings of the whole chain, the NL4 pinout and the board's connections. Hall rig tab: serials of the
+  Tecnare 1 and 2.
+
 ## [1.56.0] - 2026-12-17
 
 ### Added
