@@ -15,6 +15,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the browser record every mic per shot on both rigs. EQ, level and system EQ fit the power average of the mics;
   align, phase and check solve per mic, propose from the first mic, show the spread and refuse opposite polarities.
   The take JSON adds `mic_inputs` and per shot `mics`; older takes load as one mic.
+- Hall rig tab: the stack to scale, front and side, with box names and amplifier channels.
+
+### Changed
+
+- Hall rig tab: floor plan and section seen from the mics, as one stands in the hall.
 
 ## [1.58.0] - 2026-12-17
 
