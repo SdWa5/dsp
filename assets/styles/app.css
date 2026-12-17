@@ -408,6 +408,9 @@ input[type=text], input[type=number], select { background: var(--field); color: 
 /* A gain muted by its lowest step alone: a red ring, where its Mute button gives a filled knob */
 .fader.is-muted-gain input[type=range]::-webkit-slider-thumb { box-sizing: border-box; background: var(--field); border: 3px solid var(--mute); }
 .fader.is-muted-gain input[type=range]::-moz-range-thumb { box-sizing: border-box; background: var(--field); border: 3px solid var(--mute); }
+/* Touch on a fader widget: fader_controller.js moves it along its axis, the page still scrolls across it */
+.fader[data-controller~="fader"] input[type=range] { touch-action: pan-x; }
+.fader--h[data-controller~="fader"] input[type=range] { touch-action: pan-y; }
 .fader--short input[type=range] { height: calc(var(--fader-height) / 2 - 24px); }
 .fader--tall input[type=range] { height: calc(var(--fader-height) * 1.5); }
 .fader--h { flex-direction: row; gap: 8px; }

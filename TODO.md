@@ -290,13 +290,11 @@ also postponed. Any additional form proven to need a connection belongs here.
   `write()`). It also waits behind ordinary writes and a preset upload in both queues (`assets/lib/queue.js`,
   `src/Bridge/WriteQueue.php`). To do: mute-on goes to the front of both, an older queued unmute cannot follow it, and
   the button shows pending until the acknowledgement. ca. 45 Minuten
-- (proposal) **A tap on a fader only selects it (owner, 2026-12-12 at MARK), maybe only in the phone UI (owner,
-  2026-12-16).** Today a tap or a click on the track jumps the value to that point, the native
-  `<input type="range">` behaviour; `assets/controllers/fader_controller.js` treats touch and mouse alike. On touch
-  a tap should only focus the fader, and only a drag moves the value, relative to the start point instead of
-  jumping. Try a mouse click on the laptop first: if it should keep jumping there, the change applies to
-  `pointerType` `touch` only; otherwise a click focuses too, and the arrow keys move the fader in fine steps
-  (0.1 dB). ca. 15 Minuten
+- (proposal) **A mouse click on a fader: jump or only select? (owner, 2026-12-12 at MARK and 2026-12-16).** Since
+  1.63.0 a tap on touch only selects a fader and a drag moves it from its value (`assets/lib/fader_tap.js`); a mouse
+  click on the track still jumps the value to that point, the native `<input type="range">` behaviour. Try a mouse
+  click on the laptop first: if it should keep jumping there, close this item; otherwise `startTouch()` takes the
+  mouse too, a click focuses, and the arrow keys move the fader in fine steps (0.1 dB). ca. 15 Minuten
 
 - (proposal) Console commands for the remaining channel settings, first `sdwa5-dsp:delay <outputs> <ms>`. At
   MARK 2026-12-12 the show configuration had to be rebuilt from `sdwa5-3d/docs/signal-chain.md` over SSH; gain,
