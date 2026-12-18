@@ -117,17 +117,19 @@ gets the notice "Put the device back" (S6, 1.56.0), and the bridge switches no t
   samples), the loss weighted by 1/f so that each octave counts alike, and a gate around the direct arrival when
   `align` compares groups of different bands.
   ca. 2 Stunden 55 Minuten
-- (proposal) **Three wizard gaps for a stack whose tops sit behind the DCX2496 (hall review, 2026-12-18).**
-  (1) `Equalise::passband()` reads only the 8x8 filters, and the tops (out5, out6) have none there, since their
-  184 Hz high-pass sits in the DCX, so `eq tops` and `level` with the tops count from the coherent start (71 Hz
-  in the hall, where `eq tops` proposed +3 dB at 77 and 137 Hz). To do: take the DCX crossover into the passband
-  when the session knows the DCX (`--dsp=dcx:…`), or let `eq` and `level` take `--from`/`--to` as `align` does.
-  (2) `level` moves only its second group, so the two sub groups cannot follow the tops together; to do: a
-  group list for the moved side. (3) A session cannot end with its changes kept: `discard` refuses while
-  something is touched and `revert` undoes it, so the hall session `20261218-080030` stays open; to do: `tune
-  keep`, which ends the session and keeps the device state and the backup. The runbook works around all three
-  (sub gain by hand, `eq tops` bands below 200 Hz to 0 dB, session left open). ca. 2 Stunden, estimate
-  `bd9d9131`.
+- (proposal) **Three wizard gaps for a stack whose tops sit behind the DCX2496 (hall review, 2026-12-18).** (1)
+  `Equalise::passband()` reads only the 8x8 filters, and the tops (out5, out6) have none there, since their 184 Hz
+  high-pass sits in the DCX, so `eq tops` and `level` with the tops count from the coherent start (71 Hz in the hall,
+  where `eq tops` proposed +3 dB at 77 and 137 Hz). To do: take the DCX crossover into the passband when the session
+  knows the DCX (`--dsp=dcx:…`), or let `eq` and `level` take `--from`/`--to` as `align` does. (2) `level` moves only
+  its second group, so the two sub groups cannot follow the tops together; to do: a group list for the moved side. (3)
+  A session cannot end with its changes kept: `discard` refuses while something is touched and `revert` undoes it, so
+  the hall session `20261218-080030` stays open; to do: `tune keep`, which ends the session and keeps the device state
+  and the backup. In the hall rehearsal on 2026-12-18 `system` proposed −9.0 dB at 67 Hz and +3.0 dB at 281 Hz on
+  every output, so also on the subs above their 185 Hz LPF, and `verify system` missed at 250 Hz by 2.8 and 2.4 dB in
+  two runs (limit 1 dB, sessions `20261218-155439` and `-155929`); whether the first gap causes the miss is not
+  measured. The runbook works around all three (sub gain by hand, `eq tops` bands below 200 Hz to 0 dB, session left
+  open). ca. 2 Stunden, estimate `bd9d9131`.
 - **Hall measurement of a stack and of every box alone, with three mics (owner, 2026-12-14).** The stack is 2
   SKRAM, 2 Flexy and 3 Tecnare: the two factory boxes and the self-build, whose provisional DR7 mid driver
   (inventur B-90) is replaced by a PRV D4400Ti-Nd (owner, 2026-12-16). Takes with `measure --channels=1,2,3,6
@@ -657,6 +659,12 @@ also postponed. Any additional form proven to need a connection belongs here.
   records one mic per shot, so `check` with `--mic-channel=1,2,3 --mic-map=out6:2` skips the polarity agreement of
   the mics (`DeviceRig::take()`, `Tuning::check()`); since 1.61.1 it warns. To do: decide between refusing that
   mix and checking the unmapped outputs on every mic. ca. 25 Minuten
+- (proposal) **`tune check` refuses on a polarity disagreement and then prints no table (hall rehearsal 2026-12-18).**
+  `Tuning::check()` lets `Mics::agree()` throw, so the tables of every output are lost, although the check proposes
+  nothing and `system` ran right after the refusal. With M1 to M3 spread over P1, P3 and P2, M2 at 10 m read SKRAM
+  "dead" in the morning (`20261218-080030`) and with the tuned pair once "normal" (`20261218-155439`) and once "dead"
+  (`20261218-155929`), while M1 and M3 read it "inverted" each time; with "normal" the check refused. To do: print the
+  tables, turn the disagreement into a warning, and test both. ca. 15 Minuten
 - (proposal) **Left over from the Codex review of 1.54.0.** With three DSPs, a refusal by the last one rolls an earlier
   DCX2496 back through the 8x8's value steps (`DspSet::rollBack()`), which loses gains over 12 dB. A DCX file names its
   port by node, so the same adapter as `/dev/ttyUSB1` needs `--any-target`. Which settings the stereo link copies in the

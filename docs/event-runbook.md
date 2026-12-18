@@ -116,8 +116,12 @@ $console tune start --rig=device --device=plughw:CARD=UMC1820,DEV=0 --mic-channe
     --group=skram:out3 --group=flexy:out4 --group=tops:out5,out6
 ```
 
-- `tune check` with `--expect` first: every output plays alone, so listen that only its box plays and check the
-  polarity per mic. Flexy (out4) plays inverted on purpose.
+- `tune check` with `--expect` first: every output plays alone, so listen that only its box plays. With the stack
+  built as in the hall, its polarity column is no reason to flip anything: in the hall rehearsal on 2026-12-18 it read
+  SKRAM (out3) "inverted" at 5 m in both runs, Flexy (out4, inverted on purpose) and the tops mostly "unclear",
+  and SKRAM at 10 m once "normal" and once "dead", while the pair's polarity and delays come from measured sums. When
+  one mic reads "normal" where the others read "inverted", the check refuses and prints no table (TODO); run it once
+  more or go on, because the later steps do not need it.
 - The hall-tuned pair already holds what belongs to the boxes and the stack, measured in the hall on 2026-12-18:
   Flexy −6 dB at 104 Hz and inverted, SKRAM delayed by 302 samples, both tops −6 dB at 397 Hz and delayed by
   384 samples. With the stack built as in the hall, skip `eq` per group, `align` and `phase`. With the printed HF
@@ -128,12 +132,16 @@ $console tune start --rig=device --device=plughw:CARD=UMC1820,DEV=0 --mic-channe
   two groups. Judge it with music and move both subs by the same amount,
   `tune set outputs.2.gain=<raw> outputs.3.gain=<raw>`, where raw 280 is 0 dB and 10 raw steps are 1 dB. At 0 dB
   the subs sat 9.9 dB over the tops in the hall at 5 m (50 to 100 Hz against 1 to 4 kHz).
-- The room EQ (`system`) comes last.
+- The room EQ (`system`) comes last, after the sub level. Without it, `system` spent a band on the sub excess in the
+  hall rehearsal (−9.0 dB at 67 Hz on every output, beside +3.0 dB at 281 Hz), and `verify system` missed at 250 Hz by
+  2.8 and 2.4 dB in two runs (limit 1 dB, cause open, TODO) while its other bands held.
 - `align` between the two sub groups refused in the hall: its transfer windows of 0.34 s are shorter than the
   room's reverberation, so the mic at 10 m read the subs as incoherent (TODO). Run it only when the stack
   changes, and read every mic's polarity before `apply`.
 - Groups hold 8x8 outputs only (out3, out4, out5 with out6), never DCX outputs directly. No `--mic-map`.
 - `apply` only right after a fresh proposal that ran without an error or refusal; otherwise propose again.
+  `tune apply <step>` asks before it writes (`--yes` skips the question), and `verify` names its step, such as
+  `tune verify system`.
 - A `verify` counts only with real levels on all three mics.
 - From 1.63.1 the wizard drops an align proposal itself when a repeat hears no arrival, and gives no verify
   verdict on bands no mic heard.
@@ -168,8 +176,12 @@ Filled in at the rehearsal on 2026-12-18; the total is the setup budget for Satu
 
 | Step | Start | End | Minutes | Note |
 |---|---|---|---|---|
-| Restore the show base | | | | |
-| Pre-event check | | | | |
-| Mic check | | | | |
-| Mic matching | | | | |
-| Total | | | | |
+| Restore the show base | – | – | 0 | the board already held the pair (lines 4 and 5 of the pre-event check) |
+| Pre-event check | 16:52 | 16:52 | 0.1 | 4 s, passed |
+| Mic check | – | – | – | not rehearsed, it needs hands at the mics |
+| Mic matching | – | – | – | not rehearsed, the hall's `match-r1` files were used |
+| `tune start` and `check` | 16:54:38 | 16:55:30 | 0.9 | 52 s in run 2; run 1 refused, run 2 passed |
+| `system` | 16:56:48 | 16:57:02 | 0.2 | 13 s in run 2 |
+| `apply` and `verify system` | 16:57:25 | 16:57:43 | 0.3 | 15 s in run 2; 250 Hz missed in both |
+| `revert` and `discard` | 16:57:52 | 16:57:55 | 0.1 | then the pre-event check passed again |
+| Total | 16:52 | 16:58 | 6 | ca. 1.5 minutes of it played or wrote; mic check, matching and sub level come on top |
