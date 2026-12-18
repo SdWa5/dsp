@@ -41,8 +41,7 @@ final class HallHires
     }
 
     /**
-     * Power average, weighted by overlap in Hz with the original 1/24-octave cells.
-     * Coherence stays at the plotted bin's measured value.
+     * The set's WAV transfer of one input, smoothed by smooth(); coherence stays at the plotted bin's measured value.
      *
      * @return list<array{hz: float, db: float, coherence: float}>
      */
@@ -52,31 +51,53 @@ final class HallHires
         if (null === $spectrum) {
             return [];
         }
+        $smoothed = self::smooth($spectrum['hz'], $spectrum['db']);
+
+        return array_map(
+            static fn (float $hz, float $db, float $coherence): array => ['hz' => $hz, 'db' => $db, 'coherence' => $coherence],
+            $spectrum['hz'],
+            $smoothed,
+            $spectrum['coherence'],
+        );
+    }
+
+    /**
+     * The variable fractional-octave smoothing of READING on a curve at 1/24 octave: 1/24 octave through 100 Hz,
+     * widening log-linearly to 1/6 at 1 kHz and 1/3 at 10 kHz and above. Each point is the power average of the
+     * 1/24-octave cells its window covers, weighted by their overlap in Hz.
+     *
+     * @param list<float> $hz ascending, 1/24 octave apart
+     * @param list<float> $db one per frequency
+     *
+     * @return list<float> smoothed dB, one per frequency
+     */
+    public static function smooth(array $hz, array $db): array
+    {
         $halfCell = 10 ** (1 / 160);
-        $powers = array_map(static fn (float $db): float => 10 ** ($db / 10), $spectrum['db']);
-        $bands = [];
-        foreach ($spectrum['hz'] as $i => $hz) {
-            if ($hz <= 100) {
-                $bands[] = ['hz' => $hz, 'db' => $spectrum['db'][$i], 'coherence' => $spectrum['coherence'][$i]];
+        $powers = array_map(static fn (float $value): float => 10 ** ($value / 10), $db);
+        $smoothed = [];
+        foreach ($hz as $i => $centre) {
+            if ($centre <= 100) {
+                $smoothed[] = $db[$i];
                 continue;
             }
-            $half = 10 ** (0.15 * self::octaves($hz));
-            $low = $hz / $half;
-            $high = $hz * $half;
+            $half = 10 ** (0.15 * self::octaves($centre));
+            $low = $centre / $half;
+            $high = $centre * $half;
             $sum = $weight = 0.0;
             // A 1/3-octave window reaches at most five cells beyond its centre.
             $first = max(0, $i - 5);
             $last = min(\count($powers) - 1, $i + 5);
             for ($j = $first; $j <= $last; ++$j) {
-                $centre = $spectrum['hz'][$j];
-                $overlap = max(0.0, min($high, $centre * $halfCell) - max($low, $centre / $halfCell));
+                $cell = $hz[$j];
+                $overlap = max(0.0, min($high, $cell * $halfCell) - max($low, $cell / $halfCell));
                 $sum += $overlap * $powers[$j];
                 $weight += $overlap;
             }
-            $bands[] = ['hz' => $hz, 'db' => 10 * log10($sum / $weight), 'coherence' => $spectrum['coherence'][$i]];
+            $smoothed[] = 10 * log10($sum / $weight);
         }
 
-        return $bands;
+        return $smoothed;
     }
 
     private static function octaves(float $hz): float

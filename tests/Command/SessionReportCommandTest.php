@@ -195,17 +195,17 @@ final class SessionReportCommandTest extends KernelTestCase
         // the take log may quote −0.0; the numbers the page computes never show it
         preg_match_all('/<p class="result">(.*?)<\/p>|<li>(?!\d\d:\d\d: )(.*?)<\/li>/s', $html, $computed);
         self::assertStringNotContainsString('−0.0', implode(' ', $computed[0]));
-        foreach (['Bench loopbacks', 'Noise floors', 'SKRAM', 'Flexy', 'Box against box', 'Raw against show', 'Tecnares compared: horn way', 'Tecnares compared: low way', 'Tecnares compared: full take', 'Tecnare 1', 'Tecnare 2', 'Tecnare 3 (no horns)', 'subs-cand-i', 'stack-wiz-aligned', 'Groups alone and the stack, measured', 'Delays', 'Resolution check', 'Probes against the noise floor'] as $title) {
+        foreach (['Bench loopbacks', 'Noise floors', 'SKRAM', 'Flexy', 'Box against box', 'Raw against show', 'Tecnares compared: horn way', 'Tecnares compared: low way', 'Tecnares compared: full take', 'Tecnare 1', 'Tecnare 2', 'Tecnare 3 (no horns)', 'subs-cand-i', 'stack-wiz-aligned', 'Groups alone and the stack, measured', 'Delays', 'Resolution check', 'Parameter checks', 'Probes against the noise floor'] as $title) {
             self::assertStringContainsString('. '.$title.'</h2>', $html);
         }
         // every take has a section, so none is left for Other takes
         self::assertStringNotContainsString('id="other"', $html);
         // one SVG per panel: bench 1, floors 3, two boxes 3 each, two differences 3 each, three ways 3 each, three Tecnares 3 each,
-        // the 21 sets of repeats of 17./18.12. 3 each, groups and stack 2, delays 8, probes 3
-        self::assertSame(1 + 3 + 6 + 6 + 9 + 9 + 21 * 3 + 2 + 8 + 3, substr_count($html, '<svg'));
+        // the 21 sets of repeats of 17./18.12. 3 each, groups and stack 2, delays 8, parameter checks 5, probes 3
+        self::assertSame(1 + 3 + 6 + 6 + 9 + 9 + 21 * 3 + 2 + 8 + 5 + 3, substr_count($html, '<svg'));
         // every section folds, closed, with its number, title and one line under it; the fans section too
         $sections = substr_count($html, '<section class="band fold"');
-        self::assertSame(38, $sections);
+        self::assertSame(39, $sections);
         self::assertSame($sections, substr_count($html, '<details class="section">'));
         self::assertSame($sections, preg_match_all('~<summary><h2>\d+\. [^<]+</h2><span class="about">[^<]+</span></summary>~', $html));
         self::assertDoesNotMatchRegularExpression('~<details class="section"[^>]*\bopen~', $html);

@@ -148,6 +148,30 @@
                                                                                                     </ul>
   </div>
 </section>
+<section class="band" id="certainty">
+  <div class="wrap">
+    <h2>Parameter certainty</h2>
+    <p>How each parameter of the show base was set and what measurement backs it, after the parameter checks in the hall. Reviewed 2026-12-18.</p>
+            <table class="stack certainty">
+      <colgroup><col style="width:16%"><col style="width:17%"><col style="width:14%"><col style="width:25%"><col style="width:9%"><col style="width:19%"></colgroup>
+      <thead><tr><th scope="col">Parameter</th><th scope="col">Value</th><th scope="col">Set by</th><th scope="col">Basis</th><th scope="col">Certainty</th><th scope="col">Note</th></tr></thead>
+      <tbody>
+        <tr><td data-l="Parameter">SKRAM high-pass</td><td data-l="Value">19.7 Hz LR24</td><td data-l="Set by">owner</td><td data-l="Basis">driven from 20 Hz; vents open, tuning 29.5 Hz</td><td data-l="Certainty">medium</td><td data-l="Note">Vents stay open for the event (owner, 18.12.).</td></tr>
+        <tr><td data-l="Parameter">SKRAM low-pass</td><td data-l="Value">185.1 Hz LR24</td><td data-l="Set by">wizard/owner</td><td data-l="Basis">split computed flat 150–185 Hz; SKRAM rated to 120 Hz</td><td data-l="Certainty">medium</td><td data-l="Note">Split stays 185 Hz (owner, 18.12.).</td></tr>
+        <tr><td data-l="Parameter">SKRAM delay</td><td data-l="Value">302 samples (6.29 ms)</td><td data-l="Set by">owner pick of measured candidates</td><td data-l="Basis">subs-cand-i/-h/-n</td><td data-l="Certainty">high</td><td data-l="Note"></td></tr>
+        <tr><td data-l="Parameter">Flexy high-pass</td><td data-l="Value">35.1 Hz LR24</td><td data-l="Set by">owner</td><td data-l="Basis">measured 29.8/35.1/40.3 Hz, driver rating 35 Hz</td><td data-l="Certainty">high</td><td data-l="Note">Stays 35.1 Hz (owner, 18.12.).</td></tr>
+        <tr><td data-l="Parameter">Flexy low-pass</td><td data-l="Value">185.1 Hz LR24</td><td data-l="Set by">wizard/owner</td><td data-l="Basis">measured 151/185 Hz equal</td><td data-l="Certainty">high</td><td data-l="Note">Split stays 185 Hz (owner, 18.12.).</td></tr>
+        <tr><td data-l="Parameter">Flexy PEQ</td><td data-l="Value">−6 dB at 103.9 Hz, Q 1.42</td><td data-l="Set by">wizard eq</td><td data-l="Basis">16384-sample windows read the hall&#039;s deep bass low (TODO)</td><td data-l="Certainty">medium</td><td data-l="Note"></td></tr>
+        <tr><td data-l="Parameter">Flexy polarity</td><td data-l="Value">inverted</td><td data-l="Set by">owner pick</td><td data-l="Basis">measured candidates</td><td data-l="Certainty">high</td><td data-l="Note"></td></tr>
+        <tr><td data-l="Parameter">Tops PEQ</td><td data-l="Value">−6 dB at 396.9 Hz, Q 0.90</td><td data-l="Set by">wizard eq</td><td data-l="Basis">measured −4/−6/−8 dB; best depends on the target tilt</td><td data-l="Certainty">medium</td><td data-l="Note">−6 dB fits a −1 dB/octave tilt; a flat target wants −11 to −12 dB.</td></tr>
+        <tr><td data-l="Parameter">Tops delay</td><td data-l="Value">384 samples (8.00 ms)</td><td data-l="Set by">gated method</td><td data-l="Basis">confirmed 18.12. (7.55 ms, 0.11 dB)</td><td data-l="Certainty">high</td><td data-l="Note"></td></tr>
+        <tr><td data-l="Parameter">DCX low ways high-pass</td><td data-l="Value">184 Hz LR24</td><td data-l="Set by">owner</td><td data-l="Basis">split measured</td><td data-l="Certainty">high</td><td data-l="Note"></td></tr>
+        <tr><td data-l="Parameter">DCX horn ways</td><td data-l="Value">high-pass 2510 Hz LR24, −3.2 dB</td><td data-l="Set by">inherited</td><td data-l="Basis">not measured; block d with the printed horns pending</td><td data-l="Certainty">low</td><td data-l="Note"></td></tr>
+        <tr><td data-l="Parameter">Compressors OUT3/OUT4</td><td data-l="Value">limit from 11.5 dB</td><td data-l="Set by">inherited</td><td data-l="Basis">not checked against amp and driver data</td><td data-l="Certainty">low</td><td data-l="Note"></td></tr>
+              </tbody>
+    </table>
+  </div>
+</section>
 <script src="charts.js"></script>
 </body>
 </html>

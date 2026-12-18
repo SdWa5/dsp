@@ -1,0 +1,102 @@
+{
+    "reviewed": "2026-12-18",
+    "about": "How each parameter of the show base was set and what measurement backs it, after the parameter checks in the hall.",
+    "rows": [
+        {
+            "parameter": "SKRAM high-pass",
+            "value": "19.7 Hz LR24",
+            "set_by": "owner",
+            "basis": "driven from 20 Hz; vents open, tuning 29.5 Hz",
+            "certainty": "medium",
+            "note": "Vents stay open for the event (owner, 18.12.)."
+        },
+        {
+            "parameter": "SKRAM low-pass",
+            "value": "185.1 Hz LR24",
+            "set_by": "wizard/owner",
+            "basis": "split computed flat 150–185 Hz; SKRAM rated to 120 Hz",
+            "certainty": "medium",
+            "note": "Split stays 185 Hz (owner, 18.12.)."
+        },
+        {
+            "parameter": "SKRAM delay",
+            "value": "302 samples (6.29 ms)",
+            "set_by": "owner pick of measured candidates",
+            "basis": "subs-cand-i/-h/-n",
+            "certainty": "high",
+            "note": ""
+        },
+        {
+            "parameter": "Flexy high-pass",
+            "value": "35.1 Hz LR24",
+            "set_by": "owner",
+            "basis": "measured 29.8/35.1/40.3 Hz, driver rating 35 Hz",
+            "certainty": "high",
+            "note": "Stays 35.1 Hz (owner, 18.12.)."
+        },
+        {
+            "parameter": "Flexy low-pass",
+            "value": "185.1 Hz LR24",
+            "set_by": "wizard/owner",
+            "basis": "measured 151/185 Hz equal",
+            "certainty": "high",
+            "note": "Split stays 185 Hz (owner, 18.12.)."
+        },
+        {
+            "parameter": "Flexy PEQ",
+            "value": "−6 dB at 103.9 Hz, Q 1.42",
+            "set_by": "wizard eq",
+            "basis": "16384-sample windows read the hall's deep bass low (TODO)",
+            "certainty": "medium",
+            "note": ""
+        },
+        {
+            "parameter": "Flexy polarity",
+            "value": "inverted",
+            "set_by": "owner pick",
+            "basis": "measured candidates",
+            "certainty": "high",
+            "note": ""
+        },
+        {
+            "parameter": "Tops PEQ",
+            "value": "−6 dB at 396.9 Hz, Q 0.90",
+            "set_by": "wizard eq",
+            "basis": "measured −4/−6/−8 dB; best depends on the target tilt",
+            "certainty": "medium",
+            "note": "−6 dB fits a −1 dB/octave tilt; a flat target wants −11 to −12 dB."
+        },
+        {
+            "parameter": "Tops delay",
+            "value": "384 samples (8.00 ms)",
+            "set_by": "gated method",
+            "basis": "confirmed 18.12. (7.55 ms, 0.11 dB)",
+            "certainty": "high",
+            "note": ""
+        },
+        {
+            "parameter": "DCX low ways high-pass",
+            "value": "184 Hz LR24",
+            "set_by": "owner",
+            "basis": "split measured",
+            "certainty": "high",
+            "note": ""
+        },
+        {
+            "parameter": "DCX horn ways",
+            "value": "high-pass 2510 Hz LR24, −3.2 dB",
+            "set_by": "inherited",
+            "basis": "not measured; block d with the printed horns pending",
+            "certainty": "low",
+            "note": ""
+        },
+        {
+            "parameter": "Compressors OUT3/OUT4",
+            "value": "limit from 11.5 dB",
+            "set_by": "inherited",
+            "basis": "not checked against amp and driver data",
+            "certainty": "low",
+            "note": ""
+        }
+    ]
+}
