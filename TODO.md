@@ -977,3 +977,11 @@ also postponed. Any additional form proven to need a connection belongs here.
   aims at; if it does, the task is only to enable and verify it. Otherwise a non-destructive path: a gain per track
   towards the library's median integrated loudness, written where the player reads it (rekordbox's track gain)
   rather than into the audio files, which stay untouched. ca. 45 Minuten, estimate `27656694`.
+- (proposal) **Flexy: a depression at 141–178 Hz in the box itself (hall, 2026-12-18).** With M1 3 cm in front of
+  the joint mouth of both Flexy (show chain divided out, γ² ≥ 0.99), 141–178 Hz lie 4.8 dB below 100–125 Hz on
+  average, lowest at 160 Hz. At 5 m it is 5.7 dB, so the room adds only 0.7 dB; MARK showed it at 165–175 Hz. A lower
+  split does not fill it: with 151 Hz instead of 185 Hz the stack's band is 0.4–1.7 dB weaker on every mic. The cause
+  is inferred: the hybrid's direct and horn paths may interfere (half a wavelength at 160 Hz is 1.07 m). A point
+  reading near a mouth this size is less exact above ca. 130 Hz, but the near and far readings agree. To do:
+  simulate the Flexy's path lengths (sdwa5-3d SPEC-22), measure one box outdoors on the ground plane, then decide
+  between a Flexy PEQ and a lower Flexy low-pass with the tops taking over. ca. 55 Minuten, estimate `5e0b14f5`.
