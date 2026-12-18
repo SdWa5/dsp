@@ -122,6 +122,9 @@ $console tune start --rig=device --device=plughw:CARD=UMC1820,DEV=0 --mic-channe
   and SKRAM at 10 m once "normal" and once "dead", while the pair's polarity and delays come from measured sums. When
   one mic reads "normal" where the others read "inverted", the check refuses and prints no table (TODO); run it once
   more or go on, because the later steps do not need it.
+  A sub take misses its lag on one mic now and then (7.4 % of the sub mic-takes in the hall on 2026-12-18), which
+  reads as "dead" or a flipped polarity at that mic only. Repeat such a single-mic reading once before changing
+  anything.
 - The hall-tuned pair already holds what belongs to the boxes and the stack, measured in the hall on 2026-12-18:
   Flexy −6 dB at 104 Hz and inverted, SKRAM delayed by 302 samples, both tops −6 dB at 397 Hz and delayed by
   384 samples. With the stack built as in the hall, skip `eq` per group, `align` and `phase`. With the printed HF

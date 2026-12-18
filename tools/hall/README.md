@@ -81,7 +81,10 @@ Every set is three takes in a row under the same settings (`--repeats`, default 
 `--reason`, which the log keeps, quoted twice through ssh as `--reason="'text'"`). The probe stays one take. After
 each set the script prints per input the largest dB spread of the transfer over the bands where every take has
 coherence γ² ≥ 0.9, then `set accepted` (≤ 1.0 dB) or `set NOT accepted: repeat`, and at the end the sets to repeat
-under a new name. Nothing is deleted or overwritten; an existing take name stops the run before anything plays.
+under a new name. A take whose lag peak on an input lies more than 6 dB (`LAG_OUTLIER_DB`) below the best take's
+is left out for that input and named, as long as two takes remain: the board's lag search misses now and then on
+sub takes, and that take's coherence then collapses. Nothing is deleted or overwritten; an existing take name
+stops the run before anything plays.
 
 Left out on purpose: the clipboard helpers `clip-*.sh` (workstation tooling, not this repository) and the one-off
 generators whose output is committed and edited by hand since (the Flexy renames, the Wiring drawings).

@@ -91,6 +91,10 @@ gets the notice "Put the device back" (S6, 1.56.0), and the bridge switches no t
   first pass of `TransferFunction::analyse()` (`src/Measurement/TransferFunction.php:81-84`) finds the lag in a
   SCOT-weighted cross spectrum of two segments (`LAG_SEGMENTS`), so every bin counts alike, and the bins above a
   sub's band, which hold only noise, can outweigh it (inferred from the code; the fixture test below is the check).
+  Measured 2026-12-18 over all 432 mic-takes of the hall: the first pass missed the lag in 20 of 270 sub
+  mic-takes (7.4 %), with a lag peak of 10 to 27 dB against 33 to 42 dB in the good repeats of the same mic, and in
+  none of the 162 tops and stack mic-takes; the missed take's coherence collapses (best γ² 0.06 to 0.66).
+  `take-ways.sh` now leaves such a repeat out of a set's agreement (`LAG_OUTLIER_DB`).
   In take `skram-1` (SKRAM on OUT4, MARK cabling) In2 got "no clear peak (lag −4192 samples)" and γ² 0.11 to 0.28
   from 40 to 250 Hz, although its SNR there is 27 to 42 dB and a 30–300 Hz cross correlation with IN6 peaks
   clearly at 1380 samples, 275 samples after In1, which fits F2 lying 2 m behind F1. In1 and In3 read "inverted"
@@ -578,6 +582,15 @@ also postponed. Any additional form proven to need a connection belongs here.
   and +3.0 dB at 185.1 Hz Q 1.60. To do: take the outputs' own HPF and LPF out of the base in `Equalise::propose()`
   as the current group bands are, add them back for the prediction, and test that no boost sits at the corner
   (ca. 55 Minuten).
+- (proposal) **More configurability across the existing tools (owner, 2026-12-18: "add more configurability to
+  all the existing stuff").** `src/` holds 415 constants in 127 files and `tools/` 90 more. Many are device or
+  protocol facts that stay fixed (`Dcx/Frame.php`, `Protocol/Scale.php`); others are measurement and tuning choices,
+  such as the γ² 0.9 and 1.0 dB acceptance and `LAG_OUTLIER_DB` of `take-ways.sh`, `TransferFunction::SIZE` and
+  `PEAK_RATIO_DB`, the 40 Hz fit floor and 3 dB maximum boost of `FitSettings`, the take repeats and trims, and the
+  chart smoothing. To do: an inventory table in `docs/` (constant, file, what it decides, fixed or setting), then
+  each setting group through the existing pattern of `CountdownSettings` and `RiderSettings` (settings object,
+  editor card, console `set`, API endpoint), with today's values as defaults. The countdown item below is the
+  first such group. ca. 45 Minuten for the inventory, estimate `cced0b0f`; each group is estimated from it.
 - **Countdown: quiet phase and phone vibration as settings (owner, 2026-12-18: "fully configurable audial and
   visual countdown").** The overlay's orange "Quiet please" phase starts 10 s before the take and phones vibrate
   over the last 5 s, both fixed as `QUIET_SECONDS` and `VIBRATE_SECONDS` in `assets/lib/countdown.js`. To do: two

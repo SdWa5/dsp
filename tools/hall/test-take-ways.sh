@@ -34,6 +34,19 @@ take() {
     }' > "$1"
 }
 
+# lag_take <file> <in2 db at 1kHz> <coherence> <lag peak ratio>: input 2 with one band and the peak of its lag search
+lag_take() {
+    jq -n --argjson db "$2" --argjson coherence "$3" --argjson ratio "$4" '{
+        reference_input: 6,
+        channels: {
+            "2": { transfer: { peak_ratio: $ratio, bands: [
+                { label: "1kHz", db: $db, coherence: $coherence }
+            ] } },
+            "6": { transfer: null }
+        }
+    }' > "$1"
+}
+
 # agreement_of <set>: the agreement output of <set>-r1 … -r3 in $work
 agreement_of() {
     bash -c '
@@ -93,6 +106,25 @@ take "$work/noisy-r1.json" 0 0
 take "$work/noisy-r2.json" 0 2
 take "$work/noisy-r3.json" 0 0
 expect "2 dB in a band below gamma^2 0.9 is left out" "set accepted" "$(agreement_of noisy)"
+
+lag_take "$work/missed-r1.json" 5 0.1 12.4
+lag_take "$work/missed-r2.json" 0 0.97 41.9
+lag_take "$work/missed-r3.json" 0.2 0.97 38.3
+expect "a take with a weak lag peak is left out" "set accepted" "$(agreement_of missed)"
+expect "the left-out take is named" "r1 at 12.4" "$(agreement_of missed)"
+expect "the rest is compared" "in 2 takes" "$(agreement_of missed)"
+
+lag_take "$work/twice-r1.json" 0 0.97 12
+lag_take "$work/twice-r2.json" 0 0.97 15
+lag_take "$work/twice-r3.json" 0 0.97 40
+expect "two weak lag peaks leave too few takes" "fewer than 2 takes with a clear lag peak" "$(agreement_of twice)"
+expect "too few takes are not accepted" "set NOT accepted: repeat" "$(agreement_of twice)"
+
+lag_take "$work/close-r1.json" 0 0.97 40
+lag_take "$work/close-r2.json" 2 0.97 35
+lag_take "$work/close-r3.json" 0 0.97 38
+expect "peaks within 6 dB keep every take" "in 3 takes" "$(agreement_of close)"
+expect "a kept take that disagrees is not accepted" "set NOT accepted: repeat" "$(agreement_of close)"
 
 expect "three repeats by default" "test-r3" "$(parse test out5 --single)"
 expect "repeats 1 needs a reason" "STOP: --repeats=1 needs --reason" "$(parse test out5 --single --repeats 1)"

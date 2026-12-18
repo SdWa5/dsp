@@ -12,7 +12,11 @@
 # write happens once per way. --repeats 1 needs --reason, which goes into the log. After each set the takes are
 # compared per input (the reference input left out): the largest dB spread of the transfer over the bands where
 # every take has coherence (gamma^2) >= 0.9, then "set accepted" (<= 1.0 dB) or "set NOT accepted: repeat". A set
-# that is not accepted stays on disk and the run goes on; repeat it under a new name.
+# that is not accepted stays on disk and the run goes on; repeat it under a new name. A take whose lag peak
+# (`transfer.peak_ratio`) on an input lies more than LAG_OUTLIER_DB below the best take's is left out for that
+# input and named: the board's lag search misses on sub takes now and then (7.4 % of sub mic-takes in the hall,
+# 2026-12-18; peak 10 to 27 dB against 33 to 42 dB), which collapses that take's coherence (TODO.md, the wizard's
+# transfers item). At least two takes must remain.
 #
 # Guards before anything plays, each a STOP: no take name exists yet, no tuning session is open, the 8x8 dump
 # equals $NAMED_8X8, and the DCX is in the links state or differs from it only by the low way muted (read from
@@ -281,6 +285,10 @@ measure() {
     check_8x8 "after-$save"
 }
 
+# How far a take's lag peak may lie below the best take's on the same input before it is left out (dB); see the
+# header. Good sub repeats lay within 3.6 dB of each other in the hall, missed ones 11.7 dB or more below.
+LAG_OUTLIER_DB=6
+
 # Reads the takes of one set (slurped) and prints one line per input, then the verdict; see the header.
 # shellcheck disable=SC2016 # jq variables, not shell ones
 agreement_jq='
@@ -290,18 +298,28 @@ agreement_jq='
     | [ $set[0].channels | keys[] | select(. != $reference) ]
     | map(
         . as $input
-        | [ $set[] | .channels[$input].transfer.bands // [] ] as $runs
+        | [ $set[] | .channels[$input].transfer.peak_ratio // null ] as $ratios
+        | ([ $ratios[] | select(. != null) ] | max) as $best
+        | [ range(0; $count) | select($best == null or $ratios[.] == null or $ratios[.] >= $best - $outlier_db) ] as $kept
+        | [ range(0; $count) | . as $i | select($kept | index($i) | not) ] as $dropped
+        | (if ($dropped | length) == 0 then ""
+           else " (left out, lag peak more than \($outlier_db) dB below the best \($best): "
+                + ([ $dropped[] | "r\(. + 1) at \($ratios[.])" ] | join(", ")) + ")"
+           end) as $note
+        | [ $kept[] | $set[.] | .channels[$input].transfer.bands // [] ] as $runs
         | [ $runs[0][].label as $label
             | [ $runs[] | (map(select(.label == $label)) | .[0]) // {} ] as $row
             | select(all($row[]; (.coherence // 0) >= 0.9 and .db != null))
             | { label: $label, spread: (([$row[].db] | max) - ([$row[].db] | min)) } ] as $bands
-        | if ($bands | length) == 0 then
-            { ok: false, text: "in\($input): no band with gamma^2 >= 0.9 in all \($count) takes" }
+        | if ($kept | length) < 2 then
+            { ok: false, text: "in\($input): fewer than 2 takes with a clear lag peak\($note)" }
+          elif ($bands | length) == 0 then
+            { ok: false, text: "in\($input): no band with gamma^2 >= 0.9 in all \($kept | length) takes\($note)" }
           else
             ($bands | max_by(.spread)) as $worst
             | ($worst.spread * 100 | round / 100) as $spread
             | { ok: ($spread <= 1.0),
-                text: "in\($input): max \($spread) dB at \($worst.label) over \($bands | length) bands with gamma^2 >= 0.9" }
+                text: "in\($input): max \($spread) dB at \($worst.label) over \($bands | length) bands with gamma^2 >= 0.9 in \($kept | length) takes\($note)" }
           end
       )
     | if length == 0 then
@@ -332,7 +350,7 @@ agreement() {
     for take in "$@"; do
         files+=("$take_dir/$take.json")
     done
-    if ! result=$(json_read --slurp --raw-output "$agreement_jq" "${files[@]}"); then
+    if ! result=$(json_read --slurp --raw-output --argjson outlier_db "$LAG_OUTLIER_DB" "$agreement_jq" "${files[@]}"); then
         result="set NOT accepted: repeat (the takes could not be compared)"
     fi
     echo "$result"
