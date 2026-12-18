@@ -115,7 +115,11 @@ gets the notice "Put the device back" (S6, 1.56.0), and the bridge switches no t
   scatter (20 ms: +8.65, +7.80, +12.00 ms; 30 ms: +18.30, −7.45, +8.15 ms), and 8.0 ms was applied
   (`stack-wiz-aligned`). To do as well: segments that outlast the reverberation for sub bands (65536
   samples), the loss weighted by 1/f so that each octave counts alike, and a gate around the direct arrival when
-  `align` compares groups of different bands.
+  `align` compares groups of different bands. The magnitude suffers too (2026-12-18 evening, a Python rebuild
+  of the wizard's view, not the PHP code): 16384-sample segments over ca. 3 s at 1/12 octave, as `eq` and
+  `system` fit (`src/Tuning/Tuning.php:359,487`), against 65536 samples over 20 s at 1/24 octave put
+  `subs-now` and `stack-now` 1.2 to 3.0 dB RMS apart from 25 to 250 Hz, lowest at 26 to 30 Hz (−3.8 to
+  −11.8 dB, worst at M2). The check is the same WAV through `TransferFunction::analyse()` (ca. 15 Minuten).
   ca. 2 Stunden 55 Minuten
 - (proposal) **Three wizard gaps for a stack whose tops sit behind the DCX2496 (hall review, 2026-12-18).** (1)
   `Equalise::passband()` reads only the 8x8 filters, and the tops (out5, out6) have none there, since their 184 Hz

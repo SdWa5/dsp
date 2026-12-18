@@ -7,9 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `tools/hall/param_checks.py`: computed sweeps of the tops cut and the Flexy high-pass beside the measured variant sets.
+
 ### Changed
 
 - TODO.md: show base parameters inherited or set without a measured comparison (proposal).
+- TODO.md: the wizard's short transfer windows read the hall's deep bass low (reverberant-hall item).
 
 ## [1.75.1] - 2026-12-18
 
