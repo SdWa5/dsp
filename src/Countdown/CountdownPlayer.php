@@ -11,6 +11,10 @@ use App\Measurement\Playback;
  * Plays the countdown of one set of settings around a take: start() before it, end() after it, test() for the
  * editor's Test button. Each runs under the bridge's measurement lock, so no measurement starts while chimes sound,
  * and refuses with a 409 while a recording runs (see MeasurementState), so a chime never lands in a take.
+ *
+ * With a CountdownState, every open editor page shows the run: the countdown, then the take while it records, then
+ * its end. The overlay's Cancel reaches the Interrupt the factory set up, so a cancelled countdown throws Interrupted
+ * before the take plays, with the outputs of the PA chimes put back.
  */
 final class CountdownPlayer
 {
@@ -21,6 +25,8 @@ final class CountdownPlayer
     /** @var \Closure(): float */
     private readonly \Closure $clock;
     private bool $started = false;
+    /** Id of the run in the CountdownState that start() began */
+    private ?string $run = null;
 
     /**
      * @param (\Closure(): bool)|null       $busy     true while a recording runs
@@ -38,6 +44,7 @@ final class CountdownPlayer
         private readonly ?\Closure $progress = null,
         ?\Closure $wait = null,
         ?\Closure $clock = null,
+        private readonly ?CountdownState $state = null,
     ) {
         $this->wait = $wait ?? function (float $seconds): void {
             $end = microtime(true) + $seconds;
@@ -52,16 +59,29 @@ final class CountdownPlayer
     }
 
     /**
-     * The countdown before a take; nothing with a lead of 0. Once it played, the take counts as started, so end()
-     * chimes after it; a refused or failed countdown starts nothing.
+     * The countdown before the take $name; nothing with a lead of 0, neither sound nor overlay. Once it played, the
+     * take counts as started, so end() chimes after it, and the overlay shows it recording for $seconds when known.
+     * A refused or failed countdown starts nothing; a cancelled one throws Interrupted. $detached says that the takes
+     * run in other processes, as after sdwa5-dsp:countdown start.
      */
-    public function start(): void
+    public function start(string $name = '', ?float $seconds = null, bool $detached = false): void
     {
         if (0 !== $this->settings->lead) {
-            $this->play(
-                \sprintf('Countdown of %d s on %s.', $this->settings->lead, $this->chimes->describe()),
-                fn (Countdown $countdown) => $countdown->run($this->settings->lead, $this->settings->gaps),
-            );
+            $this->refuseWhileBusy();
+            $this->run = $this->state?->begin($name, $this->settings->lead, $this->settings->overlay(), $detached);
+            try {
+                $this->play(
+                    \sprintf('Countdown of %d s on %s.', $this->settings->lead, $this->chimes->describe()),
+                    fn (Countdown $countdown) => $countdown->run($this->settings->lead, $this->settings->gaps),
+                );
+            } catch (\Throwable $e) {
+                $this->abandon($e);
+
+                throw $e;
+            }
+            if (null !== $this->run) {
+                $this->state?->measuring($this->run, $seconds);
+            }
         }
         $this->started = true;
     }
@@ -74,6 +94,10 @@ final class CountdownPlayer
      */
     public function end(bool $force = false): bool
     {
+        if (null !== $this->run || $force) {
+            $this->state?->finish($this->run, true === $this->interrupt?->triggered());
+            $this->run = null;
+        }
         if (!($this->started || $force) || !$this->settings->end) {
             return true;
         }
@@ -96,16 +120,51 @@ final class CountdownPlayer
     public function test(): void
     {
         $lead = 0 === $this->settings->lead ? (int) array_sum($this->settings->gaps) : $this->settings->lead;
-        $this->play(
-            \sprintf('Test countdown of %d s on %s.', $lead, $this->chimes->describe()),
-            function (Countdown $countdown) use ($lead): void {
-                $countdown->run($lead, $this->settings->gaps);
-                if ($this->settings->end) {
-                    ($this->wait)(Countdown::END_GAP);
-                    $countdown->end();
-                }
-            },
-        );
+        $this->refuseWhileBusy();
+        $this->run = $this->state?->begin('Countdown test', $lead, $this->settings->overlay());
+        try {
+            $this->play(
+                \sprintf('Test countdown of %d s on %s.', $lead, $this->chimes->describe()),
+                function (Countdown $countdown) use ($lead): void {
+                    $countdown->run($lead, $this->settings->gaps);
+                    if ($this->settings->end) {
+                        ($this->wait)(Countdown::END_GAP);
+                        $countdown->end();
+                    }
+                },
+            );
+        } catch (\Throwable $e) {
+            $this->abandon($e);
+
+            throw $e;
+        }
+        if (null !== $this->run) {
+            $this->state?->finish($this->run);
+            $this->run = null;
+        }
+    }
+
+    /**
+     * Ends the overlay of a countdown that did not get to its take: as cancelled after an interrupt, at once after
+     * anything else, which the caller reports.
+     */
+    private function abandon(\Throwable $e): void
+    {
+        if (null !== $this->run) {
+            if ($e instanceof Interrupted) {
+                $this->state?->finish($this->run, true);
+            } else {
+                $this->state?->drop($this->run);
+            }
+            $this->run = null;
+        }
+    }
+
+    private function refuseWhileBusy(): void
+    {
+        if (null !== $this->busy && ($this->busy)()) {
+            throw new BridgeException('A recording runs, so the countdown does not play.', 409);
+        }
     }
 
     /**
@@ -113,9 +172,7 @@ final class CountdownPlayer
      */
     private function play(string $line, \Closure $what): void
     {
-        if (null !== $this->busy && ($this->busy)()) {
-            throw new BridgeException('A recording runs, so the countdown does not play.', 409);
-        }
+        $this->refuseWhileBusy();
         $this->say($line);
         $this->playback->exclusive(function () use ($what): void {
             $this->chimes->session(function (\Closure $chime) use ($what): void {

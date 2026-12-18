@@ -185,7 +185,7 @@ final class MeasureCommandTest extends KernelTestCase
         $tester = $this->measure(['outputs' => 'out3', '--socket' => '/nonexistent.sock', '--chime' => 'phone']);
 
         self::assertSame(Command::INVALID, $tester->getStatusCode());
-        self::assertStringContainsString('The chimes play on pa or board, got "phone".', self::text($tester));
+        self::assertStringContainsString('The chimes play on pa, board or none, got "phone".', self::text($tester));
     }
 
     public function testAFailedRecordingPutsTheDeviceBack(): void

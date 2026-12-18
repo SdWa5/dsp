@@ -25,6 +25,21 @@ final class RigFactory
     }
 
     /**
+     * Seconds a take of $shots shots records on the rig of $config, for the countdown overlay: the device rig's
+     * recording plus settle per shot, null for the laptop rig, whose length depends on its excitation.
+     *
+     * @param array<string, mixed> $config see create()
+     */
+    public static function seconds(array $config, int $shots): ?float
+    {
+        if ('device' !== ($config['rig'] ?? null)) {
+            return null;
+        }
+
+        return $shots * ((int) ($config['seconds'] ?? 6) + (float) ($config['settle'] ?? 2.0));
+    }
+
+    /**
      * @param array<string, mixed> $config laptop: rig, playback, capture, mic_channel or mic_channels (a list, see AutoEq::micChannels()),
      *                                     map (out1 => 1), level, periods, seed (null: a fresh one per take), period (samples).
      *                                     device: rig, capture, mic_channel or mic_channels, mic_map (out5 => 7),

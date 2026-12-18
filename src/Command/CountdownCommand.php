@@ -21,7 +21,9 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 /**
  * The countdown of the editor's settings on its own, for scripts that run several takes in a row such as
  * tools/hall/take-ways.sh: "start" counts down before the first take, "end" plays the end chimes after the last
- * when they are on, "test" plays the countdown once even with a lead of 0. "show" prints the stored settings and
+ * when they are on, "test" plays the countdown once even with a lead of 0. The editor's overlay shows the takes as
+ * recording from "start" until "end"; --name names them there. Its Cancel stops "start", and later the take of
+ * any sdwa5-dsp:measure or sdwa5-dsp:tune that runs meanwhile, so the script stops on its failed take. "show" prints the stored settings and
  * "set <key>=<value>…" stores some of them. The countdown options override the stored settings for one call.
  */
 #[AsCommand('sdwa5-dsp:countdown', 'Chimes before and after takes: play the countdown, the end chimes or a test, show or set the settings')]
@@ -43,6 +45,7 @@ final class CountdownCommand extends Command implements SignalableCommandInterfa
         $this
             ->addArgument('action', InputArgument::REQUIRED, 'start, end, test, show or set')
             ->addArgument('values', InputArgument::IS_ARRAY, 'set: <setting>=<value> pairs, e.g. lead=30 gaps=15,8,4,2,1 via=pa outputs=out1,out2 trim=-30 sine=1000 loud=0 quiet=-6 speech=off end=on playback=default')
+            ->addOption('name', null, InputOption::VALUE_REQUIRED, 'start: the name of the takes in the editor overlay', '')
             ->addOption('socket', 's', InputOption::VALUE_REQUIRED, 'Bridge socket (default: $SDWA5_DSP_BRIDGE_SOCKET or var/bridge.sock)');
         CountdownOptions::configure($this);
     }
@@ -69,7 +72,7 @@ final class CountdownCommand extends Command implements SignalableCommandInterfa
             $player = $this->countdowns->create($bridge, $settings, $this->interrupt, static fn (string $line) => $io->writeln($line));
             switch ($action) {
                 case 'start':
-                    $player->start();
+                    $player->start((string) $input->getOption('name'), null, true);
                     if (0 === $settings->lead) {
                         $io->writeln('The lead is 0, so no countdown played.');
                     }

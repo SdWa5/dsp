@@ -28,8 +28,9 @@ use Symfony\Component\Filesystem\Filesystem;
  * start and would lose what the console or another browser applied meanwhile. Every write goes through the
  * bridge's guarded history op: apply sends the changes of the proposal with the values they were proposed against,
  * so a setting changed since then is refused with a 409 instead of being overwritten. revert() puts every touched
- * path back to its backup value. $beforeTake runs once, before the first take of this object, so a measuring step
- * counts down once however many takes it records (the countdown, see CountdownPlayer).
+ * path back to its backup value. $beforeTake runs once, before the first take of this object, with the take's name
+ * and its length in seconds when the rig knows it, so a measuring step counts down once however many takes it records
+ * (the countdown, see CountdownPlayer).
  */
 final class Tuning
 {
@@ -45,7 +46,7 @@ final class Tuning
     public const ALIGN_MAX_RUNS = 10;
 
     /**
-     * @param (\Closure(): void)|null $beforeTake
+     * @param (\Closure(string, float|null): void)|null $beforeTake
      */
     public function __construct(
         private readonly BridgeClient $primary,
@@ -905,7 +906,7 @@ final class Tuning
         $name = \sprintf('%s-%s-%d', $session->id, $step, $number);
         if (null !== $before = $this->beforeTake) {
             $this->beforeTake = null;
-            $before();
+            $before($name, RigFactory::seconds($session->rig, \count($shots)));
         }
         $live = new Live(self::livePath($this->directory));
         $live->begin($step, \count($shots));

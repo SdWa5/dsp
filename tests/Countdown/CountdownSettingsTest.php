@@ -21,12 +21,14 @@ final class CountdownSettingsTest extends TestCase
         (new Filesystem())->remove($this->directory);
     }
 
-    public function testTheDefaultsAreOffWithTheHallPatternOnThePa(): void
+    public function testTheDefaultsAreOffWithTheHallPatternOnThePaAndTheOverlayOn(): void
     {
         self::assertSame([
             'lead' => 0, 'gaps' => [15, 8, 4, 2, 1], 'via' => 'pa', 'outputs' => '', 'trim' => -30.0, 'sine' => 1000,
             'loud' => 0.0, 'quiet' => -6.0, 'speech' => false, 'end' => false, 'playback' => 'default',
+            'visual' => true, 'size' => 'normal', 'vibrate' => true,
         ], (new CountdownSettings())->toArray());
+        self::assertSame(['visual' => true, 'size' => 'normal', 'vibrate' => true], (new CountdownSettings())->overlay());
         self::assertNull((new CountdownSettings())->channels());
     }
 
@@ -45,6 +47,9 @@ final class CountdownSettingsTest extends TestCase
         self::assertFalse($settings->speech);
         self::assertSame('pa', $settings->via);
         self::assertSame('', $settings->with(['outputs' => 'all'])->outputs);
+
+        $overlay = $settings->with(['via' => 'none', 'visual' => 'off', 'size' => 'huge', 'vibrate' => '0']);
+        self::assertSame(['none', ['visual' => false, 'size' => 'huge', 'vibrate' => false]], [$overlay->via, $overlay->overlay()]);
     }
 
     /**
@@ -57,7 +62,9 @@ final class CountdownSettingsTest extends TestCase
         yield 'no gaps' => [['gaps' => ''], 'The pattern takes 1 to 20 gaps'];
         yield 'zero gap' => [['gaps' => [15, 0]], 'The pattern takes 1 to 20 gaps'];
         yield 'text gap' => [['gaps' => 'a,b'], 'whole seconds'];
-        yield 'unknown way' => [['via' => 'phone'], 'pa or board'];
+        yield 'unknown way' => [['via' => 'phone'], 'pa, board or none'];
+        yield 'unknown size' => [['size' => 'giant'], 'normal or huge'];
+        yield 'overlay switch' => [['visual' => 'perhaps'], 'on or off'];
         yield 'input' => [['outputs' => 'in1'], 'outputs only'];
         yield 'boost' => [['trim' => 3], 'The chime trim takes -60 to 0 dB'];
         yield 'no sine there' => [['sine' => 15], 'no sine near'];

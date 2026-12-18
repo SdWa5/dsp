@@ -3,6 +3,7 @@
 namespace App\Tests\Controller;
 
 use App\Bridge\BridgeClient;
+use App\Countdown\CountdownState;
 use App\Measurement\Playback;
 use App\Tests\Support\BridgeProcess;
 use App\Tests\Support\Crew;
@@ -84,6 +85,37 @@ final class CountdownControllerTest extends WebTestCase
         } finally {
             fclose($lock);
         }
+    }
+
+    public function testTheOverlaysCancelReachesTheRunningCountdownOnly(): void
+    {
+        self::assertStringContainsString('"id"', $this->call('POST', '/api/countdown/cancel', [], 400)['error']);
+        self::assertFalse($this->call('POST', '/api/countdown/cancel', ['id' => 'abc'])['cancelled'], 'nothing runs');
+
+        $state = new CountdownState($this->directory);
+        $id = $state->begin('take-1', 30, ['visual' => true, 'size' => 'huge', 'vibrate' => true]);
+        $countdown = $this->call('GET', '/api/measuring')['countdown'];
+        self::assertSame([$id, 'take-1', 'countdown', 'huge'], [$countdown['id'], $countdown['name'], $countdown['phase'], $countdown['size']]);
+
+        self::assertFalse($this->call('POST', '/api/countdown/cancel', ['id' => 'another'])['cancelled']);
+        self::assertTrue($this->call('POST', '/api/countdown/cancel', ['id' => $id])['cancelled']);
+        self::assertTrue($this->call('GET', '/api/measuring')['countdown']['cancelling']);
+        self::assertStringEqualsFile($state->cancelFile(), $id);
+
+        // The measuring process sees it through its Interrupt and ends the run
+        self::assertTrue($state->takeCancel());
+        $countdown = $this->call('GET', '/api/measuring')['countdown'];
+        self::assertSame(['done', true], [$countdown['phase'], $countdown['cancelled']]);
+    }
+
+    public function testTheTestShowsItsOverlayAndEndsIt(): void
+    {
+        $this->call('POST', '/api/countdown', ['gaps' => [1], 'via' => 'none']);
+
+        self::assertSame('Test countdown of 1 s on the editor overlay only.', $this->call('POST', '/api/countdown/test')['log'][0] ?? null);
+
+        $countdown = $this->call('GET', '/api/measuring')['countdown'];
+        self::assertSame(['Countdown test', 'done', false], [$countdown['name'], $countdown['phase'], $countdown['cancelled']]);
     }
 
     /**

@@ -148,7 +148,7 @@ final class MeasureCommand extends Command implements SignalableCommandInterface
                 $wav = self::path($directory, $name.'.wav');
                 $json = self::path($directory, $name.'.json');
                 try {
-                    $countdown?->start();
+                    $countdown?->start($name, $plan['seconds'] + $plan['settle']);
                     $meta = $this->record($plan, $channels, $wav, $io);
                 } finally {
                     $countdown?->end();

@@ -16,8 +16,10 @@ use Symfony\Component\Routing\Attribute\Route;
  * The countdown before takes and the chimes after them, as sdwa5-dsp:tune, sdwa5-dsp:measure, the tuning page and
  * sdwa5-dsp:countdown use them. GET answers {"settings", "defaults", "speech"} with speech true when espeak-ng or
  * spd-say is installed, POST stores some settings ({"lead": 30, …}, see CountdownSettings) and POST /test plays the
- * countdown once, blocking for its length. Errors are {"error": "..."}, 400 for a bad setting, 409 while a recording
- * or another measurement runs.
+ * countdown once, blocking for its length. POST /cancel {"id": "..."} is the overlay's Cancel button: it stops the run
+ * of that id (see CountdownState), the countdown before the take plays or the take itself, and answers
+ * {"cancelled": false} when the run is already over. Errors are {"error": "..."}, 400 for a bad setting, 409 while a
+ * recording or another measurement runs.
  */
 #[Route('/api/countdown', format: 'json')]
 #[AsController]
@@ -64,6 +66,19 @@ final class CountdownController
             })->test();
 
             return ['played' => true, 'log' => $log];
+        });
+    }
+
+    #[Route('/cancel', methods: ['POST'])]
+    public function cancel(Request $request): JsonResponse
+    {
+        return $this->call(function () use ($request): array {
+            $id = self::body($request)['id'] ?? null;
+            if (!\is_string($id) || '' === $id) {
+                throw new \InvalidArgumentException('Name the countdown by its "id".');
+            }
+
+            return ['cancelled' => $this->countdowns->state()->cancel($id)];
         });
     }
 

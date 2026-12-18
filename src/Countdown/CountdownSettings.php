@@ -12,19 +12,24 @@ use App\Protocol\Channel;
  * lead:     seconds of countdown before a take, 0 = off
  * gaps:     seconds between the chimes, in order, the last one ending at the start; the hall's 15, 8, 4, 2, 1 by
  *           default, see Countdown::schedule()
- * via:      "pa", the 8x8 test tone on the PA, or "board", the chime file on the board's own ALSA output
+ * via:      "pa", the 8x8 test tone on the PA, "board", the chime file on the board's own ALSA output, or "none",
+ *           no chimes, only the overlay
  * outputs:  the 8x8 outputs of the PA chime, such as "out1,out2"; empty for every routed and unmuted output
- * trim:     dB added to the gain of each PA output for the loud chime
- * sine:     Hz of the PA chime, one of the test tone's third-octave sines
+ * trim:     dB added to the gain of each PA output for the loud chime; -30 dB is a guess until a first listen
+ * sine:     Hz of the PA chime, one of the test tone's third-octave sines; 1 kHz is a guess as well
  * loud:     dB of the loud chime, against the trim on the PA or the chime file on the board
  * quiet:    dB of the quiet chime, the same way
  * speech:   speak the remaining seconds with espeak-ng or spd-say on the board's own output
  * end:      two loud chimes after the take
  * playback: ALSA device of the board's own output, for "board" and the speech
+ * visual:   every open editor page shows the countdown and the take as an overlay (CountdownState)
+ * size:     "normal" or "huge" digits of the overlay
+ * vibrate:  phones vibrate on the last seconds of the countdown, where the browser offers it
  */
 final readonly class CountdownSettings
 {
-    public const VIA = ['pa', 'board'];
+    public const VIA = ['pa', 'board', 'none'];
+    public const SIZES = ['normal', 'huge'];
     public const GAPS = [15, 8, 4, 2, 1];
     public const MAX_LEAD = 600;
     public const MAX_GAP = 120;
@@ -45,6 +50,9 @@ final readonly class CountdownSettings
         public bool $speech = false,
         public bool $end = false,
         public string $playback = 'default',
+        public bool $visual = true,
+        public string $size = 'normal',
+        public bool $vibrate = true,
     ) {
         if ($lead < 0 || $lead > self::MAX_LEAD) {
             throw new \InvalidArgumentException(\sprintf('The lead takes 0 to %d seconds, got %d.', self::MAX_LEAD, $lead));
@@ -53,7 +61,10 @@ final readonly class CountdownSettings
             throw new \InvalidArgumentException(\sprintf('The pattern takes 1 to %d gaps of 1 to %d seconds each, such as 15,8,4,2,1.', self::MAX_GAPS, self::MAX_GAP));
         }
         if (!\in_array($via, self::VIA, true)) {
-            throw new \InvalidArgumentException(\sprintf('The chimes play on pa or board, got "%s".', $via));
+            throw new \InvalidArgumentException(\sprintf('The chimes play on pa, board or none, got "%s".', $via));
+        }
+        if (!\in_array($size, self::SIZES, true)) {
+            throw new \InvalidArgumentException(\sprintf('The overlay is normal or huge, got "%s".', $size));
         }
         self::parseOutputs($outputs);
         if ($trim < -60.0 || $trim > 0.0) {
@@ -96,6 +107,9 @@ final readonly class CountdownSettings
             self::bool($values, 'speech', $base->speech),
             self::bool($values, 'end', $base->end),
             self::string($values, 'playback', $base->playback),
+            self::bool($values, 'visual', $base->visual),
+            self::string($values, 'size', $base->size),
+            self::bool($values, 'vibrate', $base->vibrate),
         );
     }
 
@@ -110,14 +124,14 @@ final readonly class CountdownSettings
     }
 
     /**
-     * @return array{lead: int, gaps: list<int>, via: string, outputs: string, trim: float, sine: int, loud: float, quiet: float, speech: bool, end: bool, playback: string}
+     * @return array{lead: int, gaps: list<int>, via: string, outputs: string, trim: float, sine: int, loud: float, quiet: float, speech: bool, end: bool, playback: string, visual: bool, size: string, vibrate: bool}
      */
     public function toArray(): array
     {
         return [
             'lead' => $this->lead, 'gaps' => $this->gaps, 'via' => $this->via, 'outputs' => $this->outputs, 'trim' => $this->trim,
             'sine' => $this->sine, 'loud' => $this->loud, 'quiet' => $this->quiet, 'speech' => $this->speech, 'end' => $this->end,
-            'playback' => $this->playback,
+            'playback' => $this->playback, 'visual' => $this->visual, 'size' => $this->size, 'vibrate' => $this->vibrate,
         ];
     }
 
@@ -157,6 +171,16 @@ final readonly class CountdownSettings
 
             throw new \RuntimeException(\sprintf('Cannot save the countdown settings to %s.', $file));
         }
+    }
+
+    /**
+     * How the overlay shows a run, for CountdownState::begin().
+     *
+     * @return array{visual: bool, size: string, vibrate: bool}
+     */
+    public function overlay(): array
+    {
+        return ['visual' => $this->visual, 'size' => $this->size, 'vibrate' => $this->vibrate];
     }
 
     /**

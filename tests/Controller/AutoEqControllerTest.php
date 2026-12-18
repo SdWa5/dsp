@@ -4,6 +4,8 @@ namespace App\Tests\Controller;
 
 use App\AutoEq\FittedBand;
 use App\Bridge\BridgeClient;
+use App\Countdown\CountdownSettings;
+use App\Countdown\CountdownState;
 use App\Measurement\FileLock;
 use App\Measurement\Playback;
 use App\Protocol\Commands;
@@ -167,6 +169,25 @@ final class AutoEqControllerTest extends WebTestCase
         self::assertNull($this->call('POST', '/api/autoeq/discard')['session']);
         self::assertNotSame([], glob($this->directory.'/measure-*') ?: [], 'the recordings stay');
         self::assertCount(1, glob($this->directory.'/backup-*') ?: []);
+    }
+
+    public function testARecordingCountsDownAndShowsItsTakeInTheOverlay(): void
+    {
+        $countdowns = self::getContainer()->getParameter('sdwa5_dsp.countdown_dir');
+        self::assertIsString($countdowns);
+        (new CountdownSettings(lead: 1, gaps: [1], via: 'none'))->save($countdowns.'/settings.json');
+        try {
+            $this->call('POST', '/api/autoeq/start', ['outputs' => [8], 'seconds' => 2, 'settle' => 0]);
+            $started = microtime(true);
+
+            $this->call('POST', '/api/autoeq/record');
+
+            self::assertGreaterThan(1.0, microtime(true) - $started, 'the lead of 1 s before the take');
+            $current = (new CountdownState($countdowns))->current();
+            self::assertSame(['Auto EQ Position 1', 'done', false], [$current['name'] ?? null, $current['phase'] ?? null, $current['cancelled'] ?? null]);
+        } finally {
+            (new Filesystem())->remove($countdowns);
+        }
     }
 
     public function testUploadRemoveAndCalibration(): void

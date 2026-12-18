@@ -196,17 +196,19 @@ final class AutoEq
 
     /**
      * Records one mic position with pink noise and the owned bands bypassed, then restores the device. The
-     * recording holds every input up to the highest mic channel.
+     * recording holds every input up to the highest mic channel. $interrupt, such as the countdown overlay's Cancel,
+     * stops it the way Playback stops on a signal.
      *
      * @param list<int>           $outputs
      * @param non-empty-list<int> $micChannels
      */
-    public function record(array $outputs, int $bands, string $device, array $micChannels, int $seconds, float $settle, string $path): string
+    public function record(array $outputs, int $bands, string $device, array $micChannels, int $seconds, float $settle, string $path, ?Interrupt $interrupt = null): string
     {
         $recorder = $this->recorders->create($device, max($micChannels), $micChannels);
+        $playback = null === $interrupt ? $this->playback : new Playback($this->bridge, interrupt: $interrupt, quiet: Playback::QUIET);
 
         // The state to restore is read under the lock, so it never holds the tone or the bands of another take
-        return $this->playback->exclusive(function () use ($recorder, $outputs, $bands, $seconds, $settle, $path): string {
+        return $playback->exclusive(function () use ($playback, $recorder, $outputs, $bands, $seconds, $settle, $path): string {
             $state = $this->state();
             $bypass = [];
             foreach ($outputs as $channel) {
@@ -216,7 +218,7 @@ final class AutoEq
             }
             $original = TestTone::fromState($state);
 
-            return $this->playback->run(
+            return $playback->run(
                 $bypass, new TestTone(TestTone::PINK, $original->freq), $original, self::peqFrames($state, $outputs, $bands), $settle,
                 static fn (): string => $recorder->record($seconds, $path),
             );

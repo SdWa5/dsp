@@ -148,7 +148,7 @@ final class TuneCommand extends Command implements SignalableCommandInterface
             if (null !== $this->countdowns && \in_array($input->getArgument('action'), self::TAKING, true)) {
                 $countdown = $this->countdowns->create($bridge, $this->countdowns->settings()->with(CountdownOptions::overrides($input)), $this->interrupt, $progress);
             }
-            $tuning = new Tuning($bridge, self::optional($input, 'dir') ?? $this->defaultDirectory, new RigFactory($this->duplex, $this->interrupt, $this->recorders), null === $countdown ? null : $countdown->start(...));
+            $tuning = new Tuning($bridge, self::optional($input, 'dir') ?? $this->defaultDirectory, new RigFactory($this->duplex, $this->interrupt, $this->recorders), null === $countdown ? null : static fn (string $name, ?float $seconds) => $countdown->start($name, $seconds));
 
             return match ($input->getArgument('action')) {
                 'take' => $this->take($bridge, $args, $input, $io, $countdown),
@@ -204,7 +204,7 @@ final class TuneCommand extends Command implements SignalableCommandInterface
         $shots = self::shots($args);
         $name = self::name(self::optional($input, 'save') ?? 'take-'.date('Ymd-His'));
         $rig = self::rig($input);
-        $countdown?->start();
+        $countdown?->start($name, RigFactory::seconds($rig, \count($shots)));
         $set = $this->shoot($bridge, $shots, $name, $rig, $input, $io);
         if (Snr::dead($set->snr)) {
             $io->error(\sprintf('No shot rises %.0f dB above the room in any octave: mic muted, wrong input or speakers off. The take is kept.', Snr::DEAD_DB));
@@ -286,7 +286,7 @@ final class TuneCommand extends Command implements SignalableCommandInterface
             static fn (string $line) => $io->writeln($line),
         );
         $floors = self::floors($input, $dir);
-        $countdown?->start();
+        $countdown?->start($pattern);
         $rows = $runner->run($plan, $floors, self::whole($input, 'settle'), self::whole($input, 'retries'), self::whole($input, 'wait'));
         $io->table(['Take', 'State', 'Tries', 'Room over floor', 'Worst shot SNR'], array_map(static fn (array $row): array => [
             $row['take'],
