@@ -217,7 +217,7 @@ def has(row, flag):
 
 def median_of(rows, key, unit):
     values = [row[key] for row in rows if row[key] != ""]
-    return f"{np.median(values):.1f} {unit}" if values else "—"
+    return f"{np.median(values):.1f} {unit}".rstrip() if values else "—"
 
 
 def distribution(rows, key, edges, unit):
