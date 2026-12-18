@@ -29,11 +29,33 @@ docstring holds its full usage, options and environment.
 | `sub_top_robust.py <take dir> <delay ms>...` | Sub/top sum loss at chosen tops delays per mic, gated and full |
 | `stack_verify.py <take dir>` | The measured `stack-wiz-aligned` against subs + tops delayed 8.0 ms from the parts |
 | `delays.py <take dir> [out.json]` | The JSON of the Delays section of the hall page, default `tests/fixtures/hall-2026-12-16/delays-2026-12-18.json` |
+| `hires.py <take dir> <fixture dir>` | 1/24-octave transfers and a third-octave comparison of hall WAVs with stored mic levels |
+| `test-hires.py` | Synthetic WAV self-check for the hi-res generator, including repeat averaging and comparison findings |
 
 The Python scripts run with `python3 -I tools/hall/<script>.py …` and need NumPy and SciPy (not
 `ceiling_reflection.py`). The delay scripts read the sets of 2026-12-18 by name (`skram-both-wiz`, `flexy-both-wiz`,
 `subs-both-wiz`, `subs-cand-{i,n,h}`, `tops-again`, `tops-eq-wiz`, `stack-wiz-aligned`) and import `alignment.py` from
 their own folder.
+
+Regenerate the resolution comparison and run its self-check:
+
+```bash
+python3 -I tools/hall/hires.py \
+    files/measurements/2026-12-16-egitlweg-6-hall \
+    tests/fixtures/hall-2026-12-16
+python3 -I tools/hall/test-hires.py
+```
+
+The generator writes `hires-2026-12-18.json` in the fixture directory. It computes the complex mean transfer
+against IN6 across each set's repeats, averages power into 241 bands with FFT-bin overlap weights, and subtracts
+the M2/M3 match corrections. Welch uses 65,536-sample segments across the full range. Coherence is the minimum
+over contributing bins and repeats.
+
+The comparison integrates transfer power over each nominal third octave from 31.5 Hz through 16 kHz.
+It averages the original mic levels in dB across repeats. Only bands inside every repeat's stored coherent range
+with measured minimum coherence of at least 0.5 enter the offset fit and residual calculation. The fixture records
+the maximum residual and its band, the RMS residual, and whether the maximum exceeds 1.5 dB. A mic with no
+eligible bands has no residual or offset. The fixture also records skipped takes and their reasons.
 
 A box, then the stack, with the mic calibration files once `sdwa5-dsp:mic-match` has written them on the board (log
 in `/tmp/<name>.log` on the board):

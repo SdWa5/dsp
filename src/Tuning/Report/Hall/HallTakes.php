@@ -34,6 +34,8 @@ final class HallTakes
     /** @var array<string, array<string, array{float, float}>> take name => fan1_rpm/fan2_rpm => [min, max] */
     public readonly array $fans;
 
+    public readonly ?HallHires $hires;
+
     /** The takes the fan speeds are held against: the noise floors of the hall */
     public const SILENCE = '/^silence-.+$/';
 
@@ -47,6 +49,7 @@ final class HallTakes
      */
     public function __construct(array $dirs)
     {
+        $this->hires = HallHires::find($dirs);
         $takes = $log = $renamed = $fans = [];
         foreach ($dirs as $dir) {
             $dir = rtrim($dir, '/');
@@ -191,6 +194,17 @@ final class HallTakes
     public function transfer(string $name, int $input): ?array
     {
         return $this->takes[$name]['channels'][(string) $input]['transfer'] ?? null;
+    }
+
+    /**
+     * The mic calibration file `measure --cal` named for one input, as the take stores it, null without one. It
+     * corrected the level bands only, never the transfer.
+     */
+    public function calibration(string $name, int $input): ?string
+    {
+        $file = $this->takes[$name]['channels'][(string) $input]['calibration'] ?? null;
+
+        return \is_string($file) && '' !== $file ? $file : null;
     }
 
     /**

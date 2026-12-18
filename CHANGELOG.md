@@ -11,12 +11,48 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `tools/hall/param_checks.py`: computed sweeps of the tops cut, the Flexy high-pass, the sub/top split, SKRAM/Flexy
   separation and the SKRAM vent tuning beside the measured variant sets; curves at 1/24 octave.
+- `tools/hall/test-param-checks.py` self-check and the fixture `param-checks-2026-12-18.json`.
 
 ### Changed
 
-- TODO.md: show base parameters inherited or set without a measured comparison (proposal).
+- `alignment.sub_top_views()` takes the subs and tops set names, defaults unchanged.
 - TODO.md: the wizard's short transfer windows read the hall's deep bass low (reverberant-hall item).
 - TODO.md: SKRAM/Flexy separation computed (overlap item); DJ library quality filter and level correction (proposals).
+
+## [1.77.0] - 2026-12-18
+
+### Added
+
+- Hall WAV analysis with 1/24-octave transfers, a third-octave comparison fixture, and a synthetic self-check.
+- Hall sessions and Overview: variable fractional-octave lines with third-octave dots for measured transfers.
+- Hall sessions: Resolution check table with the residual, peak band, and fit offset per set and mic.
+
+### Fixed
+
+- Box against box: show the F2 curves using the WAV reference transfer even when the original lag search fails.
+
+## [1.76.0] - 2026-12-18
+
+### Added
+
+- Overview tab (`docs/overview.html`, `HallOverview`): the event wizard in runbook order, per step what it does,
+  when it is skipped, and the one hall chart of its result, linked to its full section; written by
+  `sdwa5-dsp:session-report` with the new `--show-base=<preset pair>` beside the hall page.
+- Hall sessions: section "Groups alone and the stack, measured" (`StackPartsSection`): per mic SKRAM, Flexy and the
+  tops alone and the stack together, and the stack before and after the wizard, calibrated per take.
+- Hall sessions fold every section into a closed `<details>` with number, title and one-line description, with
+  Open all / Close all; a `#` link opens its section.
+- Stack tab for `docs/stack.html`.
+- `StackCharts`: the stack view's charts, shared by `sdwa5-dsp:stack-report` and the overview.
+- `HallTakes::calibration()`.
+
+### Changed
+
+- Hall sessions: a set of repeats describes what it played (repeats, length, signal, outputs, trim).
+- Delays: the sub pair and sub/top loss panels carry ids.
+- TODO.md: show base parameters inherited or set without a measured comparison (proposal).
+- TODO.md: the stand mics named F1–F3 in Hall sessions, `ddev exec` restarting the bridge from a worktree, and
+  `PaChimesTest` failing when the rider moves input 1 (proposals).
 
 ## [1.75.1] - 2026-12-18
 

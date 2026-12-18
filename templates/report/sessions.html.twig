@@ -1,4 +1,7 @@
-{#- Home page by default; the hall page passes page, title and closing. -#}
+{#- Home page by default; the hall page passes page, title, closing and fold, which folds every section into a
+    closed <details> with its number, title and one-line description, adds Open all / Close all and opens the
+    section a #link names. -#}
+{%- set fold = fold|default(false) -%}
 {%- set page = page|default('home-sessions.html') -%}
 {%- set title = title|default('Home sessions') -%}
 {%- set closing = closing|default('The full results table is under Measurements.') -%}
@@ -19,15 +22,26 @@
     <details class="method"><summary>Method</summary>
       <p>Plots of the takes in {{ dirs|map(d => '<code>' ~ d|e ~ '</code>')|join(', ')|raw }}. {{ setup }} {{ closing }}</p>
     </details>
+{% if fold %}
+    <p class="fold-all"><button type="button" data-fold="open">Open all</button><button type="button" data-fold="close">Close all</button></p>
+{% endif %}
   </div>
 </section>
 {% for section in sections %}
-<section class="band" id="{{ section.id }}">
+<section class="band{% if fold %} fold{% endif %}" id="{{ section.id }}">
   <div class="wrap">
+{% if fold %}
+    <details class="section">
+    <summary><h2>{{ loop.index }}. {{ section.title }}</h2>{% if section.about|default('') %}<span class="about">{{ section.about }}</span>{% endif %}</summary>
+{% else %}
     <h2>{{ loop.index }}. {{ section.title }}</h2>
+{% endif %}
     {% if section.result %}
     <p class="result">{{ section.result }}</p>
     {% endif %}
+{% if section.id == 'resolution-check' and section.table is defined %}
+    <p class="note">{{ section.read|e|replace({'tools/hall/hires.py': '<a href="../tools/hall/hires.py">tools/hall/hires.py</a>'})|raw }}</p>
+{% endif %}
 {% if section.table is defined %}
     <table class="stack">
       <thead><tr>{% for head in section.table.head %}<th>{{ head }}</th>{% endfor %}</tr></thead>
@@ -46,7 +60,7 @@
       {% endif %}
       {{ section.svg|raw }}
       {% for panel in section.panels|default([]) %}
-      <h3>{{ panel.title }}</h3>
+      <h3{% if panel.id is defined %} id="{{ panel.id }}"{% endif %}>{{ panel.title }}</h3>
 {% if panel.legend is defined %}
       <ul class="legend">
         {% for key in panel.legend %}<li><span class="sw {{ key.kind }}" style="--c:{{ key.color }}"></span>{{ key.label }}</li>{% endfor %}
@@ -54,10 +68,10 @@
 {% endif %}
       {{ panel.svg|raw }}
 {% if panel.read is defined %}
-      <p class="note">{{ panel.read }}</p>
+      <p class="note">{{ panel.read|e|replace({'tools/hall/hires.py': '<a href="../tools/hall/hires.py">tools/hall/hires.py</a>'})|raw }}</p>
 {% endif %}
       {% endfor %}
-      <figcaption>{{ section.read }}</figcaption>
+      <figcaption>{{ section.read|e|replace({'tools/hall/hires.py': '<a href="../tools/hall/hires.py">tools/hall/hires.py</a>'})|raw }}</figcaption>
     </figure>
     {% endif %}
     {% if section.note %}
@@ -71,9 +85,42 @@
       </ul>
       {% endif %}
     </details>
+{% if fold %}
+    </details>
+{% endif %}
   </div>
 </section>
 {% endfor %}
 <script src="charts.js"></script>
+{% if fold %}
+<script>
+// Open all / Close all, and a #link opens the section it names, or the one that holds it, before scrolling there.
+(() => {
+    const sections = [...document.querySelectorAll('details.section')];
+    for (const button of document.querySelectorAll('[data-fold]')) {
+        button.addEventListener('click', () => {
+            for (const details of sections) {
+                details.open = 'open' === button.dataset.fold;
+            }
+        });
+    }
+
+    const reveal = () => {
+        const id = decodeURIComponent(location.hash.slice(1));
+        const target = '' === id ? null : document.getElementById(id);
+        if (null === target) {
+            return;
+        }
+        const details = target.querySelector('details.section') ?? target.closest('details.section');
+        if (null !== details) {
+            details.open = true;
+        }
+        target.scrollIntoView();
+    };
+    addEventListener('hashchange', reveal);
+    reveal();
+})();
+</script>
+{% endif %}
 </body>
 </html>
