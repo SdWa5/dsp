@@ -844,8 +844,8 @@ value of every touched path. `discard` refuses while something is touched.
 |---|---|---|---|
 | 1 | `check [--expect=out1:low,…]` | every output of every group alone | none; flags dead ("low SNR" instead when the shot's best octave is below 10 dB, where a live output looks dead), inverted, polarity unclear, late (onset 2 ms after the median), swapped ways, noisy (SNR below 10 dB at a crossing, from the take's silent lead), mic clipped |
 | 2 | `gains` | nothing | none; lists the output gains every later step starts from |
-| 3 | `eq <group>` | the group alone | peaking bands on the group bands of its outputs, fitted to `--target` inside its coherent range |
-| 4 | `level <A> <B> [--offset=0]` | group A alone, group B alone | the gain of group B so that its passband mean sits `--offset` dB above A's |
+| 3 | `eq <group>` | the group alone | peaking bands on the group bands of its outputs, fitted to `--target` inside its coherent range clipped to its passband |
+| 4 | `level <A> <B> [--offset=0]` | group A alone, group B alone | the gain of group B so that its passband mean sits `--offset` dB above A's, over the shared band when both overlap by an octave |
 | 5 | `align <A> <B> [--from=HZ --to=HZ] [--runs=N]` | group A alone, group B alone | delay and polarity of B (or A's delay when B would go negative) for the best sum an octave each side of the crossing, or across `--from` to `--to` |
 | 6 | `phase <A> <B> [--from=HZ --to=HZ]` | group A alone, group B alone | an Allpass1 or Allpass2 band on one group that lowers the sum loss across the crossing, or with its frequency inside `--from` to `--to` |
 | 7 | `system` | all groups together, once per call | peaking bands on the system bands of every tuned output, fitted to the average of the `system` takes since the last apply or revert, from 40 Hz to 16 kHz |
@@ -853,7 +853,16 @@ value of every touched path. `discard` refuses while something is touched.
 `start --bands=3,2,2` splits the seven PEQ bands of every tuned output into group EQ (bands 1 to 3), allpass
 (bands 4 and 5) and system EQ (bands 6 and 7). Steps 3 and 7 leave a band of their range alone on every output
 of the group when it holds an active pass or allpass filter on any of them, and name it. They fit from the bands
-of the group's first output and warn when another output's bands differ. Step 4 clamps the gain to -59.5..+12 dB,
+of the group's first output and warn when another output's bands differ.
+
+Steps 3 and 4 work inside each group's passband: its coherent range clipped to the pass filters of its outputs in
+the 8x8 state, the highest HPF and the lowest LPF over the outputs (`Equalise::passband()`). A side no output
+filters stays open, such as tops on the 8x8 whose crossover sits in a DCX2496. Under an octave left refuses the
+step. So step 3 places no band in a filter's slope, and step 4 compares no slope. Step 4 compares both groups over
+the overlap of their clipped ranges when it spans an octave, as for two sub groups, and else each over its own, as
+for subs against tops, where `--offset` is a tonal choice; `from` and `to` give the range used for B.
+
+Step 4 clamps the gain to -59.5..+12 dB,
 since raw 0 (-60 dB) mutes, and moves an output at compressor 1:1.0 to 1:1.1 from +20 dB (`Solo::EXACT_RATIO`), as
 a solo measurement does. On the device rig with `--trim=0` it also names every output at 1:1.0 with a gain off
 0 dB, which that measurement hears exaggerated. Step 6 first warns when the crossover types of both groups differ,
