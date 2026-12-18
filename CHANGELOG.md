@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- TODO.md: show base parameters inherited or set without a measured comparison (proposal).
+
 ## [1.75.1] - 2026-12-18
 
 ### Fixed
