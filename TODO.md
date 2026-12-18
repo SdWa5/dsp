@@ -115,7 +115,11 @@ gets the notice "Put the device back" (S6, 1.56.0), and the bridge switches no t
   scatter (20 ms: +8.65, +7.80, +12.00 ms; 30 ms: +18.30, −7.45, +8.15 ms), and 8.0 ms was applied
   (`stack-wiz-aligned`). To do as well: segments that outlast the reverberation for sub bands (65536
   samples), the loss weighted by 1/f so that each octave counts alike, and a gate around the direct arrival when
-  `align` compares groups of different bands.
+  `align` compares groups of different bands. The magnitude suffers too (2026-12-18 evening, a Python rebuild
+  of the wizard's view, not the PHP code): 16384-sample segments over ca. 3 s at 1/12 octave, as `eq` and
+  `system` fit (`src/Tuning/Tuning.php:359,487`), against 65536 samples over 20 s at 1/24 octave put
+  `subs-now` and `stack-now` 1.2 to 3.0 dB RMS apart from 25 to 250 Hz, lowest at 26 to 30 Hz (−3.8 to
+  −11.8 dB, worst at M2). The check is the same WAV through `TransferFunction::analyse()` (ca. 15 Minuten).
   ca. 2 Stunden 55 Minuten
 - (proposal) **Check coherence of shorter Welch windows before changing the hall transfer estimator.**
   In `tops-again` from 2–8 kHz, the 65,536-sample estimate reached γ² ≥ 0.5 in 61 of 144 bins over the three
@@ -607,7 +611,11 @@ also postponed. Any additional form proven to need a connection belongs here.
   are enough SKRAM to carry the low band alone: measure the three options with three mics in the hall, as
   whole-stack takes like `stack-wiz-aligned`, compare the summed response from 31 to 250 Hz, its spread between
   the mics and the maximum level of each option, then decide; a simulation first is optional (sdwa5-3d
-  SPEC-22). ca. 1 Stunde, estimate `4486d5dd`.
+  SPEC-22). Computed on 2026-12-18 from `skram-now` and `flexy-now` (`tools/hall/param_checks.py sub-split`,
+  one SKRAM and one Flexy per side): a split at 50 to 99 Hz (LR24, same polarity, best SKRAM delay) sums
+  within 0.21 to 0.33 dB of loss but is 4.8 to 5.9 dB quieter from 31.5 to 125 Hz than the overlap, for an
+  SD from 31.5 to 160 Hz of 2.7 to 3.4 dB against 4.3 to 4.8 dB at M1 and M3 and no gain at M2.
+  ca. 1 Stunde, estimate `4486d5dd`.
 - (proposal) **Show base parameters that were inherited or set without a measured comparison (review of
   `2026-12-18-hall-tuned`, owner 2026-12-18).** The sub pair, the tops delay and the Flexy and tops cuts rest on hall
   takes; these do not: (1) the horn way's −3.2 dB and the 2510 Hz LR24 split of the Tecnares, both from the MARK DCX
@@ -955,3 +963,17 @@ also postponed. Any additional form proven to need a connection belongs here.
   `_adb-tls-pairing._tcp` then `_adb-tls-connect._tcp`) and lists the paired phones; ALSA and USB interfaces show
   their detected state. Needs adb and mDNS from the container or the bridge; fits the item "Phones as further mics"
   above (ca. 2 Stunden)
+
+## DJ library
+
+- (proposal) **Filter the library by track quality (owner, 2026-12-18).** Flag tracks that would sound worse than
+  the rest on the rig: lossy transcodes whose spectrum stops well below their format's limit (an MP3 at 320 kbps
+  cut at 16 kHz came from 128 kbps), clipped or brickwall-limited masters (true peak and the share of samples at
+  full scale), and level outliers (integrated loudness against the library's median). Output a filtered list, a
+  CSV per track like `tools/library/low_end.py` (planned in the 20 Hz library analysis of the same evening), and
+  share its single decode pass. ca. 1 Stunde 10 Minuten, estimate `ab5e32ff`.
+- (proposal) **Correct the level outliers that the quality filter finds (owner, 2026-12-18).** First check whether
+  rekordbox's analysis with the XDJ-RR's auto gain already levels the tracks on the stick, and which loudness it
+  aims at; if it does, the task is only to enable and verify it. Otherwise a non-destructive path: a gain per track
+  towards the library's median integrated loudness, written where the player reads it (rekordbox's track gain)
+  rather than into the audio files, which stay untouched. ca. 45 Minuten, estimate `27656694`.

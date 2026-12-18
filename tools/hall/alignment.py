@@ -215,10 +215,10 @@ def candidate_prediction(parts, setting):
     return shaped + setting["flexy"] * parts["b"]
 
 
-def sub_top_views(takes, mic, lengths=(15.0, 20.0, 30.0)):
-    """S (subs-cand-i) and T (tops-eq-wiz) of one mic, full and gated: {"full" or "20 ms": (S, T)}, freqs, start."""
-    freqs, subs, _ = takes.transfer(SUBS_PICK, mic)
-    _, tops, _ = takes.transfer(TOPS, mic)
+def sub_top_views(takes, mic, lengths=(15.0, 20.0, 30.0), subs_set=SUBS_PICK, tops_set=TOPS):
+    """S (subs_set) and T (tops_set) of one mic, full and gated: {"full" or "20 ms": (S, T)}, freqs, start."""
+    freqs, subs, _ = takes.transfer(subs_set, mic)
+    _, tops, _ = takes.transfer(tops_set, mic)
     subs_impulse = np.fft.irfft(subs)
     tops_impulse = np.fft.irfft(tops)
     start = gate_start(tops_impulse)
