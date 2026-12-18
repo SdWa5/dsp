@@ -14,7 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - `docs/hall-rig.html`: the stack on S with take 0 and the stands P1 to P3 to scale in the hall; P1 and P2 at 500,
-  P3 at 1000.
+  P3 at 1000, and the steps to place the stands from the tape marks.
 
 ## [1.72.0] - 2026-12-18
 
