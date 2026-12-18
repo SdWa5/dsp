@@ -650,13 +650,11 @@ also postponed. Any additional form proven to need a connection belongs here.
   take at an HF driver with and without its horn; then a level or shelf for its horn way and its limiter rows
   (the 20 W resistors of its L-pad) before it runs as a center channel on DCX OUT5/OUT6.
   ca. 35 Minuten, estimate `f7187360`.
-- (proposal) **Arrival cross-check: the rest (owner, 2026-12-18).** `tools/hall/arrivals.py` runs; its output
-  `arrivals-2026-12-18.md` lies beside the takes. Open: copy `dcx-topr-muted.json` and
-  `dcx-before-tec-3-{horns,nohorn}-solo.json` from the board (`sync-takes.sh`), so the two solo sets read their
-  mutes from the saved state instead of `LOGGED_MUTES`, and run it again; enter the fitted stand spots in the Hall
-  rig readings (⑤ P2 ca. 488 at ca. 37° left, drawn 500 at 30°; ⑥ P3 ca. 995) and M1's spot after 19:37 (ca. 19
-  cm farther than P1). Shares its fit with the spatial self-calibration item. ca. 15 Minuten, estimate
-  `bc8fa3ad`.
+- (proposal) **Arrival cross-check: the rest (owner, 2026-12-18).** `tools/hall/arrivals.py` runs on every set
+  with its saved DCX state; `arrivals-2026-12-19.md` lies beside the takes (0.047 ms RMS). Open: enter the fitted
+  stand spots in the Hall rig readings (⑤ P2 ca. 488 at ca. 37° left, drawn 500 at 30°; ⑥ P3 ca. 995) and M1's
+  spot after 19:37 (ca. 20 cm farther than P1). Shares its fit with the spatial self-calibration item.
+  ca. 15 Minuten, estimate `bc8fa3ad`.
 - (proposal) **Sub arrivals from the phase (2026-12-18).** `tools/hall/arrivals.py` lists the subs unchecked:
   their 30–150 Hz envelope peaks are 4–26 ms wide and differ by up to 9 ms between two stands at the same
   distance. A group delay from the phase slope at 40–120 Hz, against each set's filter model, would check sub

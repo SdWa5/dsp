@@ -21,7 +21,8 @@ Model: expected arrival = distance(source, mic) / c + 8x8 output delay + latency
 - Sources (1 unit = 1 cm; x to the right as seen from the mics, y ahead of the S line, z up), each box with its
   front on the S line: a box alone on S centred at x 0 on the floor (16./17.12.); the stack (18.12.) with
   Tecnare 1 (Top L, out5) at x −25 and Tecnare 2 (Top R, out6) at x +25 on the Flexy pair, base 120.1; from
-  2026-12-18 21:45 UTC Tecnare 3 on the floor touching SKRAM 1's left side, centre x −116.4, on out5. Way
+  2026-12-18 21:45 UTC Tecnare 3 on the floor touching SKRAM 1's left side, centre x −116.4, on out5, and from
+  22:40 UTC (after the last Tecnare 3 take at 22:38, before `tec-1-solo` at 22:57) Tecnare 1 on out5 again. Way
   centres from docs/hall-rig.html (spec estimates): the 3-12 kHz centre of an original Tecnare at 36.0 above its
   base (between the HF plugs at 50.6 and 21.4), of the self-build at 78.6 (mid horn; its own crossover sends
   3-6.5 kHz there); depth 0. Of the spec heights tried (orig 78.6, 50.6, 36.0, 21.4; self 78.6, 50.6) these fit
@@ -37,9 +38,9 @@ Model: expected arrival = distance(source, mic) / c + 8x8 output delay + latency
 Flags: a residual above FLAG_MS (0.1 ms, 3.4 cm) on a checked mic; every linked set, where `notes` says "are
 linked and play together" or `played` holds more box outputs than the name implies. A linked set whose saved DCX
 state (`dcx-before-<set>.json`) mutes both DCX outputs of the other box is a single-box set: fitted, noted, and not
-flagged for the link. Where that file is missing, LOGGED_MUTES holds the mutes the session log names. For every
-flagged set the spots of SPOTS with the models that stood there, and the pair on the stack, are tried with the
-fitted values, and the best one is named.
+flagged for the link; without that file a linked set stays mixed. For every flagged set the spots of SPOTS with
+the models that stood there, and the pair on the stack, are tried with the fitted values, and the best one is
+named.
 
 Exclusions, every one reported, checked in this order: subs (broad peaks); the low way alone (`-lf` sets); tops
 sets without signal (median γ² over 0-24 kHz below 0.5 on every mic: the silent probes). Not fitted but
@@ -126,10 +127,6 @@ STATES = (
 )
 STATE_OF_SET = {"subs-cand-i": "8x8-cand-i.bin", "subs-cand-n": "8x8-cand-n.bin", "subs-cand-h": "8x8-cand-h.bin"}
 
-#: Mutes the session log names for sets whose dcx-before-<set>.json is not beside the takes (context.md, 23:30
-#: row of 2026-12-18: DCX Out3/Out4, Top R, muted for the solo sets); a saved state file always wins
-LOGGED_MUTES = {"tec-3-horns-solo": ("Out6",), "tec-3-nohorn-solo": ("Out6",)}
-
 #: Box spots (x, base) and models
 SPOTS = {
     "on S": (0.0, 0.0),
@@ -167,7 +164,7 @@ def boxes_at(time, name):
     if time < utc("2026-12-17T21:00"):
         return {"Out5": ("tecnare-3" if name.startswith("tec-3") else "tecnare", "on S")}
     boxes = {"Out3": ("skram pair", "stack"), "Out4": ("flexy pair", "stack")}
-    if time < utc("2026-12-18T21:45"):
+    if time < utc("2026-12-18T21:45") or time >= utc("2026-12-18T22:40"):
         boxes["Out5"] = ("tecnare", "stack left (Tecnare 1)")
     else:
         boxes["Out5"] = ("tecnare-3", "floor left of the stack (Tecnare 3)")
@@ -249,9 +246,6 @@ def classify(name, meta, directory):
             ]
             muted = sorted(set(played) - set(sounding))
             note = f"{', '.join(muted)} muted in {dcx_file.name}" if muted else f"nothing muted in {dcx_file.name}"
-        elif name in LOGGED_MUTES:
-            sounding = [output for output in played if output not in LOGGED_MUTES[name]]
-            note = f"{', '.join(LOGGED_MUTES[name])} muted by the session log; {dcx_file.name} not beside the takes"
         else:
             note = f"no {dcx_file.name} beside the takes"
     single_by_dcx = linked and implied is not None and len(sounding) <= implied
