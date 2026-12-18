@@ -11,6 +11,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `tools/deploy-vim3.sh`: builds `main` with its vendor folders on the laptop and deploys it to the board, with a
   busy guard, a backup in `/var/backups` and the 8x8, the DCX2496 and the login page checked afterwards.
+- `files/presets/2026-12-18-hall-tuned.bin` and `.dcx.json`: the show base for the event, stored after the hall
+  wizard.
 
 ### Changed
 
