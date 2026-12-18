@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- TODO.md: the quality-filter item is done; the next-sync item carries the flag counts.
 - `tools/library/low_end.py`: argument parsing, the process pool and the CSV writer are shared with
   `quality.py`; `probe` also returns the channel count.
 - Event runbook: presets and calibration come from the repository, no stick.
