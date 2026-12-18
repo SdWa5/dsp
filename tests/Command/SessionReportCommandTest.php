@@ -195,23 +195,28 @@ final class SessionReportCommandTest extends KernelTestCase
         // the take log may quote −0.0; the numbers the page computes never show it
         preg_match_all('/<p class="result">(.*?)<\/p>|<li>(?!\d\d:\d\d: )(.*?)<\/li>/s', $html, $computed);
         self::assertStringNotContainsString('−0.0', implode(' ', $computed[0]));
-        foreach (['Bench loopbacks', 'Noise floors', 'SKRAM', 'Flexy', 'Box against box', 'Raw against show', 'Tecnares compared: horn way', 'Tecnares compared: low way', 'Tecnares compared: full take', 'Tecnare 1', 'Tecnare 2', 'Tecnare 3 (no horns)', 'Probes against the noise floor'] as $title) {
+        foreach (['Bench loopbacks', 'Noise floors', 'SKRAM', 'Flexy', 'Box against box', 'Raw against show', 'Tecnares compared: horn way', 'Tecnares compared: low way', 'Tecnares compared: full take', 'Tecnare 1', 'Tecnare 2', 'Tecnare 3 (no horns)', 'subs-cand-i', 'stack-wiz-aligned', 'Delays', 'Probes against the noise floor'] as $title) {
             self::assertStringContainsString('. '.$title.'</h2>', $html);
         }
         // every take has a section, so none is left for Other takes
         self::assertStringNotContainsString('id="other"', $html);
-        // one SVG per panel: bench 1, floors 3, two boxes 3 each, two differences 3 each, three ways 3 each, three Tecnares 3 each, probes 3
-        self::assertSame(1 + 3 + 6 + 6 + 9 + 9 + 3, substr_count($html, '<svg'));
-        self::assertStringContainsString('Trims: 17 at −20 dB, 7 untrimmed (bench), 6 at −30 dB.', $html);
+        // one SVG per panel: bench 1, floors 3, two boxes 3 each, two differences 3 each, three ways 3 each, three Tecnares 3 each,
+        // the 21 sets of repeats of 17./18.12. 3 each, delays 8, probes 3
+        self::assertSame(1 + 3 + 6 + 6 + 9 + 9 + 21 * 3 + 8 + 3, substr_count($html, '<svg'));
+        self::assertStringContainsString('Trims: 89 at −20 dB, 7 untrimmed (bench), 6 at −30 dB.', $html);
+        // the delays section draws the settings table of delays-2026-12-18.json
+        $delays = explode('<section', explode('id="delays"', $html)[1])[0];
+        self::assertStringContainsString('<table class="stack">', $delays);
+        self::assertStringContainsString('<td data-l="Delay">192 samples (4.00 ms) → 302 samples (6.29 ms)</td>', $delays);
 
         $result = static function (string $id) use ($html): string {
             preg_match('/id="'.$id.'".*?<p class="result">(.*?)<\/p>/s', $html, $match);
 
             return $match[1] ?? '';
         };
-        // all hall sets of 16./17.12. are single takes, and the Tecnare 1 and 3 takes ran with loud notebook fans
+        // the hall sets of 16./17.12. are single takes, and the Tecnare 1 and 3 takes ran with loud notebook fans
         self::assertSame(13, substr_count($html, 'Single takes, no scatter band.'));
-        self::assertStringStartsWith('12 of 34 takes ran with the fans faster than 4139 rpm, the fastest of any silence take: tec-1-hf-probe,', $result('fans'));
+        self::assertStringStartsWith('12 of 108 takes ran with the fans faster than 4139 rpm, the fastest of any silence take: tec-1-hf-probe,', $result('fans'));
         self::assertStringContainsString('<li>tec-3-nohorn-hf-probe: fan1 6655–6956, fan2 6933–7187 rpm, faster than any silence take.</li>', $html);
         self::assertSame('Every output within +0.1 to +0.2 dB of the reference by RMS; no input clips.', $result('bench'));
         // F2 found no clear lag in flexy-10 and skram-1, so no band of it is coherent

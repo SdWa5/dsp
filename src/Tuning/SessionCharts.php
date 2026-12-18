@@ -135,6 +135,31 @@ final class SessionCharts
     }
 
     /**
+     * A chart over a linear x axis such as time or delay, unrendered, ticks every $step from $from to $to.
+     *
+     * @param list<Line>                $lines        points as [x, value]
+     * @param list<XAxisLineAnnotation> $annotations
+     * @param list<YAxisLineAnnotation> $yAnnotations
+     */
+    public static function linearPlot(array $lines, string $xTitle, float $from, float $to, float $step, string $unit, array $annotations = [], ?float $min = null, ?float $max = null, array $yAnnotations = [], int $height = self::SMALL_HEIGHT): Chart
+    {
+        $values = array_merge(...array_map(static fn (Line $l): array => $l->yPoints(), $lines));
+        if ([] === $values) {
+            $values = [0.0];
+        }
+        [$min, $max, $steps] = self::niceRange($min ?? min($values) - 0.1, $max ?? max($values) + 0.1);
+        $ticks = array_map(static fn (int $i): float => $from + $i * $step, range(0, (int) round(($to - $from) / $step)));
+
+        return self::chart(
+            new XAxis(data: $ticks, title: $xTitle, minValue: $from, maxValue: $to, annotations: $annotations, formatter: fn (float $x): string => SessionReport::number($x)),
+            new YAxis(title: $unit, minValue: $min, maxValue: $max, characterSize: 8, labelMargin: self::labelMargin($min, $max, $steps), annotations: $yAnnotations, formatter: fn (float $v): string => SessionReport::number($v)),
+            [new Lines($lines)],
+            $steps,
+            $height,
+        );
+    }
+
+    /**
      * $upper with a zoom chart of its evaluated range FROM_HZ to TO_HZ under it, as high as $upper, the y range fitted
      * to what is drawn there, in one SVG. Two dashed zoom lines run from FROM_HZ and TO_HZ on the lower edge of the upper plot to the
      * upper corners of the lower plot.

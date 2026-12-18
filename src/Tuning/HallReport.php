@@ -3,10 +3,12 @@
 namespace App\Tuning;
 
 use App\Tuning\Report\Hall\BenchSection;
+use App\Tuning\Report\Hall\DelaysSection;
 use App\Tuning\Report\Hall\DifferenceSection;
 use App\Tuning\Report\Hall\FloorSection;
 use App\Tuning\Report\Hall\GroupSection;
 use App\Tuning\Report\Hall\HallCharts;
+use App\Tuning\Report\Hall\HallDelays;
 use App\Tuning\Report\Hall\HallSection;
 use App\Tuning\Report\Hall\HallTakes;
 use App\Tuning\Report\Hall\ProbeSection;
@@ -18,7 +20,8 @@ use App\Tuning\Report\Sections;
  * context.md.
  *
  * Every take lands in a section: the bench loopbacks, the noise floors, one section per box (SKRAM, Flexy, each
- * Tecnare), the probes, and the comparisons Tecnare against Tecnare per way, box against box and raw against show.
+ * Tecnare), the probes, the comparisons Tecnare against Tecnare per way, box against box and raw against show, and the
+ * delays of a delays-<date>.json beside the takes (DelaysSection).
  * A set of repeats <set>-r1 … -rN that no section claims gets a section of its own, <set>-base beside <set>; a
  * single take no section claims goes to "Other takes", so a new kind of take gets plots by running the command
  * again. A set of repeats draws its mean with a ±1 SD band, and every chart with an evaluated range
@@ -32,18 +35,22 @@ final class HallReport
 
     private HallTakes $takes;
 
+    private ?HallDelays $delays;
+
     /**
      * @param list<string> $dirs directories with measure take JSON, as HallTakes reads them
      *
      * @throws \InvalidArgumentException when a directory holds no measure take
+     * @throws \UnexpectedValueException when a delays-*.json there is not valid
      */
     public function __construct(array $dirs)
     {
         $this->takes = new HallTakes($dirs);
+        $this->delays = HallDelays::find($dirs);
     }
 
     /**
-     * @return list<array{id: string, title: string, result: string|null, read: string, method: string, svg: string|null, note: string|null, list: list<string>, legend: list<array{color: string, label: string, kind: string}>, panels?: list<array{title: string, svg: string}>, takes?: list<string>}>
+     * @return list<array{id: string, title: string, result: string|null, read: string, method: string, svg: string|null, note: string|null, list: list<string>, legend: list<array{color: string, label: string, kind: string}>, panels?: list<array{title: string, svg: string, read?: string, legend?: list<array{color: string, label: string, kind: string}>}>, table?: array{head: list<string>, rows: list<list<string>>}, takes?: list<string>}>
      */
     public function sections(): array
     {
@@ -102,9 +109,9 @@ final class HallReport
     /**
      * Adds the single-take mark to the caption and the fan note to a built section.
      *
-     * @param array{id: string, title: string, result: string|null, read: string, method: string, svg: string|null, note: string|null, list: list<string>, legend: list<array{color: string, label: string, kind: string}>, panels?: list<array{title: string, svg: string}>, takes?: list<string>} $built
+     * @param array{id: string, title: string, result: string|null, read: string, method: string, svg: string|null, note: string|null, list: list<string>, legend: list<array{color: string, label: string, kind: string}>, panels?: list<array{title: string, svg: string, read?: string, legend?: list<array{color: string, label: string, kind: string}>}>, table?: array{head: list<string>, rows: list<list<string>>}, takes?: list<string>} $built
      *
-     * @return array{id: string, title: string, result: string|null, read: string, method: string, svg: string|null, note: string|null, list: list<string>, legend: list<array{color: string, label: string, kind: string}>, panels?: list<array{title: string, svg: string}>, takes?: list<string>}
+     * @return array{id: string, title: string, result: string|null, read: string, method: string, svg: string|null, note: string|null, list: list<string>, legend: list<array{color: string, label: string, kind: string}>, panels?: list<array{title: string, svg: string, read?: string, legend?: list<array{color: string, label: string, kind: string}>}>, table?: array{head: list<string>, rows: list<list<string>>}, takes?: list<string>}
      */
     private function mark(HallSection $section, array $built): array
     {
@@ -224,7 +231,7 @@ final class HallReport
             ),
         ];
 
-        return [...$fixed, ...$this->repeatSections($fixed), new ProbeSection()];
+        return [...$fixed, ...$this->repeatSections($fixed), new DelaysSection($this->delays), new ProbeSection()];
     }
 
     /**

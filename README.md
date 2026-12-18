@@ -346,6 +346,8 @@ tools/home-rig/take.sh <name> plughw:CARD=PCH,DEV=0 -15 out1 out2 out1,out2   # 
 bin/console sdwa5-dsp:countdown set lead=30 end=on               # countdown and overlay before every take, see docs/automation.md
 tools/hall/countdown.sh start                                      # 30 s of chimes to leave the hall before a take; end: two chimes after it
 tools/hall/take-ways.sh tec-4 out5 --probe-only                    # hall take scripts on the board and the notebook, see tools/hall/README.md
+python3 -I tools/hall/pair_align.py <take dir> skram-both-wiz flexy-both-wiz subs-both-wiz   # sub pair and sub/top delay analysis from the parts (pair_*, sub_top*, stack_verify), see tools/hall/README.md
+python3 -I tools/hall/delays.py files/measurements/2026-12-16-egitlweg-6-hall   # the delays JSON of 2026-12-18 for the Delays section of Hall sessions
 tools/event/pre-event-check.sh khadas@192.168.68.11 1.61.1 2026-12-17-named 2026-12-17-links  # read-only pre-event check of the board, see docs/event-runbook.md
 tools/deploy-vim3.sh                                               # deploy a clean main to the board with backup and checks, see docs/vim3.md#update
 php tools/bench-compute.php --jit frame:65536:3 delay transfer:6   # time the board's FFT workloads offline (JIT needs the CLI opcache), see docs/vim3.md#compute
@@ -356,8 +358,8 @@ bin/console sdwa5-dsp:dcx state --save=var/dcx/now.json           # DCX2496 over
 bin/console sdwa5-dsp:rig-geometry                                  # home rig geometry, derived values with uncertainty, checks
 bin/console sdwa5-dsp:rig-geometry --page=docs/home-rig.html        # the same values as the table of the Home rig tab
 bin/console sdwa5-dsp:session-report tests/fixtures/home-bose tests/fixtures/home-bose-b tests/fixtures/home-laptop-speakers tests/fixtures/home-bose-c tests/fixtures/home-matrix tests/fixtures/home-crossover  # Home sessions, including verification
-bin/console sdwa5-dsp:session-report tests/fixtures/hall-2026-12-16      # Hall sessions: every measure take of the hall, repeats -r1 … -rN as mean ± 1 SD, zoom of the evaluated range; writes docs/hall-sessions.html
-tools/take-fixture.sh tests/fixtures/hall-2026-12-16 files/measurements/2026-12-16-egitlweg-6-hall/{b1,flexy,silence,skram,tec,mic,stack,tops,match}*.json   # refresh its fixtures and take log after new takes, then the line above
+bin/console sdwa5-dsp:session-report tests/fixtures/hall-2026-12-16      # Hall sessions: every measure take of the hall, repeats -r1 … -rN as mean ± 1 SD, zoom of the evaluated range, the Delays section from delays-*.json; writes docs/hall-sessions.html
+tools/take-fixture.sh tests/fixtures/hall-2026-12-16 files/measurements/2026-12-16-egitlweg-6-hall/{b1,flexy,silence,skram,tec,mic,stack,tops,match,subs}*.json   # refresh its fixtures and take log after new takes, then the line above
 bin/console sdwa5-dsp:render-routing                               # routing diagrams of docs/routing/*.yaml as SVG, one per collapse level; needs Graphviz, run before render-docs
 bin/console sdwa5-dsp:render-docs                                  # docs/measurements.md and docs/routing.md as HTML with the tabs; re-run after every edit, a test fails otherwise
 ```
