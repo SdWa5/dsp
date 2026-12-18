@@ -7,6 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.70.0] - 2026-12-18
+
+### Added
+
+- `SDWA5_DSP_WORKER_CPUS` pins the realtime analyzer's worker with `taskset` to a CPU list, `2-4` on the VIM3 for
+  three of its four Cortex-A73 cores (`deploy/vim3/env.local.dist`). Empty, unset or invalid pins nothing.
+- `deploy/vim3/php-cli-sdwa5-dsp.ini`: the CLI opcache with the JIT off and its buffer reserved, so the worker,
+  `measure`, `autoeq` and `bench` switch the JIT on as in ddev; and the optional `deploy/vim3/php-fpm-sdwa5-dsp-jit.ini`
+  for the analyses inside PHP-FPM.
+- `tools/bench-compute.php`: times the FFT, analyzer frame, delay search, transfer function and WAV parse offline,
+  with and without the JIT, with a checksum of each result.
+- docs/vim3.md: Compute, with the times measured on the board and the notebook, the JIT's cost, the load of three
+  cores and the verdict on offloading to the notebook.
+
+### Changed
+
+- docs/vim3.md: the realtime analyzer's load from measured times instead of estimates at 5 times the desktop; the
+  board is 8 to 9 times slower than the notebook. The manual load test checks the worker's CPU, the SoC temperature
+  and `dmesg`.
+
 ## [1.69.1] - 2026-12-18
 
 ### Fixed

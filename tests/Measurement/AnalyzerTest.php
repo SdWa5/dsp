@@ -34,6 +34,39 @@ final class AnalyzerTest extends TestCase
         self::assertStringNotContainsString('\\SIG', (string) file_get_contents(\dirname(__DIR__, 2).'/src/Measurement/Analyzer.php'));
     }
 
+    public function testTheWorkerRunsNicedAndUnpinnedWithoutACpuList(): void
+    {
+        $niced = ['nice', '-n', '10', '/usr/bin/php', 'bin/console', 'sdwa5-dsp:analyzer-worker'];
+
+        self::assertSame($niced, Analyzer::workerCommand('/usr/bin/php', 'bin/console', null));
+        self::assertSame($niced, Analyzer::workerCommand('/usr/bin/php', 'bin/console', ''));
+        self::assertSame($niced, Analyzer::workerCommand('/usr/bin/php', 'bin/console', '  '));
+    }
+
+    public function testTheWorkerIsPinnedToACpuList(): void
+    {
+        self::assertSame(
+            ['taskset', '-c', '2-4', 'nice', '-n', '10', '/usr/bin/php', 'bin/console', 'sdwa5-dsp:analyzer-worker'],
+            Analyzer::workerCommand('/usr/bin/php', 'bin/console', ' 2-4 '),
+        );
+        self::assertSame(['taskset', '-c', '2,3,5'], \array_slice(Analyzer::workerCommand('php', 'console', '2,3,5'), 0, 3));
+        self::assertSame(['taskset', '-c', '0-1,4'], \array_slice(Analyzer::workerCommand('php', 'console', '0-1,4'), 0, 3));
+    }
+
+    public function testAWrongCpuListPinsNothing(): void
+    {
+        foreach (['big', '2-', '-c 2', '2;reboot', '2-4,', 'a,b'] as $cpus) {
+            self::assertSame('nice', Analyzer::workerCommand('php', 'console', $cpus)[0], $cpus);
+        }
+    }
+
+    public function testTheContainerPassesTheCpuListOnlyWhenSet(): void
+    {
+        $services = (string) file_get_contents(\dirname(__DIR__, 2).'/config/services.yaml');
+        // default:: keeps a board's older .env.local.php without the variable working
+        self::assertStringContainsString("\$workerCpus: '%env(default::SDWA5_DSP_WORKER_CPUS)%'", $services);
+    }
+
     public function testNoLiveCaptureWithoutAnAnalyzerOrWithADeadOne(): void
     {
         $analyzer = new Analyzer($this->directory);
