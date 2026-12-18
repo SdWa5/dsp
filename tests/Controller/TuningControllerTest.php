@@ -152,6 +152,26 @@ final class TuningControllerTest extends WebTestCase
         }
     }
 
+    public function testATakeCountsDownAsTheStoredSettingsSay(): void
+    {
+        $this->start();
+        $directory = self::getContainer()->getParameter('sdwa5_dsp.countdown_dir');
+        self::assertIsString($directory);
+        (new Filesystem())->dumpFile($directory.'/settings.json', '{"lead": "soon"}');
+        try {
+            // A request that takes nothing never reads the countdown settings
+            $this->call('GET', '/api/tuning/gains');
+            self::assertStringContainsString('Save the settings again in the editor', $this->call('POST', '/api/tuning/check', [], 500)['error'] ?? '');
+
+            (new Filesystem())->dumpFile($directory.'/settings.json', '{"lead": 1, "outputs": "out3", "trim": -40, "end": true}');
+            $before = (new BridgeClient((string) self::$bridge?->socket))->request('state');
+            $this->call('POST', '/api/tuning/check', []);
+            self::assertSame($before, (new BridgeClient((string) self::$bridge?->socket))->request('state'));
+        } finally {
+            (new Filesystem())->remove($directory);
+        }
+    }
+
     public function testStartsWithSeveralMicsAndChecksEach(): void
     {
         $this->call('POST', '/api/tuning/start', ['rig' => ['rig' => 'laptop', 'mic_channels' => [1, 0]], 'groups' => ['low' => 'out1']], 400);

@@ -6,6 +6,9 @@ use App\AutoEq\AutoEq;
 use App\Bridge\BridgeClient;
 use App\Bridge\BridgeException;
 use App\Bridge\HistoryPatch;
+use App\Countdown\CountdownFactory;
+use App\Countdown\CountdownOptions;
+use App\Countdown\CountdownPlayer;
 use App\Measurement\Calibration;
 use App\Measurement\Duplex;
 use App\Measurement\Interrupt;
@@ -58,12 +61,17 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  * "apply <step>" writes the proposal after a confirmation, "verify <step>" measures the result against the
  * prediction, "revert" puts every changed setting back, "status" shows the session and "discard" drops it (see
  * Tuning).
+ *
+ * take, run and the measuring steps count down before their first take and chime after it as the editor's countdown
+ * settings say, which the countdown options override (see CountdownPlayer).
  */
 #[AsCommand('sdwa5-dsp:tune', 'System tuning: measure shots on a rig and write settings (needs a running bridge)')]
 final class TuneCommand extends Command implements SignalableCommandInterface
 {
     /** run: seconds of each room listen before and after a take */
     private const LISTEN = 3;
+    /** Actions that take, so they count down */
+    private const TAKING = ['take', 'run', 'check', 'eq', 'level', 'align', 'phase', 'system', 'verify'];
 
     private readonly Interrupt $interrupt;
 
@@ -74,6 +82,7 @@ final class TuneCommand extends Command implements SignalableCommandInterface
         private readonly string $defaultDirectory,
         private readonly Duplex $duplex,
         private readonly RecorderFactory $recorders = new RecorderFactory(),
+        private readonly ?CountdownFactory $countdowns = null,
     ) {
         parent::__construct();
         $this->interrupt = new Interrupt();
@@ -122,6 +131,7 @@ final class TuneCommand extends Command implements SignalableCommandInterface
             ->addOption('wait', null, InputOption::VALUE_REQUIRED, 'run: seconds before a retake', '120')
             ->addOption('thermal', null, InputOption::VALUE_REQUIRED, 'context: file with `journalctl -u thermal-log -o short-iso` output, merged into the context of every take in --dir')
             ->addOption('socket', 's', InputOption::VALUE_REQUIRED, 'Bridge socket (default: $SDWA5_DSP_BRIDGE_SOCKET or var/bridge.sock)');
+        CountdownOptions::configure($this);
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -131,12 +141,18 @@ final class TuneCommand extends Command implements SignalableCommandInterface
         $bridge = new BridgeClient(self::optional($input, 'socket') ?? $this->defaultSocket);
         /** @var list<string> $args */
         $args = $input->getArgument('args');
-        $tuning = new Tuning($bridge, self::optional($input, 'dir') ?? $this->defaultDirectory, new RigFactory($this->duplex, $this->interrupt, $this->recorders));
         $progress = static fn (string $line) => $io->writeln($line);
+        $countdown = null;
         try {
+            // The settings and options are checked before anything plays
+            if (null !== $this->countdowns && \in_array($input->getArgument('action'), self::TAKING, true)) {
+                $countdown = $this->countdowns->create($bridge, $this->countdowns->settings()->with(CountdownOptions::overrides($input)), $this->interrupt, $progress);
+            }
+            $tuning = new Tuning($bridge, self::optional($input, 'dir') ?? $this->defaultDirectory, new RigFactory($this->duplex, $this->interrupt, $this->recorders), null === $countdown ? null : $countdown->start(...));
+
             return match ($input->getArgument('action')) {
-                'take' => $this->take($bridge, $args, $input, $io),
-                'run' => $this->series($bridge, $args, $input, $io),
+                'take' => $this->take($bridge, $args, $input, $io, $countdown),
+                'run' => $this->series($bridge, $args, $input, $io, $countdown),
                 'context' => $this->context($input, $io),
                 'set' => self::set($bridge, $tuning, $args, $io),
                 'start' => self::start($tuning, $input, $io),
@@ -159,6 +175,9 @@ final class TuneCommand extends Command implements SignalableCommandInterface
             $io->error($e->getMessage());
 
             return Command::FAILURE;
+        } finally {
+            // Only after a countdown began, whether the takes succeeded or not
+            $countdown?->end();
         }
     }
 
@@ -180,9 +199,13 @@ final class TuneCommand extends Command implements SignalableCommandInterface
     /**
      * @param list<string> $args
      */
-    private function take(BridgeClient $bridge, array $args, InputInterface $input, SymfonyStyle $io): int
+    private function take(BridgeClient $bridge, array $args, InputInterface $input, SymfonyStyle $io, ?CountdownPlayer $countdown): int
     {
-        $set = $this->shoot($bridge, self::shots($args), self::name(self::optional($input, 'save') ?? 'take-'.date('Ymd-His')), self::rig($input), $input, $io);
+        $shots = self::shots($args);
+        $name = self::name(self::optional($input, 'save') ?? 'take-'.date('Ymd-His'));
+        $rig = self::rig($input);
+        $countdown?->start();
+        $set = $this->shoot($bridge, $shots, $name, $rig, $input, $io);
         if (Snr::dead($set->snr)) {
             $io->error(\sprintf('No shot rises %.0f dB above the room in any octave: mic muted, wrong input or speakers off. The take is kept.', Snr::DEAD_DB));
 
@@ -223,7 +246,7 @@ final class TuneCommand extends Command implements SignalableCommandInterface
      *
      * @param list<string> $args
      */
-    private function series(BridgeClient $bridge, array $args, InputInterface $input, SymfonyStyle $io): int
+    private function series(BridgeClient $bridge, array $args, InputInterface $input, SymfonyStyle $io, ?CountdownPlayer $countdown): int
     {
         $shots = self::shots($args);
         $pattern = self::optional($input, 'save') ?? throw new \InvalidArgumentException('run takes --save=<pattern> with {speakers}, {mic} and {seed}, e.g. dev-{speakers}-{mic}-a3-{seed}.');
@@ -262,7 +285,9 @@ final class TuneCommand extends Command implements SignalableCommandInterface
             },
             static fn (string $line) => $io->writeln($line),
         );
-        $rows = $runner->run($plan, self::floors($input, $dir), self::whole($input, 'settle'), self::whole($input, 'retries'), self::whole($input, 'wait'));
+        $floors = self::floors($input, $dir);
+        $countdown?->start();
+        $rows = $runner->run($plan, $floors, self::whole($input, 'settle'), self::whole($input, 'retries'), self::whole($input, 'wait'));
         $io->table(['Take', 'State', 'Tries', 'Room over floor', 'Worst shot SNR'], array_map(static fn (array $row): array => [
             $row['take'],
             $row['state'],

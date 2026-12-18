@@ -112,6 +112,29 @@ final class TuneCommandTest extends KernelTestCase
         self::assertSame('{"thermal": [1]}', file_get_contents($this->directory.'/a.context.json'));
     }
 
+    public function testTakeRefusesABadLeadBeforeAnyTake(): void
+    {
+        $tester = $this->tune(['action' => 'take', 'args' => ['out1'], '--lead' => '-5']);
+
+        self::assertSame(Command::FAILURE, $tester->getStatusCode());
+        self::assertStringContainsString('The lead takes 0 to 600 seconds', $tester->getDisplay());
+        self::assertDirectoryDoesNotExist($this->directory);
+    }
+
+    public function testTakeCountsDownOnThePaFirstAndPutsTheDeviceBack(): void
+    {
+        $before = $this->client->request('state');
+
+        $tester = $this->tune(['action' => 'take', 'args' => ['out1'], '--save' => 'counted', '--lead' => '1', '--chime-outputs' => 'out2', '--chime-trim' => '-40', '--end-chime' => true]);
+
+        self::assertSame(Command::SUCCESS, $tester->getStatusCode(), $tester->getDisplay());
+        $display = $tester->getDisplay();
+        self::assertLessThan(strpos($display, 'Saved'), strpos($display, 'Countdown of 1 s on the PA'));
+        self::assertGreaterThan(strpos($display, 'Saved'), strpos($display, 'End chimes on the PA'));
+        self::assertFileExists($this->directory.'/counted.json');
+        self::assertSame($before, $this->client->request('state'));
+    }
+
     public function testSetWritesThroughTheHistoryOp(): void
     {
         $tester = $this->tune(['action' => 'set', 'args' => ['outputs.1.phase=true', 'outputs.1.delay=5', 'outputs.1.delay=12']]);

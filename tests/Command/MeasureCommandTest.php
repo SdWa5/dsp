@@ -166,6 +166,28 @@ final class MeasureCommandTest extends KernelTestCase
         self::assertStringContainsString('out3.wav exists already. Choose another name with --save.', self::text($tester));
     }
 
+    public function testCountsDownBeforeTheRecordingAndChimesAfterIt(): void
+    {
+        $client = $this->client();
+        $before = self::state($client);
+
+        $tester = $this->measure(['outputs' => 'out3', '-c' => '1', '--socket' => $this->bridge?->socket, '--save' => 'counted', '--lead' => '1', '--chime-outputs' => 'out2', '--chime-trim' => '-40', '--end-chime' => true]);
+
+        $tester->assertCommandIsSuccessful();
+        $text = self::text($tester);
+        self::assertLessThan(strpos($text, 'Recording 2 s'), strpos($text, 'Countdown of 1 s on the PA, Sine Wave 1kHz on Out2 at -40 dB.'));
+        self::assertGreaterThan(strpos($text, 'Recording 2 s'), strpos($text, 'End chimes on the PA'));
+        self::assertSame($before, self::state($client));
+    }
+
+    public function testABadCountdownOptionStopsBeforeAnythingPlays(): void
+    {
+        $tester = $this->measure(['outputs' => 'out3', '--socket' => '/nonexistent.sock', '--chime' => 'phone']);
+
+        self::assertSame(Command::INVALID, $tester->getStatusCode());
+        self::assertStringContainsString('The chimes play on pa or board, got "phone".', self::text($tester));
+    }
+
     public function testAFailedRecordingPutsTheDeviceBack(): void
     {
         $client = $this->client();
