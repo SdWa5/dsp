@@ -181,7 +181,6 @@ table is [Professional baseline](docs/automation.md#professional-baseline). Stil
 - Stored takes, predictions and target curves as overlays, chosen in the view (ca. 2 Stunden)
 - The analyzer inside the tuning wizard, with the wizard's capture, mic and reference copied, instead of the link
   to the tab (ca. 45 Minuten)
-- Measure the analyzer worker's load on the VIM3 with the test of [docs/vim3.md](docs/vim3.md#realtime-analyzer-load), replace the estimates with the numbers, and add a Fast/Quality setting only if they show lag or xruns (ca. 20 Minuten)
 
 ## Simulation baseline
 
@@ -476,26 +475,19 @@ also postponed. Any additional form proven to need a connection belongs here.
   `SDWA5_DSP_TRUSTED_HOSTS` (`deploy/vim3/env.local.dist:11`) lack `10.42.0.69`, so after the rollout the editor is
   gone over the cable. `10.43.0.1/24` lies outside the root CA's name constraints (`sdwa5-cert.sh:51`) and would need
   a new root, an address inside `10.42.0.0/24` does not. ca. 30 Minuten
-- (proposal) **Use the VIM3's hardware for measurements, analysis and the live analyzer, and the notebook where it
-  helps.** Owner, 2026-12-18: make it sweat, but not so much that it stutters. Measured on 2026-12-18 00:11 with the
-  analyzer live: 88.6 % idle; the analyzer worker (nice 10) uses 34 % of one core and is single-threaded; 4 A73 at
-  2.2 GHz and 2 A53 at 1.8 GHz, governor `performance`, 1.3 of 1.9 GB free, 36 °C; CLI opcache and JIT off, FFI
-  loaded; Mali GPU and NPU unused. Covers the JIT item below and the analyzer load item in Realtime analyzer.
-  Profile first (`measure` analysis, wizard steps, analyzer frame, Auto EQ), then in this order: JIT for the CLI and
-  the worker, an FFT through FFI (`libfftw3`, Debian) if it beats the JIT, per-mic work in parallel processes on the
-  A73 cores (multi-mic analyzer and takes), a CPU budget that keeps one big core and the A53s for bridge, arecord and
-  PHP-FPM, checked by arecord overruns, bridge write latency and the editor's frame rate under load. Then measure
-  whether the notebook (i9-13900HX, 32 threads, 62 GB, `10.42.0.1` on the board's cable) shortens the wizard or the
-  analysis enough to offload it, e.g. the board records and the notebook analyses the WAVs, with the board alone as
-  the fallback. ca. 2 Stunden
+- **Use the VIM3's hardware fully (owner, 2026-12-18: make it sweat, but not so much that it stutters).** Measured
+  and partly done in 1.70.0 ([docs/vim3.md](docs/vim3.md#compute)): the JIT halves every FFT workload on the A73s
+  with equal results, and the worker can be pinned to CPUs 2 to 4. Left, in this order:
+  - **Board, with the next deployment.** Install `deploy/vim3/php-cli-sdwa5-dsp.ini` and
+    `SDWA5_DSP_WORKER_CPUS=2-4` as in docs/vim3.md#compute, then run the live test of
+    docs/vim3.md#realtime-analyzer-load at 65536 with one and with three mics and two browsers; add a Fast or
+    Quality setting only if it shows lag or xruns. Then try `deploy/vim3/php-fpm-sdwa5-dsp-jit.ini` with one
+    wizard step and one Auto EQ analysis (ca. 20 Minuten)
+  - **FFTW through FFI in `Fft`, with the PHP FFT as fallback** where FFI or `libfftw3` is missing, as PHP-FPM
+    with `ffi.enable=preload` is. The prototype took 16 instead of 104 ms for 65536 points on the board, so three
+    mics at 65536 would fit one core at 0.5 s without parallel processes. Per-mic worker processes on the A73s
+    only if FFI is not enough (ca. 1 Stunde)
 
-- JIT on the board with the next deployment. Set `opcache.jit=off` and `opcache.jit_buffer_size=64M` for the
-  CLI (`/etc/php/8.4/cli/conf.d/`) as in `.ddev/php/jit.ini`, so that `sdwa5-dsp:measure` and `sdwa5-dsp:autoeq`
-  can switch the JIT on for their FFTs. Check that the JIT is available on ARM64 and time a transfer function
-  with and without it. For PHP-FPM, whose opcache outlives the request, try `opcache.jit=1235` directly, since
-  the Auto EQ page runs its analysis there. `opcache.jit=function` compiles every function of every process at
-  load, which made the test suite in ddev about 2.5 times slower and let some tests time out, so it is not an
-  option
 - Find out whether the Deco's WAN port is fixed. Its ports are marked 1 and 2 only, which suggests auto-sensing,
   where the Deco takes the port that gets a DHCP lease as WAN. Check in the Deco app which port is the internet
   connection, then plug the VIM3 into the other port and see whether path B (`http://10.42.0.1/`) still comes

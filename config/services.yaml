@@ -59,6 +59,8 @@ services:
             $directory: '%sdwa5_dsp.analyzer_dir%'
             $console: '%kernel.project_dir%/bin/console'
             $socket: '%sdwa5_dsp.bridge_socket%'
+            # Optional, so that an .env.local.php dumped before it keeps working
+            $workerCpus: '%env(default::SDWA5_DSP_WORKER_CPUS)%'
 
 when@test:
     parameters:

@@ -468,7 +468,9 @@ setting of the whole card, so measurements on that card record the same source.
 
 Start runs one detached `arecord` on the board into `var/analyzer/live.wav` that records every chosen mic input
 (up to 8, typed as `1, 2, 3`) and the reference together, for at most 600 s, and one frame
-worker `sdwa5-dsp:analyzer-worker` under `nice 10` (`App\Measurement\Analyzer`, files in `var/analyzer/`). Every
+worker `sdwa5-dsp:analyzer-worker` under `nice 10` (`App\Measurement\Analyzer`, files in `var/analyzer/`), pinned
+with `taskset` to the CPUs of `SDWA5_DSP_WORKER_CPUS` when set (`2-4` on the VIM3, an invalid list pins nothing),
+and with the JIT on where the CLI opcache allows it ([vim3.md](vim3.md#compute)). Every
 other recording hands the interface over when it starts (`RecorderFactory::create()` → `Analyzer::follow()`): the
 analyzer's `arecord` ends, so a take never finds the interface busy, and the worker reads the take's WAV file
 instead. The tab shows "Following take", shows an error when the take lacks one of the analyzer's mic or
@@ -500,7 +502,7 @@ returns the newest frame, so any number of browsers costs one FFT per interval; 
 settings win. The browser (`assets/lib/analyzer.js`) skips a frame it has seen or of older settings, averages the
 sums of every mic over frames in one pass (`MicAverager`) and derives the curves. H = Sxy/Sxx, coherence
 |Sxy|²/(Sxx·Syy). Load on the VIM3:
-[vim3.md](vim3.md#realtime-analyzer-load).
+[vim3.md](vim3.md#realtime-analyzer-load), measured times: [vim3.md](vim3.md#compute).
 
 Every fourth frame the worker searches the delay of one mic (`DelaySearch`), the mics in turn, independent of the
 FFT size: a linear cross correlation of the newest 16384 mic frames against the newest 32768 reference frames. So
