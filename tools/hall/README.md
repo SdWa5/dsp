@@ -16,6 +16,7 @@ docstring holds its full usage, options and environment.
 | `compare_takes.py <take-a.wav> <take-b.wav>` | Two takes of one output and spot: band response per mic, level and arrival |
 | `raw_vs_show.py <show.wav> <raw.wav> <silence.wav>` | Raw take (low-pass off) against the show take, and the raw take's SNR |
 | `box_phase.py <box-a.wav> <box-b.wav>` | Phase of one box against another: delay difference and polarity per mic |
+| `sum_check.py <take dir> <whole set> <part set>...` | Whether the group takes add up to the whole-stack take: complex sum per third-octave band and mic, 1.4 s windows, PASS within 1 dB |
 | `ceiling_reflection.py` | Ceiling reflection at F1 for the hall rig page, flat against the hall's pitched ceiling |
 
 The Python scripts run with `python3 -I tools/hall/<script>.py …` and need NumPy and SciPy (not

@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `tools/hall/sum_check.py`: whether the group takes add up to the whole-stack take, per third-octave band and mic.
+
 ## [1.72.0] - 2026-12-18
 
 ### Added
