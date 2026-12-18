@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `tools/hall/arrivals.py` with its self-check `test-arrivals.py`: the arrival of every hall set per mic against
+  the drawn box and mic positions, with c, one latency per day and the stand spots fitted, residuals above
+  0.1 ms and linked sets flagged, and the best-fitting box spot named.
 - `tools/hall/plot_sets.py` with its self-check `test-plot-sets.py`: hall sets against each other as a PNG, one
   panel per mic and row, calibrated, with the Resolution check's variable smoothing.
 - `docs/library/low-end-2026-12-18-20-30hz.md`: the tracks with 20 to 30 Hz content.
@@ -24,6 +27,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `take-ways.sh` names every take that played a box output beyond the ones asked for (`NOTE: … (linked)`).
+- TODO.md: the arrival cross-check item keeps only what stays open; sub arrivals from the phase (proposal).
 - TODO.md: Tecnare 3's treble deficit and the printed horns, measured alone (proposal); cross-check every hall
   take's distances
   against its arrival times (proposal).

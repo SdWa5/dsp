@@ -650,19 +650,17 @@ also postponed. Any additional form proven to need a connection belongs here.
   take at an HF driver with and without its horn; then a level or shelf for its horn way and its limiter rows
   (the 20 W resistors of its L-pad) before it runs as a center channel on DCX OUT5/OUT6.
   ca. 35 Minuten, estimate `f7187360`.
-- (proposal) **Cross-check every hall take's distances against its arrival times (owner, 2026-12-18).** The
-  impulse response of a set per mic (irfft of `alignment.set_transfer`, envelope peak in the first 100 ms, full
-  band and per way) gives an arrival; minus one chain latency per session and the 8x8 delays of the played
-  outputs it gives a distance to set against the drawn geometry of `docs/hall-rig.html` (box spots on S and on
-  the stack, stands P1 to P3, floor marks F1 to F3, heights). Found that way on 2026-12-18: `tec-1-final`,
-  `tec-3-final-nohorn` and `tec-3-horns` arrived at M1 and M2 on the same sample and at M3 0.79 ms after
-  `tec-1-final`, where Tecnare 3 on the floor left of the stack should arrive 0.85 ms before it; that fits
-  Tecnare 2's spot, and their JSON reads "Out5, Out6 are linked and play together" (the only three sets with
-  that note). To do: `tools/hall/arrivals.py` with a self-check, fitting the latency and the mic positions from
-  sets with known box spots and listing each set's residual per mic, flagged above ca. 0.1 ms (3.4 cm); the
-  results into the hall log and the Hall rig readings; `take-ways.sh` names every output a take played beyond
-  the ones asked for. Shares its fit with the spatial self-calibration item.
-  ca. 1 Stunde, estimate `5d3b4ee5`.
+- (proposal) **Arrival cross-check: the rest (owner, 2026-12-18).** `tools/hall/arrivals.py` runs; its output
+  `arrivals-2026-12-18.md` lies beside the takes. Open: copy `dcx-topr-muted.json` and
+  `dcx-before-tec-3-{horns,nohorn}-solo.json` from the board (`sync-takes.sh`), so the two solo sets read their
+  mutes from the saved state instead of `LOGGED_MUTES`, and run it again; enter the fitted stand spots in the Hall
+  rig readings (⑤ P2 ca. 488 at ca. 37° left, drawn 500 at 30°; ⑥ P3 ca. 995) and M1's spot after 19:37 (ca. 19
+  cm farther than P1). Shares its fit with the spatial self-calibration item. ca. 15 Minuten, estimate
+  `bc8fa3ad`.
+- (proposal) **Sub arrivals from the phase (2026-12-18).** `tools/hall/arrivals.py` lists the subs unchecked:
+  their 30–150 Hz envelope peaks are 4–26 ms wide and differ by up to 9 ms between two stands at the same
+  distance. A group delay from the phase slope at 40–120 Hz, against each set's filter model, would check sub
+  spots too. ca. 25 Minuten, estimate `31db0d61`.
 - (proposal) **Region fields on the Tuning page.** From and to for `align` and `phase`, sent as the API keys
   `from` and `to` of 1.64.0. ca. 15 Minuten, estimate `c764705b`.
 - (proposal) **Multi-mic wizard: second review findings (Codex, 2026-12-17, on 1.61.1).** Source review, not run;

@@ -17,6 +17,8 @@
 # input and named: the board's lag search misses on sub takes now and then (7.4 % of sub mic-takes in the hall,
 # 2026-12-18; peak 10 to 27 dB against 33 to 42 dB), which collapses that take's coherence (TODO.md, the wizard's
 # transfers item). At least two takes must remain.
+# Every take that played a box output beyond the ones asked for (an 8x8 link partner) gets a line
+# "NOTE: <take> also played <outputs> (linked)" in the agreement block; the verdict does not change.
 #
 # Guards before anything plays, each a STOP: no take name exists yet, no tuning session is open, the 8x8 dump
 # equals $NAMED_8X8, and the DCX is in the links state or differs from it only by the low way muted (read from
@@ -334,6 +336,22 @@ json_read() {
     sudo -u sdwa5-dsp jq "$@"
 }
 
+# extra_outputs <take>: the box outputs the take played beyond the ones asked for (Out7, the reference, left
+# out), comma-separated; empty for "all". The 8x8 plays a linked partner along, as Out6 with Out5 since 2026-12-17.
+extra_outputs() {
+    local take=$1
+
+    if [ "$output" = all ]; then
+        return
+    fi
+    # shellcheck disable=SC2016 # jq variables, not shell ones
+    json_read --raw-output --arg asked "$output" '
+        ($asked | split(",") | map("O" + .[1:])) as $wanted
+        | [ .played[]? | select(. != "Out7") ] - $wanted
+        | join(", ")
+    ' "$take_dir/$take.json"
+}
+
 # agreement <set> <take>...: compares the takes of one set and remembers a set that is not accepted
 agreement() {
     local set=$1
@@ -341,8 +359,15 @@ agreement() {
     local files=()
     local take
     local result
+    local extra
 
     echo "=== agreement of $set: $* ==="
+    for take in "$@"; do
+        extra=$(extra_outputs "$take")
+        if [ -n "$extra" ]; then
+            echo "NOTE: $take also played $extra (linked)"
+        fi
+    done
     if [ "$#" -lt 2 ]; then
         echo "one take, not compared; reason: $reason"
         return
