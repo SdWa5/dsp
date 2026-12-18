@@ -487,7 +487,9 @@ another take (`POST /api/analyzer/select`), and the mic toggles choose among its
 `*.measure.lock` next to the bridge socket is held (read from `/proc/locks`, never taken) and the newest take has
 not grown for 5 s, longer than the 1 s between the shots of a laptop-rig run, it resumes its own capture of Start,
 or ends when it had none. A phone capture joins by calling `Analyzer::follow()` once it records under the
-measurement lock.
+measurement lock. The worker and its arecord start while the take holds the session and measurement locks, and
+inherit none of them: every lock (`FileLock::acquire()`, the DCX port lock) and the DCX and 8x8 device handles open
+close-on-exec, because a flock lasts in every process that holds its descriptor.
 
 A laptop-rig take writes `<name>.play.wav` and has no
 reference input, so while following it the worker uses the same frames of the played signal, summed over its
@@ -801,7 +803,8 @@ editor's history, "Measure again" overlays the verify take, and "Revert all chan
 
 Every step that changes the session holds the lock `session.lock` in the session's directory, so the console and
 every browser take turns and a second step answers 409. Apply and revert also take the measurement lock, so neither
-writes into a running take. Auto EQ locks its session the same way. The page asks before every take, with the level and
+writes into a running take. The locks open close-on-exec, so a process a step starts, such as the analyzer worker
+under "Follow measurements", ends no later step by holding them. Auto EQ locks its session the same way. The page asks before every take, with the level and
 the outputs, as Auto EQ does, and sends the id of the session it asked about as `session`: a 409 answers when another
 browser replaced that session meanwhile.
 

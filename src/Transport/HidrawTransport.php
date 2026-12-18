@@ -19,7 +19,8 @@ final class HidrawTransport implements TransportInterface
 
     public function __construct(private readonly string $path)
     {
-        $handle = @fopen($path, 'r+b');
+        // Close-on-exec, so no process started meanwhile keeps the device open
+        $handle = @fopen($path, 'r+be');
         if (false === $handle) {
             throw new TransportException(\sprintf('Cannot open %s. Check the udev rule and that the device is connected.', $path));
         }
