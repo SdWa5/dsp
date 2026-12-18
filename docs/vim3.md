@@ -98,8 +98,15 @@ The wifi fallback is `/etc/netplan/30-wifi-sdwa5.yaml` (mode 600, see [Network](
 
 ## Update
 
-Copy the new archive as above, extract it over `/srv/sdwa5-dsp` (`.env.local`, `.env.local.php` and `var/` stay),
-then run `composer install`, `asset-map:compile` and `sudo systemctl restart sdwa5-dsp-bridge php8.4-fpm`.
+`tools/deploy-vim3.sh` on the laptop deploys a clean `main` that equals `origin/main`. It builds the release with
+`vendor/` and `assets/vendor/`, so the board needs no internet, and refuses while a measurement, tune, Auto EQ or
+pop capture runs. It backs up the board's code to `/var/backups/sdwa5-dsp-<old version>-<time>.tgz` (without
+`var/`, `files/measurements/` and the `.env.local` files, which stay), extracts the release over `/srv/sdwa5-dsp`,
+clears the cache, compiles the assets and restarts `sdwa5-dsp-bridge` and `php8.4-fpm`. Afterwards the 8x8 and
+the DCX2496 must hold the settings they held before, and the login page must answer.
+
+Rollback: extract the backup over `/srv/sdwa5-dsp` as `sdwa5-dsp`, then clear the cache, compile the assets and
+restart the two services as the tool does.
 
 ## Migrating from trackdsp
 

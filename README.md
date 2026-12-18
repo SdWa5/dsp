@@ -347,6 +347,7 @@ bin/console sdwa5-dsp:countdown set lead=30 end=on               # countdown and
 tools/hall/countdown.sh start                                      # 30 s of chimes to leave the hall before a take; end: two chimes after it
 tools/hall/take-ways.sh tec-4 out5 --probe-only                    # hall take scripts on the board and the notebook, see tools/hall/README.md
 tools/event/pre-event-check.sh khadas@192.168.68.11 1.61.1 2026-12-17-named 2026-12-17-links  # read-only pre-event check of the board, see docs/event-runbook.md
+tools/deploy-vim3.sh                                               # deploy a clean main to the board with backup and checks, see docs/vim3.md#update
 php tools/bench-compute.php --jit frame:65536:3 delay transfer:6   # time the board's FFT workloads offline (JIT needs the CLI opcache), see docs/vim3.md#compute
 bin/console sdwa5-dsp:tune take out1 out2 --rig=laptop --playback=plughw:CARD=PCH,DEV=0   # home rig, simulated device; warns per shot below 10 dB SNR, exit 1 when no shot reaches 3 dB
 bin/console sdwa5-dsp:tune run out1 out2 --save='dev-{speakers}-{mic}-{seed}' --floor=headset:<take>   # take series over speaker × mic cells, retakes on room noise

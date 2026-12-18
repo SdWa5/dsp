@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `tools/deploy-vim3.sh`: builds `main` with its vendor folders on the laptop and deploys it to the board, with a
+  busy guard, a backup in `/var/backups` and the 8x8, the DCX2496 and the login page checked afterwards.
+
 ### Changed
 
 - TODO.md: wizard `eq` boost at an LPF corner (proposal).

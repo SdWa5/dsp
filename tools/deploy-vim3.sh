@@ -1,0 +1,160 @@
+#!/usr/bin/env bash
+# Deploys main to the VIM3 board. Builds the release here with vendor/ and assets/vendor/, so the board needs no
+# internet; backs up the board's current code to /var/backups (root, mode 600; without var/, files/measurements/
+# and the .env.local files); extracts the release over the checkout on the board, clears the cache, compiles the
+# assets and restarts the bridge and PHP-FPM. Afterwards the 8x8 and the DCX2496 must hold the settings they held
+# before and the login page must answer; anything else is a STOP. Rollback: docs/vim3.md, section Update.
+#
+# Usage: tools/deploy-vim3.sh
+# Env:   BOARD      ssh target (default khadas@10.42.0.69)
+#        SSH_KEY    key for the board (default ~/.ssh/id_ed25519_vim3)
+#        BOARD_DIR  checkout on the board (default /srv/sdwa5-dsp)
+# Stops before any change when the checkout is not a clean main equal to origin/main, the release already exists
+# in var/release/, or a measurement, tune, Auto EQ or pop capture runs on the board.
+set -uo pipefail
+
+board=${BOARD:-khadas@10.42.0.69}
+ssh_key=${SSH_KEY:-$HOME/.ssh/id_ed25519_vim3}
+board_dir=${BOARD_DIR:-/srv/sdwa5-dsp}
+ssh_options=(-o BatchMode=yes -o ConnectTimeout=15 -i "$ssh_key")
+
+checkout=$(git -C "$(dirname "$0")" rev-parse --show-toplevel) || exit 1
+cd "$checkout" || exit 1
+if [ -n "$(git status --porcelain)" ]; then
+    echo 'STOP: checkout not clean'
+    exit 1
+fi
+if [ "$(git branch --show-current)" != main ]; then
+    echo 'STOP: checkout not on main'
+    exit 1
+fi
+if ! git fetch --quiet origin; then
+    echo 'STOP: git fetch failed'
+    exit 1
+fi
+if [ "$(git rev-parse main)" != "$(git rev-parse origin/main)" ]; then
+    echo 'STOP: main differs from origin/main'
+    exit 1
+fi
+
+version=$(jq -r .version composer.json)
+release=var/release/sdwa5-dsp-$version
+archive=$release-full.tgz
+if [ -e "$release" ] || [ -e "$archive" ]; then
+    echo "STOP: $release or $archive exists"
+    exit 1
+fi
+
+echo "build $version from main $(git rev-parse --short main)"
+mkdir -p "$release"
+if ! git archive --format=tar main -- . ':!captures' ':!legacy' ':!tools' ':!tests' | tar -x -C "$release"; then
+    echo 'STOP: git archive failed'
+    exit 1
+fi
+if ! ddev exec composer install \
+    --working-dir="$release" \
+    --no-dev \
+    --classmap-authoritative \
+    --no-interaction \
+    --no-scripts \
+    --no-progress > "$release.composer.log" 2>&1; then
+    echo "STOP: composer install failed, see $release.composer.log"
+    exit 1
+fi
+cp -a assets/vendor "$release/assets/"
+tar -C "$release" -czf "$archive" .
+sha=$(sha256sum "$archive" | cut -d' ' -f1)
+echo "archive $archive ${sha:0:8}"
+
+if ! scp -q "${ssh_options[@]}" "$archive" "$board:/tmp/sdwa5-dsp-$version-full.tgz"; then
+    echo 'STOP: copy to the board failed'
+    exit 1
+fi
+
+ssh -T "${ssh_options[@]}" "$board" "bash -s -- $version $sha $board_dir ${board#*@}" <<'REMOTE'
+version=$1
+sha=$2
+board_dir=$3
+host=$4
+archive=/tmp/sdwa5-dsp-$version-full.tgz
+console="sudo -u sdwa5-dsp php bin/sdwa5-dsp"
+cd "$board_dir" || exit 1
+
+if [ "$(sha256sum "$archive" | cut -d' ' -f1)" != "$sha" ]; then
+    echo 'STOP: archive on the board differs from the built one'
+    exit 1
+fi
+if pgrep -af 'bin/sdwa5-dsp (measure|tune|auto-eq)|pop-capture'; then
+    echo 'STOP: a measurement, tune, Auto EQ or pop capture runs'
+    exit 1
+fi
+old=$(jq -r .version composer.json)
+if ! $console dump /tmp/deploy-before-8x8.bin > /dev/null; then
+    echo 'STOP: 8x8 dump failed'
+    exit 1
+fi
+if ! $console dcx state --save=/tmp/deploy-before-dcx.json > /dev/null; then
+    echo 'STOP: DCX state failed'
+    exit 1
+fi
+
+backup=/var/backups/sdwa5-dsp-$old-$(date +%Y%m%d-%H%M%S).tgz
+if ! sudo tar -C "$board_dir" -czf "$backup" \
+    --exclude=./var \
+    --exclude=./files/measurements \
+    --exclude=./.env.local \
+    --exclude=./.env.local.php \
+    .; then
+    echo 'STOP: backup failed'
+    exit 1
+fi
+sudo chmod 600 "$backup"
+echo "backup $backup $(sudo du -h "$backup" | cut -f1)"
+
+if ! sudo -u sdwa5-dsp env HOME=/var/lib/sdwa5-dsp tar -xzf "$archive" -C "$board_dir"; then
+    echo 'STOP: extract failed; roll back from the backup'
+    exit 1
+fi
+echo "version $old -> $(jq -r .version composer.json)"
+if ! $console cache:clear > /dev/null 2>&1; then
+    echo 'STOP: cache:clear failed'
+    exit 1
+fi
+if ! $console asset-map:compile > /dev/null 2>&1; then
+    echo 'STOP: asset-map:compile failed'
+    exit 1
+fi
+sudo systemctl restart sdwa5-dsp-bridge php8.4-fpm
+sleep 3
+echo "services $(systemctl is-active sdwa5-dsp-bridge php8.4-fpm caddy | paste -s -d' ' -)"
+login=$(curl -sk -o /dev/null -w '%{http_code}' "https://$host/login")
+echo "login page HTTP $login"
+
+$console dump /tmp/deploy-after-8x8.bin > /dev/null
+$console dcx state --save=/tmp/deploy-after-dcx.json > /dev/null
+failed=0
+if cmp -s /tmp/deploy-before-8x8.bin /tmp/deploy-after-8x8.bin; then
+    echo '8x8 unchanged'
+else
+    echo 'STOP: 8x8 differs after the deploy'
+    failed=1
+fi
+if [ "$(jq -r .sha256 /tmp/deploy-before-dcx.json)" = "$(jq -r .sha256 /tmp/deploy-after-dcx.json)" ]; then
+    echo 'DCX unchanged'
+else
+    echo 'STOP: DCX differs after the deploy'
+    failed=1
+fi
+if [ "$login" != 200 ]; then
+    echo 'STOP: login page does not answer 200'
+    failed=1
+fi
+sudo rm -f "$archive" /tmp/deploy-before-8x8.bin /tmp/deploy-after-8x8.bin /tmp/deploy-before-dcx.json /tmp/deploy-after-dcx.json
+exit "$failed"
+REMOTE
+status=$?
+if [ "$status" -ne 0 ]; then
+    echo "STOP: deploy on the board ended with $status"
+    exit "$status"
+fi
+echo "deployed $version"
