@@ -8,18 +8,20 @@
 <link rel="stylesheet" href="docs.css">
 </head>
 <body>
-<nav class="tabs"><a href="home-rig.html">Home rig</a><a href="hall-rig.html">Hall rig</a><a href="routing.html">Routing</a><a href="wiring.html">Wiring</a><a href="home-sessions.html">Home sessions</a><a href="hall-sessions.html" aria-current="page">Hall sessions</a><a href="measurements.html">Measurements</a></nav>
+<nav class="tabs"><a href="overview.html">Overview</a><a href="home-rig.html">Home rig</a><a href="hall-rig.html">Hall rig</a><a href="routing.html">Routing</a><a href="wiring.html">Wiring</a><a href="home-sessions.html">Home sessions</a><a href="hall-sessions.html" aria-current="page">Hall sessions</a><a href="stack.html">Stack</a><a href="measurements.html">Measurements</a></nav>
 <section class="band top">
   <div class="wrap">
     <h1>Hall sessions</h1>
     <details class="method"><summary>Method</summary>
       <p>Plots of the takes in <code>tests/fixtures/hall-2026-12-16</code>. Every speaker take played the 8x8&#039;s Pink Noise on one output, the others muted, with Out7 as the reference into input 6; 10 or 20 s recorded after 2 s of tone. Trims: 89 at −20 dB, 7 untrimmed (bench), 6 at −30 dB. 6 takes recorded without a signal. The rig, spot S and the mic spots F1 to F3 are under Hall rig; the take log in context.md of the session folder, its rows listed under each section.</p>
     </details>
+    <p class="fold-all"><button type="button" data-fold="open">Open all</button><button type="button" data-fold="close">Close all</button></p>
   </div>
 </section>
-<section class="band" id="bench">
+<section class="band fold" id="bench">
   <div class="wrap">
-    <h2>1. Bench loopbacks</h2>
+    <details class="section">
+    <summary><h2>1. Bench loopbacks</h2><span class="about">One line per output: its band level minus that of the reference output, both played at the same time and cabled straight back into the interface.</span></summary>
         <p class="result">Every output within +0.1 to +0.2 dB of the reference by RMS; no input clips.</p>
             <figure>
             <ul class="legend">
@@ -60,11 +62,13 @@
             <ul>
         <li>b1-out1-vs-out7: In5 minus In6 (Out7): RMS +0.1 dB, bands from −0.1 to +0.1 dB.</li><li>b1-out2-vs-out7: In5 minus In6 (Out7): RMS +0.1 dB, bands from 0.0 to +0.1 dB.</li><li>b1-out3-vs-out7: In5 minus In6 (Out7): RMS +0.2 dB, bands from +0.1 to +0.2 dB.</li><li>b1-out4-vs-out7: In5 minus In6 (Out7): RMS +0.2 dB, bands from +0.1 to +0.2 dB.</li><li>b1-out5-vs-out7: In5 minus In6 (Out7): RMS +0.2 dB, bands from 0.0 to +0.2 dB.</li><li>b1-out6-vs-out7: In5 minus In6 (Out7): RMS +0.1 dB, bands from 0.0 to +0.1 dB.</li><li>b1-out8-vs-out7: In5 minus In6 (Out7): RMS +0.1 dB, bands from 0.0 to +0.1 dB.</li>      </ul>
           </details>
+    </details>
   </div>
 </section>
-<section class="band" id="floors">
+<section class="band fold" id="floors">
   <div class="wrap">
-    <h2>2. Noise floors</h2>
+    <details class="section">
+    <summary><h2>2. Noise floors</h2><span class="about">One panel per mic, one line per take: the band levels with nothing playing through the speaker.</span></summary>
         <p class="result">Quietest silence-before-flexy-10, loudest silence-before-stack-stands: 13.1 dB apart on the mean RMS of the mics.</p>
             <figure>
             <ul class="legend">
@@ -159,11 +163,13 @@
             <ul>
         <li>mic-check: RMS F1 −51.2 dBFS, F2 −50.4 dBFS, F3 −45.4 dBFS.</li><li>silence-before-skram-1: RMS F1 −66.0 dBFS, F2 −65.9 dBFS, F3 −58.7 dBFS.</li><li>silence-before-skram-2: RMS F1 −75.3 dBFS, F2 −74.3 dBFS, F3 −70.8 dBFS.</li><li>silence-before-flexy-10: RMS F1 −78.6 dBFS, F2 −77.0 dBFS, F3 −72.9 dBFS.</li><li>flexy-10-nosignal: RMS F1 −78.1 dBFS, F2 −76.8 dBFS, F3 −72.5 dBFS.</li><li>silence-before-stack-floor: RMS F1 −68.8 dBFS, F2 −71.0 dBFS, F3 −59.4 dBFS.</li><li>silence-before-stack-stands: RMS F1 −68.2 dBFS, F2 −66.5 dBFS, F3 −54.6 dBFS.</li><li>18:29: Mic check mic-check, 60 s without a signal: IN1–IN3 show level, none clips (peaks −20.0, −22.0, −16.8 dBFS). Speaking at M1, M2, M3 in turn peaks IN1, IN2, IN3 in that order. Noise floors −65.0, −64.2, −58.2 dBFS; IN3 6 dB higher, mostly below 40 Hz. 8x8-after-mic-check.bin equals the MARK dump</li><li>23:41: Before the take (owner): taped labels, SKRAM &quot;1&quot; on S and &quot;2&quot; on the other; MM14K #4 on, channel A knob full. Rack photo photo-rack-before-skram-1.jpg: UMC gains 1–3 at about 11, 11 and 12 o&#039;clock, 5–8 at minimum; TIP-10000Q without a lit LED, knobs A–D near minimum; upper MM14K dark; lower MM14K PWR green and CPL red on both channels (meaning unknown for the MM14K; on the Zenith 10K4 a steady CPL means a short or a very low load). 8x8 dump equals MARK; silence check silence-before-skram-1 (10 s): RMS −66.0, −65.9, −58.7 dBFS</li><li>00:44: skram-2 (SKRAM 2 on S, same spot): 8x8 before and after equals MARK; silence silence-before-skram-2 RMS −75.3, −74.3, −70.8 dBFS, 9–12 dB quieter than before skram-1; no clipping (peaks −26.0, −32.3, −29.5 dBFS, reference −23.9). Tool: In1 18.12 ms, In2 23.97 ms, In3 23.92 ms, all &quot;inverted&quot;, γ² 0.87–0.88; this time the lag search found In2. Against skram-1, mic minus reference per third octave: 40–250 Hz mean −0.14, −0.02, +0.05 dB, within ±0.6 dB from 31.5 to 400 Hz, at 25 Hz +1.2 to +1.4 dB on every mic; 30–300 Hz arrival within 4 samples, same sign. The two SKRAMs match, so one EQ fits both</li><li>01:58: flexy-1 played OUT3, but the owner kept Flexy 1 on MM14K #4 channel A, whose input is OUT4, so the Flexy got no signal: mic RMS −78.1, −76.8, −72.5 dBFS against −78.6, −77.1, −72.9 in silence-before-flexy-1, γ² 0.03 everywhere; 8x8 before and after equals MARK. Files kept as flexy-1-nosignal. The owner measures every box on MM14K #4 channel A; for the Flexys its input moves to 8x8 OUT3 and goes back to OUT4 afterwards</li><li>02:14: flexy-2: Flexy 2 on S in the chain of flexy-1 (OUT4, MM14K #4 channel A; the owner swapped only the box): 8x8 before equals MARK; no clipping (peaks −20.9, −28.4, −25.5 dBFS); SNR 40–250 Hz 36–59, 30–47, 28–49 dB against silence-before-flexy-1. Tool: In1 20.77 ms, In2 26.59 ms, In3 26.88 ms, all &quot;inverted&quot;, coherent 31.5–500 Hz, γ² 0.90, 0.81, 0.81 (In2 found this time)</li><li>13:45: Owner: the Flexys already carried numbers, and the labels 1 and 2 of 16.12. are removed. The box of flexy-1 is Flexy 10 (Eighteen Sound 18NLW9600), the box of flexy-2 is Flexy 5 (18NLW9601). Since the box label is the id in --save, the files are renamed on board and notebook: flexy-1 → flexy-10, flexy-1-nosignal → flexy-10-nosignal, flexy-2 → flexy-5, flexy-2-raw → flexy-5-raw, silence-before-flexy-1 → silence-before-flexy-10, the six 8x8 dumps around them and flexy-2-run.log likewise. Each json wav field follows; the one of flexy-10-nosignal still named flexy-1.wav since 16.12. and now names its own file. 16 files equal on both sides by sha256. The rows above keep the old names. So the match of 02:23 (40–250 Hz within 0.13 dB on average, −4 to −7°) holds across the two driver models, which sdwa5-3d gives both as 8 Ω.</li>      </ul>
           </details>
+    </details>
   </div>
 </section>
-<section class="band" id="skram">
+<section class="band fold" id="skram">
   <div class="wrap">
-    <h2>3. SKRAM</h2>
+    <details class="section">
+    <summary><h2>3. SKRAM</h2><span class="about">The SKRAM subwoofers one at a time on spot S, through the show chain of their output and, as -raw, with its low-pass off.</span></summary>
         <p class="result">3 takes; none clips, mic peaks −32.3 to −22.9 dBFS.</p>
             <figure>
             <ul class="legend">
@@ -427,11 +433,13 @@
             <ul>
         <li>skram-1 at −20 dB, played Out4, Out7: F1 peak −26.4 dBFS, coherent 31.5 Hz to 500 Hz, delay 18.02 ms; F2 peak −31.9 dBFS, nothing coherent, delay no clear peak; F3 peak −29.4 dBFS, coherent 31.5 Hz to 315 Hz, delay 23.86 ms.</li><li>skram-2 at −20 dB, played Out4, Out7: F1 peak −26.0 dBFS, coherent 20 Hz to 500 Hz, delay 18.12 ms; F2 peak −32.3 dBFS, coherent 31.5 Hz to 315 Hz, delay 23.97 ms; F3 peak −29.5 dBFS, coherent 31.5 Hz to 315 Hz, delay 23.92 ms.</li><li>skram-2-raw at −20 dB, played Out4, Out7: F1 peak −22.9 dBFS, coherent 20 Hz to 8 kHz, delay 13.60 ms; F2 peak −28.5 dBFS, coherent 31.5 Hz to 5 kHz, delay 19.51 ms; F3 peak −26.5 dBFS, coherent 31.5 Hz to 8 kHz, delay 20.20 ms.</li><li>23:41: skram-1 with --channels=1,2,3 --reference=6 refused (review M1); run again with --channels=1,2,3,6</li><li>23:42: skram-1: OUT4 alone at −20 dB, reference OUT7, the others muted; no clipping (peaks −26.5, −31.9, −29.4 dBFS, reference −24.1); SNR 40–250 Hz 34–49, 27–42, 25–41 dB; γ² In1 0.85–0.98, In3 0.82–0.99. In2: the lag search failed (&quot;no clear peak&quot;, lag −4192, γ² ≤ 0.28), while a 30–300 Hz correlation peaks at 1380 samples, 275 after In1 (F2 2 m behind F1); filed in TODO (6c82f99). &quot;Inverted&quot; at 18.0 and 23.9 ms against a positive peak 5.1 ms later: band-limited, so no polarity flip on it. 8x8 after equals MARK. Warning: OUT4 compressor on (Limit from 11.5 dB)</li><li>23:57: Asked: was MM14K #4 channel B plugged during skram-1? B is linked from A, so a SKRAM 2 on it would have played; retake if yes</li><li>00:21: Owner: nothing plugged into MM14K #4 channel B during skram-1, so the take holds SKRAM 1 alone. CPL lit on B without a load, so on this amplifier it is no load alarm (inferred)</li><li>00:44: skram-2 (SKRAM 2 on S, same spot): 8x8 before and after equals MARK; silence silence-before-skram-2 RMS −75.3, −74.3, −70.8 dBFS, 9–12 dB quieter than before skram-1; no clipping (peaks −26.0, −32.3, −29.5 dBFS, reference −23.9). Tool: In1 18.12 ms, In2 23.97 ms, In3 23.92 ms, all &quot;inverted&quot;, γ² 0.87–0.88; this time the lag search found In2. Against skram-1, mic minus reference per third octave: 40–250 Hz mean −0.14, −0.02, +0.05 dB, within ±0.6 dB from 31.5 to 400 Hz, at 25 Hz +1.2 to +1.4 dB on every mic; 30–300 Hz arrival within 4 samples, same sign. The two SKRAMs match, so one EQ fits both</li><li>01:08: skram-2-raw on the owner&#039;s go: tune set outputs.3.lpf.slope=0 switched OUT4&#039;s low-pass off (LR24 at index 97, about 187 Hz; the 20 Hz LR24 subsonic, the delay and the compressor stay), take at −20 dB, slope back to 10, 8x8 after equals MARK. tune set recorded the path in the open MARK tuning session 20261212-181803. OUT8 was dropped as a raw path: the test tone carries as much per octave at 2–20 Hz as at 40–80 Hz, and OUT8 has no subsonic. No clipping (peaks −22.9, −28.5, −26.5 dBFS). Raw minus show: within ±0.7 dB up to 100 Hz, +3.4 dB at 160, +8.5 at 200, +18 at 315 Hz, as an LR24 at 187 Hz predicts. Raw SKRAM on In1: the level holds to about 500 Hz but turns ragged above 200 Hz (+12.7 dB at 200, −3.4 at 400, +3.2 at 500, −3.2 at 630 Hz), −10 dB at 800 Hz, −15 at 1.6 kHz, −38 at 4 kHz; owner: not usable above 200 Hz, which the 187 Hz low-pass matches. Data SNR at least 17 dB up to 2.5 kHz on every mic, below 9 dB from 4 kHz. Tool: coherent to 8 kHz (In1) and 3.15 kHz (In2, In3), delays 13.6, 19.5, 20.2 ms. Run log skram-2-raw-run.log</li><li>01:12: Owner: others call the SKRAM usable only up to 120 Hz. Data: within the room ripple from 40 to 125 Hz, then a dip at 160 Hz on every mic (−3.6, −7.8, −6.6 dB against 125 Hz in skram-1) and a peak at 200 Hz in the raw take. The wall behind S, 3 m from the box front (③), arrives 6 m late on every axis mic, with notches at about 29, 86, 143 and 200 Hz (computed). The Flexy takes on the same spot separate box from spot. If 120 Hz holds, the SKRAM&#039;s low-pass could move down to about 100–120 Hz, a decision for the tuning</li><li>02:01: flexy-1 through OUT4 on MM14K #4 channel A, the SKRAM&#039;s chain (owner swapped the boxes on that cable; OUT3 and OUT4 differ only in the high-pass, 30 against 20 Hz LR24, and OUT4&#039;s 192-sample delay): 8x8 before and after equals MARK; no clipping (peaks −21.4, −28.9, −27.0 dBFS); SNR 29–59 dB from 40 to 250 Hz. Tool: In1 20.75 ms, In3 26.63 ms, coherent 31.5–500 Hz; In2 &quot;no clear peak&quot; again (lag −5398). Against skram-2: +3.3 to +3.7 dB from 40 to 250 Hz, −12 dB at 31.5 Hz, −21 dB at 25 Hz. The 160 Hz dip shows on the Flexy as deep as on the SKRAM (−4.0, −6.7, −6.5 dB against 125 Hz), so it belongs to the spot</li><li>13:41: tec-1-hf-probe-2: Tecnare 1 wired to TIP Speakon A+B (owner), same state checked before (8x8 = 8x8-named.bin, DCX Out1 muted), out5 at --trim=-30: again nothing from the box. Coherence 0.03 from 1 to 16 kHz on every mic, F2 −88.7 dB at 3.15 kHz against −88.1 unwired; a horn way at this trim should sit ca. 20 dB higher (estimate from skram-1 with datasheet sensitivities). DCX inputs A–C unmuted at 0 dB. 8x8 after the take equals 8x8-named.bin. Open: where the signal stops between 8x8 OUT5 and the box.</li>      </ul>
           </details>
+    </details>
   </div>
 </section>
-<section class="band" id="flexy">
+<section class="band fold" id="flexy">
   <div class="wrap">
-    <h2>4. Flexy</h2>
+    <details class="section">
+    <summary><h2>4. Flexy</h2><span class="about">The Flexy subwoofers one at a time on spot S, named by their box number, through the show chain and, as -raw, with its low-pass off.</span></summary>
         <p class="result">3 takes; none clips, mic peaks −28.9 to −17.1 dBFS.</p>
             <figure>
             <ul class="legend">
@@ -685,11 +693,13 @@
             <ul>
         <li>flexy-10 at −20 dB, played Out4, Out7: F1 peak −21.4 dBFS, coherent 31.5 Hz to 500 Hz, delay 20.75 ms; F2 peak −28.9 dBFS, nothing coherent, delay no clear peak; F3 peak −27.0 dBFS, coherent 31.5 Hz to 500 Hz, delay 26.63 ms.</li><li>flexy-5 at −20 dB, played Out4, Out7: F1 peak −20.9 dBFS, coherent 31.5 Hz to 500 Hz, delay 20.77 ms; F2 peak −28.4 dBFS, coherent 31.5 Hz to 500 Hz, delay 26.59 ms; F3 peak −25.5 dBFS, coherent 31.5 Hz to 500 Hz, delay 26.88 ms.</li><li>flexy-5-raw at −20 dB, played Out4, Out7: F1 peak −17.1 dBFS, coherent 25 Hz to 10 kHz, delay 16.53 ms; F2 peak −23.5 dBFS, coherent 31.5 Hz to 10 kHz, delay 22.39 ms; F3 peak −22.2 dBFS, coherent 31.5 Hz to 10 kHz, delay 24.42 ms.</li><li>01:58: flexy-1 played OUT3, but the owner kept Flexy 1 on MM14K #4 channel A, whose input is OUT4, so the Flexy got no signal: mic RMS −78.1, −76.8, −72.5 dBFS against −78.6, −77.1, −72.9 in silence-before-flexy-1, γ² 0.03 everywhere; 8x8 before and after equals MARK. Files kept as flexy-1-nosignal. The owner measures every box on MM14K #4 channel A; for the Flexys its input moves to 8x8 OUT3 and goes back to OUT4 afterwards</li><li>02:01: flexy-1 through OUT4 on MM14K #4 channel A, the SKRAM&#039;s chain (owner swapped the boxes on that cable; OUT3 and OUT4 differ only in the high-pass, 30 against 20 Hz LR24, and OUT4&#039;s 192-sample delay): 8x8 before and after equals MARK; no clipping (peaks −21.4, −28.9, −27.0 dBFS); SNR 29–59 dB from 40 to 250 Hz. Tool: In1 20.75 ms, In3 26.63 ms, coherent 31.5–500 Hz; In2 &quot;no clear peak&quot; again (lag −5398). Against skram-2: +3.3 to +3.7 dB from 40 to 250 Hz, −12 dB at 31.5 Hz, −21 dB at 25 Hz. The 160 Hz dip shows on the Flexy as deep as on the SKRAM (−4.0, −6.7, −6.5 dB against 125 Hz), so it belongs to the spot</li><li>02:14: flexy-2: Flexy 2 on S in the chain of flexy-1 (OUT4, MM14K #4 channel A; the owner swapped only the box): 8x8 before equals MARK; no clipping (peaks −20.9, −28.4, −25.5 dBFS); SNR 40–250 Hz 36–59, 30–47, 28–49 dB against silence-before-flexy-1. Tool: In1 20.77 ms, In2 26.59 ms, In3 26.88 ms, all &quot;inverted&quot;, coherent 31.5–500 Hz, γ² 0.90, 0.81, 0.81 (In2 found this time)</li><li>02:14: flexy-2-raw in the same run, box unmoved: tune set outputs.3.lpf.slope=0 (10 → 0), take at −20 dB, slope back (0 → 10), 8x8 after equals MARK; no clipping (peaks −17.1, −23.5, −22.2 dBFS); coherent from 25 or 31.5 Hz to 10 kHz. Log flexy-2-run.log</li><li>13:45: Owner: the Flexys already carried numbers, and the labels 1 and 2 of 16.12. are removed. The box of flexy-1 is Flexy 10 (Eighteen Sound 18NLW9600), the box of flexy-2 is Flexy 5 (18NLW9601). Since the box label is the id in --save, the files are renamed on board and notebook: flexy-1 → flexy-10, flexy-1-nosignal → flexy-10-nosignal, flexy-2 → flexy-5, flexy-2-raw → flexy-5-raw, silence-before-flexy-1 → silence-before-flexy-10, the six 8x8 dumps around them and flexy-2-run.log likewise. Each json wav field follows; the one of flexy-10-nosignal still named flexy-1.wav since 16.12. and now names its own file. 16 files equal on both sides by sha256. The rows above keep the old names. So the match of 02:23 (40–250 Hz within 0.13 dB on average, −4 to −7°) holds across the two driver models, which sdwa5-3d gives both as 8 Ω.</li>      </ul>
           </details>
+    </details>
   </div>
 </section>
-<section class="band" id="box-against-box">
+<section class="band fold" id="box-against-box">
   <div class="wrap">
-    <h2>5. Box against box</h2>
+    <details class="section">
+    <summary><h2>5. Box against box</h2><span class="about">Each box against the first of its model, and the Flexy against the SKRAM.</span></summary>
         <p class="result">Mean difference over the coherent bands: Flexy 5 − Flexy 10 F1 +0.2 dB, F2 nothing coherent, F3 +0.2 dB; SKRAM 2 − SKRAM 1 F1 0.0 dB, F2 nothing coherent, F3 +0.1 dB; Flexy 10 − SKRAM 2 F1 +2.7 dB, F2 nothing coherent, F3 +1.6 dB.</p>
             <figure>
             <ul class="legend">
@@ -856,11 +866,13 @@
             <ul>
         <li>23:41: skram-1 with --channels=1,2,3 --reference=6 refused (review M1); run again with --channels=1,2,3,6</li><li>23:42: skram-1: OUT4 alone at −20 dB, reference OUT7, the others muted; no clipping (peaks −26.5, −31.9, −29.4 dBFS, reference −24.1); SNR 40–250 Hz 34–49, 27–42, 25–41 dB; γ² In1 0.85–0.98, In3 0.82–0.99. In2: the lag search failed (&quot;no clear peak&quot;, lag −4192, γ² ≤ 0.28), while a 30–300 Hz correlation peaks at 1380 samples, 275 after In1 (F2 2 m behind F1); filed in TODO (6c82f99). &quot;Inverted&quot; at 18.0 and 23.9 ms against a positive peak 5.1 ms later: band-limited, so no polarity flip on it. 8x8 after equals MARK. Warning: OUT4 compressor on (Limit from 11.5 dB)</li><li>23:57: Asked: was MM14K #4 channel B plugged during skram-1? B is linked from A, so a SKRAM 2 on it would have played; retake if yes</li><li>00:21: Owner: nothing plugged into MM14K #4 channel B during skram-1, so the take holds SKRAM 1 alone. CPL lit on B without a load, so on this amplifier it is no load alarm (inferred)</li><li>00:44: skram-2 (SKRAM 2 on S, same spot): 8x8 before and after equals MARK; silence silence-before-skram-2 RMS −75.3, −74.3, −70.8 dBFS, 9–12 dB quieter than before skram-1; no clipping (peaks −26.0, −32.3, −29.5 dBFS, reference −23.9). Tool: In1 18.12 ms, In2 23.97 ms, In3 23.92 ms, all &quot;inverted&quot;, γ² 0.87–0.88; this time the lag search found In2. Against skram-1, mic minus reference per third octave: 40–250 Hz mean −0.14, −0.02, +0.05 dB, within ±0.6 dB from 31.5 to 400 Hz, at 25 Hz +1.2 to +1.4 dB on every mic; 30–300 Hz arrival within 4 samples, same sign. The two SKRAMs match, so one EQ fits both</li><li>01:12: Owner: others call the SKRAM usable only up to 120 Hz. Data: within the room ripple from 40 to 125 Hz, then a dip at 160 Hz on every mic (−3.6, −7.8, −6.6 dB against 125 Hz in skram-1) and a peak at 200 Hz in the raw take. The wall behind S, 3 m from the box front (③), arrives 6 m late on every axis mic, with notches at about 29, 86, 143 and 200 Hz (computed). The Flexy takes on the same spot separate box from spot. If 120 Hz holds, the SKRAM&#039;s low-pass could move down to about 100–120 Hz, a decision for the tuning</li><li>01:58: flexy-1 played OUT3, but the owner kept Flexy 1 on MM14K #4 channel A, whose input is OUT4, so the Flexy got no signal: mic RMS −78.1, −76.8, −72.5 dBFS against −78.6, −77.1, −72.9 in silence-before-flexy-1, γ² 0.03 everywhere; 8x8 before and after equals MARK. Files kept as flexy-1-nosignal. The owner measures every box on MM14K #4 channel A; for the Flexys its input moves to 8x8 OUT3 and goes back to OUT4 afterwards</li><li>02:01: flexy-1 through OUT4 on MM14K #4 channel A, the SKRAM&#039;s chain (owner swapped the boxes on that cable; OUT3 and OUT4 differ only in the high-pass, 30 against 20 Hz LR24, and OUT4&#039;s 192-sample delay): 8x8 before and after equals MARK; no clipping (peaks −21.4, −28.9, −27.0 dBFS); SNR 29–59 dB from 40 to 250 Hz. Tool: In1 20.75 ms, In3 26.63 ms, coherent 31.5–500 Hz; In2 &quot;no clear peak&quot; again (lag −5398). Against skram-2: +3.3 to +3.7 dB from 40 to 250 Hz, −12 dB at 31.5 Hz, −21 dB at 25 Hz. The 160 Hz dip shows on the Flexy as deep as on the SKRAM (−4.0, −6.7, −6.5 dB against 125 Hz), so it belongs to the spot</li><li>02:14: flexy-2: Flexy 2 on S in the chain of flexy-1 (OUT4, MM14K #4 channel A; the owner swapped only the box): 8x8 before equals MARK; no clipping (peaks −20.9, −28.4, −25.5 dBFS); SNR 40–250 Hz 36–59, 30–47, 28–49 dB against silence-before-flexy-1. Tool: In1 20.77 ms, In2 26.59 ms, In3 26.88 ms, all &quot;inverted&quot;, coherent 31.5–500 Hz, γ² 0.90, 0.81, 0.81 (In2 found this time)</li><li>13:45: Owner: the Flexys already carried numbers, and the labels 1 and 2 of 16.12. are removed. The box of flexy-1 is Flexy 10 (Eighteen Sound 18NLW9600), the box of flexy-2 is Flexy 5 (18NLW9601). Since the box label is the id in --save, the files are renamed on board and notebook: flexy-1 → flexy-10, flexy-1-nosignal → flexy-10-nosignal, flexy-2 → flexy-5, flexy-2-raw → flexy-5-raw, silence-before-flexy-1 → silence-before-flexy-10, the six 8x8 dumps around them and flexy-2-run.log likewise. Each json wav field follows; the one of flexy-10-nosignal still named flexy-1.wav since 16.12. and now names its own file. 16 files equal on both sides by sha256. The rows above keep the old names. So the match of 02:23 (40–250 Hz within 0.13 dB on average, −4 to −7°) holds across the two driver models, which sdwa5-3d gives both as 8 Ω.</li><li>13:41: tec-1-hf-probe-2: Tecnare 1 wired to TIP Speakon A+B (owner), same state checked before (8x8 = 8x8-named.bin, DCX Out1 muted), out5 at --trim=-30: again nothing from the box. Coherence 0.03 from 1 to 16 kHz on every mic, F2 −88.7 dB at 3.15 kHz against −88.1 unwired; a horn way at this trim should sit ca. 20 dB higher (estimate from skram-1 with datasheet sensitivities). DCX inputs A–C unmuted at 0 dB. 8x8 after the take equals 8x8-named.bin. Open: where the signal stops between 8x8 OUT5 and the box.</li>      </ul>
           </details>
+    </details>
   </div>
 </section>
-<section class="band" id="raw-against-show">
+<section class="band fold" id="raw-against-show">
   <div class="wrap">
-    <h2>6. Raw against show</h2>
+    <details class="section">
+    <summary><h2>6. Raw against show</h2><span class="about">The same box with the low-pass of its output off, against its show chain.</span></summary>
         <p class="result">Mean difference over the coherent bands: skram-2 raw − show F1 +7.6 dB, F2 +4.1 dB, F3 +4.0 dB; flexy-5 raw − show F1 +8.3 dB, F2 +8.2 dB, F3 +8.0 dB.</p>
             <figure>
             <ul class="legend">
@@ -1029,11 +1041,13 @@
             <ul>
         <li>00:44: skram-2 (SKRAM 2 on S, same spot): 8x8 before and after equals MARK; silence silence-before-skram-2 RMS −75.3, −74.3, −70.8 dBFS, 9–12 dB quieter than before skram-1; no clipping (peaks −26.0, −32.3, −29.5 dBFS, reference −23.9). Tool: In1 18.12 ms, In2 23.97 ms, In3 23.92 ms, all &quot;inverted&quot;, γ² 0.87–0.88; this time the lag search found In2. Against skram-1, mic minus reference per third octave: 40–250 Hz mean −0.14, −0.02, +0.05 dB, within ±0.6 dB from 31.5 to 400 Hz, at 25 Hz +1.2 to +1.4 dB on every mic; 30–300 Hz arrival within 4 samples, same sign. The two SKRAMs match, so one EQ fits both</li><li>01:08: skram-2-raw on the owner&#039;s go: tune set outputs.3.lpf.slope=0 switched OUT4&#039;s low-pass off (LR24 at index 97, about 187 Hz; the 20 Hz LR24 subsonic, the delay and the compressor stay), take at −20 dB, slope back to 10, 8x8 after equals MARK. tune set recorded the path in the open MARK tuning session 20261212-181803. OUT8 was dropped as a raw path: the test tone carries as much per octave at 2–20 Hz as at 40–80 Hz, and OUT8 has no subsonic. No clipping (peaks −22.9, −28.5, −26.5 dBFS). Raw minus show: within ±0.7 dB up to 100 Hz, +3.4 dB at 160, +8.5 at 200, +18 at 315 Hz, as an LR24 at 187 Hz predicts. Raw SKRAM on In1: the level holds to about 500 Hz but turns ragged above 200 Hz (+12.7 dB at 200, −3.4 at 400, +3.2 at 500, −3.2 at 630 Hz), −10 dB at 800 Hz, −15 at 1.6 kHz, −38 at 4 kHz; owner: not usable above 200 Hz, which the 187 Hz low-pass matches. Data SNR at least 17 dB up to 2.5 kHz on every mic, below 9 dB from 4 kHz. Tool: coherent to 8 kHz (In1) and 3.15 kHz (In2, In3), delays 13.6, 19.5, 20.2 ms. Run log skram-2-raw-run.log</li><li>02:01: flexy-1 through OUT4 on MM14K #4 channel A, the SKRAM&#039;s chain (owner swapped the boxes on that cable; OUT3 and OUT4 differ only in the high-pass, 30 against 20 Hz LR24, and OUT4&#039;s 192-sample delay): 8x8 before and after equals MARK; no clipping (peaks −21.4, −28.9, −27.0 dBFS); SNR 29–59 dB from 40 to 250 Hz. Tool: In1 20.75 ms, In3 26.63 ms, coherent 31.5–500 Hz; In2 &quot;no clear peak&quot; again (lag −5398). Against skram-2: +3.3 to +3.7 dB from 40 to 250 Hz, −12 dB at 31.5 Hz, −21 dB at 25 Hz. The 160 Hz dip shows on the Flexy as deep as on the SKRAM (−4.0, −6.7, −6.5 dB against 125 Hz), so it belongs to the spot</li><li>02:14: flexy-2: Flexy 2 on S in the chain of flexy-1 (OUT4, MM14K #4 channel A; the owner swapped only the box): 8x8 before equals MARK; no clipping (peaks −20.9, −28.4, −25.5 dBFS); SNR 40–250 Hz 36–59, 30–47, 28–49 dB against silence-before-flexy-1. Tool: In1 20.77 ms, In2 26.59 ms, In3 26.88 ms, all &quot;inverted&quot;, coherent 31.5–500 Hz, γ² 0.90, 0.81, 0.81 (In2 found this time)</li><li>02:14: flexy-2-raw in the same run, box unmoved: tune set outputs.3.lpf.slope=0 (10 → 0), take at −20 dB, slope back (0 → 10), 8x8 after equals MARK; no clipping (peaks −17.1, −23.5, −22.2 dBFS); coherent from 25 or 31.5 Hz to 10 kHz. Log flexy-2-run.log</li><li>13:45: Owner: the Flexys already carried numbers, and the labels 1 and 2 of 16.12. are removed. The box of flexy-1 is Flexy 10 (Eighteen Sound 18NLW9600), the box of flexy-2 is Flexy 5 (18NLW9601). Since the box label is the id in --save, the files are renamed on board and notebook: flexy-1 → flexy-10, flexy-1-nosignal → flexy-10-nosignal, flexy-2 → flexy-5, flexy-2-raw → flexy-5-raw, silence-before-flexy-1 → silence-before-flexy-10, the six 8x8 dumps around them and flexy-2-run.log likewise. Each json wav field follows; the one of flexy-10-nosignal still named flexy-1.wav since 16.12. and now names its own file. 16 files equal on both sides by sha256. The rows above keep the old names. So the match of 02:23 (40–250 Hz within 0.13 dB on average, −4 to −7°) holds across the two driver models, which sdwa5-3d gives both as 8 Ω.</li>      </ul>
           </details>
+    </details>
   </div>
 </section>
-<section class="band" id="tecnare-hf">
+<section class="band fold" id="tecnare-hf">
   <div class="wrap">
-    <h2>7. Tecnares compared: horn way</h2>
+    <details class="section">
+    <summary><h2>7. Tecnares compared: horn way</h2><span class="about">One panel per mic, one line per Tecnare: the horn way against the reference loopback (upper chart), the zoom of the crossover region 1.25 kHz to 5 kHz, and its coherence (lower chart), same spot, same trim.</span></summary>
         <p class="result">Against Tecnare 1, mean over the coherent bands: Tecnare 2 F1 +0.4 dB, F2 +0.6 dB, F3 −0.1 dB; Tecnare 3 (no horns) F1 −2.3 dB, F2 −2.1 dB, F3 −2.9 dB.</p>
             <figure>
             <ul class="legend">
@@ -1257,11 +1271,13 @@
             <ul>
         <li>Tecnare 2 minus Tecnare 1 at F1: largest +4.5 dB at 20 kHz.</li><li>Tecnare 3 (no horns) minus Tecnare 1 at F1: largest −9.6 dB at 10 kHz.</li><li>Tecnare 2 minus Tecnare 1 at F2: largest +3.7 dB at 10 kHz.</li><li>Tecnare 3 (no horns) minus Tecnare 1 at F2: largest −6.4 dB at 8 kHz.</li><li>Tecnare 2 minus Tecnare 1 at F3: largest −2.4 dB at 6.3 kHz.</li><li>Tecnare 3 (no horns) minus Tecnare 1 at F3: largest −12.0 dB at 8 kHz.</li>      </ul>
           </details>
+    </details>
   </div>
 </section>
-<section class="band" id="tecnare-lf">
+<section class="band fold" id="tecnare-lf">
   <div class="wrap">
-    <h2>8. Tecnares compared: low way</h2>
+    <details class="section">
+    <summary><h2>8. Tecnares compared: low way</h2><span class="about">One panel per mic, one line per Tecnare: the low way against the reference loopback (upper chart), the zoom of the crossover region 1.25 kHz to 5 kHz, and its coherence (lower chart), same spot, same trim.</span></summary>
         <p class="result">Against Tecnare 1, mean over the coherent bands: Tecnare 2 F1 −0.6 dB, F2 −0.5 dB, F3 −0.2 dB; Tecnare 3 (no horns) F1 −0.2 dB, F2 0.0 dB, F3 0.0 dB.</p>
             <figure>
             <ul class="legend">
@@ -1503,11 +1519,13 @@
             <ul>
         <li>Tecnare 2 minus Tecnare 1 at F1: largest −3.1 dB at 2.5 kHz.</li><li>Tecnare 3 (no horns) minus Tecnare 1 at F1: largest −2.8 dB at 4 kHz.</li><li>Tecnare 2 minus Tecnare 1 at F2: largest −2.1 dB at 4 kHz.</li><li>Tecnare 3 (no horns) minus Tecnare 1 at F2: largest −2.1 dB at 800 Hz.</li><li>Tecnare 2 minus Tecnare 1 at F3: largest −1.6 dB at 3.15 kHz.</li><li>Tecnare 3 (no horns) minus Tecnare 1 at F3: largest +2.9 dB at 1.25 kHz.</li>      </ul>
           </details>
+    </details>
   </div>
 </section>
-<section class="band" id="tecnare-full">
+<section class="band fold" id="tecnare-full">
   <div class="wrap">
-    <h2>9. Tecnares compared: full take</h2>
+    <details class="section">
+    <summary><h2>9. Tecnares compared: full take</h2><span class="about">One panel per mic, one line per Tecnare: the full take against the reference loopback (upper chart), the zoom of the crossover region 1.25 kHz to 5 kHz, and its coherence (lower chart), same spot, same trim.</span></summary>
         <p class="result">Against Tecnare 1, mean over the coherent bands: Tecnare 2 F1 0.0 dB, F2 +0.2 dB, F3 −0.1 dB; Tecnare 3 (no horns) F1 −1.5 dB, F2 −1.1 dB, F3 −1.5 dB.</p>
             <figure>
             <ul class="legend">
@@ -1731,11 +1749,13 @@
             <ul>
         <li>Tecnare 2 minus Tecnare 1 at F1: largest +4.4 dB at 20 kHz.</li><li>Tecnare 3 (no horns) minus Tecnare 1 at F1: largest −9.6 dB at 10 kHz.</li><li>Tecnare 2 minus Tecnare 1 at F2: largest +3.6 dB at 10 kHz.</li><li>Tecnare 3 (no horns) minus Tecnare 1 at F2: largest −6.2 dB at 8 kHz.</li><li>Tecnare 2 minus Tecnare 1 at F3: largest −2.1 dB at 6.3 kHz.</li><li>Tecnare 3 (no horns) minus Tecnare 1 at F3: largest −12.0 dB at 8 kHz.</li>      </ul>
           </details>
+    </details>
   </div>
 </section>
-<section class="band" id="tecnare-1">
+<section class="band fold" id="tecnare-1">
   <div class="wrap">
-    <h2>10. Tecnare 1</h2>
+    <details class="section">
+    <summary><h2>10. Tecnare 1</h2><span class="about">Tecnare 1 on spot S: horn way alone (-hf), low way alone (-lf) and both.</span></summary>
         <p class="result">3 takes; none clips, mic peaks −32.7 to −19.2 dBFS.</p>
             <figure>
             <ul class="legend">
@@ -1965,11 +1985,13 @@
             <ul>
         <li>tec-1-hf at −20 dB, played Out5, Out7: F1 peak −27.4 dBFS, coherent 1 kHz to 20 kHz, delay 7.43 ms; F2 peak −32.7 dBFS, coherent 1.25 kHz to 20 kHz, delay 13.57 ms; F3 peak −31.1 dBFS, coherent 1.25 kHz to 20 kHz, delay 13.37 ms.</li><li>tec-1-lf at −20 dB, played Out5, Out7: F1 peak −20.0 dBFS, coherent 100 Hz to 4 kHz, delay 8.15 ms; F2 peak −26.6 dBFS, coherent 100 Hz to 4 kHz, delay 14.05 ms; F3 peak −25.2 dBFS, coherent 100 Hz to 3.15 kHz, delay 14.11 ms.</li><li>tec-1 at −20 dB, played Out5, Out7: F1 peak −19.2 dBFS, coherent 80 Hz to 20 kHz, delay 7.43 ms; F2 peak −25.7 dBFS, coherent 100 Hz to 20 kHz, delay 13.57 ms; F3 peak −23.1 dBFS, coherent 100 Hz to 20 kHz, delay 13.37 ms.</li><li>13:55: tec-1-hf, tec-1-lf, tec-1 at −20 (Tecnare 1, serial 916), no clipping. DCX mutes read back before each take, every write changed only its own mutes; afterwards the DCX equals the links state c73cfb1f and the 8x8 8x8-named.bin after every take. Transfer at F1/F2/F3: horn way 4 kHz +1.6/−1.1/−0.2 dB, 16 kHz −2.1/−9.7/−12.6; low way 500 Hz +10.4/+4.8/+6.7, 125 Hz −12.6/−17.7/−14.7; full take 2 kHz +1.3/−0.6/−3.5. The low way sits ca. 6–9 dB above the horn way here; the balance is the wizard&#039;s job.</li>      </ul>
           </details>
+    </details>
   </div>
 </section>
-<section class="band" id="tecnare-2">
+<section class="band fold" id="tecnare-2">
   <div class="wrap">
-    <h2>11. Tecnare 2</h2>
+    <details class="section">
+    <summary><h2>11. Tecnare 2</h2><span class="about">Tecnare 2 on spot S: horn way alone (-hf), low way alone (-lf) and both.</span></summary>
         <p class="result">3 takes; none clips, mic peaks −31.8 to −20.1 dBFS.</p>
             <figure>
             <ul class="legend">
@@ -2199,11 +2221,13 @@
             <ul>
         <li>tec-2-hf at −20 dB, played Out5, Out7: F1 peak −27.6 dBFS, coherent 1 kHz to 20 kHz, delay 7.43 ms; F2 peak −31.8 dBFS, coherent 1 kHz to 20 kHz, delay 13.35 ms; F3 peak −31.3 dBFS, coherent 1.25 kHz to 20 kHz, delay 13.26 ms.</li><li>tec-2-lf at −20 dB, played Out5, Out7: F1 peak −21.2 dBFS, coherent 100 Hz to 4 kHz, delay 8.15 ms; F2 peak −27.5 dBFS, coherent 100 Hz to 4 kHz, delay 14.06 ms; F3 peak −25.9 dBFS, coherent 100 Hz to 4 kHz, delay 14.07 ms.</li><li>tec-2 at −20 dB, played Out5, Out7: F1 peak −20.1 dBFS, coherent 100 Hz to 20 kHz, delay 7.43 ms; F2 peak −25.1 dBFS, coherent 100 Hz to 20 kHz, delay 13.35 ms; F3 peak −24.0 dBFS, coherent 100 Hz to 20 kHz, delay 13.26 ms.</li><li>14:38: tec-2-hf, tec-2-lf, tec-2 at −20, mute read-backs right, every write changed only its own mutes; afterwards the DCX equals the links state c73cfb1f and the 8x8 8x8-named.bin after every take. Transfer at F1/F2/F3: horn way 4 kHz +4.1/+0.4/+0.2 dB, 16 kHz −1.0/−9.1/−11.2; low way 500 Hz +9.7/+4.3/+6.2, 125 Hz −12.1/−16.3/−13.7; full take 2 kHz +1.2/−1.4/−3.7. Against Tecnare 1: low way 500 Hz 0.5–0.7 dB lower, 125 Hz 0.5–1.4 dB higher, horn way 4 kHz 0.4–2.5 dB and 16 kHz 0.6–1.4 dB hotter, full take at 2 kHz within 0.8 dB.</li>      </ul>
           </details>
+    </details>
   </div>
 </section>
-<section class="band" id="tecnare-3">
+<section class="band fold" id="tecnare-3">
   <div class="wrap">
-    <h2>12. Tecnare 3 (no horns)</h2>
+    <details class="section">
+    <summary><h2>12. Tecnare 3 (no horns)</h2><span class="about">Tecnare 3 on spot S: horn way alone (-hf), low way alone (-lf) and both.</span></summary>
         <p class="result">3 takes; none clips, mic peaks −35.3 to −20.1 dBFS.</p>
             <figure>
             <ul class="legend">
@@ -2433,11 +2457,13 @@
             <ul>
         <li>tec-3-nohorn-hf at −20 dB, played Out5, Out7: F1 peak −31.4 dBFS, coherent 1 kHz to 20 kHz, delay 7.86 ms; F2 peak −35.3 dBFS, coherent 1.25 kHz to 20 kHz, delay 13.63 ms; F3 peak −33.8 dBFS, coherent 1.25 kHz to 20 kHz, delay 13.49 ms.</li><li>tec-3-nohorn-lf at −20 dB, played Out5, Out7: F1 peak −21.0 dBFS, coherent 100 Hz to 4 kHz, delay 8.19 ms; F2 peak −27.7 dBFS, coherent 100 Hz to 4 kHz, delay 14.08 ms; F3 peak −25.6 dBFS, coherent 100 Hz to 3.15 kHz, delay 14.02 ms.</li><li>tec-3-nohorn at −20 dB, played Out5, Out7: F1 peak −20.1 dBFS, coherent 100 Hz to 20 kHz, delay 8.25 ms; F2 peak −26.4 dBFS, coherent 100 Hz to 20 kHz, delay 13.63 ms; F3 peak −25.3 dBFS, coherent 100 Hz to 20 kHz, delay 13.23 ms.</li><li>15:24: tec-3-nohorn-hf, -lf, tec-3-nohorn at −20, mute read-backs right; DCX back to c73cfb1f, 8x8 8x8-named.bin after every take; end chimes. Transfer at F1/F2/F3: horn way 4 kHz −0.1/−2.9/−1.3 dB, 8 kHz −0.0/−9.9/−12.2, 16 kHz −7.6/−13.1/−14.8; low way 500 Hz +10.6/+4.9/+7.4, 125 Hz −11.5/−15.9/−13.2; full take 2 kHz +1.8/+0.4/−2.4. Against Tecnare 2: horn way 16 kHz 3.6–6.6 dB, 8 kHz 2.6–10.4 dB and 4 kHz 1.5–4.2 dB lower; low way within 1.2 dB. The horn way at 4 kHz has a phase ca. 140° off the originals (F1 +141° against +1°): polarity or the own crossover, for the wizard.</li>      </ul>
           </details>
+    </details>
   </div>
 </section>
-<section class="band" id="set-skram-both-floor">
+<section class="band fold" id="set-skram-both-floor">
   <div class="wrap">
-    <h2>13. skram-both-floor: base and show</h2>
+    <details class="section">
+    <summary><h2>13. skram-both-floor: base and show</h2><span class="about">Set skram-both-floor with the event filters (show) beside skram-both-floor-base, the same with the low-pass of 8x8 OUT3 and OUT4 off (base): 3 × 20 s pink noise on Out3 at −20 dB.</span></summary>
         <p class="result">6 takes; none clips, mic peaks −26.0 to −15.1 dBFS.</p>
             <figure>
             <ul class="legend">
@@ -2714,18 +2740,20 @@
 <rect x="69" y="72.090909090909" width="20" height="22" fill="none" fill-opacity="1" stroke="none" stroke-width="0" rx="0" ry="0"/>
 
 </g></svg>
-            <figcaption>Set skram-both-floor with the event filters (show) beside skram-both-floor-base, the same with the low-pass of 8x8 OUT3 and OUT4 off (base). One panel per mic, one line per set: the level at the mic against the reference loopback (upper chart), the zoom of the evaluated range where the section has one, and the coherence γ² (lower chart). A set of repeats draws their mean with the ±1 SD band of the takes: a thin band means the takes repeat. Bold where γ² reaches 0.5, faded where the mic hears mostly room noise; bands fade outside the evaluated range.</figcaption>
+            <figcaption>Set skram-both-floor with the event filters (show) beside skram-both-floor-base, the same with the low-pass of 8x8 OUT3 and OUT4 off (base): 3 × 20 s pink noise on Out3 at −20 dB. One panel per mic, one line per set: the level at the mic against the reference loopback (upper chart), the zoom of the evaluated range where the section has one, and the coherence γ² (lower chart). A set of repeats draws their mean with the ±1 SD band of the takes: a thin band means the takes repeat. Bold where γ² reaches 0.5, faded where the mic hears mostly room noise; bands fade outside the evaluated range.</figcaption>
     </figure>
             <details class="method"><summary>Method</summary>
       <p>measure with --reference=6: each mic input against input 6, which records the reference output (Out7) straight from the 8x8, so the 8x8 test tone and the trim drop out and the curve is the path from the 8x8 output to the mic, at the take&#039;s trim. Third-octave bands from the transfer function measure stores per input; γ² 0.5 the mark. A set is &lt;set&gt;-r1 … -rN of take-ways.sh: per band the mean dB of its takes, band = mean ± s, s the sample standard deviation (n − 1), and the mean γ². Evaluated range: 20 Hz to 200 Hz for the subs (high-pass of OUT3 to past the 185 Hz low-pass), 1.25 kHz to 5 kHz for the tops (one octave around the DCX crossover at 2.5 kHz), 100 Hz to 400 Hz for the stack (one octave around the subs&#039; low-pass); zoom below the full chart, linked by dashed zoom lines.</p>
             <ul>
         <li>skram-both-floor-base-r1 at −20 dB, played Out3, Out7: F1 peak −15.8 dBFS, coherent 20 Hz to 8 kHz, delay 13.72 ms; F2 peak −23.0 dBFS, coherent 20 Hz to 6.3 kHz, delay 19.54 ms; F3 peak −19.3 dBFS, coherent 31.5 Hz to 8 kHz, delay 20.06 ms.</li><li>skram-both-floor-base-r2 at −20 dB, played Out3, Out7: F1 peak −15.7 dBFS, coherent 20 Hz to 8 kHz, delay 13.71 ms; F2 peak −22.3 dBFS, coherent 20 Hz to 3.15 kHz, delay 19.53 ms; F3 peak −20.2 dBFS, coherent 31.5 Hz to 8 kHz, delay 20.07 ms.</li><li>skram-both-floor-base-r3 at −20 dB, played Out3, Out7: F1 peak −15.1 dBFS, coherent 20 Hz to 8 kHz, delay 13.72 ms; F2 peak −22.6 dBFS, coherent 20 Hz to 5 kHz, delay 19.53 ms; F3 peak −18.9 dBFS, coherent 31.5 Hz to 8 kHz, delay 20.06 ms.</li><li>skram-both-floor-r1 at −20 dB, played Out3, Out7: F1 peak −19.4 dBFS, coherent 31.5 Hz to 500 Hz, delay 18.58 ms; F2 peak −24.9 dBFS, coherent 31.5 Hz to 500 Hz, delay 24.34 ms; F3 peak −23.0 dBFS, coherent 31.5 Hz to 315 Hz, delay 23.76 ms.</li><li>skram-both-floor-r2 at −20 dB, played Out3, Out7: F1 peak −18.6 dBFS, coherent 31.5 Hz to 500 Hz, delay 18.41 ms; F2 peak −23.7 dBFS, coherent 31.5 Hz to 500 Hz, delay 24.44 ms; F3 peak −22.8 dBFS, coherent 31.5 Hz to 315 Hz, delay 23.72 ms.</li><li>skram-both-floor-r3 at −20 dB, played Out3, Out7: F1 peak −19.3 dBFS, coherent 25 Hz to 500 Hz, delay 18.51 ms; F2 peak −26.0 dBFS, coherent 31.5 Hz to 500 Hz, delay 24.59 ms; F3 peak −23.3 dBFS, coherent 25 Hz to 315 Hz, delay 23.87 ms.</li><li>02:35: Board 1.71.0 (FFTW through FFI, on by default in the CLI; PHP-FPM falls back to the PHP FFT; off with SDWA5_DSP_FFTW=0 in .env.local). Bench on cores 2–4 with JIT, PHP FFT → FFTW: analyzer 3 mics FFT 65536 527 → 202 ms, FFT 8192 47 → 19 ms, delay search 153 → 55 ms, transfer of a 6 s shot 1363 → 708 ms; frame and delay checksums identical. measure --wav re-analysis of skram-both-floor-r1, tops-floor-r1, stack-raw-floor-r1 with both paths: 93 bands each, every dB, coherence and phase value and every delay identical in the JSON, so no take needs repeating. Rollback 1.70.0 in /var/backups.</li>      </ul>
           </details>
+    </details>
   </div>
 </section>
-<section class="band" id="set-flexy-both-floor">
+<section class="band fold" id="set-flexy-both-floor">
   <div class="wrap">
-    <h2>14. flexy-both-floor: base and show</h2>
+    <details class="section">
+    <summary><h2>14. flexy-both-floor: base and show</h2><span class="about">Set flexy-both-floor with the event filters (show) beside flexy-both-floor-base, the same with the low-pass of 8x8 OUT3 and OUT4 off (base): 3 × 20 s pink noise on Out4 at −20 dB.</span></summary>
         <p class="result">6 takes; none clips, mic peaks −22.8 to −12.6 dBFS.</p>
             <figure>
             <ul class="legend">
@@ -2992,18 +3020,20 @@
 <rect x="69" y="72.090909090909" width="20" height="22" fill="none" fill-opacity="1" stroke="none" stroke-width="0" rx="0" ry="0"/>
 
 </g></svg>
-            <figcaption>Set flexy-both-floor with the event filters (show) beside flexy-both-floor-base, the same with the low-pass of 8x8 OUT3 and OUT4 off (base). One panel per mic, one line per set: the level at the mic against the reference loopback (upper chart), the zoom of the evaluated range where the section has one, and the coherence γ² (lower chart). A set of repeats draws their mean with the ±1 SD band of the takes: a thin band means the takes repeat. Bold where γ² reaches 0.5, faded where the mic hears mostly room noise; bands fade outside the evaluated range.</figcaption>
+            <figcaption>Set flexy-both-floor with the event filters (show) beside flexy-both-floor-base, the same with the low-pass of 8x8 OUT3 and OUT4 off (base): 3 × 20 s pink noise on Out4 at −20 dB. One panel per mic, one line per set: the level at the mic against the reference loopback (upper chart), the zoom of the evaluated range where the section has one, and the coherence γ² (lower chart). A set of repeats draws their mean with the ±1 SD band of the takes: a thin band means the takes repeat. Bold where γ² reaches 0.5, faded where the mic hears mostly room noise; bands fade outside the evaluated range.</figcaption>
     </figure>
             <details class="method"><summary>Method</summary>
       <p>measure with --reference=6: each mic input against input 6, which records the reference output (Out7) straight from the 8x8, so the 8x8 test tone and the trim drop out and the curve is the path from the 8x8 output to the mic, at the take&#039;s trim. Third-octave bands from the transfer function measure stores per input; γ² 0.5 the mark. A set is &lt;set&gt;-r1 … -rN of take-ways.sh: per band the mean dB of its takes, band = mean ± s, s the sample standard deviation (n − 1), and the mean γ². Evaluated range: 20 Hz to 200 Hz for the subs (high-pass of OUT3 to past the 185 Hz low-pass), 1.25 kHz to 5 kHz for the tops (one octave around the DCX crossover at 2.5 kHz), 100 Hz to 400 Hz for the stack (one octave around the subs&#039; low-pass); zoom below the full chart, linked by dashed zoom lines.</p>
             <ul>
         <li>flexy-both-floor-base-r1 at −20 dB, played Out4, Out7: F1 peak −12.6 dBFS, coherent 31.5 Hz to 12.5 kHz, delay 15.08 ms; F2 peak −18.2 dBFS, coherent 31.5 Hz to 10 kHz, delay 20.82 ms; F3 peak −17.5 dBFS, coherent 31.5 Hz to 12.5 kHz, delay 21.67 ms.</li><li>flexy-both-floor-base-r2 at −20 dB, played Out4, Out7: F1 peak −13.6 dBFS, coherent 31.5 Hz to 12.5 kHz, delay 15.08 ms; F2 peak −18.3 dBFS, coherent 31.5 Hz to 10 kHz, delay 20.82 ms; F3 peak −16.6 dBFS, coherent 31.5 Hz to 12.5 kHz, delay 21.68 ms.</li><li>flexy-both-floor-base-r3 at −20 dB, played Out4, Out7: F1 peak −13.4 dBFS, coherent 31.5 Hz to 12.5 kHz, delay 15.08 ms; F2 peak −18.4 dBFS, coherent 31.5 Hz to 10 kHz, delay 20.82 ms; F3 peak −17.3 dBFS, coherent 31.5 Hz to 12.5 kHz, delay 21.68 ms.</li><li>flexy-both-floor-r1 at −20 dB, played Out4, Out7: F1 peak −16.1 dBFS, coherent 31.5 Hz to 500 Hz, delay 17.73 ms; F2 peak −22.6 dBFS, coherent 31.5 Hz to 500 Hz, delay 23.31 ms; F3 peak −20.3 dBFS, coherent 31.5 Hz to 315 Hz, delay 23.44 ms.</li><li>flexy-both-floor-r2 at −20 dB, played Out4, Out7: F1 peak −15.7 dBFS, coherent 31.5 Hz to 500 Hz, delay 17.72 ms; F2 peak −21.8 dBFS, coherent 31.5 Hz to 500 Hz, delay 23.36 ms; F3 peak −20.1 dBFS, coherent 31.5 Hz to 315 Hz, delay 23.41 ms.</li><li>flexy-both-floor-r3 at −20 dB, played Out4, Out7: F1 peak −16.1 dBFS, coherent 31.5 Hz to 500 Hz, delay 17.69 ms; F2 peak −22.8 dBFS, coherent 31.5 Hz to 500 Hz, delay 23.29 ms; F3 peak −20.0 dBFS, coherent 31.5 Hz to 315 Hz, delay 23.39 ms.</li>      </ul>
           </details>
+    </details>
   </div>
 </section>
-<section class="band" id="set-stack-raw-floor">
+<section class="band fold" id="set-stack-raw-floor">
   <div class="wrap">
-    <h2>15. stack-raw-floor: base and show</h2>
+    <details class="section">
+    <summary><h2>15. stack-raw-floor: base and show</h2><span class="about">Set stack-raw-floor with the event filters (show) beside stack-raw-floor-base, the same with the low-pass of 8x8 OUT3 and OUT4 off (base): 3 × 20 s pink noise on Out1–Out6 at −20 dB.</span></summary>
         <p class="result">6 takes; none clips, mic peaks −18.8 to −10.6 dBFS.</p>
             <figure>
             <ul class="legend">
@@ -3260,18 +3290,20 @@
 <rect x="69" y="72.090909090909" width="20" height="22" fill="none" fill-opacity="1" stroke="none" stroke-width="0" rx="0" ry="0"/>
 
 </g></svg>
-            <figcaption>Set stack-raw-floor with the event filters (show) beside stack-raw-floor-base, the same with the low-pass of 8x8 OUT3 and OUT4 off (base). One panel per mic, one line per set: the level at the mic against the reference loopback (upper chart), the zoom of the evaluated range where the section has one, and the coherence γ² (lower chart). A set of repeats draws their mean with the ±1 SD band of the takes: a thin band means the takes repeat. Bold where γ² reaches 0.5, faded where the mic hears mostly room noise; bands fade outside the evaluated range.</figcaption>
+            <figcaption>Set stack-raw-floor with the event filters (show) beside stack-raw-floor-base, the same with the low-pass of 8x8 OUT3 and OUT4 off (base): 3 × 20 s pink noise on Out1–Out6 at −20 dB. One panel per mic, one line per set: the level at the mic against the reference loopback (upper chart), the zoom of the evaluated range where the section has one, and the coherence γ² (lower chart). A set of repeats draws their mean with the ±1 SD band of the takes: a thin band means the takes repeat. Bold where γ² reaches 0.5, faded where the mic hears mostly room noise; bands fade outside the evaluated range.</figcaption>
     </figure>
             <details class="method"><summary>Method</summary>
       <p>measure with --reference=6: each mic input against input 6, which records the reference output (Out7) straight from the 8x8, so the 8x8 test tone and the trim drop out and the curve is the path from the 8x8 output to the mic, at the take&#039;s trim. Third-octave bands from the transfer function measure stores per input; γ² 0.5 the mark. A set is &lt;set&gt;-r1 … -rN of take-ways.sh: per band the mean dB of its takes, band = mean ± s, s the sample standard deviation (n − 1), and the mean γ². Evaluated range: 20 Hz to 200 Hz for the subs (high-pass of OUT3 to past the 185 Hz low-pass), 1.25 kHz to 5 kHz for the tops (one octave around the DCX crossover at 2.5 kHz), 100 Hz to 400 Hz for the stack (one octave around the subs&#039; low-pass); zoom below the full chart, linked by dashed zoom lines.</p>
             <ul>
         <li>stack-raw-floor-base-r1 at −20 dB, played Out1, Out2, Out3, Out4, Out5, Out6, Out7: F1 peak −10.6 dBFS, coherent 31.5 Hz to 20 kHz, delay 9.70 ms; F2 peak −16.3 dBFS, coherent 31.5 Hz to 20 kHz, delay 14.58 ms; F3 peak −14.2 dBFS, coherent 31.5 Hz to 20 kHz, delay 14.27 ms.</li><li>stack-raw-floor-base-r2 at −20 dB, played Out1, Out2, Out3, Out4, Out5, Out6, Out7: F1 peak −10.6 dBFS, coherent 31.5 Hz to 20 kHz, delay 9.70 ms; F2 peak −15.4 dBFS, coherent 31.5 Hz to 20 kHz, delay 14.58 ms; F3 peak −14.7 dBFS, coherent 31.5 Hz to 20 kHz, delay 14.27 ms.</li><li>stack-raw-floor-base-r3 at −20 dB, played Out1, Out2, Out3, Out4, Out5, Out6, Out7: F1 peak −10.8 dBFS, coherent 31.5 Hz to 20 kHz, delay 9.70 ms; F2 peak −17.2 dBFS, coherent 31.5 Hz to 20 kHz, delay 14.58 ms; F3 peak −14.1 dBFS, coherent 31.5 Hz to 20 kHz, delay 14.27 ms.</li><li>stack-raw-floor-r1 at −20 dB, played Out1, Out2, Out3, Out4, Out5, Out6, Out7: F1 peak −12.3 dBFS, coherent 31.5 Hz to 20 kHz, delay 9.71 ms; F2 peak −18.8 dBFS, coherent 31.5 Hz to 20 kHz, delay 14.59 ms; F3 peak −16.1 dBFS, coherent 31.5 Hz to 20 kHz, delay 14.27 ms.</li><li>stack-raw-floor-r2 at −20 dB, played Out1, Out2, Out3, Out4, Out5, Out6, Out7: F1 peak −12.2 dBFS, coherent 31.5 Hz to 20 kHz, delay 9.71 ms; F2 peak −17.6 dBFS, coherent 31.5 Hz to 20 kHz, delay 14.59 ms; F3 peak −16.3 dBFS, coherent 31.5 Hz to 20 kHz, delay 14.28 ms.</li><li>stack-raw-floor-r3 at −20 dB, played Out1, Out2, Out3, Out4, Out5, Out6, Out7: F1 peak −13.2 dBFS, coherent 31.5 Hz to 20 kHz, delay 9.71 ms; F2 peak −18.6 dBFS, coherent 20 Hz to 20 kHz, delay 14.59 ms; F3 peak −16.5 dBFS, coherent 31.5 Hz to 20 kHz, delay 14.28 ms.</li><li>02:35: Board 1.71.0 (FFTW through FFI, on by default in the CLI; PHP-FPM falls back to the PHP FFT; off with SDWA5_DSP_FFTW=0 in .env.local). Bench on cores 2–4 with JIT, PHP FFT → FFTW: analyzer 3 mics FFT 65536 527 → 202 ms, FFT 8192 47 → 19 ms, delay search 153 → 55 ms, transfer of a 6 s shot 1363 → 708 ms; frame and delay checksums identical. measure --wav re-analysis of skram-both-floor-r1, tops-floor-r1, stack-raw-floor-r1 with both paths: 93 bands each, every dB, coherence and phase value and every delay identical in the JSON, so no take needs repeating. Rollback 1.70.0 in /var/backups.</li>      </ul>
           </details>
+    </details>
   </div>
 </section>
-<section class="band" id="set-tops-floor">
+<section class="band fold" id="set-tops-floor">
   <div class="wrap">
-    <h2>16. tops-floor</h2>
+    <details class="section">
+    <summary><h2>16. tops-floor</h2><span class="about">Set tops-floor: 3 × 20 s pink noise on Out5+Out6 at −20 dB.</span></summary>
         <p class="result">3 takes; none clips, mic peaks −24.0 to −20.3 dBFS.</p>
             <figure>
             <ul class="legend">
@@ -3487,18 +3519,20 @@
 <rect x="69" y="72.090909090909" width="20" height="22" fill="none" fill-opacity="1" stroke="none" stroke-width="0" rx="0" ry="0"/>
 
 </g></svg>
-            <figcaption>Set tops-floor, three or more repeats in a row. One panel per mic, one line per set: the level at the mic against the reference loopback (upper chart), the zoom of the evaluated range where the section has one, and the coherence γ² (lower chart). A set of repeats draws their mean with the ±1 SD band of the takes: a thin band means the takes repeat. Bold where γ² reaches 0.5, faded where the mic hears mostly room noise; bands fade outside the evaluated range.</figcaption>
+            <figcaption>Set tops-floor: 3 × 20 s pink noise on Out5+Out6 at −20 dB. One panel per mic, one line per set: the level at the mic against the reference loopback (upper chart), the zoom of the evaluated range where the section has one, and the coherence γ² (lower chart). A set of repeats draws their mean with the ±1 SD band of the takes: a thin band means the takes repeat. Bold where γ² reaches 0.5, faded where the mic hears mostly room noise; bands fade outside the evaluated range.</figcaption>
     </figure>
             <details class="method"><summary>Method</summary>
       <p>measure with --reference=6: each mic input against input 6, which records the reference output (Out7) straight from the 8x8, so the 8x8 test tone and the trim drop out and the curve is the path from the 8x8 output to the mic, at the take&#039;s trim. Third-octave bands from the transfer function measure stores per input; γ² 0.5 the mark. A set is &lt;set&gt;-r1 … -rN of take-ways.sh: per band the mean dB of its takes, band = mean ± s, s the sample standard deviation (n − 1), and the mean γ². Evaluated range: 20 Hz to 200 Hz for the subs (high-pass of OUT3 to past the 185 Hz low-pass), 1.25 kHz to 5 kHz for the tops (one octave around the DCX crossover at 2.5 kHz), 100 Hz to 400 Hz for the stack (one octave around the subs&#039; low-pass); zoom below the full chart, linked by dashed zoom lines.</p>
             <ul>
         <li>tops-floor-r1 at −20 dB, played Out5, Out6, Out7: F1 peak −20.8 dBFS, coherent 63 Hz to 20 kHz, delay 9.71 ms; F2 peak −23.6 dBFS, coherent 80 Hz to 20 kHz, delay 14.59 ms; F3 peak −24.0 dBFS, coherent 80 Hz to 20 kHz, delay 14.28 ms.</li><li>tops-floor-r2 at −20 dB, played Out5, Out6, Out7: F1 peak −21.1 dBFS, coherent 80 Hz to 20 kHz, delay 9.71 ms; F2 peak −23.3 dBFS, coherent 80 Hz to 20 kHz, delay 14.59 ms; F3 peak −23.4 dBFS, coherent 80 Hz to 20 kHz, delay 14.28 ms.</li><li>tops-floor-r3 at −20 dB, played Out5, Out6, Out7: F1 peak −20.3 dBFS, coherent 80 Hz to 20 kHz, delay 9.71 ms; F2 peak −22.7 dBFS, coherent 80 Hz to 20 kHz, delay 14.59 ms; F3 peak −22.8 dBFS, coherent 80 Hz to 20 kHz, delay 14.28 ms.</li><li>02:35: Board 1.71.0 (FFTW through FFI, on by default in the CLI; PHP-FPM falls back to the PHP FFT; off with SDWA5_DSP_FFTW=0 in .env.local). Bench on cores 2–4 with JIT, PHP FFT → FFTW: analyzer 3 mics FFT 65536 527 → 202 ms, FFT 8192 47 → 19 ms, delay search 153 → 55 ms, transfer of a 6 s shot 1363 → 708 ms; frame and delay checksums identical. measure --wav re-analysis of skram-both-floor-r1, tops-floor-r1, stack-raw-floor-r1 with both paths: 93 bands each, every dB, coherence and phase value and every delay identical in the JSON, so no take needs repeating. Rollback 1.70.0 in /var/backups.</li>      </ul>
           </details>
+    </details>
   </div>
 </section>
-<section class="band" id="set-match">
+<section class="band fold" id="set-match">
   <div class="wrap">
-    <h2>17. match</h2>
+    <details class="section">
+    <summary><h2>17. match</h2><span class="about">Set match: 3 × 20 s pink noise on Out1–Out6 at −20 dB.</span></summary>
         <p class="result">3 takes; none clips, mic peaks −17.3 to −13.0 dBFS.</p>
             <figure>
             <ul class="legend">
@@ -3723,18 +3757,20 @@
 <rect x="69" y="72.090909090909" width="20" height="22" fill="none" fill-opacity="1" stroke="none" stroke-width="0" rx="0" ry="0"/>
 
 </g></svg>
-            <figcaption>Set match, three or more repeats in a row. One panel per mic, one line per set: the level at the mic against the reference loopback (upper chart), the zoom of the evaluated range where the section has one, and the coherence γ² (lower chart). A set of repeats draws their mean with the ±1 SD band of the takes: a thin band means the takes repeat. Bold where γ² reaches 0.5, faded where the mic hears mostly room noise; bands fade outside the evaluated range.</figcaption>
+            <figcaption>Set match: 3 × 20 s pink noise on Out1–Out6 at −20 dB. One panel per mic, one line per set: the level at the mic against the reference loopback (upper chart), the zoom of the evaluated range where the section has one, and the coherence γ² (lower chart). A set of repeats draws their mean with the ±1 SD band of the takes: a thin band means the takes repeat. Bold where γ² reaches 0.5, faded where the mic hears mostly room noise; bands fade outside the evaluated range.</figcaption>
     </figure>
             <details class="method"><summary>Method</summary>
       <p>measure with --reference=6: each mic input against input 6, which records the reference output (Out7) straight from the 8x8, so the 8x8 test tone and the trim drop out and the curve is the path from the 8x8 output to the mic, at the take&#039;s trim. Third-octave bands from the transfer function measure stores per input; γ² 0.5 the mark. A set is &lt;set&gt;-r1 … -rN of take-ways.sh: per band the mean dB of its takes, band = mean ± s, s the sample standard deviation (n − 1), and the mean γ². Evaluated range: 20 Hz to 200 Hz for the subs (high-pass of OUT3 to past the 185 Hz low-pass), 1.25 kHz to 5 kHz for the tops (one octave around the DCX crossover at 2.5 kHz), 100 Hz to 400 Hz for the stack (one octave around the subs&#039; low-pass); zoom below the full chart, linked by dashed zoom lines.</p>
             <ul>
         <li>match-r1 at −20 dB, played Out1, Out2, Out3, Out4, Out5, Out6, Out7: F1 peak −15.8 dBFS, coherent 31.5 Hz to 20 kHz, delay 7.47 ms; F2 peak −17.2 dBFS, coherent 31.5 Hz to 20 kHz, delay 7.48 ms; F3 peak −13.1 dBFS, coherent 31.5 Hz to 20 kHz, delay 7.50 ms.</li><li>match-r2 at −20 dB, played Out1, Out2, Out3, Out4, Out5, Out6, Out7: F1 peak −15.7 dBFS, coherent 31.5 Hz to 20 kHz, delay 7.47 ms; F2 peak −16.7 dBFS, coherent 31.5 Hz to 20 kHz, delay 7.48 ms; F3 peak −13.0 dBFS, coherent 31.5 Hz to 20 kHz, delay 7.50 ms.</li><li>match-r3 at −20 dB, played Out1, Out2, Out3, Out4, Out5, Out6, Out7: F1 peak −15.8 dBFS, coherent 31.5 Hz to 20 kHz, delay 7.47 ms; F2 peak −17.3 dBFS, coherent 31.5 Hz to 20 kHz, delay 7.49 ms; F3 peak −13.1 dBFS, coherent 31.5 Hz to 20 kHz, delay 7.50 ms.</li><li>06:00: Take 0 match-r1..r3 (owner placed M1–M3 taped together on one stand above F1, 200 ahead, 160 high): whole stack in the show state, 3 × 20 s, --relative=1; repeats agree within 0.2 dB, set accepted, 8x8 8x8-show-links.bin after. mic-match on each repeat: every band within 0.08 dB across the three. Final from match-r1: files/calibration/match-r1-in2.txt (sha256 1cdfd33f) and -in3.txt (fa9b1160), 444, in git. M2 −0.9…−1.8 dB to 1.6 kHz, −3.8 dB at 5 kHz; M3 +1.6…+3.4 dB to 3 kHz, +4.8 dB at 6.3 kHz; both step by ca. 4 dB from 5 to 6.3 kHz against M1, so that step belongs to M1 or its place in the bundle. Bands 20, 25 and 40 Hz left out (coherence).</li>      </ul>
           </details>
+    </details>
   </div>
 </section>
-<section class="band" id="set-skram-both-again">
+<section class="band fold" id="set-skram-both-again">
   <div class="wrap">
-    <h2>18. skram-both-again</h2>
+    <details class="section">
+    <summary><h2>18. skram-both-again</h2><span class="about">Set skram-both-again: 3 × 20 s pink noise on Out3 at −20 dB.</span></summary>
         <p class="result">3 takes; none clips, mic peaks −32.9 to −24.8 dBFS.</p>
             <figure>
             <ul class="legend">
@@ -3980,18 +4016,20 @@
 <rect x="69" y="72.090909090909" width="20" height="22" fill="none" fill-opacity="1" stroke="none" stroke-width="0" rx="0" ry="0"/>
 
 </g></svg>
-            <figcaption>Set skram-both-again, three or more repeats in a row. One panel per mic, one line per set: the level at the mic against the reference loopback (upper chart), the zoom of the evaluated range where the section has one, and the coherence γ² (lower chart). A set of repeats draws their mean with the ±1 SD band of the takes: a thin band means the takes repeat. Bold where γ² reaches 0.5, faded where the mic hears mostly room noise; bands fade outside the evaluated range.</figcaption>
+            <figcaption>Set skram-both-again: 3 × 20 s pink noise on Out3 at −20 dB. One panel per mic, one line per set: the level at the mic against the reference loopback (upper chart), the zoom of the evaluated range where the section has one, and the coherence γ² (lower chart). A set of repeats draws their mean with the ±1 SD band of the takes: a thin band means the takes repeat. Bold where γ² reaches 0.5, faded where the mic hears mostly room noise; bands fade outside the evaluated range.</figcaption>
     </figure>
             <details class="method"><summary>Method</summary>
       <p>measure with --reference=6: each mic input against input 6, which records the reference output (Out7) straight from the 8x8, so the 8x8 test tone and the trim drop out and the curve is the path from the 8x8 output to the mic, at the take&#039;s trim. Third-octave bands from the transfer function measure stores per input; γ² 0.5 the mark. A set is &lt;set&gt;-r1 … -rN of take-ways.sh: per band the mean dB of its takes, band = mean ± s, s the sample standard deviation (n − 1), and the mean γ². Evaluated range: 20 Hz to 200 Hz for the subs (high-pass of OUT3 to past the 185 Hz low-pass), 1.25 kHz to 5 kHz for the tops (one octave around the DCX crossover at 2.5 kHz), 100 Hz to 400 Hz for the stack (one octave around the subs&#039; low-pass); zoom below the full chart, linked by dashed zoom lines.</p>
             <ul>
         <li>skram-both-again-r1 at −20 dB, played Out3, Out7: F1 peak −27.8 dBFS, coherent 31.5 Hz to 315 Hz, delay 28.15 ms; F2 peak −32.5 dBFS, coherent 31.5 Hz to 315 Hz, delay 61.89 ms; F3 peak −25.9 dBFS, coherent 25 Hz to 315 Hz, delay 26.37 ms.</li><li>skram-both-again-r2 at −20 dB, played Out3, Out7: F1 peak −27.9 dBFS, coherent 31.5 Hz to 315 Hz, delay 28.11 ms; F2 peak −32.0 dBFS, coherent 31.5 Hz to 315 Hz, delay 61.82 ms; F3 peak −25.3 dBFS, coherent 25 Hz to 315 Hz, delay 26.44 ms.</li><li>skram-both-again-r3 at −20 dB, played Out3, Out7: F1 peak −26.5 dBFS, coherent 31.5 Hz to 500 Hz, delay 28.08 ms; F2 peak −32.9 dBFS, nothing coherent, delay no clear peak; F3 peak −24.8 dBFS, coherent 25 Hz to 315 Hz, delay 34.23 ms.</li>      </ul>
           </details>
+    </details>
   </div>
 </section>
-<section class="band" id="set-flexy-both-again">
+<section class="band fold" id="set-flexy-both-again">
   <div class="wrap">
-    <h2>19. flexy-both-again</h2>
+    <details class="section">
+    <summary><h2>19. flexy-both-again</h2><span class="about">Set flexy-both-again: 3 × 20 s pink noise on Out4 at −20 dB.</span></summary>
         <p class="result">3 takes; none clips, mic peaks −31.9 to −22.5 dBFS.</p>
             <figure>
             <ul class="legend">
@@ -4224,18 +4262,20 @@
 <rect x="69" y="72.090909090909" width="20" height="22" fill="none" fill-opacity="1" stroke="none" stroke-width="0" rx="0" ry="0"/>
 
 </g></svg>
-            <figcaption>Set flexy-both-again, three or more repeats in a row. One panel per mic, one line per set: the level at the mic against the reference loopback (upper chart), the zoom of the evaluated range where the section has one, and the coherence γ² (lower chart). A set of repeats draws their mean with the ±1 SD band of the takes: a thin band means the takes repeat. Bold where γ² reaches 0.5, faded where the mic hears mostly room noise; bands fade outside the evaluated range.</figcaption>
+            <figcaption>Set flexy-both-again: 3 × 20 s pink noise on Out4 at −20 dB. One panel per mic, one line per set: the level at the mic against the reference loopback (upper chart), the zoom of the evaluated range where the section has one, and the coherence γ² (lower chart). A set of repeats draws their mean with the ±1 SD band of the takes: a thin band means the takes repeat. Bold where γ² reaches 0.5, faded where the mic hears mostly room noise; bands fade outside the evaluated range.</figcaption>
     </figure>
             <details class="method"><summary>Method</summary>
       <p>measure with --reference=6: each mic input against input 6, which records the reference output (Out7) straight from the 8x8, so the 8x8 test tone and the trim drop out and the curve is the path from the 8x8 output to the mic, at the take&#039;s trim. Third-octave bands from the transfer function measure stores per input; γ² 0.5 the mark. A set is &lt;set&gt;-r1 … -rN of take-ways.sh: per band the mean dB of its takes, band = mean ± s, s the sample standard deviation (n − 1), and the mean γ². Evaluated range: 20 Hz to 200 Hz for the subs (high-pass of OUT3 to past the 185 Hz low-pass), 1.25 kHz to 5 kHz for the tops (one octave around the DCX crossover at 2.5 kHz), 100 Hz to 400 Hz for the stack (one octave around the subs&#039; low-pass); zoom below the full chart, linked by dashed zoom lines.</p>
             <ul>
         <li>flexy-both-again-r1 at −20 dB, played Out4, Out7: F1 peak −25.0 dBFS, nothing coherent, delay no clear peak; F2 peak −30.4 dBFS, coherent 31.5 Hz to 500 Hz, delay 49.11 ms; F3 peak −22.8 dBFS, coherent 31.5 Hz to 315 Hz, delay 26.92 ms.</li><li>flexy-both-again-r2 at −20 dB, played Out4, Out7: F1 peak −25.3 dBFS, coherent 31.5 Hz to 500 Hz, delay 29.75 ms; F2 peak −31.9 dBFS, coherent 50 Hz to 500 Hz, delay 49.04 ms; F3 peak −23.3 dBFS, coherent 31.5 Hz to 315 Hz, delay 27.03 ms.</li><li>flexy-both-again-r3 at −20 dB, played Out4, Out7: F1 peak −24.9 dBFS, coherent 31.5 Hz to 500 Hz, delay 29.71 ms; F2 peak −30.9 dBFS, coherent 50 Hz to 500 Hz, delay 49.13 ms; F3 peak −22.5 dBFS, coherent 31.5 Hz to 315 Hz, delay 26.97 ms.</li>      </ul>
           </details>
+    </details>
   </div>
 </section>
-<section class="band" id="set-tops-again">
+<section class="band fold" id="set-tops-again">
   <div class="wrap">
-    <h2>20. tops-again</h2>
+    <details class="section">
+    <summary><h2>20. tops-again</h2><span class="about">Set tops-again: 3 × 20 s pink noise on Out5+Out6 at −20 dB.</span></summary>
         <p class="result">3 takes; none clips, mic peaks −29.0 to −23.9 dBFS.</p>
             <figure>
             <ul class="legend">
@@ -4451,18 +4491,20 @@
 <rect x="69" y="72.090909090909" width="20" height="22" fill="none" fill-opacity="1" stroke="none" stroke-width="0" rx="0" ry="0"/>
 
 </g></svg>
-            <figcaption>Set tops-again, three or more repeats in a row. One panel per mic, one line per set: the level at the mic against the reference loopback (upper chart), the zoom of the evaluated range where the section has one, and the coherence γ² (lower chart). A set of repeats draws their mean with the ±1 SD band of the takes: a thin band means the takes repeat. Bold where γ² reaches 0.5, faded where the mic hears mostly room noise; bands fade outside the evaluated range.</figcaption>
+            <figcaption>Set tops-again: 3 × 20 s pink noise on Out5+Out6 at −20 dB. One panel per mic, one line per set: the level at the mic against the reference loopback (upper chart), the zoom of the evaluated range where the section has one, and the coherence γ² (lower chart). A set of repeats draws their mean with the ±1 SD band of the takes: a thin band means the takes repeat. Bold where γ² reaches 0.5, faded where the mic hears mostly room noise; bands fade outside the evaluated range.</figcaption>
     </figure>
             <details class="method"><summary>Method</summary>
       <p>measure with --reference=6: each mic input against input 6, which records the reference output (Out7) straight from the 8x8, so the 8x8 test tone and the trim drop out and the curve is the path from the 8x8 output to the mic, at the take&#039;s trim. Third-octave bands from the transfer function measure stores per input; γ² 0.5 the mark. A set is &lt;set&gt;-r1 … -rN of take-ways.sh: per band the mean dB of its takes, band = mean ± s, s the sample standard deviation (n − 1), and the mean γ². Evaluated range: 20 Hz to 200 Hz for the subs (high-pass of OUT3 to past the 185 Hz low-pass), 1.25 kHz to 5 kHz for the tops (one octave around the DCX crossover at 2.5 kHz), 100 Hz to 400 Hz for the stack (one octave around the subs&#039; low-pass); zoom below the full chart, linked by dashed zoom lines.</p>
             <ul>
         <li>tops-again-r1 at −20 dB, played Out5, Out6, Out7: F1 peak −24.6 dBFS, coherent 80 Hz to 20 kHz, delay 16.27 ms; F2 peak −29.0 dBFS, coherent 100 Hz to 20 kHz, delay 31.02 ms; F3 peak −26.1 dBFS, coherent 80 Hz to 20 kHz, delay 15.52 ms.</li><li>tops-again-r2 at −20 dB, played Out5, Out6, Out7: F1 peak −24.1 dBFS, coherent 80 Hz to 20 kHz, delay 16.27 ms; F2 peak −28.7 dBFS, coherent 100 Hz to 20 kHz, delay 31.02 ms; F3 peak −26.7 dBFS, coherent 80 Hz to 20 kHz, delay 15.52 ms.</li><li>tops-again-r3 at −20 dB, played Out5, Out6, Out7: F1 peak −23.9 dBFS, coherent 80 Hz to 20 kHz, delay 16.28 ms; F2 peak −28.8 dBFS, coherent 100 Hz to 20 kHz, delay 31.02 ms; F3 peak −25.8 dBFS, coherent 80 Hz to 20 kHz, delay 15.52 ms.</li>      </ul>
           </details>
+    </details>
   </div>
 </section>
-<section class="band" id="set-stack-raw-again">
+<section class="band fold" id="set-stack-raw-again">
   <div class="wrap">
-    <h2>21. stack-raw-again</h2>
+    <details class="section">
+    <summary><h2>21. stack-raw-again</h2><span class="about">Set stack-raw-again: 3 × 20 s pink noise on Out1–Out6 at −20 dB.</span></summary>
         <p class="result">3 takes; none clips, mic peaks −25.6 to −18.5 dBFS.</p>
             <figure>
             <ul class="legend">
@@ -4685,18 +4727,20 @@
 <rect x="69" y="72.090909090909" width="20" height="22" fill="none" fill-opacity="1" stroke="none" stroke-width="0" rx="0" ry="0"/>
 
 </g></svg>
-            <figcaption>Set stack-raw-again, three or more repeats in a row. One panel per mic, one line per set: the level at the mic against the reference loopback (upper chart), the zoom of the evaluated range where the section has one, and the coherence γ² (lower chart). A set of repeats draws their mean with the ±1 SD band of the takes: a thin band means the takes repeat. Bold where γ² reaches 0.5, faded where the mic hears mostly room noise; bands fade outside the evaluated range.</figcaption>
+            <figcaption>Set stack-raw-again: 3 × 20 s pink noise on Out1–Out6 at −20 dB. One panel per mic, one line per set: the level at the mic against the reference loopback (upper chart), the zoom of the evaluated range where the section has one, and the coherence γ² (lower chart). A set of repeats draws their mean with the ±1 SD band of the takes: a thin band means the takes repeat. Bold where γ² reaches 0.5, faded where the mic hears mostly room noise; bands fade outside the evaluated range.</figcaption>
     </figure>
             <details class="method"><summary>Method</summary>
       <p>measure with --reference=6: each mic input against input 6, which records the reference output (Out7) straight from the 8x8, so the 8x8 test tone and the trim drop out and the curve is the path from the 8x8 output to the mic, at the take&#039;s trim. Third-octave bands from the transfer function measure stores per input; γ² 0.5 the mark. A set is &lt;set&gt;-r1 … -rN of take-ways.sh: per band the mean dB of its takes, band = mean ± s, s the sample standard deviation (n − 1), and the mean γ². Evaluated range: 20 Hz to 200 Hz for the subs (high-pass of OUT3 to past the 185 Hz low-pass), 1.25 kHz to 5 kHz for the tops (one octave around the DCX crossover at 2.5 kHz), 100 Hz to 400 Hz for the stack (one octave around the subs&#039; low-pass); zoom below the full chart, linked by dashed zoom lines.</p>
             <ul>
         <li>stack-raw-again-r1 at −20 dB, played Out1, Out2, Out3, Out4, Out5, Out6, Out7: F1 peak −19.4 dBFS, coherent 20 Hz to 20 kHz, delay 16.28 ms; F2 peak −25.1 dBFS, coherent 20 Hz to 20 kHz, delay 31.02 ms; F3 peak −18.5 dBFS, coherent 25 Hz to 20 kHz, delay 15.52 ms.</li><li>stack-raw-again-r2 at −20 dB, played Out1, Out2, Out3, Out4, Out5, Out6, Out7: F1 peak −19.9 dBFS, coherent 31.5 Hz to 20 kHz, delay 16.28 ms; F2 peak −25.6 dBFS, coherent 50 Hz to 20 kHz, delay 31.02 ms; F3 peak −18.9 dBFS, coherent 25 Hz to 20 kHz, delay 15.52 ms.</li><li>stack-raw-again-r3 at −20 dB, played Out1, Out2, Out3, Out4, Out5, Out6, Out7: F1 peak −19.9 dBFS, coherent 31.5 Hz to 20 kHz, delay 16.28 ms; F2 peak −24.8 dBFS, coherent 50 Hz to 20 kHz, delay 31.02 ms; F3 peak −19.0 dBFS, coherent 25 Hz to 20 kHz, delay 15.52 ms.</li>      </ul>
           </details>
+    </details>
   </div>
 </section>
-<section class="band" id="set-skram-both-base-again">
+<section class="band fold" id="set-skram-both-base-again">
   <div class="wrap">
-    <h2>22. skram-both-base-again</h2>
+    <details class="section">
+    <summary><h2>22. skram-both-base-again</h2><span class="about">Set skram-both-base-again: 3 × 20 s pink noise on Out3 at −20 dB.</span></summary>
         <p class="result">3 takes; none clips, mic peaks −31.1 to −21.8 dBFS.</p>
             <figure>
             <ul class="legend">
@@ -4929,18 +4973,20 @@
 <rect x="69" y="72.090909090909" width="20" height="22" fill="none" fill-opacity="1" stroke="none" stroke-width="0" rx="0" ry="0"/>
 
 </g></svg>
-            <figcaption>Set skram-both-base-again, three or more repeats in a row. One panel per mic, one line per set: the level at the mic against the reference loopback (upper chart), the zoom of the evaluated range where the section has one, and the coherence γ² (lower chart). A set of repeats draws their mean with the ±1 SD band of the takes: a thin band means the takes repeat. Bold where γ² reaches 0.5, faded where the mic hears mostly room noise; bands fade outside the evaluated range.</figcaption>
+            <figcaption>Set skram-both-base-again: 3 × 20 s pink noise on Out3 at −20 dB. One panel per mic, one line per set: the level at the mic against the reference loopback (upper chart), the zoom of the evaluated range where the section has one, and the coherence γ² (lower chart). A set of repeats draws their mean with the ±1 SD band of the takes: a thin band means the takes repeat. Bold where γ² reaches 0.5, faded where the mic hears mostly room noise; bands fade outside the evaluated range.</figcaption>
     </figure>
             <details class="method"><summary>Method</summary>
       <p>measure with --reference=6: each mic input against input 6, which records the reference output (Out7) straight from the 8x8, so the 8x8 test tone and the trim drop out and the curve is the path from the 8x8 output to the mic, at the take&#039;s trim. Third-octave bands from the transfer function measure stores per input; γ² 0.5 the mark. A set is &lt;set&gt;-r1 … -rN of take-ways.sh: per band the mean dB of its takes, band = mean ± s, s the sample standard deviation (n − 1), and the mean γ². Evaluated range: 20 Hz to 200 Hz for the subs (high-pass of OUT3 to past the 185 Hz low-pass), 1.25 kHz to 5 kHz for the tops (one octave around the DCX crossover at 2.5 kHz), 100 Hz to 400 Hz for the stack (one octave around the subs&#039; low-pass); zoom below the full chart, linked by dashed zoom lines.</p>
             <ul>
         <li>skram-both-base-again-r1 at −20 dB, played Out3, Out7: F1 peak −24.0 dBFS, coherent 20 Hz to 3.15 kHz, delay 23.80 ms; F2 peak −30.2 dBFS, coherent 20 Hz to 3.15 kHz, delay 58.17 ms; F3 peak −21.9 dBFS, coherent 25 Hz to 8 kHz, delay 23.45 ms.</li><li>skram-both-base-again-r2 at −20 dB, played Out3, Out7: F1 peak −24.5 dBFS, coherent 31.5 Hz to 3.15 kHz, delay 23.80 ms; F2 peak −31.1 dBFS, coherent 31.5 Hz to 3.15 kHz, delay 58.17 ms; F3 peak −22.4 dBFS, coherent 25 Hz to 8 kHz, delay 23.45 ms.</li><li>skram-both-base-again-r3 at −20 dB, played Out3, Out7: F1 peak −23.8 dBFS, coherent 31.5 Hz to 3.15 kHz, delay 23.80 ms; F2 peak −29.4 dBFS, coherent 31.5 Hz to 3.15 kHz, delay 58.17 ms; F3 peak −21.8 dBFS, coherent 25 Hz to 8 kHz, delay 23.45 ms.</li>      </ul>
           </details>
+    </details>
   </div>
 </section>
-<section class="band" id="set-flexy-both-base-again">
+<section class="band fold" id="set-flexy-both-base-again">
   <div class="wrap">
-    <h2>23. flexy-both-base-again</h2>
+    <details class="section">
+    <summary><h2>23. flexy-both-base-again</h2><span class="about">Set flexy-both-base-again: 3 × 20 s pink noise on Out4 at −20 dB.</span></summary>
         <p class="result">3 takes; none clips, mic peaks −28.0 to −19.3 dBFS.</p>
             <figure>
             <ul class="legend">
@@ -5171,18 +5217,20 @@
 <rect x="69" y="72.090909090909" width="20" height="22" fill="none" fill-opacity="1" stroke="none" stroke-width="0" rx="0" ry="0"/>
 
 </g></svg>
-            <figcaption>Set flexy-both-base-again, three or more repeats in a row. One panel per mic, one line per set: the level at the mic against the reference loopback (upper chart), the zoom of the evaluated range where the section has one, and the coherence γ² (lower chart). A set of repeats draws their mean with the ±1 SD band of the takes: a thin band means the takes repeat. Bold where γ² reaches 0.5, faded where the mic hears mostly room noise; bands fade outside the evaluated range.</figcaption>
+            <figcaption>Set flexy-both-base-again: 3 × 20 s pink noise on Out4 at −20 dB. One panel per mic, one line per set: the level at the mic against the reference loopback (upper chart), the zoom of the evaluated range where the section has one, and the coherence γ² (lower chart). A set of repeats draws their mean with the ±1 SD band of the takes: a thin band means the takes repeat. Bold where γ² reaches 0.5, faded where the mic hears mostly room noise; bands fade outside the evaluated range.</figcaption>
     </figure>
             <details class="method"><summary>Method</summary>
       <p>measure with --reference=6: each mic input against input 6, which records the reference output (Out7) straight from the 8x8, so the 8x8 test tone and the trim drop out and the curve is the path from the 8x8 output to the mic, at the take&#039;s trim. Third-octave bands from the transfer function measure stores per input; γ² 0.5 the mark. A set is &lt;set&gt;-r1 … -rN of take-ways.sh: per band the mean dB of its takes, band = mean ± s, s the sample standard deviation (n − 1), and the mean γ². Evaluated range: 20 Hz to 200 Hz for the subs (high-pass of OUT3 to past the 185 Hz low-pass), 1.25 kHz to 5 kHz for the tops (one octave around the DCX crossover at 2.5 kHz), 100 Hz to 400 Hz for the stack (one octave around the subs&#039; low-pass); zoom below the full chart, linked by dashed zoom lines.</p>
             <ul>
         <li>flexy-both-base-again-r1 at −20 dB, played Out4, Out7: F1 peak −21.0 dBFS, coherent 31.5 Hz to 10 kHz, delay 23.48 ms; F2 peak −27.7 dBFS, coherent 50 Hz to 10 kHz, delay 45.33 ms; F3 peak −20.8 dBFS, coherent 31.5 Hz to 10 kHz, delay 23.18 ms.</li><li>flexy-both-base-again-r2 at −20 dB, played Out4, Out7: F1 peak −21.6 dBFS, coherent 31.5 Hz to 10 kHz, delay 23.48 ms; F2 peak −28.0 dBFS, coherent 31.5 Hz to 10 kHz, delay 45.33 ms; F3 peak −19.3 dBFS, coherent 31.5 Hz to 10 kHz, delay 23.18 ms.</li><li>flexy-both-base-again-r3 at −20 dB, played Out4, Out7: F1 peak −20.8 dBFS, coherent 31.5 Hz to 10 kHz, delay 23.48 ms; F2 peak −27.1 dBFS, coherent 50 Hz to 10 kHz, delay 45.34 ms; F3 peak −21.1 dBFS, coherent 31.5 Hz to 10 kHz, delay 23.18 ms.</li>      </ul>
           </details>
+    </details>
   </div>
 </section>
-<section class="band" id="set-stack-raw-base-again">
+<section class="band fold" id="set-stack-raw-base-again">
   <div class="wrap">
-    <h2>24. stack-raw-base-again</h2>
+    <details class="section">
+    <summary><h2>24. stack-raw-base-again</h2><span class="about">Set stack-raw-base-again: 3 × 20 s pink noise on Out1–Out6 at −20 dB.</span></summary>
         <p class="result">3 takes; none clips, mic peaks −23.4 to −15.2 dBFS.</p>
             <figure>
             <ul class="legend">
@@ -5405,18 +5453,20 @@
 <rect x="69" y="72.090909090909" width="20" height="22" fill="none" fill-opacity="1" stroke="none" stroke-width="0" rx="0" ry="0"/>
 
 </g></svg>
-            <figcaption>Set stack-raw-base-again, three or more repeats in a row. One panel per mic, one line per set: the level at the mic against the reference loopback (upper chart), the zoom of the evaluated range where the section has one, and the coherence γ² (lower chart). A set of repeats draws their mean with the ±1 SD band of the takes: a thin band means the takes repeat. Bold where γ² reaches 0.5, faded where the mic hears mostly room noise; bands fade outside the evaluated range.</figcaption>
+            <figcaption>Set stack-raw-base-again: 3 × 20 s pink noise on Out1–Out6 at −20 dB. One panel per mic, one line per set: the level at the mic against the reference loopback (upper chart), the zoom of the evaluated range where the section has one, and the coherence γ² (lower chart). A set of repeats draws their mean with the ±1 SD band of the takes: a thin band means the takes repeat. Bold where γ² reaches 0.5, faded where the mic hears mostly room noise; bands fade outside the evaluated range.</figcaption>
     </figure>
             <details class="method"><summary>Method</summary>
       <p>measure with --reference=6: each mic input against input 6, which records the reference output (Out7) straight from the 8x8, so the 8x8 test tone and the trim drop out and the curve is the path from the 8x8 output to the mic, at the take&#039;s trim. Third-octave bands from the transfer function measure stores per input; γ² 0.5 the mark. A set is &lt;set&gt;-r1 … -rN of take-ways.sh: per band the mean dB of its takes, band = mean ± s, s the sample standard deviation (n − 1), and the mean γ². Evaluated range: 20 Hz to 200 Hz for the subs (high-pass of OUT3 to past the 185 Hz low-pass), 1.25 kHz to 5 kHz for the tops (one octave around the DCX crossover at 2.5 kHz), 100 Hz to 400 Hz for the stack (one octave around the subs&#039; low-pass); zoom below the full chart, linked by dashed zoom lines.</p>
             <ul>
         <li>stack-raw-base-again-r1 at −20 dB, played Out1, Out2, Out3, Out4, Out5, Out6, Out7: F1 peak −17.9 dBFS, coherent 31.5 Hz to 20 kHz, delay 16.28 ms; F2 peak −23.2 dBFS, coherent 50 Hz to 20 kHz, delay 31.03 ms; F3 peak −15.2 dBFS, coherent 25 Hz to 20 kHz, delay 15.52 ms.</li><li>stack-raw-base-again-r2 at −20 dB, played Out1, Out2, Out3, Out4, Out5, Out6, Out7: F1 peak −17.1 dBFS, coherent 31.5 Hz to 20 kHz, delay 16.28 ms; F2 peak −22.9 dBFS, coherent 50 Hz to 20 kHz, delay 31.03 ms; F3 peak −16.0 dBFS, coherent 25 Hz to 20 kHz, delay 15.52 ms.</li><li>stack-raw-base-again-r3 at −20 dB, played Out1, Out2, Out3, Out4, Out5, Out6, Out7: F1 peak −17.9 dBFS, coherent 31.5 Hz to 20 kHz, delay 16.28 ms; F2 peak −23.4 dBFS, coherent 50 Hz to 20 kHz, delay 31.03 ms; F3 peak −15.7 dBFS, coherent 25 Hz to 20 kHz, delay 15.52 ms.</li>      </ul>
           </details>
+    </details>
   </div>
 </section>
-<section class="band" id="set-flexy-both-again-2">
+<section class="band fold" id="set-flexy-both-again-2">
   <div class="wrap">
-    <h2>25. flexy-both-again-2</h2>
+    <details class="section">
+    <summary><h2>25. flexy-both-again-2</h2><span class="about">Set flexy-both-again-2: 3 × 20 s pink noise on Out4 at −20 dB.</span></summary>
         <p class="result">3 takes; none clips, mic peaks −31.4 to −22.1 dBFS.</p>
             <figure>
             <ul class="legend">
@@ -5647,18 +5697,20 @@
 <rect x="69" y="72.090909090909" width="20" height="22" fill="none" fill-opacity="1" stroke="none" stroke-width="0" rx="0" ry="0"/>
 
 </g></svg>
-            <figcaption>Set flexy-both-again-2, three or more repeats in a row. One panel per mic, one line per set: the level at the mic against the reference loopback (upper chart), the zoom of the evaluated range where the section has one, and the coherence γ² (lower chart). A set of repeats draws their mean with the ±1 SD band of the takes: a thin band means the takes repeat. Bold where γ² reaches 0.5, faded where the mic hears mostly room noise; bands fade outside the evaluated range.</figcaption>
+            <figcaption>Set flexy-both-again-2: 3 × 20 s pink noise on Out4 at −20 dB. One panel per mic, one line per set: the level at the mic against the reference loopback (upper chart), the zoom of the evaluated range where the section has one, and the coherence γ² (lower chart). A set of repeats draws their mean with the ±1 SD band of the takes: a thin band means the takes repeat. Bold where γ² reaches 0.5, faded where the mic hears mostly room noise; bands fade outside the evaluated range.</figcaption>
     </figure>
             <details class="method"><summary>Method</summary>
       <p>measure with --reference=6: each mic input against input 6, which records the reference output (Out7) straight from the 8x8, so the 8x8 test tone and the trim drop out and the curve is the path from the 8x8 output to the mic, at the take&#039;s trim. Third-octave bands from the transfer function measure stores per input; γ² 0.5 the mark. A set is &lt;set&gt;-r1 … -rN of take-ways.sh: per band the mean dB of its takes, band = mean ± s, s the sample standard deviation (n − 1), and the mean γ². Evaluated range: 20 Hz to 200 Hz for the subs (high-pass of OUT3 to past the 185 Hz low-pass), 1.25 kHz to 5 kHz for the tops (one octave around the DCX crossover at 2.5 kHz), 100 Hz to 400 Hz for the stack (one octave around the subs&#039; low-pass); zoom below the full chart, linked by dashed zoom lines.</p>
             <ul>
         <li>flexy-both-again-2-r1 at −20 dB, played Out4, Out7: F1 peak −24.6 dBFS, coherent 31.5 Hz to 500 Hz, delay 29.69 ms; F2 peak −31.2 dBFS, coherent 50 Hz to 500 Hz, delay 49.14 ms; F3 peak −22.1 dBFS, coherent 31.5 Hz to 315 Hz, delay 26.98 ms.</li><li>flexy-both-again-2-r2 at −20 dB, played Out4, Out7: F1 peak −24.9 dBFS, coherent 40 Hz to 500 Hz, delay 29.70 ms; F2 peak −31.4 dBFS, coherent 40 Hz to 500 Hz, delay 49.21 ms; F3 peak −22.1 dBFS, coherent 40 Hz to 315 Hz, delay 27.00 ms.</li><li>flexy-both-again-2-r3 at −20 dB, played Out4, Out7: F1 peak −24.4 dBFS, coherent 31.5 Hz to 500 Hz, delay 29.82 ms; F2 peak −30.6 dBFS, coherent 31.5 Hz to 250 Hz, delay no clear peak; F3 peak −22.5 dBFS, coherent 31.5 Hz to 315 Hz, delay 26.96 ms.</li>      </ul>
           </details>
+    </details>
   </div>
 </section>
-<section class="band" id="set-skram-both-wiz">
+<section class="band fold" id="set-skram-both-wiz">
   <div class="wrap">
-    <h2>26. skram-both-wiz</h2>
+    <details class="section">
+    <summary><h2>26. skram-both-wiz</h2><span class="about">Set skram-both-wiz: 3 × 20 s pink noise on Out3 at −20 dB.</span></summary>
         <p class="result">3 takes; none clips, mic peaks −34.1 to −25.0 dBFS.</p>
             <figure>
             <ul class="legend">
@@ -5891,18 +5943,20 @@
 <rect x="69" y="72.090909090909" width="20" height="22" fill="none" fill-opacity="1" stroke="none" stroke-width="0" rx="0" ry="0"/>
 
 </g></svg>
-            <figcaption>Set skram-both-wiz, three or more repeats in a row. One panel per mic, one line per set: the level at the mic against the reference loopback (upper chart), the zoom of the evaluated range where the section has one, and the coherence γ² (lower chart). A set of repeats draws their mean with the ±1 SD band of the takes: a thin band means the takes repeat. Bold where γ² reaches 0.5, faded where the mic hears mostly room noise; bands fade outside the evaluated range.</figcaption>
+            <figcaption>Set skram-both-wiz: 3 × 20 s pink noise on Out3 at −20 dB. One panel per mic, one line per set: the level at the mic against the reference loopback (upper chart), the zoom of the evaluated range where the section has one, and the coherence γ² (lower chart). A set of repeats draws their mean with the ±1 SD band of the takes: a thin band means the takes repeat. Bold where γ² reaches 0.5, faded where the mic hears mostly room noise; bands fade outside the evaluated range.</figcaption>
     </figure>
             <details class="method"><summary>Method</summary>
       <p>measure with --reference=6: each mic input against input 6, which records the reference output (Out7) straight from the 8x8, so the 8x8 test tone and the trim drop out and the curve is the path from the 8x8 output to the mic, at the take&#039;s trim. Third-octave bands from the transfer function measure stores per input; γ² 0.5 the mark. A set is &lt;set&gt;-r1 … -rN of take-ways.sh: per band the mean dB of its takes, band = mean ± s, s the sample standard deviation (n − 1), and the mean γ². Evaluated range: 20 Hz to 200 Hz for the subs (high-pass of OUT3 to past the 185 Hz low-pass), 1.25 kHz to 5 kHz for the tops (one octave around the DCX crossover at 2.5 kHz), 100 Hz to 400 Hz for the stack (one octave around the subs&#039; low-pass); zoom below the full chart, linked by dashed zoom lines.</p>
             <ul>
         <li>skram-both-wiz-r1 at −20 dB, played Out3, Out7: F1 peak −27.3 dBFS, coherent 31.5 Hz to 500 Hz, delay 28.21 ms; F2 peak −33.5 dBFS, coherent 31.5 Hz to 315 Hz, delay 61.83 ms; F3 peak −25.0 dBFS, nothing coherent, delay no clear peak.</li><li>skram-both-wiz-r2 at −20 dB, played Out3, Out7: F1 peak −26.8 dBFS, coherent 31.5 Hz to 500 Hz, delay 28.18 ms; F2 peak −34.0 dBFS, coherent 50 Hz to 315 Hz, delay 62.04 ms; F3 peak −25.4 dBFS, coherent 25 Hz to 315 Hz, delay 26.44 ms.</li><li>skram-both-wiz-r3 at −20 dB, played Out3, Out7: F1 peak −26.8 dBFS, coherent 20 Hz to 500 Hz, delay 28.16 ms; F2 peak −34.1 dBFS, coherent 40 Hz to 315 Hz, delay 61.93 ms; F3 peak −26.0 dBFS, coherent 25 Hz to 315 Hz, delay 26.50 ms.</li>      </ul>
           </details>
+    </details>
   </div>
 </section>
-<section class="band" id="set-flexy-both-wiz">
+<section class="band fold" id="set-flexy-both-wiz">
   <div class="wrap">
-    <h2>27. flexy-both-wiz</h2>
+    <details class="section">
+    <summary><h2>27. flexy-both-wiz</h2><span class="about">Set flexy-both-wiz: 3 × 20 s pink noise on Out4 at −20 dB.</span></summary>
         <p class="result">3 takes; none clips, mic peaks −35.7 to −25.0 dBFS.</p>
             <figure>
             <ul class="legend">
@@ -6133,18 +6187,20 @@
 <rect x="69" y="72.090909090909" width="20" height="22" fill="none" fill-opacity="1" stroke="none" stroke-width="0" rx="0" ry="0"/>
 
 </g></svg>
-            <figcaption>Set flexy-both-wiz, three or more repeats in a row. One panel per mic, one line per set: the level at the mic against the reference loopback (upper chart), the zoom of the evaluated range where the section has one, and the coherence γ² (lower chart). A set of repeats draws their mean with the ±1 SD band of the takes: a thin band means the takes repeat. Bold where γ² reaches 0.5, faded where the mic hears mostly room noise; bands fade outside the evaluated range.</figcaption>
+            <figcaption>Set flexy-both-wiz: 3 × 20 s pink noise on Out4 at −20 dB. One panel per mic, one line per set: the level at the mic against the reference loopback (upper chart), the zoom of the evaluated range where the section has one, and the coherence γ² (lower chart). A set of repeats draws their mean with the ±1 SD band of the takes: a thin band means the takes repeat. Bold where γ² reaches 0.5, faded where the mic hears mostly room noise; bands fade outside the evaluated range.</figcaption>
     </figure>
             <details class="method"><summary>Method</summary>
       <p>measure with --reference=6: each mic input against input 6, which records the reference output (Out7) straight from the 8x8, so the 8x8 test tone and the trim drop out and the curve is the path from the 8x8 output to the mic, at the take&#039;s trim. Third-octave bands from the transfer function measure stores per input; γ² 0.5 the mark. A set is &lt;set&gt;-r1 … -rN of take-ways.sh: per band the mean dB of its takes, band = mean ± s, s the sample standard deviation (n − 1), and the mean γ². Evaluated range: 20 Hz to 200 Hz for the subs (high-pass of OUT3 to past the 185 Hz low-pass), 1.25 kHz to 5 kHz for the tops (one octave around the DCX crossover at 2.5 kHz), 100 Hz to 400 Hz for the stack (one octave around the subs&#039; low-pass); zoom below the full chart, linked by dashed zoom lines.</p>
             <ul>
         <li>flexy-both-wiz-r1 at −20 dB, played Out4, Out7: F1 peak −29.0 dBFS, coherent 31.5 Hz to 500 Hz, delay 27.43 ms; F2 peak −34.9 dBFS, coherent 40 Hz to 500 Hz, delay 48.72 ms; F3 peak −26.8 dBFS, nothing coherent, delay no clear peak.</li><li>flexy-both-wiz-r2 at −20 dB, played Out4, Out7: F1 peak −29.7 dBFS, coherent 31.5 Hz to 500 Hz, delay 27.40 ms; F2 peak −35.7 dBFS, coherent 40 Hz to 500 Hz, delay 48.65 ms; F3 peak −25.0 dBFS, coherent 40 Hz to 315 Hz, delay 26.34 ms.</li><li>flexy-both-wiz-r3 at −20 dB, played Out4, Out7: F1 peak −28.7 dBFS, coherent 31.5 Hz to 500 Hz, delay 27.39 ms; F2 peak −35.5 dBFS, coherent 50 Hz to 500 Hz, delay 48.57 ms; F3 peak −27.3 dBFS, coherent 31.5 Hz to 315 Hz, delay 26.34 ms.</li>      </ul>
           </details>
+    </details>
   </div>
 </section>
-<section class="band" id="set-subs-both-wiz">
+<section class="band fold" id="set-subs-both-wiz">
   <div class="wrap">
-    <h2>28. subs-both-wiz</h2>
+    <details class="section">
+    <summary><h2>28. subs-both-wiz</h2><span class="about">Set subs-both-wiz: 3 × 20 s pink noise on Out3+Out4 at −20 dB.</span></summary>
         <p class="result">3 takes; none clips, mic peaks −30.9 to −21.6 dBFS.</p>
             <figure>
             <ul class="legend">
@@ -6288,18 +6344,20 @@
 <rect x="69" y="72.090909090909" width="20" height="22" fill="none" fill-opacity="1" stroke="none" stroke-width="0" rx="0" ry="0"/>
 
 </g></svg>
-            <figcaption>Set subs-both-wiz, three or more repeats in a row. One panel per mic, one line per set: the level at the mic against the reference loopback (upper chart), the zoom of the evaluated range where the section has one, and the coherence γ² (lower chart). A set of repeats draws their mean with the ±1 SD band of the takes: a thin band means the takes repeat. Bold where γ² reaches 0.5, faded where the mic hears mostly room noise; bands fade outside the evaluated range.</figcaption>
+            <figcaption>Set subs-both-wiz: 3 × 20 s pink noise on Out3+Out4 at −20 dB. One panel per mic, one line per set: the level at the mic against the reference loopback (upper chart), the zoom of the evaluated range where the section has one, and the coherence γ² (lower chart). A set of repeats draws their mean with the ±1 SD band of the takes: a thin band means the takes repeat. Bold where γ² reaches 0.5, faded where the mic hears mostly room noise; bands fade outside the evaluated range.</figcaption>
     </figure>
             <details class="method"><summary>Method</summary>
       <p>measure with --reference=6: each mic input against input 6, which records the reference output (Out7) straight from the 8x8, so the 8x8 test tone and the trim drop out and the curve is the path from the 8x8 output to the mic, at the take&#039;s trim. Third-octave bands from the transfer function measure stores per input; γ² 0.5 the mark. A set is &lt;set&gt;-r1 … -rN of take-ways.sh: per band the mean dB of its takes, band = mean ± s, s the sample standard deviation (n − 1), and the mean γ². Evaluated range: 20 Hz to 200 Hz for the subs (high-pass of OUT3 to past the 185 Hz low-pass), 1.25 kHz to 5 kHz for the tops (one octave around the DCX crossover at 2.5 kHz), 100 Hz to 400 Hz for the stack (one octave around the subs&#039; low-pass); zoom below the full chart, linked by dashed zoom lines.</p>
             <ul>
         <li>subs-both-wiz-r1 at −20 dB, played Out3, Out4, Out7: F1 peak −25.0 dBFS, coherent 31.5 Hz to 500 Hz, delay 28.23 ms; F2 peak −29.6 dBFS, coherent 50 Hz to 500 Hz, delay 43.57 ms; F3 peak −22.5 dBFS, coherent 25 Hz to 400 Hz, delay 26.40 ms.</li><li>subs-both-wiz-r2 at −20 dB, played Out3, Out4, Out7: F1 peak −25.2 dBFS, coherent 31.5 Hz to 500 Hz, delay 28.52 ms; F2 peak −30.9 dBFS, coherent 50 Hz to 500 Hz, delay 43.65 ms; F3 peak −21.6 dBFS, coherent 25 Hz to 400 Hz, delay 26.34 ms.</li><li>subs-both-wiz-r3 at −20 dB, played Out3, Out4, Out7: F1 peak −24.3 dBFS, coherent 31.5 Hz to 500 Hz, delay 28.08 ms; F2 peak −30.0 dBFS, coherent 50 Hz to 500 Hz, delay 43.68 ms; F3 peak −22.1 dBFS, coherent 25 Hz to 400 Hz, delay 26.34 ms.</li>      </ul>
           </details>
+    </details>
   </div>
 </section>
-<section class="band" id="set-subs-cand-i">
+<section class="band fold" id="set-subs-cand-i">
   <div class="wrap">
-    <h2>29. subs-cand-i</h2>
+    <details class="section">
+    <summary><h2>29. subs-cand-i</h2><span class="about">Set subs-cand-i: 3 × 20 s pink noise on Out3+Out4 at −20 dB.</span></summary>
         <p class="result">3 takes; none clips, mic peaks −29.2 to −20.1 dBFS.</p>
             <figure>
             <ul class="legend">
@@ -6443,18 +6501,20 @@
 <rect x="69" y="72.090909090909" width="20" height="22" fill="none" fill-opacity="1" stroke="none" stroke-width="0" rx="0" ry="0"/>
 
 </g></svg>
-            <figcaption>Set subs-cand-i, three or more repeats in a row. One panel per mic, one line per set: the level at the mic against the reference loopback (upper chart), the zoom of the evaluated range where the section has one, and the coherence γ² (lower chart). A set of repeats draws their mean with the ±1 SD band of the takes: a thin band means the takes repeat. Bold where γ² reaches 0.5, faded where the mic hears mostly room noise; bands fade outside the evaluated range.</figcaption>
+            <figcaption>Set subs-cand-i: 3 × 20 s pink noise on Out3+Out4 at −20 dB. One panel per mic, one line per set: the level at the mic against the reference loopback (upper chart), the zoom of the evaluated range where the section has one, and the coherence γ² (lower chart). A set of repeats draws their mean with the ±1 SD band of the takes: a thin band means the takes repeat. Bold where γ² reaches 0.5, faded where the mic hears mostly room noise; bands fade outside the evaluated range.</figcaption>
     </figure>
             <details class="method"><summary>Method</summary>
       <p>measure with --reference=6: each mic input against input 6, which records the reference output (Out7) straight from the 8x8, so the 8x8 test tone and the trim drop out and the curve is the path from the 8x8 output to the mic, at the take&#039;s trim. Third-octave bands from the transfer function measure stores per input; γ² 0.5 the mark. A set is &lt;set&gt;-r1 … -rN of take-ways.sh: per band the mean dB of its takes, band = mean ± s, s the sample standard deviation (n − 1), and the mean γ². Evaluated range: 20 Hz to 200 Hz for the subs (high-pass of OUT3 to past the 185 Hz low-pass), 1.25 kHz to 5 kHz for the tops (one octave around the DCX crossover at 2.5 kHz), 100 Hz to 400 Hz for the stack (one octave around the subs&#039; low-pass); zoom below the full chart, linked by dashed zoom lines.</p>
             <ul>
         <li>subs-cand-i-r1 at −20 dB, played Out3, Out4, Out7: F1 peak −23.1 dBFS, coherent 31.5 Hz to 500 Hz, delay 29.79 ms; F2 peak −29.1 dBFS, coherent 40 Hz to 500 Hz, delay 44.05 ms; F3 peak −20.7 dBFS, coherent 25 Hz to 400 Hz, delay 27.89 ms.</li><li>subs-cand-i-r2 at −20 dB, played Out3, Out4, Out7: F1 peak −22.8 dBFS, coherent 31.5 Hz to 500 Hz, delay 29.77 ms; F2 peak −29.2 dBFS, coherent 31.5 Hz to 500 Hz, delay 64.35 ms; F3 peak −20.5 dBFS, coherent 25 Hz to 400 Hz, delay 27.84 ms.</li><li>subs-cand-i-r3 at −20 dB, played Out3, Out4, Out7: F1 peak −23.0 dBFS, coherent 31.5 Hz to 500 Hz, delay 29.77 ms; F2 peak −28.9 dBFS, coherent 31.5 Hz to 500 Hz, delay 49.77 ms; F3 peak −20.1 dBFS, coherent 25 Hz to 400 Hz, delay 27.89 ms.</li>      </ul>
           </details>
+    </details>
   </div>
 </section>
-<section class="band" id="set-subs-cand-n">
+<section class="band fold" id="set-subs-cand-n">
   <div class="wrap">
-    <h2>30. subs-cand-n</h2>
+    <details class="section">
+    <summary><h2>30. subs-cand-n</h2><span class="about">Set subs-cand-n: 3 × 20 s pink noise on Out3+Out4 at −20 dB.</span></summary>
         <p class="result">3 takes; none clips, mic peaks −29.8 to −20.7 dBFS.</p>
             <figure>
             <ul class="legend">
@@ -6598,18 +6658,20 @@
 <rect x="69" y="72.090909090909" width="20" height="22" fill="none" fill-opacity="1" stroke="none" stroke-width="0" rx="0" ry="0"/>
 
 </g></svg>
-            <figcaption>Set subs-cand-n, three or more repeats in a row. One panel per mic, one line per set: the level at the mic against the reference loopback (upper chart), the zoom of the evaluated range where the section has one, and the coherence γ² (lower chart). A set of repeats draws their mean with the ±1 SD band of the takes: a thin band means the takes repeat. Bold where γ² reaches 0.5, faded where the mic hears mostly room noise; bands fade outside the evaluated range.</figcaption>
+            <figcaption>Set subs-cand-n: 3 × 20 s pink noise on Out3+Out4 at −20 dB. One panel per mic, one line per set: the level at the mic against the reference loopback (upper chart), the zoom of the evaluated range where the section has one, and the coherence γ² (lower chart). A set of repeats draws their mean with the ±1 SD band of the takes: a thin band means the takes repeat. Bold where γ² reaches 0.5, faded where the mic hears mostly room noise; bands fade outside the evaluated range.</figcaption>
     </figure>
             <details class="method"><summary>Method</summary>
       <p>measure with --reference=6: each mic input against input 6, which records the reference output (Out7) straight from the 8x8, so the 8x8 test tone and the trim drop out and the curve is the path from the 8x8 output to the mic, at the take&#039;s trim. Third-octave bands from the transfer function measure stores per input; γ² 0.5 the mark. A set is &lt;set&gt;-r1 … -rN of take-ways.sh: per band the mean dB of its takes, band = mean ± s, s the sample standard deviation (n − 1), and the mean γ². Evaluated range: 20 Hz to 200 Hz for the subs (high-pass of OUT3 to past the 185 Hz low-pass), 1.25 kHz to 5 kHz for the tops (one octave around the DCX crossover at 2.5 kHz), 100 Hz to 400 Hz for the stack (one octave around the subs&#039; low-pass); zoom below the full chart, linked by dashed zoom lines.</p>
             <ul>
         <li>subs-cand-n-r1 at −20 dB, played Out3, Out4, Out7: F1 peak −22.9 dBFS, coherent 31.5 Hz to 500 Hz, delay 26.99 ms; F2 peak −29.7 dBFS, coherent 50 Hz to 500 Hz, delay 40.80 ms; F3 peak −21.7 dBFS, coherent 25 Hz to 400 Hz, delay 25.73 ms.</li><li>subs-cand-n-r2 at −20 dB, played Out3, Out4, Out7: F1 peak −23.4 dBFS, coherent 31.5 Hz to 500 Hz, delay 27.02 ms; F2 peak −29.1 dBFS, coherent 50 Hz to 500 Hz, delay 40.86 ms; F3 peak −21.3 dBFS, coherent 25 Hz to 400 Hz, delay 25.62 ms.</li><li>subs-cand-n-r3 at −20 dB, played Out3, Out4, Out7: F1 peak −23.5 dBFS, coherent 31.5 Hz to 500 Hz, delay 27.02 ms; F2 peak −29.8 dBFS, coherent 40 Hz to 500 Hz, delay 40.90 ms; F3 peak −20.7 dBFS, coherent 25 Hz to 400 Hz, delay 25.68 ms.</li>      </ul>
           </details>
+    </details>
   </div>
 </section>
-<section class="band" id="set-subs-cand-h">
+<section class="band fold" id="set-subs-cand-h">
   <div class="wrap">
-    <h2>31. subs-cand-h</h2>
+    <details class="section">
+    <summary><h2>31. subs-cand-h</h2><span class="about">Set subs-cand-h: 3 × 20 s pink noise on Out3+Out4 at −20 dB.</span></summary>
         <p class="result">3 takes; none clips, mic peaks −29.7 to −20.0 dBFS.</p>
             <figure>
             <ul class="legend">
@@ -6753,18 +6815,20 @@
 <rect x="69" y="72.090909090909" width="20" height="22" fill="none" fill-opacity="1" stroke="none" stroke-width="0" rx="0" ry="0"/>
 
 </g></svg>
-            <figcaption>Set subs-cand-h, three or more repeats in a row. One panel per mic, one line per set: the level at the mic against the reference loopback (upper chart), the zoom of the evaluated range where the section has one, and the coherence γ² (lower chart). A set of repeats draws their mean with the ±1 SD band of the takes: a thin band means the takes repeat. Bold where γ² reaches 0.5, faded where the mic hears mostly room noise; bands fade outside the evaluated range.</figcaption>
+            <figcaption>Set subs-cand-h: 3 × 20 s pink noise on Out3+Out4 at −20 dB. One panel per mic, one line per set: the level at the mic against the reference loopback (upper chart), the zoom of the evaluated range where the section has one, and the coherence γ² (lower chart). A set of repeats draws their mean with the ±1 SD band of the takes: a thin band means the takes repeat. Bold where γ² reaches 0.5, faded where the mic hears mostly room noise; bands fade outside the evaluated range.</figcaption>
     </figure>
             <details class="method"><summary>Method</summary>
       <p>measure with --reference=6: each mic input against input 6, which records the reference output (Out7) straight from the 8x8, so the 8x8 test tone and the trim drop out and the curve is the path from the 8x8 output to the mic, at the take&#039;s trim. Third-octave bands from the transfer function measure stores per input; γ² 0.5 the mark. A set is &lt;set&gt;-r1 … -rN of take-ways.sh: per band the mean dB of its takes, band = mean ± s, s the sample standard deviation (n − 1), and the mean γ². Evaluated range: 20 Hz to 200 Hz for the subs (high-pass of OUT3 to past the 185 Hz low-pass), 1.25 kHz to 5 kHz for the tops (one octave around the DCX crossover at 2.5 kHz), 100 Hz to 400 Hz for the stack (one octave around the subs&#039; low-pass); zoom below the full chart, linked by dashed zoom lines.</p>
             <ul>
         <li>subs-cand-h-r1 at −20 dB, played Out3, Out4, Out7: F1 peak −23.6 dBFS, coherent 31.5 Hz to 500 Hz, delay 27.25 ms; F2 peak −29.1 dBFS, coherent 31.5 Hz to 500 Hz, delay 41.14 ms; F3 peak −20.7 dBFS, coherent 25 Hz to 400 Hz, delay 25.85 ms.</li><li>subs-cand-h-r2 at −20 dB, played Out3, Out4, Out7: F1 peak −23.7 dBFS, coherent 31.5 Hz to 500 Hz, delay 27.31 ms; F2 peak −28.8 dBFS, coherent 50 Hz to 500 Hz, delay 41.14 ms; F3 peak −21.4 dBFS, coherent 31.5 Hz to 400 Hz, delay 25.84 ms.</li><li>subs-cand-h-r3 at −20 dB, played Out3, Out4, Out7: F1 peak −22.5 dBFS, coherent 31.5 Hz to 500 Hz, delay 27.28 ms; F2 peak −29.7 dBFS, coherent 40 Hz to 500 Hz, delay 41.17 ms; F3 peak −20.0 dBFS, coherent 31.5 Hz to 400 Hz, delay 25.86 ms.</li>      </ul>
           </details>
+    </details>
   </div>
 </section>
-<section class="band" id="set-tops-eq-wiz">
+<section class="band fold" id="set-tops-eq-wiz">
   <div class="wrap">
-    <h2>32. tops-eq-wiz</h2>
+    <details class="section">
+    <summary><h2>32. tops-eq-wiz</h2><span class="about">Set tops-eq-wiz: 3 × 20 s pink noise on Out5+Out6 at −20 dB.</span></summary>
         <p class="result">3 takes; none clips, mic peaks −31.3 to −26.9 dBFS.</p>
             <figure>
             <ul class="legend">
@@ -6980,18 +7044,20 @@
 <rect x="69" y="72.090909090909" width="20" height="22" fill="none" fill-opacity="1" stroke="none" stroke-width="0" rx="0" ry="0"/>
 
 </g></svg>
-            <figcaption>Set tops-eq-wiz, three or more repeats in a row. One panel per mic, one line per set: the level at the mic against the reference loopback (upper chart), the zoom of the evaluated range where the section has one, and the coherence γ² (lower chart). A set of repeats draws their mean with the ±1 SD band of the takes: a thin band means the takes repeat. Bold where γ² reaches 0.5, faded where the mic hears mostly room noise; bands fade outside the evaluated range.</figcaption>
+            <figcaption>Set tops-eq-wiz: 3 × 20 s pink noise on Out5+Out6 at −20 dB. One panel per mic, one line per set: the level at the mic against the reference loopback (upper chart), the zoom of the evaluated range where the section has one, and the coherence γ² (lower chart). A set of repeats draws their mean with the ±1 SD band of the takes: a thin band means the takes repeat. Bold where γ² reaches 0.5, faded where the mic hears mostly room noise; bands fade outside the evaluated range.</figcaption>
     </figure>
             <details class="method"><summary>Method</summary>
       <p>measure with --reference=6: each mic input against input 6, which records the reference output (Out7) straight from the 8x8, so the 8x8 test tone and the trim drop out and the curve is the path from the 8x8 output to the mic, at the take&#039;s trim. Third-octave bands from the transfer function measure stores per input; γ² 0.5 the mark. A set is &lt;set&gt;-r1 … -rN of take-ways.sh: per band the mean dB of its takes, band = mean ± s, s the sample standard deviation (n − 1), and the mean γ². Evaluated range: 20 Hz to 200 Hz for the subs (high-pass of OUT3 to past the 185 Hz low-pass), 1.25 kHz to 5 kHz for the tops (one octave around the DCX crossover at 2.5 kHz), 100 Hz to 400 Hz for the stack (one octave around the subs&#039; low-pass); zoom below the full chart, linked by dashed zoom lines.</p>
             <ul>
         <li>tops-eq-wiz-r1 at −20 dB, played Out5, Out6, Out7: F1 peak −27.7 dBFS, coherent 80 Hz to 20 kHz, delay 16.28 ms; F2 peak −30.9 dBFS, coherent 125 Hz to 20 kHz, delay 31.04 ms; F3 peak −29.1 dBFS, coherent 80 Hz to 20 kHz, delay 15.52 ms.</li><li>tops-eq-wiz-r2 at −20 dB, played Out5, Out6, Out7: F1 peak −27.0 dBFS, coherent 80 Hz to 20 kHz, delay 16.28 ms; F2 peak −31.3 dBFS, coherent 125 Hz to 20 kHz, delay 31.04 ms; F3 peak −30.1 dBFS, coherent 80 Hz to 20 kHz, delay 15.52 ms.</li><li>tops-eq-wiz-r3 at −20 dB, played Out5, Out6, Out7: F1 peak −26.9 dBFS, coherent 80 Hz to 20 kHz, delay 16.28 ms; F2 peak −30.9 dBFS, coherent 125 Hz to 20 kHz, delay 31.04 ms; F3 peak −30.0 dBFS, coherent 80 Hz to 20 kHz, delay 15.53 ms.</li>      </ul>
           </details>
+    </details>
   </div>
 </section>
-<section class="band" id="set-stack-wiz-aligned">
+<section class="band fold" id="set-stack-wiz-aligned">
   <div class="wrap">
-    <h2>33. stack-wiz-aligned</h2>
+    <details class="section">
+    <summary><h2>33. stack-wiz-aligned</h2><span class="about">Set stack-wiz-aligned: 3 × 20 s pink noise on Out3–Out6 at −20 dB.</span></summary>
         <p class="result">3 takes; none clips, mic peaks −26.7 to −19.9 dBFS.</p>
             <figure>
             <ul class="legend">
@@ -7210,18 +7276,201 @@
 <rect x="69" y="72.090909090909" width="20" height="22" fill="none" fill-opacity="1" stroke="none" stroke-width="0" rx="0" ry="0"/>
 
 </g></svg>
-            <figcaption>Set stack-wiz-aligned, three or more repeats in a row. One panel per mic, one line per set: the level at the mic against the reference loopback (upper chart), the zoom of the evaluated range where the section has one, and the coherence γ² (lower chart). A set of repeats draws their mean with the ±1 SD band of the takes: a thin band means the takes repeat. Bold where γ² reaches 0.5, faded where the mic hears mostly room noise; bands fade outside the evaluated range.</figcaption>
+            <figcaption>Set stack-wiz-aligned: 3 × 20 s pink noise on Out3–Out6 at −20 dB. One panel per mic, one line per set: the level at the mic against the reference loopback (upper chart), the zoom of the evaluated range where the section has one, and the coherence γ² (lower chart). A set of repeats draws their mean with the ±1 SD band of the takes: a thin band means the takes repeat. Bold where γ² reaches 0.5, faded where the mic hears mostly room noise; bands fade outside the evaluated range.</figcaption>
     </figure>
             <details class="method"><summary>Method</summary>
       <p>measure with --reference=6: each mic input against input 6, which records the reference output (Out7) straight from the 8x8, so the 8x8 test tone and the trim drop out and the curve is the path from the 8x8 output to the mic, at the take&#039;s trim. Third-octave bands from the transfer function measure stores per input; γ² 0.5 the mark. A set is &lt;set&gt;-r1 … -rN of take-ways.sh: per band the mean dB of its takes, band = mean ± s, s the sample standard deviation (n − 1), and the mean γ². Evaluated range: 20 Hz to 200 Hz for the subs (high-pass of OUT3 to past the 185 Hz low-pass), 1.25 kHz to 5 kHz for the tops (one octave around the DCX crossover at 2.5 kHz), 100 Hz to 400 Hz for the stack (one octave around the subs&#039; low-pass); zoom below the full chart, linked by dashed zoom lines.</p>
             <ul>
         <li>stack-wiz-aligned-r1 at −20 dB, played Out3, Out4, Out5, Out6, Out7: F1 peak −20.5 dBFS, coherent 31.5 Hz to 20 kHz, delay 24.37 ms; F2 peak −26.7 dBFS, coherent 50 Hz to 20 kHz, delay 39.04 ms; F3 peak −20.7 dBFS, coherent 25 Hz to 20 kHz, delay 23.38 ms.</li><li>stack-wiz-aligned-r2 at −20 dB, played Out3, Out4, Out5, Out6, Out7: F1 peak −21.0 dBFS, coherent 31.5 Hz to 20 kHz, delay 24.37 ms; F2 peak −25.5 dBFS, coherent 40 Hz to 20 kHz, delay 39.04 ms; F3 peak −20.2 dBFS, coherent 25 Hz to 20 kHz, delay 23.38 ms.</li><li>stack-wiz-aligned-r3 at −20 dB, played Out3, Out4, Out5, Out6, Out7: F1 peak −21.4 dBFS, coherent 20 Hz to 20 kHz, delay 24.37 ms; F2 peak −26.6 dBFS, coherent 20 Hz to 20 kHz, delay 39.04 ms; F3 peak −19.9 dBFS, coherent 25 Hz to 20 kHz, delay 23.38 ms.</li>      </ul>
           </details>
+    </details>
   </div>
 </section>
-<section class="band" id="delays">
+<section class="band fold" id="stack-parts">
   <div class="wrap">
-    <h2>34. Delays</h2>
+    <details class="section">
+    <summary><h2>34. Groups alone and the stack, measured</h2><span class="about">SKRAM, Flexy and the tops each alone and the stack together at each mic on 18.12., and the stack before and after the wizard.</span></summary>
+        <p class="result">Measured: skram-both-wiz (3), flexy-both-wiz (3), tops-eq-wiz (3), stack-wiz-aligned (3), stack-raw-again (3), 15 takes; no mic clips.</p>
+            <figure>
+
+            <h3 id="stack-parts-groups">Groups alone and the stack, per mic</h3>
+      <ul class="legend">
+        <li><span class="sw line" style="--c:#257de0"></span>SKRAM alone (skram-both-wiz)</li><li><span class="sw line" style="--c:#f47230"></span>Flexy alone (flexy-both-wiz)</li><li><span class="sw line" style="--c:#00b894"></span>tops alone (tops-eq-wiz)</li><li><span class="sw line" style="--c:#6a4ce2"></span>stack (stack-wiz-aligned)</li><li><span class="sw line" style="--c:#7a7a7a40"></span>γ² below 0.5</li>      </ul>
+      <svg xmlns="http://www.w3.org/2000/svg" width="860" height="660" viewBox="0 0 860 660"><g transform="translate(0 0)">
+
+    <text x="59" y="170" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-80</text><text x="59" y="142" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-60</text><text x="59" y="114" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-40</text><text x="59" y="86" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-20</text><text x="59" y="58" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">0</text><text x="59" y="30" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">20</text><text x="20" y="70" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="middle" transform="rotate(270, 20, 70)">M1 dB</text>
+    <line x1="69" y1="165" x2="830" y2="165" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="69" y="190" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">20</text>
+<line x1="69" y1="165" x2="69" y2="160" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="169.94411553314" y="190" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">50</text>
+<line x1="169.94411553314" y1="165" x2="169.94411553314" y2="160" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="246.3053910999" y="190" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">100</text>
+<line x1="246.3053910999" y1="165" x2="246.3053910999" y2="160" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="322.66666666667" y="190" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">200</text>
+<line x1="322.66666666667" y1="165" x2="322.66666666667" y2="160" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="423.61078219981" y="190" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">500</text>
+<line x1="423.61078219981" y1="165" x2="423.61078219981" y2="160" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="499.97205776657" y="190" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">1k</text>
+<line x1="499.97205776657" y1="165" x2="499.97205776657" y2="160" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="576.33333333333" y="190" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">2k</text>
+<line x1="576.33333333333" y1="165" x2="576.33333333333" y2="160" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="677.27744886647" y="190" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">5k</text>
+<line x1="677.27744886647" y1="165" x2="677.27744886647" y2="160" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="753.63872443324" y="190" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">10k</text>
+<line x1="753.63872443324" y1="165" x2="753.63872443324" y2="160" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="830" y="190" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">20k</text>
+<line x1="830" y1="165" x2="830" y2="160" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="449.5" y="205" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">Hz</text>
+    <line x1="69" y1="137" x2="830" y2="137" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="0.200000" /><line x1="69" y1="109" x2="830" y2="109" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="0.200000" /><line x1="69" y1="81" x2="830" y2="81" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="0.200000" /><line x1="69" y1="53" x2="830" y2="53" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="0.200000" /><line x1="69" y1="25" x2="830" y2="25" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="0.200000" />
+
+    <path d="M 69,88.228666666667 L 94.022625115593,64.876666666667" fill="none" stroke="#257de040" stroke-width="1" />
+<path d="M 94.022625115593,64.876666666667 L 119.39268105744,58.268666666667 L 144.80906371593,54.078 L 170.16422756156,57.279333333333 L 195.57950522817,48.622666666667 L 220.89319188224,46.158666666667 L 246.3053910999,44.936 L 271.67858463726,43.638666666667 L 297.04614838238,58.240666666667 L 322.39090673901,52.654666666667 L 347.7770385281,62.543333333333 L 373.12905100614,78.998" fill="none" stroke="#257de0" stroke-width="2" />
+<path d="M 373.12905100614,78.998 L 398.50340681374,102.99866666667" fill="none" stroke="#257de040" stroke-width="1" />
+<path d="M 398.50340681374,102.99866666667 L 423.87486390895,102.182" fill="none" stroke="#257de0" stroke-width="2" />
+<path d="M 423.87486390895,102.182 L 449.24617189483,122.188 L 474.60147513327,124.43733333333 L 499.97205776657,117.4 L 525.33650067574,128.61866666667 L 550.70586429138,125.87466666667 L 576.07413848105,125.324 L 601.43931951696,123.42 L 626.80616936235,125.31 L 652.17284074114,126.192 L 677.53933250832,125.55733333333 L 702.90585475639,126.88733333333 L 728.27230259383,127.94666666667 L 753.63872443324,133.03333333333 L 779.00579260385,135.83333333333 L 804.37183585816,136.51466666667 L 829.73859661491,138.99266666667" fill="none" stroke="#257de040" stroke-width="1" />
+<path d="M 69,121.92666666667 L 94.022625115593,106.53133333333" fill="none" stroke="#f4723040" stroke-width="1" />
+<path d="M 94.022625115593,106.53133333333 L 119.39268105744,82.152666666667 L 144.80906371593,55.767333333333 L 170.16422756156,54.456 L 195.57950522817,55.59 L 220.89319188224,49.028666666667 L 246.3053910999,45.426 L 271.67858463726,49.696 L 297.04614838238,56.075333333333 L 322.39090673901,51.226666666667 L 347.7770385281,64.41 L 373.12905100614,86.954666666667 L 398.50340681374,93.012 L 423.87486390895,92.414666666667" fill="none" stroke="#f47230" stroke-width="2" />
+<path d="M 423.87486390895,92.414666666667 L 449.24617189483,110.45133333333 L 474.60147513327,122.58 L 499.97205776657,114.98733333333 L 525.33650067574,127.69 L 550.70586429138,125.73933333333 L 576.07413848105,125.52 L 601.43931951696,123.43866666667 L 626.80616936235,126.528 L 652.17284074114,127.23266666667 L 677.53933250832,126.934 L 702.90585475639,127.35866666667 L 728.27230259383,128.32933333333 L 753.63872443324,132.856 L 779.00579260385,136.09466666667 L 804.37183585816,136.636 L 829.73859661491,139.13733333333" fill="none" stroke="#f4723040" stroke-width="1" />
+<path d="M 69,125.30066666667 L 94.022625115593,126.836 L 119.39268105744,114.04933333333 L 144.80906371593,125.87933333333 L 170.16422756156,122.83666666667 L 195.57950522817,119.87333333333" fill="none" stroke="#00b89440" stroke-width="1" />
+<path d="M 195.57950522817,119.87333333333 L 220.89319188224,105.92466666667 L 246.3053910999,100.87533333333 L 271.67858463726,74.667333333333 L 297.04614838238,71.582666666667 L 322.39090673901,68.339333333333 L 347.7770385281,56.71 L 373.12905100614,52.379333333333 L 398.50340681374,52.006 L 423.87486390895,55.977333333333 L 449.24617189483,53.158666666667 L 474.60147513327,52.836666666667 L 499.97205776657,57.190666666667 L 525.33650067574,55.762666666667 L 550.70586429138,55.151333333333 L 576.07413848105,56.635333333333 L 601.43931951696,57.288666666667 L 626.80616936235,58.203333333333 L 652.17284074114,56.808 L 677.53933250832,53.858666666667 L 702.90585475639,51.446 L 728.27230259383,51.852 L 753.63872443324,64.046 L 779.00579260385,66.794666666667 L 804.37183585816,64.643333333333 L 829.73859661491,72.077333333333" fill="none" stroke="#00b894" stroke-width="2" />
+<path d="M 69,88.084 L 94.022625115593,66.37" fill="none" stroke="#6a4ce240" stroke-width="1" />
+<path d="M 94.022625115593,66.37 L 119.39268105744,57.587333333333 L 144.80906371593,46.933333333333 L 170.16422756156,48.884 L 195.57950522817,44.455333333333 L 220.89319188224,39.429333333333 L 246.3053910999,37.25 L 271.67858463726,39.541333333333 L 297.04614838238,50.592 L 322.39090673901,43.965333333333 L 347.7770385281,51.525333333333 L 373.12905100614,51.74 L 398.50340681374,52.104 L 423.87486390895,55.804666666667 L 449.24617189483,53.144666666667 L 474.60147513327,52.818 L 499.97205776657,57.223333333333 L 525.33650067574,55.762666666667 L 550.70586429138,55.184 L 576.07413848105,56.686666666667 L 601.43931951696,57.274666666667 L 626.80616936235,58.273333333333 L 652.17284074114,56.803333333333 L 677.53933250832,53.905333333333 L 702.90585475639,51.506666666667 L 728.27230259383,51.889333333333 L 753.63872443324,64.074 L 779.00579260385,66.738666666667 L 804.37183585816,64.629333333333 L 829.73859661491,72.082" fill="none" stroke="#6a4ce2" stroke-width="2" />
+
+
+</g><g transform="translate(0 220)">
+
+    <text x="59" y="170" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-80</text><text x="59" y="142" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-60</text><text x="59" y="114" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-40</text><text x="59" y="86" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-20</text><text x="59" y="58" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">0</text><text x="59" y="30" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">20</text><text x="20" y="70" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="middle" transform="rotate(270, 20, 70)">M2 dB</text>
+    <line x1="69" y1="165" x2="830" y2="165" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="69" y="190" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">20</text>
+<line x1="69" y1="165" x2="69" y2="160" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="169.94411553314" y="190" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">50</text>
+<line x1="169.94411553314" y1="165" x2="169.94411553314" y2="160" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="246.3053910999" y="190" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">100</text>
+<line x1="246.3053910999" y1="165" x2="246.3053910999" y2="160" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="322.66666666667" y="190" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">200</text>
+<line x1="322.66666666667" y1="165" x2="322.66666666667" y2="160" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="423.61078219981" y="190" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">500</text>
+<line x1="423.61078219981" y1="165" x2="423.61078219981" y2="160" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="499.97205776657" y="190" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">1k</text>
+<line x1="499.97205776657" y1="165" x2="499.97205776657" y2="160" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="576.33333333333" y="190" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">2k</text>
+<line x1="576.33333333333" y1="165" x2="576.33333333333" y2="160" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="677.27744886647" y="190" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">5k</text>
+<line x1="677.27744886647" y1="165" x2="677.27744886647" y2="160" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="753.63872443324" y="190" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">10k</text>
+<line x1="753.63872443324" y1="165" x2="753.63872443324" y2="160" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="830" y="190" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">20k</text>
+<line x1="830" y1="165" x2="830" y2="160" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="449.5" y="205" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">Hz</text>
+    <line x1="69" y1="137" x2="830" y2="137" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="0.200000" /><line x1="69" y1="109" x2="830" y2="109" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="0.200000" /><line x1="69" y1="81" x2="830" y2="81" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="0.200000" /><line x1="69" y1="53" x2="830" y2="53" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="0.200000" /><line x1="69" y1="25" x2="830" y2="25" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="0.200000" />
+
+    <path d="M 69,89.180666666667 L 94.022625115593,70.999333333333" fill="none" stroke="#257de040" stroke-width="1" />
+<path d="M 94.022625115593,70.999333333333 L 119.39268105744,65.315333333333 L 144.80906371593,66.124738347888 L 170.16422756156,64.769333333333 L 195.57950522817,53.242666666667 L 220.89319188224,49.369333333333 L 246.3053910999,59.944 L 271.67858463726,53.564666666667 L 297.04614838238,62.440666666667 L 322.39090673901,61.950666666667 L 347.7770385281,70.798666666667 L 373.12905100614,88.196" fill="none" stroke="#257de0" stroke-width="2" />
+<path d="M 373.12905100614,88.196 L 398.50340681374,106.90933333333 L 423.87486390895,105.40666666667 L 449.24617189483,123.34066666667 L 474.60147513327,126.57933333333 L 499.97205776657,127.746 L 525.33650067574,131.84333333333 L 550.70586429138,129.034 L 576.07413848105,126.696 L 601.43931951696,126.976 L 626.80616936235,127.43333333333 L 652.17284074114,127.58266666667 L 677.53933250832,126.33666666667 L 702.90585475639,133.96666666667 L 728.27230259383,135.00266666667 L 753.63872443324,137.71866666667 L 779.00579260385,138.722 L 804.37183585816,135.68866666667 L 829.73859661491,137.14933333333" fill="none" stroke="#257de040" stroke-width="1" />
+<path d="M 69,121.936 L 94.022625115593,114.24533333333 L 119.39268105744,88.387333333333 L 144.80906371593,66.227405014554" fill="none" stroke="#f4723040" stroke-width="1" />
+<path d="M 144.80906371593,66.227405014554 L 170.16422756156,63.518666666667 L 195.57950522817,59.892666666667 L 220.89319188224,51.940666666667 L 246.3053910999,58.021333333333 L 271.67858463726,53.532 L 297.04614838238,69.230666666667 L 322.39090673901,62.515333333333 L 347.7770385281,72.782 L 373.12905100614,94.93 L 398.50340681374,95.135333333333 L 423.87486390895,96.414" fill="none" stroke="#f47230" stroke-width="2" />
+<path d="M 423.87486390895,96.414 L 449.24617189483,120.35866666667 L 474.60147513327,127.074 L 499.97205776657,125.604 L 525.33650067574,132.016 L 550.70586429138,129.84133333333 L 576.07413848105,127.55466666667 L 601.43931951696,127.79733333333 L 626.80616936235,128.64666666667 L 652.17284074114,128.37133333333 L 677.53933250832,127.11133333333 L 702.90585475639,134.44266666667 L 728.27230259383,134.54066666667 L 753.63872443324,137.784 L 779.00579260385,138.694 L 804.37183585816,135.64666666667 L 829.73859661491,137.13533333333" fill="none" stroke="#f4723040" stroke-width="1" />
+<path d="M 69,129.538 L 94.022625115593,120.71333333333 L 119.39268105744,117.24133333333 L 144.80906371593,119.91273834789 L 170.16422756156,121.72133333333 L 195.57950522817,128.28733333333 L 220.89319188224,110.32066666667 L 246.3053910999,105.60266666667" fill="none" stroke="#00b89440" stroke-width="1" />
+<path d="M 246.3053910999,105.60266666667 L 271.67858463726,87.262666666667 L 297.04614838238,74.298666666667 L 322.39090673901,69.062666666667 L 347.7770385281,67.443333333333 L 373.12905100614,63.686666666667 L 398.50340681374,58.581333333333 L 423.87486390895,54.684666666667 L 449.24617189483,56.934 L 474.60147513327,60.480666666667 L 499.97205776657,60.466666666667 L 525.33650067574,57.876666666667 L 550.70586429138,57.461333333333 L 576.07413848105,60.387333333333 L 601.43931951696,63.22 L 626.80616936235,64.274666666667 L 652.17284074114,58.119333333333 L 677.53933250832,51.889333333333 L 702.90585475639,57.405333333333 L 728.27230259383,56.612 L 753.63872443324,66.328 L 779.00579260385,66.72 L 804.37183585816,66.351333333333 L 829.73859661491,79.436666666667" fill="none" stroke="#00b894" stroke-width="2" />
+<path d="M 69,88.294 L 94.022625115593,74.485333333333 L 119.39268105744,65.735333333333 L 144.80906371593,58.634738347888" fill="none" stroke="#6a4ce240" stroke-width="1" />
+<path d="M 144.80906371593,58.634738347888 L 170.16422756156,58.464666666667 L 195.57950522817,48.921333333333 L 220.89319188224,42.252666666667 L 246.3053910999,50.386666666667 L 271.67858463726,45.295333333333 L 297.04614838238,61.563333333333 L 322.39090673901,56.434666666667 L 347.7770385281,67.107333333333 L 373.12905100614,64.172 L 398.50340681374,58.651333333333 L 423.87486390895,54.628666666667 L 449.24617189483,56.85 L 474.60147513327,60.438666666667 L 499.97205776657,60.448 L 525.33650067574,57.890666666667 L 550.70586429138,57.48 L 576.07413848105,60.345333333333 L 601.43931951696,63.178 L 626.80616936235,64.125333333333 L 652.17284074114,58.124 L 677.53933250832,51.889333333333 L 702.90585475639,57.386666666667 L 728.27230259383,56.537333333333 L 753.63872443324,66.290666666667 L 779.00579260385,66.785333333333 L 804.37183585816,66.365333333333 L 829.73859661491,79.450666666667" fill="none" stroke="#6a4ce2" stroke-width="2" />
+
+
+</g><g transform="translate(0 440)">
+
+    <text x="59" y="170" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-80</text><text x="59" y="142" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-60</text><text x="59" y="114" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-40</text><text x="59" y="86" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-20</text><text x="59" y="58" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">0</text><text x="59" y="30" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">20</text><text x="20" y="70" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="middle" transform="rotate(270, 20, 70)">M3 dB</text>
+    <line x1="69" y1="165" x2="830" y2="165" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="69" y="190" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">20</text>
+<line x1="69" y1="165" x2="69" y2="160" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="169.94411553314" y="190" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">50</text>
+<line x1="169.94411553314" y1="165" x2="169.94411553314" y2="160" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="246.3053910999" y="190" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">100</text>
+<line x1="246.3053910999" y1="165" x2="246.3053910999" y2="160" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="322.66666666667" y="190" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">200</text>
+<line x1="322.66666666667" y1="165" x2="322.66666666667" y2="160" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="423.61078219981" y="190" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">500</text>
+<line x1="423.61078219981" y1="165" x2="423.61078219981" y2="160" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="499.97205776657" y="190" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">1k</text>
+<line x1="499.97205776657" y1="165" x2="499.97205776657" y2="160" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="576.33333333333" y="190" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">2k</text>
+<line x1="576.33333333333" y1="165" x2="576.33333333333" y2="160" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="677.27744886647" y="190" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">5k</text>
+<line x1="677.27744886647" y1="165" x2="677.27744886647" y2="160" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="753.63872443324" y="190" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">10k</text>
+<line x1="753.63872443324" y1="165" x2="753.63872443324" y2="160" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="830" y="190" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">20k</text>
+<line x1="830" y1="165" x2="830" y2="160" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="449.5" y="205" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">Hz</text>
+    <line x1="69" y1="137" x2="830" y2="137" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="0.200000" /><line x1="69" y1="109" x2="830" y2="109" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="0.200000" /><line x1="69" y1="81" x2="830" y2="81" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="0.200000" /><line x1="69" y1="53" x2="830" y2="53" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="0.200000" /><line x1="69" y1="25" x2="830" y2="25" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="0.200000" />
+
+    <path d="M 69,86.712 L 70.268333333333,86.712" fill="none" stroke="#257de040" stroke-width="1" />
+<path d="M 69,86.712 L 94.022625115593,78.960666666667 L 119.39268105744,63.318 L 144.80906371593,56.079577980464 L 170.16422756156,57.176666666667 L 195.57950522817,52.430666666667 L 220.89319188224,54.311333333333 L 246.3053910999,53.616 L 271.67858463726,50.512666666667 L 297.04614838238,66.668666666667 L 322.39090673901,56.378666666667 L 347.7770385281,66.337333333333 L 373.12905100614,79.847333333333" fill="none" stroke="#257de0" stroke-width="2" />
+<path d="M 373.12905100614,79.847333333333 L 398.50340681374,105.53733333333 L 423.87486390895,112.26666666667 L 449.24617189483,125.12333333333 L 474.60147513327,116.994 L 499.97205776657,111.338 L 525.33650067574,126.19666666667 L 550.70586429138,123.49933333333 L 576.07413848105,123.196 L 601.43931951696,122.426 L 626.80616936235,123.59266666667 L 652.17284074114,122.62666666667 L 677.53933250832,122.412 L 702.90585475639,128.06333333333 L 728.27230259383,130.19133333333 L 753.63872443324,134.84866666667 L 779.00579260385,137.448 L 804.37183585816,138.73133333333 L 829.73859661491,142.68866666667" fill="none" stroke="#257de040" stroke-width="1" />
+<path d="M 69,114.6 L 94.022625115593,117.386 L 119.39268105744,86.81" fill="none" stroke="#f4723040" stroke-width="1" />
+<path d="M 119.39268105744,86.81 L 144.80906371593,60.694911313797 L 170.16422756156,57.246666666667 L 195.57950522817,59.771333333333 L 220.89319188224,59.076 L 246.3053910999,53.116666666667 L 271.67858463726,54.292666666667 L 297.04614838238,63.948 L 322.39090673901,55.954 L 347.7770385281,78.326" fill="none" stroke="#f47230" stroke-width="2" />
+<path d="M 347.7770385281,78.326 L 373.12905100614,88.737333333333 L 398.50340681374,105.822 L 423.87486390895,110.778 L 449.24617189483,119.598 L 474.60147513327,116.378 L 499.97205776657,108.30466666667 L 525.33650067574,126.122 L 550.70586429138,123.27533333333 L 576.07413848105,123.01866666667 L 601.43931951696,122.734 L 626.80616936235,124.89 L 652.17284074114,123.378 L 677.53933250832,124.358 L 702.90585475639,129.496 L 728.27230259383,131.484 L 753.63872443324,135.432 L 779.00579260385,137.66266666667 L 804.37183585816,138.596 L 829.73859661491,142.60466666667" fill="none" stroke="#f4723040" stroke-width="1" />
+<path d="M 69,111.33333333333 L 94.022625115593,119.67733333333 L 119.39268105744,122.17866666667 L 144.80906371593,125.87424464713 L 170.16422756156,118.20266666667 L 195.57950522817,118.12333333333" fill="none" stroke="#00b89440" stroke-width="1" />
+<path d="M 195.57950522817,118.12333333333 L 220.89319188224,108.79 L 246.3053910999,100.08666666667 L 271.67858463726,88.056 L 297.04614838238,70.607333333333 L 322.39090673901,70.999333333333 L 347.7770385281,69.59 L 373.12905100614,55.720666666667 L 398.50340681374,57.027333333333 L 423.87486390895,61.512 L 449.24617189483,67.186666666667 L 474.60147513327,67.135333333333 L 499.97205776657,65.590666666667 L 525.33650067574,65.95 L 550.70586429138,68.213333333333 L 576.07413848105,68.918 L 601.43931951696,62.226 L 626.80616936235,65.128666666667 L 652.17284074114,58.026 L 677.53933250832,55.982 L 702.90585475639,64.741333333333 L 728.27230259383,68.269333333333 L 753.63872443324,68.54 L 779.00579260385,67.219333333333 L 804.37183585816,71.746 L 829.73859661491,80.818" fill="none" stroke="#00b894" stroke-width="2" />
+<path d="M 69,85.461333333333 L 70.268333333333,85.461333333333" fill="none" stroke="#6a4ce240" stroke-width="1" />
+<path d="M 69,85.461333333333 L 94.022625115593,74.737333333333 L 119.39268105744,59.094666666667 L 144.80906371593,48.332911313797 L 170.16422756156,46.793333333333 L 195.57950522817,42.57 L 220.89319188224,43.284 L 246.3053910999,40.227333333333 L 271.67858463726,38.318666666667 L 297.04614838238,52.337333333333 L 322.39090673901,43.606 L 347.7770385281,61.432666666667 L 373.12905100614,55.408 L 398.50340681374,56.971333333333 L 423.87486390895,61.502666666667 L 449.24617189483,67.261333333333 L 474.60147513327,67.177333333333 L 499.97205776657,65.726 L 525.33650067574,65.945333333333 L 550.70586429138,68.213333333333 L 576.07413848105,68.932 L 601.43931951696,62.282 L 626.80616936235,65.161333333333 L 652.17284074114,58.021333333333 L 677.53933250832,55.977333333333 L 702.90585475639,64.816 L 728.27230259383,68.297333333333 L 753.63872443324,68.563333333333 L 779.00579260385,67.266 L 804.37183585816,71.802 L 829.73859661491,80.874" fill="none" stroke="#6a4ce2" stroke-width="2" />
+
+
+</g></svg>
+      <p class="note">All four curves measured: skram-both-wiz Out3, flexy-both-wiz Out4, tops-eq-wiz Out5+Out6, stack-wiz-aligned Out3–Out6, pink noise at −20 dB, 3 × 20 s each. Calibrated: M2 minus files/calibration/match-r1-in2.txt, M3 minus files/calibration/match-r1-in3.txt. stack-wiz-aligned was taken in the show base 2026-12-18-hall-tuned. The other sets differ from it only in a delay or a polarity: skram-both-wiz: OUT3 delay 192 samples (show base 302); flexy-both-wiz: OUT4 polarity normal (show base inverted); tops-eq-wiz: OUT5/OUT6 delay 0 samples (show base 384). A delay or a polarity changes how the groups add, not the level of a group alone, so the alone curves hold for the show base too. Mics: M1 (P1, 5 m on the stack axis); M2 (P3, 10 m on the axis); M3 (P2, 5 m at 30° on the F3 side).</p>
+            <h3 id="stack-parts-wizard">The stack before and after the wizard, per mic</h3>
+      <ul class="legend">
+        <li><span class="sw line" style="--c:#7a7a7a"></span>stack before the wizard (stack-raw-again)</li><li><span class="sw line" style="--c:#6a4ce2"></span>stack after the wizard, show base (stack-wiz-aligned)</li><li><span class="sw line" style="--c:#7a7a7a40"></span>γ² below 0.5</li>      </ul>
+      <svg xmlns="http://www.w3.org/2000/svg" width="860" height="660" viewBox="0 0 860 660"><g transform="translate(0 0)">
+
+    <text x="59" y="170" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-30</text><text x="59" y="142" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-20</text><text x="59" y="114" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-10</text><text x="59" y="86" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">0</text><text x="59" y="58" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">10</text><text x="59" y="30" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">20</text><text x="20" y="70" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="middle" transform="rotate(270, 20, 70)">M1 dB</text>
+    <line x1="69" y1="165" x2="830" y2="165" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="69" y="190" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">20</text>
+<line x1="69" y1="165" x2="69" y2="160" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="169.94411553314" y="190" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">50</text>
+<line x1="169.94411553314" y1="165" x2="169.94411553314" y2="160" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="246.3053910999" y="190" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">100</text>
+<line x1="246.3053910999" y1="165" x2="246.3053910999" y2="160" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="322.66666666667" y="190" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">200</text>
+<line x1="322.66666666667" y1="165" x2="322.66666666667" y2="160" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="423.61078219981" y="190" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">500</text>
+<line x1="423.61078219981" y1="165" x2="423.61078219981" y2="160" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="499.97205776657" y="190" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">1k</text>
+<line x1="499.97205776657" y1="165" x2="499.97205776657" y2="160" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="576.33333333333" y="190" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">2k</text>
+<line x1="576.33333333333" y1="165" x2="576.33333333333" y2="160" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="677.27744886647" y="190" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">5k</text>
+<line x1="677.27744886647" y1="165" x2="677.27744886647" y2="160" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="753.63872443324" y="190" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">10k</text>
+<line x1="753.63872443324" y1="165" x2="753.63872443324" y2="160" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="830" y="190" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">20k</text>
+<line x1="830" y1="165" x2="830" y2="160" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="449.5" y="205" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">Hz</text>
+    <line x1="69" y1="137" x2="830" y2="137" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="0.200000" /><line x1="69" y1="109" x2="830" y2="109" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="0.200000" /><line x1="69" y1="81" x2="830" y2="81" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="0.200000" /><line x1="69" y1="53" x2="830" y2="53" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="0.200000" /><line x1="69" y1="25" x2="830" y2="25" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="0.200000" />
+
+    <path d="M 69,152.15733333333 L 94.022625115593,107.53466666667" fill="none" stroke="#7a7a7a40" stroke-width="1" />
+<path d="M 94.022625115593,107.53466666667 L 119.39268105744,97.734666666667" fill="none" stroke="#7a7a7a" stroke-width="2" />
+<path d="M 119.39268105744,97.734666666667 L 144.80906371593,105.51866666667" fill="none" stroke="#7a7a7a40" stroke-width="1" />
+<path d="M 144.80906371593,105.51866666667 L 170.16422756156,78.050666666667 L 195.57950522817,66.972 L 220.89319188224,56.649333333333 L 246.3053910999,43.405333333333 L 271.67858463726,53.466666666667 L 297.04614838238,73.570666666667 L 322.39090673901,65.945333333333 L 347.7770385281,75.176 L 373.12905100614,63.705333333333 L 398.50340681374,62.566666666667 L 423.87486390895,71.741333333333 L 449.24617189483,69.361333333333 L 474.60147513327,71.377333333333 L 499.97205776657,83.510666666667 L 525.33650067574,82.633333333333 L 550.70586429138,82.717333333333 L 576.07413848105,86.786666666667 L 601.43931951696,88.457333333333 L 626.80616936235,90.856 L 652.17284074114,87.944 L 677.53933250832,82.390666666667 L 702.90585475639,77.761333333333 L 728.27230259383,78.601333333333 L 753.63872443324,103.08266666667 L 779.00579260385,108.524 L 804.37183585816,104.156 L 829.73859661491,119.20133333333" fill="none" stroke="#7a7a7a" stroke-width="2" />
+<path d="M 69,151.168 L 94.022625115593,107.74" fill="none" stroke="#6a4ce240" stroke-width="1" />
+<path d="M 94.022625115593,107.74 L 119.39268105744,90.174666666667 L 144.80906371593,68.866666666667 L 170.16422756156,72.768 L 195.57950522817,63.910666666667 L 220.89319188224,53.858666666667 L 246.3053910999,49.5 L 271.67858463726,54.082666666667 L 297.04614838238,76.184 L 322.39090673901,62.930666666667 L 347.7770385281,78.050666666667 L 373.12905100614,78.48 L 398.50340681374,79.208 L 423.87486390895,86.609333333333 L 449.24617189483,81.289333333333 L 474.60147513327,80.636 L 499.97205776657,89.446666666667 L 525.33650067574,86.525333333333 L 550.70586429138,85.368 L 576.07413848105,88.373333333333 L 601.43931951696,89.549333333333 L 626.80616936235,91.546666666667 L 652.17284074114,88.606666666667 L 677.53933250832,82.810666666667 L 702.90585475639,78.013333333333 L 728.27230259383,78.778666666667 L 753.63872443324,103.148 L 779.00579260385,108.47733333333 L 804.37183585816,104.25866666667 L 829.73859661491,119.164" fill="none" stroke="#6a4ce2" stroke-width="2" />
+
+
+</g><g transform="translate(0 220)">
+
+    <text x="59" y="170" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-30</text><text x="59" y="135" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-20</text><text x="59" y="100" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-10</text><text x="59" y="65" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">0</text><text x="59" y="30" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">10</text><text x="20" y="70" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="middle" transform="rotate(270, 20, 70)">M2 dB</text>
+    <line x1="69" y1="165" x2="830" y2="165" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="69" y="190" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">20</text>
+<line x1="69" y1="165" x2="69" y2="160" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="169.94411553314" y="190" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">50</text>
+<line x1="169.94411553314" y1="165" x2="169.94411553314" y2="160" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="246.3053910999" y="190" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">100</text>
+<line x1="246.3053910999" y1="165" x2="246.3053910999" y2="160" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="322.66666666667" y="190" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">200</text>
+<line x1="322.66666666667" y1="165" x2="322.66666666667" y2="160" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="423.61078219981" y="190" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">500</text>
+<line x1="423.61078219981" y1="165" x2="423.61078219981" y2="160" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="499.97205776657" y="190" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">1k</text>
+<line x1="499.97205776657" y1="165" x2="499.97205776657" y2="160" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="576.33333333333" y="190" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">2k</text>
+<line x1="576.33333333333" y1="165" x2="576.33333333333" y2="160" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="677.27744886647" y="190" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">5k</text>
+<line x1="677.27744886647" y1="165" x2="677.27744886647" y2="160" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="753.63872443324" y="190" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">10k</text>
+<line x1="753.63872443324" y1="165" x2="753.63872443324" y2="160" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="830" y="190" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">20k</text>
+<line x1="830" y1="165" x2="830" y2="160" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="449.5" y="205" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">Hz</text>
+    <line x1="69" y1="130" x2="830" y2="130" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="0.200000" /><line x1="69" y1="95" x2="830" y2="95" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="0.200000" /><line x1="69" y1="60" x2="830" y2="60" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="0.200000" /><line x1="69" y1="25" x2="830" y2="25" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="0.200000" />
+
+    <path d="M 69,151.25666666667 L 94.022625115593,112.55833333333 L 119.39268105744,103.45833333333 L 144.80906371593,116.30851253639" fill="none" stroke="#7a7a7a40" stroke-width="1" />
+<path d="M 144.80906371593,116.30851253639 L 170.16422756156,75.248333333333 L 195.57950522817,52.463333333333 L 220.89319188224,38.475 L 246.3053910999,51.261666666667 L 271.67858463726,33.108333333333 L 297.04614838238,82.516666666667 L 322.39090673901,58.95 L 347.7770385281,78.561666666667 L 373.12905100614,67.653333333333 L 398.50340681374,53.746666666667 L 423.87486390895,45.101666666667 L 449.24617189483,55.461666666667 L 474.60147513327,67.105 L 499.97205776657,71.386666666667 L 525.33650067574,67.175 L 550.70586429138,67.84 L 576.07413848105,77.931666666667 L 601.43931951696,83.566666666667 L 626.80616936235,84.908333333333 L 652.17284074114,71.293333333333 L 677.53933250832,58.215 L 702.90585475639,69.788333333333 L 728.27230259383,69.671666666667 L 753.63872443324,92.095 L 779.00579260385,93.436666666667 L 804.37183585816,93.425 L 829.73859661491,125.56666666667" fill="none" stroke="#7a7a7a" stroke-width="2" />
+<path d="M 69,148.235 L 94.022625115593,113.71333333333 L 119.39268105744,91.838333333333 L 144.80906371593,74.086845869719" fill="none" stroke="#6a4ce240" stroke-width="1" />
+<path d="M 144.80906371593,74.086845869719 L 170.16422756156,73.661666666667 L 195.57950522817,49.803333333333 L 220.89319188224,33.131666666667 L 246.3053910999,53.466666666667 L 271.67858463726,40.738333333333 L 297.04614838238,81.408333333333 L 322.39090673901,68.586666666667 L 347.7770385281,95.268333333333 L 373.12905100614,87.93 L 398.50340681374,74.128333333333 L 423.87486390895,64.071666666667 L 449.24617189483,69.625 L 474.60147513327,78.596666666667 L 499.97205776657,78.62 L 525.33650067574,72.226666666667 L 550.70586429138,71.2 L 576.07413848105,78.363333333333 L 601.43931951696,85.445 L 626.80616936235,87.813333333333 L 652.17284074114,72.81 L 677.53933250832,57.223333333333 L 702.90585475639,70.966666666667 L 728.27230259383,68.843333333333 L 753.63872443324,93.226666666667 L 779.00579260385,94.463333333333 L 804.37183585816,93.413333333333 L 829.73859661491,126.12666666667" fill="none" stroke="#6a4ce2" stroke-width="2" />
+
+
+</g><g transform="translate(0 440)">
+
+    <text x="59" y="170" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-30</text><text x="59" y="142" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-20</text><text x="59" y="114" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-10</text><text x="59" y="86" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">0</text><text x="59" y="58" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">10</text><text x="59" y="30" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">20</text><text x="20" y="70" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="middle" transform="rotate(270, 20, 70)">M3 dB</text>
+    <line x1="69" y1="165" x2="830" y2="165" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="69" y="190" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">20</text>
+<line x1="69" y1="165" x2="69" y2="160" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="169.94411553314" y="190" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">50</text>
+<line x1="169.94411553314" y1="165" x2="169.94411553314" y2="160" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="246.3053910999" y="190" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">100</text>
+<line x1="246.3053910999" y1="165" x2="246.3053910999" y2="160" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="322.66666666667" y="190" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">200</text>
+<line x1="322.66666666667" y1="165" x2="322.66666666667" y2="160" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="423.61078219981" y="190" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">500</text>
+<line x1="423.61078219981" y1="165" x2="423.61078219981" y2="160" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="499.97205776657" y="190" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">1k</text>
+<line x1="499.97205776657" y1="165" x2="499.97205776657" y2="160" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="576.33333333333" y="190" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">2k</text>
+<line x1="576.33333333333" y1="165" x2="576.33333333333" y2="160" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="677.27744886647" y="190" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">5k</text>
+<line x1="677.27744886647" y1="165" x2="677.27744886647" y2="160" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="753.63872443324" y="190" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">10k</text>
+<line x1="753.63872443324" y1="165" x2="753.63872443324" y2="160" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="830" y="190" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">20k</text>
+<line x1="830" y1="165" x2="830" y2="160" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="1.000000" /><text x="449.5" y="205" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="auto">Hz</text>
+    <line x1="69" y1="137" x2="830" y2="137" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="0.200000" /><line x1="69" y1="109" x2="830" y2="109" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="0.200000" /><line x1="69" y1="81" x2="830" y2="81" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="0.200000" /><line x1="69" y1="53" x2="830" y2="53" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="0.200000" /><line x1="69" y1="25" x2="830" y2="25" stroke="currentColor" stroke-dasharray="none" stroke-width="1" stroke-opacity="0.200000" />
+
+    <path d="M 69,148.20933333333 L 70.268333333333,148.20933333333" fill="none" stroke="#7a7a7a40" stroke-width="1" />
+<path d="M 69,148.20933333333 L 94.022625115593,125.03466666667 L 119.39268105744,100.936" fill="none" stroke="#7a7a7a" stroke-width="2" />
+<path d="M 119.39268105744,100.936 L 144.80906371593,105.52715596093" fill="none" stroke="#7a7a7a40" stroke-width="1" />
+<path d="M 144.80906371593,105.52715596093 L 170.16422756156,69.426666666667 L 195.57950522817,62.184 L 220.89319188224,65.637333333333 L 246.3053910999,49.668 L 271.67858463726,47.801333333333 L 297.04614838238,76.762666666667 L 322.39090673901,58.432 L 347.7770385281,89.904 L 373.12905100614,69.305333333333 L 398.50340681374,72.516 L 423.87486390895,82.68 L 449.24617189483,97.016 L 474.60147513327,100.24533333333 L 499.97205776657,100.36666666667 L 525.33650067574,102.924 L 550.70586429138,108.61733333333 L 576.07413848105,111.212 L 601.43931951696,98.425333333333 L 626.80616936235,104.47333333333 L 652.17284074114,90.585333333333 L 677.53933250832,86.684 L 702.90585475639,104.20266666667 L 728.27230259383,111.464 L 753.63872443324,111.8 L 779.00579260385,109.252 L 804.37183585816,118.296 L 829.73859661491,136.45866666667" fill="none" stroke="#7a7a7a" stroke-width="2" />
+<path d="M 69,145.92266666667 L 70.268333333333,145.92266666667" fill="none" stroke="#6a4ce240" stroke-width="1" />
+<path d="M 69,145.92266666667 L 94.022625115593,124.47466666667 L 119.39268105744,93.189333333333 L 144.80906371593,71.665822627595 L 170.16422756156,68.586666666667 L 195.57950522817,60.14 L 220.89319188224,61.568 L 246.3053910999,55.454666666667 L 271.67858463726,51.637333333333 L 297.04614838238,79.674666666667 L 322.39090673901,62.212 L 347.7770385281,97.865333333333 L 373.12905100614,85.816 L 398.50340681374,88.942666666667 L 423.87486390895,98.005333333333 L 449.24617189483,109.52266666667 L 474.60147513327,109.35466666667 L 499.97205776657,106.452 L 525.33650067574,106.89066666667 L 550.70586429138,111.42666666667 L 576.07413848105,112.864 L 601.43931951696,99.564 L 626.80616936235,105.32266666667 L 652.17284074114,91.042666666667 L 677.53933250832,86.954666666667 L 702.90585475639,104.632 L 728.27230259383,111.59466666667 L 753.63872443324,112.12666666667 L 779.00579260385,109.532 L 804.37183585816,118.604 L 829.73859661491,136.748" fill="none" stroke="#6a4ce2" stroke-width="2" />
+
+
+</g></svg>
+      <p class="note">Both curves measured on the same stands: stack-raw-again Out1–Out6, stack-wiz-aligned Out3–Out6, pink noise at −20 dB, 3 × 20 s each. Before: the 8x8 show state from before the wizard. After: the show base 2026-12-18-hall-tuned. Calibrated: M2 minus files/calibration/match-r1-in2.txt, M3 minus files/calibration/match-r1-in3.txt.</p>
+            <figcaption>SKRAM, Flexy and the tops each alone and the stack together at each mic on 18.12., and the stack before and after the wizard. Each panel has its own legend and reading.</figcaption>
+    </figure>
+            <details class="method"><summary>Method</summary>
+      <p>Per mic the transfer of the take against input 6, which records the reference output (Out7) straight from the 8x8, as in the sections of each set: third-octave bands, per band the mean dB of the set&#039;s takes. Calibrated: a band minus the calibration file the take names for its input (the mic-match file of take 0), log-interpolated at the band centre, as tools/hall/delays.py does for the Delays levels; measure --cal corrected only the level bands, not the transfer. Faded where the mean γ² is below 0.5. The scatter of each set is in its own section.</p>
+          </details>
+    </details>
+  </div>
+</section>
+<section class="band fold" id="delays">
+  <div class="wrap">
+    <details class="section">
+    <summary><h2>35. Delays</h2><span class="about">The delays and polarities set on 18.12., and why: when each box arrives at each mic, how much of the sum is lost over each delay, and the levels before and after.</span></summary>
         <p class="result">Set: SKRAM (OUT3) +110 samples and Flexy (OUT4) inverted, candidate I; tops (OUT5/OUT6) +384 samples (8.0 ms). Sub pair loss 40–160 Hz M1/M2/M3: 3.57/1.90/2.94 dB before, 0.87/0.54/0.66 dB with I. Sub/top loss 100–350 Hz, 20 ms gate, mean of the mics: 1.68 dB at tops 0 ms, 0.48 dB at 8.0 ms.</p>
         <table class="stack">
       <thead><tr><th>Output</th><th>Box</th><th>Delay</th><th>Polarity</th><th>Change</th><th>Filters (unchanged)</th></tr></thead>
@@ -7368,7 +7617,7 @@
 
 </g></svg>
       <p class="note">Upper: before (SKRAM 192 samples, Flexy normal; each box measured alone, the pair measured as set). Lower: after (SKRAM 302 samples, Flexy inverted; SKRAM and Flexy computed from the before takes, +110 samples and × −1, the pair measured as set). Where the blue and orange swings line up, the boxes add; one scale per mic, largest swing = 1.</p>
-            <h3>Sub pair: sum loss over the SKRAM delay, 40–160 Hz</h3>
+            <h3 id="delays-pair-loss">Sub pair: sum loss over the SKRAM delay, 40–160 Hz</h3>
       <ul class="legend">
         <li><span class="sw line" style="--c:#257de0"></span>polarity inverted between SKRAM and Flexy (I)</li><li><span class="sw line" style="--c:#f47230"></span>SKRAM normal (now, N)</li><li><span class="sw line" style="--c:#00b894"></span>SKRAM normal with high-pass 35.1 Hz (H)</li><li><span class="sw dash" style="--c:#7a7a7a"></span>setting, dot at its loss</li>      </ul>
       <svg xmlns="http://www.w3.org/2000/svg" width="860" height="660" viewBox="0 0 860 660"><g transform="translate(0 0)">
@@ -7596,7 +7845,7 @@
 
 </g></svg>
       <p class="note">Envelope of each part&#039;s impulse response in the crossover band: the subs (state I, measured), the tops at 0 ms (measured) and at 8.0 ms (computed, +384 samples), and the stack as set (measured). Arrival, the first rise above half of a curve&#039;s maximum: M1 subs 23.8, tops 16.8 → 24.8 ms; M2 subs 37.0, tops 31.5 → 39.5 ms; M3 subs 22.5, tops 16.0 → 24.0 ms. One scale per mic.</p>
-            <h3>Subs and tops: sum loss over the tops delay, 100–350 Hz</h3>
+            <h3 id="delays-top-loss">Subs and tops: sum loss over the tops delay, 100–350 Hz</h3>
       <ul class="legend">
         <li><span class="sw line" style="--c:#257de0"></span>20 ms gate</li><li><span class="sw line" style="--c:#00b894"></span>30 ms gate</li><li><span class="sw line" style="--c:#f47230"></span>full response</li><li><span class="sw dash" style="--c:#7a7a7a"></span>before (0 ms) and set (8.0 ms)</li>      </ul>
       <svg xmlns="http://www.w3.org/2000/svg" width="860" height="880" viewBox="0 0 860 880"><g transform="translate(0 0)">
@@ -7790,15 +8039,17 @@
             <figcaption>The delays and polarities set on 18.12., and why: when each box arrives at each mic, how much of the sum is lost over each delay, and the levels before and after. Each chart has its own legend and reading; time and delay in ms, 48 samples = 1 ms.</figcaption>
     </figure>
             <details class="method"><summary>Method</summary>
-      <p>tools/hall/delays.py computes everything from the take sets of 18.12. (3 × 20 s each, inputs 1–3 the mics, input 6 the reference loopback of OUT7): per mic the transfer H = Gxy / Gxx against input 6 (Welch, 65536-sample segments), averaged as complex values over the repeats, γ² the smallest of any repeat. Impulse responses are the inverse FFT of H, so 0 ms is OUT7 leaving the 8x8; band-passed zero-phase (|H| of a 4th-order Butterworth), so a peak stays where it is. Sum loss of two parts a and b: 20 log10((|a| + |b|) / |a + b|), 0 dB where they add in phase, averaged over the band, the sub pair weighted by γ² where both parts reach 0.9, the sub/top pair by 1/f. Gate: 1 ms fade-in ending 3 ms before the tops&#039; peak, flat, half-Hann fade over the last third; the hall&#039;s first wall reflections come 17–21 ms after the direct sound. &quot;Computed&quot; curves shift or invert a measured part by the setting; &quot;measured&quot; curves are takes in that state. Levels are calibrated (M2 and M3 minus files/calibration/match-r1-in2.txt and -in3.txt). Regenerate: python3 -I tools/hall/delays.py files/measurements/2026-12-16-egitlweg-6-hall, then sdwa5-dsp:session-report tests/fixtures/hall-2026-12-16; the scripts behind the numbers are in tools/hall/README.md.</p>
+      <p>tools/hall/delays.py computes everything from the take sets of 18.12. (3 × 20 s each, inputs 1–3 the mics, input 6 the reference loopback of OUT7): per mic the transfer H = Gxy / Gxx against input 6 (Welch, 65536-sample segments), averaged as complex values over the repeats, γ² the smallest of any repeat. Impulse responses are the inverse FFT of H, so 0 ms is OUT7 leaving the 8x8; band-passed zero-phase (|H| of a 4th-order Butterworth), so a peak stays where it is. Sum loss of two parts a and b: 20 log10((|a| + |b|) / |a + b|), 0 dB where they add in phase, averaged over the band, the sub pair weighted by γ² where both parts reach 0.9, the sub/top pair by 1/f. Gate: 1 ms fade-in ending 3 ms before the tops&#039; peak, flat, half-Hann fade over the last third; the hall&#039;s first wall reflections come 17–21 ms after the direct sound. &quot;Computed&quot; curves shift or invert a measured part by the setting; &quot;measured&quot; curves are takes in that state. Levels are calibrated (M2 and M3 minus files/calibration/match-r1-in2.txt and -in3.txt). Regenerate: python3 -I tools/hall/delays.py files/measurements/2026-12-16-egitlweg-6-hall, then sdwa5-dsp:session-report tests/fixtures/hall-2026-12-16 --show-base=files/presets/2026-12-18-hall-tuned; the scripts behind the numbers are in tools/hall/README.md.</p>
             <ul>
         <li>Sub pair M1: best SKRAM extra delay normal −2.20 ms (0.80 dB), inverted +2.30 ms (0.87 dB), with high-pass −1.50 ms (0.46 dB); now at +0 samples 3.57 dB, I at +110 samples 0.87 dB, N at −106 samples 0.80 dB, H at −72 samples 0.46 dB.</li><li>Sub pair M2: best SKRAM extra delay normal −1.70 ms (0.42 dB), inverted +2.80 ms (0.41 dB), with high-pass −1.05 ms (0.24 dB); now at +0 samples 1.90 dB, I at +110 samples 0.54 dB, N at −106 samples 0.56 dB, H at −72 samples 0.35 dB.</li><li>Sub pair M3: best SKRAM extra delay normal −2.10 ms (0.45 dB), inverted +2.35 ms (0.66 dB), with high-pass −1.45 ms (0.21 dB); now at +0 samples 2.94 dB, I at +110 samples 0.66 dB, N at −106 samples 0.45 dB, H at −72 samples 0.22 dB.</li><li>Sub/top M1: 20 ms best +8.65 ms (0.31 dB), at 0 ms 1.40 dB, at 8.0 ms 0.65 dB; 30 ms best +18.30 ms (0.53 dB), at 0 ms 1.07 dB, at 8.0 ms 0.56 dB; full best +8.10 ms (0.48 dB), at 0 ms 0.94 dB, at 8.0 ms 0.48 dB.</li><li>Sub/top M2: 20 ms best +7.80 ms (0.19 dB), at 0 ms 1.73 dB, at 8.0 ms 0.22 dB; 30 ms best −7.45 ms (0.64 dB), at 0 ms 3.10 dB, at 8.0 ms 1.17 dB; full best +0.85 ms (1.13 dB), at 0 ms 1.50 dB, at 8.0 ms 2.32 dB.</li><li>Sub/top M3: 20 ms best +12.00 ms (0.48 dB), at 0 ms 1.92 dB, at 8.0 ms 0.55 dB; 30 ms best +8.15 ms (0.55 dB), at 0 ms 1.10 dB, at 8.0 ms 0.57 dB; full best +1.65 ms (0.46 dB), at 0 ms 1.68 dB, at 8.0 ms 1.33 dB.</li><li>Sub/top mean: 20 ms best +8.15 ms (0.45 dB), at 0 ms 1.68 dB, at 8.0 ms 0.48 dB; 30 ms best +7.95 ms (0.76 dB), at 0 ms 1.76 dB, at 8.0 ms 0.77 dB; full best +1.05 ms (1.00 dB), at 0 ms 1.37 dB, at 8.0 ms 1.38 dB.</li>      </ul>
           </details>
+    </details>
   </div>
 </section>
-<section class="band" id="probes">
+<section class="band fold" id="probes">
   <div class="wrap">
-    <h2>35. Probes against the noise floor</h2>
+    <details class="section">
+    <summary><h2>36. Probes against the noise floor</h2><span class="about">One panel per mic, one line per probe: its band level minus the noise floor.</span></summary>
         <p class="result">The box answers in tec-1-hf-probe-4, tec-2-hf-probe, tec-3-nohorn-hf-probe; nothing from it in tec-1-hf-probe, tec-1-hf-probe-2, tec-1-hf-probe-3, tec-1-trace-20.</p>
             <figure>
             <ul class="legend">
@@ -7908,19 +8159,50 @@
             <ul>
         <li>tec-1-hf-probe at −30 dB against silence-before-flexy-10: F1 nothing coherent (γ² at most 0.05); F2 nothing coherent (γ² at most 0.07); F3 nothing coherent (γ² at most 0.04).</li><li>tec-1-hf-probe-2 at −30 dB against silence-before-flexy-10: F1 nothing coherent (γ² at most 0.06); F2 nothing coherent (γ² at most 0.08); F3 nothing coherent (γ² at most 0.06).</li><li>tec-1-hf-probe-3 at −30 dB against silence-before-flexy-10: F1 nothing coherent (γ² at most 0.05); F2 nothing coherent (γ² at most 0.07); F3 nothing coherent (γ² at most 0.07).</li><li>tec-1-trace-20 at −20 dB against silence-before-flexy-10: F1 nothing coherent (γ² at most 0.08); F2 nothing coherent (γ² at most 0.06); F3 nothing coherent (γ² at most 0.08).</li><li>tec-1-hf-probe-4 at −30 dB against silence-before-flexy-10: F1 1.25 kHz to 20 kHz, +33.2 dB above the floor; F2 1.6 kHz to 20 kHz, +29.0 dB above the floor; F3 1.6 kHz to 20 kHz, +28.3 dB above the floor.</li><li>tec-2-hf-probe at −30 dB against silence-before-flexy-10: F1 1.25 kHz to 20 kHz, +33.6 dB above the floor; F2 1.25 kHz to 20 kHz, +28.0 dB above the floor; F3 1.6 kHz to 20 kHz, +28.3 dB above the floor.</li><li>tec-3-nohorn-hf-probe at −30 dB against silence-before-flexy-10: F1 1.25 kHz to 20 kHz, +30.9 dB above the floor; F2 1.6 kHz to 20 kHz, +26.9 dB above the floor; F3 1.6 kHz to 20 kHz, +25.4 dB above the floor.</li><li>13:32: tec-1-hf-probe (horn way alone: DCX Out1 muted, read back, only outputs.1.mute changed, so the stereo link carries no mute; out5 at --trim=-30): Tecnare 1 was not wired yet (owner). The mics hear room noise only: F2 5–10 dB above the night silence in every band from 20 Hz to 8 kHz with no rise above 2.5 kHz, F3 up to 16 dB, coherence 0.03. Not a reading of the box; the probe repeats as tec-1-hf-probe-2 once wired. The DCX stays at Out1 muted (state d0a6bf8a…, undo var/dcx/before-20261217-123212.json).</li><li>13:41: tec-1-hf-probe-2: Tecnare 1 wired to TIP Speakon A+B (owner), same state checked before (8x8 = 8x8-named.bin, DCX Out1 muted), out5 at --trim=-30: again nothing from the box. Coherence 0.03 from 1 to 16 kHz on every mic, F2 −88.7 dB at 3.15 kHz against −88.1 unwired; a horn way at this trim should sit ca. 20 dB higher (estimate from skram-1 with datasheet sensitivities). DCX inputs A–C unmuted at 0 dB. 8x8 after the take equals 8x8-named.bin. Open: where the signal stops between 8x8 OUT5 and the box.</li><li>13:46: tec-1-hf-probe-3: the TIP was off until now (owner); with it on, still silent, coherence at most 0.05 on every mic. 8x8 after the take equals 8x8-named.bin.</li><li>13:47: tec-1-trace-20: horn way alone at −20 for 20 s with three DCX pings during it: In A, In B, Out1 and Out2 all below the meter (—), the mics silent (coherence 0.03). Owner, 13:50: there is only one XLR between 8x8 and DCX, so OUT5 reached no DCX input; for the singles it goes to 8x8 OUT5 → DCX input A. Whether the DCX meter shows the probe level at all is open until the cable is in.</li><li>13:53: tec-1-hf-probe-4: with the XLR now on 8x8 OUT5 → DCX input A the horn way answers, coherence 0.77–1.00 from 2 to 16 kHz on every mic, the bands 25–30 dB above the silent probes. At F1 16 kHz is only 6.5 dB below 4 kHz, which no 12&quot; woofer does, so 2± is the horn way and 1± the woofer: pins right. The DCX meters (dcx ping) show — at this level, so they cannot trace a probe.</li><li>14:36: tec-2-hf-probe at −30 (Tecnare 2, serial 915, on S, Speakon A+B): the horn way answers, coherence 0.90–1.00 from 4 to 16 kHz on every mic. At F1 16 kHz is 2.6 dB below 4 kHz, so 2± is the horn way: pins right.</li><li>15:21: Countdown chimes on the notebook (tools/hall/countdown.sh start, staged), room empty. tec-3-nohorn-hf-probe at −30 (Tecnare 3, self-build without HF horns, on S, Speakon A+B), DCX Out2 high-pass LR24 2510 Hz read from the state: the horn way answers, coherence 0.75–0.99 from 2 to 16 kHz; at F1 16 kHz still there, so 2± is the horn way: pins right.</li>      </ul>
           </details>
+    </details>
   </div>
 </section>
-<section class="band" id="fans">
+<section class="band fold" id="fans">
   <div class="wrap">
-    <h2>36. Notebook fans</h2>
+    <details class="section">
+    <summary><h2>37. Notebook fans</h2><span class="about">The notebook&#039;s fan speeds per take, against the fastest of any silence take.</span></summary>
         <p class="result">12 of 108 takes ran with the fans faster than 4139 rpm, the fastest of any silence take: tec-1-hf-probe, tec-1-hf-probe-2, tec-1-hf-probe-3, tec-1-trace-20, tec-1-hf-probe-4, tec-1-hf, tec-1-lf, tec-1, tec-3-nohorn-hf-probe, tec-3-nohorn-hf, tec-3-nohorn-lf, tec-3-nohorn.</p>
                 <details class="method"><summary>Method</summary>
       <p>The notebook stood in the hall for the countdown chimes. Fan speeds from its thermal-log journal over each take&#039;s span and 10 s around it, merged into &lt;take&gt;.context.json by tune context.</p>
             <ul>
         <li>b1-out1-vs-out7: fan1 3041–3063, fan2 3111–3120 rpm.</li><li>b1-out2-vs-out7: fan1 3037–3063, fan2 3125–3143 rpm.</li><li>b1-out3-vs-out7: fan1 3041–3102, fan2 3120–3176 rpm.</li><li>b1-out4-vs-out7: fan1 3041–3111, fan2 3120–3180 rpm.</li><li>b1-out5-vs-out7: fan1 3050–3102, fan2 3129–3185 rpm.</li><li>b1-out6-vs-out7: fan1 3063–3120, fan2 3116–3171 rpm.</li><li>b1-out8-vs-out7: fan1 3058–3116, fan2 3125–3194 rpm.</li><li>mic-check: fan1 3512–3724, fan2 3588–3803 rpm.</li><li>silence-before-skram-1: fan1 3396–3770, fan2 3594–3964 rpm.</li><li>skram-1: fan1 3238, fan2 3396–3401 rpm.</li><li>silence-before-skram-2: fan1 3517–3986, fan2 3667–4139 rpm.</li><li>skram-2: fan1 3406–3517, fan2 3570–3667 rpm.</li><li>skram-2-raw: fan1 3328–3428, fan2 3483–3600 rpm.</li><li>silence-before-flexy-10: fan1 3204–3257, fan2 3359–3417 rpm.</li><li>flexy-10-nosignal: fan1 3204–3233, fan2 3359–3380 rpm.</li><li>flexy-10: fan1 3218–3594, fan2 3390–3789 rpm.</li><li>flexy-5: fan1 3233–3428, fan2 3401–3582 rpm.</li><li>flexy-5-raw: fan1 3328–3417, fan2 3483–3582 rpm.</li><li>tec-1-hf-probe: fan1 5183–6495, fan2 5350–6676 rpm, faster than any silence take.</li><li>tec-1-hf-probe-2: fan1 5487–6655, fan2 5630–6802 rpm, faster than any silence take.</li><li>tec-1-hf-probe-3: fan1 3461–6889, fan2 3552–7116 rpm, faster than any silence take.</li><li>tec-1-trace-20: fan1 6655–6933, fan2 6823–7116 rpm, faster than any silence take.</li><li>tec-1-hf-probe-4: fan1 5445–6574, fan2 5689–6738 rpm, faster than any silence take.</li><li>tec-1-hf: fan1 6738–6933, fan2 6956–7093 rpm, faster than any silence take.</li><li>tec-1-lf: fan1 6933–6978, fan2 7093–7116 rpm, faster than any silence take.</li><li>tec-1: fan1 5719–6933, fan2 5907–7116 rpm, faster than any silence take.</li><li>tec-2-hf-probe: fan1 3348–3450, fan2 3455–3546 rpm.</li><li>tec-2-hf: fan1 3444–3624, fan2 3558–3756 rpm.</li><li>tec-2-lf: fan1 3359–3624, fan2 3461–3724 rpm.</li><li>tec-2: fan1 3450–3618, fan2 3558–3750 rpm.</li><li>tec-3-nohorn-hf-probe: fan1 6655–6956, fan2 6933–7187 rpm, faster than any silence take.</li><li>tec-3-nohorn-hf: fan1 6802–7046, fan2 6845–7309 rpm, faster than any silence take.</li><li>tec-3-nohorn-lf: fan1 6867–6956, fan2 7024–7116 rpm, faster than any silence take.</li><li>tec-3-nohorn: fan1 5891–6495, fan2 6126–6594 rpm, faster than any silence take.</li><li>silence-before-stack-floor: no thermal context.</li><li>skram-both-floor-base-r1: no thermal context.</li><li>skram-both-floor-base-r2: no thermal context.</li><li>skram-both-floor-base-r3: no thermal context.</li><li>flexy-both-floor-base-r1: no thermal context.</li><li>flexy-both-floor-base-r2: no thermal context.</li><li>flexy-both-floor-base-r3: no thermal context.</li><li>stack-raw-floor-base-r1: no thermal context.</li><li>stack-raw-floor-base-r2: no thermal context.</li><li>stack-raw-floor-base-r3: no thermal context.</li><li>skram-both-floor-r1: no thermal context.</li><li>skram-both-floor-r2: no thermal context.</li><li>skram-both-floor-r3: no thermal context.</li><li>flexy-both-floor-r1: no thermal context.</li><li>flexy-both-floor-r2: no thermal context.</li><li>flexy-both-floor-r3: no thermal context.</li><li>tops-floor-r1: no thermal context.</li><li>tops-floor-r2: no thermal context.</li><li>tops-floor-r3: no thermal context.</li><li>stack-raw-floor-r1: no thermal context.</li><li>stack-raw-floor-r2: no thermal context.</li><li>stack-raw-floor-r3: no thermal context.</li><li>match-r1: no thermal context.</li><li>match-r2: no thermal context.</li><li>match-r3: no thermal context.</li><li>silence-before-stack-stands: no thermal context.</li><li>skram-both-again-r1: no thermal context.</li><li>skram-both-again-r2: no thermal context.</li><li>skram-both-again-r3: no thermal context.</li><li>flexy-both-again-r1: no thermal context.</li><li>flexy-both-again-r2: no thermal context.</li><li>flexy-both-again-r3: no thermal context.</li><li>tops-again-r1: no thermal context.</li><li>tops-again-r2: no thermal context.</li><li>tops-again-r3: no thermal context.</li><li>stack-raw-again-r1: no thermal context.</li><li>stack-raw-again-r2: no thermal context.</li><li>stack-raw-again-r3: no thermal context.</li><li>skram-both-base-again-r1: no thermal context.</li><li>skram-both-base-again-r2: no thermal context.</li><li>skram-both-base-again-r3: no thermal context.</li><li>flexy-both-base-again-r1: no thermal context.</li><li>flexy-both-base-again-r2: no thermal context.</li><li>flexy-both-base-again-r3: no thermal context.</li><li>stack-raw-base-again-r1: no thermal context.</li><li>stack-raw-base-again-r2: no thermal context.</li><li>stack-raw-base-again-r3: no thermal context.</li><li>flexy-both-again-2-r1: no thermal context.</li><li>flexy-both-again-2-r2: no thermal context.</li><li>flexy-both-again-2-r3: no thermal context.</li><li>skram-both-wiz-r1: no thermal context.</li><li>skram-both-wiz-r2: no thermal context.</li><li>skram-both-wiz-r3: no thermal context.</li><li>flexy-both-wiz-r1: no thermal context.</li><li>flexy-both-wiz-r2: no thermal context.</li><li>flexy-both-wiz-r3: no thermal context.</li><li>subs-both-wiz-r1: no thermal context.</li><li>subs-both-wiz-r2: no thermal context.</li><li>subs-both-wiz-r3: no thermal context.</li><li>subs-cand-i-r1: no thermal context.</li><li>subs-cand-i-r2: no thermal context.</li><li>subs-cand-i-r3: no thermal context.</li><li>subs-cand-n-r1: no thermal context.</li><li>subs-cand-n-r2: no thermal context.</li><li>subs-cand-n-r3: no thermal context.</li><li>subs-cand-h-r1: no thermal context.</li><li>subs-cand-h-r2: no thermal context.</li><li>subs-cand-h-r3: no thermal context.</li><li>tops-eq-wiz-r1: no thermal context.</li><li>tops-eq-wiz-r2: no thermal context.</li><li>tops-eq-wiz-r3: no thermal context.</li><li>stack-wiz-aligned-r1: no thermal context.</li><li>stack-wiz-aligned-r2: no thermal context.</li><li>stack-wiz-aligned-r3: no thermal context.</li>      </ul>
           </details>
+    </details>
   </div>
 </section>
 <script src="charts.js"></script>
+<script>
+// Open all / Close all, and a #link opens the section it names, or the one that holds it, before scrolling there.
+(() => {
+    const sections = [...document.querySelectorAll('details.section')];
+    for (const button of document.querySelectorAll('[data-fold]')) {
+        button.addEventListener('click', () => {
+            for (const details of sections) {
+                details.open = 'open' === button.dataset.fold;
+            }
+        });
+    }
+
+    const reveal = () => {
+        const id = decodeURIComponent(location.hash.slice(1));
+        const target = '' === id ? null : document.getElementById(id);
+        if (null === target) {
+            return;
+        }
+        const details = target.querySelector('details.section') ?? target.closest('details.section');
+        if (null !== details) {
+            details.open = true;
+        }
+        target.scrollIntoView();
+    };
+    addEventListener('hashchange', reveal);
+    reveal();
+})();
+</script>
 </body>
 </html>

@@ -117,17 +117,19 @@ gets the notice "Put the device back" (S6, 1.56.0), and the bridge switches no t
   samples), the loss weighted by 1/f so that each octave counts alike, and a gate around the direct arrival when
   `align` compares groups of different bands.
   ca. 2 Stunden 55 Minuten
-- (proposal) **Three wizard gaps for a stack whose tops sit behind the DCX2496 (hall review, 2026-12-18).**
-  (1) `Equalise::passband()` reads only the 8x8 filters, and the tops (out5, out6) have none there, since their
-  184 Hz high-pass sits in the DCX, so `eq tops` and `level` with the tops count from the coherent start (71 Hz
-  in the hall, where `eq tops` proposed +3 dB at 77 and 137 Hz). To do: take the DCX crossover into the passband
-  when the session knows the DCX (`--dsp=dcx:…`), or let `eq` and `level` take `--from`/`--to` as `align` does.
-  (2) `level` moves only its second group, so the two sub groups cannot follow the tops together; to do: a
-  group list for the moved side. (3) A session cannot end with its changes kept: `discard` refuses while
-  something is touched and `revert` undoes it, so the hall session `20261218-080030` stays open; to do: `tune
-  keep`, which ends the session and keeps the device state and the backup. The runbook works around all three
-  (sub gain by hand, `eq tops` bands below 200 Hz to 0 dB, session left open). ca. 2 Stunden, estimate
-  `bd9d9131`.
+- (proposal) **Three wizard gaps for a stack whose tops sit behind the DCX2496 (hall review, 2026-12-18).** (1)
+  `Equalise::passband()` reads only the 8x8 filters, and the tops (out5, out6) have none there, since their 184 Hz
+  high-pass sits in the DCX, so `eq tops` and `level` with the tops count from the coherent start (71 Hz in the hall,
+  where `eq tops` proposed +3 dB at 77 and 137 Hz). To do: take the DCX crossover into the passband when the session
+  knows the DCX (`--dsp=dcx:…`), or let `eq` and `level` take `--from`/`--to` as `align` does. (2) `level` moves only
+  its second group, so the two sub groups cannot follow the tops together; to do: a group list for the moved side. (3)
+  A session cannot end with its changes kept: `discard` refuses while something is touched and `revert` undoes it, so
+  the hall session `20261218-080030` stays open; to do: `tune keep`, which ends the session and keeps the device state
+  and the backup. In the hall rehearsal on 2026-12-18 `system` proposed −9.0 dB at 67 Hz and +3.0 dB at 281 Hz on
+  every output, so also on the subs above their 185 Hz LPF, and `verify system` missed at 250 Hz by 2.8 and 2.4 dB in
+  two runs (limit 1 dB, sessions `20261218-155439` and `-155929`); whether the first gap causes the miss is not
+  measured. The runbook works around all three (sub gain by hand, `eq tops` bands below 200 Hz to 0 dB, session left
+  open). ca. 2 Stunden, estimate `bd9d9131`.
 - **Hall measurement of a stack and of every box alone, with three mics (owner, 2026-12-14).** The stack is 2
   SKRAM, 2 Flexy and 3 Tecnare: the two factory boxes and the self-build, whose provisional DR7 mid driver
   (inventur B-90) is replaced by a PRV D4400Ti-Nd (owner, 2026-12-16). Takes with `measure --channels=1,2,3,6
@@ -536,6 +538,24 @@ also postponed. Any additional form proven to need a connection belongs here.
 
 ## Automation
 
+- (proposal) **`PaChimesTest` fails when the rider moves input 1 during the countdown (CI run 50339110175,
+  2026-12-18).** The test sets a rider on channel 1 (`ride`, target −24) and then expects the whole 8x8 state after
+  the countdown to equal the state before; on the CI runner IN1 and its linked IN2 read gain 399 instead of 400, one
+  rider step, while the same code passed locally and on `main`. To do: compare the state without the ridden inputs'
+  gains, or stop the rider's steps during the test (fixed input level), and run the test in a loop to confirm.
+  ca. 15 Minuten
+- (proposal) **Hall sessions name the stand mics F1–F3 (found 2026-12-18).** Every set section titles its panels
+  with `HallTakes::MICS` (F1–F3, the floor spots of 16./17.12.), but from 07:44 on 18.12. inputs 1–3 were M1 on P1,
+  M2 on P3 and M3 on P2 on stands (`context.md` rows 07:44 and 08:35), as the Delays and "Groups alone and the
+  stack" sections name them from `delays-2026-12-18.json`. To do: name the mics per take from its time against
+  the log's spot changes, or from the delays file's mics for the sets it covers; test both namings.
+  ca. 30 Minuten
+- (proposal) **Any `ddev exec` restarts the main checkout's bridge, also from a worktree session (found
+  2026-12-18).** The post-exec hook of `.ddev/config.bridge.yaml` runs `.ddev/bridge-reload.sh` in the project
+  root, so a session working in `.claude/worktrees/*` restarts the local bridge whenever the main checkout's `src`
+  is newer than the bridge (16:54, no writes queued). Workaround: `SDWA5_DSP_BRIDGE_RELOAD=1` before `ddev exec`.
+  To do: name the workaround in the README's development notes, or skip the hook for `--dir` calls.
+  ca. 10 Minuten
 - (proposal) **`take-ways.sh` misses a tuning session started with `--dir` (found 2026-12-18).** Its guard runs
   `console tune status` without `--dir`, so a wizard session kept in a take folder (`tune start --dir=…/wizard`)
   passes and takes run on the session's touched state. To do: give the guard the session folder (or let `tune
@@ -584,6 +604,16 @@ also postponed. Any additional form proven to need a connection belongs here.
   whole-stack takes like `stack-wiz-aligned`, compare the summed response from 31 to 250 Hz, its spread between
   the mics and the maximum level of each option, then decide; a simulation first is optional (sdwa5-3d
   SPEC-22). ca. 1 Stunde, estimate `4486d5dd`.
+- (proposal) **Show base parameters that were inherited or set without a measured comparison (review of
+  `2026-12-18-hall-tuned`, owner 2026-12-18).** The sub pair, the tops delay and the Flexy and tops cuts rest on hall
+  takes; these do not: (1) the horn way's −3.2 dB and the 2510 Hz LR24 split of the Tecnares, both from the MARK DCX
+  state, never measured as a sum, and the printed HF horns change the horn's level (plan step 5.5; the `tec-*-hf`,
+  `-lf` and full takes of 2026-12-17 may already show the sum); (2) the compressors of OUT3 and OUT4 ("Limit from 11.5
+  dB"), from the MARK preset, never checked against the MM14K and the drivers; (3) the Flexy high-pass at 35.1 Hz
+  (owner, 2026-12-17 22:15, was 29.8 Hz), with no take comparing the two; (4) the sub/top split at 185.1 Hz (8x8) and
+  184 Hz (DCX), from the MARK preset, never compared with another frequency. To do: (1) from the existing Tecnare way
+  takes and again with the printed horns, (2) from the amplifier and driver data, (3) and (4) as hall takes after the
+  event. ca. 1 Stunde 5 Minuten, estimate `d0ceaeae`.
 - (proposal) **Region fields on the Tuning page.** From and to for `align` and `phase`, sent as the API keys
   `from` and `to` of 1.64.0. ca. 15 Minuten, estimate `c764705b`.
 - (proposal) **Multi-mic wizard: second review findings (Codex, 2026-12-17, on 1.61.1).** Source review, not run;
@@ -657,6 +687,12 @@ also postponed. Any additional form proven to need a connection belongs here.
   records one mic per shot, so `check` with `--mic-channel=1,2,3 --mic-map=out6:2` skips the polarity agreement of
   the mics (`DeviceRig::take()`, `Tuning::check()`); since 1.61.1 it warns. To do: decide between refusing that
   mix and checking the unmapped outputs on every mic. ca. 25 Minuten
+- (proposal) **`tune check` refuses on a polarity disagreement and then prints no table (hall rehearsal 2026-12-18).**
+  `Tuning::check()` lets `Mics::agree()` throw, so the tables of every output are lost, although the check proposes
+  nothing and `system` ran right after the refusal. With M1 to M3 spread over P1, P3 and P2, M2 at 10 m read SKRAM
+  "dead" in the morning (`20261218-080030`) and with the tuned pair once "normal" (`20261218-155439`) and once "dead"
+  (`20261218-155929`), while M1 and M3 read it "inverted" each time; with "normal" the check refused. To do: print the
+  tables, turn the disagreement into a warning, and test both. ca. 15 Minuten
 - (proposal) **Left over from the Codex review of 1.54.0.** With three DSPs, a refusal by the last one rolls an earlier
   DCX2496 back through the 8x8's value steps (`DspSet::rollBack()`), which loses gains over 12 dB. A DCX file names its
   port by node, so the same adapter as `/dev/ttyUSB1` needs `--any-target`. Which settings the stereo link copies in the
