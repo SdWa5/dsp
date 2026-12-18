@@ -441,7 +441,7 @@ sudo -u sdwa5-dsp php bin/sdwa5-dsp measure out3 \
     <figcaption>The stack to scale in cm, from the box sizes of the sdwa5-3d specs: front as seen from the mics, side from the right. Two SKRAM lie on their sides with the mouths together, two Flexy on them the same way; the shaded halves are the horn mouths. The fronts stand on one line, so the Flexy, 15 deeper than the SKRAM, stand out at the back. Tecnare 1 stands on the left as Top L on TIP A+B and Tecnare 2 on the right as Top R on TIP C+D, side by side and touching at the front edges, so their mid horns are only 50 apart, at ca. 199 and above the mics at 160. Both Flexy run on MM14K #1 A over the link cable. Which SKRAM and Flexy stand on the left, the tops' exact places and the taped dimensions go into the session log.</figcaption>
   </figure>
   <figure id="stack-view">
-    <svg viewBox="-720 -380 1440 1710" role="img" aria-label="The hall at Egitlweg 6 to scale, from above as in the wall distances: the stack on S with its fronts on the S line; take 0 with M1 to M3 taped together on one stand 200 ahead on the axis, right above the F1 mark; then M1 on P1 500 ahead on the axis, M2 on P2 at the same 500 and 30 degrees to the left on the F3 side, and M3 on P3 1000 ahead on the axis, 300 before the wall ahead; every capsule 160 high; the floor marks F1 to F3 stay taped">
+    <svg viewBox="-720 -380 1440 1710" role="img" aria-label="The hall at Egitlweg 6 to scale, from above as in the wall distances: the stack on S with its fronts on the S line; take 0 with M1 to M3 taped together on one stand 200 ahead on the axis, right above the F1 mark; then M1 on P1 500 ahead on the axis, M3 on P2 at the same 500 and 30 degrees to the left on the F3 side, and M2 on P3 1000 ahead on the axis, 300 before the wall ahead; every capsule 160 high; the floor marks F1 to F3 stay taped">
       <!-- hall walls as in #hall-view: back wall 300 behind the S line, wall ahead 1300 in front of it, side walls 550 from the axis -->
       <rect x="-550" y="-300" width="1100" height="1600" fill="none" stroke="currentColor" stroke-width="4"/>
       <text class="t-name" x="-550" y="-330">stack on S and the mic stands, from above</text>
@@ -489,9 +489,9 @@ sudo -u sdwa5-dsp php bin/sdwa5-dsp measure out3 \
       <line x1="20" y1="1000" x2="490" y2="1000" stroke="currentColor" stroke-width="1"/>
       <text class="t-name" x="30" y="548">P1 · M1 · IN1</text>
       <text class="t-note" x="30" y="576">5 m straight ahead · 1 m past F2</text>
-      <text class="t-name" x="-280" y="482" text-anchor="end">P2 · M2 · IN2</text>
+      <text class="t-name" x="-280" y="482" text-anchor="end">P2 · M3 · IN3</text>
       <text class="t-note" x="-280" y="510" text-anchor="end">5 m · 1 m past F3</text>
-      <text class="t-name" x="30" y="1048">P3 · M3 · IN3</text>
+      <text class="t-name" x="30" y="1048">P3 · M2 · IN2</text>
       <text class="t-note" x="30" y="1076">10 m straight ahead</text>
 
       <!-- distances from the stack front, on the axis -->
@@ -512,7 +512,7 @@ sudo -u sdwa5-dsp php bin/sdwa5-dsp measure out3 \
       <line x1="-250" y1="625" x2="0" y2="625" stroke="currentColor" stroke-width="2" marker-start="url(#a2)" marker-end="url(#a2)"/>
       <text class="t-dim" x="-125" y="612" text-anchor="middle">250</text>
     </svg>
-    <figcaption>The hall to scale, from above as in the wall distances, in cm. The stack stands on S itself (owner, 2026-12-18 01:20), its fronts on the S line. Take 0 (<code>match</code>, with <code>--relative=1</code>): M1 to M3 taped together on one stand, capsules within 2 of each other, 200 ahead on the axis at 160 high, right above the F1 mark; <code>sdwa5-dsp:mic-match var/measure/match.json</code> then writes the calibration files for M2 and M3. Then each mic on a stand of its own, capsule at 160: M1 on P1, 500 ahead on the axis and 100 beyond the F2 mark; M2 on P2, also 500 from the stack front but 30° to the left, on the F3 side, 100 beyond the F3 mark and 300 from the left wall; M3 on P3, 1000 ahead on the axis and 300 before the wall ahead. 1000 is where the sdwa5-3d scenes put their default focus, the middle of the dancefloor; The owner chose these distances on 2026-12-18 over the main listening distance for P1 and P2 and the farthest distance for P3: P2 at 1000 and 30° would stand 50 from the side wall, and closer mics take in less of this hall, whose modes the event venue does not share. On the floor the subs read only 3.5 to 3.9 dB lower at F2 than at F1 at 63 to 80 Hz, against 6 dB for direct sound alone, so the hall adds there from 400 on. The floor marks F1 to F3 stay taped for Friday's takes 20+.</figcaption>
+    <figcaption>The hall to scale, from above as in the wall distances, in cm. The stack stands on S itself (owner, 2026-12-18 01:20), its fronts on the S line. Take 0 (<code>match</code>, with <code>--relative=1</code>): M1 to M3 taped together on one stand, capsules within 2 of each other, 200 ahead on the axis at 160 high, right above the F1 mark; <code>sdwa5-dsp:mic-match var/measure/match.json</code> then writes the calibration files for M2 and M3. Then each mic on a stand of its own, capsule at 160: M1 on P1, 500 ahead on the axis and 100 beyond the F2 mark; M3 on P2, also 500 from the stack front but 30° to the left, on the F3 side, 100 beyond the F3 mark and 300 from the left wall; M2 on P3, 1000 ahead on the axis and 300 before the wall ahead. 1000 is where the sdwa5-3d scenes put their default focus, the middle of the dancefloor; The owner chose these distances on 2026-12-18 over the main listening distance for P1 and P2 and the farthest distance for P3: P2 at 1000 and 30° would stand 50 from the side wall, and closer mics take in less of this hall, whose modes the event venue does not share. On the floor the subs read only 3.5 to 3.9 dB lower at F2 than at F1 at 63 to 80 Hz, against 6 dB for direct sound alone, so the hall adds there from 400 on. The floor marks F1 to F3 stay taped for Friday's takes 20+.</figcaption>
   </figure>
 </div></section>
 
@@ -522,8 +522,8 @@ sudo -u sdwa5-dsp php bin/sdwa5-dsp measure out3 \
   <ol>
     <li>Take 0: one stand exactly on the F1 mark, 2 m straight ahead, with M1, M2 and M3 taped together on it, the capsule tips within 2 cm of each other.</li>
     <li>After take 0 each mic gets a stand of its own. P1: M1 into IN1, 5 m straight ahead, 1 m past the F2 mark.</li>
-    <li>P2: M2 into IN2, also 5 m from the stack front but to the side: from the middle of the stack front through the F3 mark and 1 m past it, 3 m from the side wall.</li>
-    <li>P3: M3 into IN3, 10 m straight ahead, 3 m before the wall at the far end.</li>
+    <li>P2: M3 into IN3, also 5 m from the stack front but to the side: from the middle of the stack front through the F3 mark and 1 m past it, 3 m from the side wall.</li>
+    <li>P3: M2 into IN2, 10 m straight ahead, 3 m before the wall at the far end.</li>
     <li>Once the stands are placed, measure the stack front to P1, P2 and P3 and log them as readings ⑤ and ⑥.</li>
   </ol>
   <p>The tape marks S and F1 to F3 stay on the floor for Friday's takes 20+. The stands on P1 and P2 come away before those takes, so the floor beyond F2 and F3 is clear again.</p>
