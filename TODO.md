@@ -119,7 +119,9 @@ gets the notice "Put the device back" (S6, 1.56.0), and the bridge switches no t
   of the wizard's view, not the PHP code): 16384-sample segments over ca. 3 s at 1/12 octave, as `eq` and
   `system` fit (`src/Tuning/Tuning.php:359,487`), against 65536 samples over 20 s at 1/24 octave put
   `subs-now` and `stack-now` 1.2 to 3.0 dB RMS apart from 25 to 250 Hz, lowest at 26 to 30 Hz (−3.8 to
-  −11.8 dB, worst at M2). The check is the same WAV through `TransferFunction::analyse()` (ca. 15 Minuten).
+  −11.8 dB, worst at M2). Replaying the same WAVs through PHP against regenerated full 10 s references confirmed
+  0.87–2.25 dB RMS for group EQ and 0.98–2.10 dB for system EQ across 25–250 Hz, with M2 on `stack-now`
+  reading 9.44 dB and 8.74 dB low, respectively, at 29.11 Hz.
   ca. 2 Stunden 55 Minuten
 - (proposal) **Check coherence of shorter Welch windows before changing the hall transfer estimator.**
   In `tops-again` from 2–8 kHz, the 65,536-sample estimate reached γ² ≥ 0.5 in 61 of 144 bins over the three

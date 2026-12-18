@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `tools/hall/wizard_view.php` replays hall WAVs through the PHP wizard transfer and exports per-mic curves.
+
+### Changed
+
+- TODO.md and the event runbook record the PHP wizard's deep-bass bias and the room EQ's 40 Hz fit floor.
+
 ## [1.78.0] - 2026-12-18
 
 ### Added
@@ -27,7 +35,6 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `StackPartsSection::mics()` is static and public.
 - TODO.md: the Flexy high-pass and the sub/top split leave the inherited-parameters item, now measured.
 - `alignment.sub_top_views()` takes the subs and tops set names, defaults unchanged.
-- TODO.md: the wizard's short transfer windows read the hall's deep bass low (reverberant-hall item).
 - TODO.md: SKRAM/Flexy separation computed (overlap item); DJ library quality filter and level correction (proposals).
 - TODO.md: Flexy depression at 141–178 Hz measured in the near field (proposal).
 
