@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `tools/hall/plot_sets.py` with its self-check `test-plot-sets.py`: hall sets against each other as a PNG, one
+  panel per mic and row, calibrated, with the Resolution check's variable smoothing.
 - `docs/library/low-end-2026-12-18-20-30hz.md`: the tracks with 20 to 30 Hz content.
 - `take-ways.sh` tests for repeats with a weak lag peak.
 - `tools/hall/wizard_view.php` replays hall WAVs through the PHP wizard transfer and exports per-mic curves.

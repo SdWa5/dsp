@@ -361,6 +361,7 @@ bin/console sdwa5-dsp:session-report tests/fixtures/home-bose tests/fixtures/hom
 python3 -I tools/hall/hires.py files/measurements/2026-12-16-egitlweg-6-hall tests/fixtures/hall-2026-12-16  # Recompute the 1/24-octave WAV fixture and resolution comparison (NumPy and SciPy)
 python3 -I tools/hall/param_checks.py files/measurements/2026-12-16-egitlweg-6-hall crossover --json=tests/fixtures/hall-2026-12-16/param-checks-2026-12-18.json  # Parameter checks: tops-eq, flexy-hpf, crossover, sub-split, skram-tuning
 python3 -I tools/hall/test-param-checks.py  # Self-check of the parameter check maths
+python3 -I tools/hall/test-plot-sets.py  # Self-check of the set plot (tools/hall/README.md shows a plot call)
 python3 -I tools/library/low_end.py /media/$USER/VENTOY/Contents <output dir> --jobs=3   # which tracks of the DJ library carry content at 16–25 Hz against 50 Hz, see tools/library/README.md
 python3 -I tools/library/quality.py /media/$USER/VENTOY/Contents <output dir> --jobs=3   # loudness, true peak, clipping and lossy sources per track of the DJ library, with flags
 bin/console sdwa5-dsp:session-report tests/fixtures/hall-2026-12-16 --show-base=files/presets/2026-12-18-hall-tuned  # Hall sessions, folded per section: every measure take of the hall, repeats -r1 … -rN as mean ± 1 SD, zoom of the evaluated range, groups alone and the stack, the Delays section from delays-*.json, the Parameter checks from param-checks-*.json; writes docs/hall-sessions.html and, from the show base, the Overview tab docs/overview.html

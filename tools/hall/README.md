@@ -31,6 +31,8 @@ docstring holds its full usage, options and environment.
 | `delays.py <take dir> [out.json]` | The JSON of the Delays section of the hall page, default `tests/fixtures/hall-2026-12-16/delays-2026-12-18.json` |
 | `hires.py <take dir> <fixture dir>` | 1/24-octave transfers and a third-octave comparison of hall WAVs with stored mic levels |
 | `test-hires.py` | Synthetic WAV self-check for the hi-res generator, including repeat averaging and comparison findings |
+| `plot_sets.py <out.png> --title … --row '<row>\|<M1>\|<M2>\|<M3>' '<label>=<set>[@dashed]' …` | PNG of sets against each other, one panel per mic and row, calibrated and with the Resolution check's variable smoothing |
+| `test-plot-sets.py` | Synthetic WAV self-check of the set plot: smoothing, colours per label, gain read-back, PNG |
 
 The Python scripts run with `python3 -I tools/hall/<script>.py …` and need NumPy and SciPy (not
 `ceiling_reflection.py`). The delay scripts read the sets of 2026-12-18 by name (`skram-both-wiz`, `flexy-both-wiz`,
@@ -44,6 +46,19 @@ python3 -I tools/hall/hires.py \
     files/measurements/2026-12-16-egitlweg-6-hall \
     tests/fixtures/hall-2026-12-16
 python3 -I tools/hall/test-hires.py
+```
+
+Draw sets against each other, here Tecnare 3 with and without the printed horns against the factory boxes
+(`files/measurements/` is not in git, so the figure stays beside the takes):
+
+```bash
+python3 -I tools/hall/plot_sets.py files/measurements/2026-12-16-egitlweg-6-hall/tecnare-3-horns.png \
+    --title 'Tecnare 3 with and without the printed horns' --split 2510 --low 150 \
+    --row '18.12. show pair|M1 · P1 5 m|M2 · P3 10 m|M3 · P2 5 m 30°' \
+        'Tecnare 3 with horns=tec-3-horns' 'Tecnare 3 without horns=tec-3-final-nohorn@dashed' 'Tecnare 1=tec-1-final' \
+    --row '17.12. each box alone on S|M1 · F1 2 m|M2 · F2 4 m|M3 · F3 4 m 30°' \
+        'Tecnare 3 without horns=tec-3-nohorn@dashed' 'Tecnare 1=tec-1' 'Tecnare 2=tec-2'
+python3 -I tools/hall/test-plot-sets.py
 ```
 
 The generator writes `hires-2026-12-18.json` in the fixture directory. It computes the complex mean transfer
