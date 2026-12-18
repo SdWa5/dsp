@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Hall WAV analysis with 1/24-octave transfers, a third-octave comparison fixture, and a synthetic self-check.
+
 ### Changed
 
 - TODO.md: gated sub/top delays per mic, not only their mean.
