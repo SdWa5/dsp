@@ -25,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `tools/library/low_end.py`: argument parsing, the process pool and the CSV writer are shared with
   `quality.py`; `probe` also returns the channel count.
 - Event runbook: presets and calibration come from the repository, no stick.
+- TODO.md: act on the library reviews at the next library sync (proposal).
 - TODO.md and the event runbook record the PHP wizard's deep-bass bias and the room EQ's 40 Hz fit floor.
 - `take-ways.sh` leaves a repeat out of a set's agreement on an input whose lag peak lies more than 6 dB below
   the best repeat's (`LAG_OUTLIER_DB`), names it, and needs two repeats to remain.

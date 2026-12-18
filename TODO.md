@@ -991,6 +991,13 @@ also postponed. Any additional form proven to need a connection belongs here.
   probably rumble or handling noise, not bass. Check per strong track whether the 20 Hz band is tonal (a peak in the
   0.73 Hz PSD, a glide in the loudest block) or broadband, and report it as a column. ca. 45 Minuten, estimate
   `8033baf6`.
+- (proposal) **Act on the library reviews at the next library sync (owner, 2026-12-18).** Before the next export
+  of the DJ library to the stick, go through the flagged tracks of `docs/library/`: replace a track flagged
+  `lossy` (spectrum ends below 17 kHz; 153 WAVs in the 20 Hz run) or `clipped` with a better source where one
+  exists, give `quiet` and `loud` tracks their gain (item below), and listen to the 20 to 30 Hz tracks whose low end
+  may be rumble (the whistled songs in `low-end-2026-12-18-20-30hz.md`). The quality review of 2026-12-18 writes the
+  flags; rerun `tools/library/quality.py` and `low_end.py` on the synced stick afterwards. ca. 15 Minuten plus the
+  owner's listening, estimate `76f1c79f`.
 - (proposal) **Correct the level outliers that the quality filter finds (owner, 2026-12-18).** First check whether
   rekordbox's analysis with the XDJ-RR's auto gain already levels the tracks on the stick, and which loudness it
   aims at; if it does, the task is only to enable and verify it. Otherwise a non-destructive path: a gain per track
