@@ -483,10 +483,9 @@ also postponed. Any additional form proven to need a connection belongs here.
     docs/vim3.md#realtime-analyzer-load at 65536 with one and with three mics and two browsers; add a Fast or
     Quality setting only if it shows lag or xruns. Then try `deploy/vim3/php-fpm-sdwa5-dsp-jit.ini` with one
     wizard step and one Auto EQ analysis (ca. 20 Minuten)
-  - **FFTW through FFI in `Fft`, with the PHP FFT as fallback** where FFI or `libfftw3` is missing, as PHP-FPM
-    with `ffi.enable=preload` is. The prototype took 16 instead of 104 ms for 65536 points on the board, so three
-    mics at 65536 would fit one core at 0.5 s without parallel processes. Per-mic worker processes on the A73s
-    only if FFI is not enough (ca. 1 Stunde)
+  - **FFTW on the board (1.71.0).** Time `tools/bench-compute.php` with and without `SDWA5_DSP_FFTW=0` on the
+    board, then the live test at 65536 with three mics. Per-mic worker processes on the A73s only if one core is
+    still not enough (ca. 10 Minuten)
 
 - Find out whether the Deco's WAN port is fixed. Its ports are marked 1 and 2 only, which suggests auto-sensing,
   where the Deco takes the port that gets a DHCP lease as WAN. Check in the Deco app which port is the internet
@@ -551,9 +550,19 @@ also postponed. Any additional form proven to need a connection belongs here.
     and `auto-eq` (ca. 2 Stunden, estimate `c3517b7c`)
   - windows: fixed size, multi-time window, or a window walking in frequency (the same number of cycles at
     every frequency, as REW's frequency-dependent window), all from the take's impulse response; the longest
-    window decides the take length (24 cycles at 20 Hz is 1.2 s, so 20 s give ca. 30 averages)
+    window decides the take length (24 cycles at 20 Hz is 1.2 s, so 20 s give ca. 30 averages). Efficient form,
+    checked 2026-12-18: one inverse FFT gives the impulse response, then one FFT per window length in powers of
+    two from 1024 up (24 cycles of each band's centre, as `AnalyzerFrame::mtwSize()` on the unmerged
+    `feature/multi-time-window`), so all lengths together cost less than twice the longest FFT; with FFTW
+    (1.71.0) a 65536-point FFT takes ca. 16 ms on the board. Nothing of this exists on main yet
   - a window walking in time: slices over each take with their spread, so a burst (fans, a door) is flagged and
-    can be left out (with the item above ca. 30 Minuten, estimate `87f5687b`)
+    can be left out (with the item above ca. 30 Minuten, estimate `87f5687b`). Efficient form, checked
+    2026-12-18: `TransferFunction`'s Welch pass already computes every segment's Gxx, Gyy and Gxy (16384 points,
+    half overlap) and only sums them; keeping the per-segment band sums with prefix sums gives any slice of k
+    segments by one subtraction per band, so slices, their spread and leaving one out cost no further FFT.
+    Today nothing walks: takes sum all segments (at most 32), the live analyzer computes each frame's window from
+    scratch, and the multi-time window exists only on `feature/multi-time-window` (1.56.0, behind the multi-mic
+    analyzer, to be rebased)
   - re-analysis of kept device-rig and `measure` recordings with other windows, as `tools/reanalyse-take.php`
     does for laptop-rig takes, so the hall takes get the new windows without new sound
   Check the analysis time on the VIM3 for each.

@@ -9,3 +9,5 @@ parameters:
         - tests
     excludePaths:
         - tests/bootstrap.php
+    stubFiles:
+        - phpstan/FFI.stub
