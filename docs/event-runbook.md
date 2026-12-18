@@ -135,6 +135,7 @@ $console tune start --rig=device --device=plughw:CARD=UMC1820,DEV=0 --mic-channe
 - The room EQ (`system`) comes last, after the sub level. Without it, `system` spent a band on the sub excess in the
   hall rehearsal (−9.0 dB at 67 Hz on every output, beside +3.0 dB at 281 Hz), and `verify system` missed at 250 Hz by
   2.8 and 2.4 dB in two runs (limit 1 dB, cause open, TODO) while its other bands held.
+- Keep room EQ centres at the built-in 40 Hz floor or higher, since `system` read 8.74 dB low at 29.11 Hz on M2.
 - `align` between the two sub groups refused in the hall: its transfer windows of 0.34 s are shorter than the
   room's reverberation, so the mic at 10 m read the subs as incoherent (TODO). Run it only when the stack
   changes, and read every mic's polarity before `apply`.
