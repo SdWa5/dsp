@@ -25,13 +25,13 @@ final class HallOverview
     private const STEPS = [
         ['Mic match', 'Three takes with the capsules of M1, M2 and M3 side by side; mic-match writes the calibration files of M2 and M3 onto M1, and every later step and every measured chart here uses them. Never skipped.', null],
         ['Preset pair', 'The 8x8 and the DCX2496 get the show base %base%, which holds what the hall wizard found for the boxes and the stack. The chart is the electrical response of its settings per output.', 'stack'],
-        ['tune start and tune check', 'The wizard starts with the three mics and their calibration files. check plays every output alone: listen that only its box plays and read the polarity per mic; Flexy plays inverted on purpose.', null],
+        ['tune start and tune check', 'The wizard starts with the three mics and their calibration files. check plays every output alone: listen that only its box plays. With the stack built as in the hall its polarity column is no reason to flip anything, because the polarities and delays come from measured sums; when the mics disagree it refuses, so run it once more or go on.', null],
         ['EQ per group: skipped with the stack as in the hall', 'With the stack built as in the hall, the EQ of each group is already in the show base. Only with the printed HF horns on the tops, measure the tops alone and run eq tops again, with its bands below the tops\' DCX high-pass set to 0 dB. The chart shows each group alone and the stack, as the hall heard them.', StackPartsSection::GROUPS],
         ['align and phase of the subs: skipped with the stack as in the hall', 'SKRAM\'s delay and Flexy\'s polarity in the show base come from the sum loss of the sub pair. align between the two sub groups refused in the hall, because its short transfer windows read the far mic as incoherent; run it only when the stack changes, and read every mic\'s polarity before apply.', DelaysSection::PAIR_LOSS],
         ['Tops delay: skipped with the stack as in the hall', 'The tops\' delay in the show base comes from the sum loss of subs and tops around the crossover, with the direct sound gated from the room.', DelaysSection::TOP_LOSS],
         ['Sub level by hand', 'Judged with music, not with level, which moves only its second group while SKRAM and Flexy are two. Both subs move by the same amount. The subs against the tops at each mic are in the chart of step %groups%.', null],
-        ['Room EQ (system)', 'The last tuning step, over the whole stack.', null],
-        ['verify', 'Counts only with real levels on all three mics. The chart is the stack before and after the hall wizard, both measured on the same stands; after is the show base.', StackPartsSection::WIZARD],
+        ['Room EQ (system)', 'The last tuning step, over the whole stack and after the sub level; before it, system spends a band on the subs\' excess.', null],
+        ['verify', 'verify names its step, such as tune verify system, and counts only with real levels on all three mics. The chart is the stack before and after the hall wizard, both measured on the same stands; after is the show base.', StackPartsSection::WIZARD],
         ['Store', 'The state after the wizard goes into a new preset pair, as files/presets/README.md describes.', null],
     ];
 
