@@ -641,9 +641,12 @@ also postponed. Any additional form proven to need a connection belongs here.
   with the printed horns, (2) from the amplifier and driver data. ca. 1 Stunde 5 Minuten, estimate `d0ceaeae`.
 - (proposal) **Tecnare 3: treble deficit and the printed horns (hall, 2026-12-18).** The horn takes
   `tec-3-horns` and `tec-3-final-nohorn` (and the reference `tec-1-final`) also played Tecnare 2, because the
-  show pair links Out5 with Out6 (next item), so they say nothing about the horns. On the same spot as Tecnare 1 on 2026-12-17
-  it matched within ±1 dB from 250 Hz to 2.5 kHz but read 2.4 to 3.9 dB lower from 2 to 16 kHz (third-octave
-  mean per mic, up to 12 dB at 8 kHz). To do: check that the horns sit on the HF drivers that play; a near-field
+  show pair links Out5 with Out6 (next item). With Top R muted on the DCX (`tec-3-horns-solo`,
+  `tec-3-nohorn-solo`, Tecnare 3 alone on the floor left of the stack) the horns raise the direct sound (first
+  3 ms) at P1 and P3 by 2 to 5 dB at 8 to 12.5 kHz and turn its phase by 20 to 70°, at P2 (30°) by 1.5 dB at
+  most, but leave the room response from 2 to 16 kHz unchanged on average (+0.1 dB). On the same spot as
+  Tecnare 1 on 2026-12-17 it matched within ±1 dB from 250 Hz to 2.5 kHz but read 2.4 to 3.9 dB lower from 2 to
+  16 kHz (third-octave mean per mic, up to 12 dB at 8 kHz). To do: check that the horns sit on the HF drivers that play; a near-field
   take at an HF driver with and without its horn; then a level or shelf for its horn way and its limiter rows
   (the 20 W resistors of its L-pad) before it runs as a center channel on DCX OUT5/OUT6.
   ca. 35 Minuten, estimate `f7187360`.
