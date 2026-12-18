@@ -115,11 +115,15 @@ final class RenderDocsCommandTest extends KernelTestCase
         self::assertSame(Command::SUCCESS, $status);
         $html['home-sessions'] = (string) file_get_contents($sessions);
         $hall = $this->dir.'/hall-sessions.html';
-        self::assertSame(Command::SUCCESS, $this->tester('sdwa5-dsp:session-report')->execute(['dirs' => ['tests/fixtures/hall-2026-12-16'], '--out' => $hall]));
+        self::assertSame(Command::SUCCESS, $this->tester('sdwa5-dsp:session-report')->execute(['dirs' => ['tests/fixtures/hall-2026-12-16'], '--out' => $hall, '--show-base' => 'files/presets/2026-12-18-hall-tuned']));
         $html['hall-sessions'] = (string) file_get_contents($hall);
+        $html['overview'] = (string) file_get_contents($this->dir.'/overview.html');
+        $stack = $this->dir.'/stack.html';
+        self::assertSame(Command::SUCCESS, $this->tester('sdwa5-dsp:stack-report')->execute(['dump' => 'files/presets/2026-12-18-hall-tuned.bin', 'dcx' => 'files/presets/2026-12-18-hall-tuned.dcx.json', '--out' => $stack]));
+        $html['stack'] = (string) file_get_contents($stack);
 
         foreach ($html as $name => $fresh) {
-            $hint = "docs/$name.html is stale; run bin/console sdwa5-dsp:render-docs, sdwa5-dsp:session-report tests/fixtures/home-bose tests/fixtures/home-bose-b tests/fixtures/home-laptop-speakers tests/fixtures/home-bose-c tests/fixtures/home-matrix tests/fixtures/home-crossover and sdwa5-dsp:session-report tests/fixtures/hall-2026-12-16";
+            $hint = "docs/$name.html is stale; run bin/console sdwa5-dsp:render-docs, sdwa5-dsp:session-report tests/fixtures/home-bose tests/fixtures/home-bose-b tests/fixtures/home-laptop-speakers tests/fixtures/home-bose-c tests/fixtures/home-matrix tests/fixtures/home-crossover, sdwa5-dsp:session-report tests/fixtures/hall-2026-12-16 --show-base=files/presets/2026-12-18-hall-tuned and sdwa5-dsp:stack-report files/presets/2026-12-18-hall-tuned.bin files/presets/2026-12-18-hall-tuned.dcx.json";
             self::assertSame((string) file_get_contents(self::docs("$name.html")), $fresh, $hint);
         }
     }

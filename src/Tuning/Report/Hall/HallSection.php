@@ -8,7 +8,7 @@ namespace App\Tuning\Report\Hall;
 interface HallSection
 {
     /**
-     * @return array{id: string, title: string, result: string|null, read: string, method: string, svg: string|null, note: string|null, list: list<string>, legend: list<array{color: string, label: string, kind: string}>, panels?: list<array{title: string, svg: string, read?: string, legend?: list<array{color: string, label: string, kind: string}>}>, table?: array{head: list<string>, rows: list<list<string>>}, takes?: list<string>}
+     * @return array{id: string, title: string, result: string|null, read: string, method: string, svg: string|null, note: string|null, list: list<string>, legend: list<array{color: string, label: string, kind: string}>, panels?: list<array{id?: string, title: string, svg: string, read?: string, legend?: list<array{color: string, label: string, kind: string}>}>, table?: array{head: list<string>, rows: list<list<string>>}, takes?: list<string>, about?: string}
      */
     public function build(HallTakes $takes): array;
 

@@ -194,6 +194,17 @@ final class HallTakes
     }
 
     /**
+     * The mic calibration file `measure --cal` named for one input, as the take stores it, null without one. It
+     * corrected the level bands only, never the transfer.
+     */
+    public function calibration(string $name, int $input): ?string
+    {
+        $file = $this->takes[$name]['channels'][(string) $input]['calibration'] ?? null;
+
+        return \is_string($file) && '' !== $file ? $file : null;
+    }
+
+    /**
      * @return array{rms: float, peak: float, crest: float, clipped: int}|null
      */
     public function levels(string $name, int $input): ?array
