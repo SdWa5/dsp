@@ -499,6 +499,15 @@ also postponed. Any additional form proven to need a connection belongs here.
 
 ## Automation
 
+- **Countdown: quiet phase and phone vibration as settings (owner, 2026-12-18: "fully configurable audial and
+  visual countdown").** The overlay's orange "Quiet please" phase starts 10 s before the take and phones vibrate
+  over the last 5 s, both fixed as `QUIET_SECONDS` and `VIBRATE_SECONDS` in `assets/lib/countdown.js`. To do: two
+  `CountdownSettings` fields (the name `quiet` is taken by the quiet chime's level), the countdown card,
+  `countdown set`, translations, JS and PHP tests and the table in `docs/automation.md`. Then delete
+  `tools/hall/countdown.sh` (notebook chimes), which `take-ways.sh` no longer calls since 1.72.0, with its lines in
+  `README.md` and `tools/hall/README.md` and the docblocks that name it (`src/Countdown/Countdown.php`,
+  `BoardChimes.php`, `tests/Countdown/CountdownTest.php`).
+  ca. 15 Minuten
 - (proposal) **Three takes by default in every recording path (hall session, 2026-12-17).** The rule of at
   least three takes per setting lives in project memory only, and every hall set of 16. and 17.12. is a single
   take. Only `tools/hall/take-ways.sh` repeats (since 2026-12-17). One take per call: `measure`, `tune take` and
