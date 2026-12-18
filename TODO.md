@@ -110,8 +110,10 @@ gets the notice "Put the device back" (S6, 1.56.0), and the bridge switches no t
   more: its loss weights every bin alike, so 80 to 160 Hz outweigh 40 to 80 Hz three to one, and SKRAM normal at
   −2.2 ms and inverted at +2.3 ms scored within 0.1 dB of each other, although the measured pairs differ by 7 dB
   at 39 Hz (`subs-cand-i`, `-n`, `-h`); and between groups of different bands the full response puts the best
-  sub/top delay at +8.1, +0.9 and +1.65 ms at M1 to M3, while a 20 to 30 ms gate around the tops' arrival agrees
-  on +8.0 ms (`stack-wiz-aligned`). To do as well: segments that outlast the reverberation for sub bands (65536
+  sub/top delay at +8.1, +0.9 and +1.65 ms at M1 to M3; with a gate around the tops' arrival the mean over the
+  three mics is lowest at +8.15 ms (20 ms gate) and +7.95 ms (30 ms gate), while the gated minima per mic still
+  scatter (20 ms: +8.65, +7.80, +12.00 ms; 30 ms: +18.30, −7.45, +8.15 ms), and 8.0 ms was applied
+  (`stack-wiz-aligned`). To do as well: segments that outlast the reverberation for sub bands (65536
   samples), the loss weighted by 1/f so that each octave counts alike, and a gate around the direct arrival when
   `align` compares groups of different bands.
   ca. 2 Stunden 55 Minuten
