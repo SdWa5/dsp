@@ -33,6 +33,7 @@ final class StackReportCommandTest extends KernelTestCase
             self::assertSame(6, preg_match_all('~<path\b[^>]*stroke-width="2"~s', $chart));
         }
         self::assertStringContainsString('<table class="stack">', $html);
+        self::assertSame(substr_count($html, '<table class="stack">'), substr_count($html, '<colgroup><col style="width:15%">'));
         self::assertSame(self::CAPTION, html_entity_decode(strip_tags($this->caption($html)), ENT_QUOTES, 'UTF-8'));
     }
 

@@ -95,9 +95,9 @@ final readonly class StackPath
                     $bands[] = \sprintf(
                         '%s at %s Hz, %s dB, Q %s',
                         Labels::PEQ_TYPES[$type],
-                        Scale::indexToHz((int) $band['freq']),
+                        self::hz(Scale::indexToHz((int) $band['freq'])),
                         Scale::peqGainToDb((int) $band['gain']),
-                        Scale::indexToQ((int) $band['q']),
+                        \sprintf('%.2f', Scale::indexToQ((int) $band['q'])),
                     );
                 }
             }
@@ -149,7 +149,13 @@ final readonly class StackPath
 
         $label = Labels::SLOPES[$slope] ?? throw new \InvalidArgumentException('Unknown 8x8 filter slope '.$slope);
 
-        return 0 === $slope ? $label : $label.' at '.Scale::indexToHz((int) $filter['freq']).' Hz';
+        return 0 === $slope ? $label : $label.' at '.self::hz(Scale::indexToHz((int) $filter['freq'])).' Hz';
+    }
+
+    /** An 8x8 frequency to 0.1 Hz, as the runbook and the editor give it; the index grid is finer than any decimal. */
+    private static function hz(float $hz): string
+    {
+        return \sprintf('%.1f', $hz);
     }
 
     /** @param array<string, mixed> $channel */

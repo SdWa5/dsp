@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.75.1] - 2026-12-18
+
+### Fixed
+
+- Stack view: every path table shares one column grid, and 8x8 frequencies read to 0.1 Hz and Q to 0.01 instead of
+  the raw float.
+
 ### Changed
 
 - TODO.md: gated sub/top delays per mic, not only their mean.

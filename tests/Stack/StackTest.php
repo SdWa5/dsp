@@ -111,6 +111,23 @@ final class StackTest extends TestCase
         self::assertCount(2, array_filter($stack->muted(), static fn (string $label): bool => str_contains($label, 'Full-range')));
     }
 
+    /** Filter and EQ cells give 8x8 frequencies to 0.1 Hz and Q to 0.01, never the raw float. */
+    public function testSettingsText(): void
+    {
+        $device = Device::fromDump((string) file_get_contents(self::PRESET.'.bin'))->toArray();
+        $cells = [];
+        foreach (Stack::build($device, $this->dcx(), self::FEED, self::LABELS)->paths() as $path) {
+            foreach ($path->rows() as $row) {
+                array_push($cells, ...array_values($row));
+            }
+        }
+
+        self::assertContains('LK -24 at 185.1 Hz', $cells);
+        foreach ($cells as $cell) {
+            self::assertDoesNotMatchRegularExpression('/\d\.\d{2,} Hz|Q \d+\.\d{3,}/', $cell);
+        }
+    }
+
     /**
      * @param array<string, mixed>      $output
      * @param array<string, mixed>|null $values
