@@ -73,10 +73,10 @@ final class DelaysSection implements HallSection
         $panels = [
             ...array_map(fn (array $mic): array => $this->subArrivals($d, $mic), $mics),
             $this->pairLossPanel($pair),
-            $this->pairLevels($d, $names),
+            $this->pairLevels($d, $names, $takes->hires),
             $this->topArrivals($d, $mics),
             $this->topLossPanel($d, [...$names, 'mean']),
-            $this->stackLevels($d, $names),
+            $this->stackLevels($d, $names, $takes->hires),
         ];
 
         return [
@@ -196,16 +196,18 @@ final class DelaysSection implements HallSection
      *
      * @return array{title: string, svg: string, read: string, legend: list<array{color: string, label: string, kind: string}>}
      */
-    private function pairLevels(HallDelays $d, array $names): array
+    private function pairLevels(HallDelays $d, array $names, ?HallHires $hires): array
     {
         $colors = ['now' => SessionCharts::MARK, 'N' => self::N, 'H' => self::H, 'I' => self::PICK];
         $charts = $gains = [];
-        foreach ($names as $mic) {
+        $sets = ['now' => 'subs-both-wiz', 'I' => 'subs-cand-i', 'N' => 'subs-cand-n', 'H' => 'subs-cand-h'];
+        foreach ($names as $index => $mic) {
             $levels = $d->levels('pair', $mic);
             $gains[] = self::fixed(self::at($levels['I'], 40.0) - self::at($levels['now'], 40.0), 1);
             $lines = [];
             foreach ($colors as $key => $color) {
-                array_push($lines, ...HallCharts::lines($levels[$key], $color));
+                $curve = HallCharts::transferCurve($hires?->bands($sets[$key], $d->mics()[$index]['input']) ?? []);
+                array_push($lines, ...HallCharts::withDots([] === $curve ? $levels[$key] : $curve, $color, [] === $curve ? [] : $levels[$key]));
             }
             $charts[] = SessionCharts::frequencyPlot($lines, $mic.' dB', height: SessionCharts::SMALL_HEIGHT, fromHz: 25.0, toHz: 200.0);
         }
@@ -213,7 +215,7 @@ final class DelaysSection implements HallSection
         return [
             'title' => 'Sub pair: levels per candidate, measured',
             'svg' => SessionCharts::stack(...$charts),
-            'read' => \sprintf('Each line is a take set of the pair in that state (subs-both-wiz, subs-cand-i, -n, -h), third octaves 31.5–160 Hz, calibrated; faded where γ² is below 0.5. At 40 Hz I is %s dB above now at %s.', implode('/', $gains), implode('/', $names)),
+            'read' => \sprintf('Each line is a take set of the pair in that state (subs-both-wiz, subs-cand-i, -n, -h), third octaves 31.5–160 Hz, calibrated; faded where γ² is below 0.5. At 40 Hz I is %s dB above now at %s.', implode('/', $gains), implode('/', $names)).(null === $hires ? '' : ' '.HallHires::READING),
             'legend' => [
                 Sections::key(SessionCharts::MARK, 'now (before)'),
                 Sections::key(self::PICK, 'I: Flexy inverted, SKRAM 302 samples (set)'),
@@ -311,15 +313,16 @@ final class DelaysSection implements HallSection
      *
      * @return array{title: string, svg: string, read: string, legend: list<array{color: string, label: string, kind: string}>}
      */
-    private function stackLevels(HallDelays $d, array $names): array
+    private function stackLevels(HallDelays $d, array $names, ?HallHires $hires): array
     {
         $colors = ['before_full' => self::BEFORE, 'before_gated' => self::BEFORE_GATED, 'after_full' => self::AFTER, 'after_gated' => self::AFTER_GATED];
         $charts = [];
-        foreach ($names as $mic) {
+        foreach ($names as $index => $mic) {
             $levels = $d->levels('stack', $mic);
             $lines = [];
             foreach ($colors as $key => $color) {
-                array_push($lines, ...HallCharts::lines($levels[$key], $color));
+                $curve = 'after_full' === $key ? HallCharts::transferCurve($hires?->bands('stack-wiz-aligned', $d->mics()[$index]['input']) ?? []) : [];
+                array_push($lines, ...HallCharts::withDots([] === $curve ? $levels[$key] : $curve, $color, [] === $curve ? [] : $levels[$key]));
             }
             $charts[] = SessionCharts::frequencyPlot($lines, $mic.' dB', height: SessionCharts::SMALL_HEIGHT, fromHz: 80.0, toHz: 800.0);
         }
@@ -327,7 +330,7 @@ final class DelaysSection implements HallSection
         return [
             'title' => 'Stack: levels before and after the tops delay',
             'svg' => SessionCharts::stack(...$charts),
-            'read' => 'Third octaves 100–630 Hz, calibrated. Before: subs (state I) + tops at 0 ms, computed from the measured parts. After: the stack measured as set (stack-wiz-aligned). Full response and 20 ms gate (direct sound; 1 / 20 ms = 50 Hz, so below ca. 200 Hz the gated line is smoother than a third octave). Faded where the measured stack\'s γ² is below 0.5.',
+            'read' => 'Third octaves 100–630 Hz, calibrated. Before: subs (state I) + tops at 0 ms, computed from the measured parts. After: the stack measured as set (stack-wiz-aligned). Full response and 20 ms gate (direct sound; 1 / 20 ms = 50 Hz, so below ca. 200 Hz the gated line is smoother than a third octave). Faded where the measured stack\'s γ² is below 0.5.'.(null === $hires ? '' : ' For the measured full response, '.lcfirst(HallHires::READING)),
             'legend' => [
                 Sections::key(self::BEFORE, 'before, full (computed)'),
                 Sections::key(self::BEFORE_GATED, 'before, 20 ms gate (computed)'),

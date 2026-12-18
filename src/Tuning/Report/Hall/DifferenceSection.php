@@ -72,8 +72,8 @@ final class DifferenceSection implements HallSection
         $section = Sections::section(
             $this->id,
             $this->title,
-            trim($this->about.' One panel per mic, one line per pair: the first take minus the second, drawn only in the third-octave bands where both are coherent'.(null === $this->range ? '' : \sprintf(', with the zoom of %s to %s below', HallCharts::hz($this->range[0]), HallCharts::hz($this->range[1]))).'.'),
-            \sprintf('Both takes measured with --reference=6 on the same spot and mics, so their difference cancels the room and the mics. Bands below γ² %.1f in either take are left out; the result averages the drawn bands.', HallTakes::COHERENT),
+            trim($this->about.' One panel per mic, one line per pair: the first take minus the second'.(null === $this->range ? '' : \sprintf(', with the zoom of %s to %s below', HallCharts::hz($this->range[0]), HallCharts::hz($this->range[1]))).'.'.(null === $takes->hires ? '' : ' Lines subtract the variable-smoothed Welch transfers from the WAVs and fade below γ² 0.5. Dots subtract the original third-octave transfer bands where available. Source: tools/hall/hires.py.')),
+            \sprintf('Both takes measured with --reference=6 on the same spot and mics, so their difference cancels the room and the mics. Bands below γ² %.1f in either take are left out of the mean.%s', HallTakes::COHERENT, null === $takes->hires ? '' : ' Welch uses the reference loopback directly and needs no peak from the original lag search.'),
         );
         $pairs = ($this->pairs)($takes);
         if ([] === $pairs) {
@@ -86,9 +86,15 @@ final class DifferenceSection implements HallSection
             $legend[] = Sections::key($color, $label);
             $means = [];
             foreach (HallTakes::MICS as $input => $mic) {
-                $curve = HallCharts::difference($takes->transfer($a, $input)['bands'] ?? [], $takes->transfer($b, $input)['bands'] ?? []);
-                $series[$input][] = ['curve' => $curve, 'color' => $color];
-                $means[$mic] = HallCharts::coherentMean($curve);
+                $original = HallCharts::difference($takes->transfer($a, $input)['bands'] ?? [], $takes->transfer($b, $input)['bands'] ?? []);
+                $hires = HallCharts::difference($takes->hires?->bands($a, $input) ?? [], $takes->hires?->bands($b, $input) ?? [], precision: 3);
+                $series[$input][] = [
+                    'curve' => [] === $hires ? $original : $hires,
+                    'dots' => [] === $hires ? [] : $original,
+                    'color' => $color,
+                    'coherentOnly' => [] === $hires,
+                ];
+                $means[$mic] = HallCharts::coherentMean([] === $hires ? $original : $hires);
             }
             $results[] = $label.' '.HallCharts::perMic($means);
         }

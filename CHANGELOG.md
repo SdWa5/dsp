@@ -7,9 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.77.0] - 2026-12-18
+
 ### Added
 
 - Hall WAV analysis with 1/24-octave transfers, a third-octave comparison fixture, and a synthetic self-check.
+- Hall sessions and Overview: variable fractional-octave lines with third-octave dots for measured transfers.
+- Hall sessions: Resolution check table with the residual, peak band, and fit offset per set and mic.
+
+### Fixed
+
+- Box against box: show the F2 curves using the WAV reference transfer even when the original lag search fails.
 
 ## [1.76.0] - 2026-12-18
 

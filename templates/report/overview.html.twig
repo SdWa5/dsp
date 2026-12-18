@@ -30,7 +30,7 @@
       </ul>
       {% endif %}
       {{ step.chart.svg|raw }}
-      <figcaption>{{ step.chart.read }}</figcaption>
+      <figcaption>{{ step.chart.read|e|replace({'tools/hall/hires.py': '<a href="../tools/hall/hires.py">tools/hall/hires.py</a>'})|raw }}</figcaption>
     </figure>
     <p class="more"><a href="{{ step.chart.href }}">Full chart: {{ step.chart.link }}</a></p>
 {% endif %}

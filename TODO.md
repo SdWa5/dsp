@@ -117,6 +117,10 @@ gets the notice "Put the device back" (S6, 1.56.0), and the bridge switches no t
   samples), the loss weighted by 1/f so that each octave counts alike, and a gate around the direct arrival when
   `align` compares groups of different bands.
   ca. 2 Stunden 55 Minuten
+- (proposal) **Check coherence of shorter Welch windows before changing the hall transfer estimator.**
+  In `tops-again` from 2–8 kHz, the 65,536-sample estimate reached γ² ≥ 0.5 in 61 of 144 bins over the three
+  mics. The 4,096-sample estimate reached 0 bins without delay compensation and 50 bins with it. Compare
+  window lengths with sample alignment on more takes before changing the estimator used for the hall plots.
 - (proposal) **Three wizard gaps for a stack whose tops sit behind the DCX2496 (hall review, 2026-12-18).** (1)
   `Equalise::passband()` reads only the 8x8 filters, and the tops (out5, out6) have none there, since their 184 Hz
   high-pass sits in the DCX, so `eq tops` and `level` with the tops count from the coherent start (71 Hz in the hall,

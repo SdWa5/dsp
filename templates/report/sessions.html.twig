@@ -39,6 +39,9 @@
     {% if section.result %}
     <p class="result">{{ section.result }}</p>
     {% endif %}
+{% if section.id == 'resolution-check' and section.table is defined %}
+    <p class="note">{{ section.read|e|replace({'tools/hall/hires.py': '<a href="../tools/hall/hires.py">tools/hall/hires.py</a>'})|raw }}</p>
+{% endif %}
 {% if section.table is defined %}
     <table class="stack">
       <thead><tr>{% for head in section.table.head %}<th>{{ head }}</th>{% endfor %}</tr></thead>
@@ -65,10 +68,10 @@
 {% endif %}
       {{ panel.svg|raw }}
 {% if panel.read is defined %}
-      <p class="note">{{ panel.read }}</p>
+      <p class="note">{{ panel.read|e|replace({'tools/hall/hires.py': '<a href="../tools/hall/hires.py">tools/hall/hires.py</a>'})|raw }}</p>
 {% endif %}
       {% endfor %}
-      <figcaption>{{ section.read }}</figcaption>
+      <figcaption>{{ section.read|e|replace({'tools/hall/hires.py': '<a href="../tools/hall/hires.py">tools/hall/hires.py</a>'})|raw }}</figcaption>
     </figure>
     {% endif %}
     {% if section.note %}
