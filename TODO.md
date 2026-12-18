@@ -86,7 +86,8 @@ gets the notice "Put the device back" (S6, 1.56.0), and the bridge switches no t
   the DJ mixer connected, then muted, watch `sdwa5-dsp:meters` and record the outputs, then repeat with the DCX
   alone. A pop can destroy a compression driver, so the cause is found or ruled out before the event.
   ca. 25 Minuten
-- (proposal) **The lag search of `measure` and the wizard can miss on sub takes (hall session, 2026-12-16).** The
+- (proposal) **The wizard's transfers and align loss fail on sub takes in a reverberant hall (hall sessions,
+  2026-12-16 and 2026-12-18).** The
   first pass of `TransferFunction::analyse()` (`src/Measurement/TransferFunction.php:81-84`) finds the lag in a
   SCOT-weighted cross spectrum of two segments (`LAG_SEGMENTS`), so every bin counts alike, and the bins above a
   sub's band, which hold only noise, can outweigh it (inferred from the code; the fixture test below is the check).
@@ -102,8 +103,18 @@ gets the notice "Put the device back" (S6, 1.56.0), and the bridge switches no t
   check. Also measured 2026-12-18 (wizard session `20261218-080030`, `wizard/`): `align flexy skram --from=40
   --to=160 --runs=5` refused in run 1 because M2 at 10 m read SKRAM inverted and M1 not, while `check` had called
   SKRAM "dead" at M2 and its sub coherence there stays at 0.6 to 0.84; a mic should vote on polarity only from
-  bins with γ² ≥ 0.9 in both groups, else count as "no solution" (warning) as the docs describe.
-  ca. 25 Minuten
+  bins with γ² ≥ 0.9 in both groups, else count as "no solution" (warning) as the docs describe. Measured later
+  that day with segments of 65536 samples (`skram-both-wiz`, `flexy-both-wiz`, `subs-both-wiz`): γ² from 40 to
+  160 Hz is 0.94 to 0.96 at M2 and 0.98 to 0.99 at M1 and M3, so the low coherence comes from the 16384-sample
+  segments of `TransferFunction` (`SIZE`, 0.34 s), which the hall's reverberation outlasts. `Align` adds two
+  more: its loss weights every bin alike, so 80 to 160 Hz outweigh 40 to 80 Hz three to one, and SKRAM normal at
+  −2.2 ms and inverted at +2.3 ms scored within 0.1 dB of each other, although the measured pairs differ by 7 dB
+  at 39 Hz (`subs-cand-i`, `-n`, `-h`); and between groups of different bands the full response puts the best
+  sub/top delay at +8.1, +0.9 and +1.65 ms at M1 to M3, while a 20 to 30 ms gate around the tops' arrival agrees
+  on +8.0 ms (`stack-wiz-aligned`). To do as well: segments that outlast the reverberation for sub bands (65536
+  samples), the loss weighted by 1/f so that each octave counts alike, and a gate around the direct arrival when
+  `align` compares groups of different bands.
+  ca. 2 Stunden 55 Minuten
 - **Hall measurement of a stack and of every box alone, with three mics (owner, 2026-12-14).** The stack is 2
   SKRAM, 2 Flexy and 3 Tecnare: the two factory boxes and the self-build, whose provisional DR7 mid driver
   (inventur B-90) is replaced by a PRV D4400Ti-Nd (owner, 2026-12-16). Takes with `measure --channels=1,2,3,6
