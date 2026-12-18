@@ -70,6 +70,7 @@ sudo -u sdwa5-dsp php bin/sdwa5-dsp info -t usb
 
 sudo install -m 644 deploy/vim3/sdwa5-dsp-bridge.service /etc/systemd/system/
 sudo install -m 644 deploy/vim3/php-fpm-sdwa5-dsp.conf /etc/php/8.4/fpm/pool.d/sdwa5-dsp.conf
+sudo install -m 644 deploy/vim3/php-cli-sdwa5-dsp.ini /etc/php/8.4/cli/conf.d/90-sdwa5-dsp.ini   # JIT, see Compute
 sudo install -d /etc/systemd/system/php8.4-fpm.service.d
 sudo rm -f /etc/systemd/system/php8.4-fpm.service.d/sdwa5-dsp-audio.conf   # older drop-in, ALSA only
 sudo install -m 644 deploy/vim3/php8.4-fpm-sdwa5-dsp-devices.conf /etc/systemd/system/php8.4-fpm.service.d/sdwa5-dsp-devices.conf
@@ -140,50 +141,100 @@ The login banner shows the state of the bridge and the web server and every edit
 ### Realtime analyzer load
 
 The analyzer is built so that full quality needs no trade-off on the board. `arecord` runs at normal priority. One
-worker (`sdwa5-dsp:analyzer-worker`, `nice 10`) computes one frame per update interval, whatever the number of
-browsers; a poll only reads `var/analyzer/frame.json`, so PHP-FPM does no FFT. A frame carries banded sums only,
-and the browser averages and draws on canvas.
+worker (`sdwa5-dsp:analyzer-worker`, `nice 10`, pinned to the CPUs of `SDWA5_DSP_WORKER_CPUS`) computes one frame per
+update interval, whatever the number of browsers; a poll only reads `var/analyzer/frame.json`, so PHP-FPM does no
+FFT. A frame carries banded sums only, and the browser averages and draws on canvas. Each further mic adds one FFT
+of the frame size, and once Find delay gave the mics different delays one more for its own reference window. The
+delay search (three FFTs of 32768) runs on every fourth frame, one mic at a time.
 
-| FFT size | x86 desktop in ddev (2026-12-10) | VIM3 A311D, estimate at 5× | Share of one core at 2 frames/s on the VIM3 |
-|---|---|---|---|
-| 8192 | 5.4 ms | ca. 30 ms | ca. 6 % |
-| 32768 | 23.4 ms | ca. 120 ms | ca. 24 % |
-| 65536 | 54.8 ms | ca. 275 ms | ca. 55 % |
+Share of one Cortex-A73 core at the default interval of 0.5 s, from the measured times in [Compute](#compute), the
+delay search spread over its four frames:
 
-The delay search (`DelaySearch`, three FFTs of 32768 on every fourth frame) took 39.2 ms on the x86 desktop in
-ddev (2026-12-10), ca. 200 ms on the VIM3 at 5×, ca. 10 % of one core at 2 frames/s, whatever the FFT size.
+| FFT size, mics | Without JIT | With JIT |
+|---|---|---|
+| 8192, 1 mic + reference | ca. 30 % (72 ms per frame measured live on 2026-12-17) | ca. 15 % |
+| 32768, 1 mic + reference | ca. 61 % | ca. 30 % |
+| 65536, 1 mic + reference | more than one core, a frame every ca. 0.6 s | ca. 60 % |
+| 65536, 3 mics + reference | a frame every ca. 1.1 s | one core, a frame every ca. 0.56 s |
 
-Each further mic adds one FFT of the frame size, and once Find delay gave the mics different delays one more for
-its own reference window; the delay search stays one mic per fourth frame. Measured on the x86 desktop in ddev
-(2026-12-18, mean of 12 frames, JIT on, without the search frames; VIM3 at 5×, at 2 frames/s):
+The worker never uses more than one core; when a frame takes longer than the interval, frames come less often and
+the status line of the Analyzer tab shows the measured `compute_ms` of every frame. A frame with three mics is
+ca. 13 to 16 kB of JSON at 1/12 octave against ca. 5 to 6 kB for one, so at 2 polls/s a client takes ca. 32 kB/s
+of the crew wifi.
 
-| FFT size | 1 mic + reference | 3 mics, one delay | 3 mics, own delays | 3 mics, own delays, VIM3 estimate |
-|---|---|---|---|---|
-| 8192 | 3.6 ms | 7.5 ms | 11.2 ms | ca. 56 ms, ca. 11 % of one core |
-| 32768 | 15.3 ms | 31.6 ms | 48.2 ms | ca. 240 ms, ca. 48 % |
-| 65536 | 36.0 ms | 72.3 ms | 107.7 ms | ca. 540 ms, more than the 0.5 s interval |
-
-At 65536 with three mics the worker then runs slower than the interval and uses one core; frames come every
-ca. 0.55 s instead of 0.5 s. A frame with three mics is ca. 13 to 16 kB of JSON at 1/12 octave against ca. 5 to 6 kB
-for one, so at 2 polls/s a client takes ca. 32 kB/s of the crew wifi.
-
-The VIM3 column is an estimate until the manual test below measures it; the board has six cores. The status line
-of the Analyzer tab shows the measured `compute_ms` of every frame. A 1/12-octave frame of one mic is under 8 kB of JSON
-(test-checked), so at 2 polls/s a client takes under 16 kB/s of the crew wifi.
-
-There is no Fast or Quality setting. It is added only if the measurement shows lag, xruns or a busy bridge at
-full quality.
+There is no Fast or Quality setting. It is added only if the test below shows lag, xruns or a busy bridge at full
+quality.
 
 Measure on the board with the analyzer at FFT 65536, interval 0.5 s, mic and reference on, two browsers open:
 
 ```bash
 ssh khadas@sdwa5-dsp.local 'top -b -d 1 -n 10 | grep -E "php|arecord|sdwa5"'
-ssh khadas@sdwa5-dsp.local 'ps -o pid,ni,rss,pcpu,args -C php,arecord'
+ssh khadas@sdwa5-dsp.local 'ps -o pid,ni,psr,rss,pcpu,args -C php,arecord'
 ssh khadas@sdwa5-dsp.local 'cat /proc/asound/card*/pcm0c/sub0/status; journalctl -u sdwa5-dsp-bridge --since "-5 min" | grep -ci -E "timeout|xrun"'
+ssh khadas@sdwa5-dsp.local 'cat /sys/class/thermal/thermal_zone0/temp; dmesg | grep -ci -E "xrun|overrun"'
 ```
 
-Pass: worker below 60 % of one core, `ni` 10, RSS below 100 MB, no xrun or overrun from arecord, no bridge
-timeouts, meters in the editor still about three per second.
+Pass: worker at most one core (60 % at 65536 with one mic and the JIT), `ni` 10, `psr` 2 to 4 with
+`SDWA5_DSP_WORKER_CPUS=2-4`, RSS below 100 MB, no xrun or overrun from arecord and no new one in `dmesg`, no bridge
+timeouts, the SoC below 60 °C (in millidegrees), meters in the editor still about three per second, and the
+frames' `seq` in the Analyzer tab advancing about once per interval.
+
+## Compute
+
+The A311D has four Cortex-A73 cores at 2.2 GHz (CPUs 2 to 5) and two Cortex-A53 at 1.8 GHz (CPUs 0 and 1), governor
+`performance`. PHP computes every FFT; the Mali GPU and the NPU stay unused. Two settings make the board use its
+big cores fully while CPU 5 and the A53s stay free for the bridge, `arecord`, PHP-FPM and Caddy:
+
+```bash
+cd /srv/sdwa5-dsp
+# The JIT for the CLI: the analyzer worker, measure, autoeq and bench switch it on (App\Measurement\Jit)
+sudo install -m 644 deploy/vim3/php-cli-sdwa5-dsp.ini /etc/php/8.4/cli/conf.d/90-sdwa5-dsp.ini
+# The worker on CPUs 2 to 4: add SDWA5_DSP_WORKER_CPUS=2-4 to .env.local, then
+sudo -u sdwa5-dsp composer dump-env prod
+```
+
+Both take effect with the next start of the analyzer; nothing needs a restart. To go back, delete
+`/etc/php/8.4/cli/conf.d/90-sdwa5-dsp.ini` or empty `SDWA5_DSP_WORKER_CPUS` and dump the environment again.
+
+The tuning wizard and the Auto EQ page analyse their recordings inside PHP-FPM, which keeps the JIT off. The
+optional `deploy/vim3/php-fpm-sdwa5-dsp-jit.ini` switches it on there:
+
+```bash
+sudo install -m 644 deploy/vim3/php-fpm-sdwa5-dsp-jit.ini /etc/php/8.4/fpm/conf.d/90-sdwa5-dsp-jit.ini
+sudo systemctl restart php8.4-fpm   # open editor tabs reconnect; delete the file and restart to go back
+```
+
+Measured on 2026-12-18 with `tools/bench-compute.php` on synthetic signals (WAV parse on a copy of a tuning shot), in
+ms, mean ± SD of 3 runs after one warm-up, the board idle, each run pinned to one CPU under `nice 19`. The notebook is
+an i9-13900HX in ddev, 8 to 9 times as fast as the board.
+
+| Workload | A73, no JIT | A73, JIT | A53, JIT | Notebook, JIT |
+|---|---|---|---|---|
+| FFT power, 65536 points | 225.8 ± 1.6 | 105.8 ± 0.6 | 377.3 ± 0.2 | 11.3 ± 0.1 |
+| Analyzer frame, 32768, 1 mic + reference | 227.2 ± 1.3 | 112.7 ± 0.4 | 395.5 ± 1.6 | 13.3 ± 0.8 |
+| Analyzer frame, 65536, 1 mic + reference | 513.9 ± 1.9 | 262.8 ± 0.5 | 874.3 ± 2.5 | 29.6 ± 0.3 |
+| Analyzer frame, 65536, 3 mics + reference | 1019.6 ± 0.4 | 515.6 ± 0.3 | 1749.7 ± 2.0 | 59.9 ± 0.3 |
+| Delay search | 319.1 ± 1.8 | 158.2 ± 1.4 | 551.9 ± 0.3 | 17.1 ± 0.2 |
+| Transfer function of a 6 s shot | 2666.6 ± 12.0 | 1353.0 ± 10.1 | | 157.8 ± 0.2 |
+| WAV parse, one channel of a 6 s, 6-channel shot | | 157.6 ± 0.1 | | 21.9 ± 0.5 |
+
+- **JIT on ARM64.** PHP 8.4.28 halves every workload, and its results equal the interpreter's: a checksum of each
+  result, every float rounded to 9 digits, is the same with and without the JIT, switched on at runtime or from the
+  start, and on the notebook.
+- **Cost.** The CLI opcache makes every CLI start ca. 0.1 s slower (`bin/sdwa5-dsp dump --help` 180 → 287 ms,
+  5 runs each) and adds 4.5 MB of RSS per process.
+- **Cores.** On an idle board the scheduler puts a niced worker on an A73 by itself (CPU 5 observed), but the A53s
+  are 3.3 times slower with the JIT, slower than an A73 without it, so the worker is pinned.
+- **Load.** Three frame workloads in parallel on CPUs 2 to 4 for 55 s took 284 ms each instead of 263 (shared L2
+  cache); the SoC rose from 34 to 49 °C (first trip point 60 °C) at a steady 2.208 GHz, and PHP-FPM answered
+  `/api/measuring` without login in 29.8 ± 3.7 ms instead of 13.8 ± 1.4 ms.
+- **FFTW through FFI** (prototype, not in the app): the power spectrum of 65536 points in 16 ms instead of 104 ms
+  with the JIT, of which 2.1 ms for FFTW itself and the rest for copying between PHP arrays and C memory; results
+  equal within 3e-13. `ffi.enable=preload` allows it in the CLI only.
+- **Notebook.** Analysing a 6 s shot (transfer function plus two parsed channels) takes the board ca. 1.7 s with the
+  JIT and the notebook ca. 0.2 s, plus 0.43 s to copy its 6.9 MB WAV over the 1 Gbit/s cable, so offloading saves
+  ca. 1 s of a shot's 8 s with settle. That does not justify a second analysis path with a fallback; the board
+  analyses alone, and offline work such as re-analysing an archive already runs on the notebook.
 
 ## Login
 

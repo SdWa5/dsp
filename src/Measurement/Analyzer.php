@@ -53,10 +53,12 @@ class Analyzer
     private ?array $search = null;
 
     /**
-     * @param string|null $console bin/console that runs the worker, null to compute nothing in the background (tests)
-     * @param string|null $socket  the bridge socket, whose directory holds the measurement locks; null probes none
+     * @param string|null $console    bin/console that runs the worker, null to compute nothing in the background (tests)
+     * @param string|null $socket     the bridge socket, whose directory holds the measurement locks; null probes none
+     * @param string|null $workerCpus CPU list for taskset -c that the worker is pinned to, e.g. 2-4 for three of the
+     *                                VIM3's big cores (docs/vim3.md); null or empty leaves it to the scheduler
      */
-    public function __construct(private readonly string $directory, private readonly ?string $console = null, private readonly ?string $socket = null)
+    public function __construct(private readonly string $directory, private readonly ?string $console = null, private readonly ?string $socket = null, private readonly ?string $workerCpus = null)
     {
     }
 
@@ -566,11 +568,25 @@ class Analyzer
         }
         $php = (new PhpExecutableFinder())->find(false);
         // php-fpm is no CLI; the finder falls back to the php on the PATH
-        $worker = false === $php ? null : self::detach(['nice', '-n', (string) self::NICE, $php, $this->console, 'sdwa5-dsp:analyzer-worker']);
+        $worker = false === $php ? null : self::detach(self::workerCommand($php, $this->console, $this->workerCpus));
         $state = $this->state();
         if (null !== $state) {
             self::write($this->path('state.json'), ['worker' => $worker] + $state);
         }
+    }
+
+    /**
+     * The worker's command line: niced, and pinned with taskset to $cpus when that is a CPU list such as 2-4 or
+     * 2,3,5. Anything else pins nothing, so a wrong setting slows the worker at worst but never stops it.
+     *
+     * @return non-empty-list<string>
+     */
+    public static function workerCommand(string $php, string $console, ?string $cpus): array
+    {
+        $command = ['nice', '-n', (string) self::NICE, $php, $console, 'sdwa5-dsp:analyzer-worker'];
+        $cpus = trim((string) $cpus);
+
+        return 1 === preg_match('/^\d+(-\d+)?(,\d+(-\d+)?)*$/', $cpus) ? ['taskset', '-c', $cpus, ...$command] : $command;
     }
 
     /**
