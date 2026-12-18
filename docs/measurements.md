@@ -874,6 +874,15 @@ taped floor spot with three mics lying on the floor, the stack on a spot of its 
 the setup order, the outputs of the MARK cabling and the readings still to take. It shows the targets; the
 readings go into the session log beside the takes.
 
+[Hall sessions](hall-sessions.html#delays) shows under Delays what was set on 2026-12-18 and why: the 8x8 delays
+and polarities before and after, the sub arrivals per mic before and after (40–160 Hz impulse responses of SKRAM and
+Flexy), the sub pair's sum loss over the SKRAM delay with the candidates I, N and H, their measured levels, the
+envelopes of subs and tops at the crossover before and after the 8.0 ms tops delay, the sub/top sum loss over the
+tops delay (20 ms gate, 30 ms gate, full response) and the stack levels before and after. Each chart says which
+curves are measured sets and which are computed from them. `tools/hall/delays.py` computes it from the takes into
+`tests/fixtures/hall-2026-12-16/delays-2026-12-18.json`; after new takes run it and the `session-report` line of the
+README (`tools/hall/README.md` lists the scripts behind each number).
+
 ## Take context
 
 Every `tune take` stores `<take>.context.json` beside the take: a snapshot before and after it (CPU package

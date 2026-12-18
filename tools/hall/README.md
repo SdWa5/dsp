@@ -18,9 +18,22 @@ docstring holds its full usage, options and environment.
 | `box_phase.py <box-a.wav> <box-b.wav>` | Phase of one box against another: delay difference and polarity per mic |
 | `sum_check.py <take dir> <whole set> <part set>...` | Whether the group takes add up to the whole-stack take: complex sum per third-octave band and mic, 1.4 s windows, PASS within 1 dB |
 | `ceiling_reflection.py` | Ceiling reflection at F1 for the hall rig page, flat against the hall's pitched ceiling |
+| `alignment.py` | Not a script: the shared maths of the delay scripts below (set transfers, third octaves, calibration, LR24 and PEQ models, gate, sum loss) |
+| `pair_align.py <take dir> <set A> <set B> <set A+B> [from] [to]` | Two sub groups alone and together: per band levels and phase, sum loss as set, best extra delay of A per polarity |
+| `pair_candidates.py <take dir>` | Sub pair candidates N, I, H computed from `skram-both-wiz` and `flexy-both-wiz`, per band |
+| `pair_verify.py <take dir>` | The measured candidate sets `subs-cand-{i,n,h}` against their prediction from the parts |
+| `group_response.py <take dir> <set> <from> <to> [ref from] [ref to]` | Calibrated third-octave response of one set per mic, relative to a reference range |
+| `sub_top.py <take dir>` | Tops cut against its model, sub/top levels, best tops delay and polarity at the crossover (full response) |
+| `sub_top_gated.py <take dir>` | The same alignment on gated responses (15, 20, 30 ms): the direct sound only |
+| `sub_top_bands.py <take dir> <delay ms>` | Third-octave levels of subs + tops at tops delay 0 and the given delay, full and 15 ms gate |
+| `sub_top_robust.py <take dir> <delay ms>...` | Sub/top sum loss at chosen tops delays per mic, gated and full |
+| `stack_verify.py <take dir>` | The measured `stack-wiz-aligned` against subs + tops delayed 8.0 ms from the parts |
+| `delays.py <take dir> [out.json]` | The JSON of the Delays section of the hall page, default `tests/fixtures/hall-2026-12-16/delays-2026-12-18.json` |
 
 The Python scripts run with `python3 -I tools/hall/<script>.py …` and need NumPy and SciPy (not
-`ceiling_reflection.py`).
+`ceiling_reflection.py`). The delay scripts read the sets of 2026-12-18 by name (`skram-both-wiz`, `flexy-both-wiz`,
+`subs-both-wiz`, `subs-cand-{i,n,h}`, `tops-again`, `tops-eq-wiz`, `stack-wiz-aligned`) and import `alignment.py` from
+their own folder.
 
 A box, then the stack, with the mic calibration files once `sdwa5-dsp:mic-match` has written them on the board (log
 in `/tmp/<name>.log` on the board):

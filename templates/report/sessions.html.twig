@@ -28,6 +28,15 @@
     {% if section.result %}
     <p class="result">{{ section.result }}</p>
     {% endif %}
+{% if section.table is defined %}
+    <table class="stack">
+      <thead><tr>{% for head in section.table.head %}<th>{{ head }}</th>{% endfor %}</tr></thead>
+      <tbody>
+        {% for row in section.table.rows %}<tr>{% for cell in row %}<td data-l="{{ section.table.head[loop.index0] }}">{{ cell }}</td>{% endfor %}</tr>
+        {% endfor %}
+      </tbody>
+    </table>
+{% endif %}
     {% if section.svg or section.panels is defined %}
     <figure>
       {% if section.legend %}
@@ -38,7 +47,15 @@
       {{ section.svg|raw }}
       {% for panel in section.panels|default([]) %}
       <h3>{{ panel.title }}</h3>
+{% if panel.legend is defined %}
+      <ul class="legend">
+        {% for key in panel.legend %}<li><span class="sw {{ key.kind }}" style="--c:{{ key.color }}"></span>{{ key.label }}</li>{% endfor %}
+      </ul>
+{% endif %}
       {{ panel.svg|raw }}
+{% if panel.read is defined %}
+      <p class="note">{{ panel.read }}</p>
+{% endif %}
       {% endfor %}
       <figcaption>{{ section.read }}</figcaption>
     </figure>

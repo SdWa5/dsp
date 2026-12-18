@@ -1939,6 +1939,14 @@ stay still; within the zone, closer to the boxes gives the weak headset mic more
 taped floor spot with three mics lying on the floor, the stack on a spot of its own with the mics on stands,
 the setup order, the outputs of the MARK cabling and the readings still to take. It shows the targets; the
 readings go into the session log beside the takes.</p>
+<p><a href="hall-sessions.html#delays">Hall sessions</a> shows under Delays what was set on 2026-12-18 and why: the 8x8 delays
+and polarities before and after, the sub arrivals per mic before and after (40–160 Hz impulse responses of SKRAM and
+Flexy), the sub pair's sum loss over the SKRAM delay with the candidates I, N and H, their measured levels, the
+envelopes of subs and tops at the crossover before and after the 8.0 ms tops delay, the sub/top sum loss over the
+tops delay (20 ms gate, 30 ms gate, full response) and the stack levels before and after. Each chart says which
+curves are measured sets and which are computed from them. <code>tools/hall/delays.py</code> computes it from the takes into
+<code>tests/fixtures/hall-2026-12-16/delays-2026-12-18.json</code>; after new takes run it and the <code>session-report</code> line of the
+README (<code>tools/hall/README.md</code> lists the scripts behind each number).</p>
 <h2 id="take-context">Take context</h2>
 <p>Every <code>tune take</code> stores <code>&lt;take&gt;.context.json</code> beside the take: a snapshot before and after it (CPU package
 temperature from <code>coretemp</code>, 1-minute load), the ALSA mixer as <code>alsactl store</code> writes it, and what the flags give

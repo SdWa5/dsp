@@ -7,11 +7,26 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.74.0] - 2026-12-18
+
 ### Added
 
 - `docs/measurements.md`: the Tecnare delay comparison at three mic positions, the share of the band
   that lost level and the final DCX2496 readback of 2026-11-28.
 - The optional DCX dump test checks the final frame pair, routing, mutes, polarity, EQ switches and delays.
+- Hall sessions: section Delays from `delays-*.json` beside the takes (`HallDelays`, `DelaysSection`): the 8x8 delays
+  and polarities before and after as a table, the sub arrivals per mic before and after, the sub pair's sum loss over
+  the SKRAM delay with the candidates I, N and H, their measured levels, the subs' and tops' envelopes before and after
+  the tops delay, the sub/top sum loss over the tops delay (20 ms gate, 30 ms gate, full response) and the stack
+  levels before and after; each chart with its legend and reading.
+- `tools/hall/delays.py` writes that JSON from the takes of 2026-12-18
+  (`tests/fixtures/hall-2026-12-16/delays-2026-12-18.json`).
+- `tools/hall/alignment.py` and the delay scripts `pair_align.py`, `pair_candidates.py`, `pair_verify.py`,
+  `group_response.py`, `sub_top.py`, `sub_top_gated.py`, `sub_top_bands.py`, `sub_top_robust.py`, `stack_verify.py`.
+- `SessionCharts::linearPlot()` for charts over time or delay; the sessions template draws an optional section table
+  and a legend and reading per panel.
+- Hall fixtures: the take sets of 2026-12-17/18 (`*-floor`, `*-again`, `match`, `*-wiz`, `subs-*`, `stack-*`,
+  `tops-*`) and the take log up to 10:52; `subs` in the README's fixture pattern.
 - `tools/deploy-vim3.sh`: builds `main` with its vendor folders on the laptop and deploys it to the board, with a
   busy guard, a backup in `/var/backups` and the 8x8, the DCX2496 and the login page checked afterwards.
 - `files/presets/2026-12-18-hall-tuned.bin` and `.dcx.json`: the show base for the event, stored after the hall
