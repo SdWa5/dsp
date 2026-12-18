@@ -256,6 +256,36 @@ editor:
         verify: Erneut messen
         back_to_proposal: Zurück zum Vorschlag
         edit_hint: "Vor dem Anwenden lässt sich jeder Wert in der Spalte „Bis“ ändern; die Kurve zeigt dann die neue Vorhersage."
+    countdown:
+        title: Countdown vor Aufnahmen
+        lead: Vorlaufzeit
+        gaps: Gong-Muster (s)
+        gaps_tip: "Sekunden zwischen den Gongs, rückwärts gezählt bis zum Start der Aufnahme, zum Beispiel 15,8,4,2,1."
+        via: Gongs über
+        via_pa: PA (Testton des 8x8)
+        via_board: Ausgang des Boards
+        via_none: Keine Gongs, nur Overlay
+        loud: Lauter Gong
+        quiet: Leiser Gong
+        outputs: PA-Ausgänge
+        outputs_tip: "8x8-Ausgänge für den PA-Gong, zum Beispiel out1,out2. Leer spielt auf jedem gerouteten und nicht stummgeschalteten Ausgang."
+        trim: PA-Trim (Schätzwert)
+        sine: PA-Ton (Schätzwert)
+        playback: Ausgabegerät des Boards
+        playback_tip: "ALSA-Gerät des eigenen Ausgangs des Boards, für seine Gongs und die Sprachansage, zum Beispiel default."
+        speech: Restsekunden ansagen
+        speech_missing: "Die Sprachansage braucht espeak-ng oder spd-say auf dem Board."
+        end: Zwei Gongs nach der Aufnahme
+        visual: Countdown auf jeder Editor-Seite zeigen
+        size: Größe des Overlays
+        size_normal: Normal
+        size_huge: Riesig (ganzer Bildschirm)
+        vibrate: Handys in den letzten Sekunden vibrieren lassen
+        note: "Eine Vorlaufzeit von 0 schaltet den Countdown aus, Ton und Overlay. Der PA-Trim von -30 dB und der Ton von 1 kHz sind erste Schätzwerte und werden nach dem ersten Anhören eingestellt. Die Gongs spielen nie während einer Aufnahme und lassen den 8x8 so, wie sie ihn vorgefunden haben. Konsolenoptionen wie --lead überschreiben diese Einstellungen für einen Aufruf."
+        save: Speichern
+        test: Testen
+        cancel: Abbrechen
+        cancel_tip: "Stoppt den Countdown, bevor die Aufnahme spielt, oder die laufende Aufnahme und stellt das Gerät zurück."
     tip:
         name: "Namen werden auf dem Gerät und mit Presets gespeichert. Bis zu 8 Zeichen sind möglich. Änderungen werden an das verbundene Gerät gesendet, ohne verknüpfte Mitglieder umzubenennen."
         eq_labels: "Beschriftungen für alle PEQ-Bänder sowie Hochpass und Tiefpass anzeigen. Dies ändert nur die Diagrammbeschriftungen; Filtereinstellungen und Bypass bleiben unverändert."
@@ -410,6 +440,7 @@ editor:
             analyzer_view: "Ansicht des Analyzers: FFT, Fenster, Mittelung, Bänder, Bereiche und Kurven"
             tuning_steps: "Jeden Ausgang einzeln messen, dann einen Schritt nach dem anderen mit seiner vorhergesagten Wirkung vorschlagen."
             tuning_proposal: "Die Einstellungen, die der Schritt ändern würde, erst nach einer Bestätigung geschrieben und dann gegen die Vorhersage nachgemessen."
+            countdown: "Der Countdown vor jeder Aufnahme oder Serie: Vorlaufzeit, Gongs über die PA oder das Board, Sprachansage, Gongs am Ende und das Overlay auf jeder offenen Editor-Seite."
 
 # Widget labels and explanatory text use their English source as message IDs.
 "1:1.1 compresses levels above the threshold slightly, below it the gain is exact.": "1:1.1 komprimiert Pegel über der Schwelle leicht, darunter ist der Gain exakt."

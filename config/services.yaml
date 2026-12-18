@@ -17,6 +17,8 @@ parameters:
     sdwa5_dsp.tuning_dir: '%kernel.project_dir%/var/tuning'
     # Capture and state of the realtime analyzer
     sdwa5_dsp.analyzer_dir: '%kernel.project_dir%/var/analyzer'
+    # Settings and scaled chimes of the countdown before takes
+    sdwa5_dsp.countdown_dir: '%kernel.project_dir%/var/countdown'
 
 services:
     _defaults:
@@ -69,6 +71,7 @@ when@test:
         sdwa5_dsp.measure_dir: '%kernel.project_dir%/var/measure-test'
         sdwa5_dsp.tuning_dir: '%kernel.project_dir%/var/tuning-test'
         sdwa5_dsp.analyzer_dir: '%kernel.project_dir%/var/analyzer-test'
+        sdwa5_dsp.countdown_dir: '%kernel.project_dir%/var/countdown-test'
     services:
         # The default logger writes expected errors (404, 405) of the web tests to stderr
         logger:

@@ -1,0 +1,42 @@
+{#
+ # The countdown before every take or run and the chimes after it, stored on the board for the editor's take buttons,
+ # sdwa5-dsp:tune, sdwa5-dsp:measure and the hall scripts (countdown_controller.js, CountdownSettings). Shown on the
+ # pages that take: Auto EQ and Tuning.
+ #}
+<section class="card" data-controller="countdown collapse" data-collapse-key-value="countdown">
+    <h2 class="card__title"><button type="button" title="{{ 'editor.tip.panel.countdown'|trans }}" class="fold" data-collapse-target="toggle" data-action="collapse#toggle" aria-expanded="true">{{ 'editor.countdown.title'|trans }}</button></h2>
+    <form class="card__body" data-countdown-target="form" data-action="countdown#save">
+        <p class="autoeq__status" data-countdown-target="status" role="status" hidden></p>
+        <div class="form-grid">
+            <label>{{ 'editor.countdown.lead'|trans }} <span class="unit-input"><input type="number" name="lead" min="0" max="600" step="1" required>s</span></label>
+            <label>{{ 'editor.countdown.gaps'|trans }} <input type="text" name="gaps" required pattern="\s*\d+(\s*,\s*\d+)*\s*" title="{{ 'editor.countdown.gaps_tip'|trans }}"></label>
+            <label>{{ 'editor.countdown.via'|trans }} <select name="via">
+                <option value="pa">{{ 'editor.countdown.via_pa'|trans }}</option>
+                <option value="board">{{ 'editor.countdown.via_board'|trans }}</option>
+                <option value="none">{{ 'editor.countdown.via_none'|trans }}</option>
+            </select></label>
+            <label>{{ 'editor.countdown.loud'|trans }} <span class="unit-input"><input type="number" name="loud" min="-40" max="0" step="0.5" required>dB</span></label>
+            <label>{{ 'editor.countdown.quiet'|trans }} <span class="unit-input"><input type="number" name="quiet" min="-40" max="0" step="0.5" required>dB</span></label>
+            <label>{{ 'editor.countdown.outputs'|trans }} <input type="text" name="outputs" pattern="\s*(all|out[1-8](\s*,\s*out[1-8])*)?\s*" title="{{ 'editor.countdown.outputs_tip'|trans }}"></label>
+            <label>{{ 'editor.countdown.trim'|trans }} <span class="unit-input"><input type="number" name="trim" min="-60" max="0" step="0.5" required>dB</span></label>
+            <label>{{ 'editor.countdown.sine'|trans }} <select name="sine">
+                {% for hz in [125, 160, 200, 250, 315, 400, 500, 630, 800, 1000, 1250, 1600, 2000, 2500, 3150, 4000] %}<option value="{{ hz }}">{{ hz }} Hz</option>{% endfor %}
+            </select></label>
+            <label>{{ 'editor.countdown.playback'|trans }} <input type="text" name="playback" required pattern="[A-Za-z0-9_:,=.\-]+" title="{{ 'editor.countdown.playback_tip'|trans }}"></label>
+            <label class="check"><input type="checkbox" name="speech" data-countdown-target="speech"> {{ 'editor.countdown.speech'|trans }}</label>
+            <label class="check"><input type="checkbox" name="end"> {{ 'editor.countdown.end'|trans }}</label>
+            <label class="check"><input type="checkbox" name="visual"> {{ 'editor.countdown.visual'|trans }}</label>
+            <label>{{ 'editor.countdown.size'|trans }} <select name="size">
+                <option value="normal">{{ 'editor.countdown.size_normal'|trans }}</option>
+                <option value="huge">{{ 'editor.countdown.size_huge'|trans }}</option>
+            </select></label>
+            <label class="check"><input type="checkbox" name="vibrate"> {{ 'editor.countdown.vibrate'|trans }}</label>
+        </div>
+        <p class="dialog__note" data-countdown-target="speechNote" hidden>{{ 'editor.countdown.speech_missing'|trans }}</p>
+        <p class="dialog__note">{{ 'editor.countdown.note'|trans }}</p>
+        <div class="dialog__buttons dialog__buttons--start">
+            <button type="submit" class="big">{{ 'editor.countdown.save'|trans }}</button>
+            <button type="button" class="toggle" data-countdown-target="test" data-action="countdown#test">{{ 'editor.countdown.test'|trans }}</button>
+        </div>
+    </form>
+</section>

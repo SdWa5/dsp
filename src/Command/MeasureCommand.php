@@ -4,6 +4,8 @@ namespace App\Command;
 
 use App\Bridge\BridgeClient;
 use App\Bridge\BridgeException;
+use App\Countdown\CountdownFactory;
+use App\Countdown\CountdownOptions;
 use App\Measurement\Calibration;
 use App\Measurement\Fade;
 use App\Measurement\Interrupt;
@@ -39,7 +41,8 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  * --reference names the input that records the reference loopback, and every other channel then also gets its
  * transfer function against it (see TransferFunction): delay, polarity, coherence and bands with phase.
  * --restore replays what a crashed measurement left in its restore file. Ctrl+C stops before the recording and
- * puts the device back.
+ * puts the device back. A recording counts down before it and chimes after it as the editor's countdown settings
+ * say, which the countdown options override (see CountdownPlayer).
  */
 #[AsCommand('sdwa5-dsp:measure|trackdsp:measure', 'Play the test tone on outputs, record the interface and print levels and third-octave bands (needs a running bridge)')]
 final class MeasureCommand extends Command implements SignalableCommandInterface
@@ -63,6 +66,7 @@ final class MeasureCommand extends Command implements SignalableCommandInterface
         #[Autowire('%sdwa5_dsp.measure_dir%')]
         private readonly string $defaultDirectory,
         private readonly RecorderFactory $recorders = new RecorderFactory(),
+        private readonly ?CountdownFactory $countdowns = null,
     ) {
         parent::__construct();
     }
@@ -88,6 +92,7 @@ final class MeasureCommand extends Command implements SignalableCommandInterface
             ->addOption('restore', null, InputOption::VALUE_NONE, 'Replay the restore file a crashed measurement left behind, and stop')
             ->addOption('socket', 's', InputOption::VALUE_REQUIRED, 'Bridge socket (default: $SDWA5_DSP_BRIDGE_SOCKET or var/bridge.sock)')
             ->addOption('dir', null, InputOption::VALUE_REQUIRED, 'Directory for recordings and results (default: var/measure)');
+        CountdownOptions::configure($this);
     }
 
     protected function execute(InputInterface $input, OutputInterface $output): int
@@ -121,7 +126,13 @@ final class MeasureCommand extends Command implements SignalableCommandInterface
             if (null !== $wav && null !== $input->getArgument('outputs')) {
                 throw new \InvalidArgumentException('--wav analyses an existing recording. Leave out the outputs.');
             }
-        } catch (\InvalidArgumentException|\OutOfRangeException $e) {
+            $countdown = null === $plan || null === $this->countdowns ? null : $this->countdowns->create(
+                new BridgeClient($plan['socket']),
+                $this->countdowns->settings()->with(CountdownOptions::overrides($input)),
+                $this->interrupt,
+                static fn (string $line) => $io->writeln($line),
+            );
+        } catch (\InvalidArgumentException|\OutOfRangeException|\RuntimeException $e) {
             $io->error($e->getMessage());
 
             return Command::INVALID;
@@ -136,7 +147,12 @@ final class MeasureCommand extends Command implements SignalableCommandInterface
                 $name ??= 'measure-'.date('Ymd-His');
                 $wav = self::path($directory, $name.'.wav');
                 $json = self::path($directory, $name.'.json');
-                $meta = $this->record($plan, $channels, $wav, $io);
+                try {
+                    $countdown?->start($name, $plan['seconds'] + $plan['settle']);
+                    $meta = $this->record($plan, $channels, $wav, $io);
+                } finally {
+                    $countdown?->end();
+                }
             }
             [$analysis, $samples] = self::analyse($wav, $channels, $calibrations);
             self::report($analysis, $relative, $io);

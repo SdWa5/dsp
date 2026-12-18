@@ -343,6 +343,7 @@ bin/console sdwa5-dsp:mic-match var/measure/match.json             # calibration
 bin/console sdwa5-dsp:filter-shapes out7 -i 5 -r 6                 # measure the PEQ, HPF and LPF shapes against the model
 bin/console sdwa5-dsp:bench                                         # bench checks B0 to B6 of the device rig on loopbacks
 tools/home-rig/take.sh <name> plughw:CARD=PCH,DEV=0 -15 out1 out2 out1,out2   # home rig take into the archive, see tools/home-rig/README.md
+bin/console sdwa5-dsp:countdown set lead=30 end=on               # countdown and overlay before every take, see docs/automation.md
 tools/hall/countdown.sh start                                      # 30 s of chimes to leave the hall before a take; end: two chimes after it
 tools/hall/take-ways.sh tec-4 out5 --probe-only                    # hall take scripts on the board and the notebook, see tools/hall/README.md
 tools/event/pre-event-check.sh khadas@192.168.68.11 1.61.1 2026-12-17-named 2026-12-17-links  # read-only pre-event check of the board, see docs/event-runbook.md

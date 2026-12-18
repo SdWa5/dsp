@@ -4,7 +4,10 @@ namespace App\Controller;
 
 use App\Bridge\BridgeClient;
 use App\Bridge\BridgeException;
+use App\Countdown\CountdownFactory;
+use App\Countdown\CountdownPlayer;
 use App\Measurement\Duplex;
+use App\Measurement\Interrupt;
 use App\Measurement\RecorderFactory;
 use App\Tuning\Dsp;
 use App\Tuning\Live;
@@ -20,7 +23,9 @@ use Symfony\Component\Routing\Attribute\Route;
 /**
  * The system tuning of the browser editor, the same session as sdwa5-dsp:tune: start, check, one proposal per
  * step, apply, verify, revert. A request that measures blocks for the take; meanwhile the page polls live for the
- * spectrum. Errors are {"error": "..."} as in the AutoEqController, 409 while another measurement runs.
+ * spectrum. Errors are {"error": "..."} as in the AutoEqController, 409 while another measurement runs. A request
+ * that takes counts down before its first take and chimes after it as the countdown settings say (CountdownPlayer);
+ * the overlay's Cancel stops the countdown or the take through the Interrupt of the request's rigs.
  */
 #[Route('/api/tuning', format: 'json')]
 #[AsController]
@@ -30,15 +35,26 @@ final class TuningController
     private const TIME_LIMIT = 600;
 
     private readonly Tuning $tuning;
+    private readonly Interrupt $interrupt;
+    private ?CountdownPlayer $countdown = null;
 
     public function __construct(
-        BridgeClient $bridge,
+        private readonly BridgeClient $bridge,
         #[Autowire('%sdwa5_dsp.tuning_dir%')]
         private readonly string $directory,
         Duplex $duplex,
         private readonly RecorderFactory $recorders,
+        private readonly CountdownFactory $countdowns,
     ) {
-        $this->tuning = new Tuning($bridge, $directory, new RigFactory($duplex, null, $recorders));
+        $this->interrupt = new Interrupt();
+        // Built on the first take, so a request that takes nothing never reads the countdown settings
+        $this->tuning = new Tuning($bridge, $directory, new RigFactory($duplex, $this->interrupt, $recorders), function (string $name, ?float $seconds): void {
+            $settings = $this->countdowns->settings();
+            // The request's limit starts again with the countdown, so the takes keep all of it
+            set_time_limit(self::TIME_LIMIT + $settings->lead);
+            $this->countdown = $this->countdowns->create($this->bridge, $settings, $this->interrupt);
+            $this->countdown->start($name, $seconds);
+        });
     }
 
     /**
@@ -246,6 +262,9 @@ final class TuningController
             return new JsonResponse(['error' => $e->getMessage()], 400);
         } catch (\RuntimeException $e) {
             return new JsonResponse(['error' => $e->getMessage()], 500);
+        } finally {
+            $this->countdown?->end();
+            $this->countdown = null;
         }
     }
 

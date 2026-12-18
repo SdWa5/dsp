@@ -7,6 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.72.0] - 2026-12-18
+
+### Added
+
+- Countdown before takes (`App\Countdown`): lead time, chime pattern (the hall's 15, 8, 4, 2, 1 s), loud and quiet
+  level, chimes on the PA through the 8x8's sine test tone, on the board's own output or none, optional speech with
+  `espeak-ng` or `spd-say`, end chimes, stored in `var/countdown/settings.json`. The PA chimes run as a measurement and
+  leave the 8x8 as they found it; nothing plays during a recording. PA trim −30 dB and 1 kHz are first guesses.
+- The countdown runs before `tune take`, `tune run`, the wizard's measuring steps (CLI and Tuning page), `measure`,
+  the Auto EQ page's recordings and `tools/hall/take-ways.sh` (once before its first take). Console options
+  `--lead`, `--chime`, `--chime-outputs`, `--chime-trim`, `--[no-]speech`, `--[no-]end-chime`, `--[no-]overlay`
+  override the settings; `--lead=0` plays nothing and shows nothing.
+- `sdwa5-dsp:countdown start|end|test|show|set`, `GET`/`POST /api/countdown`, `POST /api/countdown/test`.
+- Countdown overlay on every editor page: big seconds left, the phase in its colour (leave the room, quiet,
+  measuring with the recording seconds left, done, cancelled), the take's name and a Cancel button; normal or
+  whole-screen size, phone vibration on the last 5 s. It reads `countdown` of `GET /api/measuring`
+  (`CountdownState`), so it needs no poller of its own.
+- `POST /api/countdown/cancel`: stops the countdown before the take plays, or the running take, through the
+  measurement's `Interrupt` (`Interrupt::watch()`), with the 8x8 put back.
+- Countdown card on the Tuning and Auto EQ pages for every setting, with a Test button.
+
+### Removed
+
+- TODO item "Start cue and countdown for takes".
+
 ## [1.71.0] - 2026-12-18
 
 ### Added

@@ -257,6 +257,36 @@ editor:
         verify: Measure again
         back_to_proposal: Back to the proposal
         edit_hint: "Change a value in the To column before applying; the curve shows the new prediction."
+    countdown:
+        title: Countdown before takes
+        lead: Lead time
+        gaps: Chime pattern (s)
+        gaps_tip: "Seconds between the chimes, counted back to the start of the take, such as 15,8,4,2,1."
+        via: Chimes on
+        via_pa: PA (8x8 test tone)
+        via_board: Board output
+        via_none: No chimes, overlay only
+        loud: Loud chime
+        quiet: Quiet chime
+        outputs: PA outputs
+        outputs_tip: "8x8 outputs of the PA chime, such as out1,out2. Empty plays every routed and unmuted output."
+        trim: PA trim (guess)
+        sine: PA tone (guess)
+        playback: Board output device
+        playback_tip: "ALSA device of the board's own output, for its chimes and the speech, such as default."
+        speech: Speak the seconds left
+        speech_missing: "Speech needs espeak-ng or spd-say on the board."
+        end: Two chimes after the take
+        visual: Show the countdown on every editor page
+        size: Overlay size
+        size_normal: Normal
+        size_huge: Huge (whole screen)
+        vibrate: Vibrate phones on the last seconds
+        note: "A lead of 0 switches the countdown off, sound and overlay. The PA trim of -30 dB and the 1 kHz tone are first guesses; set them after a first listen. The chimes never play during a recording and leave the 8x8 as they found it. Console options such as --lead override these settings for one call."
+        save: Save
+        test: Test
+        cancel: Cancel
+        cancel_tip: "Stops the countdown before the take plays, or the running take, and puts the device back."
     tip:
         name: "Names stored on the device and saved with presets. Use up to 8 characters. Editing a name writes it to the connected device without renaming linked members."
         eq_labels: "Show labels for every PEQ band and the high-pass and low-pass filters. This changes plot labels only; filter settings and bypass remain unchanged."
@@ -411,6 +441,7 @@ editor:
             analyzer_view: "Display settings of the analyzer: FFT, window, averaging, bands, ranges and traces"
             tuning_steps: "Measure every output alone, then propose one step at a time with its predicted effect."
             tuning_proposal: "The settings the step would change, written only after a confirmation, then measured again against the prediction."
+            countdown: "The countdown before every take or run: lead time, chimes on the PA or the board, speech, end chimes and the overlay every open editor page shows."
 
 # Widget labels and explanatory text use their English source as message IDs.
 "1:1.1 compresses levels above the threshold slightly, below it the gain is exact.": "1:1.1 compresses levels above the threshold slightly, below it the gain is exact."

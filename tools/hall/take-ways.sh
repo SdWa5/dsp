@@ -20,6 +20,12 @@
 # `dcx set` lists must be exactly the ones named, so no linked way moves along unseen. After every take the 8x8
 # must still equal $NAMED_8X8. Every 8x8 dump and DCX state is saved beside the takes.
 #
+# Countdown: the editor's countdown settings (Tuning or Auto EQ page) count down once, right before the first take,
+# with `sdwa5-dsp:countdown start`, and every open editor page shows the run named <name> until the end, when
+# `sdwa5-dsp:countdown end` plays the end chimes if they are on. The takes themselves run with --lead=0
+# --no-end-chime. The overlay's Cancel stops the countdown or the running take, which ends the run as a STOP; the
+# 8x8 is put back by the measurement and the DCX stays as the last write left it, which the log shows.
+#
 # Runs on the board, from the notebook (the whole script is read before anything starts):
 #   ssh -i ~/.ssh/id_ed25519_vim3 khadas@10.42.0.69 'bash -s' -- <args> < tools/hall/take-ways.sh
 #
@@ -55,6 +61,7 @@ repeats=3
 reason=
 measure_options=()
 rejected_sets=()
+counted_down=
 
 while [ "$#" -gt 0 ]; do
     case "$1" in
@@ -222,10 +229,34 @@ require_mutes() {
     fi
 }
 
+# The editor's countdown, once before the first take; a refused or cancelled countdown is a STOP
+countdown_start() {
+    if [ -n "$counted_down" ]; then
+        return
+    fi
+    echo "=== countdown before the first take, $(utc) UTC ==="
+    if ! console countdown start --name="$name" > "/tmp/$name-countdown.out" 2>&1; then
+        tail -n 5 "/tmp/$name-countdown.out"
+        echo "STOP: countdown failed or was cancelled, nothing played"
+        exit 1
+    fi
+    counted_down=1
+}
+
+# After the last take or a STOP once the countdown ran: the end chimes if they are on, and the overlay's end
+countdown_end() {
+    if [ -z "$counted_down" ]; then
+        return
+    fi
+    counted_down=
+    console countdown end > "/tmp/$name-countdown-end.out" 2>&1 || tail -n 3 "/tmp/$name-countdown-end.out"
+}
+
 measure() {
     local save=$1
     local trim=$2
 
+    countdown_start
     echo "=== take $save at $trim, $(utc) UTC ==="
     console measure "${outputs[@]}" \
         --device=plughw:CARD=UMC1820,DEV=0 \
@@ -235,6 +266,8 @@ measure() {
         --trim="$trim" \
         --dir="$take_dir" \
         --save="$save" \
+        --lead=0 \
+        --no-end-chime \
         "${measure_options[@]}" \
         > "/tmp/$save-measure.out" 2>&1
     local status=$?
@@ -457,6 +490,7 @@ run_single() {
 
 run() {
     trap '' PIPE
+    trap countdown_end EXIT
     exec < /dev/null >> "$log" 2>&1
     if ! cd "$board_dir"; then
         echo "STOP: no $board_dir"

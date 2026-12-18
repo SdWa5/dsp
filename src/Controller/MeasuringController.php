@@ -4,6 +4,7 @@ namespace App\Controller;
 
 use App\Bridge\BridgeClient;
 use App\Bridge\BridgeException;
+use App\Countdown\CountdownFactory;
 use App\Measurement\MeasurementState;
 use App\Measurement\Playback;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -14,7 +15,9 @@ use Symfony\Component\Routing\Attribute\Route;
 /**
  * The measurement state light: {"measuring", "listening", "captures": [{"pid", "command", "analyzer"}]}, see
  * MeasurementState::status(), and "restore" with the start time of a measurement that was cut off and left the device
- * changed, else null. POST /api/measuring/restore puts the device back as sdwa5-dsp:measure --restore does.
+ * changed, else null, and "countdown" with the countdown before a take and the take itself while they run, else null,
+ * for the editor's overlay (CountdownState::current()). POST /api/measuring/restore puts the device back as
+ * sdwa5-dsp:measure --restore does.
  */
 #[Route('/api/measuring', format: 'json')]
 #[AsController]
@@ -25,13 +28,17 @@ final class MeasuringController
     public function __construct(
         private readonly MeasurementState $state,
         private readonly BridgeClient $bridge,
+        private readonly ?CountdownFactory $countdowns = null,
     ) {
     }
 
     #[Route('', methods: ['GET'])]
     public function status(): JsonResponse
     {
-        return new JsonResponse($this->state->status() + ['restore' => (new Playback($this->bridge))->pending()]);
+        return new JsonResponse($this->state->status() + [
+            'restore' => (new Playback($this->bridge))->pending(),
+            'countdown' => $this->countdowns?->state()->current(),
+        ]);
     }
 
     /**

@@ -8,9 +8,12 @@ use App\AutoEq\FittedBand;
 use App\AutoEq\PeqFitter;
 use App\AutoEq\Session;
 use App\AutoEq\TargetCurve;
+use App\Bridge\BridgeClient;
 use App\Bridge\BridgeException;
+use App\Countdown\CountdownFactory;
 use App\Measurement\Calibration;
 use App\Measurement\FileLock;
+use App\Measurement\Interrupt;
 use App\Measurement\Response as Spectrum;
 use App\Measurement\TakeFile;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -21,7 +24,9 @@ use Symfony\Component\Routing\Attribute\Route;
 /**
  * The auto EQ of the browser editor, one step per request: start a session with a backup, record or upload
  * one mic position at a time, fit as often as wanted, apply, verify, revert. The session is a file, so
- * every step works after a reload of the page. Errors are {"error": "..."} as in the ApiController.
+ * every step works after a reload of the page. Errors are {"error": "..."} as in the ApiController. A recording
+ * counts down before it and chimes after it as the countdown settings say (CountdownPlayer), and the overlay's Cancel
+ * stops it before or during the take.
  */
 #[Route('/api/autoeq', format: 'json')]
 #[AsController]
@@ -31,6 +36,8 @@ final class AutoEqController
 
     public function __construct(
         private readonly AutoEq $autoEq,
+        private readonly ?CountdownFactory $countdowns = null,
+        private readonly ?BridgeClient $bridge = null,
     ) {
     }
 
@@ -91,13 +98,21 @@ final class AutoEqController
                 throw new BridgeException('The Auto EQ session was replaced meanwhile. Reload the page.', 409);
             }
             $verify = true === ($body['verify'] ?? false);
-            set_time_limit($session->seconds + (int) ceil($session->settle) + 60);
             $n = \count($session->recordings) + 1;
+            $label = ($verify ? 'Verify ' : 'Position ').$n;
+            $interrupt = new Interrupt();
+            $countdown = null === $this->countdowns || null === $this->bridge ? null : $this->countdowns->create($this->bridge, $this->countdowns->settings(), $interrupt);
+            set_time_limit(($countdown->settings->lead ?? 0) + $session->seconds + (int) ceil($session->settle) + 60);
             $path = $this->autoEq->recordingPath('measure', $session->id);
             $state = $this->autoEq->state();
-            $this->autoEq->record($session->outputs, $verify ? 0 : $session->bands, $session->device, $session->micChannels, $session->seconds, $session->settle, $path);
+            try {
+                $countdown?->start('Auto EQ '.$label, $session->seconds + $session->settle);
+                $this->autoEq->record($session->outputs, $verify ? 0 : $session->bands, $session->device, $session->micChannels, $session->seconds, $session->settle, $path, $interrupt);
+            } finally {
+                $countdown?->end();
+            }
 
-            return [...$this->add($session, $path, ($verify ? 'Verify ' : 'Position ').$n, $verify), 'warnings' => [...AutoEq::clipWarnings($path, $session->micChannels), ...AutoEq::warnings($state, $session->outputs, $session->bands)]];
+            return [...$this->add($session, $path, $label, $verify), 'warnings' => [...AutoEq::clipWarnings($path, $session->micChannels), ...AutoEq::warnings($state, $session->outputs, $session->bands)]];
         });
     }
 

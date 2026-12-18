@@ -56,6 +56,27 @@ parse() {
     ' test-shell "$script" "$@" 2>&1
 }
 
+# countdown_calls: the console calls of two takes and two end calls, with console and check_8x8 stubbed; the
+# script's own outputs under /tmp/ttest-countdown-* are removed afterwards
+countdown_calls() {
+    bash -c '
+        source "$1" ttest-countdown out5 --single
+        calls_file=$2/calls
+        console() {
+            echo "console $*" >> "$calls_file"
+        }
+        check_8x8() {
+            :
+        }
+        measure ttest-countdown-r1 -20 > /dev/null
+        measure ttest-countdown-r2 -20 > /dev/null
+        countdown_end
+        countdown_end
+    ' test-shell "$script" "$work" > /dev/null 2>&1
+    rm -f /tmp/ttest-countdown-*
+    cat "$work/calls"
+}
+
 take "$work/same-r1.json" 0.5 3
 take "$work/same-r2.json" 0.9 3
 take "$work/same-r3.json" 1.4 3
@@ -77,6 +98,13 @@ expect "three repeats by default" "test-r3" "$(parse test out5 --single)"
 expect "repeats 1 needs a reason" "STOP: --repeats=1 needs --reason" "$(parse test out5 --single --repeats 1)"
 expect "reason is kept" "repeats=1 reason=[board time]" "$(parse test out5 --single --repeats=1 --reason "board time")"
 expect "repeats 0 is refused" "STOP: --repeats must be" "$(parse test out5 --single --repeats 0)"
+
+calls=$(countdown_calls)
+expect "the countdown runs once, before the first take" "console countdown start --name=ttest-countdown" "$(head -n 1 <<< "$calls")"
+expect "only one countdown" "1" "$(grep -c 'countdown start' <<< "$calls")"
+expect "the takes run without their own countdown" "--lead=0 --no-end-chime" "$(grep -m 1 'console measure' <<< "$calls")"
+expect "one end call after the takes" "console countdown end" "$(tail -n 1 <<< "$calls")"
+expect "only one end call" "1" "$(grep -c 'countdown end' <<< "$calls")"
 
 if [ "$failures" -gt 0 ]; then
     echo "$failures failed"

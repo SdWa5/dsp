@@ -611,6 +611,52 @@ It polls `GET /api/measuring` once a second (`App\Measurement\MeasurementState`)
 while the analyzer's own capture runs (`Analyzer::livePid()`), and `captures` with every `arecord` from `/proc`,
 each with `analyzer` true for the live capture. `describeMeasuring()` in `assets/lib/measuring.js` picks the light.
 
+## Countdown before takes: `sdwa5-dsp:countdown`
+
+```bash
+bin/console sdwa5-dsp:countdown set lead=30 end=on        # stored for the editor and every command
+bin/console sdwa5-dsp:countdown show
+bin/console sdwa5-dsp:countdown test                      # plays it once, also with a lead of 0
+bin/console sdwa5-dsp:countdown start --name=tec-4        # before a script's first take; "end" after its last
+bin/console sdwa5-dsp:measure out3 -c 1,6 --lead=10 --chime=none --no-overlay
+```
+
+Before a take or run the board counts down, so the person measuring can leave the room, and every open editor page
+shows the run. It applies to `tune take`, `tune run` and the measuring steps of the tuning wizard (CLI and Tuning
+page, once per step), `measure`, the Auto EQ page's recordings and `tools/hall/take-ways.sh`. The settings live in
+`var/countdown/settings.json` (`App\Countdown\CountdownSettings`) and are set in the countdown card of the Tuning
+and Auto EQ pages, `POST /api/countdown` or `countdown set`; the console options `--lead`, `--chime`,
+`--chime-outputs`, `--chime-trim`, `--[no-]speech`, `--[no-]end-chime` and `--[no-]overlay` override them for one call.
+
+| Setting | Default | Meaning |
+|---|---|---|
+| `lead` | 0 | Seconds of countdown, 0 = off: neither sound nor overlay |
+| `gaps` | 15,8,4,2,1 | Seconds between the chimes, counted back from the start (the hall's pattern); every third chime and the last are loud |
+| `via` | `pa` | `pa`: the 8x8's sine test tone on the PA; `board`: the chime file on the board's own ALSA output; `none`: overlay only |
+| `outputs`, `trim`, `sine` | all, −30 dB, 1 kHz | PA chime outputs, trim on their gains and tone; trim and tone are first guesses until a listen in the hall |
+| `loud`, `quiet` | 0, −6 dB | Level of the loud and the quiet chime |
+| `speech` | off | Speaks the seconds left with `espeak-ng` or `spd-say` on the board's output; unavailable without either |
+| `end` | off | Two loud chimes after the take |
+| `playback` | `default` | ALSA device of the board's output, for `board` and the speech |
+| `visual`, `size`, `vibrate` | on, normal, on | The overlay, its digits (`huge` fills the screen) and a phone vibration on the last 5 s (`navigator.vibrate`) |
+
+The PA chimes run as a measurement (`PaChimes` through `Playback`): under the measurement lock, with the restore
+file, the riders paused, the outputs held at the fade floor ahead of the tone, and the 8x8 put back exactly. They
+never start while a recording runs (409).
+
+**Overlay.** The process that counts down writes `var/countdown/state.json` (`CountdownState`): phase `countdown`,
+then `measuring` with the take's expected length where known (`measure`, Auto EQ, the device rig), then `done` for
+4 s. `GET /api/measuring` adds it as `countdown`, so the state light's poll feeds the overlay
+(`countdownoverlay_controller.js`, `overlayView()` in `assets/lib/countdown.js`): blue "Leave the room", orange
+"Quiet please" over the last 10 s, red "Measuring: keep quiet" with the recording seconds left, green "Done", grey
+"Cancelled". A state whose process is gone, or 60 s past its expected end, counts as none.
+
+**Cancel.** The overlay's Cancel sends `POST /api/countdown/cancel {"id"}`, which writes the run's id to
+`var/countdown/cancel`. The measuring process watches it through its `Interrupt` (`Interrupt::watch()`), the same
+flag Ctrl+C sets: a countdown stops before the take plays and a running take stops the way Ctrl+C stops it, with
+the 8x8 put back by `Playback`. Neither the countdown nor a take writes the DCX2496 (the rigs skip it), so a cancel
+leaves it as it is; in `take-ways.sh` it stays as the script's last mute write left it.
+
 ## System tuning: `sdwa5-dsp:tune`
 
 ```bash

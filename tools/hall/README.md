@@ -7,7 +7,7 @@ docstring holds its full usage, options and environment.
 
 | Script | Does |
 |---|---|
-| `countdown.sh start\|end` | On the notebook: 30 s of chimes to leave the hall before a take; two chimes after it |
+| `countdown.sh start\|end` | On the notebook: 30 s of chimes to leave the hall before a take; two chimes after it; `take-ways.sh` counts down on the board itself now |
 | `take-ways.sh <name> <output> [--probe-only\|--single] [--repeats=3] [--reason=TEXT] [--channels=1,2,3,6] [--low=out1] [--high=out2] [-- <measure options>]` | On the board: the horn-way probe at −30, the way sets `<name>-hf`, `<name>-lf` and `<name>` at −20 with guarded DCX mute writes, or one set (`--single`); `all` as output plays every output as set; every set is `--repeats` takes `<set>-r1 … -rN`, checked for agreement |
 | `test-take-ways.sh` | On the notebook: tests of the repeat names, option guards and set agreement of `take-ways.sh` on synthetic takes |
 | `sync-takes.sh <pattern>` | On the notebook: copies the board's missing takes matching a `grep -E` pattern, then compares sha256 on both sides |
@@ -30,11 +30,16 @@ board() {
 }
 cal='-- --cal=2:files/calibration/match-in2.txt --cal=3:files/calibration/match-in3.txt'
 
-tools/hall/countdown.sh start && board tec-4 out5 --probe-only $cal; tools/hall/countdown.sh end
-tools/hall/countdown.sh start && board tec-4 out5 $cal; tools/hall/countdown.sh end
-tools/hall/countdown.sh start && board stack-raw all --single $cal; tools/hall/countdown.sh end
+board tec-4 out5 --probe-only $cal
+board tec-4 out5 $cal
+board stack-raw all --single $cal
 tools/hall/sync-takes.sh '^(tec-4|stack-raw)'
 ```
+
+`take-ways.sh` counts down once before its first take with the editor's countdown settings (`sdwa5-dsp:countdown
+start`, the countdown card of the Tuning or Auto EQ page, or `console countdown set lead=30 end=on` on the board), and
+every open editor page shows the run until its end chimes (`docs/automation.md`, "Countdown before takes"). The
+overlay's Cancel stops the countdown or the running take, which the script ends as a STOP.
 
 Every set is three takes in a row under the same settings (`--repeats`, default 3; `--repeats=1` only with
 `--reason`, which the log keeps, quoted twice through ssh as `--reason="'text'"`). The probe stays one take. After
