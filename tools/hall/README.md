@@ -33,6 +33,8 @@ docstring holds its full usage, options and environment.
 | `test-hires.py` | Synthetic WAV self-check for the hi-res generator, including repeat averaging and comparison findings |
 | `plot_sets.py <out.png> --title … --row '<row>\|<M1>\|<M2>\|<M3>' '<label>=<set>[~<set>][@dashed][@gate<ms>]' …` | PNG of sets against each other, one panel per mic and row, calibrated and with the Resolution check's variable smoothing; `a~b` draws set a minus set b, `@gate<ms>` only the direct sound up to <ms> after the peak |
 | `test-plot-sets.py` | Synthetic WAV self-check of the set plot: smoothing, colours per label, gain read-back, differences, gate, PNG |
+| `arrivals.py <take dir> [--json <out>] [--md <out>]` | Arrival of every set per mic (full, 3–12 kHz, 30–150 Hz) against the box and mic positions: fits c, one latency per day and the stand spots, flags residuals above 0.1 ms and linked sets, names the best-fitting box spot |
+| `test-arrivals.py` | Synthetic self-check of the arrival cross-check: arrivals within one sample, dump delays, link and DCX-mute classification, fit of latency, c and a moved mic |
 
 The Python scripts run with `python3 -I tools/hall/<script>.py …` and need NumPy and SciPy (not
 `ceiling_reflection.py`). The delay scripts read the sets of 2026-12-18 by name (`skram-both-wiz`, `flexy-both-wiz`,
@@ -65,6 +67,16 @@ python3 -I tools/hall/plot_sets.py files/measurements/2026-12-16-egitlweg-6-hall
         'room=tec-3-horns-solo~tec-3-nohorn-solo' 'direct 3 ms=tec-3-horns-solo~tec-3-nohorn-solo@gate3' \
         'take spread=tec-3-nohorn-solo-r1~tec-3-nohorn-solo-r2@gate3@dashed'
 python3 -I tools/hall/test-plot-sets.py
+```
+
+Cross-check the arrivals of every set against the drawn spots (model, constants and exclusions in the script's
+docstring; the output stays beside the takes):
+
+```bash
+python3 -I tools/hall/arrivals.py files/measurements/2026-12-16-egitlweg-6-hall \
+    --md files/measurements/2026-12-16-egitlweg-6-hall/arrivals-2026-12-18.md \
+    --json files/measurements/2026-12-16-egitlweg-6-hall/arrivals-2026-12-18.json
+python3 -I tools/hall/test-arrivals.py
 ```
 
 The generator writes `hires-2026-12-18.json` in the fixture directory. It computes the complex mean transfer
@@ -105,7 +117,8 @@ coherence γ² ≥ 0.9, then `set accepted` (≤ 1.0 dB) or `set NOT accepted: r
 under a new name. A take whose lag peak on an input lies more than 6 dB (`LAG_OUTLIER_DB`) below the best take's
 is left out for that input and named, as long as two takes remain: the board's lag search misses now and then on
 sub takes, and that take's coherence then collapses. Nothing is deleted or overwritten; an existing take name
-stops the run before anything plays.
+stops the run before anything plays. A take that played a box output beyond the ones asked for, an 8x8 link
+partner, gets a line `NOTE: <take> also played <outputs> (linked)` in the agreement block.
 
 Left out on purpose: the clipboard helpers `clip-*.sh` (workstation tooling, not this repository) and the one-off
 generators whose output is committed and edited by hand since (the Flexy renames, the Wiring drawings).

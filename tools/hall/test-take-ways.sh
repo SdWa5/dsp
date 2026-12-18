@@ -126,6 +126,20 @@ lag_take "$work/close-r3.json" 0 0.97 38
 expect "peaks within 6 dB keep every take" "in 3 takes" "$(agreement_of close)"
 expect "a kept take that disagrees is not accepted" "set NOT accepted: repeat" "$(agreement_of close)"
 
+take "$work/linked-r1.json" 0 0
+take "$work/linked-r2.json" 0 0
+take "$work/linked-r3.json" 0 0
+for repeat in 1 2 3; do
+    jq '.played = ["Out5", "Out6", "Out7"]' "$work/linked-r$repeat.json" > "$work/played.json"
+    mv "$work/played.json" "$work/linked-r$repeat.json"
+done
+jq '.played = ["Out5", "Out7"]' "$work/same-r1.json" > "$work/played.json"
+mv "$work/played.json" "$work/same-r1.json"
+expect "a linked partner is named" "NOTE: linked-r1 also played Out6 (linked)" "$(agreement_of linked)"
+expect "every take is named" "NOTE: linked-r3 also played Out6 (linked)" "$(agreement_of linked)"
+expect "the note does not change the verdict" "set accepted" "$(agreement_of linked)"
+expect "only the asked output: no note" "0" "$(grep -c NOTE <<< "$(agreement_of same)")"
+
 expect "three repeats by default" "test-r3" "$(parse test out5 --single)"
 expect "repeats 1 needs a reason" "STOP: --repeats=1 needs --reason" "$(parse test out5 --single --repeats 1)"
 expect "reason is kept" "repeats=1 reason=[board time]" "$(parse test out5 --single --repeats=1 --reason "board time")"
