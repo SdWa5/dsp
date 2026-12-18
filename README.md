@@ -362,6 +362,7 @@ python3 -I tools/hall/hires.py files/measurements/2026-12-16-egitlweg-6-hall tes
 python3 -I tools/hall/param_checks.py files/measurements/2026-12-16-egitlweg-6-hall crossover --json=tests/fixtures/hall-2026-12-16/param-checks-2026-12-18.json  # Parameter checks: tops-eq, flexy-hpf, crossover, sub-split, skram-tuning
 python3 -I tools/hall/test-param-checks.py  # Self-check of the parameter check maths
 python3 -I tools/library/low_end.py /media/$USER/VENTOY/Contents <output dir> --jobs=3   # which tracks of the DJ library carry content at 16–25 Hz against 50 Hz, see tools/library/README.md
+python3 -I tools/library/quality.py /media/$USER/VENTOY/Contents <output dir> --jobs=3   # loudness, true peak, clipping and lossy sources per track of the DJ library, with flags
 bin/console sdwa5-dsp:session-report tests/fixtures/hall-2026-12-16 --show-base=files/presets/2026-12-18-hall-tuned  # Hall sessions, folded per section: every measure take of the hall, repeats -r1 … -rN as mean ± 1 SD, zoom of the evaluated range, groups alone and the stack, the Delays section from delays-*.json, the Parameter checks from param-checks-*.json; writes docs/hall-sessions.html and, from the show base, the Overview tab docs/overview.html
 tools/take-fixture.sh tests/fixtures/hall-2026-12-16 files/measurements/2026-12-16-egitlweg-6-hall/{b1,flexy,silence,skram,tec,mic,stack,tops,match,subs}*.json   # refresh its fixtures and take log after new takes, then the line above
 bin/console sdwa5-dsp:stack-report files/presets/2026-12-18-hall-tuned.bin files/presets/2026-12-18-hall-tuned.dcx.json  # Stack filters of the show base (or any saved states) and the parameter certainty of <dump>.review.json beside it; writes docs/stack.html, the Stack tab
@@ -384,7 +385,8 @@ The first measurements of the chain and of the 8x8 itself, with their commands a
 [docs/measurements.md](docs/measurements.md). The Overview tab ([docs/overview.html](docs/overview.html)) walks
 through the event wizard with the one hall chart per step; the full charts are under Hall sessions and Stack.
 How much of the owner's DJ library reaches down to 20 Hz, per track and in classes, is in
-[docs/library/low-end-2026-12-18.md](docs/library/low-end-2026-12-18.md).
+[docs/library/low-end-2026-12-18.md](docs/library/low-end-2026-12-18.md); its loudness, clipping and lossy
+sources are in [docs/library/quality-2026-12-18.md](docs/library/quality-2026-12-18.md).
 
 ### Library
 
