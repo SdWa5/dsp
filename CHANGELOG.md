@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - `tools/hall/sum_check.py`: whether the group takes add up to the whole-stack take, per third-octave band and mic.
+- `files/calibration/match-r1-in2.txt` and `-in3.txt`: M2 and M3 brought onto M1 from take 0 of the hall (2026-12-18).
 
 ### Changed
 
