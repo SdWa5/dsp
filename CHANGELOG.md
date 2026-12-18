@@ -9,6 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `docs/measurements.md`: the Tecnare delay comparison at three mic positions, the share of the band
+  that lost level and the final DCX2496 readback of 2026-11-28.
+- The optional DCX dump test checks the final frame pair, routing, mutes, polarity, EQ switches and delays.
 - `tools/deploy-vim3.sh`: builds `main` with its vendor folders on the laptop and deploys it to the board, with a
   busy guard, a backup in `/var/backups` and the 8x8, the DCX2496 and the login page checked afterwards.
 
