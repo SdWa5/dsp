@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `tools/hall/wizard_view.php` replays hall WAVs through the PHP wizard transfer and exports per-mic curves.
+
+### Changed
+
+- TODO.md and the event runbook record the PHP wizard's deep-bass bias and the room EQ's 40 Hz fit floor.
+
 ## [1.78.0] - 2026-12-18
 
 ### Added
@@ -21,14 +29,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `tools/hall/param_checks.py`: computed sweeps of the tops cut, the Flexy high-pass, the sub/top split, SKRAM/Flexy
   separation and the SKRAM vent tuning beside the measured variant sets; curves at 1/24 octave.
 - `tools/hall/test-param-checks.py` self-check and the fixture `param-checks-2026-12-18.json`.
-- `tools/hall/wizard_view.php` replays hall WAVs through the PHP wizard transfer and exports per-mic curves.
 
 ### Changed
 
 - `StackPartsSection::mics()` is static and public.
 - TODO.md: the Flexy high-pass and the sub/top split leave the inherited-parameters item, now measured.
 - `alignment.sub_top_views()` takes the subs and tops set names, defaults unchanged.
-- TODO.md and the event runbook record the PHP wizard's deep-bass bias and the room EQ's 40 Hz fit floor.
 - TODO.md: SKRAM/Flexy separation computed (overlap item); DJ library quality filter and level correction (proposals).
 - TODO.md: Flexy depression at 141–178 Hz measured in the near field (proposal).
 
