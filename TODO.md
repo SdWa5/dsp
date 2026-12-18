@@ -950,3 +950,8 @@ also postponed. Any additional form proven to need a connection belongs here.
   full scale), and level outliers (integrated loudness against the library's median). Output a filtered list, a
   CSV per track like `tools/library/low_end.py` (planned in the 20 Hz library analysis of the same evening), and
   share its single decode pass. ca. 1 Stunde 10 Minuten, estimate `ab5e32ff`.
+- (proposal) **Correct the level outliers that the quality filter finds (owner, 2026-12-18).** First check whether
+  rekordbox's analysis with the XDJ-RR's auto gain already levels the tracks on the stick, and which loudness it
+  aims at; if it does, the task is only to enable and verify it. Otherwise a non-destructive path: a gain per track
+  towards the library's median integrated loudness, written where the player reads it (rekordbox's track gain)
+  rather than into the audio files, which stay untouched. ca. 45 Minuten, estimate `27656694`.
