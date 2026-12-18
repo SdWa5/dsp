@@ -115,6 +115,17 @@ gets the notice "Put the device back" (S6, 1.56.0), and the bridge switches no t
   samples), the loss weighted by 1/f so that each octave counts alike, and a gate around the direct arrival when
   `align` compares groups of different bands.
   ca. 2 Stunden 55 Minuten
+- (proposal) **Three wizard gaps for a stack whose tops sit behind the DCX2496 (hall review, 2026-12-18).**
+  (1) `Equalise::passband()` reads only the 8x8 filters, and the tops (out5, out6) have none there, since their
+  184 Hz high-pass sits in the DCX, so `eq tops` and `level` with the tops count from the coherent start (71 Hz
+  in the hall, where `eq tops` proposed +3 dB at 77 and 137 Hz). To do: take the DCX crossover into the passband
+  when the session knows the DCX (`--dsp=dcx:…`), or let `eq` and `level` take `--from`/`--to` as `align` does.
+  (2) `level` moves only its second group, so the two sub groups cannot follow the tops together; to do: a
+  group list for the moved side. (3) A session cannot end with its changes kept: `discard` refuses while
+  something is touched and `revert` undoes it, so the hall session `20261218-080030` stays open; to do: `tune
+  keep`, which ends the session and keeps the device state and the backup. The runbook works around all three
+  (sub gain by hand, `eq tops` bands below 200 Hz to 0 dB, session left open).
+  ca. 2 Stunden
 - **Hall measurement of a stack and of every box alone, with three mics (owner, 2026-12-14).** The stack is 2
   SKRAM, 2 Flexy and 3 Tecnare: the two factory boxes and the self-build, whose provisional DR7 mid driver
   (inventur B-90) is replaced by a PRV D4400Ti-Nd (owner, 2026-12-16). Takes with `measure --channels=1,2,3,6
@@ -550,6 +561,17 @@ also postponed. Any additional form proven to need a connection belongs here.
   within 6 dB, loss weighted by the weaker group, up to two allpass bands. 1.64.0 gives only a manual region
   (`--from`, `--to`); two subs that cross several times still need it set by hand. ca. 1 Stunde 15 Minuten,
   estimate `b893fa5d`.
+- (proposal) **SKRAM and Flexy: overlap or split by a crossover, once more SKRAM are built (owner,
+  2026-12-18).** Both now play the same band (SKRAM 19.7 to 185 Hz, Flexy 35.1 to 185 Hz, LR24) and meet only
+  through one delay and one polarity, while their phase differs by −65 to −110° from 50 to 125 Hz and by ca.
+  180° at 39 Hz. The hall pick (Flexy inverted, SKRAM 302 samples) gains 9.4 to 11.6 dB at 39 Hz but leaves
+  157 Hz 1.4 to 1.5 dB below the next-best setting (`subs-cand-i`, `-n`, `-h`, hall 2026-12-18). A crossover,
+  SKRAM below and Flexy above ca. 60 to 80 Hz, gives one crossing instead of a shared band, but each band then
+  gets only one box type's output; overlap with allpass bands (item above) is the third option. To do once there
+  are enough SKRAM to carry the low band alone: measure the three options with three mics in the hall (stack
+  sets as `stack-wiz-aligned`), compare the summed response from 31 to 250 Hz, the headroom per band against the
+  limiters and a kick drum's arrival, then decide; a simulation first is optional (sdwa5-3d SPEC-22).
+  ca. 1 Stunde, estimate `4486d5dd`
 - (proposal) **Region fields on the Tuning page.** From and to for `align` and `phase`, sent as the API keys
   `from` and `to` of 1.64.0. ca. 15 Minuten, estimate `c764705b`.
 - (proposal) **Multi-mic wizard: second review findings (Codex, 2026-12-17, on 1.61.1).** Source review, not run;

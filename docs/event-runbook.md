@@ -3,12 +3,11 @@
 Setup, restore of the show base, pre-event check and event wizard of the SdWa5 rig at Krampustek, in that order.
 The cabling is on the [Wiring](wiring.html) page and the signal flow in [Routing](routing.md#krampustek-2026-12-19);
 how a preset is loaded is in [files/presets/README.md](../files/presets/README.md). Placeholders in angle brackets
-are decided by the hall run of 2026-12-17 and filled in before the rehearsal.
+are chosen on site.
 
-The show base is the preset pair `<show 8x8>.bin` and `<show dcx>.dcx.json` in `files/presets/`, named in the
-states table of [files/presets/README.md](../files/presets/README.md#states) once the hall wizard has stored it.
-Until then it is `2026-12-17-named.bin` and `2026-12-17-links.dcx.json`. The board runs the event tag
-`event-2026-12-19` at version `<tag version>`.
+The show base is the preset pair `2026-12-18-hall-tuned.bin` and `2026-12-18-hall-tuned.dcx.json` in
+`files/presets/`, stored by the hall wizard on 2026-12-18 ([states](../files/presets/README.md#states)). The board
+runs the event tag `event-2026-12-19` at version `1.73.1`.
 
 | Board address | Network |
 |---|---|
@@ -40,8 +39,8 @@ At the end the amplifiers go off first, then the rest.
 
 ## Restore the show base
 
-1. 8x8: in the editor File > Open preset file `<show 8x8>.bin`, then Apply to device.
-2. DCX2496, on the board: `$console dcx restore files/presets/<show dcx>.dcx.json`.
+1. 8x8: in the editor File > Open preset file `2026-12-18-hall-tuned.bin`, then Apply to device.
+2. DCX2496, on the board: `$console dcx restore files/presets/2026-12-18-hall-tuned.dcx.json`.
 
 Both mute their outputs while they write and stay muted if a write fails; the details are in
 [files/presets/README.md](../files/presets/README.md#load-a-preset).
@@ -57,11 +56,11 @@ console="sudo -u sdwa5-dsp php bin/sdwa5-dsp"
 
 | # | Command | Expected |
 |---|---|---|
-| 1 | `grep '"version"' composer.json` | `"version": "<tag version>",` |
+| 1 | `grep '"version"' composer.json` | `"version": "1.73.1",` |
 | 2 | `pgrep -af 'sdwa5-dsp[: ](measure\|tune\|autoeq)'` | no output, no take is running |
 | 3 | `$console measure --restore` | `Nothing to restore.`; anything else means a take was cut off and has just been put back |
-| 4 | `$console dump /tmp/pre-event.bin`, then `cmp /tmp/pre-event.bin files/presets/<show 8x8>.bin` | `cmp` prints nothing; byte-equal covers routing, gains, filters, polarity, limiters, mutes and names of the 8x8 |
-| 5 | `$console dcx state --save=/tmp/pre-event.dcx.json`, then `jq -r .sha256 /tmp/pre-event.dcx.json files/presets/<show dcx>.dcx.json` | two equal lines |
+| 4 | `$console dump /tmp/pre-event.bin`, then `cmp /tmp/pre-event.bin files/presets/2026-12-18-hall-tuned.bin` | `cmp` prints nothing; byte-equal covers routing, gains, filters, polarity, limiters, mutes and names of the 8x8 |
+| 5 | `$console dcx state --save=/tmp/pre-event.dcx.json`, then `jq -r .sha256 /tmp/pre-event.dcx.json files/presets/2026-12-18-hall-tuned.dcx.json` | two equal lines |
 | 6 | `systemctl is-active sdwa5-dsp-bridge php8.4-fpm caddy` | `active` three times |
 | 7 | On the notebook: `curl -skI https://<board ip>/login \| head -n 1` | `HTTP/2 200` |
 | 8 | On the notebook: `nmcli -g NAME,TYPE,AUTOCONNECT connection show \| grep ':802-11-wireless:yes'` | only the crew wifi `SdWa5`; the notebook joined `MARK Guest` by itself at MARK |
@@ -73,7 +72,7 @@ it is explained.
 nothing, so a pending restore (line 3) is reported, not replayed:
 
 ```bash
-tools/event/pre-event-check.sh khadas@192.168.68.11 <tag version> <show 8x8> <show dcx>
+tools/event/pre-event-check.sh khadas@192.168.68.11 1.73.1 2026-12-18-hall-tuned 2026-12-18-hall-tuned
 ```
 
 ## Mic check
@@ -106,31 +105,43 @@ is held beyond the file's range. Then the files are made read only and are never
 sudo -u sdwa5-dsp chmod 444 files/calibration/<take>-in2.txt files/calibration/<take>-in3.txt
 ```
 
-Then the mics are spread over the audience area as site time allows, and the wizard starts:
+Then the mics are spread over the audience area as site time allows, the 8x8 and the DCX2496 get the preset pair
+`2026-12-18-hall-tuned` ([files/presets/README.md](../files/presets/README.md)), and the wizard starts:
 
 ```bash
-$console tune start --rig=device --mic-channel=1,2,3 \
+$console tune start --rig=device --device=plughw:CARD=UMC1820,DEV=0 --mic-channel=1,2,3 \
+    --reference-input=6 --reference-output=out7 \
     --cal=2:files/calibration/<take>-in2.txt \
     --cal=3:files/calibration/<take>-in3.txt \
-    <groups of the hall run>
+    --group=skram:out3 --group=flexy:out4 --group=tops:out5,out6
 ```
 
 - `tune check` with `--expect` first: every output plays alone, so listen that only its box plays and check the
-  polarity per mic.
-- Polarity, sub/top alignment (`align`, `phase`) and levels (`gains`, `level`) first, room EQ (`eq`, `system`)
-  last.
-- From 1.64.0 the two sub groups share 40 to 160 Hz, so they get a given region:
-  `tune align <skram group> <flexy group> --from=40 --to=160 --runs=5`, then
-  `tune phase <skram group> <flexy group> --from=40 --to=160`. Read the printed region and both losses before
-  `apply`.
+  polarity per mic. Flexy (out4) plays inverted on purpose.
+- The hall-tuned pair already holds what belongs to the boxes and the stack, measured in the hall on 2026-12-18:
+  Flexy −6 dB at 104 Hz and inverted, SKRAM delayed by 302 samples, both tops −6 dB at 397 Hz and delayed by
+  384 samples. With the stack built as in the hall, skip `eq` per group, `align` and `phase`. With the printed HF
+  horns on the tops, measure the tops alone first (plan step 5.5). An `eq tops` proposal starts at ca. 70 Hz,
+  because the tops' 184 Hz high-pass sits in the DCX2496, which the wizard does not read (TODO), so its bands
+  below 200 Hz are set to 0 dB with `edit` before `apply`.
+- The sub level is set by hand, not with `level`, which moves only its second group, while SKRAM and Flexy are
+  two groups. Judge it with music and move both subs by the same amount,
+  `tune set outputs.2.gain=<raw> outputs.3.gain=<raw>`, where raw 280 is 0 dB and 10 raw steps are 1 dB. At 0 dB
+  the subs sat 9.9 dB over the tops in the hall at 5 m (50 to 100 Hz against 1 to 4 kHz).
+- The room EQ (`system`) comes last.
+- `align` between the two sub groups refused in the hall: its transfer windows of 0.34 s are shorter than the
+  room's reverberation, so the mic at 10 m read the subs as incoherent (TODO). Run it only when the stack
+  changes, and read every mic's polarity before `apply`.
 - Groups hold 8x8 outputs only (out3, out4, out5 with out6), never DCX outputs directly. No `--mic-map`.
 - `apply` only right after a fresh proposal that ran without an error or refusal; otherwise propose again.
 - A `verify` counts only with real levels on all three mics.
 - From 1.63.1 the wizard drops an align proposal itself when a repeat hears no arrival, and gives no verify
-  verdict on bands no mic heard; the two rules above still hold for 1.61.1 on the board.
+  verdict on bands no mic heard.
 - If the three-mic run fails, the wizard runs on M1 alone (`--mic-channel=1`, no `--cal`), and M2 and M3 are
   still recorded with a take set of all outputs after each applied step:
   `tools/hall/take-ways.sh <step> all --single` (inputs 1, 2, 3 and 6, three takes; [tools/hall/README.md](../tools/hall/README.md)).
+- The session stays open afterwards: `discard` refuses while something is touched, and `revert` would undo the
+  tuning.
 - After the wizard, the state is stored as a new preset pair `2026-12-19-krampustek` per
   [files/presets/README.md](../files/presets/README.md).
 

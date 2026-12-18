@@ -14,7 +14,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `docs/event-runbook.md`: the venue starts from the preset pair `2026-12-18-hall-tuned` and skips the group EQ
+  and the alignment while the stack is built as in the hall; the sub gain is set by hand on both subs; the
+  placeholders are filled in for 1.73.1.
 - TODO.md: wizard `eq` boost at an LPF corner (proposal).
+
+### Fixed
+
+- `tools/deploy-vim3.sh` stops when `assets/vendor` is missing or the archive cannot be written.
 
 ## [1.73.1] - 2026-12-18
 
