@@ -538,6 +538,12 @@ also postponed. Any additional form proven to need a connection belongs here.
 
 ## Automation
 
+- (proposal) **`PaChimesTest` fails when the rider moves input 1 during the countdown (CI run 50339110175,
+  2026-12-18).** The test sets a rider on channel 1 (`ride`, target −24) and then expects the whole 8x8 state after
+  the countdown to equal the state before; on the CI runner IN1 and its linked IN2 read gain 399 instead of 400, one
+  rider step, while the same code passed locally and on `main`. To do: compare the state without the ridden inputs'
+  gains, or stop the rider's steps during the test (fixed input level), and run the test in a loop to confirm.
+  ca. 15 Minuten
 - (proposal) **Hall sessions name the stand mics F1–F3 (found 2026-12-18).** Every set section titles its panels
   with `HallTakes::MICS` (F1–F3, the floor spots of 16./17.12.), but from 07:44 on 18.12. inputs 1–3 were M1 on P1,
   M2 on P3 and M3 on P2 on stands (`context.md` rows 07:44 and 08:35), as the Delays and "Groups alone and the

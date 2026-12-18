@@ -27,8 +27,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Hall sessions: a set of repeats describes what it played (repeats, length, signal, outputs, trim).
 - Delays: the sub pair and sub/top loss panels carry ids.
 - TODO.md: show base parameters inherited or set without a measured comparison (proposal).
-- TODO.md: the stand mics named F1–F3 in Hall sessions, and `ddev exec` restarting the bridge from a worktree
-  (proposals).
+- TODO.md: the stand mics named F1–F3 in Hall sessions, `ddev exec` restarting the bridge from a worktree, and
+  `PaChimesTest` failing when the rider moves input 1 (proposals).
 
 ## [1.75.1] - 2026-12-18
 
