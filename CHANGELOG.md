@@ -11,6 +11,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `tools/hall/sum_check.py`: whether the group takes add up to the whole-stack take, per third-octave band and mic.
 
+### Changed
+
+- `docs/hall-rig.html`: the stack on S with take 0 and the stands P1 to P3 to scale in the hall; P1 and P2 at 500,
+  P3 at 1000.
+
 ## [1.72.0] - 2026-12-18
 
 ### Added
