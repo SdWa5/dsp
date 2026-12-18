@@ -30,7 +30,7 @@ The packages come from Debian, no third-party repository is needed.
 
 ```bash
 sudo apt-get install --no-install-recommends caddy php8.4-cli php8.4-fpm php8.4-mbstring php8.4-xml \
-    php8.4-intl php8.4-opcache php8.4-zip php8.4-curl composer unzip git
+    php8.4-intl php8.4-opcache php8.4-zip php8.4-curl composer unzip git libfftw3-double3
 ```
 
 Copy the app without the development files. On the laptop:
@@ -182,8 +182,10 @@ frames' `seq` in the Analyzer tab advancing about once per interval.
 ## Compute
 
 The A311D has four Cortex-A73 cores at 2.2 GHz (CPUs 2 to 5) and two Cortex-A53 at 1.8 GHz (CPUs 0 and 1), governor
-`performance`. PHP computes every FFT; the Mali GPU and the NPU stay unused. Two settings make the board use its
-big cores fully while CPU 5 and the A53s stay free for the bridge, `arecord`, PHP-FPM and Caddy:
+`performance`. The CLI computes its FFTs with FFTW through FFI (`App\Measurement\Fftw`, `libfftw3-double3`,
+Debian's `ffi.enable=preload` allows it there), PHP-FPM with the PHP FFT; the Mali GPU and the NPU stay unused.
+`SDWA5_DSP_FFTW=0` in `.env.local` keeps every FFT in PHP. Two settings make the board use its big cores fully
+while CPU 5 and the A53s stay free for the bridge, `arecord`, PHP-FPM and Caddy:
 
 ```bash
 cd /srv/sdwa5-dsp
@@ -228,9 +230,11 @@ an i9-13900HX in ddev, 8 to 9 times as fast as the board.
 - **Load.** Three frame workloads in parallel on CPUs 2 to 4 for 55 s took 284 ms each instead of 263 (shared L2
   cache); the SoC rose from 34 to 49 °C (first trip point 60 °C) at a steady 2.208 GHz, and PHP-FPM answered
   `/api/measuring` without login in 29.8 ± 3.7 ms instead of 13.8 ± 1.4 ms.
-- **FFTW through FFI** (prototype, not in the app): the power spectrum of 65536 points in 16 ms instead of 104 ms
-  with the JIT, of which 2.1 ms for FFTW itself and the rest for copying between PHP arrays and C memory; results
-  equal within 3e-13. `ffi.enable=preload` allows it in the CLI only.
+- **FFTW through FFI** (prototype on the board, before 1.71.0): the power spectrum of 65536 points in 16 ms instead
+  of 104 ms with the JIT, of which 2.1 ms for FFTW itself and the rest for copying between PHP arrays and C
+  memory. On the notebook with the JIT, 1.71.0 took the analyzer frame of 65536 points with 3 mics from 62.2 to
+  25.0 ms and the transfer function of a 6 s shot from 167.2 to 94.6 ms; every field of the transfer function
+  differs by at most 4e-14 from the PHP FFT's, delay and lag not at all.
 - **Notebook.** Analysing a 6 s shot (transfer function plus two parsed channels) takes the board ca. 1.7 s with the
   JIT and the notebook ca. 0.2 s, plus 0.43 s to copy its 6.9 MB WAV over the 1 Gbit/s cable, so offloading saves
   ca. 1 s of a shot's 8 s with settle. That does not justify a second analysis path with a fallback; the board

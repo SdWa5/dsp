@@ -8,6 +8,7 @@
  * first, the first run of its own (it includes the JIT's compiling), the peak PHP heap, and a checksum of the
  * result with every float rounded to 9 significant digits, so that runs with and without the JIT and on
  * different CPUs can be compared for equal results.
+ * "fftw" tells whether the FFTs ran through FFTW (App\Measurement\Fftw); SDWA5_DSP_FFTW=0 keeps them in PHP.
  *
  * Usage:
  *   php tools/bench-compute.php [--jit] [--repeats=3] <workload>...
@@ -171,6 +172,7 @@ foreach ($workloads as $name) {
     echo json_encode([
         'workload' => $name,
         'jit' => $jitOn,
+        'fftw' => (new Fft(8))->usesFftw(),
         'php' => PHP_VERSION,
         'first_ms' => $times[0],
         'mean_ms' => round($mean, 1),

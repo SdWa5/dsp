@@ -1,0 +1,15 @@
+<?php
+
+/**
+ * The C functions of libfftw3 that App\Measurement\Fftw binds with FFI::cdef(), so that PHPStan knows them.
+ *
+ * @method \FFI\CData fftw_malloc(int $n)
+ * @method void       fftw_free(\FFI\CData $p)
+ * @method \FFI\CData fftw_plan_dft_r2c_1d(int $n, \FFI\CData $in, \FFI\CData $out, int $flags)
+ * @method \FFI\CData fftw_plan_dft_1d(int $n, \FFI\CData $in, \FFI\CData $out, int $sign, int $flags)
+ * @method void       fftw_execute(\FFI\CData $p)
+ * @method void       fftw_destroy_plan(\FFI\CData $p)
+ */
+final class FFI
+{
+}

@@ -3,13 +3,16 @@
 namespace App\Measurement;
 
 /**
- * Iterative radix-2 FFT on plain float arrays.
+ * FFT on plain float arrays: FFTW through FFI where it loads (Fftw), else an iterative radix-2 FFT in PHP.
  *
- * Written here rather than pulled in: the PHP FFT packages on Packagist either carry no license or
- * wrap every sample in an object, which is too slow for a few hundred thousand samples on the VIM3.
+ * The PHP FFT is written here rather than pulled in: the PHP FFT packages on Packagist either carry no license or
+ * wrap every sample in an object, which is too slow for a few hundred thousand samples on the VIM3. Both paths give
+ * the same results within rounding (relative 1e-12), FFTW ca. 6 times as fast on the board including the copies.
  */
 final class Fft
 {
+    /** The FFTW path, null for the PHP FFT */
+    private readonly ?Fftw $native;
     private readonly int $bits;
     /** @var list<int> */
     private readonly array $reverse;
@@ -20,12 +23,22 @@ final class Fft
     /** @var list<float> */
     private readonly array $sinInverse;
 
-    public function __construct(public readonly int $size)
+    /**
+     * @param bool $native false keeps to the PHP FFT even where FFTW loads (tests, comparisons)
+     */
+    public function __construct(public readonly int $size, bool $native = true)
     {
         if ($size < 2 || ($size & ($size - 1)) !== 0) {
             throw new \InvalidArgumentException(\sprintf('The FFT size must be a power of two, got %d.', $size));
         }
         $this->bits = (int) round(log($size, 2));
+        $this->native = $native ? Fftw::create($size) : null;
+        if (null !== $this->native) {
+            // The tables serve the PHP FFT only
+            $this->reverse = $this->cos = $this->sin = $this->sinInverse = [];
+
+            return;
+        }
         $reverse = [];
         for ($i = 0; $i < $size; ++$i) {
             $r = 0;
@@ -46,6 +59,14 @@ final class Fft
     }
 
     /**
+     * Whether this transform runs through FFTW.
+     */
+    public function usesFftw(): bool
+    {
+        return null !== $this->native;
+    }
+
+    /**
      * Power |X[k]|² of the bins 0..size/2 of a real signal of exactly $size samples.
      *
      * @param list<float> $samples
@@ -54,6 +75,13 @@ final class Fft
      */
     public function power(array $samples): array
     {
+        if (null !== $this->native) {
+            if (\count($samples) !== $this->size) {
+                throw new \LengthException(\sprintf('The FFT needs %d samples, got %d.', $this->size, \count($samples)));
+            }
+
+            return $this->native->power($samples);
+        }
         [$re, $im] = $this->transform($samples);
         $power = [];
         for ($k = 0; $k <= $this->size >> 1; ++$k) {
@@ -102,6 +130,9 @@ final class Fft
     {
         if (\count($real) !== $this->size || (null !== $imag && \count($imag) !== $this->size)) {
             throw new \LengthException(\sprintf('The FFT needs %d samples, got %d.', $this->size, \count($real)));
+        }
+        if (null !== $this->native) {
+            return $this->native->transform($real, $imag, $inverse);
         }
         $re = [];
         foreach ($this->reverse as $r) {

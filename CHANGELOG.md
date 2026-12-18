@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.71.0] - 2026-12-18
+
+### Added
+
+- `App\Measurement\Fftw`: FFTW 3 (`libfftw3-double3`) through FFI as the fast path of `Fft`, for the analyzer
+  frames, the delay search and the transfer function in the CLI. `Fft` falls back to its PHP FFT where FFI,
+  `ffi.enable` (PHP-FPM with Debian's `preload`) or the library is missing, or with `SDWA5_DSP_FFTW=0`.
+  `Fft::usesFftw()`; `new Fft($size, false)` keeps to PHP.
+- `tests/Measurement/FftTest.php`: the PHP FFT against a direct DFT, FFTW against the PHP FFT at 2 to 65536 points,
+  the switch and the length check.
+- CI installs `libfftw3-double3` and loads FFI, so the FFTW path is tested.
+- `phpstan/FFI.stub`: the bound FFTW functions for PHPStan.
+- `tools/bench-compute.php` reports whether the FFTs ran through FFTW.
+
+### Changed
+
+- docs/vim3.md: `libfftw3-double3` in the packages, FFTW in Compute with the notebook's times.
+
 ## [1.70.0] - 2026-12-18
 
 ### Added
