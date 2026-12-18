@@ -364,6 +364,7 @@ sudo -u sdwa5-dsp php bin/sdwa5-dsp measure out3 \
       <tr><td>④</td><td>Floor to ceiling above S: ca. 450 under the ridge, ca. 300 at the side walls</td></tr>
       <tr><td class="red">⑤</td><td>Stack front to P1 and P2: 500, P2 at 30° on the F3 side (owner 2026-12-18, instead of the main listening distance); read back</td></tr>
       <tr><td class="red">⑥</td><td>Stack front to P3: 1000, 300 before the wall ahead (owner 2026-12-18, instead of the farthest distance); read back</td></tr>
+      <tr><td class="red">⑦</td><td>Gap from Tecnare 3 to SKRAM 1 for the horn test, and whether its front is on the S line (drawn at 20, on S)</td></tr>
       <tr><td class="red">Also</td><td>F3 at 400 or at 200; UMC gains 1 to 3, amplifier knobs and DIP switches, photographed</td></tr>
     </tbody>
   </table>
@@ -373,7 +374,7 @@ sudo -u sdwa5-dsp php bin/sdwa5-dsp measure out3 \
 <section class="band" id="stack"><div class="wrap views">
   <h2>Stack on S, after the singles</h2>
   <figure id="stack-elevation">
-    <svg viewBox="-165 -248 430 285" role="img" aria-label="The stack to scale in cm, front as seen from the mics and side from the right: two SKRAM on their sides with the mouths together, 182.8 wide and 61 high; two Flexy on them the same way, 59.1 high; Tecnare 1 on the left and Tecnare 2 on the right on top, 96 high, side by side and touching, mid horns 50 apart at ca. 199; the Flexy stand 15 out at the back">
+    <svg viewBox="-172 -248 477 285" role="img" aria-label="The stack to scale in cm, front as seen from the mics and side from the right: two SKRAM on their sides with the mouths together, SKRAM 1 on the left, 182.8 wide and 61 high; two Flexy on them the same way, Flexy 10 on the left, 59.1 high; Tecnare 1 on the left and Tecnare 2 on the right on top, 96 high, side by side and touching, mid horns 50 apart at ca. 199; the Flexy stand 15 out at the back; for the horn test Tecnare 3 stands on the floor left of SKRAM 1, the gap a reading still to take">
       <!-- front view, as seen from the mics; cm, y up is negative -->
       <line x1="-160" y1="0" x2="260" y2="0" stroke="currentColor" stroke-width="2"/>
       <text class="t-name" x="-91.4" y="-232">front, as seen from the mics</text>
@@ -392,8 +393,8 @@ sudo -u sdwa5-dsp php bin/sdwa5-dsp measure out3 \
       <rect x="-76.3" y="-120.1" width="76.3" height="59.1" fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-width="1.5"/>
       <rect x="0" y="-120.1" width="76.3" height="59.1" fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-width="1.5"/>
       <rect x="-38.15" y="-120.1" width="76.3" height="59.1" fill="currentColor" fill-opacity=".14"/>
-      <text class="t-name" x="-57.2" y="-97" text-anchor="middle">Flexy 5</text>
-      <text class="t-name" x="57.2" y="-97" text-anchor="middle">Flexy 10</text>
+      <text class="t-name" x="-57.2" y="-97" text-anchor="middle">Flexy 10</text>
+      <text class="t-name" x="57.2" y="-97" text-anchor="middle">Flexy 5</text>
       <text class="t-note" x="0" y="-80" text-anchor="middle">both MM14K #1 A, link cable</text>
       <text class="t-note" x="0" y="-66" text-anchor="middle">mouths</text>
 
@@ -408,40 +409,52 @@ sudo -u sdwa5-dsp php bin/sdwa5-dsp measure out3 \
       <text class="t-name" x="25" y="-162" text-anchor="middle">Tecnare 2</text>
       <text class="t-note" x="25" y="-151" text-anchor="middle">TIP C+D</text>
       <text class="t-note" x="25" y="-142" text-anchor="middle">Top R</text>
-      <text class="t-note" x="68" y="-197">mid horns ca. 199</text>
+      <text class="t-note" x="-55" y="-197" text-anchor="end">mid horns ca. 199</text>
 
-      <!-- heights at the left, width below -->
-      <line x1="-93" y1="-61" x2="-146" y2="-61" stroke="currentColor" stroke-width=".8"/>
-      <line x1="-78" y1="-120.1" x2="-146" y2="-120.1" stroke="currentColor" stroke-width=".8"/>
-      <line x1="-52" y1="-216.1" x2="-146" y2="-216.1" stroke="currentColor" stroke-width=".8"/>
-      <line x1="-110" y1="0" x2="-110" y2="-61" stroke="currentColor" stroke-width="1" marker-start="url(#a2)" marker-end="url(#a2)"/>
-      <text class="t-dim" x="-114" y="-27" text-anchor="end">61</text>
-      <line x1="-110" y1="-61" x2="-110" y2="-120.1" stroke="currentColor" stroke-width="1" marker-start="url(#a2)" marker-end="url(#a2)"/>
-      <text class="t-dim" x="-114" y="-87" text-anchor="end">59.1</text>
-      <line x1="-110" y1="-120.1" x2="-110" y2="-216.1" stroke="currentColor" stroke-width="1" marker-start="url(#a2)" marker-end="url(#a2)"/>
-      <text class="t-dim" x="-114" y="-165" text-anchor="end">96</text>
-      <line x1="-140" y1="0" x2="-140" y2="-216.1" stroke="currentColor" stroke-width="1" marker-start="url(#a2)" marker-end="url(#a2)"/>
-      <text class="t-dim" x="-144" y="-105" text-anchor="end">216</text>
+      <!-- horn test 2026-12-18: Tecnare 3 (self-build, M2122 size) on the floor left of SKRAM 1, front on the S line, on Top L's TIP A+B; drawn 20 from SKRAM 1 until reading ⑦ -->
+      <rect x="-161.4" y="-96" width="50" height="96" fill="var(--bg)" stroke="currentColor" stroke-width="1.5"/>
+      <text class="t-name" x="-136.4" y="-64" text-anchor="middle">Tecnare 3</text>
+      <text class="t-note" x="-136.4" y="-53" text-anchor="middle">self-build</text>
+      <text class="t-note" x="-136.4" y="-44" text-anchor="middle">TIP A+B</text>
+      <text class="t-note" x="-136.4" y="-35" text-anchor="middle">Top L for</text>
+      <text class="t-note" x="-136.4" y="-26" text-anchor="middle">the horn test</text>
+      <line x1="-111.4" y1="14" x2="-91.4" y2="14" stroke="var(--miss)" stroke-width="1" stroke-dasharray="2 1.5" marker-start="url(#am)" marker-end="url(#am)"/>
+      <text class="t-dim" x="-101.4" y="28" text-anchor="middle" fill="var(--miss)">⑦ gap</text>
+
+      <!-- heights at the right, widths below -->
+      <line x1="93" y1="-61" x2="146" y2="-61" stroke="currentColor" stroke-width=".8"/>
+      <line x1="78" y1="-120.1" x2="146" y2="-120.1" stroke="currentColor" stroke-width=".8"/>
+      <line x1="52" y1="-216.1" x2="146" y2="-216.1" stroke="currentColor" stroke-width=".8"/>
+      <line x1="110" y1="0" x2="110" y2="-61" stroke="currentColor" stroke-width="1" marker-start="url(#a2)" marker-end="url(#a2)"/>
+      <text class="t-dim" x="114" y="-27">61</text>
+      <line x1="110" y1="-61" x2="110" y2="-120.1" stroke="currentColor" stroke-width="1" marker-start="url(#a2)" marker-end="url(#a2)"/>
+      <text class="t-dim" x="114" y="-87">59.1</text>
+      <line x1="110" y1="-120.1" x2="110" y2="-216.1" stroke="currentColor" stroke-width="1" marker-start="url(#a2)" marker-end="url(#a2)"/>
+      <text class="t-dim" x="114" y="-165">96</text>
+      <line x1="140" y1="0" x2="140" y2="-216.1" stroke="currentColor" stroke-width="1" marker-start="url(#a2)" marker-end="url(#a2)"/>
+      <text class="t-dim" x="144" y="-105">216</text>
       <line x1="-91.4" y1="14" x2="91.4" y2="14" stroke="currentColor" stroke-width="1" marker-start="url(#a2)" marker-end="url(#a2)"/>
       <text class="t-dim" x="0" y="28" text-anchor="middle">182.8</text>
 
-      <!-- side view from the right, front at the left towards the mics -->
-      <text class="t-name" x="150" y="-232">side, from the right</text>
-      <rect x="150" y="-61" width="81.3" height="61" fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-width="1.5"/>
-      <rect x="150" y="-120.1" width="96.4" height="59.1" fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-width="1.5"/>
-      <rect x="150" y="-216.1" width="52" height="96" fill="var(--bg)" stroke="currentColor" stroke-width="1.5"/>
-      <circle cx="152" cy="-199.1" r="3" fill="var(--acc)"/>
-      <text class="t-dim" x="190.65" y="-27" text-anchor="middle">81.3 deep</text>
-      <text class="t-dim" x="198.2" y="-87" text-anchor="middle">96.4 deep</text>
-      <text class="t-dim" x="176" y="-165" text-anchor="middle">52 deep</text>
-      <line x1="104" y1="-160" x2="150" y2="-160" stroke="currentColor" stroke-width="1" stroke-dasharray="4 3" opacity=".7"/>
-      <text class="t-note" x="146" y="-163" text-anchor="end">mics at 160</text>
-      <text class="t-note" x="150" y="12">front, towards the mics</text>
+      <!-- side view from the right, front at the left towards the mics; Tecnare 3 hides behind the stack here -->
+      <g transform="translate(50 0)">
+        <text class="t-name" x="150" y="-232">side, from the right</text>
+        <rect x="150" y="-61" width="81.3" height="61" fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-width="1.5"/>
+        <rect x="150" y="-120.1" width="96.4" height="59.1" fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-width="1.5"/>
+        <rect x="150" y="-216.1" width="52" height="96" fill="var(--bg)" stroke="currentColor" stroke-width="1.5"/>
+        <circle cx="152" cy="-199.1" r="3" fill="var(--acc)"/>
+        <text class="t-dim" x="190.65" y="-27" text-anchor="middle">81.3 deep</text>
+        <text class="t-dim" x="198.2" y="-87" text-anchor="middle">96.4 deep</text>
+        <text class="t-dim" x="176" y="-165" text-anchor="middle">52 deep</text>
+        <line x1="104" y1="-160" x2="150" y2="-160" stroke="currentColor" stroke-width="1" stroke-dasharray="4 3" opacity=".7"/>
+        <text class="t-note" x="146" y="-163" text-anchor="end">mics at 160</text>
+        <text class="t-note" x="150" y="12">front, towards the mics</text>
+      </g>
     </svg>
-    <figcaption>The stack to scale in cm, from the box sizes of the sdwa5-3d specs: front as seen from the mics, side from the right. Two SKRAM lie on their sides with the mouths together, two Flexy on them the same way; the shaded halves are the horn mouths. The fronts stand on one line, so the Flexy, 15 deeper than the SKRAM, stand out at the back. Tecnare 1 stands on the left as Top L on TIP A+B and Tecnare 2 on the right as Top R on TIP C+D, side by side and touching at the front edges, so their mid horns are only 50 apart, at ca. 199 and above the mics at 160. Both Flexy run on MM14K #1 A over the link cable. Which SKRAM and Flexy stand on the left, the tops' exact places and the taped dimensions go into the session log.</figcaption>
+    <figcaption>The stack to scale in cm, from the box sizes of the sdwa5-3d specs: front as seen from the mics, side from the right. Two SKRAM lie on their sides with the mouths together, two Flexy on them the same way; the shaded halves are the horn mouths. The fronts stand on one line, so the Flexy, 15 deeper than the SKRAM, stand out at the back. Tecnare 1 stands on the left as Top L on TIP A+B and Tecnare 2 on the right as Top R on TIP C+D, side by side and touching at the front edges, so their mid horns are only 50 apart, at ca. 199 and above the mics at 160. Both Flexy run on MM14K #1 A over the link cable. Seen from the mics, SKRAM 1, Flexy 10 and Tecnare 1 stand on the left (owner, 2026-12-17). For the horn test on 2026-12-18, Tecnare 3, the self-build, stands on the floor left of SKRAM 1 with its front on the S line and takes Top L's TIP A+B from Tecnare 1. It is drawn at the M2122 size, because the sdwa5-3d specs have no entry for the self-build, and 20 from SKRAM 1 until reading ⑦ gives the gap. From the right it hides behind the stack.</figcaption>
   </figure>
   <figure id="stack-view">
-    <svg viewBox="-720 -380 1440 1710" role="img" aria-label="The hall at Egitlweg 6 to scale, from above as in the wall distances: the stack on S with its fronts on the S line; take 0 with M1 to M3 taped together on one stand 200 ahead on the axis, right above the F1 mark; then M1 on P1 500 ahead on the axis, M3 on P2 at the same 500 and 30 degrees to the left on the F3 side, and M2 on P3 1000 ahead on the axis, 300 before the wall ahead; every capsule 160 high; the floor marks F1 to F3 stay taped">
+    <svg viewBox="-720 -380 1440 1710" role="img" aria-label="The hall at Egitlweg 6 to scale, from above as in the wall distances: the stack on S with its fronts on the S line; take 0 with M1 to M3 taped together on one stand 200 ahead on the axis, right above the F1 mark; then M1 on P1 500 ahead on the axis, M3 on P2 at the same 500 and 30 degrees to the left on the F3 side, and M2 on P3 1000 ahead on the axis, 300 before the wall ahead; every capsule 160 high; the floor marks F1 to F3 stay taped; for the horn test Tecnare 3 on the floor left of the stack, front on the S line">
       <!-- hall walls as in #hall-view: back wall 300 behind the S line, wall ahead 1300 in front of it, side walls 550 from the axis -->
       <rect x="-550" y="-300" width="1100" height="1600" fill="none" stroke="currentColor" stroke-width="4"/>
       <text class="t-name" x="-550" y="-330">stack on S and the mic stands, from above</text>
@@ -454,8 +467,14 @@ sudo -u sdwa5-dsp php bin/sdwa5-dsp measure out3 \
       <rect x="-76.3" y="-96.4" width="152.6" height="96.4" fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-width="2" stroke-dasharray="6 4"/>
       <rect x="-91.4" y="-81.3" width="182.8" height="81.3" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width="2"/>
       <line x1="-130" y1="0" x2="130" y2="0" stroke="currentColor" stroke-width="8"/>
-      <text class="t-name" x="-150" y="-40" text-anchor="end">stack on S</text>
-      <text class="t-note" x="-150" y="-12" text-anchor="end">fronts on the S line</text>
+      <text class="t-name" x="110" y="-40">stack on S</text>
+      <text class="t-note" x="110" y="-12">fronts on the S line</text>
+
+      <!-- horn test 2026-12-18: Tecnare 3 on the floor left of SKRAM 1, front on the S line, 50 tapering to 34.5 × 52; drawn 20 from SKRAM 1 until reading ⑦ -->
+      <polygon points="-161.4,0 -111.4,0 -119.15,-52 -153.65,-52" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="2"/>
+      <text class="t-name" x="-180" y="-40" text-anchor="end">Tecnare 3 · horn test</text>
+      <text class="t-note" x="-180" y="-12" text-anchor="end">on the floor, front on S</text>
+      <text class="t-note" x="-180" y="16" text-anchor="end"><tspan fill="var(--miss)">⑦ gap</tspan> to SKRAM 1</text>
       <line x1="0" y1="0" x2="0" y2="1300" stroke="currentColor" stroke-width="1.5" stroke-dasharray="12 6" opacity=".6"/>
 
       <!-- floor tape marks F1 to F3, kept for Friday's takes 20+ -->
@@ -512,7 +531,7 @@ sudo -u sdwa5-dsp php bin/sdwa5-dsp measure out3 \
       <line x1="-250" y1="625" x2="0" y2="625" stroke="currentColor" stroke-width="2" marker-start="url(#a2)" marker-end="url(#a2)"/>
       <text class="t-dim" x="-125" y="612" text-anchor="middle">250</text>
     </svg>
-    <figcaption>The hall to scale, from above as in the wall distances, in cm. The stack stands on S itself (owner, 2026-12-18 01:20), its fronts on the S line. Take 0 (<code>match</code>, with <code>--relative=1</code>): M1 to M3 taped together on one stand, capsules within 2 of each other, 200 ahead on the axis at 160 high, right above the F1 mark; <code>sdwa5-dsp:mic-match var/measure/match.json</code> then writes the calibration files for M2 and M3. Then each mic on a stand of its own, capsule at 160: M1 on P1, 500 ahead on the axis and 100 beyond the F2 mark; M3 on P2, also 500 from the stack front but 30° to the left, on the F3 side, 100 beyond the F3 mark and 300 from the left wall; M2 on P3, 1000 ahead on the axis and 300 before the wall ahead. 1000 is where the sdwa5-3d scenes put their default focus, the middle of the dancefloor; The owner chose these distances on 2026-12-18 over the main listening distance for P1 and P2 and the farthest distance for P3: P2 at 1000 and 30° would stand 50 from the side wall, and closer mics take in less of this hall, whose modes the event venue does not share. On the floor the subs read only 3.5 to 3.9 dB lower at F2 than at F1 at 63 to 80 Hz, against 6 dB for direct sound alone, so the hall adds there from 400 on. The floor marks F1 to F3 stay taped for Friday's takes 20+.</figcaption>
+    <figcaption>The hall to scale, from above as in the wall distances, in cm. The stack stands on S itself (owner, 2026-12-18 01:20), its fronts on the S line. Take 0 (<code>match</code>, with <code>--relative=1</code>): M1 to M3 taped together on one stand, capsules within 2 of each other, 200 ahead on the axis at 160 high, right above the F1 mark; <code>sdwa5-dsp:mic-match var/measure/match.json</code> then writes the calibration files for M2 and M3. Then each mic on a stand of its own, capsule at 160: M1 on P1, 500 ahead on the axis and 100 beyond the F2 mark; M3 on P2, also 500 from the stack front but 30° to the left, on the F3 side, 100 beyond the F3 mark and 300 from the left wall; M2 on P3, 1000 ahead on the axis and 300 before the wall ahead. 1000 is where the sdwa5-3d scenes put their default focus, the middle of the dancefloor; The owner chose these distances on 2026-12-18 over the main listening distance for P1 and P2 and the farthest distance for P3: P2 at 1000 and 30° would stand 50 from the side wall, and closer mics take in less of this hall, whose modes the event venue does not share. On the floor the subs read only 3.5 to 3.9 dB lower at F2 than at F1 at 63 to 80 Hz, against 6 dB for direct sound alone, so the hall adds there from 400 on. The floor marks F1 to F3 stay taped for Friday's takes 20+. For the horn test on 2026-12-18 evening, Tecnare 3 stands on the floor left of the stack, its front on the S line, with the mics unchanged; reading ⑦ gives its gap to SKRAM 1.</figcaption>
   </figure>
 </div></section>
 
