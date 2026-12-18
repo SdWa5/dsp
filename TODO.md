@@ -589,7 +589,11 @@ also postponed. Any additional form proven to need a connection belongs here.
   are enough SKRAM to carry the low band alone: measure the three options with three mics in the hall, as
   whole-stack takes like `stack-wiz-aligned`, compare the summed response from 31 to 250 Hz, its spread between
   the mics and the maximum level of each option, then decide; a simulation first is optional (sdwa5-3d
-  SPEC-22). ca. 1 Stunde, estimate `4486d5dd`.
+  SPEC-22). Computed on 2026-12-18 from `skram-now` and `flexy-now` (`tools/hall/param_checks.py sub-split`,
+  one SKRAM and one Flexy per side): a split at 50 to 99 Hz (LR24, same polarity, best SKRAM delay) sums
+  within 0.21 to 0.33 dB of loss but is 4.8 to 5.9 dB quieter from 31.5 to 125 Hz than the overlap, for an
+  SD from 31.5 to 160 Hz of 2.7 to 3.4 dB against 4.3 to 4.8 dB at M1 and M3 and no gain at M2.
+  ca. 1 Stunde, estimate `4486d5dd`.
 - (proposal) **Show base parameters that were inherited or set without a measured comparison (review of
   `2026-12-18-hall-tuned`, owner 2026-12-18).** The sub pair, the tops delay and the Flexy and tops cuts rest on hall
   takes; these do not: (1) the horn way's −3.2 dB and the 2510 Hz LR24 split of the Tecnares, both from the MARK DCX
@@ -937,3 +941,12 @@ also postponed. Any additional form proven to need a connection belongs here.
   `_adb-tls-pairing._tcp` then `_adb-tls-connect._tcp`) and lists the paired phones; ALSA and USB interfaces show
   their detected state. Needs adb and mDNS from the container or the bridge; fits the item "Phones as further mics"
   above (ca. 2 Stunden)
+
+## DJ library
+
+- (proposal) **Filter the library by track quality (owner, 2026-12-18).** Flag tracks that would sound worse than
+  the rest on the rig: lossy transcodes whose spectrum stops well below their format's limit (an MP3 at 320 kbps
+  cut at 16 kHz came from 128 kbps), clipped or brickwall-limited masters (true peak and the share of samples at
+  full scale), and level outliers (integrated loudness against the library's median). Output a filtered list, a
+  CSV per track like `tools/library/low_end.py` (planned in the 20 Hz library analysis of the same evening), and
+  share its single decode pass. ca. 1 Stunde 10 Minuten, estimate `ab5e32ff`.

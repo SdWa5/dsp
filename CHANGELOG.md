@@ -9,12 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- `tools/hall/param_checks.py`: computed sweeps of the tops cut and the Flexy high-pass beside the measured variant sets.
+- `tools/hall/param_checks.py`: computed sweeps of the tops cut, the Flexy high-pass, the sub/top split, SKRAM/Flexy
+  separation and the SKRAM vent tuning beside the measured variant sets; curves at 1/24 octave.
 
 ### Changed
 
 - TODO.md: show base parameters inherited or set without a measured comparison (proposal).
 - TODO.md: the wizard's short transfer windows read the hall's deep bass low (reverberant-hall item).
+- TODO.md: SKRAM/Flexy separation computed (overlap item); DJ library quality filter (proposal).
 
 ## [1.75.1] - 2026-12-18
 
