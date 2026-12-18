@@ -896,6 +896,14 @@ coherent range and with WAV coherence γ² ≥ 0.5. The Box against box F2 curve
 not require a lag estimate from the original measurement. Regenerate the fixture and both pages with the
 README commands.
 
+[Parameter checks](hall-sessions.html#param-checks) draws five parameters of the show base, each measured at its
+show value and one or two variants, with the computed sweep thin and grey behind: the tops cut, the Flexy
+high-pass, the sub/top split, SKRAM and Flexy overlapping against separated, and the SKRAM vents. Per parameter
+it has one chart per mic, a table of the figures and the owner's decision of 2026-12-18. The show value takes the
+first categorical colour, the variants the next ones; the lines get the variable smoothing of the Resolution check.
+`tools/hall/param_checks.py` writes `param-checks-<date>.json` beside the takes, and its docstring defines every
+figure.
+
 [Hall sessions](hall-sessions.html#delays) shows under Delays what was set on 2026-12-18 and why: the 8x8 delays
 and polarities before and after, the sub arrivals per mic before and after (40–160 Hz impulse responses of SKRAM and
 Flexy), the sub pair's sum loss over the SKRAM delay with the candidates I, N and H, their measured levels, the
@@ -911,6 +919,8 @@ the boxes acoustically, so an electrical sum would show notches the room does no
 venue states with `bin/console sdwa5-dsp:dump venue.bin` and
 `bin/console sdwa5-dsp:dcx state --save=venue.dcx.json`.
 Copy the two files to the report checkout and run `bin/console sdwa5-dsp:stack-report venue.bin venue.dcx.json`.
+A `<dump>.review.json` beside the dump adds the table Parameter certainty: per parameter its value, who or what set
+it, the measurement it rests on, and its certainty as high, medium or low (`files/presets/README.md`).
 
 ## Take context
 

@@ -53,7 +53,7 @@ final class HallOverviewTest extends TestCase
     }
 
     /**
-     * @return list<array{id: string, title: string, panels?: list<array{id?: string, title: string, svg: string, read?: string, legend?: list<array{color: string, label: string, kind: string}>}>}>
+     * @return list<array{id: string, title: string, panels?: list<array{id?: string, title: string, svg: string, read?: string, legend?: list<array{color: string, label: string, kind: string}>, table?: array{head: list<string>, rows: list<list<string>>}}>}>
      */
     private static function sections(): array
     {

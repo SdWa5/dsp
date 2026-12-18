@@ -619,15 +619,13 @@ also postponed. Any additional form proven to need a connection belongs here.
   SD from 31.5 to 160 Hz of 2.7 to 3.4 dB against 4.3 to 4.8 dB at M1 and M3 and no gain at M2.
   ca. 1 Stunde, estimate `4486d5dd`.
 - (proposal) **Show base parameters that were inherited or set without a measured comparison (review of
-  `2026-12-18-hall-tuned`, owner 2026-12-18).** The sub pair, the tops delay and the Flexy and tops cuts rest on hall
-  takes; these do not: (1) the horn way's −3.2 dB and the 2510 Hz LR24 split of the Tecnares, both from the MARK DCX
-  state, never measured as a sum, and the printed HF horns change the horn's level (plan step 5.5; the `tec-*-hf`,
-  `-lf` and full takes of 2026-12-17 may already show the sum); (2) the compressors of OUT3 and OUT4 ("Limit from 11.5
-  dB"), from the MARK preset, never checked against the MM14K and the drivers; (3) the Flexy high-pass at 35.1 Hz
-  (owner, 2026-12-17 22:15, was 29.8 Hz), with no take comparing the two; (4) the sub/top split at 185.1 Hz (8x8) and
-  184 Hz (DCX), from the MARK preset, never compared with another frequency. To do: (1) from the existing Tecnare way
-  takes and again with the printed horns, (2) from the amplifier and driver data, (3) and (4) as hall takes after the
-  event. ca. 1 Stunde 5 Minuten, estimate `d0ceaeae`.
+  `2026-12-18-hall-tuned`, owner 2026-12-18).** The sub pair, the tops delay, the Flexy and tops cuts, the Flexy
+  high-pass and the sub/top split rest on hall takes (Parameter certainty on the Stack tab); these do not: (1) the
+  horn way's −3.2 dB and the 2510 Hz LR24 split of the Tecnares, both from the MARK DCX state, never measured as a
+  sum, and the printed HF horns change the horn's level (plan step 5.5; the `tec-*-hf`, `-lf` and full takes of
+  2026-12-17 may already show the sum); (2) the compressors of OUT3 and OUT4 ("Limit from 11.5 dB"), from the MARK
+  preset, never checked against the MM14K and the drivers. To do: (1) from the existing Tecnare way takes and again
+  with the printed horns, (2) from the amplifier and driver data. ca. 1 Stunde 5 Minuten, estimate `d0ceaeae`.
 - (proposal) **Region fields on the Tuning page.** From and to for `align` and `phase`, sent as the API keys
   `from` and `to` of 1.64.0. ca. 15 Minuten, estimate `c764705b`.
 - (proposal) **Multi-mic wizard: second review findings (Codex, 2026-12-17, on 1.61.1).** Source review, not run;
@@ -979,3 +977,11 @@ also postponed. Any additional form proven to need a connection belongs here.
   aims at; if it does, the task is only to enable and verify it. Otherwise a non-destructive path: a gain per track
   towards the library's median integrated loudness, written where the player reads it (rekordbox's track gain)
   rather than into the audio files, which stay untouched. ca. 45 Minuten, estimate `27656694`.
+- (proposal) **Flexy: a depression at 141–178 Hz in the box itself (hall, 2026-12-18).** With M1 3 cm in front of
+  the joint mouth of both Flexy (show chain divided out, γ² ≥ 0.99), 141–178 Hz lie 4.8 dB below 100–125 Hz on
+  average, lowest at 160 Hz. At 5 m it is 5.7 dB, so the room adds only 0.7 dB; MARK showed it at 165–175 Hz. A lower
+  split does not fill it: with 151 Hz instead of 185 Hz the stack's band is 0.4–1.7 dB weaker on every mic. The cause
+  is inferred: the hybrid's direct and horn paths may interfere (half a wavelength at 160 Hz is 1.07 m). A point
+  reading near a mouth this size is less exact above ca. 130 Hz, but the near and far readings agree. To do:
+  simulate the Flexy's path lengths (sdwa5-3d SPEC-22), measure one box outdoors on the ground plane, then decide
+  between a Flexy PEQ and a lower Flexy low-pass with the tops taking over. ca. 55 Minuten, estimate `5e0b14f5`.

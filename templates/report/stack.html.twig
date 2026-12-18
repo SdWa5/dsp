@@ -63,6 +63,24 @@
     </ul>
   </div>
 </section>
+{% if review %}
+<section class="band" id="certainty">
+  <div class="wrap">
+    <h2>Parameter certainty</h2>
+    <p>{{ review.about }} Reviewed {{ review.reviewed }}.</p>
+    {% set columns = {parameter: 'Parameter', value: 'Value', set_by: 'Set by', basis: 'Basis', certainty: 'Certainty', note: 'Note'} %}
+    {% set widths = {parameter: 16, value: 17, set_by: 14, basis: 25, certainty: 9, note: 19} %}
+    <table class="stack certainty">
+      <colgroup>{% for key, header in columns %}<col style="width:{{ widths[key] }}%">{% endfor %}</colgroup>
+      <thead><tr>{% for header in columns %}<th scope="col">{{ header }}</th>{% endfor %}</tr></thead>
+      <tbody>
+        {% for row in review.rows %}<tr>{% for key, header in columns %}<td data-l="{{ header }}">{{ row[key] }}</td>{% endfor %}</tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endif %}
 <script src="charts.js"></script>
 </body>
 </html>
