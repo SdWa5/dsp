@@ -473,7 +473,7 @@ sudo -u sdwa5-dsp php bin/sdwa5-dsp measure out3 \
       <circle cx="0" cy="191" r="7" fill="var(--acc)"/>
       <line x1="24" y1="200" x2="410" y2="200" stroke="currentColor" stroke-width="1"/>
       <text class="t-name" x="30" y="248">take 0 · M1–M3 together</text>
-      <text class="t-note" x="30" y="276">one stand above F1 · 160 high</text>
+      <text class="t-note" x="30" y="276">on the F1 mark · 1.60 m high</text>
 
       <!-- P1 and P2 500 from the stack front, P2 30° to the left on the F3 side; P3 1000 ahead -->
       <path d="M0 500A500 500 0 0 1 -250 433" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 6"/>
@@ -488,11 +488,11 @@ sudo -u sdwa5-dsp php bin/sdwa5-dsp measure out3 \
       <line x1="20" y1="500" x2="450" y2="500" stroke="currentColor" stroke-width="1"/>
       <line x1="20" y1="1000" x2="490" y2="1000" stroke="currentColor" stroke-width="1"/>
       <text class="t-name" x="30" y="548">P1 · M1 · IN1</text>
-      <text class="t-note" x="30" y="576">500 on the axis · 160 high</text>
+      <text class="t-note" x="30" y="576">5 m straight ahead · 1 m past F2</text>
       <text class="t-name" x="-280" y="482" text-anchor="end">P2 · M2 · IN2</text>
-      <text class="t-note" x="-280" y="510" text-anchor="end">500 at 30° · 160 high</text>
+      <text class="t-note" x="-280" y="510" text-anchor="end">5 m · 1 m past F3</text>
       <text class="t-name" x="30" y="1048">P3 · M3 · IN3</text>
-      <text class="t-note" x="30" y="1076">1000 on the axis · 160 high</text>
+      <text class="t-note" x="30" y="1076">10 m straight ahead</text>
 
       <!-- distances from the stack front, on the axis -->
       <line x1="130" y1="0" x2="490" y2="0" stroke="currentColor" stroke-width="1"/>
@@ -514,6 +514,19 @@ sudo -u sdwa5-dsp php bin/sdwa5-dsp measure out3 \
     </svg>
     <figcaption>The hall to scale, from above as in the wall distances, in cm. The stack stands on S itself (owner, 2026-12-18 01:20), its fronts on the S line. Take 0 (<code>match</code>, with <code>--relative=1</code>): M1 to M3 taped together on one stand, capsules within 2 of each other, 200 ahead on the axis at 160 high, right above the F1 mark; <code>sdwa5-dsp:mic-match var/measure/match.json</code> then writes the calibration files for M2 and M3. Then each mic on a stand of its own, capsule at 160: M1 on P1, 500 ahead on the axis and 100 beyond the F2 mark; M2 on P2, also 500 from the stack front but 30° to the left, on the F3 side, 100 beyond the F3 mark and 300 from the left wall; M3 on P3, 1000 ahead on the axis and 300 before the wall ahead. 1000 is where the sdwa5-3d scenes put their default focus, the middle of the dancefloor; P1 and P2 sit at 500 because P2 at 1000 and 30° would stand 50 from the side wall. The floor marks F1 to F3 stay taped for Friday's takes 20+.</figcaption>
   </figure>
+</div></section>
+
+<section class="band" id="stands"><div class="wrap md">
+  <h2>Mic stands at the stack, in this order</h2>
+  <p>Every distance runs from the stack front on the S line. Straight ahead is the line from the middle of the stack front through the F1 and F2 marks. Every capsule sits 1.60 m above the floor and points at the middle of the stack front.</p>
+  <ol>
+    <li>Take 0: one stand exactly on the F1 mark, 2 m straight ahead, with M1, M2 and M3 taped together on it, the capsule tips within 2 cm of each other.</li>
+    <li>After take 0 each mic gets a stand of its own. P1: M1 into IN1, 5 m straight ahead, 1 m past the F2 mark.</li>
+    <li>P2: M2 into IN2, also 5 m from the stack front but to the side: from the middle of the stack front through the F3 mark and 1 m past it, 3 m from the side wall.</li>
+    <li>P3: M3 into IN3, 10 m straight ahead, 3 m before the wall at the far end.</li>
+    <li>Once the stands are placed, measure the stack front to P1, P2 and P3 and log them as readings ⑤ and ⑥.</li>
+  </ol>
+  <p>The tape marks S and F1 to F3 stay on the floor for Friday's takes 20+. The stands on P1 and P2 come away before those takes, so the floor beyond F2 and F3 is clear again.</p>
 </div></section>
 </body>
 </html>
