@@ -509,6 +509,12 @@ also postponed. Any additional form proven to need a connection belongs here.
   status` find the newest session under `files/measurements/`), keep the deliberate case as an option
   (`--in-session`), test with a session in a temporary folder.
   ca. 10 Minuten
+- (proposal) **Wizard `eq` boosts at an LPF corner (1.73.0).** The fit range now ends at the group's LPF, but the
+  measurement still holds the LPF's own slope, −6 dB at the corner of an LK-24, so the fit fills it up to the corner:
+  `EqualiseTest::testNoBandAboveTheLowPass` (LK-24 at 185.1 Hz, +6 dB hump at 100 Hz) gives −5.8 dB at 99.2 Hz Q 4.02
+  and +3.0 dB at 185.1 Hz Q 1.60. To do: take the outputs' own HPF and LPF out of the base in `Equalise::propose()`
+  as the current group bands are, add them back for the prediction, and test that no boost sits at the corner
+  (ca. 55 Minuten).
 - **Countdown: quiet phase and phone vibration as settings (owner, 2026-12-18: "fully configurable audial and
   visual countdown").** The overlay's orange "Quiet please" phase starts 10 s before the take and phones vibrate
   over the last 5 s, both fixed as `QUIET_SECONDS` and `VIBRATE_SECONDS` in `assets/lib/countdown.js`. To do: two

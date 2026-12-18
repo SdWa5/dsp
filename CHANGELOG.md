@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- TODO.md: wizard `eq` boost at an LPF corner (proposal).
+
+## [1.73.1] - 2026-12-18
+
+### Fixed
+
+- An analyzer worker that a take starts under "Follow measurements" no longer holds the tuning session lock and the
+  measurement lock after the step: `FileLock`, the DCX port lock and the DCX and 8x8 device handles open
+  close-on-exec, so no started process inherits them.
+
 ## [1.73.0] - 2026-12-18
 
 ### Added

@@ -13,12 +13,15 @@ final class FileLock
      * Takes the lock at once or throws a BridgeException, code 409 with $busy when it is held and code 503 when the
      * file cannot be opened. The lock lasts until the returned handle is closed or goes out of scope.
      *
+     * The file opens close-on-exec: a flock lasts while any process holds the descriptor, so a process started
+     * under the lock, such as the analyzer worker a take starts, would otherwise hold it after the step ends.
+     *
      * @return resource
      */
     public static function acquire(string $path, string $busy)
     {
         // Read access is enough for a lock file that another user created
-        $lock = @fopen($path, 'c') ?: @fopen($path, 'r');
+        $lock = @fopen($path, 'ce') ?: @fopen($path, 're');
         if (false === $lock) {
             throw new BridgeException(\sprintf('Cannot open the lock %s.', $path), 503);
         }

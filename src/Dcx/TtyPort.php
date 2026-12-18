@@ -149,7 +149,8 @@ final class TtyPort implements SerialPort
 
             throw new DcxException(\sprintf('Cannot set up %s: %s', $this->device, trim($stty->getErrorOutput()) ?: 'stty failed'));
         }
-        $stream = @fopen($this->device, 'r+b');
+        // Close-on-exec, so no process started meanwhile keeps the port open
+        $stream = @fopen($this->device, 'r+be');
         if (false === $stream) {
             $this->close();
 
@@ -166,8 +167,8 @@ final class TtyPort implements SerialPort
             throw new DcxException(\sprintf('Cannot create "%s".', $this->lockDirectory));
         }
         $file = $this->lockDirectory.'/'.self::lockName($this->device);
-        // Another user's lock file opens read-only, which flock() takes as well
-        $lock = @fopen($file, 'c') ?: @fopen($file, 'r');
+        // Another user's lock file opens read-only, which flock() takes as well; close-on-exec, see FileLock::acquire()
+        $lock = @fopen($file, 'ce') ?: @fopen($file, 're');
         if (false === $lock) {
             throw new DcxException(\sprintf('Cannot open the lock file %s.', $file));
         }
