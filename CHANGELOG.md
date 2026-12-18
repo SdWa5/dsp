@@ -27,6 +27,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Hall sessions: a set of repeats describes what it played (repeats, length, signal, outputs, trim).
 - Delays: the sub pair and sub/top loss panels carry ids.
 - TODO.md: gated sub/top delays per mic, not only their mean.
+- `docs/event-runbook.md`: `check`, `system` and `verify system` as read in the hall rehearsal, the `apply` and
+  `verify` forms, and the rehearsal's timings.
+- TODO.md: `tune check` refuses without printing its tables (proposal); the rehearsal's `system` and
+  `verify system` added to the wizard gaps of tops behind the DCX2496.
 
 ## [1.75.0] - 2026-12-18
 
