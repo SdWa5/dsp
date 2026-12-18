@@ -99,7 +99,11 @@ gets the notice "Put the device back" (S6, 1.56.0), and the bridge switches no t
   mics that disagree in polarity. To do: weight the first pass by coherence as the second does, or leave out the
   bins without signal; "unclear" instead of a polarity when the coherent band is narrow; a test with a
   band-passed fixture at In2's SNR. The take stays in `files/measurements/2026-12-16-egitlweg-6-hall/` for the
-  check. ca. 30 Minuten
+  check. Also measured 2026-12-18 (wizard session `20261218-080030`, `wizard/`): `align flexy skram --from=40
+  --to=160 --runs=5` refused in run 1 because M2 at 10 m read SKRAM inverted and M1 not, while `check` had called
+  SKRAM "dead" at M2 and its sub coherence there stays at 0.6 to 0.84; a mic should vote on polarity only from
+  bins with γ² ≥ 0.9 in both groups, else count as "no solution" (warning) as the docs describe.
+  ca. 25 Minuten
 - **Hall measurement of a stack and of every box alone, with three mics (owner, 2026-12-14).** The stack is 2
   SKRAM, 2 Flexy and 3 Tecnare: the two factory boxes and the self-build, whose provisional DR7 mid driver
   (inventur B-90) is replaced by a PRV D4400Ti-Nd (owner, 2026-12-16). Takes with `measure --channels=1,2,3,6
@@ -499,6 +503,12 @@ also postponed. Any additional form proven to need a connection belongs here.
 
 ## Automation
 
+- (proposal) **`take-ways.sh` misses a tuning session started with `--dir` (found 2026-12-18).** Its guard runs
+  `console tune status` without `--dir`, so a wizard session kept in a take folder (`tune start --dir=…/wizard`)
+  passes and takes run on the session's touched state. To do: give the guard the session folder (or let `tune
+  status` find the newest session under `files/measurements/`), keep the deliberate case as an option
+  (`--in-session`), test with a session in a temporary folder.
+  ca. 10 Minuten
 - **Countdown: quiet phase and phone vibration as settings (owner, 2026-12-18: "fully configurable audial and
   visual countdown").** The overlay's orange "Quiet please" phase starts 10 s before the take and phones vibrate
   over the last 5 s, both fixed as `QUIET_SECONDS` and `VIBRATE_SECONDS` in `assets/lib/countdown.js`. To do: two
