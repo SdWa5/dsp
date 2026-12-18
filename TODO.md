@@ -466,6 +466,12 @@ also postponed. Any additional form proven to need a connection belongs here.
 
 ## VIM3
 
+- (proposal) **`tools/deploy-vim3.sh` replaces board copies of tracked `files/` paths (hall review,
+  2026-12-18).** The release carries the repo's `files/calibration` and `files/presets`, and the extraction
+  overwrites the board's files of the same name; on 2026-12-18 all 7 were byte-equal, so nothing changed. A
+  calibration or preset file made on the board under a name the repo also holds would be replaced silently
+  (only the backup keeps it). To do: before the extraction, compare the sha256 of every tracked `files/` path
+  with the board's copy and stop on a difference. ca. 10 Minuten.
 - (proposal) **The editor's device lists say nothing when the web server sees no device.** Since 1.66.1 the
   php-fpm drop-in shows ALSA and the RS-232 adapter (`docs/vim3.md`). Without it the Analyzer, Auto EQ and Tuning
   pages offered only "Default device"; let them say "no capture device visible to the web server" instead.
