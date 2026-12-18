@@ -48,10 +48,10 @@ python3 -I tools/hall/test-hires.py
 
 The generator writes `hires-2026-12-18.json` in the fixture directory. It computes the complex mean transfer
 against IN6 across each set's repeats, averages power into 241 bands with FFT-bin overlap weights, and subtracts
-the M2/M3 match corrections. A band's centre selects the Welch segment length: 65,536 samples below 200 Hz, 16,384
-from 200 Hz to below 1 kHz, and 4,096 from 1 kHz upwards. Coherence is the minimum over contributing bins and repeats.
+the M2/M3 match corrections. Welch uses 65,536-sample segments across the full range. Coherence is the minimum
+over contributing bins and repeats.
 
-The comparison integrates the stitched transfer power over each nominal third octave from 31.5 Hz through 16 kHz.
+The comparison integrates transfer power over each nominal third octave from 31.5 Hz through 16 kHz.
 It averages the original mic levels in dB across repeats. Only bands inside every repeat's stored coherent range
 with measured minimum coherence of at least 0.5 enter the offset fit and residual calculation. The fixture records
 the maximum residual and its band, the RMS residual, and whether the maximum exceeds 1.5 dB. A mic with no

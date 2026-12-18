@@ -2,8 +2,7 @@
 
 Usage: python3 -I tools/hall/hires.py <measurement dir> <fixture dir>
 
-Transfer and calibration follow alignment.py and delays.py. Welch segment
-length varies by frequency range. Power is averaged
+Transfer and calibration follow alignment.py and delays.py. Power is averaged
 over ISO-style bands, weighting FFT bins by their overlap with each band.
 Coherence is the smallest of the contributing bins and of all repeats.
 """
@@ -24,7 +23,6 @@ NARROW = 1000 * 10 ** (np.arange(-136, 105) / 80)
 COMPARISON = slice(2, -1)  # nominal centres 31.5 Hz through 16 kHz
 MIN_COHERENCE = 0.5
 MAX_DIFFERENCE_DB = 1.5
-SEGMENTS = ((0, 200, al.SEGMENT), (200, 1000, 16384), (1000, np.inf, 4096))
 
 
 def take_sets(measurements, fixtures):
@@ -49,38 +47,19 @@ def take_sets(measurements, fixtures):
     return sets, skipped
 
 
-def bin_power(spectrum, lo, hi):
-    """Power integral and minimum coherence over the part of the bins in [lo, hi)."""
-    freqs, power, coherence = spectrum
+def band_levels(freqs, power, coherence, centres, divisions):
+    """Average power by bin overlap and take minimum coherence in each band."""
     half_bin = (freqs[1] - freqs[0]) / 2
-    first = np.searchsorted(freqs, lo - half_bin, side="right")
-    last = np.searchsorted(freqs, hi + half_bin)
-    bins = freqs[first:last]
-    weights = np.minimum(bins + half_bin, hi) - np.maximum(bins - half_bin, lo)
-    return np.dot(power[first:last], weights), np.min(coherence[first:last])
-
-
-def band_levels(spectra, centres, divisions, stitch):
-    """Average power and take minimum coherence in each band."""
     half_band = 10 ** (1 / (20 * divisions))
     levels, minimum = [], []
     for centre in centres:
         lo, hi = centre / half_band, centre * half_band
-        power, gamma = 0.0, 1.0
-        for (start, end, _), spectrum in zip(SEGMENTS, spectra):
-            if stitch:
-                left, right = max(lo, start), min(hi, end)
-                if left >= right:
-                    continue
-            elif start <= centre < end:
-                left, right = lo, hi
-            else:
-                continue
-            total, band_gamma = bin_power(spectrum, left, right)
-            power += total
-            gamma = min(gamma, band_gamma)
-        levels.append(10 * np.log10(power / (hi - lo)))
-        minimum.append(gamma)
+        first = np.searchsorted(freqs, lo - half_bin, side="right")
+        last = np.searchsorted(freqs, hi + half_bin)
+        bins = freqs[first:last]
+        weights = np.minimum(bins + half_bin, hi) - np.maximum(bins - half_bin, lo)
+        levels.append(10 * np.log10(np.average(power[first:last], weights=weights)))
+        minimum.append(np.min(coherence[first:last]))
     return np.array(levels), np.array(minimum)
 
 
@@ -132,12 +111,10 @@ def analyse(sets):
         for mic in al.MICS:
             channel = str(mic + 1)
             key = f"M{channel}"
-            spectra = []
-            for _, _, segment in SEGMENTS:
-                freqs, transfer, coherence = al.set_transfer(paths, mic, segment)
-                spectra.append((freqs, np.abs(transfer) ** 2, coherence))
+            freqs, transfer, coherence = al.set_transfer(paths, mic)
+            power = np.abs(transfer) ** 2
 
-            db, gamma = band_levels(spectra, NARROW, 8, stitch=False)
+            db, gamma = band_levels(freqs, power, coherence, NARROW, 8)
             db -= [al.correction(calibration, mic, hz) for hz in NARROW]
             curves[name][key] = {
                 "hz": rounded(NARROW, 3),
@@ -145,7 +122,7 @@ def analyse(sets):
                 "coherence": rounded(gamma, 3),
             }
 
-            computed, third_gamma = band_levels(spectra, THIRDS, 1, stitch=True)
+            computed, third_gamma = band_levels(freqs, power, coherence, THIRDS, 1)
             computed -= [al.correction(calibration, mic, hz) for hz in THIRDS]
             try:
                 comparisons[name][key] = compare(computed, [channels[channel] for _, channels in takes], third_gamma)
