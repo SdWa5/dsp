@@ -195,14 +195,25 @@ final class SessionReportCommandTest extends KernelTestCase
         // the take log may quote −0.0; the numbers the page computes never show it
         preg_match_all('/<p class="result">(.*?)<\/p>|<li>(?!\d\d:\d\d: )(.*?)<\/li>/s', $html, $computed);
         self::assertStringNotContainsString('−0.0', implode(' ', $computed[0]));
-        foreach (['Bench loopbacks', 'Noise floors', 'SKRAM', 'Flexy', 'Box against box', 'Raw against show', 'Tecnares compared: horn way', 'Tecnares compared: low way', 'Tecnares compared: full take', 'Tecnare 1', 'Tecnare 2', 'Tecnare 3 (no horns)', 'subs-cand-i', 'stack-wiz-aligned', 'Delays', 'Probes against the noise floor'] as $title) {
+        foreach (['Bench loopbacks', 'Noise floors', 'SKRAM', 'Flexy', 'Box against box', 'Raw against show', 'Tecnares compared: horn way', 'Tecnares compared: low way', 'Tecnares compared: full take', 'Tecnare 1', 'Tecnare 2', 'Tecnare 3 (no horns)', 'subs-cand-i', 'stack-wiz-aligned', 'Groups alone and the stack, measured', 'Delays', 'Probes against the noise floor'] as $title) {
             self::assertStringContainsString('. '.$title.'</h2>', $html);
         }
         // every take has a section, so none is left for Other takes
         self::assertStringNotContainsString('id="other"', $html);
         // one SVG per panel: bench 1, floors 3, two boxes 3 each, two differences 3 each, three ways 3 each, three Tecnares 3 each,
-        // the 21 sets of repeats of 17./18.12. 3 each, delays 8, probes 3
-        self::assertSame(1 + 3 + 6 + 6 + 9 + 9 + 21 * 3 + 8 + 3, substr_count($html, '<svg'));
+        // the 21 sets of repeats of 17./18.12. 3 each, groups and stack 2, delays 8, probes 3
+        self::assertSame(1 + 3 + 6 + 6 + 9 + 9 + 21 * 3 + 2 + 8 + 3, substr_count($html, '<svg'));
+        // every section folds, closed, with its number, title and one line under it; the fans section too
+        $sections = substr_count($html, '<section class="band fold"');
+        self::assertSame(37, $sections);
+        self::assertSame($sections, substr_count($html, '<details class="section">'));
+        self::assertSame($sections, preg_match_all('~<summary><h2>\d+\. [^<]+</h2><span class="about">[^<]+</span></summary>~', $html));
+        self::assertDoesNotMatchRegularExpression('~<details class="section"[^>]*\bopen~', $html);
+        self::assertStringContainsString('<button type="button" data-fold="open">Open all</button><button type="button" data-fold="close">Close all</button>', $html);
+        self::assertStringContainsString("addEventListener('hashchange', reveal);", $html);
+        // a set of repeats says what it played, from its takes
+        self::assertStringContainsString('<span class="about">Set tops-floor: 3 × 20 s pink noise on Out5+Out6 at −20 dB.</span>', $html);
+        self::assertStringContainsString('<h3 id="stack-parts-groups">', $html);
         self::assertStringContainsString('Trims: 89 at −20 dB, 7 untrimmed (bench), 6 at −30 dB.', $html);
         // the delays section draws the settings table of delays-2026-12-18.json
         $delays = explode('<section', explode('id="delays"', $html)[1])[0];
@@ -227,6 +238,40 @@ final class SessionReportCommandTest extends KernelTestCase
         // the log rows of context.md, also under a take's name before its rename
         $flexy = explode('<section', explode('id="flexy"', $html)[1])[0];
         self::assertStringContainsString('02:01: flexy-1 through OUT4', $flexy);
+    }
+
+    public function testShowBaseWritesTheOverviewBesideTheHallPage(): void
+    {
+        $dir = sys_get_temp_dir().'/sdwa5-dsp-overview-'.bin2hex(random_bytes(4));
+        mkdir($dir);
+
+        try {
+            $tester = $this->tester();
+            $status = $tester->execute(['dirs' => ['tests/fixtures/hall-2026-12-16'], '--out' => $dir.'/hall-sessions.html', '--show-base' => 'files/presets/2026-12-18-hall-tuned']);
+            $html = (string) file_get_contents($dir.'/overview.html');
+        } finally {
+            array_map('unlink', glob("$dir/*") ?: []);
+            rmdir($dir);
+        }
+
+        self::assertSame(Command::SUCCESS, $status);
+        self::assertStringContainsString('overview.html.', $tester->getDisplay());
+        self::assertStringContainsString('<title>Overview</title>', $html);
+        self::assertStringContainsString('<a href="overview.html" aria-current="page">Overview</a>', $html);
+        self::assertSame(10, substr_count($html, '<section class="band step">'));
+        // the stack filters, groups alone, sub pair loss, sub/top loss and the stack before and after
+        self::assertSame(5, substr_count($html, '<svg'));
+        self::assertDoesNotMatchRegularExpression('/\b(NAN|INF)\b/', $html);
+        foreach (['stack.html', 'hall-sessions.html#stack-parts-groups', 'hall-sessions.html#delays-pair-loss', 'hall-sessions.html#delays-top-loss', 'hall-sessions.html#stack-parts-wizard'] as $href) {
+            self::assertStringContainsString('<a href="'.$href.'">', $html);
+        }
+        self::assertStringNotContainsString('Its chart is missing', $html);
+    }
+
+    public function testShowBaseNeedsTheHall(): void
+    {
+        $this->expectExceptionMessage('--show-base needs measure takes of the hall.');
+        $this->tester()->execute(['dirs' => ['tests/fixtures/home-bose'], '--out' => sys_get_temp_dir().'/sdwa5-dsp-unused.html', '--show-base' => 'files/presets/2026-12-18-hall-tuned']);
     }
 
     public function testDirectoryWithoutTakesFails(): void

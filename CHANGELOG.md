@@ -7,9 +7,28 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.76.0] - 2026-12-18
+
+### Added
+
+- Overview tab (`docs/overview.html`, `HallOverview`): the event wizard in runbook order, per step what it does,
+  when it is skipped, and the one hall chart of its result, linked to its full section; written by
+  `sdwa5-dsp:session-report` with the new `--show-base=<preset pair>` beside the hall page.
+- Hall sessions: section "Groups alone and the stack, measured" (`StackPartsSection`): per mic SKRAM, Flexy and the
+  tops alone and the stack together, and the stack before and after the wizard, calibrated per take.
+- Hall sessions fold every section into a closed `<details>` with number, title and one-line description, with
+  Open all / Close all; a `#` link opens its section.
+- Stack tab for `docs/stack.html`.
+- `StackCharts`: the stack view's charts, shared by `sdwa5-dsp:stack-report` and the overview.
+- `HallTakes::calibration()`.
+
 ### Changed
 
+- Hall sessions: a set of repeats describes what it played (repeats, length, signal, outputs, trim).
+- Delays: the sub pair and sub/top loss panels carry ids.
 - TODO.md: show base parameters inherited or set without a measured comparison (proposal).
+- TODO.md: the stand mics named F1–F3 in Hall sessions, `ddev exec` restarting the bridge from a worktree, and
+  `PaChimesTest` failing when the rider moves input 1 (proposals).
 
 ## [1.75.1] - 2026-12-18
 

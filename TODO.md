@@ -538,6 +538,24 @@ also postponed. Any additional form proven to need a connection belongs here.
 
 ## Automation
 
+- (proposal) **`PaChimesTest` fails when the rider moves input 1 during the countdown (CI run 50339110175,
+  2026-12-18).** The test sets a rider on channel 1 (`ride`, target −24) and then expects the whole 8x8 state after
+  the countdown to equal the state before; on the CI runner IN1 and its linked IN2 read gain 399 instead of 400, one
+  rider step, while the same code passed locally and on `main`. To do: compare the state without the ridden inputs'
+  gains, or stop the rider's steps during the test (fixed input level), and run the test in a loop to confirm.
+  ca. 15 Minuten
+- (proposal) **Hall sessions name the stand mics F1–F3 (found 2026-12-18).** Every set section titles its panels
+  with `HallTakes::MICS` (F1–F3, the floor spots of 16./17.12.), but from 07:44 on 18.12. inputs 1–3 were M1 on P1,
+  M2 on P3 and M3 on P2 on stands (`context.md` rows 07:44 and 08:35), as the Delays and "Groups alone and the
+  stack" sections name them from `delays-2026-12-18.json`. To do: name the mics per take from its time against
+  the log's spot changes, or from the delays file's mics for the sets it covers; test both namings.
+  ca. 30 Minuten
+- (proposal) **Any `ddev exec` restarts the main checkout's bridge, also from a worktree session (found
+  2026-12-18).** The post-exec hook of `.ddev/config.bridge.yaml` runs `.ddev/bridge-reload.sh` in the project
+  root, so a session working in `.claude/worktrees/*` restarts the local bridge whenever the main checkout's `src`
+  is newer than the bridge (16:54, no writes queued). Workaround: `SDWA5_DSP_BRIDGE_RELOAD=1` before `ddev exec`.
+  To do: name the workaround in the README's development notes, or skip the hook for `--dir` calls.
+  ca. 10 Minuten
 - (proposal) **`take-ways.sh` misses a tuning session started with `--dir` (found 2026-12-18).** Its guard runs
   `console tune status` without `--dir`, so a wizard session kept in a take folder (`tune start --dir=…/wizard`)
   passes and takes run on the session's touched state. To do: give the guard the session folder (or let `tune

@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="docs.css">
 </head>
 <body>
-<nav class="tabs"><a href="home-rig.html">Home rig</a><a href="hall-rig.html">Hall rig</a><a href="routing.html">Routing</a><a href="wiring.html">Wiring</a><a href="home-sessions.html">Home sessions</a><a href="hall-sessions.html">Hall sessions</a><a href="measurements.html" aria-current="page">Measurements</a></nav>
+<nav class="tabs"><a href="overview.html">Overview</a><a href="home-rig.html">Home rig</a><a href="hall-rig.html">Hall rig</a><a href="routing.html">Routing</a><a href="wiring.html">Wiring</a><a href="home-sessions.html">Home sessions</a><a href="hall-sessions.html">Hall sessions</a><a href="stack.html">Stack</a><a href="measurements.html" aria-current="page">Measurements</a></nav>
 <section class="band top"><div class="wrap md">
 <h1 id="measurements">Measurements</h1>
 <p>The first measurements with a Behringer UMC1820, two measurement mics and the 8x8's own test tone, taken on
@@ -1939,6 +1939,17 @@ stay still; within the zone, closer to the boxes gives the weak headset mic more
 taped floor spot with three mics lying on the floor, the stack on a spot of its own with the mics on stands,
 the setup order, the outputs of the MARK cabling and the readings still to take. It shows the targets; the
 readings go into the session log beside the takes.</p>
+<p><a href="overview.html">Overview</a> follows the event wizard in the order of the
+<a href="event-runbook.md#event-wizard">event runbook</a>: per step what it does, when it is skipped, and the one chart of
+its result in the hall, each linked to its full section. Its charts are the stack filters of the show base and
+four panels of Hall sessions: the groups alone and the stack, the two sum-loss charts of Delays, and the stack
+before and after the wizard.</p>
+<p><a href="hall-sessions.html">Hall sessions</a> folds every section into a closed line with its number, title and one-line
+description; Open all opens them, and a link to a section or a chart in it opens that section.
+<a href="hall-sessions.html#stack-parts">Groups alone and the stack</a> draws, per mic of 2026-12-18, SKRAM, Flexy and the
+tops each alone and the stack together, and the stack before and after the wizard, each the mean of a measured
+set. Their transfers are calibrated there with the calibration file each take names, because <code>measure --cal</code>
+corrects only the level bands.</p>
 <p><a href="hall-sessions.html#delays">Hall sessions</a> shows under Delays what was set on 2026-12-18 and why: the 8x8 delays
 and polarities before and after, the sub arrivals per mic before and after (40–160 Hz impulse responses of SKRAM and
 Flexy), the sub pair's sum loss over the SKRAM delay with the candidates I, N and H, their measured levels, the
@@ -1947,8 +1958,8 @@ tops delay (20 ms gate, 30 ms gate, full response) and the stack levels before a
 curves are measured sets and which are computed from them. <code>tools/hall/delays.py</code> computes it from the takes into
 <code>tests/fixtures/hall-2026-12-16/delays-2026-12-18.json</code>; after new takes run it and the <code>session-report</code> line of the
 README (<code>tools/hall/README.md</code> lists the scripts behind each number).</p>
-<p><a href="stack.html">Stack filters</a> shows the electrical magnitude with gains and the phase with pure delay removed for
-each speaker way on shared charts. The settings table lists the delays. The delays and the Flexy polarity align
+<p><a href="stack.html">Stack filters</a>, the Stack tab, shows the electrical magnitude with gains and the phase with pure
+delay removed for each speaker way on shared charts, committed for the show base <code>2026-12-18-hall-tuned</code>. The settings table lists the delays. The delays and the Flexy polarity align
 the boxes acoustically, so an electrical sum would show notches the room does not hear. On the board, save the
 venue states with <code>bin/console sdwa5-dsp:dump venue.bin</code> and
 <code>bin/console sdwa5-dsp:dcx state --save=venue.dcx.json</code>.
