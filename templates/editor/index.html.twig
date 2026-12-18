@@ -11,6 +11,12 @@
     <script type="application/json" id="sdwa5-dsp-i18n">{{ i18n|json_encode(constant('JSON_HEX_TAG') b-or constant('JSON_HEX_AMP') b-or constant('JSON_HEX_APOS') b-or constant('JSON_HEX_QUOT'))|raw }}</script>
     <script type="application/json" id="sdwa5-dsp-history">{{ history_units|json_encode|raw }}</script>
     <div class="editor" data-controller="editor history changes">
+        <div class="countdown-overlay" data-controller="countdownoverlay" data-action="measuring:countdown@window->countdownoverlay#update" role="alert" aria-live="assertive" hidden>
+            <p class="countdown-overlay__phase" data-countdownoverlay-target="phase"></p>
+            <p class="countdown-overlay__seconds" data-countdownoverlay-target="seconds"></p>
+            <p class="countdown-overlay__name" data-countdownoverlay-target="name"></p>
+            <button type="button" class="big countdown-overlay__cancel" data-countdownoverlay-target="cancel" data-action="countdownoverlay#cancel" title="{{ 'editor.countdown.cancel_tip'|trans }}">{{ 'editor.countdown.cancel'|trans }}</button>
+        </div>
         <header class="editor__head">
             <div class="bar">
                 <nav class="menu" aria-label="{{ 'editor.menu.label'|trans }}">
