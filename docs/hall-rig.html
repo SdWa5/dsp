@@ -14,7 +14,7 @@
 #hall-view svg .t-name{font-size:26px}#hall-view svg .t-dim{font-size:24px}#hall-view svg .t-note{font-size:22px}
 #section-view svg .t-name{font-size:26px}#section-view svg .t-dim{font-size:24px}#section-view svg .t-note{font-size:22px}
 #stack-elevation svg .t-name{font-size:9px}#stack-elevation svg .t-dim{font-size:8px}#stack-elevation svg .t-note{font-size:6.5px}
-#stack-view svg .t-name{font-size:16px}#stack-view svg .t-dim{font-size:15px}#stack-view svg .t-note{font-size:14px}
+#stack-view svg .t-name{font-size:26px}#stack-view svg .t-dim{font-size:24px}#stack-view svg .t-note{font-size:22px}
 .md pre{white-space:pre}
 .red{color:var(--miss);font-weight:600}
 </style>
@@ -362,8 +362,8 @@ sudo -u sdwa5-dsp php bin/sdwa5-dsp measure out3 \
       <tr><td>②</td><td>Box axis to each side wall, and which side F3 is on: 550 on both sides</td></tr>
       <tr><td>③</td><td>Front line to the wall behind: 300</td></tr>
       <tr><td>④</td><td>Floor to ceiling above S: ca. 450 under the ridge, ca. 300 at the side walls</td></tr>
-      <tr><td class="red">⑤</td><td>Stack front to P1 and P2, the main listening distance</td></tr>
-      <tr><td class="red">⑥</td><td>Stack front to P3, the farthest distance the hall allows</td></tr>
+      <tr><td class="red">⑤</td><td>Stack front to P1 and P2, the main listening distance: 500 planned, P2 at 30° on the F3 side; tape and read back</td></tr>
+      <tr><td class="red">⑥</td><td>Stack front to P3, the farthest distance the hall allows: 1000 planned, 300 before the wall ahead; tape and read back</td></tr>
       <tr><td class="red">Also</td><td>F3 at 400 or at 200; UMC gains 1 to 3, amplifier knobs and DIP switches, photographed</td></tr>
     </tbody>
   </table>
@@ -371,7 +371,7 @@ sudo -u sdwa5-dsp php bin/sdwa5-dsp measure out3 \
 </div></section>
 
 <section class="band" id="stack"><div class="wrap views">
-  <h2>Stack spot, after the singles</h2>
+  <h2>Stack on S, after the singles</h2>
   <figure id="stack-elevation">
     <svg viewBox="-165 -248 430 285" role="img" aria-label="The stack to scale in cm, front as seen from the mics and side from the right: two SKRAM on their sides with the mouths together, 182.8 wide and 61 high; two Flexy on them the same way, 59.1 high; Tecnare 1 on the left and Tecnare 2 on the right on top, 96 high, side by side and touching, mid horns 50 apart at ca. 199; the Flexy stand 15 out at the back">
       <!-- front view, as seen from the mics; cm, y up is negative -->
@@ -441,41 +441,78 @@ sudo -u sdwa5-dsp php bin/sdwa5-dsp measure out3 \
     <figcaption>The stack to scale in cm, from the box sizes of the sdwa5-3d specs: front as seen from the mics, side from the right. Two SKRAM lie on their sides with the mouths together, two Flexy on them the same way; the shaded halves are the horn mouths. The fronts stand on one line, so the Flexy, 15 deeper than the SKRAM, stand out at the back. Tecnare 1 stands on the left as Top L on TIP A+B and Tecnare 2 on the right as Top R on TIP C+D, side by side and touching at the front edges, so their mid horns are only 50 apart, at ca. 199 and above the mics at 160. Both Flexy run on MM14K #1 A over the link cable. Which SKRAM and Flexy stand on the left, the tops' exact places and the taped dimensions go into the session log.</figcaption>
   </figure>
   <figure id="stack-view">
-    <svg viewBox="-150 -120 960 420" role="img" aria-label="Stack spot, schematic: take 0 with the three mics taped together 200 in front of the stack, then P1 on the axis at the main listening distance, P2 at the same distance 30 degrees off axis and P3 on the axis at the farthest distance; distances 5 and 6 in red">
-      <rect x="-100" y="-90" width="100" height="180" fill="currentColor" fill-opacity=".08" stroke="currentColor" stroke-width="1.4"/>
-      <text class="t-name" x="-50" y="-100" text-anchor="middle">stack</text>
-      <text class="t-note" x="-50" y="110" text-anchor="middle">as at the event</text>
-      <line x1="0" y1="0" x2="760" y2="0" stroke="currentColor" stroke-width=".8" stroke-dasharray="8 4" opacity=".6"/>
+    <svg viewBox="-720 -380 1440 1710" role="img" aria-label="The hall at Egitlweg 6 to scale, from above as in the wall distances: the stack on S with its fronts on the S line; take 0 with M1 to M3 taped together on one stand 200 ahead on the axis, right above the F1 mark; then M1 on P1 500 ahead on the axis, M2 on P2 at the same 500 and 30 degrees to the left on the F3 side, and M3 on P3 1000 ahead on the axis, 300 before the wall ahead; every capsule 160 high; the floor marks F1 to F3 stay taped">
+      <!-- hall walls as in #hall-view: back wall 300 behind the S line, wall ahead 1300 in front of it, side walls 550 from the axis -->
+      <rect x="-550" y="-300" width="1100" height="1600" fill="none" stroke="currentColor" stroke-width="4"/>
+      <text class="t-name" x="-550" y="-330">stack on S and the mic stands, from above</text>
+      <text class="t-note" x="535" y="-272" text-anchor="end">back wall</text>
+      <text class="t-note" x="-535" y="1282">wall ahead</text>
+      <text class="t-note" x="-520" y="1100" text-anchor="middle" transform="rotate(-90 -520 1100)">left wall</text>
+      <text class="t-note" x="540" y="1100" text-anchor="middle" transform="rotate(-90 540 1100)">right wall</text>
 
-      <!-- take 0: M1 to M3 taped together, capsules within 2, 200 ahead at 160 -->
-      <circle cx="200" cy="-4" r="4" fill="var(--acc)"/>
-      <circle cx="200" cy="4" r="4" fill="var(--acc)"/>
-      <circle cx="207" cy="0" r="4" fill="var(--acc)"/>
-      <text class="t-name" x="200" y="-20" text-anchor="middle">take 0 · M1–M3 taped together</text>
-      <text class="t-note" x="200" y="26" text-anchor="middle">200 ahead · 160 high</text>
+      <!-- the stack on S, fronts on the S line: SKRAM 182.8 wide and 81.3 deep, the Flexy 152.6 wide and 96.4 deep stand out 15 at the back -->
+      <rect x="-76.3" y="-96.4" width="152.6" height="96.4" fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-width="2" stroke-dasharray="6 4"/>
+      <rect x="-91.4" y="-81.3" width="182.8" height="81.3" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width="2"/>
+      <line x1="-130" y1="0" x2="130" y2="0" stroke="currentColor" stroke-width="8"/>
+      <text class="t-name" x="-150" y="-40" text-anchor="end">stack on S</text>
+      <text class="t-note" x="-150" y="-12" text-anchor="end">fronts on the S line</text>
+      <line x1="0" y1="0" x2="0" y2="1300" stroke="currentColor" stroke-width="1.5" stroke-dasharray="12 6" opacity=".6"/>
 
-      <!-- P1, P2 at the same distance and 30°, P3 farthest; schematic distances -->
-      <path d="M500 0A500 500 0 0 1 433 250" fill="none" stroke="currentColor" stroke-width=".8" stroke-dasharray="2 3"/>
-      <line x1="0" y1="0" x2="433" y2="250" stroke="var(--acc)" stroke-width="1" opacity=".7"/>
-      <path d="M90 0A90 90 0 0 1 77.94 45" fill="none" stroke="currentColor" stroke-width=".8"/>
-      <text class="t-dim" x="102" y="32">30°</text>
-      <circle cx="500" cy="0" r="6" fill="var(--bg)" stroke="var(--acc)" stroke-width="2"/>
-      <circle cx="433" cy="250" r="6" fill="var(--bg)" stroke="var(--acc)" stroke-width="2"/>
-      <circle cx="720" cy="0" r="6" fill="var(--bg)" stroke="var(--acc)" stroke-width="2"/>
-      <text class="t-name" x="500" y="28" text-anchor="middle">P1</text>
-      <text class="t-name" x="447" y="256">P2 · same distance as P1</text>
-      <text class="t-name" x="720" y="28" text-anchor="middle">P3</text>
-      <text class="t-note" x="620" y="60" text-anchor="middle">P1 to P3 on stands, capsules at 160</text>
+      <!-- floor tape marks F1 to F3, kept for Friday's takes 20+ -->
+      <g fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4" opacity=".55">
+        <circle cx="0" cy="200" r="18"/>
+        <circle cx="0" cy="400" r="18"/>
+        <circle cx="-200" cy="346.4" r="18"/>
+      </g>
+      <text class="t-note" x="30" y="408" opacity=".75">F2 mark</text>
+      <text class="t-note" x="-228" y="340" text-anchor="end" opacity=".75">F3 mark</text>
 
-      <!-- distances still to choose and measure -->
-      <line x1="500" y1="-6" x2="500" y2="-46" stroke="currentColor" stroke-width=".6"/>
-      <line x1="720" y1="-6" x2="720" y2="-84" stroke="currentColor" stroke-width=".6"/>
-      <line x1="0" y1="-40" x2="500" y2="-40" stroke="var(--miss)" stroke-width="1.2" stroke-dasharray="5 3" marker-start="url(#am)" marker-end="url(#am)"/>
-      <text class="t-dim m" x="250" y="-46" text-anchor="middle">⑤ main listening distance</text>
-      <line x1="0" y1="-78" x2="720" y2="-78" stroke="var(--miss)" stroke-width="1.2" stroke-dasharray="5 3" marker-start="url(#am)" marker-end="url(#am)"/>
-      <text class="t-dim m" x="360" y="-84" text-anchor="middle">⑥ farthest distance the hall allows</text>
+      <!-- take 0: M1 to M3 taped together on one stand, 200 ahead on the axis, right above the F1 mark -->
+      <circle cx="-8" cy="204" r="7" fill="var(--acc)"/>
+      <circle cx="8" cy="204" r="7" fill="var(--acc)"/>
+      <circle cx="0" cy="191" r="7" fill="var(--acc)"/>
+      <line x1="24" y1="200" x2="410" y2="200" stroke="currentColor" stroke-width="1"/>
+      <text class="t-name" x="30" y="248">take 0 · M1–M3 together</text>
+      <text class="t-note" x="30" y="276">one stand above F1 · 160 high</text>
+
+      <!-- P1 and P2 500 from the stack front, P2 30° to the left on the F3 side; P3 1000 ahead -->
+      <path d="M0 500A500 500 0 0 1 -250 433" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 6"/>
+      <line x1="0" y1="0" x2="-240" y2="415.7" stroke="var(--acc)" stroke-width="2" opacity=".6"/>
+      <path d="M0 110A110 110 0 0 1 -55 95.26" fill="none" stroke="currentColor" stroke-width="2"/>
+      <text class="t-dim" x="-62" y="150" text-anchor="end">30°</text>
+      <g fill="var(--bg)" stroke="var(--acc)" stroke-width="5">
+        <circle cx="0" cy="500" r="14"/>
+        <circle cx="-250" cy="433" r="14"/>
+        <circle cx="0" cy="1000" r="14"/>
+      </g>
+      <line x1="20" y1="500" x2="450" y2="500" stroke="currentColor" stroke-width="1"/>
+      <line x1="20" y1="1000" x2="490" y2="1000" stroke="currentColor" stroke-width="1"/>
+      <text class="t-name" x="30" y="548">P1 · M1 · IN1</text>
+      <text class="t-note" x="30" y="576">500 on the axis · 160 high</text>
+      <text class="t-name" x="-280" y="482" text-anchor="end">P2 · M2 · IN2</text>
+      <text class="t-note" x="-280" y="510" text-anchor="end">500 at 30° · 160 high</text>
+      <text class="t-name" x="30" y="1048">P3 · M3 · IN3</text>
+      <text class="t-note" x="30" y="1076">1000 on the axis · 160 high</text>
+
+      <!-- distances from the stack front, on the axis -->
+      <line x1="130" y1="0" x2="490" y2="0" stroke="currentColor" stroke-width="1"/>
+      <line x1="400" y1="0" x2="400" y2="200" stroke="currentColor" stroke-width="2" marker-start="url(#a2)" marker-end="url(#a2)"/>
+      <text class="t-dim" x="386" y="100" text-anchor="middle" transform="rotate(-90 386 100)">200</text>
+      <line x1="440" y1="0" x2="440" y2="500" stroke="currentColor" stroke-width="2" marker-start="url(#a2)" marker-end="url(#a2)"/>
+      <text class="t-dim" x="426" y="250" text-anchor="middle" transform="rotate(-90 426 250)">500 ⑤</text>
+      <line x1="480" y1="0" x2="480" y2="1000" stroke="currentColor" stroke-width="2" marker-start="url(#a2)" marker-end="url(#a2)"/>
+      <text class="t-dim" x="466" y="620" text-anchor="middle" transform="rotate(-90 466 620)">1000 ⑥</text>
+      <line x1="480" y1="1000" x2="480" y2="1300" stroke="currentColor" stroke-width="2" marker-start="url(#a2)" marker-end="url(#a2)"/>
+      <text class="t-dim" x="466" y="1150" text-anchor="middle" transform="rotate(-90 466 1150)">300 to the wall</text>
+
+      <!-- P2 to the side -->
+      <line x1="-250" y1="447" x2="-250" y2="640" stroke="currentColor" stroke-width="1"/>
+      <line x1="-550" y1="625" x2="-250" y2="625" stroke="currentColor" stroke-width="2" marker-start="url(#a2)" marker-end="url(#a2)"/>
+      <text class="t-dim" x="-400" y="612" text-anchor="middle">300 to the left wall</text>
+      <line x1="-250" y1="625" x2="0" y2="625" stroke="currentColor" stroke-width="2" marker-start="url(#a2)" marker-end="url(#a2)"/>
+      <text class="t-dim" x="-125" y="612" text-anchor="middle">250</text>
     </svg>
-    <figcaption>Stack spot, schematic, at least 400 from S, for take 0, the stack takes and the wizard. Take 0 (<code>match</code>, with <code>--relative=1</code>) has M1 to M3 taped together, capsules within 2 of each other, 200 in front of the stack at 160 high, and gives the mic matching: <code>sdwa5-dsp:mic-match var/measure/match.json</code> writes the calibration files for M2 and M3. Then the mics go on stands at 160: P1 on the stack axis at the main listening distance ⑤, P2 at the same distance ca. 30° off axis, and P3 on the axis at the farthest distance the hall allows ⑥.</figcaption>
+    <figcaption>The hall to scale, from above as in the wall distances, in cm. The stack stands on S itself (owner, 2026-12-18 01:20), its fronts on the S line. Take 0 (<code>match</code>, with <code>--relative=1</code>): M1 to M3 taped together on one stand, capsules within 2 of each other, 200 ahead on the axis at 160 high, right above the F1 mark; <code>sdwa5-dsp:mic-match var/measure/match.json</code> then writes the calibration files for M2 and M3. Then each mic on a stand of its own, capsule at 160: M1 on P1, 500 ahead on the axis and 100 beyond the F2 mark; M2 on P2, also 500 from the stack front but 30° to the left, on the F3 side, 100 beyond the F3 mark and 300 from the left wall; M3 on P3, 1000 ahead on the axis and 300 before the wall ahead. 1000 is where the sdwa5-3d scenes put their default focus, the middle of the dancefloor; P1 and P2 sit at 500 because P2 at 1000 and 30° would stand 50 from the side wall. The floor marks F1 to F3 stay taped for Friday's takes 20+.</figcaption>
   </figure>
 </div></section>
 </body>
