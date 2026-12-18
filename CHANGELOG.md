@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   and the alignment while the stack is built as in the hall; the sub gain is set by hand on both subs; the
   placeholders are filled in for 1.73.1.
 - TODO.md: wizard `eq` boost at an LPF corner (proposal).
+- TODO.md: hall findings added to the item on wizard transfers and align loss; three wizard gaps for tops behind
+  the DCX2496; SKRAM and Flexy overlap or crossover; a stack view of all filters (proposals).
 
 ### Fixed
 
