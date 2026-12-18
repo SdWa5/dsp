@@ -67,6 +67,15 @@
       </ul>
 {% endif %}
       {{ panel.svg|raw }}
+{% if panel.table is defined %}
+      <table class="stack">
+        <thead><tr>{% for head in panel.table.head %}<th>{{ head }}</th>{% endfor %}</tr></thead>
+        <tbody>
+          {% for row in panel.table.rows %}<tr>{% for cell in row %}<td data-l="{{ panel.table.head[loop.index0] }}">{{ cell }}</td>{% endfor %}</tr>
+          {% endfor %}
+        </tbody>
+      </table>
+{% endif %}
 {% if panel.read is defined %}
       <p class="note">{{ panel.read|e|replace({'tools/hall/hires.py': '<a href="../tools/hall/hires.py">tools/hall/hires.py</a>'})|raw }}</p>
 {% endif %}

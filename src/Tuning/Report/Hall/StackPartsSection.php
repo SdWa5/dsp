@@ -71,7 +71,7 @@ final class StackPartsSection implements HallSection
         if ([] !== $missing) {
             return [...$section, 'note' => \sprintf('No takes of %s in these directories.', implode(', ', $missing))];
         }
-        $mics = $this->mics();
+        $mics = self::mics($this->delays);
         $groups = $wizard = [];
         foreach ($mics as $input => $mic) {
             $lines = [];
@@ -174,13 +174,13 @@ final class StackPartsSection implements HallSection
      *
      * @return array<int, array{name: string, spot: string}>
      */
-    private function mics(): array
+    public static function mics(?HallDelays $delays): array
     {
-        if (null === $this->delays) {
+        if (null === $delays) {
             return array_map(static fn (string $name): array => ['name' => $name, 'spot' => ''], HallTakes::MICS);
         }
         $mics = [];
-        foreach ($this->delays->mics() as $mic) {
+        foreach ($delays->mics() as $mic) {
             $mics[$mic['input']] = ['name' => $mic['name'], 'spot' => '('.$mic['spot'].')'];
         }
 
@@ -267,7 +267,7 @@ final class StackPartsSection implements HallSection
      */
     private function calibrated(HallTakes $takes, array $sets, array $inputs): string
     {
-        $mics = $this->mics();
+        $mics = self::mics($this->delays);
         $files = [];
         foreach ($inputs as $input) {
             $file = $takes->calibration($sets[self::PARTS['stack']['set']][0], $input);

@@ -35,6 +35,34 @@ final class StackReportCommandTest extends KernelTestCase
         self::assertStringContainsString('<table class="stack">', $html);
         self::assertSame(substr_count($html, '<table class="stack">'), substr_count($html, '<colgroup><col style="width:15%">'));
         self::assertSame(self::CAPTION, html_entity_decode(strip_tags($this->caption($html)), ENT_QUOTES, 'UTF-8'));
+        // this pair has no review beside it
+        self::assertStringNotContainsString('Parameter certainty', $html);
+    }
+
+    /** The show base's review renders as the certainty table, the certainty in words. */
+    public function testCertaintyTable(): void
+    {
+        $out = tempnam(sys_get_temp_dir(), 'stack-report-');
+        self::assertNotFalse($out);
+        $preset = 'files/presets/2026-12-18-hall-tuned';
+
+        try {
+            $status = $this->tester()->execute(['dump' => $preset.'.bin', 'dcx' => $preset.'.dcx.json', '--out' => $out]);
+            $html = (string) file_get_contents($out);
+        } finally {
+            unlink($out);
+        }
+
+        self::assertSame(Command::SUCCESS, $status);
+        self::assertStringContainsString('<h2>Parameter certainty</h2>', $html);
+        $table = explode('</table>', explode('<table class="stack certainty">', $html)[1] ?? '')[0];
+        self::assertSame(12, substr_count($table, '<td data-l="Parameter">'));
+        self::assertSame(['high' => 6, 'medium' => 4, 'low' => 2], [
+            'high' => substr_count($table, '<td data-l="Certainty">high</td>'),
+            'medium' => substr_count($table, '<td data-l="Certainty">medium</td>'),
+            'low' => substr_count($table, '<td data-l="Certainty">low</td>'),
+        ]);
+        self::assertStringContainsString('<td data-l="Parameter">Flexy high-pass</td><td data-l="Value">35.1 Hz LR24</td><td data-l="Set by">owner</td>', $table);
     }
 
     /** A missing dump fails with the file path. */

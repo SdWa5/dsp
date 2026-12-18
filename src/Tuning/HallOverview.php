@@ -36,9 +36,9 @@ final class HallOverview
     ];
 
     /**
-     * @param list<array{id: string, title: string, panels?: list<array{id?: string, title: string, svg: string, read?: string, legend?: list<array{color: string, label: string, kind: string}>}>}> $sections the built Hall sessions sections, in page order
-     * @param array{legend: list<array{color: string, label: string, kind: string}>, magnitude: string, phase: string}|null                                                                          $stack    StackCharts::charts() of the show base, null without it
-     * @param string                                                                                                                                                                                 $base     name of the show base preset pair
+     * @param list<array{id: string, title: string, panels?: list<array{id?: string, title: string, svg: string, read?: string, legend?: list<array{color: string, label: string, kind: string}>, table?: array{head: list<string>, rows: list<list<string>>}}>}> $sections the built Hall sessions sections, in page order
+     * @param array{legend: list<array{color: string, label: string, kind: string}>, magnitude: string, phase: string}|null                                                                                                                                       $stack    StackCharts::charts() of the show base, null without it
+     * @param string                                                                                                                                                                                                                                              $base     name of the show base preset pair
      */
     public function __construct(
         private readonly array $sections,

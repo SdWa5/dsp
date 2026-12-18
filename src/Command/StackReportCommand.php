@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Command;
 
 use App\Stack\StackCharts;
+use App\Stack\StackReview;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
@@ -14,7 +15,10 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Twig\Environment;
 
-/** Writes the electrical response of the labelled speaker paths as a standalone report. */
+/**
+ * Writes the electrical response of the labelled speaker paths as a standalone report, with the parameter certainty
+ * table of a <dump>.review.json beside the dump when there is one (StackReview).
+ */
 #[AsCommand('sdwa5-dsp:stack-report', 'Draw the filters of every output of a preset pair as an HTML page')]
 final class StackReportCommand extends Command
 {
@@ -63,6 +67,7 @@ final class StackReportCommand extends Command
             'paths' => $stack->paths(),
             'muted' => $stack->muted(),
             'warnings' => $stack->warnings(),
+            'review' => StackReview::find($dump),
             ...StackCharts::charts($stack),
         ]);
         $out = $this->path((string) $input->getOption('out'));
