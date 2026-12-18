@@ -17,8 +17,9 @@ gets the notice "Put the device back" (S6, 1.56.0), and the bridge switches no t
   merged, because 1Password was locked that night: the stack from `feature/tune-compare` (1.50.0) to
   `feature/crossover-pairs` (1.65.0), each on top of the one before, with the analyzer, the wizard analyzer and the take
   countdown, and `feature/dcx2496-review-fixes`. Their version numbers collide with `main`, and the top one conflicts
-  in `CHANGELOG.md`, `README.md`, `TODO.md` and `composer.json`. To do: merge the stack in one go with new versions,
-  run the CI and the browser checks, delete the branches. ca. 1 Stunde
+  in `CHANGELOG.md`, `README.md`, `TODO.md` and `composer.json`. The take countdown of `feature/take-countdown` is in
+  `main` through `feature/countdown-ui` (`src/Countdown/`), so that branch's countdown is not merged again. To do:
+  merge the stack in one go with new versions, run the CI and the browser checks, delete the branches. ca. 1 Stunde
 - (proposal) **Left over from the Codex review of 1.52.0.** A logout in one tab during a take in another can be undone,
   because Symfony's `ContextListener` writes the login back when the take answers. `Tuning::apply()` and `revert()`
   lock the measurements of DSP 1 only, not those of a second 8x8. The open event streams and the takes share the 16
@@ -394,14 +395,6 @@ also postponed. Any additional form proven to need a connection belongs here.
   later. `RoutingGesture` maps pointers through `getScreenCTM()`, so editing works under a zoom transform. Cytoscape's expand-collapse
   draws on canvas and would cost the SVG accessibility and the `RoutingGesture` editing. Requested by the user
   on 2026-12-11 (ca. 3 Stunden)
-- (proposal) Start cue and countdown for takes: `tune take` (and the Tuning page's take) gets an option such as
-  `--lead=30` that plays a chime, then counts down by beeps (one per 10 s, then one per second for the last 5) or
-  by speech (`espeak-ng` or `spd-say`, if installed), so the owner can leave the room and knows when the
-  measurement starts. Today the scratchpad runner `run-devices-a3.sh` plays only a chime, waits 30 s, and chimes
-  twice at the end. Requested by the user on 2026-12-11. On 2026-12-18 the owner asked for the chimes and
-  countdowns to be configurable in the editor (lead time, pattern, volume, speech, end chime, output; through the PA
-  via the 8x8 test tone first), for `tune take`/`run`, the wizard, `measure` and `tools/hall/take-ways.sh`, starting
-  from the parked `origin/feature/take-countdown` (`src/Tuning/Countdown.php`). ca. 1 Stunde
 - (proposal) Phones as second measurement mic in a take. Partial: the phone records a WAV with the
   `UNPROCESSED` audio source (no AGC, no noise suppression; check that the phone supports it) during a
   `tune take`; pull it with adb, trim it by cross-correlation with `<name>.play.wav` and run
