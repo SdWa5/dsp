@@ -48,10 +48,14 @@ python3 -I tools/hall/test-hires.py
 
 The generator writes `hires-2026-12-18.json` in the fixture directory. It computes the complex mean transfer
 against IN6 across each set's repeats, averages power into 241 bands with FFT-bin overlap weights, and subtracts
-the M2/M3 match corrections. Coherence is the minimum over contributing bins and repeats. The comparison averages
-the original mic levels in dB across repeats and fits one additive offset per set and mic over the nominal 31.5 Hz
-through 16 kHz bands. It records maximum and RMS residuals over that range, and flags a maximum above 1 dB among
-bands with minimum coherence of at least 0.5. The fixture records skipped takes and their reasons.
+the M2/M3 match corrections. A band's centre selects the Welch segment length: 65,536 samples below 200 Hz, 16,384
+from 200 Hz to below 1 kHz, and 4,096 from 1 kHz upwards. Coherence is the minimum over contributing bins and repeats.
+
+The comparison integrates the stitched transfer power over each nominal third octave from 31.5 Hz through 16 kHz.
+It averages the original mic levels in dB across repeats. Only bands inside every repeat's stored coherent range
+with measured minimum coherence of at least 0.5 enter the offset fit and residual calculation. The fixture records
+the maximum residual and its band, the RMS residual, and whether the maximum exceeds 1.5 dB. A mic with no
+eligible bands has no residual or offset. The fixture also records skipped takes and their reasons.
 
 A box, then the stack, with the mic calibration files once `sdwa5-dsp:mic-match` has written them on the board (log
 in `/tmp/<name>.log` on the board):

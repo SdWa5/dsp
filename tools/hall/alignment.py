@@ -57,7 +57,7 @@ def set_paths(directory, name):
     return paths
 
 
-def set_transfer(paths, mic):
+def set_transfer(paths, mic, segment=SEGMENT):
     """Frequencies, complex mean transfer over the takes and smallest coherence of any take, for one mic."""
     transfers = []
     coherences = []
@@ -66,9 +66,9 @@ def set_transfer(paths, mic):
         data = data.astype(np.float64)
         reference = data[:, REFERENCE]
         signal = data[:, mic]
-        freqs, cross = csd(reference, signal, fs=rate, nperseg=SEGMENT)
-        _, auto_reference = welch(reference, fs=rate, nperseg=SEGMENT)
-        _, auto_signal = welch(signal, fs=rate, nperseg=SEGMENT)
+        freqs, cross = csd(reference, signal, fs=rate, nperseg=segment)
+        _, auto_reference = welch(reference, fs=rate, nperseg=segment)
+        _, auto_signal = welch(signal, fs=rate, nperseg=segment)
         transfers.append(cross / auto_reference)
         coherences.append(np.abs(cross) ** 2 / (auto_reference * auto_signal))
     return freqs, np.mean(transfers, axis=0), np.min(coherences, axis=0)

@@ -19,8 +19,10 @@ def main():
     data = np.zeros((len(source), 6), dtype=np.float32)
     data[:, 5] = source
     data[:, :3] = 2 * source[:, None]
-    bands = [{"hz": float(hz), "db": -30} for hz in hires.THIRDS]
-    channels = {str(mic): {"bands": bands} for mic in (1, 2, 3)}
+    bands = [{"hz": float(hz), "label": f"band-{i}", "db": -30} for i, hz in enumerate(hires.THIRDS)]
+    transfer = {"coherent": {"from": "band-5", "to": "band-26"}}
+    channels = {str(mic): {"bands": bands, "transfer": transfer} for mic in (1, 2, 3)}
+    channels["2"] = {"bands": bands, "transfer": {"coherent": None}}
 
     with tempfile.TemporaryDirectory() as directory:
         root = Path(directory)
@@ -36,9 +38,13 @@ def main():
             if name == "single":
                 single_bands = [band.copy() for band in bands]
                 single_bands[17]["db"] += 6
-                take["channels"] = {**channels, "1": {"bands": single_bands}}
+                take["channels"] = {**channels, "1": {"bands": single_bands, "transfer": transfer}}
             (root / f"{name}.json").write_text(json.dumps(take))
-        for name, signal, inputs in (("floor", "Analog Input", {}), ("bench", "Pink Noise", {"5": {}, "6": {}})):
+        for name, signal, inputs in (
+            ("floor", "Analog Input", {}),
+            ("muted-nosignal", "Pink Noise", channels),
+            ("bench", "Pink Noise", {"5": {}, "6": {}}),
+        ):
             take = {"wav": f"{name}.wav", "signal": signal, "channels": inputs}
             (root / f"{name}.json").write_text(json.dumps(take))
         subprocess.run(
@@ -48,7 +54,7 @@ def main():
         result = json.loads((root / hires.OUTPUT).read_text())
 
     assert set(result["sets"]) == {"speaker", "single"}
-    assert set(result["skipped"]) == {"floor", "bench"}
+    assert set(result["skipped"]) == {"floor", "muted-nosignal", "bench"}
     for name, gain in (("speaker", 3), ("single", 2)):
         curve = result["sets"][name]["M1"]
         assert len(curve["hz"]) == len(curve["db"]) == len(curve["coherence"]) == 241
@@ -56,9 +62,12 @@ def main():
         assert np.allclose(curve["db"], 20 * np.log10(gain), atol=0.005)
         assert np.allclose(curve["coherence"], 1)
         comparison = result["comparison"][name]["M1"]
+        assert comparison["bands"] == 22
+        assert result["comparison"][name]["M2"]["max_db"] is None
         if name == "single":
             assert comparison["finding"]
-            assert comparison["max_coherent_db"] > 5
+            assert comparison["max_db"] > 5
+            assert comparison["max_band"] == "band-17"
         else:
             assert comparison["rms_db"] == 0
             assert not comparison["finding"]

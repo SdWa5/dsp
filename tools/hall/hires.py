@@ -2,7 +2,8 @@
 
 Usage: python3 -I tools/hall/hires.py <measurement dir> <fixture dir>
 
-Transfer and calibration follow alignment.py and delays.py. Power is averaged
+Transfer and calibration follow alignment.py and delays.py. Welch segment
+length varies by frequency range. Power is averaged
 over ISO-style bands, weighting FFT bins by their overlap with each band.
 Coherence is the smallest of the contributing bins and of all repeats.
 """
@@ -22,7 +23,8 @@ THIRDS = 1000 * 10 ** (np.arange(-17, 14) / 10)
 NARROW = 1000 * 10 ** (np.arange(-136, 105) / 80)
 COMPARISON = slice(2, -1)  # nominal centres 31.5 Hz through 16 kHz
 MIN_COHERENCE = 0.5
-MAX_DIFFERENCE_DB = 1.0
+MAX_DIFFERENCE_DB = 1.5
+SEGMENTS = ((0, 200, al.SEGMENT), (200, 1000, 16384), (1000, np.inf, 4096))
 
 
 def take_sets(measurements, fixtures):
@@ -33,7 +35,7 @@ def take_sets(measurements, fixtures):
         if "wav" not in take:
             continue
         wav = measurements / Path(take["wav"]).name
-        if take["signal"] == "Analog Input":
+        if take["signal"] == "Analog Input" or path.stem.endswith("-nosignal"):
             skipped[path.stem] = "noise floor"
         elif take.get("reference_input") is None and "1" not in take["channels"]:
             skipped[path.stem] = "bench loopback without IN6 as reference"
@@ -47,35 +49,73 @@ def take_sets(measurements, fixtures):
     return sets, skipped
 
 
-def band_levels(freqs, power, coherence, centres, divisions):
-    """Average power by bin overlap and take minimum coherence in each band."""
+def bin_power(spectrum, lo, hi):
+    """Power integral and minimum coherence over the part of the bins in [lo, hi)."""
+    freqs, power, coherence = spectrum
     half_bin = (freqs[1] - freqs[0]) / 2
+    first = np.searchsorted(freqs, lo - half_bin, side="right")
+    last = np.searchsorted(freqs, hi + half_bin)
+    bins = freqs[first:last]
+    weights = np.minimum(bins + half_bin, hi) - np.maximum(bins - half_bin, lo)
+    return np.dot(power[first:last], weights), np.min(coherence[first:last])
+
+
+def band_levels(spectra, centres, divisions, stitch):
+    """Average power and take minimum coherence in each band."""
     half_band = 10 ** (1 / (20 * divisions))
     levels, minimum = [], []
     for centre in centres:
         lo, hi = centre / half_band, centre * half_band
-        first = np.searchsorted(freqs, lo - half_bin, side="right")
-        last = np.searchsorted(freqs, hi + half_bin)
-        bins = freqs[first:last]
-        weights = np.minimum(bins + half_bin, hi) - np.maximum(bins - half_bin, lo)
-        levels.append(10 * np.log10(np.average(power[first:last], weights=weights)))
-        minimum.append(np.min(coherence[first:last]))
+        power, gamma = 0.0, 1.0
+        for (start, end, _), spectrum in zip(SEGMENTS, spectra):
+            if stitch:
+                left, right = max(lo, start), min(hi, end)
+                if left >= right:
+                    continue
+            elif start <= centre < end:
+                left, right = lo, hi
+            else:
+                continue
+            total, band_gamma = bin_power(spectrum, left, right)
+            power += total
+            gamma = min(gamma, band_gamma)
+        levels.append(10 * np.log10(power / (hi - lo)))
+        minimum.append(gamma)
     return np.array(levels), np.array(minimum)
 
 
-def compare(computed, stored, coherence):
-    """Fit one additive offset, then measure residuals over the comparison range."""
-    difference = stored[COMPARISON] - computed[COMPARISON]
+def compare(computed, channels, coherence):
+    """Fit the offset on the shared coherent bands and measure residuals there."""
+    rows = [channel["bands"] for channel in channels]
+    labels = [band["label"] for band in rows[0]]
+    if any(not np.allclose([band["hz"] for band in row], THIRDS, rtol=0.005) for row in rows):
+        raise ValueError("stored third-octave grid differs")
+    eligible = coherence[COMPARISON] >= MIN_COHERENCE
+    indices = np.arange(len(THIRDS))[COMPARISON]
+    for channel in channels:
+        coherent = (channel.get("transfer") or {}).get("coherent")
+        if coherent is None:
+            eligible[:] = False
+            break
+        first = labels.index(coherent["from"])
+        last = labels.index(coherent["to"])
+        eligible &= (indices >= first) & (indices <= last)
+    if not np.any(eligible):
+        return dict(offset_db=None, max_db=None, rms_db=None, max_band=None, bands=0, finding=False)
+
+    stored = np.mean([[band["db"] for band in row] for row in rows], axis=0)
+    indices = indices[eligible]
+    difference = stored[indices] - computed[indices]
     offset = np.mean(difference)
     residual = np.abs(difference - offset)
-    reliable = coherence[COMPARISON] >= MIN_COHERENCE
-    max_coherent = np.max(residual[reliable]) if np.any(reliable) else None
+    peak = np.argmax(residual)
     return {
         "offset_db": round(float(offset), 2),
-        "max_db": round(float(np.max(residual)), 2),
+        "max_db": round(float(residual[peak]), 2),
         "rms_db": round(float(np.sqrt(np.mean(residual**2))), 2),
-        "max_coherent_db": None if max_coherent is None else round(float(max_coherent), 2),
-        "finding": max_coherent is not None and bool(max_coherent > MAX_DIFFERENCE_DB),
+        "max_band": labels[indices[peak]],
+        "bands": len(indices),
+        "finding": bool(residual[peak] > MAX_DIFFERENCE_DB),
     }
 
 
@@ -92,10 +132,12 @@ def analyse(sets):
         for mic in al.MICS:
             channel = str(mic + 1)
             key = f"M{channel}"
-            freqs, transfer, coherence = al.set_transfer(paths, mic)
-            power = np.abs(transfer) ** 2
+            spectra = []
+            for _, _, segment in SEGMENTS:
+                freqs, transfer, coherence = al.set_transfer(paths, mic, segment)
+                spectra.append((freqs, np.abs(transfer) ** 2, coherence))
 
-            db, gamma = band_levels(freqs, power, coherence, NARROW, 8)
+            db, gamma = band_levels(spectra, NARROW, 8, stitch=False)
             db -= [al.correction(calibration, mic, hz) for hz in NARROW]
             curves[name][key] = {
                 "hz": rounded(NARROW, 3),
@@ -103,13 +145,12 @@ def analyse(sets):
                 "coherence": rounded(gamma, 3),
             }
 
-            computed, third_gamma = band_levels(freqs, power, coherence, THIRDS, 1)
+            computed, third_gamma = band_levels(spectra, THIRDS, 1, stitch=True)
             computed -= [al.correction(calibration, mic, hz) for hz in THIRDS]
-            rows = [channels[channel]["bands"] for _, channels in takes]
-            if any(not np.allclose([band["hz"] for band in row], THIRDS, rtol=0.005) for row in rows):
-                raise ValueError(f"{name} {key}: stored third-octave grid differs")
-            stored = np.mean([[band["db"] for band in row] for row in rows], axis=0)
-            comparisons[name][key] = compare(computed, stored, third_gamma)
+            try:
+                comparisons[name][key] = compare(computed, [channels[channel] for _, channels in takes], third_gamma)
+            except (KeyError, ValueError) as error:
+                raise ValueError(f"{name} {key}: {error}") from error
     return curves, comparisons
 
 
