@@ -24,7 +24,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- TODO.md: Tecnare 3's treble deficit split into its mid and HF drivers, and the printed horns measured alone
+- TODO.md: Tecnare 3's treble deficit split into its mid and HF band, and the printed horns measured alone
   (proposal); cross-check every hall
   take's distances
   against its arrival times (proposal).

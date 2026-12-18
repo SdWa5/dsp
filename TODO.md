@@ -639,23 +639,23 @@ also postponed. Any additional form proven to need a connection belongs here.
   Tecnare 3 are the next item); (2) the compressors of OUT3 and OUT4 ("Limit from 11.5 dB"), from the MARK
   preset, never checked against the MM14K and the drivers. To do: (1) from the existing Tecnare way takes and again
   with the printed horns, (2) from the amplifier and driver data. ca. 1 Stunde 5 Minuten, estimate `d0ceaeae`.
-- (proposal) **Tecnare 3: treble deficit and the printed horns (hall, 2026-12-18).** The horn takes
-  `tec-3-horns` and `tec-3-final-nohorn` (and the reference `tec-1-final`) also played Tecnare 2, because the
-  show pair links Out5 with Out6 (next item). With Top R muted on the DCX (`tec-3-horns-solo`,
-  `tec-3-nohorn-solo`, Tecnare 3 alone on the floor left of the stack) the horns raise the direct sound (first
-  3 ms) at P1 and P3 by 2 to 5 dB at 8 to 12.5 kHz and turn its phase by 20 to 70°, at P2 (30°) by 1.5 dB at
-  most, but leave the room response from 2 to 16 kHz unchanged on average (+0.1 dB). On the same spot as
-  Tecnare 1 on 2026-12-17 it matched within ±1 dB from 250 Hz to 2.5 kHz but read 2.4 to 3.9 dB lower from 2 to
-  16 kHz (third-octave mean per mic, up to 12 dB at 8 kHz). Its horn way alone (`tec-3-nohorn-hf` against
-  `tec-1-hf`, `tec-2-hf`) reads +1 to +2 dB at 1.6 to 2.5 kHz, 1.4 to 4.5 dB lower at 2.5 to 6.3 kHz (the mid
-  driver's band; it held the provisional DR7, a swap to the D4400Ti-Nd is not recorded) and 3.6 to 7.7 dB lower
-  at 8 to 16 kHz (the band of the HF drivers behind the −5 dB L-pad), with a notch of up to 12 dB at 8 kHz just
-  above the 6.5 kHz MF/HF split, probably from how the ways sum there with the D280Ti-B in reversed polarity;
-  the DCX was identical for all three.
-  To do: the mid driver swap, then a smaller L-pad or none (sdwa5-3d TODO, the self-built Tecnare) and the
-  polarity at 6.5 kHz checked with a near-field take of the horn way with each polarity; meanwhile a shelf on
-  its own DCX outputs; its limiter rows (the 20 W resistors of its L-pad) before it runs as a center channel on
-  DCX OUT5/OUT6. The horns act on drivers that play: the solo takes change with them.
+- (proposal) **Tecnare 3: treble deficit and the printed horns (hall, 2026-12-18).** The horn takes `tec-3-horns` and
+  `tec-3-final-nohorn` (and the reference `tec-1-final`) also played Tecnare 2, because the show pair links Out5 with
+  Out6 (next item). With Top R muted on the DCX (`tec-3-horns-solo`, `tec-3-nohorn-solo`, Tecnare 3 alone on the floor
+  left of the stack) the horns raise the direct sound (first 3 ms) at P1 and P3 by 2 to 5 dB at 8 to 12.5 kHz and turn
+  its phase by 20 to 70°, at P2 (30°) by 1.5 dB at most, but leave the room response from 2 to 16 kHz unchanged on
+  average (+0.1 dB). On the same spot as Tecnare 1 on 2026-12-17 it matched within ±1 dB from 250 Hz to 2.5 kHz but
+  read 2.4 to 3.9 dB lower from 2 to 16 kHz (third-octave mean per mic, up to 12 dB at 8 kHz). Its horn way alone
+  (`tec-3-nohorn-hf` against `tec-1-hf`, `tec-2-hf`) reads +1 to +2 dB at 1.6 to 2.5 kHz, 1.4 to 4.5 dB lower at 2.5
+  to 6.3 kHz (the mid driver's band, yet all three carry the same PRV D4400Ti-Nd (owner, 2026-12-18), so its own
+  passive network or its mid horn) and 3.6 to 7.7 dB lower at 8 to 16 kHz (the band of the HF drivers behind the −5 dB
+  L-pad), with a notch of up to 12 dB at 8 kHz just above the 6.5 kHz MF/HF split, probably from how the ways sum
+  there with the D280Ti-B in reversed polarity; the DCX was identical for all three. To do: the board checked against
+  its design; a near-field take at the mid horn mouth of Tecnare 3 and of a factory box (same driver, so the
+  difference is network plus horn); then a smaller L-pad or none (sdwa5-3d TODO, the self-built Tecnare) and the
+  polarity at 6.5 kHz checked with a near-field take of the horn way with each polarity; meanwhile a shelf on its own
+  DCX outputs; its limiter rows (the 20 W resistors of its L-pad) before it runs as a center channel on DCX OUT5/OUT6.
+  The horns act on drivers that play: the solo takes change with them.
   ca. 35 Minuten, estimate `f7187360`.
 - (proposal) **Cross-check every hall take's distances against its arrival times (owner, 2026-12-18).** The
   impulse response of a set per mic (irfft of `alignment.set_transfer`, envelope peak in the first 100 ms, full
