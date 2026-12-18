@@ -7,7 +7,7 @@
 # temporary directory of the sdwa5-dsp user on the board, removed at the end.
 #
 # Usage: tools/event/pre-event-check.sh <user@board> <version> <8x8 preset> <dcx preset>
-#   e.g. tools/event/pre-event-check.sh khadas@192.168.68.11 1.61.1 2026-12-17-named 2026-12-17-links
+#   e.g. tools/event/pre-event-check.sh khadas@192.168.68.11 1.73.1 2026-12-18-hall-tuned 2026-12-18-hall-tuned
 #   The presets are file names in files/presets/ without .bin or .dcx.json.
 # Env:   BOARD_KEY   SSH key for the board (default ~/.ssh/id_ed25519_vim3)
 set -uo pipefail

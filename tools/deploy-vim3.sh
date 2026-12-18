@@ -61,8 +61,14 @@ if ! ddev exec composer install \
     echo "STOP: composer install failed, see $release.composer.log"
     exit 1
 fi
-cp -a assets/vendor "$release/assets/"
-tar -C "$release" -czf "$archive" .
+if [ ! -d assets/vendor ] || ! cp -a assets/vendor "$release/assets/"; then
+    echo "STOP: assets/vendor missing or not copied; run importmap:install in the checkout first"
+    exit 1
+fi
+if ! tar -C "$release" -czf "$archive" .; then
+    echo "STOP: archive failed"
+    exit 1
+fi
 sha=$(sha256sum "$archive" | cut -d' ' -f1)
 echo "archive $archive ${sha:0:8}"
 

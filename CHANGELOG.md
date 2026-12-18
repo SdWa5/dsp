@@ -11,10 +11,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `tools/deploy-vim3.sh`: builds `main` with its vendor folders on the laptop and deploys it to the board, with a
   busy guard, a backup in `/var/backups` and the 8x8, the DCX2496 and the login page checked afterwards.
+- `files/presets/2026-12-18-hall-tuned.bin` and `.dcx.json`: the show base for the event, stored after the hall
+  wizard.
 
 ### Changed
 
+- `docs/event-runbook.md`: the venue starts from the preset pair `2026-12-18-hall-tuned` and skips the group EQ
+  and the alignment while the stack is built as in the hall; the sub gain is set by hand on both subs; the
+  placeholders are filled in for 1.73.1.
 - TODO.md: wizard `eq` boost at an LPF corner (proposal).
+- TODO.md: hall findings added to the item on wizard transfers and align loss; three wizard gaps for tops behind
+  the DCX2496; SKRAM and Flexy overlap or crossover; a stack view of all filters; the deploy tool's `files/`
+  overwrite (proposals).
+
+### Fixed
+
+- `tools/deploy-vim3.sh` stops when `assets/vendor` is missing or the archive cannot be written.
 
 ## [1.73.1] - 2026-12-18
 

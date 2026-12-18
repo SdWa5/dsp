@@ -21,5 +21,6 @@ The date is the day of the readback. The table of states below says which files 
 
 | 8x8 | DCX2496 | Content |
 |---|---|---|
-| `2026-12-17-named` | `2026-12-17-links` | Krampustek, current: as the row below, with names for every 8x8 channel and the DCX's stereo link A+B and crossover link on; the stereo link copied the ways to the muted DCX outputs 5 and 6 |
+| `2026-12-18-hall-tuned` | `2026-12-18-hall-tuned` | Krampustek, current: the show base of the event, stored after the hall wizard of 2026-12-18. Flexy (OUT4) −6 dB at 104 Hz and inverted, SKRAM (OUT3) delayed by 302 samples, both tops (OUT5, OUT6) −6 dB at 397 Hz and delayed by 384 samples (8.0 ms), subs at 0 dB; DCX with the tops' high-pass at 184 Hz as LR24 (sha256 `d322a1db`). |
+| `2026-12-17-named` | `2026-12-17-links` | Krampustek: as the row below, with names for every 8x8 channel and the DCX's stereo link A+B and crossover link on; the stereo link copied the ways to the muted DCX outputs 5 and 6 |
 | `2026-12-17-optimal-order` | `2026-12-17-optimal-order` | Krampustek: 8x8 OUT3 SKRAM, OUT4 Flexy, OUT5 left and OUT6 right to the DCX; DCX outputs Left Low, Left Hi, Right Low, Right Hi, links off |
