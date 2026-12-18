@@ -561,6 +561,25 @@ The identity and equivalence of the left and right MF/HF compression drivers rem
   about 3.8 dB lower from 8–16 kHz. These in-room comparisons establish an asymmetry. Identifying its
   cause requires checking the cabinet hardware, gain, placement and response under matched conditions.
 
+### Top delay at three mic positions
+
+The 6.5 ms delay raised the 70–115 Hz band average at all three positions. At each position the level
+fell at 17–19% of the sampled frequencies. The pairs below isolate the delay. Comparing 42 with 46 instead
+includes the two extra EQ filters and gives +2.03 dB at centre.
+
+| Mic | Take at 0 ms | Take at 6.5 ms | Band change | 10th percentile | Points with a loss |
+|---|---|---|---|---|---|
+| Left (M30) | 50 | 49 | +2.11 dB | −1.69 dB | 26 of 138 |
+| Centre | 42 | 43 | +2.17 dB | −0.35 dB | 25 of 138 |
+| Right (P30) | 48 | 47 | +1.76 dB | −0.79 dB | 24 of 138 |
+
+Use the unsmoothed REW exports in `Frequenzgang_und_Phase/`. Interpolate the level `L` in dB linearly
+over log frequency at `70 × 2^(i/192)` Hz for `i = 0…137`. For each take, compute `10 × log10(mean(10^(L/10)))`.
+Subtract the 0 ms result from the 6.5 ms result. For the 10th percentile, sort the 138 pointwise dB
+differences in ascending order and take the 14th. This reproduces the three-position analysis in
+`Auswertungen/spatial-delay-check/results-three-positions.json`. The separate centre analysis in
+`Auswertungen/fine-tuning-check/results.json` uses 96 points per octave for the percentile and gives −0.57 dB.
+
 ### The tuning predictor against the field data
 
 `tests/Tuning/RewValidationTest.php` checks the prediction of `sdwa5-dsp:tune`, the complex sum of solo
@@ -605,6 +624,11 @@ left/right asymmetry above at one mic position, which is no basis for a change.
   checked expected state before changes and verified readback afterwards. The OUT2 HF EQ trial was
   confirmed live and the restore for that trial was tested offline. The session later read back both
   added EQ filters and the final delay. It left OUT5/6 protected during top-only testing.
+- The final snapshot of 2026-11-28 at 04:36:58 shows short delay at 2230 mm (raw 1115) and long delay
+  at zero on OUT1–4. `DcxState` reports 6.494 ms for each. The DCX inverted OUT1–3 and kept OUT4 normal.
+  Only OUT2 and OUT4 had EQ enabled. For this snapshot `DcxState::hash()` (SHA-256 of `part0.syx` followed
+  by `part1.syx`) returns
+  `c13d29a2f462477dc73be5d69a35fee6c2d97d2c103a746d12cbbfa6b728291c`.
 - For the editor, start with connection and read-only state snapshots. Use the share's script diffs
   and [DuinoDCX protocol definitions](https://github.com/lasselukkari/DuinoDCX/blob/master/DuinoDCX/Ultradrive.cpp)
   as implementation references. Verify parameter writes, readback and restoration on the bench before

@@ -5,18 +5,18 @@ namespace App\Tests\Dcx;
 use App\Dcx\DcxState;
 
 /**
- * Source-derived fixtures: the final state of the field session 2026-11-27 and 28 as docs/measurements.md describes
- * it, built on a blank dump, and the slot for the session's own dump files.
+ * A synthetic test rig based on the November 2026 session and the path to the separate field recording.
  */
 final class FieldState
 {
-    /** Where Sepp's part0.syx and part1.syx go once they arrive (files/ is Git-ignored) */
+    /** The two parts of the final readback stay local (files/ is Git-ignored). */
     public const SYX_DIRECTORY = __DIR__.'/../../files/dcx2496';
 
     /**
      * Tops on OUT1..4: OUT1/3 woofer 100 Hz HPF and 2510 Hz LPF, OUT2/4 horn 2510 Hz HPF, all Butterworth 24 dB;
      * OUT2 EQ 2 at 12 kHz -2 dB Q 1, OUT4 EQ 1 at 3850 Hz -3 dB Q 1; 6.5 ms on OUT1..4; sources A/A/B/B/A/A; all six
-     * outputs muted. Which delay parameter held the 6.5 ms is not recorded; here it is the short delay, 2232 mm.
+     * outputs muted. The bridge tests start with normal polarity and 2232 mm short delay. For the actual
+     * polarity, EQ switches and 2230 mm readback see DcxStateTest::testFieldSessionDumpFiles().
      */
     public static function state(): DcxState
     {

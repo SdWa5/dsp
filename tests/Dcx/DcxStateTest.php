@@ -160,22 +160,37 @@ final class DcxStateTest extends TestCase
     }
 
     /**
-     * Slot for the field session's own dump files. They were not in the REW ZIP; once Sepp's part0.syx and part1.syx
-     * are in files/dcx2496/, this checks that they decode to the state the session describes.
+     * Final Tecnare readback, 2026-11-28 at 04:36:58. The REW ZIP contains the acoustic measurements only.
+     * See docs/measurements.md for the two frames' combined hash and the comparison with the nominal 6.5 ms.
      */
     public function testFieldSessionDumpFiles(): void
     {
         $part0 = FieldState::SYX_DIRECTORY.'/part0.syx';
         $part1 = FieldState::SYX_DIRECTORY.'/part1.syx';
-        if (!is_file($part0) || !is_file($part1)) {
-            self::markTestSkipped('Sepp\'s part0.syx and part1.syx are not in files/dcx2496/ yet.');
+        if (!is_file($part0) && !is_file($part1)) {
+            self::markTestSkipped('Place the final Tecnare readback in files/dcx2496/ to check the field data.');
         }
-        $state = (new DcxState((string) file_get_contents($part0), (string) file_get_contents($part1)))->toArray();
+        self::assertFileExists($part0);
+        self::assertFileExists($part1);
+        $dump = new DcxState((string) file_get_contents($part0), (string) file_get_contents($part1));
+        self::assertSame('c13d29a2f462477dc73be5d69a35fee6c2d97d2c103a746d12cbbfa6b728291c', $dump->hash(), 'Expected the final pair of frames from 04:36:58.');
+        $state = $dump->toArray();
 
         self::assertSame(100.0, $state['outputs'][1]['highpass_frequency']);
         self::assertSame(2510.0, $state['outputs'][1]['lowpass_frequency']);
         self::assertSame(2510.0, $state['outputs'][2]['highpass_frequency']);
         self::assertSame('but24', $state['outputs'][2]['highpass_filter']);
+        $tops = \array_slice($state['outputs'], 0, 4);
+        self::assertSame(['A', 'A', 'B', 'B'], array_column($tops, 'source'));
+        self::assertSame(['Inverted', 'Inverted', 'Inverted', 'Normal'], array_column($tops, 'polarity'));
+        self::assertSame([false, true, false, true], array_column($tops, 'eq_on'));
+        self::assertSame([true, true, true, true, true, true], array_column($state['outputs'], 'mute'));
+        foreach ($tops as $output) {
+            self::assertTrue($output['delay_on']);
+            self::assertSame(2230.0, $output['short_delay']);
+            self::assertSame(0.0, $output['long_delay']);
+            self::assertSame(6.494, $output['delay_ms']);
+        }
     }
 
     /**
