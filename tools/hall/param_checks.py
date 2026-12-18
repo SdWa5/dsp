@@ -361,7 +361,7 @@ def main():
             target = Path(argument.split("=", 1)[1])
             existing = json.loads(target.read_text()) if target.exists() else {}
             existing[check] = {f"M{mic + 1}": curves for mic, curves in data.items()}
-            target.write_text(json.dumps(existing, indent=1) + "\n")
+            target.write_text(json.dumps(existing, separators=(",", ":")) + "\n")
             print(f"wrote {check} into {target}")
 
 
