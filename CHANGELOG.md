@@ -29,6 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - `take-ways.sh` names every take that played a box output beyond the ones asked for (`NOTE: … (linked)`).
+- TODO.md: room sensors, calibrator and distance meter recorded with every take (proposal).
 - TODO.md: the arrival cross-check item keeps only what stays open; sub arrivals from the phase (proposal).
 - TODO.md: Tecnare 3's treble deficit split into its mid and HF band, and the printed horns measured alone
   (proposal); cross-check every hall take's distances against its arrival times (proposal).

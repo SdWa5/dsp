@@ -787,6 +787,19 @@ also postponed. Any additional form proven to need a connection belongs here.
   load over time next to its SNR and coherence, instead of the list of 1.40.0; give wizard takes (`Tuning::take`)
   the live snapshot and flags of `tune take`; store phone room-level readings as context instead of scratchpad
   screenshots (ca. 1 Stunde)
+- (proposal) **Room sensors recorded with every take (owner, 2026-12-19).** Air temperature, humidity, pressure,
+  absolute level and distances measured instead of inferred: the hall's arrival fit gives 335.8 m/s, ca. 7.5 °C,
+  which no reading confirms, and a distance error of 1 % moves it by ca. 6 °C; the chips' sensors only bound it
+  (VIM3 SoC 28.8 °C at idle). Hardware readable on Linux without vendor software: a Sensirion SHT4x or Bosch
+  BME280 breakout on an I2C bus of the VIM3's 40-pin header (mainline drivers `sht4x` and `bmp280`, the BME280
+  with pressure; bus and device tree overlay to check), at mic height away from the amplifiers; a 94 dB / 1 kHz
+  acoustic calibrator (class 1 or 2) that fits the MM14K capsule, for absolute SPL through the existing mics, as
+  the assisted mic calibration item uses it, which also gives a live dB(A)/dB(C) Leq at events, so a separate SPL
+  meter is only a cross-check; a laser distance meter for box and mic spots, with an open Bluetooth protocol or
+  typed in. Software: `measure` stores the readings at start and end in each take's JSON (`environment`: °C, %RH,
+  hPa, dB SPL offset), the session report shows them, and `tools/hall/arrivals.py` takes c from temperature and
+  humidity and fits the distance scale instead. Models and prices are picked before buying.
+  ca. 1 Stunde 55 Minuten, estimate `57bfc65a`.
 - (proposal) **Quiet measurement mode for the notebook fans.** Even idle the fans run at ca. 4800 RPM, which lifts
   every take's background. A mode in `clevo-fan-control` (its own TODO) that holds the fans low and constant during
   a take series and stops ddev, CI and other load beforehand; `tune take` checks it and logs the state. Filed in
