@@ -446,14 +446,9 @@ also postponed. Any additional form proven to need a connection belongs here.
   does nothing, and an HPF or LPF square at slope 0, is filled in the mute red on the curve. A red ring around
   the band's own colour would keep the band colour readable. If this is made configurable, it could sit as a
   setting next to the link display options and be kept per browser like them
-- (proposal) **Stack view: the modelled response of every output, the DCX2496 included, and their sum (owner,
-  2026-12-18).** The PEQ editor draws one output at a time, without delay and without the DCX, and the DCX page
-  is a table, so no view shows the whole stack's filters at once. `Chain::output()` models an 8x8 output (PEQ,
-  HPF, LPF, delay, polarity, gain); the DCX filters (crossover, PEQ, delay and polarity per output, from
-  `DcxState`) have no model yet. To do: a DCX chain from the state JSON with `App\Filter`; an API answer with the
-  magnitude and phase of every 8x8 output, and for the tops of every DCX output behind it, plus the electrical
-  sum per group and of the stack; a chart page with these curves and a measured stack take as an optional overlay
-  (overlay item under Realtime analyzer). ca. 1 Stunde 55 Minuten, estimate `e6bf35e7`.
+- (proposal) **Stack view in the editor.** Add a live page that derives the speaker paths from device state and
+  can overlay a recorded stack response (overlay item under Realtime analyzer). The delays and the Flexy polarity
+  align the boxes acoustically, so an electrical sum would show notches that the room does not hear.
 
 ## Several devices
 
