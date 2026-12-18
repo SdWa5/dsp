@@ -41,11 +41,12 @@ flagged for the link. Where that file is missing, LOGGED_MUTES holds the mutes t
 flagged set the spots of SPOTS with the models that stood there, and the pair on the stack, are tried with the
 fitted values, and the best one is named.
 
-Exclusions, every one reported: sets without signal (median γ² below 0.5 on every mic: silent probes, subs not
-cabled); subs (broad peaks); the floor sets of the stack, 18.12. 00:30-04:50 UTC (mics on the floor 37° and 21°
-below the tops' horns, where another driver leads: full band and 3-12 kHz peak 1 ms apart at F1), fitted not;
-M1 in the near-field set (18:15-18:30 UTC, 3 cm in front of the Flexy mouths); the low way alone (`-lf` sets);
-linked sets that mix two boxes; the pop captures, bench, silence and mic-check takes, never read.
+Exclusions, every one reported, checked in this order: subs (broad peaks); the low way alone (`-lf` sets); tops
+sets without signal (median γ² over 0-24 kHz below 0.5 on every mic: the silent probes). Not fitted but
+checked: the floor sets of the stack, 18.12. 00:30-04:50 UTC (mics on the floor 37° and 21° below the tops'
+horns, where another driver leads: full band and 3-12 kHz peak 1 ms apart at F1), and linked sets that mix two
+boxes. M1 is left out of the near-field set (18:15-18:30 UTC, 3 cm in front of the Flexy mouths). The pop
+captures, bench, silence and mic-check takes are never read.
 """
 
 import argparse
@@ -395,12 +396,12 @@ def analyse(directory, arrivals_of=set_arrivals):
         delays = output_delays(dump) if dump.exists() else None
         points, _ = sources_of(boxes, kind["sounding"])
         excluded = []
-        if all(arrivals[mic]["coherence"] < MIN_SIGNAL_COHERENCE for mic in al.MICS):
-            excluded.append("no signal (median γ² below 0.5 on every mic)")
-        elif not points:
+        if not points:
             excluded.append("subs only: broad peak, not checked")
         elif name.endswith("-lf"):
             excluded.append("low way alone: broad peak, not checked")
+        elif all(arrivals[mic]["coherence"] < MIN_SIGNAL_COHERENCE for mic in al.MICS):
+            excluded.append("no signal (median γ² of 0-24 kHz below 0.5 on every mic)")
         elif delays is None:
             excluded.append(f"no 8x8 dump {dump.name}")
         fitted = not kind["mixed"]
