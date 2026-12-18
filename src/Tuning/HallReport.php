@@ -12,6 +12,7 @@ use App\Tuning\Report\Hall\HallDelays;
 use App\Tuning\Report\Hall\HallSection;
 use App\Tuning\Report\Hall\HallTakes;
 use App\Tuning\Report\Hall\ProbeSection;
+use App\Tuning\Report\Hall\ResolutionSection;
 use App\Tuning\Report\Hall\StackPartsSection;
 use App\Tuning\Report\Hall\WaySection;
 use App\Tuning\Report\Sections;
@@ -254,7 +255,7 @@ final class HallReport
             ),
         ];
 
-        return [...$fixed, ...$this->repeatSections($fixed), new StackPartsSection($this->delays, $this->root), new DelaysSection($this->delays), new ProbeSection()];
+        return [...$fixed, ...$this->repeatSections($fixed), new StackPartsSection($this->delays, $this->root), new DelaysSection($this->delays), ...(null === $this->takes->hires ? [] : [new ResolutionSection()]), new ProbeSection()];
     }
 
     /**

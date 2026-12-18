@@ -60,8 +60,8 @@ final class StackPartsSection implements HallSection
         $section = Sections::section(
             'stack-parts',
             'Groups alone and the stack, measured',
-            \sprintf('SKRAM, Flexy and the tops each alone and the stack together at each mic%s, and the stack before and after the wizard. Each panel has its own legend and reading.', self::day($takes)),
-            'Per mic the transfer of the take against input 6, which records the reference output (Out7) straight from the 8x8, as in the sections of each set: third-octave bands, per band the mean dB of the set\'s takes. Calibrated: a band minus the calibration file the take names for its input (the mic-match file of take 0), log-interpolated at the band centre, as tools/hall/delays.py does for the Delays levels; measure --cal corrected only the level bands, not the transfer. Faded where the mean γ² is below 0.5. The scatter of each set is in its own section.',
+            \sprintf('SKRAM, Flexy and the tops each alone and the stack together at each mic%s, and the stack before and after the wizard. Each panel has its own legend and reading.%s', self::day($takes), null === $takes->hires ? '' : ' '.HallHires::READING),
+            'Per mic the transfer of the take against input 6, which records the reference output (Out7) straight from the 8x8, as in the sections of each set: third-octave bands, per band the mean dB of the set\'s takes. Calibrated: a band minus the calibration file the take names for its input (the mic-match file of take 0), log-interpolated at the band centre, as tools/hall/delays.py does for the Delays levels; measure --cal corrected only the level bands, not the transfer. Faded where γ² is below 0.5. The scatter of each set is in its own section.',
         );
         $sets = $takes->sets();
         $missing = array_values(array_filter(
@@ -76,12 +76,12 @@ final class StackPartsSection implements HallSection
         foreach ($mics as $input => $mic) {
             $lines = [];
             foreach (self::PARTS as $part) {
-                array_push($lines, ...HallCharts::lines(HallCharts::transferCurve($this->transfer($takes, $sets[$part['set']], $input)), $part['color']));
+                array_push($lines, ...$this->lines($takes, $sets[$part['set']], $part['set'], $input, $part['color']));
             }
             $groups[] = SessionCharts::frequencyPlot($lines, $mic['name'].' dB', height: SessionCharts::SMALL_HEIGHT);
             $wizard[] = SessionCharts::frequencyPlot([
-                ...HallCharts::lines(HallCharts::transferCurve($this->transfer($takes, $sets[self::BEFORE['set']], $input)), self::BEFORE['color']),
-                ...HallCharts::lines(HallCharts::transferCurve($this->transfer($takes, $sets[self::PARTS['stack']['set']], $input)), self::PARTS['stack']['color']),
+                ...$this->lines($takes, $sets[self::BEFORE['set']], self::BEFORE['set'], $input, self::BEFORE['color']),
+                ...$this->lines($takes, $sets[self::PARTS['stack']['set']], self::PARTS['stack']['set'], $input, self::PARTS['stack']['color']),
             ], $mic['name'].' dB', height: SessionCharts::SMALL_HEIGHT);
         }
         $names = array_merge(...array_map(static fn (string $set): array => $sets[$set], [...array_column(self::PARTS, 'set'), self::BEFORE['set']]));
@@ -112,7 +112,7 @@ final class StackPartsSection implements HallSection
                         $this->calibrated($takes, $sets, array_keys($mics)),
                         $this->state(),
                         implode('; ', array_map(static fn (array $m): string => '' === $m['spot'] ? $m['name'] : $m['name'].' '.$m['spot'], $mics)),
-                    ),
+                    ).(null === $takes->hires ? '' : ' '.HallHires::READING),
                     'legend' => [
                         ...array_map(static fn (array $p): array => Sections::key($p['color'], \sprintf('%s (%s)', $p['label'], $p['set'])), array_values(self::PARTS)),
                         $faded,
@@ -127,7 +127,7 @@ final class StackPartsSection implements HallSection
                         $this->played($takes, $sets, [self::BEFORE['set'], self::PARTS['stack']['set']]),
                         self::SHOW_BASE,
                         $this->calibrated($takes, $sets, array_keys($mics)),
-                    ),
+                    ).(null === $takes->hires ? '' : ' '.HallHires::READING),
                     'legend' => [
                         Sections::key(self::BEFORE['color'], \sprintf('%s (%s)', self::BEFORE['label'], self::BEFORE['set'])),
                         Sections::key(self::PARTS['stack']['color'], \sprintf('stack after the wizard, show base (%s)', self::PARTS['stack']['set'])),
@@ -138,6 +138,18 @@ final class StackPartsSection implements HallSection
             'list' => $takes->logFor($names),
             'takes' => $names,
         ];
+    }
+
+    /**
+     * @param list<string> $members
+     *
+     * @return list<\Maantje\Charts\Line\Line>
+     */
+    private function lines(HallTakes $takes, array $members, string $set, int $input, string $color): array
+    {
+        $series = HallCharts::transferSeries($this->transfer($takes, $members, $input), $takes->hires?->bands($set, $input) ?? [], $color);
+
+        return HallCharts::withDots($series['curve'], $color, $series['dots']);
     }
 
     /**

@@ -7,6 +7,7 @@ use App\Tuning\Report\Sections;
 use App\Tuning\SessionCharts;
 use Maantje\Charts\Annotations\YAxis\YAxisLineAnnotation;
 use Maantje\Charts\Line\Line;
+use Maantje\Charts\Line\Point;
 
 /**
  * Curves and charts of the hall page: third-octave curves whose bands below HallTakes::COHERENT fade, differences
@@ -108,15 +109,15 @@ final class HallCharts
      *
      * @return list<array{float, float, bool}>
      */
-    public static function difference(array $a, array $b): array
+    public static function difference(array $a, array $b, int $precision = 0): array
     {
         $byHz = [];
         foreach ($b as $band) {
-            $byHz[(string) round((float) $band['hz'])] = $band;
+            $byHz[(string) round((float) $band['hz'], $precision)] = $band;
         }
         $curve = [];
         foreach ($a as $band) {
-            $other = $byHz[(string) round((float) $band['hz'])] ?? null;
+            $other = $byHz[(string) round((float) $band['hz'], $precision)] ?? null;
             if (null !== $other) {
                 $coherent = ($band['coherence'] ?? 1.0) >= HallTakes::COHERENT && ($other['coherence'] ?? 1.0) >= HallTakes::COHERENT;
                 $curve[] = [(float) $band['hz'], (float) $band['db'] - (float) $other['db'], $coherent];
@@ -192,18 +193,56 @@ final class HallCharts
     }
 
     /**
+     * @param list<array{float, float, bool}> $curve
+     * @param list<array{float, float, bool}> $dots
+     *
+     * @return list<Line>
+     */
+    public static function withDots(array $curve, string $color, array $dots = [], bool $coherentOnly = false): array
+    {
+        $lines = self::lines($curve, $color, $coherentOnly);
+        $points = [];
+        foreach ($dots as [$hz, $db, $coherent]) {
+            $points[] = new Point(log10($hz), $db, $coherent ? $color : $color.SessionCharts::FADED, SessionCharts::DOT);
+        }
+        if ([] !== $points) {
+            $lines[] = new Line($points, size: 0);
+        }
+
+        return $lines;
+    }
+
+    /**
+     * @param list<array{hz: float, db: float, coherence: float}> $bands
+     * @param list<array{hz: float, db: float, coherence: float}> $hires
+     *
+     * @return array{curve: list<array{float, float, bool}>, coherence: list<array{float, float}>, dots: list<array{float, float, bool}>, color: string}
+     */
+    public static function transferSeries(array $bands, array $hires, string $color): array
+    {
+        $line = [] === $hires ? $bands : $hires;
+
+        return [
+            'curve' => self::transferCurve($line),
+            'coherence' => self::coherenceCurve($line),
+            'dots' => [] === $hires ? [] : self::transferCurve($bands),
+            'color' => $color,
+        ];
+    }
+
+    /**
      * Magnitude over the full audio range, with a ±1 SD band per series that has one, then the zoom of the
      * evaluated range when there is one, and the coherence of the same takes under it, in one SVG. Outside the
      * evaluated range the bands fade, and two dashed marks show its edges.
      *
-     * @param list<array{curve: list<array{float, float, bool}>, coherence: list<array{float, float}>, color: string, band?: list<array{float, float, float}>|null}> $series
-     * @param array{float, float}|null                                                                                                                               $range  evaluated range in Hz, null for no zoom
+     * @param list<array{curve: list<array{float, float, bool}>, coherence: list<array{float, float}>, color: string, dots?: list<array{float, float, bool}>, band?: list<array{float, float, float}>|null}> $series
+     * @param array{float, float}|null                                                                                                                                                                       $range  evaluated range in Hz, null for no zoom
      */
     public static function transferPanel(array $series, ?array $range = null): string
     {
         $magnitude = $coherence = $bands = $zoomBands = [];
         foreach ($series as $s) {
-            array_push($magnitude, ...self::lines($s['curve'], $s['color']));
+            array_push($magnitude, ...self::withDots($s['curve'], $s['color'], $s['dots'] ?? []));
             $coherence[] = new Line(array_map(static fn (array $p): array => [log10($p[0]), $p[1]], $s['coherence']), size: SessionCharts::THIN, color: $s['color']);
             $band = $s['band'] ?? null;
             if (null === $band) {
@@ -233,14 +272,14 @@ final class HallCharts
      * One chart of curves, incoherent bands faded or, with $coherentOnly, left out; a dashed zero line on request,
      * and the zoom of the evaluated range under it when there is one.
      *
-     * @param list<array{curve: list<array{float, float, bool}>, color: string}> $series
-     * @param array{float, float}|null                                           $range  evaluated range in Hz, null for no zoom
+     * @param list<array{curve: list<array{float, float, bool}>, color: string, dots?: list<array{float, float, bool}>, coherentOnly?: bool}> $series
+     * @param array{float, float}|null                                                                                                        $range  evaluated range in Hz, null for no zoom
      */
     public static function curveChart(array $series, string $unit = 'dB', bool $coherentOnly = false, bool $zero = false, ?array $range = null): string
     {
         $lines = [];
         foreach ($series as $s) {
-            array_push($lines, ...self::lines($s['curve'], $s['color'], $coherentOnly));
+            array_push($lines, ...self::withDots($s['curve'], $s['color'], $s['dots'] ?? [], $s['coherentOnly'] ?? $coherentOnly));
         }
         $zeroMark = static fn (): array => $zero ? [new YAxisLineAnnotation(y: 0.0, color: SessionCharts::MARK, size: 1, dash: '6 3', labelBackgroundColor: 'none')] : [];
         if (null === $range) {

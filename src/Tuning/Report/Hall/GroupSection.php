@@ -35,7 +35,7 @@ final class GroupSection implements HallSection
         $section = Sections::section(
             $this->id,
             $this->title,
-            trim($this->about.' One panel per mic, one line per set: the level at the mic against the reference loopback (upper chart), the zoom of the evaluated range where the section has one, and the coherence γ² (lower chart). A set of repeats draws their mean with the ±1 SD band of the takes: a thin band means the takes repeat. Bold where γ² reaches 0.5, faded where the mic hears mostly room noise; bands fade outside the evaluated range.'),
+            trim($this->about.' One panel per mic, one line per set: the level at the mic against the reference loopback (upper chart), the zoom of the evaluated range where the section has one, and the coherence γ² (lower chart). Repeats have a ±1 SD band of the original third octaves: a thin band means the takes repeat. Bold where γ² reaches 0.5, faded where the mic hears mostly room noise; bands fade outside the evaluated range.'.(null === $takes->hires ? '' : ' '.HallHires::READING)),
             \sprintf('measure with --reference=6: each mic input against input 6, which records the reference output (Out7) straight from the 8x8, so the 8x8 test tone and the trim drop out and the curve is the path from the 8x8 output to the mic, at the take\'s trim. Third-octave bands from the transfer function measure stores per input; γ² %.1f the mark. A set is <set>-r1 … -rN of take-ways.sh: per band the mean dB of its takes, band = mean ± s, s the sample standard deviation (n − 1), and the mean γ². Evaluated range: %s to %s for the subs (high-pass of OUT3 to past the 185 Hz low-pass), %s to %s for the tops (one octave around the DCX crossover at 2.5 kHz), %s to %s for the stack (one octave around the subs\' low-pass); zoom below the full chart, linked by dashed zoom lines.', HallTakes::COHERENT, ...self::ranges()),
         );
         $sets = $takes->sets($this->pattern);
@@ -57,9 +57,7 @@ final class GroupSection implements HallSection
                 $band = HallCharts::sdBand($bands);
                 $banded = $banded || null !== $band;
                 $series[$input][] = [
-                    'curve' => HallCharts::transferCurve($bands),
-                    'coherence' => HallCharts::coherenceCurve($bands),
-                    'color' => $color,
+                    ...HallCharts::transferSeries($bands, $takes->hires?->bands($set, $input) ?? [], $color),
                     'band' => $band,
                 ];
             }

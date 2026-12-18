@@ -195,7 +195,7 @@ final class SessionReportCommandTest extends KernelTestCase
         // the take log may quote −0.0; the numbers the page computes never show it
         preg_match_all('/<p class="result">(.*?)<\/p>|<li>(?!\d\d:\d\d: )(.*?)<\/li>/s', $html, $computed);
         self::assertStringNotContainsString('−0.0', implode(' ', $computed[0]));
-        foreach (['Bench loopbacks', 'Noise floors', 'SKRAM', 'Flexy', 'Box against box', 'Raw against show', 'Tecnares compared: horn way', 'Tecnares compared: low way', 'Tecnares compared: full take', 'Tecnare 1', 'Tecnare 2', 'Tecnare 3 (no horns)', 'subs-cand-i', 'stack-wiz-aligned', 'Groups alone and the stack, measured', 'Delays', 'Probes against the noise floor'] as $title) {
+        foreach (['Bench loopbacks', 'Noise floors', 'SKRAM', 'Flexy', 'Box against box', 'Raw against show', 'Tecnares compared: horn way', 'Tecnares compared: low way', 'Tecnares compared: full take', 'Tecnare 1', 'Tecnare 2', 'Tecnare 3 (no horns)', 'subs-cand-i', 'stack-wiz-aligned', 'Groups alone and the stack, measured', 'Delays', 'Resolution check', 'Probes against the noise floor'] as $title) {
             self::assertStringContainsString('. '.$title.'</h2>', $html);
         }
         // every take has a section, so none is left for Other takes
@@ -205,7 +205,7 @@ final class SessionReportCommandTest extends KernelTestCase
         self::assertSame(1 + 3 + 6 + 6 + 9 + 9 + 21 * 3 + 2 + 8 + 3, substr_count($html, '<svg'));
         // every section folds, closed, with its number, title and one line under it; the fans section too
         $sections = substr_count($html, '<section class="band fold"');
-        self::assertSame(37, $sections);
+        self::assertSame(38, $sections);
         self::assertSame($sections, substr_count($html, '<details class="section">'));
         self::assertSame($sections, preg_match_all('~<summary><h2>\d+\. [^<]+</h2><span class="about">[^<]+</span></summary>~', $html));
         self::assertDoesNotMatchRegularExpression('~<details class="section"[^>]*\bopen~', $html);
@@ -230,8 +230,17 @@ final class SessionReportCommandTest extends KernelTestCase
         self::assertStringStartsWith('12 of 108 takes ran with the fans faster than 4139 rpm, the fastest of any silence take: tec-1-hf-probe,', $result('fans'));
         self::assertStringContainsString('<li>tec-3-nohorn-hf-probe: fan1 6655–6956, fan2 6933–7187 rpm, faster than any silence take.</li>', $html);
         self::assertSame('Every output within +0.1 to +0.2 dB of the reference by RMS; no input clips.', $result('bench'));
-        // F2 found no clear lag in flexy-10 and skram-1, so no band of it is coherent
-        self::assertStringContainsString('Flexy 5 − Flexy 10 F1 +0.2 dB, F2 nothing coherent, F3 +0.2 dB', $result('box-against-box'));
+        // The WAV transfers restore the F2 lines even though the original lag search failed.
+        $boxes = explode('<section', explode('id="box-against-box"', $html)[1])[0];
+        preg_match_all('~<svg\b.*?</svg>~s', $boxes, $charts);
+        self::assertCount(3, $charts[0]);
+        foreach ($charts[0] as $chart) {
+            self::assertStringContainsString('stroke="#257de0"', $chart);
+            self::assertStringContainsString('stroke="#f47230"', $chart);
+        }
+        self::assertStringContainsString('Flexy 5 − Flexy 10 F1 +0.1 dB, F2 +0.1 dB, F3 −0.1 dB', $result('box-against-box'));
+        self::assertStringContainsString('12 of 46 sets exceeded 1.5 dB.', $html);
+        self::assertStringContainsString('href="../tools/hall/hires.py"', $html);
         self::assertStringContainsString('Tecnare 3 (no horns) F1 −2.3 dB, F2 −2.1 dB, F3 −2.9 dB', $result('tecnare-hf'));
         self::assertStringContainsString('The box answers in tec-1-hf-probe-4, tec-2-hf-probe, tec-3-nohorn-hf-probe; nothing from it in tec-1-hf-probe, tec-1-hf-probe-2, tec-1-hf-probe-3, tec-1-trace-20.', $result('probes'));
 

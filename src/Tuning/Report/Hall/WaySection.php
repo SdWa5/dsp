@@ -36,7 +36,7 @@ final class WaySection implements HallSection
         $section = Sections::section(
             'tecnare-'.('' === $this->way ? 'full' : $this->way),
             'Tecnares compared: '.$label,
-            \sprintf('One panel per mic, one line per Tecnare: the %s against the reference loopback (upper chart), the zoom of the crossover region %s to %s, and its coherence (lower chart), same spot, same trim. Bold where γ² reaches 0.5; a Tecnare with repeats draws their mean with a ±1 SD band.', $label, HallCharts::hz(HallCharts::TOP_CROSSOVER[0]), HallCharts::hz(HallCharts::TOP_CROSSOVER[1])),
+            \sprintf('One panel per mic, one line per Tecnare: the %s against the reference loopback (upper chart), the zoom of the crossover region %s to %s, and its coherence (lower chart), same spot, same trim. Bold where γ² reaches 0.5; repeats have a ±1 SD band of the original third octaves.%s', $label, HallCharts::hz(HallCharts::TOP_CROSSOVER[0]), HallCharts::hz(HallCharts::TOP_CROSSOVER[1]), null === $takes->hires ? '' : ' '.HallHires::READING),
             \sprintf('Takes tec-<n>%s of each box, or their repeats -r1 … -rN averaged per band, measure with --reference=6 as in the box sections. The result is each box minus the first box, averaged over the third-octave bands where both are coherent (γ² %.1f); the list names the band of the largest difference.', '' === $this->way ? '' : '-'.$this->way, HallTakes::COHERENT),
         );
         $boxes = $members = [];
@@ -57,9 +57,7 @@ final class WaySection implements HallSection
             foreach ($names as $i => $name) {
                 $bands = $takes->setTransfer($members[$name], $input);
                 $series[$input][] = [
-                    'curve' => HallCharts::transferCurve($bands),
-                    'coherence' => HallCharts::coherenceCurve($bands),
-                    'color' => HallCharts::color($i),
+                    ...HallCharts::transferSeries($bands, $takes->hires?->bands($name, $input) ?? [], HallCharts::color($i)),
                     'band' => HallCharts::sdBand($bands),
                 ];
                 if ($name !== $first) {

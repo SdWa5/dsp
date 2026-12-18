@@ -884,8 +884,17 @@ before and after the wizard.
 description; Open all opens them, and a link to a section or a chart in it opens that section.
 [Groups alone and the stack](hall-sessions.html#stack-parts) draws, per mic of 2026-12-18, SKRAM, Flexy and the
 tops each alone and the stack together, and the stack before and after the wizard, each the mean of a measured
-set. Their transfers are calibrated there with the calibration file each take names, because `measure --cal`
-corrects only the level bands.
+set. For the original third-octave transfers, dots use the calibration file each take names.
+`measure --cal` corrects the mic-level bands. The WAV lines use the M2/M3 match corrections from the hall analysis.
+
+[Resolution check](hall-sessions.html#resolution-check) compares measured WAV transfer power with the stored
+mic-level bands. `tools/hall/hires.py` uses 65,536-sample Welch segments and writes 241 points per set and mic
+at 1/24 octave. The plots use variable fractional-octave smoothing: 1/24 octave up to 100 Hz, 1/6 at 1 kHz
+and 1/3 at 10 kHz and above, with widths interpolated in log frequency. The dots show the original third-octave
+transfer bands. The table fits an offset and reports residuals over bands covered by every repeat's stored
+coherent range and with WAV coherence γ² ≥ 0.5. The Box against box F2 curves use this WAV transfer, which does
+not require a lag estimate from the original measurement. Regenerate the fixture and both pages with the
+README commands.
 
 [Hall sessions](hall-sessions.html#delays) shows under Delays what was set on 2026-12-18 and why: the 8x8 delays
 and polarities before and after, the sub arrivals per mic before and after (40–160 Hz impulse responses of SKRAM and

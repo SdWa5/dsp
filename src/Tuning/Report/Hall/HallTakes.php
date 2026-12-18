@@ -34,6 +34,8 @@ final class HallTakes
     /** @var array<string, array<string, array{float, float}>> take name => fan1_rpm/fan2_rpm => [min, max] */
     public readonly array $fans;
 
+    public readonly ?HallHires $hires;
+
     /** The takes the fan speeds are held against: the noise floors of the hall */
     public const SILENCE = '/^silence-.+$/';
 
@@ -47,6 +49,7 @@ final class HallTakes
      */
     public function __construct(array $dirs)
     {
+        $this->hires = HallHires::find($dirs);
         $takes = $log = $renamed = $fans = [];
         foreach ($dirs as $dir) {
             $dir = rtrim($dir, '/');
