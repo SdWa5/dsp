@@ -155,11 +155,11 @@ def analyse(samples, source_rate=RATE):
 
 
 def probe(path):
-    """Codec, sample rate, duration, artist and title from ffprobe."""
+    """Codec, sample rate, channels, duration, artist and title from ffprobe."""
     result = subprocess.run(
         [
             "ffprobe", "-v", "error", "-select_streams", "a:0",
-            "-show_entries", "stream=codec_name,sample_rate:format=duration:format_tags=artist,title",
+            "-show_entries", "stream=codec_name,sample_rate,channels:format=duration:format_tags=artist,title",
             "-of", "json", str(path),
         ],
         capture_output=True,
@@ -173,6 +173,7 @@ def probe(path):
     return {
         "codec": stream.get("codec_name", ""),
         "sample_rate": stream.get("sample_rate", ""),
+        "channels": stream.get("channels", ""),
         "duration_s": form.get("duration", ""),
         "artist": tags.get("artist", ""),
         "title": tags.get("title", ""),
@@ -199,7 +200,7 @@ def process(path, root):
     row = {field: "" for field in FIELDS}
     row["path"] = str(path.relative_to(root))
     try:
-        row.update(probe(path))
+        row.update((key, value) for key, value in probe(path).items() if key in row)
         result = analyse(decode(path), float(row["sample_rate"] or RATE))
     except Exception as error:  # noqa: BLE001 - every failure is one error row, never a stop
         row["error"] = f"{type(error).__name__}: {error}".replace("\n", " ")
@@ -333,30 +334,37 @@ def histogram(rows, path):
     pyplot.close(figure)
 
 
-def main(arguments):
-    jobs = max(1, (os.cpu_count() or 2) - 1)
+def parse_arguments(arguments, usage, jobs, options=()):
+    """Library root, output dir, job count and the named --key=value options; exits with the usage on bad input."""
+    values = {}
     positional = []
     for argument in arguments:
-        if argument.startswith("--jobs="):
-            jobs = int(argument.split("=", 1)[1])
+        key, _, value = argument[2:].partition("=")
+        if argument.startswith("--") and value and key in ("jobs", *options):
+            values[key] = value
+        elif argument.startswith("--"):
+            sys.exit(f"unknown option: {argument}\n\n{usage}")
         else:
             positional.append(argument)
     if len(positional) != 2:
-        sys.exit(__doc__)
+        sys.exit(usage)
     root = Path(positional[0])
-    output = Path(positional[1])
     if not root.is_dir():
         sys.exit(f"not a directory: {root}")
+    output = Path(positional[1])
     output.mkdir(parents=True, exist_ok=True)
+    return root, output, int(values.pop("jobs", jobs)), values
 
-    tracks = find_tracks(root)
+
+def analyse_library(tracks, root, worker, jobs):
+    """Rows of worker(path, root) for every track in jobs processes, sorted by path; progress lines go to stderr."""
     total = len(tracks)
     print(f"found {total} audio files, jobs {jobs}", file=sys.stderr, flush=True)
     started = time.monotonic()
     read_bytes = 0
     rows = []
     with ProcessPoolExecutor(max_workers=jobs) as pool:
-        futures = {pool.submit(process, path, root): path for path in tracks}
+        futures = {pool.submit(worker, path, root): path for path in tracks}
         for done, future in enumerate(as_completed(futures), 1):
             path = futures[future]
             rows.append(future.result())
@@ -365,12 +373,22 @@ def main(arguments):
             speed = read_bytes / elapsed / 1e6 if elapsed else 0
             eta = (total - done) * elapsed / done / 60
             print(f"{done}/{total} {speed:.1f} MB/s eta {eta:.0f} min", file=sys.stderr, flush=True)
-
     rows.sort(key=lambda row: row["path"])
-    with open(output / "low-end.csv", "w", newline="", encoding="utf-8") as handle:
-        writer = csv.DictWriter(handle, fieldnames=FIELDS, lineterminator="\n")
+    return rows
+
+
+def write_csv(rows, path, fields):
+    """One row per track; keys outside fields are left out."""
+    with open(path, "w", newline="", encoding="utf-8") as handle:
+        writer = csv.DictWriter(handle, fieldnames=fields, lineterminator="\n", extrasaction="ignore")
         writer.writeheader()
         writer.writerows(rows)
+
+
+def main(arguments):
+    root, output, jobs, _ = parse_arguments(arguments, __doc__, max(1, (os.cpu_count() or 2) - 1))
+    rows = analyse_library(find_tracks(root), root, process, jobs)
+    write_csv(rows, output / "low-end.csv", FIELDS)
     (output / "summary.md").write_text(summary(rows), encoding="utf-8")
     histogram(rows, output / "low-end.png")
     print(f"wrote {output}/low-end.csv, summary.md, low-end.png", file=sys.stderr, flush=True)

@@ -979,13 +979,6 @@ also postponed. Any additional form proven to need a connection belongs here.
 
 ## DJ library
 
-- (proposal) **Filter the library by track quality (owner, 2026-12-18).** Flag tracks that would sound worse than
-  the rest on the rig: lossy transcodes whose spectrum stops well below their format's limit (an MP3 at 320 kbps
-  cut at 16 kHz came from 128 kbps), clipped or brickwall-limited masters (true peak and the share of samples at
-  full scale), and level outliers (integrated loudness against the library's median). Output a filtered list, a
-  CSV per track like `tools/library/low_end.py`, and share its single decode pass. `low_end.py` already writes
-  `top_hz`: 153 of the 1273 WAVs stop below 17 kHz ([low-end-2026-12-18](docs/library/low-end-2026-12-18.md)).
-  ca. 1 Stunde 10 Minuten, estimate `ab5e32ff`.
 - (proposal) **Tell sub content from rumble at 16–25 Hz in `low_end.py` (2026-12-18).** The class counts only energy:
   among the top 12 of the run of 2026-12-18 are a rubber-chicken novelty and a whistled song, whose 20 Hz level is
   probably rumble or handling noise, not bass. Check per strong track whether the 20 Hz band is tonal (a peak in the
@@ -993,11 +986,13 @@ also postponed. Any additional form proven to need a connection belongs here.
   `8033baf6`.
 - (proposal) **Act on the library reviews at the next library sync (owner, 2026-12-18).** Before the next export
   of the DJ library to the stick, go through the flagged tracks of `docs/library/`: replace a track flagged
-  `lossy` (spectrum ends below 17 kHz; 153 WAVs in the 20 Hz run) or `clipped` with a better source where one
-  exists, give `quiet` and `loud` tracks their gain (item below), and listen to the 20 to 30 Hz tracks whose low end
-  may be rumble (the whistled songs in `low-end-2026-12-18-20-30hz.md`). The quality review of 2026-12-18 writes the
-  flags; rerun `tools/library/quality.py` and `low_end.py` on the synced stick afterwards. ca. 15 Minuten plus the
-  owner's listening, estimate `76f1c79f`.
+  `lossy` (spectrum ends below 17 kHz) or `clipped` with a better source where one exists, give `quiet` and `loud`
+  tracks their gain (item below), and listen to the 20 to 30 Hz tracks whose low end may be rumble (the whistled
+  songs in `low-end-2026-12-18-20-30hz.md`). The quality review of 2026-12-18
+  ([quality-2026-12-18](docs/library/quality-2026-12-18.md)) flagged, of 1273 tracks, 153 `lossy`, 332 `clipped`,
+  28 `crushed` (PLR < 6 dB), 49 `quiet` and no `loud` one; 814 are `hot` (median true peak +0.9 dBTP), which alone
+  needs no action. Rerun `tools/library/quality.py` and `low_end.py` on the synced stick afterwards. ca. 15 Minuten
+  plus the owner's listening, estimate `76f1c79f`.
 - (proposal) **Correct the level outliers that the quality filter finds (owner, 2026-12-18).** First check whether
   rekordbox's analysis with the XDJ-RR's auto gain already levels the tracks on the stick, and which loudness it
   aims at; if it does, the task is only to enable and verify it. Otherwise a non-destructive path: a gain per track

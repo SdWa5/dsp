@@ -15,11 +15,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `tools/library/low_end.py` with its self-check `test-low-end.py`: per track of a DJ library the 16–80 Hz
   third-octave levels of the whole track and its loudest 10 s block, L20 − L50 classes and `top_hz`.
 - `docs/library/low-end-2026-12-18.md`: the run on the owner's library, with the per-track CSV and histogram.
+- `tools/library/quality.py` with its self-check `test-quality.py`: per track of a DJ library the integrated
+  loudness, loudness range, true peak, sample peak, clip runs and PLR from one ffmpeg read, and the flags
+  `lossy`, `clipped`, `hot`, `crushed`, `quiet` and `loud`.
+- `docs/library/quality-2026-12-18.md`: the quality run on the owner's library, with the per-track CSV.
 
 ### Changed
 
 - Hall rig drawings: Tecnare 3 on the floor left of the stack for the horn test, touching SKRAM 1 (reading ⑦);
   Flexy 10 on the left as the owner cabled it; the stack's height dimensions on the right.
+- TODO.md: the quality-filter item is done; the next-sync item carries the flag counts.
+- `tools/library/low_end.py`: argument parsing, the process pool and the CSV writer are shared with
+  `quality.py`; `probe` also returns the channel count.
 - Event runbook: presets and calibration come from the repository, no stick.
 - TODO.md: act on the library reviews at the next library sync (proposal).
 - TODO.md and the event runbook record the PHP wizard's deep-bass bias and the room EQ's 40 Hz fit floor.
