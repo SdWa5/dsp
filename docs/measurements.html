@@ -1947,6 +1947,12 @@ tops delay (20 ms gate, 30 ms gate, full response) and the stack levels before a
 curves are measured sets and which are computed from them. <code>tools/hall/delays.py</code> computes it from the takes into
 <code>tests/fixtures/hall-2026-12-16/delays-2026-12-18.json</code>; after new takes run it and the <code>session-report</code> line of the
 README (<code>tools/hall/README.md</code> lists the scripts behind each number).</p>
+<p><a href="stack.html">Stack filters</a> shows the electrical magnitude with gains and the phase with pure delay removed for
+each speaker way on shared charts. The settings table lists the delays. The delays and the Flexy polarity align
+the boxes acoustically, so an electrical sum would show notches the room does not hear. On the board, save the
+venue states with <code>bin/console sdwa5-dsp:dump venue.bin</code> and
+<code>bin/console sdwa5-dsp:dcx state --save=venue.dcx.json</code>.
+Copy the two files to the report checkout and run <code>bin/console sdwa5-dsp:stack-report venue.bin venue.dcx.json</code>.</p>
 <h2 id="take-context">Take context</h2>
 <p>Every <code>tune take</code> stores <code>&lt;take&gt;.context.json</code> beside the take: a snapshot before and after it (CPU package
 temperature from <code>coretemp</code>, 1-minute load), the ALSA mixer as <code>alsactl store</code> writes it, and what the flags give

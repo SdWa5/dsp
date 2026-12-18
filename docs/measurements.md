@@ -883,6 +883,13 @@ curves are measured sets and which are computed from them. `tools/hall/delays.py
 `tests/fixtures/hall-2026-12-16/delays-2026-12-18.json`; after new takes run it and the `session-report` line of the
 README (`tools/hall/README.md` lists the scripts behind each number).
 
+[Stack filters](stack.html) shows the electrical magnitude with gains and the phase with pure delay removed for
+each speaker way on shared charts. The settings table lists the delays. The delays and the Flexy polarity align
+the boxes acoustically, so an electrical sum would show notches the room does not hear. On the board, save the
+venue states with `bin/console sdwa5-dsp:dump venue.bin` and
+`bin/console sdwa5-dsp:dcx state --save=venue.dcx.json`.
+Copy the two files to the report checkout and run `bin/console sdwa5-dsp:stack-report venue.bin venue.dcx.json`.
+
 ## Take context
 
 Every `tune take` stores `<take>.context.json` beside the take: a snapshot before and after it (CPU package

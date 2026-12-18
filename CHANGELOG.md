@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.75.0] - 2026-12-18
+
+### Added
+
+- `sdwa5-dsp:stack-report` plots every labelled speaker path from the saved 8x8 and DCX2496 states, with shared
+  magnitude and phase charts, a settings table, and a list of mutes and model warnings.
+
 ## [1.74.0] - 2026-12-18
 
 ### Added
