@@ -29,6 +29,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `alignment.sub_top_views()` takes the subs and tops set names, defaults unchanged.
 - TODO.md: the wizard's short transfer windows read the hall's deep bass low (reverberant-hall item).
 - TODO.md: SKRAM/Flexy separation computed (overlap item); DJ library quality filter and level correction (proposals).
+- TODO.md: Flexy depression at 141–178 Hz measured in the near field (proposal).
 
 ## [1.77.0] - 2026-12-18
 
