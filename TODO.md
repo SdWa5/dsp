@@ -793,8 +793,9 @@ also postponed. Any additional form proven to need a connection belongs here.
   (VIM3 SoC 28.8 °C at idle). Hardware readable on Linux without vendor software: a Sensirion SHT4x or Bosch
   BME280 breakout on an I2C bus of the VIM3's 40-pin header (mainline drivers `sht4x` and `bmp280`, the BME280
   with pressure; bus and device tree overlay to check), at mic height away from the amplifiers; a 94 dB / 1 kHz
-  acoustic calibrator (class 1 or 2) that fits the MM14K capsule, for absolute SPL through the existing mics, as
-  the assisted mic calibration item uses it, which also gives a live dB(A)/dB(C) Leq at events, so a separate SPL
+  acoustic calibrator (class 1 or 2) that fits the Behringer ECM8000 (tip diameter to measure; an adapter if it
+  is neither ½" nor ¼"), for absolute SPL on M1, which take 0's mic matching carries to M2 and M3, as the
+  assisted mic calibration item uses it, which also gives a live dB(A)/dB(C) Leq at events, so a separate SPL
   meter is only a cross-check; a laser distance meter for box and mic spots, with an open Bluetooth protocol or
   typed in. Software: `measure` stores the readings at start and end in each take's JSON (`environment`: °C, %RH,
   hPa, dB SPL offset), the session report shows them, and `tools/hall/arrivals.py` takes c from temperature and
