@@ -550,9 +550,19 @@ also postponed. Any additional form proven to need a connection belongs here.
     and `auto-eq` (ca. 2 Stunden, estimate `c3517b7c`)
   - windows: fixed size, multi-time window, or a window walking in frequency (the same number of cycles at
     every frequency, as REW's frequency-dependent window), all from the take's impulse response; the longest
-    window decides the take length (24 cycles at 20 Hz is 1.2 s, so 20 s give ca. 30 averages)
+    window decides the take length (24 cycles at 20 Hz is 1.2 s, so 20 s give ca. 30 averages). Efficient form,
+    checked 2026-12-18: one inverse FFT gives the impulse response, then one FFT per window length in powers of
+    two from 1024 up (24 cycles of each band's centre, as `AnalyzerFrame::mtwSize()` on the unmerged
+    `feature/multi-time-window`), so all lengths together cost less than twice the longest FFT; with FFTW
+    (1.71.0) a 65536-point FFT takes ca. 16 ms on the board. Nothing of this exists on main yet
   - a window walking in time: slices over each take with their spread, so a burst (fans, a door) is flagged and
-    can be left out (with the item above ca. 30 Minuten, estimate `87f5687b`)
+    can be left out (with the item above ca. 30 Minuten, estimate `87f5687b`). Efficient form, checked
+    2026-12-18: `TransferFunction`'s Welch pass already computes every segment's Gxx, Gyy and Gxy (16384 points,
+    half overlap) and only sums them; keeping the per-segment band sums with prefix sums gives any slice of k
+    segments by one subtraction per band, so slices, their spread and leaving one out cost no further FFT.
+    Today nothing walks: takes sum all segments (at most 32), the live analyzer computes each frame's window from
+    scratch, and the multi-time window exists only on `feature/multi-time-window` (1.56.0, behind the multi-mic
+    analyzer, to be rebased)
   - re-analysis of kept device-rig and `measure` recordings with other windows, as `tools/reanalyse-take.php`
     does for laptop-rig takes, so the hall takes get the new windows without new sound
   Check the analysis time on the VIM3 for each.

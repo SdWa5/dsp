@@ -24,6 +24,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - docs/vim3.md: `libfftw3-double3` in the packages, FFTW in Compute with the notebook's times.
+- TODO: the windows walking in frequency and in time state what exists and their efficient form (per-segment
+  Welch sums with prefix sums, one FFT per power-of-two window length).
 
 ## [1.70.0] - 2026-12-18
 
