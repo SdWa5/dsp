@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `docs/library/low-end-2026-12-18-20-30hz.md`: the tracks with 20 to 30 Hz content.
 - `take-ways.sh` tests for repeats with a weak lag peak.
 - `tools/hall/wizard_view.php` replays hall WAVs through the PHP wizard transfer and exports per-mic curves.
 - `tools/library/low_end.py` with its self-check `test-low-end.py`: per track of a DJ library the 16–80 Hz
@@ -17,6 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Event runbook: presets and calibration come from the repository, no stick.
 - TODO.md and the event runbook record the PHP wizard's deep-bass bias and the room EQ's 40 Hz fit floor.
 - `take-ways.sh` leaves a repeat out of a set's agreement on an input whose lag peak lies more than 6 dB below
   the best repeat's (`LAG_OUTLIER_DB`), names it, and needs two repeats to remain.

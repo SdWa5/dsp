@@ -17,8 +17,9 @@ runs the event tag `event-2026-12-19` at version `1.73.1`.
 ## Packing list
 
 Both RS-232 adapters, VIM3 and its USB-C supply, UMC1820 with its own power strip (dead socket at MARK), M1–M3 with
-stands, clips and XLR cables, true-RMS meter, labelled NL4 cables, Deco, notebook charger, a stick with the preset
-and calibration files.
+stands, clips and XLR cables, true-RMS meter, labelled NL4 cables, Deco, notebook charger. The preset pair and the
+calibration files need no stick: they are in this repository (`files/presets/`, `files/calibration/`) and on the
+board.
 
 ## Setup order
 
