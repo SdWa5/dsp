@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `take-ways.sh` tests for repeats with a weak lag peak.
 - `tools/hall/wizard_view.php` replays hall WAVs through the PHP wizard transfer and exports per-mic curves.
+- `tools/library/low_end.py` with its self-check `test-low-end.py`: per track of a DJ library the 16–80 Hz
+  third-octave levels of the whole track and its loudest 10 s block, L20 − L50 classes and `top_hz`.
+- `docs/library/low-end-2026-12-18.md`: the run on the owner's library, with the per-track CSV and histogram.
 
 ### Changed
 
