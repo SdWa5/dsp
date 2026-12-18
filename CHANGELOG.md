@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- TODO.md: wizard `eq` boost at an LPF corner (proposal).
+
 ## [1.73.1] - 2026-12-18
 
 ### Fixed
