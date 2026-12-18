@@ -3,7 +3,8 @@
 Usage:
     python3 -I tools/hall/plot_sets.py <out.png> --title <title> [--dir <take dir>] [--split <Hz>]
         [--low <Hz>] [--high <Hz>]
-        --row '<row title>|<M1 title>|<M2 title>|<M3 title>' '<label>=<set>[@dashed]' ... [--row ...]
+        --row '<row title>|<M1 title>|<M2 title>|<M3 title>' '<label>=<set>[~<set>][@dashed][@gate<ms>]' ...
+        [--row ...]
 
 A set is <set>-r1 … -rN.wav in the take directory, or a single <set>.wav. Each line is the set's transfer per mic
 (alignment.set_transfer: complex mean over the repeats against the IN6 reference), with the M2/M3 match
@@ -11,6 +12,11 @@ calibration of take 0 subtracted, so a different drive or chain between sets of 
 compare within a panel only when they ran on the same chain. Magnitude is power-averaged with the variable
 fractional-octave smoothing of the Resolution check (docs/measurements.md): 1/24 octave up to 100 Hz, 1/6 at
 1 kHz, 1/3 from 10 kHz, widths interpolated in log frequency, on 1/48-octave points.
+
+`<set>~<other>` draws the smoothed level of the first set minus the second at the same mic, so the calibration
+cancels; a panel of differences only is centred on 0 dB. `@gate<ms>` keeps only the direct sound: the impulse
+response of each set is gated (alignment.gated) from 3 ms before the first set's peak to <ms> milliseconds after
+it, so the finest detail is about 1000/(<ms> + 3) Hz and `--low` should sit above it.
 
 A label keeps its colour in every row (the categorical slots of the hall charts, in order of first appearance),
 and every line is named at its right end, since three of the four slots sit below 3:1 on white. `@dashed` draws a
@@ -43,6 +49,7 @@ POINTS_PER_OCTAVE = 48
 WIDTH_KNOTS_HZ = (100.0, 1000.0, 10000.0)
 WIDTH_KNOTS_OCTAVES = (1 / 24, 1 / 6, 1 / 3)
 TICKS_HZ = (20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000)
+GATE_LEAD_MS = 3.0  # alignment.gate_start opens the gate this long before the peak
 
 
 def take_paths(directory, name):
@@ -76,21 +83,52 @@ def smoothed_db(freqs, transfer, low, high):
     return points, np.array(levels)
 
 
-def mic_curve(directory, name, mic, calibration, low, high):
-    """The calibrated, smoothed level of one set at one mic."""
+def mic_curve(directory, name, mic, calibration, low, high, minus=None, gate_ms=0.0):
+    """The calibrated, smoothed level of one set at one mic, or its difference to the set minus, in dB.
+
+    With gate_ms, both transfers keep only the impulse response from 3 ms before the first set's peak to gate_ms
+    after it. A difference skips the calibration, which is the same for both sets at one mic.
+    """
     freqs, transfer, _ = al.set_transfer([str(path) for path in take_paths(directory, name)], mic)
+    other = None
+    if minus:
+        _, other, _ = al.set_transfer([str(path) for path in take_paths(directory, minus)], mic)
+    if gate_ms:
+        start = al.gate_start(np.fft.irfft(transfer))
+        transfer = al.gated(transfer, start, GATE_LEAD_MS + gate_ms)
+        if other is not None:
+            other = al.gated(other, start, GATE_LEAD_MS + gate_ms)
     points, levels = smoothed_db(freqs, transfer, low, high)
+    if other is not None:
+        return points, levels - smoothed_db(freqs, other, low, high)[1]
     corrections = np.array([al.correction(calibration, mic, hz) for hz in points])
     return points, levels - corrections
 
 
 def parse_series(spec):
-    """'<label>=<set>[@dashed]' as (label, set, dashed)."""
+    """'<label>=<set>[~<set>][@dashed][@gate<ms>]' as (label, set, set to subtract or None, dashed, gate ms)."""
     if "=" not in spec:
         raise SystemExit(f"STOP: series '{spec}' needs <label>=<set>")
-    label, name = spec.rsplit("=", 1)
-    dashed = name.endswith("@dashed")
-    return label, name.removesuffix("@dashed"), dashed
+    label, rest = spec.rsplit("=", 1)
+    sets, *flags = rest.split("@")
+    name, _, minus = sets.partition("~")
+    dashed = False
+    gate_ms = 0.0
+    for flag in flags:
+        if flag == "dashed":
+            dashed = True
+        elif flag.startswith("gate"):
+            try:
+                gate_ms = float(flag.removeprefix("gate"))
+            except ValueError:
+                raise SystemExit(f"STOP: series '{spec}': @gate needs milliseconds, as @gate3") from None
+            if gate_ms <= 0:
+                raise SystemExit(f"STOP: series '{spec}': @gate needs a positive length")
+        else:
+            raise SystemExit(f"STOP: series '{spec}': unknown flag @{flag}")
+    if not name or (sets.count("~") and not minus):
+        raise SystemExit(f"STOP: series '{spec}' needs a set on both sides of ~")
+    return label, name, minus or None, dashed, gate_ms
 
 
 def parse_rows(rows):
@@ -110,7 +148,7 @@ def colours(rows):
     """One categorical slot per label, in order of first appearance."""
     assigned = {}
     for _, _, series in rows:
-        for label, _, _ in series:
+        for label, *_ in series:
             if label not in assigned:
                 if len(assigned) == len(SLOTS):
                     raise SystemExit("STOP: more labels than categorical slots")
@@ -128,17 +166,30 @@ def spread(values, gap):
     return placed
 
 
-def draw_panel(axis, curves, title, split, low, high):
-    """Lines, end labels, split marker and axis styling of one panel."""
-    top = max(levels.max() for _, _, levels, _, _ in curves)
-    axis.set_ylim(top - SPAN_DB + 3, top + 3)
+def difference_bound(curves):
+    """Half the y span of a panel of differences: the largest deviation rounded up to 3 dB, at least 6 dB."""
+    largest = max(np.abs(levels).max() for _, _, levels, _, _ in curves)
+    return max(6.0, 3.0 * np.ceil(largest / 3.0))
+
+
+def draw_panel(axis, curves, title, split, low, high, differences=False):
+    """Lines, end labels, split marker and axis styling of one panel; differences are centred on 0 dB."""
+    if differences:
+        bound = difference_bound(curves)
+        axis.set_ylim(-bound, bound)
+        axis.axhline(0, color=SPINE, linewidth=1, zorder=0)
+        span, label_y = 2 * bound, bound * 0.88
+    else:
+        top = max(levels.max() for _, _, levels, _, _ in curves)
+        axis.set_ylim(top - SPAN_DB + 3, top + 3)
+        span, label_y = SPAN_DB, top + 1.8
     if split:
         axis.axvline(split, color=SPINE, linewidth=1, zorder=0)
-        axis.text(split * 1.04, top + 1.8, f"split {split / 1000:g} kHz", color=TEXT_SECONDARY, fontsize=8)
+        axis.text(split * 1.04, label_y, f"split {split / 1000:g} kHz", color=TEXT_SECONDARY, fontsize=8)
     for label, points, levels, colour, dashed in curves:
         axis.semilogx(points, levels, color=colour, linewidth=2, linestyle=(0, (5, 3)) if dashed else "-")
     ends = [levels[-1] for _, _, levels, _, _ in curves]
-    heights = spread(ends, SPAN_DB * 0.055)
+    heights = spread(ends, span * 0.055)
     for (label, _, _, colour, _), end, height in zip(curves, ends, heights):
         axis.annotate(label, xy=(high, end), xytext=(high * 1.08, height), color=TEXT, fontsize=8,
                       va="center", annotation_clip=False,
@@ -162,16 +213,19 @@ def plot(arguments):
     figure, axes = plt.subplots(len(rows), len(al.MICS), figsize=(6.2 * len(al.MICS), 4.4 * len(rows)),
                                 dpi=130, squeeze=False)
     for row_index, (row_title, mic_titles, series) in enumerate(rows):
+        differences = all(minus for _, _, minus, _, _ in series)
         for mic in al.MICS:
             curves = []
-            for label, name, dashed in series:
-                points, levels = mic_curve(arguments.dir, name, mic, calibration, arguments.low, arguments.high)
+            for label, name, minus, dashed, gate_ms in series:
+                points, levels = mic_curve(arguments.dir, name, mic, calibration, arguments.low, arguments.high,
+                                           minus=minus, gate_ms=gate_ms)
                 curves.append((label, points, levels, palette[label], dashed))
             axis = axes[row_index][mic]
             draw_panel(axis, curves, f"{row_title}: {mic_titles[mic]}", arguments.split, arguments.low,
-                       arguments.high)
+                       arguments.high, differences=differences)
             if mic == 0:
-                axis.set_ylabel("dB re reference, M2/M3 matched to M1", color=TEXT, fontsize=8)
+                ylabel = "dB, first set minus second" if differences else "dB re reference, M2/M3 matched to M1"
+                axis.set_ylabel(ylabel, color=TEXT, fontsize=8)
             if row_index == len(rows) - 1:
                 axis.set_xlabel("Frequency (Hz)", color=TEXT, fontsize=8)
     handles = [plt.Line2D([], [], color=colour, linewidth=2) for colour in palette.values()]
