@@ -18,7 +18,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
-- Hall rig drawings: Tecnare 3 on the floor left of the stack for the horn test, with reading ⑦ for its gap;
+- Hall rig drawings: Tecnare 3 on the floor left of the stack for the horn test, touching SKRAM 1 (reading ⑦);
   Flexy 10 on the left as the owner cabled it; the stack's height dimensions on the right.
 - Event runbook: presets and calibration come from the repository, no stick.
 - TODO.md: act on the library reviews at the next library sync (proposal).
