@@ -103,6 +103,57 @@ final class Equalise
     }
 
     /**
+     * The passband in Hz of a group between its outputs' own pass filters: the highest HPF corner and the lowest LPF
+     * corner over the outputs. A side no output filters stays null, open: the tops on the 8x8, or a DCX output whose
+     * crossover the state does not hold.
+     *
+     * @param array<string, mixed> $state
+     * @param list<int>            $outputs output channel indices
+     *
+     * @return array{?float, ?float}
+     */
+    public static function passband(array $state, array $outputs): array
+    {
+        [$low, $high] = [null, null];
+        foreach ($outputs as $channel) {
+            $output = $state['outputs'][$channel - 8];
+            foreach (['hpf', 'lpf'] as $key) {
+                $filter = $output[$key] ?? null;
+                if (!\is_array($filter) || 0 === (int) ($filter['slope'] ?? 0)) {
+                    continue;
+                }
+                $hz = Scale::indexToHz((int) $filter['freq']);
+                if ('hpf' === $key) {
+                    $low = max($low ?? $hz, $hz);
+                } else {
+                    $high = min($high ?? $hz, $hz);
+                }
+            }
+        }
+
+        return [$low, $high];
+    }
+
+    /**
+     * A coherent range clipped to a passband, so neither the EQ fit nor the level fills a pass filter's slope.
+     * Refuses when less than an octave remains.
+     *
+     * @param array{float, float}   $range    coherent range in Hz, see range()
+     * @param array{?float, ?float} $passband see passband()
+     *
+     * @return array{float, float}
+     */
+    public static function clip(array $range, array $passband, string $group): array
+    {
+        $clipped = [max($range[0], $passband[0] ?? $range[0]), min($range[1], $passband[1] ?? $range[1])];
+        if ($clipped[1] < 2 * $clipped[0]) {
+            throw new \RuntimeException(\sprintf('%s is coherent from %.0f to %.0f Hz, which leaves less than an octave between its own pass filters (HPF %s, LPF %s). Measure louder or closer, or check the filters.', $group, $range[0], $range[1], null === $passband[0] ? 'off' : Scale::formatHz($passband[0]), null === $passband[1] ? 'off' : Scale::formatHz($passband[1])));
+        }
+
+        return $clipped;
+    }
+
+    /**
      * The given PEQ bands of an output as they act now, EQ Bypass included.
      *
      * @param array<string, mixed> $output

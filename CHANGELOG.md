@@ -7,8 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.73.0] - 2026-12-18
+
 ### Added
 
+- `Equalise::passband()` and `Equalise::clip()`: the passband of a group between its outputs' own HPF and LPF
+  (highest HPF, lowest LPF, an unfiltered side open), and a coherent range clipped to it, refused under an octave.
+- `Level::ranges()`: two groups compare over the overlap of their clipped ranges when it spans an octave, else each
+  over its own.
 - `tools/hall/sum_check.py`: whether the group takes add up to the whole-stack take, per third-octave band and mic.
 - `files/calibration/match-r1-in2.txt` and `-in3.txt`: M2 and M3 brought onto M1 from take 0 of the hall (2026-12-18).
 
@@ -17,6 +23,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `docs/hall-rig.html`: the stack on S with take 0 and the stands P1 to P3 to scale in the hall; P1 and P2 at 500,
   P3 at 1000 (the owner's choice over the main listening and the farthest distance), and the steps to place the
   stands from the tape marks, linked from the intro; M3 on P2 and M2 on P3, as placed.
+- Wizard step 3 (`eq`) fits inside the coherent range clipped to the group's passband, so no band lands above an
+  LPF or below an HPF of its outputs.
+- Wizard step 4 (`level`) measures each group inside its clipped range, both over the shared band for two groups
+  that overlap by an octave; `from`/`to` and the summary give the range used.
+- `PeqFitter` rounds the range edges inward, so a band centre never lies outside the fit range.
 
 ## [1.72.0] - 2026-12-18
 

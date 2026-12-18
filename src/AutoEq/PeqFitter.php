@@ -229,10 +229,30 @@ final class PeqFitter
         $maxQ = self::qIndexAtMost($gain > Scale::PEQ_GAIN_UNITY ? $s->maxBoostQ : $s->maxQ);
 
         return new FittedBand(
-            max(Scale::hzToIndex($s->low), min(Scale::hzToIndex($s->high), $band->freq)),
+            max(self::freqIndexAtLeast($s->low), min(self::freqIndexAtMost($s->high), $band->freq)),
             $gain,
             max(Scale::qToIndex(0.5), min($maxQ, $band->q)),
         );
+    }
+
+    /**
+     * The lowest frequency index at or above $hz, so a band centre never leaves the range by rounding.
+     */
+    private static function freqIndexAtLeast(float $hz): int
+    {
+        $index = Scale::hzToIndex($hz);
+
+        return Scale::indexToHz($index) < $hz - 1e-6 ? $index + 1 : $index;
+    }
+
+    /**
+     * The highest frequency index at or below $hz, so a band centre never leaves the range by rounding.
+     */
+    private static function freqIndexAtMost(float $hz): int
+    {
+        $index = Scale::hzToIndex($hz);
+
+        return Scale::indexToHz($index) > $hz + 1e-6 ? $index - 1 : $index;
     }
 
     /**

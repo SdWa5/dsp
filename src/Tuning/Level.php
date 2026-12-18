@@ -19,6 +19,23 @@ final class Level
     private const HIGHEST_DB = 12.0;
 
     /**
+     * The ranges in Hz the two groups are compared over, from their coherent ranges clipped to their passbands (see
+     * Equalise::clip()): both over the overlap when it spans at least an octave, as for two sub groups, else each
+     * over its own, as for subs against tops, where the offset is a tonal choice.
+     *
+     * @param array{float, float} $a
+     * @param array{float, float} $b
+     *
+     * @return array{array{float, float}, array{float, float}}
+     */
+    public static function ranges(array $a, array $b): array
+    {
+        $overlap = [max($a[0], $b[0]), min($a[1], $b[1])];
+
+        return $overlap[1] >= 2 * $overlap[0] ? [$overlap, $overlap] : [$a, $b];
+    }
+
+    /**
      * @param array{float, float}  $rangeA  passband of A in Hz
      * @param array{float, float}  $rangeB  passband of B in Hz
      * @param array<string, mixed> $state

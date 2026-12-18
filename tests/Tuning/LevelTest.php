@@ -2,7 +2,9 @@
 
 namespace App\Tests\Tuning;
 
+use App\Filter\Chain;
 use App\Measurement\Response;
+use App\Tuning\Equalise;
 use App\Tuning\Level;
 use PHPUnit\Framework\TestCase;
 
@@ -32,5 +34,38 @@ final class LevelTest extends TestCase
 
         $state['outputs'][1]['comp']['ratio'] = 1;
         self::assertSame([], Level::exaggerated($state, [9]));
+    }
+
+    /**
+     * Two sub groups behind LK-24 low passes at 185 Hz, B 1.5 dB quieter, B coherent further up into its slope.
+     */
+    public function testTwoSubGroupsCompareTheSharedBand(): void
+    {
+        $filters = [
+            2 => ['hpf' => ['freq' => 0, 'slope' => 10], 'lpf' => ['freq' => 97, 'slope' => 10], 'gain' => 220, 'comp' => ['ratio' => 1]],
+            3 => ['hpf' => ['freq' => 25, 'slope' => 10], 'lpf' => ['freq' => 97, 'slope' => 10], 'gain' => 220, 'comp' => ['ratio' => 1]],
+        ];
+        $state = ['outputs' => $filters];
+        $lpf = Chain::output(['lpf' => $filters[2]['lpf']]);
+        $grid = Response::grid();
+        $a = new Response($grid, array_map(static fn (float $f): float => $lpf->db($f), $grid));
+        $b = $a->shift(-1.5);
+
+        [$rangeA, $rangeB] = Level::ranges(
+            Equalise::clip([28.0, 355.0], Equalise::passband($state, [10]), 'skram'),
+            Equalise::clip([28.2, 562.6], Equalise::passband($state, [11]), 'flexy'),
+        );
+        self::assertSame($rangeA, $rangeB);
+        self::assertEqualsWithDelta(35.1, $rangeB[0], 0.05);
+        self::assertEqualsWithDelta(185.1, $rangeB[1], 0.05);
+        self::assertEqualsWithDelta(1.5, Level::propose($a, $b, $rangeA, $rangeB, 0.0, $state, [11])['change'], 0.1);
+
+        // Each over its own coherent range, as in 1.72.0, the slope of B counted far more
+        self::assertGreaterThan(3.0, Level::propose($a, $b, [28.0, 355.0], [28.2, 562.6], 0.0, $state, [11])['change']);
+    }
+
+    public function testSubsAgainstTopsKeepTheirOwnRanges(): void
+    {
+        self::assertSame([[28.0, 185.1], [150.0, 16000.0]], Level::ranges([28.0, 185.1], [150.0, 16000.0]));
     }
 }

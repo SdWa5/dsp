@@ -342,8 +342,9 @@ final class Tuning
     }
 
     /**
-     * Step 3: the group EQ of one group within its coherent range, on the group bands of the split. With several
-     * mics it fits the power average of their magnitudes, inside the first mic's coherent range.
+     * Step 3: the group EQ of one group within its coherent range clipped to the passband of its outputs' own pass
+     * filters (Equalise::clip()), on the group bands of the split. With several mics it fits the power average of
+     * their magnitudes, inside the first mic's coherent range.
      *
      * @return array<string, mixed> the proposal
      */
@@ -353,8 +354,8 @@ final class Tuning
         $session = $this->require();
         $outputs = $session->group($group);
         $set = $this->take($session, 'eq', [self::shot($outputs)], $progress);
-        [$low, $high] = Equalise::range($set->transfers[0]);
         $state = $this->state();
+        [$low, $high] = Equalise::clip(Equalise::range($set->transfers[0]), Equalise::passband($state, $outputs), $group);
         $measured = Mics::magnitude($set, 0, 1 / 12);
         $eq = Equalise::propose($measured, $state, $outputs, $session->bandIndices('group'), TargetCurve::parse($session->target), $low, $high);
 
@@ -368,8 +369,10 @@ final class Tuning
     }
 
     /**
-     * Step 4: the gain of group B so that its passband meets group A's plus $offsetDb. With several mics it compares
-     * the power averages of their magnitudes, inside the first mic's coherent ranges.
+     * Step 4: the gain of group B so that its passband meets group A's plus $offsetDb. Each group counts within its
+     * coherent range clipped to its own pass filters, and both over the overlap when it spans an octave (see
+     * Level::ranges()). With several mics it compares the power averages of their magnitudes, inside the first
+     * mic's coherent ranges. 'from' and 'to' give the range B was measured over.
      *
      * @return array<string, mixed> the proposal
      */
@@ -380,8 +383,11 @@ final class Tuning
         [$a, $b] = [$session->group($groupA), $session->group($groupB)];
         $set = $this->take($session, 'level', [self::shot($a), self::shot($b)], $progress);
         [$ra, $rb] = [Mics::magnitude($set, 0, 1 / 6), Mics::magnitude($set, 1, 1 / 6)];
-        [$rangeA, $rangeB] = [Equalise::range($set->transfers[0]), Equalise::range($set->transfers[1])];
         $state = $this->state();
+        [$rangeA, $rangeB] = Level::ranges(
+            Equalise::clip(Equalise::range($set->transfers[0]), Equalise::passband($state, $a), $groupA),
+            Equalise::clip(Equalise::range($set->transfers[1]), Equalise::passband($state, $b), $groupB),
+        );
         $level = Level::propose($ra, $rb, $rangeA, $rangeB, $offsetDb, $state, $b);
         // With a trim, Solo measures at 1:1.1 and every gain is exact
         if ('device' === ($session->rig['rig'] ?? null) && 0.0 === (float) ($session->rig['trim'] ?? -20.0)) {
@@ -389,7 +395,9 @@ final class Tuning
         }
 
         return $this->store($session, 'level', $state, $level['after'], [$b], [
-            'summary' => \sprintf('Change the gain of %s by %+.1f dB, so that its passband sits %+.1f dB against %s.', $groupB, $level['change'], $offsetDb, $groupA),
+            'summary' => \sprintf('Change the gain of %s by %+.1f dB, so that its passband sits %+.1f dB against %s (%s).', $groupB, $level['change'], $offsetDb, $groupA, $rangeA === $rangeB
+                ? \sprintf('both from %.0f to %.0f Hz', $rangeB[0], $rangeB[1])
+                : \sprintf('%s from %.0f to %.0f Hz, %s from %.0f to %.0f Hz', $groupA, $rangeA[0], $rangeA[1], $groupB, $rangeB[0], $rangeB[1])),
             'change' => round($level['change'], 2),
             'from' => round($rangeB[0], 1),
             'to' => round($rangeB[1], 1),
