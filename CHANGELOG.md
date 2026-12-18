@@ -9,11 +9,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `take-ways.sh` tests for repeats with a weak lag peak.
 - `tools/hall/wizard_view.php` replays hall WAVs through the PHP wizard transfer and exports per-mic curves.
 
 ### Changed
 
 - TODO.md and the event runbook record the PHP wizard's deep-bass bias and the room EQ's 40 Hz fit floor.
+- `take-ways.sh` leaves a repeat out of a set's agreement on an input whose lag peak lies more than 6 dB below
+  the best repeat's (`LAG_OUTLIER_DB`), names it, and needs two repeats to remain.
+- Event runbook: repeat a single-mic "dead" or flipped sub reading of `check` once.
+- TODO.md: the measured rate of missed lags on sub takes; more configurability (proposal).
 
 ## [1.78.0] - 2026-12-18
 
