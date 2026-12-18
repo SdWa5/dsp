@@ -598,6 +598,16 @@ also postponed. Any additional form proven to need a connection belongs here.
   whole-stack takes like `stack-wiz-aligned`, compare the summed response from 31 to 250 Hz, its spread between
   the mics and the maximum level of each option, then decide; a simulation first is optional (sdwa5-3d
   SPEC-22). ca. 1 Stunde, estimate `4486d5dd`.
+- (proposal) **Show base parameters that were inherited or set without a measured comparison (review of
+  `2026-12-18-hall-tuned`, owner 2026-12-18).** The sub pair, the tops delay and the Flexy and tops cuts rest on hall
+  takes; these do not: (1) the horn way's −3.2 dB and the 2510 Hz LR24 split of the Tecnares, both from the MARK DCX
+  state, never measured as a sum, and the printed HF horns change the horn's level (plan step 5.5; the `tec-*-hf`,
+  `-lf` and full takes of 2026-12-17 may already show the sum); (2) the compressors of OUT3 and OUT4 ("Limit from 11.5
+  dB"), from the MARK preset, never checked against the MM14K and the drivers; (3) the Flexy high-pass at 35.1 Hz
+  (owner, 2026-12-17 22:15, was 29.8 Hz), with no take comparing the two; (4) the sub/top split at 185.1 Hz (8x8) and
+  184 Hz (DCX), from the MARK preset, never compared with another frequency. To do: (1) from the existing Tecnare way
+  takes and again with the printed horns, (2) from the amplifier and driver data, (3) and (4) as hall takes after the
+  event. ca. 1 Stunde 5 Minuten, estimate `d0ceaeae`.
 - (proposal) **Region fields on the Tuning page.** From and to for `align` and `phase`, sent as the API keys
   `from` and `to` of 1.64.0. ca. 15 Minuten, estimate `c764705b`.
 - (proposal) **Multi-mic wizard: second review findings (Codex, 2026-12-17, on 1.61.1).** Source review, not run;

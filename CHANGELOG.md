@@ -26,6 +26,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Hall sessions: a set of repeats describes what it played (repeats, length, signal, outputs, trim).
 - Delays: the sub pair and sub/top loss panels carry ids.
+- TODO.md: show base parameters inherited or set without a measured comparison (proposal).
+- TODO.md: the stand mics named F1–F3 in Hall sessions, and `ddev exec` restarting the bridge from a worktree
+  (proposals).
+
+## [1.75.1] - 2026-12-18
+
+### Fixed
+
+- Stack view: every path table shares one column grid, and 8x8 frequencies read to 0.1 Hz and Q to 0.01 instead of
+  the raw float.
+
+### Changed
+
 - TODO.md: gated sub/top delays per mic, not only their mean.
 - `docs/event-runbook.md`: `check`, `system` and `verify system` as read in the hall rehearsal, the `apply` and
   `verify` forms, and the rehearsal's timings.
