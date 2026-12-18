@@ -635,10 +635,18 @@ also postponed. Any additional form proven to need a connection belongs here.
   `2026-12-18-hall-tuned`, owner 2026-12-18).** The sub pair, the tops delay, the Flexy and tops cuts, the Flexy
   high-pass and the sub/top split rest on hall takes (Parameter certainty on the Stack tab); these do not: (1) the
   horn way's −3.2 dB and the 2510 Hz LR24 split of the Tecnares, both from the MARK DCX state, never measured as a
-  sum, and the printed HF horns change the horn's level (plan step 5.5; the `tec-*-hf`, `-lf` and full takes of
-  2026-12-17 may already show the sum); (2) the compressors of OUT3 and OUT4 ("Limit from 11.5 dB"), from the MARK
+  sum (the `tec-*-hf`, `-lf` and full takes of 2026-12-17 may already show it; the printed HF horns changed
+  nothing measurable on Tecnare 3, see the next item); (2) the compressors of OUT3 and OUT4 ("Limit from 11.5 dB"), from the MARK
   preset, never checked against the MM14K and the drivers. To do: (1) from the existing Tecnare way takes and again
   with the printed horns, (2) from the amplifier and driver data. ca. 1 Stunde 5 Minuten, estimate `d0ceaeae`.
+- (proposal) **Tecnare 3: treble deficit, printed horns without effect (hall, 2026-12-18).** With both printed HF
+  horns Tecnare 3 reads within ±0.5 dB and 25° of its takes without them from 250 Hz to 16 kHz at P1 to P3
+  (`tec-3-horns` against `tec-3-final-nohorn`, same spot, show pair). On the same spot as Tecnare 1 on 2026-12-17
+  it matched within ±1 dB from 250 Hz to 2.5 kHz but read 2.4 to 3.9 dB lower from 2 to 16 kHz (third-octave
+  mean per mic, up to 12 dB at 8 kHz). To do: check that the horns sit on the HF drivers that play; a near-field
+  take at an HF driver with and without its horn; then a level or shelf for its horn way and its limiter rows
+  (the 20 W resistors of its L-pad) before it runs as a center channel on DCX OUT5/OUT6.
+  ca. 35 Minuten, estimate `f7187360`.
 - (proposal) **Region fields on the Tuning page.** From and to for `align` and `phase`, sent as the API keys
   `from` and `to` of 1.64.0. ca. 15 Minuten, estimate `c764705b`.
 - (proposal) **Multi-mic wizard: second review findings (Codex, 2026-12-17, on 1.61.1).** Source review, not run;
