@@ -37,8 +37,9 @@ Model: expected arrival = distance(source, mic) / c + 8x8 output delay + latency
 
 Flags: a residual above FLAG_MS (0.1 ms, 3.4 cm) on a checked mic; every linked set, where `notes` says "are
 linked and play together" or `played` holds more box outputs than the name implies. A linked set whose saved DCX
-state (`dcx-before-<set>.json`) mutes both DCX outputs of the other box is a single-box set: fitted, noted, and not
-flagged for the link; without that file a linked set stays mixed. For every flagged set the spots of SPOTS with
+state (`dcx-before-<set>.json` of a --single run, or the `dcx-<set>.json` and `dcx-<set>-full.json` of a way run)
+mutes both DCX outputs of the other box is a single-box set: fitted, noted, and not flagged for the link; without
+such a file a linked set stays mixed. For every flagged set the spots of SPOTS with
 the models that stood there, and the pair on the stack, are tried with the fitted values, and the best one is
 named.
 
@@ -227,6 +228,14 @@ def implied_outputs(name):
     return None
 
 
+def dcx_state(directory, name):
+    """The saved DCX state a set played with: `dcx-before-<set>.json` of a --single run, else the way-run names of
+    take-ways.sh (`dcx-<set>.json` for -hf-probe, -hf and -lf, `dcx-<set>-full.json` for the full set); the first
+    name when none exists."""
+    candidates = [directory / f"dcx-before-{name}.json", directory / f"dcx-{name}.json", directory / f"dcx-{name}-full.json"]
+    return next((candidate for candidate in candidates if candidate.exists()), candidates[0])
+
+
 def classify(name, meta, directory):
     """Which boxes played: {linked, mixed, single_by_dcx, outputs, note}."""
     played = [output for output in meta.get("played", []) if output in BOX_OUTPUTS]
@@ -235,7 +244,7 @@ def classify(name, meta, directory):
     linked = linked_note or (implied is not None and len(played) > implied)
     sounding = list(played)
     note = ""
-    dcx_file = directory / f"dcx-before-{name}.json"
+    dcx_file = dcx_state(directory, name)
     if linked:
         if dcx_file.exists():
             outputs = json.loads(dcx_file.read_text())["values"]["outputs"]

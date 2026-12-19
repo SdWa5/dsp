@@ -91,7 +91,15 @@ def check_classify(directory):
     (directory / "dcx-before-tec-6.json").write_text(json.dumps(dcx_state({"1"})))
     kind = arrivals.classify("tec-6", linked, directory)
     check(kind["mixed"], f"one muted way leaves both boxes {kind}")
-    print("classify: link note and extra outputs flag a mix; DCX mutes of the other box make it a single box")
+
+    (directory / "dcx-tec-5-hf.json").write_text(json.dumps(dcx_state({"1", "3", "4"})))
+    kind = arrivals.classify("tec-5-hf", linked, directory)
+    check(kind["single_by_dcx"] and kind["sounding"] == ["Out5"] and "dcx-tec-5-hf.json" in kind["note"], f"way-run state of -hf {kind}")
+    (directory / "dcx-tec-5-full.json").write_text(json.dumps(dcx_state({"1", "2"})))
+    kind = arrivals.classify("tec-5", linked, directory)
+    check(kind["single_by_dcx"] and kind["sounding"] == ["Out6"] and "dcx-tec-5-full.json" in kind["note"], f"way-run state of the full set {kind}")
+    print("classify: link note and extra outputs flag a mix; DCX mutes of the other box make it a single box,"
+          " also from the way-run state names")
 
 
 def check_fit():

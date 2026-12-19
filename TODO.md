@@ -666,12 +666,18 @@ also postponed. Any additional form proven to need a connection belongs here.
   The horns act on drivers that play: the solo takes change with them.
   ca. 35 Minuten, estimate `f7187360`.
 - (proposal) **Arrival cross-check: the rest (owner, 2026-12-18).** `tools/hall/arrivals.py` runs on every set
-  with its saved DCX state; `arrivals-2026-12-19.md` lies beside the takes (0.047 ms RMS). Open: enter the fitted
-  stand spots in the Hall rig readings (⑤ P2 ca. 488 at ca. 37° left, drawn 500 at 30°; ⑥ P3 ca. 995) and M1's
-  spot after 19:37 (ca. 20 cm farther than P1). Shares its fit with the spatial self-calibration item.
+  with its saved DCX state; `arrivals-2026-12-19.md` lies beside the takes (0.045 ms RMS; the stack way sets of
+  2026-12-19 01:05 fit within 0.07 ms, so no stand moved). Open: enter the fitted stand spots in the Hall rig
+  readings (⑤ P2 ca. 487 at ca. 36° left, drawn 500 at 30°; ⑥ P3 ca. 995) and M1's spot after 19:37 (ca. 20 cm
+  farther than P1). Shares its fit with the spatial self-calibration item.
   ca. 15 Minuten, estimate `bc8fa3ad`. Then a venue layout for the Krampustek takes, from the spots of
   `docs/event-mics.html` and its readings ① to ⑥, so the tool checks the taped distances there too
   (ca. 15 Minuten, estimate `fb101dc8`).
+- (proposal) **`tools/hall/sync-takes.sh` leaves files on the board (review, 2026-12-19).** It copies only the
+  names a pattern matches, and a subdirectory breaks its sha256 check. On 2026-12-19 274 files (mostly 8x8 dumps,
+  the DCX states of the stack way sets) and the 9 subdirectories `wizard`, `walkthrough`, `walkthrough-2` and
+  `check-*` were on the board only; synced by hand. To do: a default that copies every file and subdirectory
+  missing here and compares all of them. ca. 10 Minuten, estimate `c8db75b5`.
 - (proposal) **Sub arrivals from the phase (2026-12-18).** `tools/hall/arrivals.py` lists the subs unchecked:
   their 30–150 Hz envelope peaks are 4–26 ms wide and differ by up to 9 ms between two stands at the same
   distance. A group delay from the phase slope at 40–120 Hz, against each set's filter model, would check sub

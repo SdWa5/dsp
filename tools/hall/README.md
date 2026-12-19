@@ -34,7 +34,7 @@ docstring holds its full usage, options and environment.
 | `plot_sets.py <out.png> --title … --row '<row>\|<M1>\|<M2>\|<M3>' '<label>=<set>[~<set>][@dashed][@gate<ms>]' …` | PNG of sets against each other, one panel per mic and row, calibrated and with the Resolution check's variable smoothing; `a~b` draws set a minus set b, `@gate<ms>` only the direct sound up to <ms> after the peak |
 | `test-plot-sets.py` | Synthetic WAV self-check of the set plot: smoothing, colours per label, gain read-back, differences, gate, PNG |
 | `arrivals.py <take dir> [--json <out>] [--md <out>]` | Arrival of every set per mic (full, 3–12 kHz, 30–150 Hz) against the box and mic positions: fits c, one latency per day and the stand spots, flags residuals above 0.1 ms and linked sets, names the best-fitting box spot |
-| `test-arrivals.py` | Synthetic self-check of the arrival cross-check: arrivals within one sample, dump delays, link and DCX-mute classification, fit of latency, c and a moved mic |
+| `test-arrivals.py` | Synthetic self-check of the arrival cross-check: arrivals within one sample, dump delays, link and DCX-mute classification (single and way-run state names), fit of latency, c and a moved mic |
 
 The Python scripts run with `python3 -I tools/hall/<script>.py …` and need NumPy and SciPy (not
 `ceiling_reflection.py`). The delay scripts read the sets of 2026-12-18 by name (`skram-both-wiz`, `flexy-both-wiz`,

@@ -33,6 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `take-ways.sh` names every take that played a box output beyond the ones asked for (`NOTE: … (linked)`).
 - TODO.md: room sensors, calibrator and distance meter recorded with every take (proposal).
 - TODO.md: the arrival cross-check gets the Krampustek venue layout.
+- TODO.md: `sync-takes.sh` leaves files on the board (proposal).
 - TODO.md: the Tecnare crossover measured as a sum in the stack and kept; the take agreement check rejects sets for narrow
   coherence notches.
 - Hall rig page: M1 and M2 are the Behringer ECM8000, M3 off the axis is Sepp's Superlux ECM999.
@@ -52,6 +53,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   the best repeat's (`LAG_OUTLIER_DB`), names it, and needs two repeats to remain.
 - Event runbook: repeat a single-mic "dead" or flipped sub reading of `check` once.
 - TODO.md: the measured rate of missed lags on sub takes; more configurability (proposal).
+
+### Fixed
+
+- `tools/hall/arrivals.py` reads the DCX states a way run of `take-ways.sh` saves (`dcx-<set>.json`,
+  `dcx-<set>-full.json`), so a linked way set with the other box muted is fitted as one box.
 
 ## [1.78.0] - 2026-12-18
 
