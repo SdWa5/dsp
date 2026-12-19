@@ -16,8 +16,8 @@ runs the event tag `event-2026-12-19` at version `1.73.1`.
 
 ## Packing list
 
-Both RS-232 adapters, VIM3 and its USB-C supply, UMC1820 with its own power strip (dead socket at MARK), M1–M3 with
-stands, clips and XLR cables, true-RMS meter, labelled NL4 cables, Deco, notebook charger. The preset pair and the
+Both RS-232 adapters, VIM3 and its USB-C supply, UMC1820 with its own power strip (dead socket at MARK), M1–M3 (M3
+is Sepp's Superlux ECM999) with stands, clips and XLR cables, a tape measure, true-RMS meter, labelled NL4 cables, Deco, notebook charger. The preset pair and the
 calibration files need no stick: they are in this repository (`files/presets/`, `files/calibration/`) and on the
 board.
 
@@ -106,7 +106,7 @@ is held beyond the file's range. Then the files are made read only and are never
 sudo -u sdwa5-dsp chmod 444 files/calibration/<take>-in2.txt files/calibration/<take>-in3.txt
 ```
 
-Then the mics are spread over the audience area as site time allows, the 8x8 and the DCX2496 get the preset pair
+Then the mics go to P1, P2 and P3 of [Event mics](event-mics.html), with the distances taped and logged, the 8x8 and the DCX2496 get the preset pair
 `2026-12-18-hall-tuned` ([files/presets/README.md](../files/presets/README.md)), and the wizard starts:
 
 ```bash

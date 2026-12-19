@@ -874,6 +874,10 @@ taped floor spot with three mics lying on the floor, the stack on a spot of its 
 the setup order, the outputs of the MARK cabling and the readings still to take. It shows the targets; the
 readings go into the session log beside the takes.
 
+[Event mics](event-mics.html) gives the mic spots for Krampustek at Gasthof Gut Staudham relative to the stack,
+since the venue room is not recorded: take 0 and P1 to P3 as at the hall stack, the rules for a room that is
+too short or blocked on one side, and the readings to tape on site.
+
 [Overview](overview.html) follows the event wizard in the order of the
 [event runbook](event-runbook.md#event-wizard): per step what it does, when it is skipped, and the one chart of
 its result in the hall, each linked to its full section. Its charts are the stack filters of the show base and

@@ -9,6 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `docs/event-mics.html`: the mic spots for Krampustek relative to the stack, as at the hall stack, with the
+  readings to tape on site; a tab on every docs page and in the report tab template; linked from the runbook.
 - `tools/hall/arrivals.py` with its self-check `test-arrivals.py`: the arrival of every hall set per mic against
   the drawn box and mic positions, with c, one latency per day and the stand spots fitted, residuals above
   0.1 ms and linked sets flagged, and the best-fitting box spot named.
@@ -31,6 +33,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `take-ways.sh` names every take that played a box output beyond the ones asked for (`NOTE: … (linked)`).
 - TODO.md: room sensors, calibrator and distance meter recorded with every take (proposal).
 - Hall rig page: M1 and M2 are the Behringer ECM8000, M3 off the axis is Sepp's Superlux ECM999.
+- Event runbook: M3 is Sepp's ECM999 and a tape measure is packed; the mics go to the Event mics spots.
 - TODO.md: the arrival cross-check item keeps only what stays open; sub arrivals from the phase (proposal).
 - TODO.md: Tecnare 3's treble deficit split into its mid and HF band, and the printed horns measured alone
   (proposal); cross-check every hall take's distances against its arrival times (proposal).

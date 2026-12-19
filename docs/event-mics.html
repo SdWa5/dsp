@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Event mics</title>
+<!-- Drawn by hand like hall-rig.html. 1 user unit = 1 cm. The mic spots of the hall stack (hall-rig.html, #stack and #stands) repeated relative to the stack, since the venue room is not recorded: take 0 200 ahead on the axis, P1 500 ahead, P2 500 at 30° to the left (250 to the side, 433 ahead), P3 1000 ahead or two thirds of the depth to the wall ahead. Stack footprint from sdwa5-3d specs/speakers/sdwa5 (skram.yaml 91.4 x 81.3 each on its side, flexy-folded-horn-hybrid.yaml 76.3 x 96.4 each), as on the hall page. Mic models: M1 and M2 Behringer ECM8000, M3 Sepp's Superlux ECM999 (owner, 2026-12-19). These are targets; the readings go into files/measurements/2026-12-19-krampustek/context.md. -->
+<link rel="stylesheet" href="docs.css">
+<style>
+#event-view svg .t-name{font-size:24px}#event-view svg .t-dim{font-size:22px}#event-view svg .t-note{font-size:20px}
+.red{color:var(--miss);font-weight:600}
+</style>
+</head>
+<body>
+<nav class="tabs"><a href="overview.html">Overview</a><a href="home-rig.html">Home rig</a><a href="hall-rig.html">Hall rig</a><a href="event-mics.html" aria-current="page">Event mics</a><a href="routing.html">Routing</a><a href="wiring.html">Wiring</a><a href="home-sessions.html">Home sessions</a><a href="hall-sessions.html">Hall sessions</a><a href="stack.html">Stack</a><a href="measurements.html">Measurements</a></nav>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="a2" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L6 3L0 6z" fill="currentColor"/></marker>
+  </defs>
+</svg>
+
+<section class="band top"><div class="wrap">
+  <h1>Event mics</h1>
+  <p>Where the three mics go at Krampustek on 2026-12-19 at Gasthof Gut Staudham. The room is not recorded, so every spot is given from the stack front, and the spots repeat those of the <a href="hall-rig.html#stack">hall stack</a>. With the same stack and the same spots, the venue takes differ from the hall takes by the room alone, and the taped distances can be checked against the arrival times as <code>tools/hall/arrivals.py</code> does for the hall, once it holds the venue layout. All values in cm; red numbers are readings to take on site. The wizard steps that follow are in the <a href="event-runbook.md#event-wizard">event runbook</a>.</p>
+</div></section>
+
+<section class="band"><div class="wrap views">
+  <ul class="legend">
+    <li><span class="sw dot" style="--c:var(--acc)"></span>take 0, all three mics on one stand</li>
+    <li><span class="sw" style="--c:var(--acc)"></span>mic stand P1 to P3</li>
+    <li><span class="sw dash" style="--c:currentColor"></span>axis, arcs and alternatives</li>
+  </ul>
+  <figure id="event-view">
+    <svg viewBox="-640 -250 1280 1560" role="img" aria-label="Top view to scale in cm, relative to the stack: the stack front on one line, the axis straight ahead from its middle; take 0 with M1 to M3 taped together on one stand 200 ahead on the axis; P1 with M1 500 ahead on the axis; P2 with M3 500 from the middle of the stack front at 30 degrees to the left, which is 433 ahead and 250 to the left, or mirrored to the right if the left is blocked; P3 with M2 1000 ahead on the axis, or two thirds of the depth to the wall ahead, at least 150 before any wall.">
+      <text class="t-name" x="-600" y="-200">from above, the room as found on site</text>
+
+      <!-- the stack, fronts on one line: SKRAM 182.8 wide and 81.3 deep, the Flexy 152.6 wide and 96.4 deep -->
+      <rect x="-76.3" y="-96.4" width="152.6" height="96.4" fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-width="2" stroke-dasharray="6 4"/>
+      <rect x="-91.4" y="-81.3" width="182.8" height="81.3" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width="2"/>
+      <line x1="-130" y1="0" x2="130" y2="0" stroke="currentColor" stroke-width="8"/>
+      <text class="t-name" x="120" y="-60">stack as in the hall</text>
+      <text class="t-note" x="120" y="-34">front line; middle of it = 0</text>
+      <text class="t-note" x="-120" y="-60" text-anchor="end">left, seen from the mics:</text>
+      <text class="t-note" x="-120" y="-34" text-anchor="end">SKRAM 1, Flexy 10, Tecnare 1</text>
+
+      <!-- the axis: square to the stack front, through its middle -->
+      <line x1="0" y1="0" x2="0" y2="1200" stroke="currentColor" stroke-width="1.5" stroke-dasharray="12 6" opacity=".6"/>
+      <text class="t-note" x="12" y="1230">axis, square to the stack front</text>
+
+      <!-- take 0: M1 to M3 taped together on one stand, 200 ahead on the axis -->
+      <circle cx="-8" cy="204" r="7" fill="var(--acc)"/>
+      <circle cx="8" cy="204" r="7" fill="var(--acc)"/>
+      <circle cx="0" cy="191" r="7" fill="var(--acc)"/>
+      <line x1="24" y1="200" x2="300" y2="200" stroke="currentColor" stroke-width="1"/>
+      <text class="t-name" x="30" y="244">take 0 · M1–M3 together</text>
+      <text class="t-note" x="30" y="270">tips within 2 · 160 high</text>
+
+      <!-- P1 and P2 500 from the middle of the stack front, P2 30° to the left; P3 1000 ahead -->
+      <path d="M0 500A500 500 0 0 1 -250 433" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 6"/>
+      <path d="M0 500A500 500 0 0 0 250 433" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 6" opacity=".4"/>
+      <line x1="0" y1="0" x2="-240" y2="415.7" stroke="var(--acc)" stroke-width="2" opacity=".6"/>
+      <path d="M0 110A110 110 0 0 1 -55 95.26" fill="none" stroke="currentColor" stroke-width="2"/>
+      <text class="t-dim" x="-62" y="150" text-anchor="end">30°</text>
+      <g fill="var(--bg)" stroke="var(--acc)" stroke-width="5">
+        <circle cx="0" cy="500" r="14"/>
+        <circle cx="-250" cy="433" r="14"/>
+        <circle cx="0" cy="1000" r="14"/>
+      </g>
+      <circle cx="250" cy="433" r="14" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="4 4" opacity=".55"/>
+      <text class="t-note" x="280" y="425" opacity=".75">P2 mirrored, only if</text>
+      <text class="t-note" x="280" y="449" opacity=".75">the left is blocked</text>
+
+      <line x1="20" y1="500" x2="400" y2="500" stroke="currentColor" stroke-width="1"/>
+      <line x1="20" y1="1000" x2="480" y2="1000" stroke="currentColor" stroke-width="1"/>
+      <text class="t-name" x="30" y="544">P1 · M1 · IN1</text>
+      <text class="t-note" x="30" y="570">ECM8000 · 500 on the axis</text>
+      <text class="t-name" x="-280" y="482" text-anchor="end">P2 · M3 · IN3</text>
+      <text class="t-note" x="-280" y="508" text-anchor="end">Sepp's ECM999 · 500 at 30°</text>
+      <text class="t-name" x="30" y="1044">P3 · M2 · IN2</text>
+      <text class="t-note" x="30" y="1070">ECM8000 · 1000 on the axis,</text>
+      <text class="t-note" x="30" y="1094">or ⅔ of the depth to the wall ahead</text>
+
+      <!-- distances from the stack front, on the axis -->
+      <line x1="130" y1="0" x2="560" y2="0" stroke="currentColor" stroke-width="1"/>
+      <line x1="480" y1="0" x2="480" y2="200" stroke="currentColor" stroke-width="2" marker-start="url(#a2)" marker-end="url(#a2)"/>
+      <text class="t-dim" x="466" y="100" text-anchor="middle" transform="rotate(-90 466 100)">200 ①</text>
+      <line x1="520" y1="0" x2="520" y2="500" stroke="currentColor" stroke-width="2" marker-start="url(#a2)" marker-end="url(#a2)"/>
+      <text class="t-dim" x="506" y="250" text-anchor="middle" transform="rotate(-90 506 250)">500 ②</text>
+      <line x1="560" y1="0" x2="560" y2="1000" stroke="currentColor" stroke-width="2" marker-start="url(#a2)" marker-end="url(#a2)"/>
+      <text class="t-dim" x="546" y="700" text-anchor="middle" transform="rotate(-90 546 700)">1000 ④</text>
+
+      <!-- P2 to the side and ahead -->
+      <line x1="-250" y1="447" x2="-250" y2="640" stroke="currentColor" stroke-width="1"/>
+      <line x1="-250" y1="625" x2="0" y2="625" stroke="currentColor" stroke-width="2" marker-start="url(#a2)" marker-end="url(#a2)"/>
+      <text class="t-dim" x="-125" y="612" text-anchor="middle">250 ③</text>
+      <line x1="-264" y1="433" x2="-420" y2="433" stroke="currentColor" stroke-width="1"/>
+      <line x1="-400" y1="0" x2="-400" y2="433" stroke="currentColor" stroke-width="2" marker-start="url(#a2)" marker-end="url(#a2)"/>
+      <text class="t-dim" x="-414" y="216" text-anchor="middle" transform="rotate(-90 -414 216)">433 ③</text>
+      <line x1="-130" y1="0" x2="-420" y2="0" stroke="currentColor" stroke-width="1"/>
+
+      <!-- an example wall ahead: P3 keeps at least 150 from it -->
+      <line x1="-600" y1="1180" x2="600" y2="1180" stroke="currentColor" stroke-width="4" stroke-dasharray="20 10" opacity=".45"/>
+      <text class="t-note" x="-590" y="1166" opacity=".75">wall ahead, wherever it is ⑤</text>
+      <line x1="-160" y1="1000" x2="-160" y2="1180" stroke="currentColor" stroke-width="2" marker-start="url(#a2)" marker-end="url(#a2)"/>
+      <text class="t-dim" x="-174" y="1090" text-anchor="middle" transform="rotate(-90 -174 1090)">≥ 150</text>
+    </svg>
+    <figcaption>The mic spots to scale in cm, relative to the stack, as in the hall (<a href="hall-rig.html#stack">Hall rig</a>). Every distance runs from the middle of the stack front; the axis runs square to the stack front through that middle. Take 0 (mic matching) puts M1 to M3 on one stand 200 ahead on the axis. Then P1 (M1) 500 ahead, P2 (M3) 500 away at 30° to the left, the side of SKRAM 1 and Tecnare 1, and P3 (M2) 1000 ahead. Every capsule sits 160 above the floor and points at the middle of the stack front. The dashed wall ahead stands for whatever the room has: P3 and every other stand keep at least 150 from a wall, pillar or bar.</figcaption>
+  </figure>
+</div></section>
+
+<section class="band" id="steps"><div class="wrap md">
+  <h2>Mics at the event, in this order</h2>
+  <ol>
+    <li>Build the stack as in the hall. Mark the middle of the stack front and run a tape or a string from it straight ahead, square to the front: that is the axis.</li>
+    <li>Take 0: one stand on the axis, 200 from the stack front, with M1, M2 and M3 taped together on it, the capsule tips within 2 of each other, 160 high. Run the mic check and the mic matching of the <a href="event-runbook.md#event-wizard">runbook</a>.</li>
+    <li>P1: M1 (Behringer ECM8000) into IN1, on the axis, 500 from the stack front.</li>
+    <li>P2: M3 (Sepp's Superlux ECM999) into IN3, 500 from the middle of the stack front at 30° to the left, the side of SKRAM 1 and Tecnare 1: 433 ahead and 250 to the left of the axis. Only if a wall, pillar or table sits within 150 of that spot, mirror it to the right and log "P2 right".</li>
+    <li>P3: M2 (Behringer ECM8000) into IN2, on the axis, 1000 from the stack front. If the wall ahead is closer than 1150, P3 goes to two thirds of the depth from the stack front to that wall instead, still at least 150 before it.</li>
+    <li>Every capsule 160 high, pointing at the middle of the stack front, with nothing between capsule and stack. Nobody stands within 1 m of a mic during a take.</li>
+    <li>Tape the readings below from the middle of the stack front to each capsule and log them before the first take after take 0.</li>
+  </ol>
+</div></section>
+
+<section class="band" id="readings"><div class="wrap md">
+  <h2>Readings to take</h2>
+  <p>Into <code>files/measurements/2026-12-19-krampustek/context.md</code>, as the runbook's <a href="event-runbook.md#logging">Logging</a> lays it out.</p>
+  <table>
+    <thead><tr><th>No.</th><th>Reading</th></tr></thead>
+    <tbody>
+      <tr><td class="red">①</td><td>Middle of the stack front to the take-0 capsules: target 200</td></tr>
+      <tr><td class="red">②</td><td>To the P1 capsule: target 500</td></tr>
+      <tr><td class="red">③</td><td>To the P2 capsule: target 500; its distance from the axis (target 250) and its side, left or right</td></tr>
+      <tr><td class="red">④</td><td>To the P3 capsule: target 1000, or two thirds of ⑤</td></tr>
+      <tr><td class="red">⑤</td><td>Stack front to the wall ahead, on the axis; stack front to the wall behind it; room width at P1</td></tr>
+      <tr><td class="red">⑥</td><td>Capsule heights: target 160 each</td></tr>
+      <tr><td class="red">⑦</td><td>Air temperature, if a thermometer is at hand; otherwise a phone's battery temperature after 10 minutes idle in the room, marked as such</td></tr>
+    </tbody>
+  </table>
+</div></section>
+</body>
+</html>
