@@ -661,7 +661,9 @@ also postponed. Any additional form proven to need a connection belongs here.
   with its saved DCX state; `arrivals-2026-12-19.md` lies beside the takes (0.047 ms RMS). Open: enter the fitted
   stand spots in the Hall rig readings (⑤ P2 ca. 488 at ca. 37° left, drawn 500 at 30°; ⑥ P3 ca. 995) and M1's
   spot after 19:37 (ca. 20 cm farther than P1). Shares its fit with the spatial self-calibration item.
-  ca. 15 Minuten, estimate `bc8fa3ad`.
+  ca. 15 Minuten, estimate `bc8fa3ad`. Then a venue layout for the Krampustek takes, from the spots of
+  `docs/event-mics.html` and its readings ① to ⑥, so the tool checks the taped distances there too
+  (ca. 15 Minuten, estimate `fb101dc8`).
 - (proposal) **Sub arrivals from the phase (2026-12-18).** `tools/hall/arrivals.py` lists the subs unchecked:
   their 30–150 Hz envelope peaks are 4–26 ms wide and differ by up to 9 ms between two stands at the same
   distance. A group delay from the phase slope at 40–120 Hz, against each set's filter model, would check sub

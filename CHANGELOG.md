@@ -32,6 +32,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `take-ways.sh` names every take that played a box output beyond the ones asked for (`NOTE: … (linked)`).
 - TODO.md: room sensors, calibrator and distance meter recorded with every take (proposal).
+- TODO.md: the arrival cross-check gets the Krampustek venue layout.
 - Hall rig page: M1 and M2 are the Behringer ECM8000, M3 off the axis is Sepp's Superlux ECM999.
 - Event runbook: M3 is Sepp's ECM999 and a tape measure is packed; the mics go to the Event mics spots.
 - TODO.md: the arrival cross-check item keeps only what stays open; sub arrivals from the phase (proposal).
