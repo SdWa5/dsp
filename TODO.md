@@ -804,9 +804,11 @@ also postponed. Any additional form proven to need a connection belongs here.
   the live snapshot and flags of `tune take`; store phone room-level readings as context instead of scratchpad
   screenshots (ca. 1 Stunde)
 - (proposal) **Room sensors recorded with every take (owner, 2026-12-19).** Air temperature, humidity, pressure,
-  absolute level and distances measured instead of inferred: the hall's arrival fit gives 335.8 m/s, ca. 7.5 °C,
-  which no reading confirms, and a distance error of 1 % moves it by ca. 6 °C; the chips' sensors only bound it
-  (VIM3 SoC 28.8 °C at idle). Hardware readable on Linux without vendor software: a Sensirion SHT4x or Bosch
+  absolute level and distances measured instead of inferred: the hall's arrival fit gives 335.9 m/s; a
+  thermo-hygrometer read 8.6 °C and 52 % RH on 2026-12-19 at 01:45 (owner photo `hygrometer-2026-12-19-0145.jpg`
+  beside the takes), 336.9 m/s by Cramer (1993), so the fit lies 0.31 % low, as much as 1.7 °C or 1.5 cm at 5 m;
+  one reading against one c for four days, and a distance error of 1 % moves c by ca. 6 °C; the chips' sensors only
+  bound it (VIM3 SoC 28.8 °C at idle). Hardware readable on Linux without vendor software: a Sensirion SHT4x or Bosch
   BME280 breakout on an I2C bus of the VIM3's 40-pin header (mainline drivers `sht4x` and `bmp280`, the BME280
   with pressure; bus and device tree overlay to check), at mic height away from the amplifiers; a 94 dB / 1 kHz
   acoustic calibrator (class 1 or 2) that fits the Behringer ECM8000 (tip diameter to measure; an adapter if it

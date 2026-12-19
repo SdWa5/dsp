@@ -34,6 +34,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - TODO.md: room sensors, calibrator and distance meter recorded with every take (proposal).
 - TODO.md: the arrival cross-check gets the Krampustek venue layout.
 - TODO.md: `sync-takes.sh` leaves files on the board (proposal).
+- The hall's air reading (8.6 °C, 52 % RH) against the arrival fit in TODO.md; Event mics reading ⑦ and the
+  runbook's packing list take the thermo-hygrometer.
 - TODO.md: the Tecnare crossover measured as a sum in the stack and kept; the take agreement check rejects sets for narrow
   coherence notches.
 - Hall rig page: M1 and M2 are the Behringer ECM8000, M3 off the axis is Sepp's Superlux ECM999.
