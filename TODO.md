@@ -606,7 +606,10 @@ also postponed. Any additional form proven to need a connection belongs here.
   the wizard shots, `auto-eq`, `bench`, `filter-shapes` and `tools/home-rig/take.sh`. To do: one shared
   `--repeats` (default 3) saving `<name>-r1..-rN`, the agreement check of `take-ways.sh` (within 1 dB where every
   take has γ² ≥ 0.9), a single take only with `--reason`. After the event, it changes the board build.
-  ca. 1 Stunde
+  ca. 1 Stunde. The agreement check takes a band only when its lowest bin reaches γ² 0.9 in every take, so narrow
+  interference notches at a spot far off a box's axis reject a set whose takes agree: `tec-2-stack-hf` at M3
+  (2026-12-19) had no such band, while its three takes differ by at most 0.14 dB up to 12.5 kHz; use the share of
+  bins with γ² ≥ 0.9 per band instead (ca. 15 Minuten, estimate `a7887c6c`).
 - (proposal) **Split `src/Tuning/Tuning.php` (1057 lines since 1.64.0).** The wizard class holds every step
   (gains, align, phase, level, eq, system, verify) beside apply, revert and the session store. Move the steps into
   one class each behind the existing public methods, so the next wizard fixes land in small files. ca. 45 Minuten,
@@ -634,11 +637,15 @@ also postponed. Any additional form proven to need a connection belongs here.
 - (proposal) **Show base parameters that were inherited or set without a measured comparison (review of
   `2026-12-18-hall-tuned`, owner 2026-12-18).** The sub pair, the tops delay, the Flexy and tops cuts, the Flexy
   high-pass and the sub/top split rest on hall takes (Parameter certainty on the Stack tab); these do not: (1) the
-  horn way's −3.2 dB and the 2510 Hz LR24 split of the Tecnares, both from the MARK DCX state, never measured as a
-  sum (the `tec-*-hf`, `-lf` and full takes of 2026-12-17 may already show it; the printed HF horns on
-  Tecnare 3 are the next item); (2) the compressors of OUT3 and OUT4 ("Limit from 11.5 dB"), from the MARK
-  preset, never checked against the MM14K and the drivers. To do: (1) from the existing Tecnare way takes and again
-  with the printed horns, (2) from the amplifier and driver data. ca. 1 Stunde 5 Minuten, estimate `d0ceaeae`.
+  horn way's −3.2 dB and the 2510 Hz LR24 split of the Tecnares, both from the MARK DCX state, measured as a sum
+  in the stack on 2026-12-19 (`tec-1-stack`, `tec-2-stack` with their `-lf` and `-hf` sets, each top alone, mics
+  on P1 to P3): the full set equals low way plus horn way within 0.03 dB; at 2.5 kHz the horn way lies 1 to 3 dB
+  above the low way on the axis, and the ways are 90 to 126° apart at 2 to 3.2 kHz (horn way ca. 0.1 ms late,
+  inferred from the phase), so they add as a power sum, not in phase; the −6 dB notch the floor mic F2 showed on
+  2026-12-17 is not there at the stand mics; (2) the compressors of OUT3 and OUT4 ("Limit from 11.5 dB"), from
+  the MARK preset, never checked against the MM14K and the drivers. To do: (1) a trial of ca. 0.1 ms more delay
+  on both low ways (DCX Out1, Out3) against these sets, with takes, and the printed HF horns on Tecnare 3 as the
+  next item; (2) from the amplifier and driver data. ca. 1 Stunde 5 Minuten, estimate `d0ceaeae`.
 - (proposal) **Tecnare 3: treble deficit and the printed horns (hall, 2026-12-18).** The horn takes `tec-3-horns` and
   `tec-3-final-nohorn` (and the reference `tec-1-final`) also played Tecnare 2, because the show pair links Out5 with
   Out6 (next item). With Top R muted on the DCX (`tec-3-horns-solo`, `tec-3-nohorn-solo`, Tecnare 3 alone on the floor
