@@ -642,10 +642,11 @@ also postponed. Any additional form proven to need a connection belongs here.
   on P1 to P3): the full set equals low way plus horn way within 0.03 dB; at 2.5 kHz the horn way lies 1 to 3 dB
   above the low way on the axis, and the ways are 90 to 126° apart at 2 to 3.2 kHz (horn way ca. 0.1 ms late,
   inferred from the phase), so they add as a power sum, not in phase; the −6 dB notch the floor mic F2 showed on
-  2026-12-17 is not there at the stand mics; (2) the compressors of OUT3 and OUT4 ("Limit from 11.5 dB"), from
-  the MARK preset, never checked against the MM14K and the drivers. To do: (1) a trial of ca. 0.1 ms more delay
-  on both low ways (DCX Out1, Out3) against these sets, with takes, and the printed HF horns on Tecnare 3 as the
-  next item; (2) from the amplifier and driver data. ca. 1 Stunde 5 Minuten, estimate `d0ceaeae`.
+  2026-12-17 is not there at the stand mics. Delaying the low way by 0.05 to 0.15 ms, predicted from these sets
+  (low way shifted plus horn way), gains only 0.5 to 1.6 dB at 2 to 3.2 kHz on the axis, loses 0.5 to 0.9 dB at
+  30° and stays within 0.5 dB over 1.2 to 5 kHz, so the split stays as it is; (2) the compressors of OUT3 and OUT4
+  ("Limit from 11.5 dB"), from the MARK preset, never checked against the MM14K and the drivers. To do: (2) from
+  the amplifier and driver data; the printed HF horns on Tecnare 3 are the next item. ca. 1 Stunde 5 Minuten, estimate `d0ceaeae`.
 - (proposal) **Tecnare 3: treble deficit and the printed horns (hall, 2026-12-18).** The horn takes `tec-3-horns` and
   `tec-3-final-nohorn` (and the reference `tec-1-final`) also played Tecnare 2, because the show pair links Out5 with
   Out6 (next item). With Top R muted on the DCX (`tec-3-horns-solo`, `tec-3-nohorn-solo`, Tecnare 3 alone on the floor
