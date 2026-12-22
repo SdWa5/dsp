@@ -19,7 +19,7 @@
 {% for step in steps %}
 <section class="band step">
   <div class="wrap">
-    <h2>{{ loop.index }}. {{ step.title }}</h2>
+    <h2>{{ step.title }}</h2>
     <p>{{ step.text }}</p>
 {% if step.chart %}
     <figure>

@@ -7,8 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.80.0] - 2026-12-22
+
 ### Added
 
+- `sdwa5-dsp:number-docs` writes a number into every section, panel and figure of the docs pages ("2", "2.1",
+  "2.1.3", "Fig. 4"), so a text can refer to it; `--check` and a test name the pages with stale numbers.
+- `tools/render-docs.sh` writes every generated docs page again, then the numbers.
 - Krampustek sessions: the phase of the applied filters with the delays kept, over the full range and zoomed to 20 to
   500 Hz.
 - Krampustek sessions: charts draw a speaker group faint where its filters roll it off, more than 6 dB below its
@@ -24,6 +29,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `docs/krampustek-sessions.html`.
 - `docs/wiring.html`: the routing drawing shows the centre path, DCX Out5 and Out6 from the input sum through
   the GISEN M60D to Tecnare 3, muted.
+- Hall sessions, Home sessions and Overview: the section numbers come from `sdwa5-dsp:number-docs` instead of the
+  templates; the Parameter checks panels lose their own numbers.
+- `composer.lock`: content hash refreshed with the version.
 
 ## [1.79.0] - 2026-12-22
 

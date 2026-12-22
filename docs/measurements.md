@@ -999,8 +999,7 @@ position, such as `geometry-p2.json` for `p2-*`. Arrivals subtracts that predict
 Regenerate both pages after changing the fixtures or Markdown:
 
 ```bash
-ddev exec bin/console sdwa5-dsp:session-report tests/fixtures/home-bose tests/fixtures/home-bose-b tests/fixtures/home-laptop-speakers tests/fixtures/home-bose-c tests/fixtures/home-matrix tests/fixtures/home-crossover --out=docs/home-sessions.html
-ddev exec bin/console sdwa5-dsp:render-docs
+tools/render-docs.sh
 ```
 
 The onsets of a2-full-1 to 5 and c1-xo-1 to 2 were added to the fixtures afterwards, from the recordings

@@ -19,7 +19,7 @@
 </section>
 <section class="band" id="repeatability">
   <div class="wrap">
-    <h2>1. A2 repeatability</h2>
+    <h2><span class="num">1</span> A2 repeatability</h2>
         <p class="result">From 1 to 8 kHz the 5 takes stay within 0.20 dB of each other in every third-octave band (Out1 0.20, Out2 0.18 dB), and Out2 − Out1 within 0.17 samples: pass, limits 0.5 dB and 0.5 samples.</p>
             <figure>
             <ul class="legend">
@@ -84,7 +84,7 @@
 
 
 </g><line x1="500.0" y1="305.0" x2="69.0" y2="385.0" stroke="#7a7a7a" stroke-width="1" stroke-dasharray="4 4"/><line x1="729.1" y1="305.0" x2="830.0" y2="385.0" stroke="#7a7a7a" stroke-width="1" stroke-dasharray="4 4"/></svg>
-            <figcaption>The line is the mean of the takes, the band their scatter (±1 SD band): a thin band means the takes repeat. Faded parts lie outside 1 to 8 kHz and are no evidence.</figcaption>
+            <figcaption><span class="num">Fig. 1</span> The line is the mean of the takes, the band their scatter (±1 SD band): a thin band means the takes repeat. Faded parts lie outside 1 to 8 kHz and are no evidence.</figcaption>
     </figure>
             <details class="method"><summary>Method</summary>
       <p>1/12-octave smoothed |H| of both ways over the five full takes; band = mean ± s, s the sample standard deviation (n − 1). The headset mic is deaf below ca. 200 Hz. Zoom chart below: the evaluated range, linked by dashed zoom lines. Pass: in every third-octave band from 1 to 8 kHz the min–max range of the takes is at most 0.5 dB, and the delay of Out2 − Out1 at most 0.5 samples.</p>
@@ -93,7 +93,7 @@
 </section>
 <section class="band" id="cut">
   <div class="wrap">
-    <h2>2. A3 planted cut</h2>
+    <h2><span class="num">2</span> A3 planted cut</h2>
         <p class="result">The measured change stays within 0.22 dB of the prediction in every third-octave band from 1 to 8 kHz (worst at 1.6 kHz): pass, limit 1 dB.</p>
             <figure>
             <ul class="legend">
@@ -158,7 +158,7 @@
 <rect x="413.80095041156" y="273.09090909091" width="20" height="22" fill="none" fill-opacity="1" stroke="none" stroke-width="0" rx="0" ry="0"/>
 
 </g><line x1="500.0" y1="305.0" x2="61.0" y2="385.0" stroke="#7a7a7a" stroke-width="1" stroke-dasharray="4 4"/><line x1="729.1" y1="305.0" x2="830.0" y2="385.0" stroke="#7a7a7a" stroke-width="1" stroke-dasharray="4 4"/></svg>
-            <figcaption>Blue is the measured change, black the predicted one; a pass keeps the measured line inside the grey acceptance band. Faded parts lie outside 1 to 8 kHz.</figcaption>
+            <figcaption><span class="num">Fig. 2</span> Blue is the measured change, black the predicted one; a pass keeps the measured line inside the grey acceptance band. Faded parts lie outside 1 to 8 kHz.</figcaption>
     </figure>
             <details class="method"><summary>Method</summary>
       <p>Change of Out1 between take a2-full-1 and take a3-cut, which adds a −6 dB PEQ at 2520 Hz: measured, 1/12-octave smoothed, against what Chain::output predicts. The blue band around the measured line is the ± √2 · s band, with s the sample standard deviation of the five full takes of A2, because the change is the difference of two takes; the grey band is the acceptance band, the prediction ± 1 dB. Zoom chart below: the evaluated range 1 to 8 kHz. Pass: every third-octave band from 1 to 8 kHz inside the acceptance band.</p>
@@ -167,7 +167,7 @@
 </section>
 <section class="band" id="arrivals">
   <div class="wrap">
-    <h2>3. Arrivals</h2>
+    <h2><span class="num">3</span> Arrivals</h2>
         <p class="result">First sound, mean ± s from the tape-measure prediction: a2-full −2.0 ± 0.0 samples (5 takes), c1-xo −19.0 ± 1.7 (3 takes), p1-align +6.5 ± 0.4 (5 takes), p2-align −4.2 ± 1.1 (5 takes), d1-full −0.4 ± 0.0 (3 takes). Loudest moment: a2-full −344.1 ± 0.1 samples (5 takes), c1-xo −632.6 ± 37.5 (3 takes), p1-align +28.6 ± 0.3 (5 takes), p2-align +220.7 ± 134.6 (5 takes), d1-full −0.7 ± 0.0 (3 takes).</p>
             <figure>
             <ul class="legend">
@@ -245,7 +245,7 @@
 <rect x="599.33333333333" y="373.09090909091" width="20" height="22" fill="none" fill-opacity="1" stroke="none" stroke-width="0" rx="0" ry="0"/>
 
 </svg>
-            <figcaption>One dot per take; 0 means the sound arrives when the tape measure says. Upper chart: first sound, lower chart: loudest moment.</figcaption>
+            <figcaption><span class="num">Fig. 3</span> One dot per take; 0 means the sound arrives when the tape measure says. Upper chart: first sound, lower chart: loudest moment.</figcaption>
     </figure>
             <details class="method"><summary>Method</summary>
       <p>Each take plays Out1 alone, then Out2 alone, and times when the sound of each box reaches the mic. A dot is how much later Out2 arrived than Out1, minus what the tape measure predicts for the take&#039;s mic position (Out2 is farther from the mic, +21 samples; p1-* takes −8 samples; p2-* takes +6 samples; d1-* takes +1 samples). The time is read two ways, one chart each: the first sound of the box (upper chart, what align uses since 1.6.0) and its loudest moment (lower chart), which for Out1 is a wall reflection ca. 7 ms after its direct sound. 48 samples are 1 ms. One row per take group; the dots of a row are nudged up or down only so they do not hide each other, and the bar under them spans their mean ± s, s the sample standard deviation, its end ticks meeting when s is 0. Crossover takes (c1-xo) add the delay of the 2520 Hz filters. p1-align-* stood at R1 and p2-align-* at R2 of session B run 2 (Home rig); a2-full, a3-cut and c1-xo are session A.</p>
@@ -256,7 +256,7 @@
 </section>
 <section class="band" id="two-way">
   <div class="wrap">
-    <h2>4. Fake 2-way</h2>
+    <h2><span class="num">4</span> Fake 2-way</h2>
         <p class="result">Each way −6.0 dB at 2520 Hz. The sum stays within ±0.01 dB of 0 dB from 20 Hz to 20 kHz. Measured c1-xo minus a2-full at 2520 Hz: Out1 −5.9 dB, Out2 −5.9 dB, sum +0.1 dB (theory −6.0, −6.0, 0.0).</p>
             <figure>
             <ul class="legend">
@@ -341,7 +341,7 @@
 <rect x="418.24515378829" y="273.09090909091" width="20" height="22" fill="none" fill-opacity="1" stroke="none" stroke-width="0" rx="0" ry="0"/>
 
 </g><line x1="500.0" y1="305.0" x2="69.0" y2="385.0" stroke="#7a7a7a" stroke-width="1" stroke-dasharray="4 4"/><line x1="729.1" y1="305.0" x2="830.0" y2="385.0" stroke="#7a7a7a" stroke-width="1" stroke-dasharray="4 4"/></svg>
-            <figcaption>The filters used in the align tests: Out1 low-pass and Out2 high-pass. The ways overlap near 2520 Hz, where their relative delay and polarity determine how they sum. The thick lines are the filters as measured, the thin ones theory. Zoom chart below: the evaluated range.</figcaption>
+            <figcaption><span class="num">Fig. 4</span> The filters used in the align tests: Out1 low-pass and Out2 high-pass. The ways overlap near 2520 Hz, where their relative delay and polarity determine how they sum. The thick lines are the filters as measured, the thin ones theory. Zoom chart below: the evaluated range.</figcaption>
     </figure>
             <details class="method"><summary>Method</summary>
       <p>LK-24 at frequency index 210, computed with App\Filter\Crossover at 48 kHz. The sum adds the complex responses before converting to dB. Measured filter = mean crossover take (c1-xo) minus mean full-range take (a2-full), same rig, 1/12 octave; band ± √(s_xo² + s_full²), the scatter of one take pair. The measured sum is the c1-xo shot with both outputs minus the complex mean of the a2-full Out1 and Out2 shots (one full-range box); combining separate shots holds because their timing repeats within 0.5 samples (A2). The headset mic is deaf below ca. 200 Hz.</p>
@@ -350,7 +350,7 @@
 </section>
 <section class="band" id="align">
   <div class="wrap">
-    <h2>5. Align per take</h2>
+    <h2><span class="num">5</span> Align per take</h2>
         <p class="result">c1-xo (3 takes): a further take lands within ± 89.9 samples of the mean +13.1 (95 %). p1-align (5 takes): a further take lands within ± 0.6 samples of the mean +0.6 (95 %). p2-align (5 takes): a further take lands within ± 0.5 samples of the mean −2.1 (95 %). R1 → R2 moved the mean by −2.7 samples (A7).</p>
             <figure>
             <ul class="legend">
@@ -384,7 +384,7 @@
 <circle cx="105.96153846154" cy="201.7024" r="3" fill="#2a78b8" stroke="none" stroke-width="0"><title>-7.77</title></circle><circle cx="163.88461538462" cy="166.12" r="3" fill="#2a78b8" stroke="none" stroke-width="0"><title>24</title></circle><circle cx="221.80769230769" cy="167.0944" r="3" fill="#2a78b8" stroke="none" stroke-width="0"><title>23.13</title></circle><circle cx="279.73076923077" cy="192.5632" r="3" fill="#2a78b8" stroke="none" stroke-width="0"><title>0.39</title></circle><circle cx="337.65384615385" cy="192.5184" r="3" fill="#2a78b8" stroke="none" stroke-width="0"><title>0.43</title></circle><circle cx="395.57692307692" cy="192.1936" r="3" fill="#2a78b8" stroke="none" stroke-width="0"><title>0.72</title></circle><circle cx="453.5" cy="192.44" r="3" fill="#2a78b8" stroke="none" stroke-width="0"><title>0.5</title></circle><circle cx="511.42307692308" cy="192.0928" r="3" fill="#2a78b8" stroke="none" stroke-width="0"><title>0.81</title></circle><circle cx="569.34615384615" cy="195.296" r="3" fill="#2a78b8" stroke="none" stroke-width="0"><title>-2.05</title></circle><circle cx="627.26923076923" cy="195.24" r="3" fill="#2a78b8" stroke="none" stroke-width="0"><title>-2</title></circle><circle cx="685.19230769231" cy="195.6096" r="3" fill="#2a78b8" stroke="none" stroke-width="0"><title>-2.33</title></circle><circle cx="743.11538461538" cy="195.5984" r="3" fill="#2a78b8" stroke="none" stroke-width="0"><title>-2.32</title></circle><circle cx="801.03846153846" cy="195.24" r="3" fill="#2a78b8" stroke="none" stroke-width="0"><title>-2</title></circle>
 
 </svg>
-            <figcaption>One dot per take: the shift align would give Out2. A mic that can judge alignment puts the dots of a group close together, inside their band.</figcaption>
+            <figcaption><span class="num">Fig. 5</span> One dot per take: the shift align would give Out2. A mic that can judge alignment puts the dots of a group close together, inside their band.</figcaption>
     </figure>
             <details class="method"><summary>Method</summary>
       <p>What align would do for each crossover take with nothing planted: shift Out2 by S samples (y) so both ways add up best at the crossover, keeping or also inverting its polarity. Inverting and shifting half a period (ca. 10 samples at 2.5 kHz) sound nearly the same, so two dots that far apart in different colours are one answer the mic cannot tell apart. A group of three or more runs gets a band where a further run of the same group lands with 95 % probability; session B&#039;s mode Q needs it at most ±3 samples wide at R1. p1-align-* stood at R1 and p2-align-* at R2 of session B run 2 (Home rig); a2-full, a3-cut and c1-xo are session A.</p>
@@ -393,13 +393,13 @@
 </section>
 <section class="band" id="verify">
   <div class="wrap">
-    <h2>6. Verify per case</h2>
+    <h2><span class="num">6</span> Verify per case</h2>
         <p class="result">A4 pass, worst 0.91 dB at 4 kHz (limit 1.0 dB). A5 fail, worst 1.34 dB at 1.6 kHz (limit 1.0 dB). A4+A5 pass, worst 0.85 dB at 2 kHz (limit 1.0 dB).</p>
             <figure>
             <ul class="legend">
         <li><span class="sw line" style="--c:#2a78b8"></span>Measured sum</li><li><span class="sw line" style="--c:#7a7a7a"></span>Predicted sum</li><li><span class="sw range" style="--c:#7a7a7a"></span>acceptance band: prediction ± 1 dB after the band level offset</li><li><span class="sw dot" style="--c:#2a78b8"></span>measured third-octave band level, as judged</li><li><span class="sw faded" style="--c:#7a7a7a"></span>outside the evaluated range</li><li><span class="sw dash" style="--c:#7a7a7a"></span>evaluated range</li>      </ul>
 
-            <h3>A4 · Out2 inverted</h3>
+            <h3><span class="num">6.1</span> A4 · Out2 inverted</h3>
       <svg xmlns="http://www.w3.org/2000/svg" width="860" height="440" viewBox="0 0 860 440">
 
     <text x="59" y="170" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-70</text><text x="59" y="135" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-60</text><text x="59" y="100" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-50</text><text x="59" y="65" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-40</text><text x="59" y="30" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-30</text><text x="20" y="70" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="middle" transform="rotate(270, 20, 70)">dB</text>
@@ -454,7 +454,7 @@
 <circle cx="75.430929936082" cy="102.11199338862" r="3" fill="#2a78b8" stroke="none" stroke-width="0"><title>-38.261999291637</title></circle><circle cx="201.84373255239" cy="107.16627169863" r="3" fill="#2a78b8" stroke="none" stroke-width="0"><title>-38.803529110567</title></circle><circle cx="328.25110667663" cy="144.01903371583" r="3" fill="#2a78b8" stroke="none" stroke-width="0"><title>-42.752039326696</title></circle><circle cx="454.64306794926" cy="76.638766986951" r="3" fill="#2a78b8" stroke="none" stroke-width="0"><title>-35.532725034316</title></circle><circle cx="581.04334471953" cy="55.618609910749" r="3" fill="#2a78b8" stroke="none" stroke-width="0"><title>-33.28056534758</title></circle><circle cx="707.44273221" cy="76.935656801629" r="3" fill="#2a78b8" stroke="none" stroke-width="0"><title>-35.564534657317</title></circle>
 
 </g><line x1="524.0" y1="165.0" x2="69.0" y2="245.0" stroke="#7a7a7a" stroke-width="1" stroke-dasharray="4 4"/><line x1="676.8" y1="165.0" x2="830.0" y2="245.0" stroke="#7a7a7a" stroke-width="1" stroke-dasharray="4 4"/></svg>
-            <h3>A5 · Out2 12 samples late</h3>
+            <h3><span class="num">6.2</span> A5 · Out2 12 samples late</h3>
       <svg xmlns="http://www.w3.org/2000/svg" width="860" height="440" viewBox="0 0 860 440">
 
     <text x="59" y="170" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-80</text><text x="59" y="142" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-70</text><text x="59" y="114" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-60</text><text x="59" y="86" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-50</text><text x="59" y="58" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-40</text><text x="59" y="30" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-30</text><text x="20" y="70" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="middle" transform="rotate(270, 20, 70)">dB</text>
@@ -509,7 +509,7 @@
 <circle cx="75.989836304234" cy="98.138279237827" r="3" fill="#2a78b8" stroke="none" stroke-width="0"><title>-37.836244204053</title></circle><circle cx="202.40263892054" cy="102.61457428341" r="3" fill="#2a78b8" stroke="none" stroke-width="0"><title>-38.315847244651</title></circle><circle cx="328.81001304478" cy="144.15097122375" r="3" fill="#2a78b8" stroke="none" stroke-width="0"><title>-42.766175488259</title></circle><circle cx="455.20197431741" cy="78.187836156925" r="3" fill="#2a78b8" stroke="none" stroke-width="0"><title>-35.698696731099</title></circle><circle cx="581.60225108768" cy="59.032499279783" r="3" fill="#2a78b8" stroke="none" stroke-width="0"><title>-33.646339208548</title></circle><circle cx="708.00163857815" cy="74.803381868224" r="3" fill="#2a78b8" stroke="none" stroke-width="0"><title>-35.336076628738</title></circle>
 
 </g><line x1="523.9" y1="165.0" x2="69.0" y2="245.0" stroke="#7a7a7a" stroke-width="1" stroke-dasharray="4 4"/><line x1="676.7" y1="165.0" x2="830.0" y2="245.0" stroke="#7a7a7a" stroke-width="1" stroke-dasharray="4 4"/></svg>
-            <h3>A4+A5 · Out2 inverted and 12 samples late</h3>
+            <h3><span class="num">6.3</span> A4+A5 · Out2 inverted and 12 samples late</h3>
       <svg xmlns="http://www.w3.org/2000/svg" width="860" height="440" viewBox="0 0 860 440">
 
     <text x="59" y="170" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-70</text><text x="59" y="135" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-60</text><text x="59" y="100" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-50</text><text x="59" y="65" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-40</text><text x="59" y="30" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-30</text><text x="20" y="70" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="middle" transform="rotate(270, 20, 70)">dB</text>
@@ -564,7 +564,7 @@
 <circle cx="73.976836630444" cy="102.58742357916" r="3" fill="#2a78b8" stroke="none" stroke-width="0"><title>-38.312938240624</title></circle><circle cx="200.38963924675" cy="107.27252016384" r="3" fill="#2a78b8" stroke="none" stroke-width="0"><title>-38.814912874697</title></circle><circle cx="326.79701337099" cy="151.4383700129" r="3" fill="#2a78b8" stroke="none" stroke-width="0"><title>-43.546968215668</title></circle><circle cx="453.18897464362" cy="77.253043760857" r="3" fill="#2a78b8" stroke="none" stroke-width="0"><title>-35.598540402949</title></circle><circle cx="579.58925141389" cy="57.618053875048" r="3" fill="#2a78b8" stroke="none" stroke-width="0"><title>-33.494791486612</title></circle><circle cx="705.98863890436" cy="78.484704868136" r="3" fill="#2a78b8" stroke="none" stroke-width="0"><title>-35.730504093015</title></circle>
 
 </g><line x1="524.3" y1="165.0" x2="69.0" y2="245.0" stroke="#7a7a7a" stroke-width="1" stroke-dasharray="4 4"/><line x1="677.1" y1="165.0" x2="830.0" y2="245.0" stroke="#7a7a7a" stroke-width="1" stroke-dasharray="4 4"/></svg>
-            <figcaption>Each chart compares the measured sum after applying the correction with the predicted sum. Dots are the third-octave band levels the verdict judges; a dot outside the band fails. The curve may leave the band between bands. Faded curves lie outside the evaluated range. Zoom chart below: the evaluated range.</figcaption>
+            <figcaption><span class="num">Fig. 6</span> Each chart compares the measured sum after applying the correction with the predicted sum. Dots are the third-octave band levels the verdict judges; a dot outside the band fails. The curve may leave the band between bands. Faded curves lie outside the evaluated range. Zoom chart below: the evaluated range.</figcaption>
     </figure>
             <details class="method"><summary>Method</summary>
       <p>The prediction is made from the full FFT bins of both solo shots with the proposed delay and polarity applied. The verdict compares third-octave bands after removing the mean level difference; the acceptance band is the prediction ± 1 dB shifted by that difference.</p>
@@ -573,7 +573,7 @@
 </section>
 <section class="band" id="mic-channels">
   <div class="wrap">
-    <h2>7. Mic channels</h2>
+    <h2><span class="num">7</span> Mic channels</h2>
         <p class="result">γ² from 1 to 4 kHz: headset 0.996 to 0.999, notebook built-in mic 0.18 to 0.78.</p>
             <figure>
             <ul class="legend">
@@ -635,7 +635,7 @@
 
 
 </g><line x1="500.0" y1="305.0" x2="69.0" y2="385.0" stroke="#7a7a7a" stroke-width="1" stroke-dasharray="4 4"/><line x1="652.7" y1="305.0" x2="830.0" y2="385.0" stroke="#7a7a7a" stroke-width="1" stroke-dasharray="4 4"/></svg>
-            <figcaption>Near 1 means both channels carry one capsule; falling with frequency means two capsules a few cm apart.</figcaption>
+            <figcaption><span class="num">Fig. 7</span> Near 1 means both channels carry one capsule; falling with frequency means two capsules a few cm apart.</figcaption>
     </figure>
             <details class="method"><summary>Method</summary>
       <p>Coherence γ² between the two capture channels at 1/12 octave, the band is the random error band of γ² after Bendat &amp; Piersol, γ² ± γ² · √2 (1 − γ²) / (|γ| √n_d) for n_d averaged segments: the headset as used in the takes (a2-full-2) and the built-in mic of the notebook, which recorded speaker-test -t pink (pink noise, not periodic). The gate reads the gate range 1 to 4 kHz; faded outside. Zoom chart below: the gate range.</p>
@@ -644,13 +644,13 @@
 </section>
 <section class="band" id="notebook-speakers">
   <div class="wrap">
-    <h2>8. Notebook speakers</h2>
+    <h2><span class="num">8</span> Notebook speakers</h2>
         <p class="result">Headset mic: Out1 coherent from 1kHz to 5kHz, Out2 from 800Hz to 2kHz, both together from 800Hz to 5kHz.</p>
             <figure>
             <ul class="legend">
         <li><span class="sw line" style="--c:#2a78b8"></span>Out1 (left), mean in dB of the takes</li><li><span class="sw range" style="--c:#2a78b8"></span>Out1 ±1 SD band of the takes</li><li><span class="sw line" style="--c:#d9822b"></span>Out2 (right), mean in dB of the takes</li><li><span class="sw range" style="--c:#d9822b"></span>Out2 ±1 SD band of the takes</li><li><span class="sw faded" style="--c:#2a78b840"></span>band outside the evaluated range</li><li><span class="sw dash" style="--c:#7a7a7a"></span>evaluated range 1 to 8 kHz</li>      </ul>
 
-            <h3>Headset mic</h3>
+            <h3><span class="num">8.1</span> Headset mic</h3>
       <svg xmlns="http://www.w3.org/2000/svg" width="860" height="720" viewBox="0 0 860 720">
 
     <text x="59" y="310" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-70</text><text x="59" y="263.33333333333" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-60</text><text x="59" y="216.66666666667" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-50</text><text x="59" y="170" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-40</text><text x="59" y="123.33333333333" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-30</text><text x="59" y="76.666666666667" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-20</text><text x="59" y="30" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-10</text><text x="20" y="140" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="middle" transform="rotate(270, 20, 140)">dB</text>
@@ -711,7 +711,7 @@
 
 
 </g><line x1="500.0" y1="305.0" x2="69.0" y2="385.0" stroke="#7a7a7a" stroke-width="1" stroke-dasharray="4 4"/><line x1="729.1" y1="305.0" x2="830.0" y2="385.0" stroke="#7a7a7a" stroke-width="1" stroke-dasharray="4 4"/></svg>
-            <h3>Built-in mic</h3>
+            <h3><span class="num">8.2</span> Built-in mic</h3>
       <svg xmlns="http://www.w3.org/2000/svg" width="860" height="720" viewBox="0 0 860 720">
 
     <text x="59" y="310" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-60</text><text x="59" y="254" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-40</text><text x="59" y="198" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-20</text><text x="59" y="142" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">0</text><text x="59" y="86" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">20</text><text x="59" y="30" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">40</text><text x="20" y="140" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="middle" transform="rotate(270, 20, 140)">dB</text>
@@ -772,7 +772,7 @@
 
 
 </g><line x1="500.0" y1="305.0" x2="69.0" y2="385.0" stroke="#7a7a7a" stroke-width="1" stroke-dasharray="4 4"/><line x1="729.1" y1="305.0" x2="830.0" y2="385.0" stroke="#7a7a7a" stroke-width="1" stroke-dasharray="4 4"/></svg>
-            <figcaption>Both mics hear the small drivers only from about 1 kHz up; below that the lines are the room floor. A thin band means the takes repeat.</figcaption>
+            <figcaption><span class="num">Fig. 8</span> Both mics hear the small drivers only from about 1 kHz up; below that the lines are the room floor. A thin band means the takes repeat.</figcaption>
     </figure>
             <details class="method"><summary>Method</summary>
       <p>1/12-octave smoothed |H| of the left (Out1) and right (Out2) built-in speaker, periodic pink noise at Master 0 dB, the Bose amplifier chain muted. Line = mean of three takes, band = mean ± s, s the sample standard deviation (n − 1). Headset mic 83 cm high, 66 and 67 cm from the Bose woofers; built-in mic ch 1. Zoom chart below each panel: 1 to 8 kHz.</p>
@@ -781,13 +781,13 @@
 </section>
 <section class="band" id="speaker-mic-matrix">
   <div class="wrap">
-    <h2>9. Speaker and mic matrix</h2>
+    <h2><span class="num">9</span> Speaker and mic matrix</h2>
         <p class="result">All speakers over the Bose alone at 1 to 4 kHz: headset mic +7.7 dB, built-in mic +21.2 dB.</p>
             <figure>
             <ul class="legend">
         <li><span class="sw line" style="--c:#2a78b8"></span>Bose 301 pair</li><li><span class="sw line" style="--c:#d9822b"></span>Notebook speakers</li><li><span class="sw line" style="--c:#7a7a7a"></span>All four together</li>      </ul>
 
-            <h3>Headset mic</h3>
+            <h3><span class="num">9.1</span> Headset mic</h3>
       <svg xmlns="http://www.w3.org/2000/svg" width="860" height="720" viewBox="0 0 860 720">
 
     <text x="59" y="310" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-80</text><text x="59" y="240" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-60</text><text x="59" y="170" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-40</text><text x="59" y="100" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-20</text><text x="59" y="30" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">0</text><text x="20" y="140" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="middle" transform="rotate(270, 20, 140)">dB</text>
@@ -858,7 +858,7 @@
 
 
 </g><line x1="500.0" y1="305.0" x2="69.0" y2="385.0" stroke="#7a7a7a" stroke-width="1" stroke-dasharray="4 4"/><line x1="729.1" y1="305.0" x2="830.0" y2="385.0" stroke="#7a7a7a" stroke-width="1" stroke-dasharray="4 4"/></svg>
-            <h3>Built-in mic</h3>
+            <h3><span class="num">9.2</span> Built-in mic</h3>
       <svg xmlns="http://www.w3.org/2000/svg" width="860" height="720" viewBox="0 0 860 720">
 
     <text x="59" y="310" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-60</text><text x="59" y="254" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-40</text><text x="59" y="198" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-20</text><text x="59" y="142" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">0</text><text x="59" y="86" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">20</text><text x="59" y="30" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">40</text><text x="20" y="140" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="middle" transform="rotate(270, 20, 140)">dB</text>
@@ -929,7 +929,7 @@
 
 
 </g><line x1="500.0" y1="305.0" x2="69.0" y2="385.0" stroke="#7a7a7a" stroke-width="1" stroke-dasharray="4 4"/><line x1="729.1" y1="305.0" x2="830.0" y2="385.0" stroke="#7a7a7a" stroke-width="1" stroke-dasharray="4 4"/></svg>
-            <figcaption>Per mic, the Bose alone, the notebook speakers alone and all four together, both channels playing. Compare levels within one panel only: the two mics run at different gains.</figcaption>
+            <figcaption><span class="num">Fig. 9</span> Per mic, the Bose alone, the notebook speakers alone and all four together, both channels playing. Compare levels within one panel only: the two mics run at different gains.</figcaption>
     </figure>
             <details class="method"><summary>Method</summary>
       <p>1/12-octave smoothed |H| of the Out1+Out2 shot at Master 0 dB, mean over the takes of a set with a ±1 SD band, zoom on 1 to 8 kHz below. Headset mic 83 cm high, 66 and 67 cm from the Bose woofers; built-in mic ch 1. Bose: bose-headset-1 to 3 and bose-internal-1 to 3; notebook: notebook-headset-1 to 3 and notebook-internal-1 to 3; all: all-headset-1 to 3 and all-internal-1 to 3.</p>
@@ -938,7 +938,7 @@
 </section>
 <section class="band" id="speaker-comparison">
   <div class="wrap">
-    <h2>10. Speaker comparison</h2>
+    <h2><span class="num">10</span> Speaker comparison</h2>
                 <p class="note">No cmp-* takes in these directories.</p>
         <details class="method"><summary>Method</summary>
       <p>Takes cmp-&lt;mic&gt;-&lt;n&gt; or cmp-&lt;mic&gt;-&lt;signal&gt;-&lt;n&gt;, one shot per speaker, record with tune take out1 out2 … --save=cmp-headset-1. Per condition (mic, or mic and signal) the 1/12-octave |H| of each speaker is averaged over its takes; the reference is the mean of all speakers in that condition, so the mic&#039;s own response cancels out. A speaker-spec.txt (&quot;frequency dB&quot; lines, such as a datasheet curve) replaces that mean, level-aligned per condition; it keeps the mic&#039;s own shape, so it is only true with a flat or calibrated mic. A speaker&#039;s score is the RMS from 1000 to 8000 Hz of its deviation, averaged over conditions; a ranking needs 2 speakers and 2 conditions.</p>
@@ -947,13 +947,13 @@
 </section>
 <section class="band" id="crossover">
   <div class="wrap">
-    <h2>11. Crossover and alignment</h2>
+    <h2><span class="num">11</span> Crossover and alignment</h2>
         <p class="result">Sum at 1 to 4 kHz against the crossover alone: polarity flip −1.8 dB, fixed +0.2 dB; delay −0.2 dB, fixed +0.0 dB.</p>
             <figure>
             <ul class="legend">
         <li><span class="sw line" style="--c:#7a7a7a"></span>Crossover sum (polarity, delay: reference)</li><li><span class="sw line" style="--c:#2a78b8"></span>Low alone (Out1) / fixed</li><li><span class="sw line" style="--c:#d9822b"></span>High alone (Out2) / planted error</li>      </ul>
 
-            <h3>Crossover</h3>
+            <h3><span class="num">11.1</span> Crossover</h3>
       <svg xmlns="http://www.w3.org/2000/svg" width="860" height="720" viewBox="0 0 860 720">
 
     <text x="59" y="310" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-80</text><text x="59" y="263.33333333333" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-70</text><text x="59" y="216.66666666667" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-60</text><text x="59" y="170" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-50</text><text x="59" y="123.33333333333" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-40</text><text x="59" y="76.666666666667" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-30</text><text x="59" y="30" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-20</text><text x="20" y="140" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="middle" transform="rotate(270, 20, 140)">dB</text>
@@ -1024,7 +1024,7 @@
 
 
 </g><line x1="500.0" y1="305.0" x2="69.0" y2="385.0" stroke="#7a7a7a" stroke-width="1" stroke-dasharray="4 4"/><line x1="729.1" y1="305.0" x2="830.0" y2="385.0" stroke="#7a7a7a" stroke-width="1" stroke-dasharray="4 4"/></svg>
-            <h3>Polarity</h3>
+            <h3><span class="num">11.2</span> Polarity</h3>
       <svg xmlns="http://www.w3.org/2000/svg" width="860" height="720" viewBox="0 0 860 720">
 
     <text x="59" y="310" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-80</text><text x="59" y="263.33333333333" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-70</text><text x="59" y="216.66666666667" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-60</text><text x="59" y="170" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-50</text><text x="59" y="123.33333333333" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-40</text><text x="59" y="76.666666666667" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-30</text><text x="59" y="30" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-20</text><text x="20" y="140" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="middle" transform="rotate(270, 20, 140)">dB</text>
@@ -1095,7 +1095,7 @@
 
 
 </g><line x1="500.0" y1="305.0" x2="69.0" y2="385.0" stroke="#7a7a7a" stroke-width="1" stroke-dasharray="4 4"/><line x1="729.1" y1="305.0" x2="830.0" y2="385.0" stroke="#7a7a7a" stroke-width="1" stroke-dasharray="4 4"/></svg>
-            <h3>Delay</h3>
+            <h3><span class="num">11.3</span> Delay</h3>
       <svg xmlns="http://www.w3.org/2000/svg" width="860" height="720" viewBox="0 0 860 720">
 
     <text x="59" y="310" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-80</text><text x="59" y="263.33333333333" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-70</text><text x="59" y="216.66666666667" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-60</text><text x="59" y="170" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-50</text><text x="59" y="123.33333333333" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-40</text><text x="59" y="76.666666666667" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-30</text><text x="59" y="30" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-20</text><text x="20" y="140" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="middle" transform="rotate(270, 20, 140)">dB</text>
@@ -1166,7 +1166,7 @@
 
 
 </g><line x1="500.0" y1="305.0" x2="69.0" y2="385.0" stroke="#7a7a7a" stroke-width="1" stroke-dasharray="4 4"/><line x1="729.1" y1="305.0" x2="830.0" y2="385.0" stroke="#7a7a7a" stroke-width="1" stroke-dasharray="4 4"/></svg>
-            <figcaption>The crossover panel shows low falling and high rising through 2 kHz. In the polarity and delay panels the fixed sum should lie on the crossover sum, the planted error below it.</figcaption>
+            <figcaption><span class="num">Fig. 10</span> The crossover panel shows low falling and high rising through 2 kHz. In the polarity and delay panels the fixed sum should lie on the crossover sum, the planted error below it.</figcaption>
     </figure>
             <details class="method"><summary>Method</summary>
       <p>Bose pair at the headset mic, Master 0 dB. LK −24 at 2 kHz: lpf on Out1 (left box), hpf on Out2 (right box), written with tune set; the boxes stand 1 m apart, so this tests the filters and the steps, not one two-way speaker. Polarity: Out2 inverted, then tune phase and apply. Delay: Out2 48 samples (1.0 ms) late, then tune align --runs=3 and apply. 1/12-octave smoothed |H|, mean over 3 takes with a ±1 SD band, zoom on 1 to 8 kHz below. Takes xo, xo-flip, xo-fixed-flip, xo-delay, xo-fixed-delay, 1 to 3 each.</p>
@@ -1175,12 +1175,12 @@
 </section>
 <section class="band" id="noise">
   <div class="wrap">
-    <h2>12. Signal to noise</h2>
+    <h2><span class="num">12</span> Signal to noise</h2>
             <figure>
             <ul class="legend">
         <li><span class="sw line" style="--c:#2a78b8"></span>Out1, mean SNR in dB of the takes</li><li><span class="sw range" style="--c:#2a78b8"></span>Out1 ±1 SD band of the takes</li><li><span class="sw line" style="--c:#d9822b"></span>Out2, mean SNR in dB of the takes</li><li><span class="sw range" style="--c:#d9822b"></span>Out2 ±1 SD band of the takes</li><li><span class="sw faded" style="--c:#2a78b840"></span>outside the evaluated range</li><li><span class="sw dash" style="--c:#7a7a7a"></span>evaluated range 1 to 8 kHz, warning limit 10 dB</li>      </ul>
 
-            <h3>notebook-headset (3 takes)</h3>
+            <h3><span class="num">12.1</span> notebook-headset (3 takes)</h3>
       <svg xmlns="http://www.w3.org/2000/svg" width="860" height="720" viewBox="0 0 860 720">
 
     <text x="51" y="310" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-5</text><text x="51" y="254" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">0</text><text x="51" y="198" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">5</text><text x="51" y="142" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">10</text><text x="51" y="86" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">15</text><text x="51" y="30" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">20</text><text x="20" y="140" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="middle" transform="rotate(270, 20, 140)">dB</text>
@@ -1245,7 +1245,7 @@
 <rect x="61" y="114.09090909091" width="20" height="22" fill="none" fill-opacity="1" stroke="none" stroke-width="0" rx="0" ry="0"/>
 
 </g><line x1="496.5" y1="305.0" x2="61.0" y2="385.0" stroke="#7a7a7a" stroke-width="1" stroke-dasharray="4 4"/><line x1="728.0" y1="305.0" x2="830.0" y2="385.0" stroke="#7a7a7a" stroke-width="1" stroke-dasharray="4 4"/></svg>
-            <h3>notebook-internal (2 takes)</h3>
+            <h3><span class="num">12.2</span> notebook-internal (2 takes)</h3>
       <svg xmlns="http://www.w3.org/2000/svg" width="860" height="720" viewBox="0 0 860 720">
 
     <text x="51" y="310" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-5</text><text x="51" y="263.33333333333" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">0</text><text x="51" y="216.66666666667" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">5</text><text x="51" y="170" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">10</text><text x="51" y="123.33333333333" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">15</text><text x="51" y="76.666666666667" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">20</text><text x="51" y="30" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">25</text><text x="20" y="140" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="middle" transform="rotate(270, 20, 140)">dB</text>
@@ -1310,7 +1310,7 @@
 <rect x="61" y="212.09090909091" width="20" height="22" fill="none" fill-opacity="1" stroke="none" stroke-width="0" rx="0" ry="0"/>
 
 </g><line x1="496.5" y1="305.0" x2="61.0" y2="385.0" stroke="#7a7a7a" stroke-width="1" stroke-dasharray="4 4"/><line x1="728.0" y1="305.0" x2="830.0" y2="385.0" stroke="#7a7a7a" stroke-width="1" stroke-dasharray="4 4"/></svg>
-            <h3>all-headset (3 takes)</h3>
+            <h3><span class="num">12.3</span> all-headset (3 takes)</h3>
       <svg xmlns="http://www.w3.org/2000/svg" width="860" height="720" viewBox="0 0 860 720">
 
     <text x="51" y="310" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-5</text><text x="51" y="254" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">0</text><text x="51" y="198" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">5</text><text x="51" y="142" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">10</text><text x="51" y="86" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">15</text><text x="51" y="30" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">20</text><text x="20" y="140" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="middle" transform="rotate(270, 20, 140)">dB</text>
@@ -1375,7 +1375,7 @@
 <rect x="61" y="188.75757575758" width="20" height="22" fill="none" fill-opacity="1" stroke="none" stroke-width="0" rx="0" ry="0"/>
 
 </g><line x1="496.5" y1="305.0" x2="61.0" y2="385.0" stroke="#7a7a7a" stroke-width="1" stroke-dasharray="4 4"/><line x1="728.0" y1="305.0" x2="830.0" y2="385.0" stroke="#7a7a7a" stroke-width="1" stroke-dasharray="4 4"/></svg>
-            <h3>all-internal (3 takes)</h3>
+            <h3><span class="num">12.4</span> all-internal (3 takes)</h3>
       <svg xmlns="http://www.w3.org/2000/svg" width="860" height="720" viewBox="0 0 860 720">
 
     <text x="51" y="310" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">0</text><text x="51" y="254" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">5</text><text x="51" y="198" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">10</text><text x="51" y="142" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">15</text><text x="51" y="86" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">20</text><text x="51" y="30" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">25</text><text x="20" y="140" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="middle" transform="rotate(270, 20, 140)">dB</text>
@@ -1440,7 +1440,7 @@
 <rect x="61" y="212.09090909091" width="20" height="22" fill="none" fill-opacity="1" stroke="none" stroke-width="0" rx="0" ry="0"/>
 
 </g><line x1="496.5" y1="305.0" x2="61.0" y2="385.0" stroke="#7a7a7a" stroke-width="1" stroke-dasharray="4 4"/><line x1="728.0" y1="305.0" x2="830.0" y2="385.0" stroke="#7a7a7a" stroke-width="1" stroke-dasharray="4 4"/></svg>
-            <h3>bose-headset (3 takes)</h3>
+            <h3><span class="num">12.5</span> bose-headset (3 takes)</h3>
       <svg xmlns="http://www.w3.org/2000/svg" width="860" height="720" viewBox="0 0 860 720">
 
     <text x="51" y="310" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-5</text><text x="51" y="254" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">0</text><text x="51" y="198" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">5</text><text x="51" y="142" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">10</text><text x="51" y="86" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">15</text><text x="51" y="30" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">20</text><text x="20" y="140" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="middle" transform="rotate(270, 20, 140)">dB</text>
@@ -1505,7 +1505,7 @@
 <rect x="61" y="42.090909090909" width="20" height="22" fill="none" fill-opacity="1" stroke="none" stroke-width="0" rx="0" ry="0"/>
 
 </g><line x1="496.5" y1="305.0" x2="61.0" y2="385.0" stroke="#7a7a7a" stroke-width="1" stroke-dasharray="4 4"/><line x1="728.0" y1="305.0" x2="830.0" y2="385.0" stroke="#7a7a7a" stroke-width="1" stroke-dasharray="4 4"/></svg>
-            <h3>bose-internal (3 takes)</h3>
+            <h3><span class="num">12.6</span> bose-internal (3 takes)</h3>
       <svg xmlns="http://www.w3.org/2000/svg" width="860" height="720" viewBox="0 0 860 720">
 
     <text x="59" y="310" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-50</text><text x="59" y="240" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">0</text><text x="59" y="170" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">50</text><text x="59" y="100" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">100</text><text x="59" y="30" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">150</text><text x="20" y="140" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="middle" transform="rotate(270, 20, 140)">dB</text>
@@ -1570,7 +1570,7 @@
 <rect x="69" y="198.09090909091" width="20" height="22" fill="none" fill-opacity="1" stroke="none" stroke-width="0" rx="0" ry="0"/>
 
 </g><line x1="500.0" y1="305.0" x2="69.0" y2="385.0" stroke="#7a7a7a" stroke-width="1" stroke-dasharray="4 4"/><line x1="729.1" y1="305.0" x2="830.0" y2="385.0" stroke="#7a7a7a" stroke-width="1" stroke-dasharray="4 4"/></svg>
-            <h3>xo (3 takes)</h3>
+            <h3><span class="num">12.7</span> xo (3 takes)</h3>
       <svg xmlns="http://www.w3.org/2000/svg" width="860" height="720" viewBox="0 0 860 720">
 
     <text x="51" y="310" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-5</text><text x="51" y="254" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">0</text><text x="51" y="198" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">5</text><text x="51" y="142" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">10</text><text x="51" y="86" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">15</text><text x="51" y="30" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">20</text><text x="20" y="140" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="middle" transform="rotate(270, 20, 140)">dB</text>
@@ -1635,7 +1635,7 @@
 <rect x="61" y="72.090909090909" width="20" height="22" fill="none" fill-opacity="1" stroke="none" stroke-width="0" rx="0" ry="0"/>
 
 </g><line x1="496.5" y1="305.0" x2="61.0" y2="385.0" stroke="#7a7a7a" stroke-width="1" stroke-dasharray="4 4"/><line x1="728.0" y1="305.0" x2="830.0" y2="385.0" stroke="#7a7a7a" stroke-width="1" stroke-dasharray="4 4"/></svg>
-            <h3>xo-delay (3 takes)</h3>
+            <h3><span class="num">12.8</span> xo-delay (3 takes)</h3>
       <svg xmlns="http://www.w3.org/2000/svg" width="860" height="720" viewBox="0 0 860 720">
 
     <text x="51" y="310" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-5</text><text x="51" y="240" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">0</text><text x="51" y="170" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">5</text><text x="51" y="100" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">10</text><text x="51" y="30" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">15</text><text x="20" y="140" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="middle" transform="rotate(270, 20, 140)">dB</text>
@@ -1700,7 +1700,7 @@
 <rect x="61" y="72.090909090909" width="20" height="22" fill="none" fill-opacity="1" stroke="none" stroke-width="0" rx="0" ry="0"/>
 
 </g><line x1="496.5" y1="305.0" x2="61.0" y2="385.0" stroke="#7a7a7a" stroke-width="1" stroke-dasharray="4 4"/><line x1="728.0" y1="305.0" x2="830.0" y2="385.0" stroke="#7a7a7a" stroke-width="1" stroke-dasharray="4 4"/></svg>
-            <h3>xo-fixed-delay (3 takes)</h3>
+            <h3><span class="num">12.9</span> xo-fixed-delay (3 takes)</h3>
       <svg xmlns="http://www.w3.org/2000/svg" width="860" height="720" viewBox="0 0 860 720">
 
     <text x="51" y="310" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-5</text><text x="51" y="240" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">0</text><text x="51" y="170" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">5</text><text x="51" y="100" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">10</text><text x="51" y="30" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">15</text><text x="20" y="140" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="middle" transform="rotate(270, 20, 140)">dB</text>
@@ -1765,7 +1765,7 @@
 <rect x="61" y="72.090909090909" width="20" height="22" fill="none" fill-opacity="1" stroke="none" stroke-width="0" rx="0" ry="0"/>
 
 </g><line x1="496.5" y1="305.0" x2="61.0" y2="385.0" stroke="#7a7a7a" stroke-width="1" stroke-dasharray="4 4"/><line x1="728.0" y1="305.0" x2="830.0" y2="385.0" stroke="#7a7a7a" stroke-width="1" stroke-dasharray="4 4"/></svg>
-            <h3>xo-fixed-flip (3 takes)</h3>
+            <h3><span class="num">12.10</span> xo-fixed-flip (3 takes)</h3>
       <svg xmlns="http://www.w3.org/2000/svg" width="860" height="720" viewBox="0 0 860 720">
 
     <text x="51" y="310" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-5</text><text x="51" y="240" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">0</text><text x="51" y="170" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">5</text><text x="51" y="100" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">10</text><text x="51" y="30" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">15</text><text x="20" y="140" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="middle" transform="rotate(270, 20, 140)">dB</text>
@@ -1830,7 +1830,7 @@
 <rect x="61" y="72.090909090909" width="20" height="22" fill="none" fill-opacity="1" stroke="none" stroke-width="0" rx="0" ry="0"/>
 
 </g><line x1="496.5" y1="305.0" x2="61.0" y2="385.0" stroke="#7a7a7a" stroke-width="1" stroke-dasharray="4 4"/><line x1="728.0" y1="305.0" x2="830.0" y2="385.0" stroke="#7a7a7a" stroke-width="1" stroke-dasharray="4 4"/></svg>
-            <h3>xo-flip (3 takes)</h3>
+            <h3><span class="num">12.11</span> xo-flip (3 takes)</h3>
       <svg xmlns="http://www.w3.org/2000/svg" width="860" height="720" viewBox="0 0 860 720">
 
     <text x="51" y="310" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">-5</text><text x="51" y="254" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">0</text><text x="51" y="198" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">5</text><text x="51" y="142" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">10</text><text x="51" y="86" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">15</text><text x="51" y="30" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="end" dominant-baseline="alphabetic" alignment-baseline="auto">20</text><text x="20" y="140" font-family="Inter, sans-serif" font-size="14" fill="currentColor" stroke="none" stroke-width="0" text-anchor="middle" dominant-baseline="alphabetic" alignment-baseline="middle" transform="rotate(270, 20, 140)">dB</text>
@@ -1895,7 +1895,7 @@
 <rect x="61" y="72.090909090909" width="20" height="22" fill="none" fill-opacity="1" stroke="none" stroke-width="0" rx="0" ry="0"/>
 
 </g><line x1="496.5" y1="305.0" x2="61.0" y2="385.0" stroke="#7a7a7a" stroke-width="1" stroke-dasharray="4 4"/><line x1="728.0" y1="305.0" x2="830.0" y2="385.0" stroke="#7a7a7a" stroke-width="1" stroke-dasharray="4 4"/></svg>
-            <figcaption>One chart per take group: the line is the mean SNR of the takes per octave, the band their scatter (±1 SD band). Below the dashed 10 dB line a crossing is unreliable. Faded parts lie outside 1 to 8 kHz.</figcaption>
+            <figcaption><span class="num">Fig. 11</span> One chart per take group: the line is the mean SNR of the takes per octave, the band their scatter (±1 SD band). Below the dashed 10 dB line a crossing is unreliable. Faded parts lie outside 1 to 8 kHz.</figcaption>
     </figure>
             <details class="method"><summary>Method</summary>
       <p>Each laptop-rig take starts with 0.5 s of silence before its first shot. Its octave levels from 50 ms in to 100 ms before the first shot are the noise of that take, and each shot&#039;s analysed periods are the signal. The crossings are where the SNR curves of two shots next to each other in frequency meet; check flags them &quot;noisy&quot; below 10 dB. Band = mean ± s, s the sample standard deviation (n − 1). Zoom chart below each: the evaluated range, linked by dashed zoom lines.</p>
@@ -1906,7 +1906,7 @@
 </section>
 <section class="band" id="context">
   <div class="wrap">
-    <h2>13. Take context</h2>
+    <h2><span class="num">13</span> Take context</h2>
         <p class="result">30 of 63 takes with changed context</p>
                 <details class="method"><summary>Method</summary>
       <p>`tune take` stores a snapshot before and after each take in &lt;take&gt;.context.json; `tune context --thermal` adds the notebook&#039;s thermal-log samples (every 10 s) of the take&#039;s time span, from its recording&#039;s length before its time stamp, or 60 s without the recording.</p>

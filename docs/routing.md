@@ -10,9 +10,8 @@ one system. Arrow labels name the output and input IDs, 8x8 ports in upper case 
 Tecnare frame shows its NL4 input, pins 1± to the woofer and 2± through the passive 6.5 kHz crossover to MF and
 HF. Each rig comes in one view per frame depth, from all devices to every frame collapsed into one box.
 The diagrams are drawn from `docs/routing/<rig>.yaml`; after an edit run
-`ddev exec bin/console sdwa5-dsp:render-routing`, then `ddev exec bin/console sdwa5-dsp:render-docs`, which
-renders this page as `routing.html`. Each view folds; the first of each rig is open, and a click on a diagram
-opens it full size.
+`ddev exec bin/console sdwa5-dsp:render-routing`, then `tools/render-docs.sh`, which renders this page as
+`routing.html`. Each view folds; the first of each rig is open, and a click on a diagram opens it full size.
 
 ## Home laptop rig
 

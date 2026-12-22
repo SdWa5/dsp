@@ -32,9 +32,9 @@
   <div class="wrap">
 {% if fold %}
     <details class="section">
-    <summary><h2>{{ loop.index }}. {{ section.title }}</h2>{% if section.about|default('') %}<span class="about">{{ section.about }}</span>{% endif %}</summary>
+    <summary><h2>{{ section.title }}</h2>{% if section.about|default('') %}<span class="about">{{ section.about }}</span>{% endif %}</summary>
 {% else %}
-    <h2>{{ loop.index }}. {{ section.title }}</h2>
+    <h2>{{ section.title }}</h2>
 {% endif %}
     {% if section.result %}
     <p class="result">{{ section.result }}</p>

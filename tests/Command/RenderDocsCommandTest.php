@@ -2,6 +2,7 @@
 
 namespace App\Tests\Command;
 
+use App\Docs\Numbering;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Console\Command\Command;
@@ -123,8 +124,8 @@ final class RenderDocsCommandTest extends KernelTestCase
         $html['stack'] = (string) file_get_contents($stack);
 
         foreach ($html as $name => $fresh) {
-            $hint = "docs/$name.html is stale; run bin/console sdwa5-dsp:render-docs, sdwa5-dsp:session-report tests/fixtures/home-bose tests/fixtures/home-bose-b tests/fixtures/home-laptop-speakers tests/fixtures/home-bose-c tests/fixtures/home-matrix tests/fixtures/home-crossover, sdwa5-dsp:session-report tests/fixtures/hall-2026-12-16 --show-base=files/presets/2026-12-18-hall-tuned and sdwa5-dsp:stack-report files/presets/2026-12-18-hall-tuned.bin files/presets/2026-12-18-hall-tuned.dcx.json";
-            self::assertSame((string) file_get_contents(self::docs("$name.html")), $fresh, $hint);
+            $hint = "docs/$name.html is stale; run tools/render-docs.sh";
+            self::assertSame((string) file_get_contents(self::docs("$name.html")), Numbering::number($fresh), $hint);
         }
     }
 

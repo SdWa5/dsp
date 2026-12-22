@@ -18,7 +18,7 @@ use Symfony\Component\Process\Process;
 /**
  * Draws the routing diagrams of docs/routing/<rig>.yaml: for every view of Collapse::views() a <rig>-<view>.dot
  * and, through Graphviz dot, a <rig>-<view>.svg next to the model. Files of views that no longer exist are
- * deleted. docs/routing.md shows the SVGs; run sdwa5-dsp:render-docs afterwards.
+ * deleted. docs/routing.md shows the SVGs; run tools/render-docs.sh afterwards.
  */
 #[AsCommand('sdwa5-dsp:render-routing', 'Draw the routing diagrams of docs/routing/*.yaml with Graphviz')]
 final class RenderRoutingCommand extends Command

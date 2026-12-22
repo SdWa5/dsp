@@ -18,7 +18,7 @@ This page lists the setup, the commands and the results. The facts about the 8x8
 measuring machine and are not part of the repository.</p>
 </div></section>
 <main class="band"><div class="wrap md">
-<h2 id="setup">Setup</h2>
+<h2 id="setup"><span class="num">1</span> Setup</h2>
 <ul>
 <li>The UMC1820 records at 48 kHz in <code>S32_LE</code> inside ddev, with <code>SDWA5_DSP_CAPTURE_DEVICE=plughw:CARD=UMC1820,DEV=0</code>.
 Mic 1 is on IN1 and mic 2 on IN2, with +48V on for inputs 1 to 4.</li>
@@ -40,7 +40,7 @@ through <code>/api/write</code> before each run and put back afterwards.</p>
 ddev exec bin/sdwa5-dsp measure out7 -c 5,6 --relative=6 --reference-output=out6 --signal=sine:100 --save=b3-limit-40
 ddev exec bin/sdwa5-dsp measure out7 -c 5,6 --relative=6 --reference-output=out6 --trim=-6 --signal=sine:5k --save=img-5k-trim-6
 </code></pre>
-<h2 id="measurement-chain">Measurement chain</h2>
+<h2 id="measurement-chain"><span class="num">2</span> Measurement chain</h2>
 <ul>
 <li>The line inputs with PAD and minimum gain have a floor of -109 dBFS RMS.</li>
 <li>The mics have a floor of about -71 dBFS in a quiet room, -71.2 dBFS on IN1 and -70.3 dBFS on IN2. The same
@@ -51,7 +51,7 @@ is silent afterwards. It never showed on the mic inputs. With the click in the a
 -75.5 instead of -108.7 dBFS, and the peak and the crest factor of quiet signals were wrong. Since 0.13.1
 <code>sdwa5-dsp:measure</code> leaves the first 100 ms of every recording out of the analysis.</li>
 </ul>
-<h2 id="b1-loopbacks">B1: loopbacks</h2>
+<h2 id="b1-loopbacks"><span class="num">3</span> B1: loopbacks</h2>
 <ul>
 <li>OUT7 on IN5 reads 0.2 to 0.3 dB above OUT6 on IN6 in every third octave from 20 Hz to 20 kHz. The two
 inputs are matched well enough for a reference loopback.</li>
@@ -123,7 +123,7 @@ sudo -u sdwa5-dsp php bin/sdwa5-dsp measure out8 \
     --dir=files/measurements/2026-12-16-egitlweg-6-hall \
     --save=b1-out8-vs-out7
 </code></pre>
-<h2 id="b2-where-the-test-tone-enters">B2: where the test tone enters</h2>
+<h2 id="b2-where-the-test-tone-enters"><span class="num">4</span> B2: where the test tone enters</h2>
 <p>Pink noise on Out7, which takes In7 only unless the table says otherwise.</p>
 <table>
 <thead>
@@ -166,7 +166,7 @@ independent source per input, which would add 3 dB.</li>
 up there after a fresh read. Before 0.13.1 the model did not read it, so the editor showed 1 kHz whatever the
 device held, and every restore of <code>sdwa5-dsp:measure</code> and the auto EQ wrote 1 kHz back.</li>
 </ul>
-<h2 id="output-gain-at-compressor-ratio-110">Output gain at compressor ratio 1:1.0</h2>
+<h2 id="output-gain-at-compressor-ratio-110"><span class="num">5</span> Output gain at compressor ratio 1:1.0</h2>
 <p>The output gain is exact at every compressor ratio except 1:1.0, which is the factory setting. At 1:1.0 every
 output gain other than 0 dB acts more strongly than set. The steps below start from 0 dB with pink noise on
 Out7. At 1:1.1 and at Limit the threshold was +20 dB, so the compressor did not work.</p>
@@ -298,7 +298,7 @@ from 23.5 to 24 kHz 19 dB higher. Every compressor adds the same image while it 
 the spectrum stays flat within 0.2 dB up to 24 kHz at -20 dB. Limit at +20 dB keeps the gain exact without an
 image as well (B6). Since 0.13.1 <code>sdwa5-dsp:measure</code> runs a trimmed output at 1:1.0 that way for the recording
 and puts its compressor back afterwards. It warns about a played output at 1:1.0 whose own gain is not 0 dB.</p>
-<h2 id="b3-limiter-and-threshold">B3: limiter and threshold</h2>
+<h2 id="b3-limiter-and-threshold"><span class="num">6</span> B3: limiter and threshold</h2>
 <p>A 100 Hz sine on Out7, which reads -54.2 dBFS peak on IN5 without limiting.</p>
 <table>
 <thead>
@@ -349,14 +349,14 @@ means dBu at the output connector needs a voltmeter on a 100 Hz sine.</li>
 three read the same on the meters. A limiter holds the 1 kHz and the 5 kHz sine at -27.8 dB (limiter onset
 under Meters). A threshold therefore holds a 100 Hz signal about 2.2 dB higher than a 1 kHz signal.</li>
 </ul>
-<h2 id="b4-gain-before-the-compressor">B4: gain before the compressor</h2>
+<h2 id="b4-gain-before-the-compressor"><span class="num">7</span> B4: gain before the compressor</h2>
 <ul>
 <li>With Limit at -40 dB and the gain lowered from 0 to -6 dB, the peak on IN5 stayed at -64.1 and -64.2 dBFS.
 The output gain comes before the compressor, so the threshold stays the real output limit whatever the gain.</li>
 <li>With Limit at -30 dB the same step put the peak at -60.1 dBFS, 6 dB below the unlimited level, because the
 signal then stays below the threshold.</li>
 </ul>
-<h2 id="b5-output-ceiling">B5: output ceiling</h2>
+<h2 id="b5-output-ceiling"><span class="num">8</span> B5: output ceiling</h2>
 <p>Pink noise on Out7 at 1:1.1 from +20 dB, so every gain is exact.</p>
 <table>
 <thead>
@@ -429,7 +429,7 @@ as the 8x8's maximum output. B3's relation holds for 100 Hz. By the 1 kHz relati
 <li>Whether the ceiling is analog or digital is open. The sine cannot reach it, since its peak stays near
 -18 dBFS even with +12 dB on In7 and on Out7.</li>
 </ul>
-<h2 id="b6-the-image-of-a-working-compressor">B6: the image of a working compressor</h2>
+<h2 id="b6-the-image-of-a-working-compressor"><span class="num">9</span> B6: the image of a working compressor</h2>
 <p>A 5 kHz sine on Out7 at the rig's bus settings, which are Limit with an attack of 1 ms and a release of
 3000 ms. One run used B3's times instead. The others kept the rig's times and changed the frequency, the ratio
 or the signal. The depth is the drop of the RMS level on IN5 against the same signal with the threshold at
@@ -660,7 +660,7 @@ a whole, and its image lifts the top of the spectrum down to 12 kHz.</p>
 <p>With Limit at +20 dB instead, gains of -6, +6 and -10 dB gave -6.00, +6.00 and -10.00 dB, and the image
 stayed at the noise floor, 70 dB or more below the tone. Limit or 1:1.1 at +20 dB is the way to switch the
 compressor off.</p>
-<h2 id="meters">Meters</h2>
+<h2 id="meters"><span class="num">10</span> Meters</h2>
 <p>The meter reply of <code>40</code> carries 17 triplets for In1 to In8, Out1 to Out8 and the Aux, followed by
 <code>00 ff ff 00</code>. Each triplet holds a 16-bit value, low byte first, and a third byte with 1/256 steps of it. The
 value is logarithmic, with 128 steps per doubling of the amplitude or 21.26 steps per decibel.</p>
@@ -759,7 +759,7 @@ per set dB, because the noise level itself varies from run to run.</li>
 <li>With the generator on Analog Input and no signal, In7 reads 13827.6 at 0 dB gain, which is -97.8 dB. The
 Out7 meter follows the Out7 gain with it at 21.5 steps per dB.</li>
 </ul>
-<h3 id="limiter-onset">Limiter onset</h3>
+<h3 id="limiter-onset"><span class="num">10.1</span> Limiter onset</h3>
 <p>A sine on Out7 at unity, with Limit, an attack of 50 ms, a release of 200 ms and a hard knee, and the threshold
 walked down from +20 dB. The table gives the drop of the Out7 meter against the unlimited reading, which was
 -27.8 dB for all three frequencies.</p>
@@ -860,7 +860,7 @@ only from about 3 dB past it.</li>
 threshold (B3), and by that relation the sine at unity sits at -30.0 dB, 2.2 dB below its meter reading. A
 limiter therefore holds a 100 Hz signal about 2.2 dB above its threshold as read on the meter.</li>
 </ul>
-<h2 id="what-it-means-for-presets">What it means for presets</h2>
+<h2 id="what-it-means-for-presets"><span class="num">11</span> What it means for presets</h2>
 <ul>
 <li>An output that needs a gain other than 0 dB needs its compressor switched off another way than with ratio
 1:1.0. Limit or 1:1.1 with the threshold at +20 dB never compresses, keeps the gain exact and adds no image.
@@ -877,9 +877,9 @@ threshold above that never limits.</li>
 <li>A limiter holds a 1 kHz signal at its threshold as read on the output meter, and a 100 Hz signal about
 2.2 dB above it. The meters show the level before the mute, so a muted channel keeps its reading.</li>
 </ul>
-<h2 id="speakers-and-amplifiers">Speakers and amplifiers</h2>
+<h2 id="speakers-and-amplifiers"><span class="num">12</span> Speakers and amplifiers</h2>
 <p>One cabinet of every type, measured indoors on 2026-09-29 with the amplifiers on.</p>
-<h3 id="setup-1">Setup</h3>
+<h3 id="setup-1"><span class="num">12.1</span> Setup</h3>
 <ul>
 <li>The DCX2496 was left out. The 8x8 split Tecnare L itself. Out1 took In5 for the woofer with a high-pass at
 185 Hz and a low-pass at 2520 Hz, both LK-24, and Limit at -10 dB. Out2 took In5 for the horn with a
@@ -901,7 +901,7 @@ several dB.</li>
 ddev exec bin/sdwa5-dsp measure out1,out2 -c 1,2,5 --reference-output=out7 --trim=-20 --relative=1 --save=s4-c2c3-tecL-full
 ddev exec bin/sdwa5-dsp measure -c 1,2,5 --signal=none --save=s4-s1-floor-mm14k1-on
 </code></pre>
-<h3 id="s1-noise-floor-and-hum">S1: noise floor and hum</h3>
+<h3 id="s1-noise-floor-and-hum"><span class="num">12.2</span> S1: noise floor and hum</h3>
 <p>The generator was on Analog Input with no signal, and mic 1 stood 1 m from the subs.</p>
 <table>
 <thead>
@@ -933,7 +933,7 @@ range, mic 1 read a steady -78 dBFS at 800 Hz and -76 dBFS at 1 kHz.</li>
 <li><code>s4-s1-floor-amps-on</code> was recorded before the amplifiers were actually on and holds the floor with them off.
 <code>s4-s1-floor-amps-off</code> holds room noise and is not used.</li>
 </ul>
-<h3 id="s2-subs">S2: subs</h3>
+<h3 id="s2-subs"><span class="num">12.3</span> S2: subs</h3>
 <p>Mic 1 per band in dB, against each sub's own power mean from 40 to 125 Hz.</p>
 <table>
 <thead>
@@ -1053,7 +1053,7 @@ amplifiers differ and their gains were not noted, so this compares no sensitivit
 <li>The runs <code>s4-s2-out3</code> to <code>s4-s2-out3-d</code> had the mics several metres from the Flexy. <code>s4-flexy</code> repeats them
 at about 1 m, and <code>s4-achenbach-spl</code> repeats <code>s4-achenbach</code> within 0.3 dB.</li>
 </ul>
-<h3 id="s2-tecnare-l">S2: Tecnare L</h3>
+<h3 id="s2-tecnare-l"><span class="num">12.4</span> S2: Tecnare L</h3>
 <p>Mic 1 in dBFS, with each way at -20 dB. The last column plays both ways together. The horn is left out below
 2 kHz, where only the whine of the TIP10000q and the floor reach the mic.</p>
 <table>
@@ -1169,7 +1169,7 @@ but the woofer's fall above 800 Hz belongs to the cabinet.</li>
 woofer is linear at these levels.</li>
 <li>Tecnare R was not measured.</li>
 </ul>
-<h3 id="s3-pinout-and-high-pass-check">S3: pinout and high-pass check</h3>
+<h3 id="s3-pinout-and-high-pass-check"><span class="num">12.5</span> S3: pinout and high-pass check</h3>
 <ul>
 <li>Before the horn was connected, the high-pass was checked on the loopback. Out2, Out5 and Out6 with a
 high-pass at 2520 Hz LK-24 read 6.0 dB down at 2.5 kHz and 24.3 dB down at 1.25 kHz against their level from
@@ -1179,7 +1179,7 @@ recorded on IN8 in <code>s4-hf-check-out2-in8</code>.</li>
 reached the woofer and the woofer signal reached nothing. In the right socket channel 1 drives the woofer and
 channel 2 the horn.</li>
 </ul>
-<h3 id="c2-mic-matching">C2: mic matching</h3>
+<h3 id="c2-mic-matching"><span class="num">12.6</span> C2: mic matching</h3>
 <ul>
 <li>Mic 2 reads 1 to 2.5 dB above mic 1 from 25 Hz to 6.3 kHz in every run with the capsules side by side, most
 bands at 1.5 to 2 dB. Above 8 kHz the difference falls to between +0.9 and -1.0 dB.</li>
@@ -1191,7 +1191,7 @@ matter.</li>
 <li><code>sdwa5-dsp:mic-match</code> now turns such a take into calibration files for the further mics, see
 <a href="automation.md#mic-matching-sdwa5-dspmic-match">docs/automation.md</a>.</li>
 </ul>
-<h3 id="c3-spl-offset">C3: SPL offset</h3>
+<h3 id="c3-spl-offset"><span class="num">12.7</span> C3: SPL offset</h3>
 <p>The meter at hand is a cheap one with A weighting only and a min, max and hold function. It was held at the
 mics and read on max. Mic 1's level was A-weighted from its third-octave bands.</p>
 <table>
@@ -1231,20 +1231,20 @@ offset holds within about 2.5 dB.</li>
 runs. Both lift the offset of the sub runs by 1 to 2.5 dB.</li>
 <li>The first Flexy reading at -20 dB, 66.1 dB(A), was disturbed by room noise and is left out.</li>
 </ul>
-<h3 id="open">Open</h3>
+<h3 id="open"><span class="num">12.8</span> Open</h3>
 <ul>
 <li>Tecnare R and the DIP switch gains of the amplifiers.</li>
 <li>The DCX2496's latency and the rig's crossover, which need the DCX2496 in the chain.</li>
 <li>A meter with C or Z weighting and a slow RMS reading would pin the SPL offset more tightly.</li>
 </ul>
-<h2 id="field-measurement-2026-11-27-and-28">Field measurement 2026-11-27 and 28</h2>
+<h2 id="field-measurement-2026-11-27-and-28"><span class="num">13</span> Field measurement 2026-11-27 and 28</h2>
 <p>Sepp measured two partially active SdWa5 Tecnare tops and six of Vite's bass-reflex subs at Fortnox.
 The subs were already arranged in two end-fire rows of three. Their dbx processor settings stayed
 unchanged. The tops started from the preset stored on the Behringer DCX2496. The readback shows
 100 Hz high-pass and 2510 Hz low-pass on OUT1/3, and 2510 Hz high-pass on OUT2/4, all Butterworth 24 dB/octave.
 The setup photo suggests the left cabinet is the newly built clone and lacks horn flares.
 The identity and equivalence of the left and right MF/HF compression drivers remain unverified.</p>
-<h3 id="measurement-conditions-and-results">Measurement conditions and results</h3>
+<h3 id="measurement-conditions-and-results"><span class="num">13.1</span> Measurement conditions and results</h3>
 <ul>
 <li>Sepp used free REW 5.31.3, a Behringer UMC204HD and a Superlux ECM999. The comparison sweeps used
 48 kHz, 256k, −30 dBFS and an electrical timing loopback. Codex guided the REW UI. The session did
@@ -1267,7 +1267,7 @@ from 8–16 kHz than the right (03). The final EQ top measurements (45 and 44) s
 about 3.8 dB lower from 8–16 kHz. These in-room comparisons establish an asymmetry. Identifying its
 cause requires checking the cabinet hardware, gain, placement and response under matched conditions.</li>
 </ul>
-<h3 id="top-delay-at-three-mic-positions">Top delay at three mic positions</h3>
+<h3 id="top-delay-at-three-mic-positions"><span class="num">13.2</span> Top delay at three mic positions</h3>
 <p>The 6.5 ms delay raised the 70–115 Hz band average at all three positions. At each position the level
 fell at 17–19% of the sampled frequencies. The pairs below isolate the delay. Comparing 42 with 46 instead
 includes the two extra EQ filters and gives +2.03 dB at centre.</p>
@@ -1315,7 +1315,7 @@ Subtract the 0 ms result from the 6.5 ms result. For the 10th percentile, sort t
 differences in ascending order and take the 14th. This reproduces the three-position analysis in
 <code>Auswertungen/spatial-delay-check/results-three-positions.json</code>. The separate centre analysis in
 <code>Auswertungen/fine-tuning-check/results.json</code> uses 96 points per octave for the percentile and gives −0.57 dB.</p>
-<h3 id="the-tuning-predictor-against-the-field-data">The tuning predictor against the field data</h3>
+<h3 id="the-tuning-predictor-against-the-field-data"><span class="num">13.3</span> The tuning predictor against the field data</h3>
 <p><code>tests/Tuning/RewValidationTest.php</code> checks the prediction of <code>sdwa5-dsp:tune</code>, the complex sum of solo
 measurements, against the measurements of the ways playing together (2026-12-07). It reads the frequency
 exports from the local dataset and runs only on demand:</p>
@@ -1374,7 +1374,7 @@ Delaying the tops by 6.5 ms raises the 70–115 Hz band by 1.5 dB in the predict
 43. Step 5 (<code>Align</code>) on the measured ways proposes +17.8 samples for the right HF (sum loss 1.86 dB to 1.21 dB
 from 1.3 to 5.1 kHz), and an inverted left HF at −18.3 samples (2.80 dB to 1.16 dB). That repeats the
 left/right asymmetry above at one mic position, which is no basis for a change.</p>
-<h3 id="dcx2496-serial-control">DCX2496 serial control</h3>
+<h3 id="dcx2496-serial-control"><span class="num">13.4</span> DCX2496 serial control</h3>
 <ul>
 <li>Windows used a USB-to-RS-232 adapter on <code>COM3</code>, at 38,400 baud, 8N1, without flow control, DTR or RTS.
 The adapter model is unknown. DCX device ID 0 was verified. The port initially returned access
@@ -1400,17 +1400,17 @@ preset operations. The original scripts, SysEx files and write journals were abs
 The <a href="https://chatgpt.com/s/cx_6b0dc78d3c3881918465284124ecdde0">shared Codex transcript</a> records
 script diffs and the session's results.</li>
 </ul>
-<h3 id="data-and-provenance">Data and provenance</h3>
+<h3 id="data-and-provenance"><span class="num">13.5</span> Data and provenance</h3>
 <p>The local project dataset lives at <code>files/measurements/2026-11-27-tecnare-rew/</code>, under the project's
 Git-ignored <code>files/</code> directory. It contains the original ZIP, setup photo, and the complete extracted
 package. The 53 REW files comprise 50 numbered measurements and three earlier baseline files.
 The package also contains <code>00_LESEN.txt</code>, frequency and phase exports, impulse response exports, and
 the original analyses. The local <code>metadata.json</code> records source links, archive and photo hashes, and
 the locations of the final centre measurement and three-position delay analysis.</p>
-<h2 id="auto-eq-and-gain-rider-on-the-device">Auto EQ and gain rider on the device</h2>
+<h2 id="auto-eq-and-gain-rider-on-the-device"><span class="num">14</span> Auto EQ and gain rider on the device</h2>
 <p>Taken on 2026-09-29 after the speaker tests, with Tecnare L on Out1 and Out2 at -20 dB and every other speaker
 output muted.</p>
-<h3 id="auto-eq">Auto EQ</h3>
+<h3 id="auto-eq"><span class="num">14.1</span> Auto EQ</h3>
 <p>Mic 1 stood about 1 m in front of Tecnare L. The fit ran from 200 Hz to 16 kHz against the flat target with
 the default limits.</p>
 <pre><code class="language-bash">ddev exec bin/console sdwa5-dsp:autoeq out1,out2 -n --low=200 --high=16000
@@ -1456,7 +1456,7 @@ bands).</li>
 the plot and the band table correctly.</li>
 <li><code>--revert</code> put the backup back, and the bands of both outputs read flat afterwards.</li>
 </ul>
-<h3 id="gain-rider">Gain rider</h3>
+<h3 id="gain-rider"><span class="num">14.2</span> Gain rider</h3>
 <p>A UMC1820 line output fed In5 with pink noise in level steps. The rider ran with its defaults except for a gain
 window up to +6 dB.</p>
 <pre><code class="language-bash">ddev exec bin/console sdwa5-dsp:ride in5 --max=6 --allow-boost
@@ -1521,7 +1521,7 @@ It works on the gain and the meter of the input it rides, so the loop back into 
 it. On IN1 and IN2 it would undo the bus compression. With IN3 and IN4 linked, one rider rides both as a
 stereo pair (since 0.40.0, <a href="automation.md#gain-rider">automation.md</a>).</li>
 </ul>
-<h2 id="transfer-function">Transfer function</h2>
+<h2 id="transfer-function"><span class="num">15</span> Transfer function</h2>
 <p><code>sdwa5-dsp:measure --reference</code> (<a href="automation.md#transfer-function">automation.md</a>) analysed recordings from
 the bench and from the speaker tests again on 2026-09-29, with no new measurements. The bench recording has Out6
 as the reference on IN6. The speaker recordings have Out7 as the reference on IN5. The mics stood about 1 m in
@@ -1600,7 +1600,7 @@ subs by their phase at the crossover rather than by the peak.</li>
 <li>The table is not an alignment yet. Every delay includes any delay set on the output, and the rig's crossover
 in the DCX2496 was not in the chain.</li>
 </ul>
-<h2 id="home-rig-devices">Home rig devices</h2>
+<h2 id="home-rig-devices"><span class="num">16</span> Home rig devices</h2>
 <p>Published specs, gathered 2026-12-10. No manufacturer sheet was found for either model, so each value names its
 source; frequency response, S/N, input impedance, gain and sensitivity were not published in the sources found.</p>
 <p>Rotel RA-820AX, stereo integrated amplifier (<a href="https://radiomuseum.org/r/rotel_stereo_integrated_amplifier_ra_820ax.html">Radiomuseum</a>):</p>
@@ -1698,7 +1698,7 @@ source; frequency response, S/N, input impedance, gain and sensitivity were not 
 </tbody>
 </table>
 <p>The owner's guides may hold the missing values: <a href="https://manualsnet.com/bose/301-series-ii-loudspeaker-system">Bose 301 Series II</a>.</p>
-<h3 id="mics-compared">Mics compared</h3>
+<h3 id="mics-compared"><span class="num">16.1</span> Mics compared</h3>
 <p>Four mics are at hand: the Behringer ECM8000 on the UMC1820, the headset mic, a phone (Redmi Note 11) through
 <code>scrcpy --audio-source=mic</code>, and the notebook's built-in mic. The notebook's webcam has no mic (<code>arecord -l</code>
 lists only the ALC256, 2026-12-10). A Bluetooth headset was left out, since HFP carries at most 8 kHz.</p>
@@ -1907,7 +1907,7 @@ to 6 dB.</p>
 <a href="https://manualmachine.com/behringer/ecm8000/1943058-specification-sheet">later sheet</a>,
 <a href="https://www.thomann.de/be/behringer_ecm_8000.htm">Thomann</a>. No source found for the number of mics of the
 Redmi Note 11.</p>
-<h2 id="home-rig-geometry">Home rig geometry</h2>
+<h2 id="home-rig-geometry"><span class="num">17</span> Home rig geometry</h2>
 <p>The home rig of the tuning plan (two Bose 301 Series II on a table, the mic about 100 cm in front) is
 measured by tape. Every reading lives in <a href="../tests/fixtures/home-bose/geometry.json"><code>tests/fixtures/home-bose/geometry.json</code></a>
 with one standard deviation and its basis: <code>stated</code> by the owner, <code>assumed</code> from the tape, or <code>planned</code> and not
@@ -1934,7 +1934,7 @@ about 110 cm. Sideways the zone reaches as far as the direct sound of Out1 and O
 from distance alone at woofer height, so it widens from 16 cm at the front to 29 cm at the back. Session B
 compares every case with the gate at the same position, so the mic does not need the centre line, only to
 stay still; within the zone, closer to the boxes gives the weak headset mic more level.</p>
-<h2 id="hall-rig">Hall rig</h2>
+<h2 id="hall-rig"><span class="num">18</span> Hall rig</h2>
 <p><a href="hall-rig.html">Hall rig</a> draws the hall measurement at Egitlweg 6 from 2026-12-16: every box alone on one
 taped floor spot with three mics lying on the floor, the stack on a spot of its own with the mics on stands,
 the setup order, the outputs of the MARK cabling and the readings still to take. It shows the targets; the
@@ -1989,7 +1989,7 @@ venue states with <code>bin/console sdwa5-dsp:dump venue.bin</code> and
 Copy the two files to the report checkout and run <code>bin/console sdwa5-dsp:stack-report venue.bin venue.dcx.json</code>.
 A <code>&lt;dump&gt;.review.json</code> beside the dump adds the table Parameter certainty: per parameter its value, who or what set
 it, the measurement it rests on, and its certainty as high, medium or low (<code>files/presets/README.md</code>).</p>
-<h2 id="take-context">Take context</h2>
+<h2 id="take-context"><span class="num">19</span> Take context</h2>
 <p>Every <code>tune take</code> stores <code>&lt;take&gt;.context.json</code> beside the take: a snapshot before and after it (CPU package
 temperature from <code>coretemp</code>, 1-minute load), the ALSA mixer as <code>alsactl store</code> writes it, and what the flags give
 (<code>--amp=&quot;rotel=-10dB tv=25&quot;</code>, <code>--position=&lt;geometry key&gt;</code>, <code>--note=&quot;two people in the room&quot;</code>). The background level
@@ -2004,7 +2004,7 @@ the samples 10 s around it count. All takes from the first home take of 2026-12-
 it. <a href="home-sessions.html#context">Home sessions</a> list each take's fans, peak temperature, load and settings and
 mark a take whose fans ran more than 10 % off the median of that day's takes or that throttled. Takes of the tuning wizard
 get only the thermal part, through <code>tune context</code>.</p>
-<h2 id="home-laptop-rig-2026-12-08">Home laptop rig 2026-12-08</h2>
+<h2 id="home-laptop-rig-2026-12-08"><span class="num">20</span> Home laptop rig 2026-12-08</h2>
 <p>Home session A of the tuning plan proved the laptop rig on the simulated device (bridge on Demo) driving the two
 Bose 301 Series II through the Rotel. The measurement mic needs 48 V phantom power, so the headset mic stood in
 on the Front Mic jack (Boost 30 dB, Capture 0 dB). It hears ca. 1 to 8 kHz with 12 to 17 dB over the room
@@ -2041,8 +2041,7 @@ a folded method, and a toolbar that downloads it as SVG or PNG, or copies it as 
 theme. A <code>geometry-&lt;prefix&gt;.json</code> beside the takes provides the tape-measure prediction for that
 position, such as <code>geometry-p2.json</code> for <code>p2-*</code>. Arrivals subtracts that prediction from the measurements.</p>
 <p>Regenerate both pages after changing the fixtures or Markdown:</p>
-<pre><code class="language-bash">ddev exec bin/console sdwa5-dsp:session-report tests/fixtures/home-bose tests/fixtures/home-bose-b tests/fixtures/home-laptop-speakers tests/fixtures/home-bose-c tests/fixtures/home-matrix tests/fixtures/home-crossover --out=docs/home-sessions.html
-ddev exec bin/console sdwa5-dsp:render-docs
+<pre><code class="language-bash">tools/render-docs.sh
 </code></pre>
 <p>The onsets of a2-full-1 to 5 and c1-xo-1 to 2 were added to the fixtures afterwards, from the recordings
 re-analysed with 1.6.0, whose delays matched the fixtures exactly. c1-xo-3 and c3-xo-d12 were re-analysed with
@@ -2105,7 +2104,7 @@ the first pass of <code>TransferFunction</code> counted the noise above the band
 and finds onsets 5191 and 5107, next to the other shots of their takes; both fixtures hold the re-analysis.
 The crossover cases repeat with the measurement mic.</li>
 </ul>
-<h3 id="session-b-2026-12-09">Session B (2026-12-09)</h3>
+<h3 id="session-b-2026-12-09"><span class="num">20.1</span> Session B (2026-12-09)</h3>
 <p>Session B tested <code>tune align</code> on the fake 2-way, with planted polarity and delay errors at one mic spot and a
 second spot for the geometry (A4 to A7 of the plan). The takes, the notes and <code>metadata.json</code> of both runs are in
 <code>files/measurements/2026-12-09-home-bose-b/</code>, the gate takes of run 2 as fixtures in <code>tests/fixtures/home-bose-b/</code>
@@ -2226,7 +2225,7 @@ crossing, 5 to 7 dB less at the night level. A bumped boom muted the headset twi
 (0.91 dB at 4 kHz), A5 failed (1.34 dB at 1.6 kHz), and A4+A5 passed (0.85 dB at 2 kHz). The Mark column
 judges whether each case met its own test objective.</li>
 </ul>
-<h3 id="notebook-speakers-2026-12-10">Notebook speakers (2026-12-10)</h3>
+<h3 id="notebook-speakers-2026-12-10"><span class="num">20.2</span> Notebook speakers (2026-12-10)</h3>
 <p>The notebook's built-in speakers played alone (Speaker 0 dB, Headphone muted, Master 0 dB, PipeWire profile off),
 first one take per mic, then three repeats per mic, with the Rotel and Bose silent. The left Bose box now stands right next to the right one, touching
 it, and the headset mic is 83 cm high and 66 cm from either woofer. At Master −18 dB the speakers stood only 1.5 to
@@ -2265,7 +2264,7 @@ for Out1 and 24.1 ms for Out2, while the onsets lie 49 samples (1 ms) apart, so 
 likely a reflection, as with the Bose boxes in session A.</li>
 <li>The first headset take recorded −72 dBFS with the boom muted; with the boom on and the plug seated it worked.</li>
 </ul>
-<h3 id="bose-pair-side-by-side-2026-12-10">Bose pair side by side (2026-12-10)</h3>
+<h3 id="bose-pair-side-by-side-2026-12-10"><span class="num">20.3</span> Bose pair side by side (2026-12-10)</h3>
 <p>Out1 moved beside Out2, touching it, with Out2 still in the right front corner; Out1's front is assumed flush
 with Out2's. The headset mic stood 66 cm from Out1 and 67 cm from Out2, 83 cm high. <code>geometry-d1.json</code> in
 <code>tests/fixtures/home-bose-c/</code> holds the layout, with the woofer spacing of 29.3 cm from the box width as
@@ -2320,7 +2319,7 @@ Out1's. The start offset of capture against playback differs by ca. 4000 samples
 all shots share it.</li>
 <li>Out1's polarity reads &quot;unclear&quot; in every take, Out2's &quot;normal&quot;.</li>
 </ul>
-<h3 id="speaker-comparison">Speaker comparison</h3>
+<h3 id="speaker-comparison"><span class="num">20.4</span> Speaker comparison</h3>
 <p>Compares speakers of one model and ranks them by how true each is to the model. Record one take per mic (and
 optionally per reference signal), one shot per speaker, named <code>cmp-&lt;mic&gt;-&lt;n&gt;</code> or <code>cmp-&lt;mic&gt;-&lt;signal&gt;-&lt;n&gt;</code>:</p>
 <pre><code class="language-bash">ddev exec bin/console sdwa5-dsp:tune take out1 out2 --save=cmp-headset-1
@@ -2335,7 +2334,7 @@ take mean. With two speakers in two conditions it ranks them by the RMS deviatio
 own response. A <code>speaker-spec.txt</code> in the take directory (&quot;frequency dB&quot; lines, such as a datasheet curve)
 replaces it, shifted per condition to the speakers' mean level; it keeps the mic's own shape, so it is only true
 with a flat or calibrated mic.</p>
-<h3 id="speaker-and-mic-matrix-2026-12-10">Speaker and mic matrix (2026-12-10)</h3>
+<h3 id="speaker-and-mic-matrix-2026-12-10"><span class="num">20.5</span> Speaker and mic matrix (2026-12-10)</h3>
 <p>Same layout as the Bose pair side by side, Master 0 dB, <code>--mic-channel=1</code>, archive
 <code>files/measurements/2026-12-10-home-matrix-noise/</code> (notebook rows: <code>2026-12-10-home-notebook-band/</code>). Values are
 means over 1–4 kHz and over the takes; &quot;all&quot; plays Bose and notebook speakers on the same channel at once. |H|
@@ -2434,7 +2433,7 @@ room, so the built-in mic is no reference for the Bose. Its takes spread 1.4 dB,
 </ul>
 <p>The twelve takes are fixtures in <code>tests/fixtures/home-matrix/</code>; <a href="home-sessions.html">home sessions</a> plots the
 matrix with a ±1 SD band and a zoom per mic.</p>
-<h3 id="crossover-and-alignment-2026-12-10">Crossover and alignment (2026-12-10)</h3>
+<h3 id="crossover-and-alignment-2026-12-10"><span class="num">20.6</span> Crossover and alignment (2026-12-10)</h3>
 <p>Bose pair at the headset mic, mixer as Bose × headset, archive <code>files/measurements/2026-12-10-home-matrix-noise/</code>,
 3 takes per set, fixtures in <code>tests/fixtures/home-crossover/</code>. The boxes stand 1 m apart, so this tests the filters
 and the tuning steps, not a two-way speaker. Session groups <code>low:out1</code>, <code>high:out2</code>. Values in <code>tune set</code> are raw
@@ -2490,7 +2489,7 @@ hand and the state compared equal to the session backup. Since 1.43.0 revert res
 <li>A crossover over 4 channels with 3 bands needs more than the ALC256's one stereo pair (TODO).</li>
 </ul>
 <p><a href="home-sessions.html">Home sessions</a> plots crossover, polarity and delay with a ±1 SD band and a zoom.</p>
-<h3 id="room-level-for-the-neighbours-2026-12-11">Room level for the neighbours (2026-12-11)</h3>
+<h3 id="room-level-for-the-neighbours-2026-12-11"><span class="num">20.7</span> Room level for the neighbours (2026-12-11)</h3>
 <p>The room level was measured with two phones before more sound was played at night. Both ran the same app, KTW Sound
 Meter (dB-A, AVG over each reading). The Redmi Note 11 was on USB as the reference at A2, and the Poco F7 was on
 Wi-Fi adb, paired by QR code with <code>adb-phone pair</code>. The headset mic recorded each reading at the same time. Each AVG
@@ -2574,7 +2573,7 @@ alone would give 74 dB).</li>
 <li>The raw data (screenshots, recordings, <code>context-thermal.txt</code>) is in
 <code>files/measurements/2026-12-11-home-all-devices/room-level/</code> of the main checkout, which git does not track.</li>
 </ul>
-<h4 id="rotel-turned-down-10-db-2026-12-11">Rotel turned down 10 dB (2026-12-11)</h4>
+<h4 id="rotel-turned-down-10-db-2026-12-11"><span class="num">20.7.1</span> Rotel turned down 10 dB (2026-12-11)</h4>
 <p>Instead of playing 10 dB less digitally, the owner turned the Rotel down by 10 dB, guided by a live meter
 (<code>level-meter.py</code> in the room-level folder). It loops the −20.5 dBFS pink and reads the headset every 0.5 s in
 100–200 Hz, the only band with enough SNR (14.5 dB at the old setting; above 500 Hz the headset hears only fan
@@ -2618,7 +2617,7 @@ for both fans below 5200 RPM and the package below 80 °C.</p>
 </table>
 <p>The new setting is 9.3 dB below the old one by the headset, and both phones match the old setting's −10 dB digital
 runs within 0.5 dB. Takes use the plan's digital levels again.</p>
-<h4 id="notebook-fan-noise-at-the-headset-2026-12-11">Notebook fan noise at the headset (2026-12-11)</h4>
+<h4 id="notebook-fan-noise-at-the-headset-2026-12-11"><span class="num">20.7.2</span> Notebook fan noise at the headset (2026-12-11)</h4>
 <p>With clevo-fan-guard stopped, both fans were held at fixed duties (<code>AcpiFan.set_raw</code> of
 <code>bestcodename/clevo-fan-control</code>) while the headset at A2 recorded without any test signal. Octave levels are dB
 re full scale of the FFT band sum, the same scale for every row.</p>
@@ -2703,7 +2702,7 @@ low SNR above 1 kHz. A quiet mode at 40 % during takes (TODO in clevo-fan-contro
 <li>The 40 % step lasted 11 s, and the CPU reached 92 to 97 °C in short spikes during the 60 and 100 % steps.</li>
 <li>Raw data: <code>fan-sweep.wav</code>, <code>fan-sweep.times</code>, <code>fan-sweep-thermal.txt</code> in the room-level folder above.</li>
 </ul>
-<h3 id="flagged-takes-2026-12-11">Flagged takes (2026-12-11)</h3>
+<h3 id="flagged-takes-2026-12-11"><span class="num">20.8</span> Flagged takes (2026-12-11)</h3>
 <p>Archive <code>files/measurements/2026-12-11-home-all-devices/</code>. Flagged takes stay in the archive and are left out of
 comparisons; the causes are logged in its <code>context-device-takes.txt</code>.</p>
 <table>

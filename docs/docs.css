@@ -16,6 +16,7 @@ h1{font-size:clamp(30px,4.5vw,46px)}h2{font-size:22px;margin-top:0}
 .views{display:grid;gap:24px}
 figure{margin:0}figure svg{width:100%;height:auto;display:block;color:var(--ink)}figure svg *{vector-effect:non-scaling-stroke}
 figcaption{color:var(--mute);font-size:14px;margin-top:8px}
+.num{color:var(--mute);font-variant-numeric:tabular-nums}figcaption .num{font-weight:600}
 .legend{display:flex;flex-wrap:wrap;gap:4px 20px;list-style:none;margin:0 0 8px;padding:0;font-size:14px}
 .legend .sw{display:inline-block;width:22px;margin-right:7px;vertical-align:middle;border-top:3px solid var(--c)}
 .legend .sw.dash{border-top:1px dashed var(--c)}

@@ -31,7 +31,7 @@ svg text.g{fill:var(--mute)}
 </div></section>
 
 <section class="band" id="chain"><div class="wrap md">
-  <h2>The chain</h2>
+  <h2><span class="num">1</span> The chain</h2>
   <ol>
     <li>Mixer L and R into the 8x8 IN3 and IN4.</li>
     <li>8x8 OUT1 and OUT2 back into its own IN1 and IN2, two short cables: the bus loop with the bus limiter. Every speaker output is fed from IN1 and IN2, so pulling those two cables silences the whole PA.</li>
@@ -246,12 +246,12 @@ svg text.g{fill:var(--mute)}
       <text class="t-note g" x="1356" y="568">1 low way, 2 horn way</text>
       <text class="t-note m" x="1356" y="588">muted: horn way silent</text>
     </svg>
-    <figcaption>The chain for Krampustek with every socket and cable, as a schematic. In each processor the dotted line parts the inputs (left) from the outputs (right). Red: IN3 and IN4 are muted in the stored state and unmuted for the show. In the hall, until a second XLR is there, only 8x8 OUT5 runs to DCX input A, and Tecnare 1 to 3 play one at a time from Speakon A+B. At the event DCX Out5 and Out6 fed Tecnare 3 in the centre through the GISEN M60D, muted, and Out1 and Out2 reached the right top, which the DCX sources make up for (Behringer DCX2496 below).</figcaption>
+    <figcaption><span class="num">Fig. 1</span> The chain for Krampustek with every socket and cable, as a schematic. In each processor the dotted line parts the inputs (left) from the outputs (right). Red: IN3 and IN4 are muted in the stored state and unmuted for the show. In the hall, until a second XLR is there, only 8x8 OUT5 runs to DCX input A, and Tecnare 1 to 3 play one at a time from Speakon A+B. At the event DCX Out5 and Out6 fed Tecnare 3 in the centre through the GISEN M60D, muted, and Out1 and Out2 reached the right top, which the DCX sources make up for (Behringer DCX2496 below).</figcaption>
   </figure>
 </div></section>
 
 <section class="band" id="routing-drawing"><div class="wrap">
-  <h2>Routing and wiring</h2>
+  <h2><span class="num">2</span> Routing and wiring</h2>
   <figure id="routing-view">
     <svg viewBox="0 -40 900 1490" role="img" aria-label="Routing and wiring drawing: inside the 8x8, IN1 feeds OUT3, OUT4, OUT5 and OUT7, IN2 feeds OUT3, OUT4, OUT6 and OUT7, IN3 feeds OUT1 and IN4 feeds OUT2; mixer L and R into IN3 and IN4; OUT1 and OUT2 looped back into IN1 and IN2; OUT3 to MM14K #4 for the two SKRAM, OUT4 to MM14K #1 to #3 for twelve Flexy; OUT5 and OUT6 to DCX2496 inputs A and B; OUT7 and OUT8 to UMC1820 IN6 and IN5; inside the DCX, A feeds Out1 and Out2, B feeds Out3 and Out4; Out1 to Out4 into TIP10000q inputs A to D; Speakon A+B to Top L, C+D to Top R; DCX Out5 and Out6 take the sum of A and B, −6 dB each, into GISEN M60D inputs 1 and 2, whose Speakon drives Tecnare 3 in the centre, muted">
       <defs><marker id="r-a" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L6 3L0 6z" fill="currentColor"/></marker></defs>
@@ -391,12 +391,12 @@ svg text.g{fill:var(--mute)}
       <text class="t-note g" x="765" y="1386" text-anchor="middle">Tecnare 3</text>
       <text class="t-note m" x="765" y="1436" text-anchor="middle">muted: horn way silent</text>
     </svg>
-    <figcaption>Routing inside each processor and the cables between the devices, from <code>8x8-show-flexy-hpf35.bin</code> and <code>dcx-links.json</code>, the centre path from <code>2026-12-19-krampustek.dcx.json</code>; the tops as cabled to plan, the swap of Krampustek is under DCX2496 below. Solid lines carry the left side, dashed lines the right; where two lines meet an output, the processor sums both inputs. The amplifiers pass each input to its own channel.</figcaption>
+    <figcaption><span class="num">Fig. 2</span> Routing inside each processor and the cables between the devices, from <code>8x8-show-flexy-hpf35.bin</code> and <code>dcx-links.json</code>, the centre path from <code>2026-12-19-krampustek.dcx.json</code>; the tops as cabled to plan, the swap of Krampustek is under DCX2496 below. Solid lines carry the left side, dashed lines the right; where two lines meet an output, the processor sums both inputs. The amplifiers pass each input to its own channel.</figcaption>
   </figure>
 </div></section>
 
 <section class="band" id="dsp"><div class="wrap md">
-  <h2>DSP 8x8</h2>
+  <h2><span class="num">3</span> DSP 8x8</h2>
   <table class="stack">
     <thead><tr><th>Socket</th><th>Name</th><th>Fed from</th><th>Goes to</th><th>Settings</th></tr></thead>
     <tbody>
@@ -419,7 +419,7 @@ svg text.g{fill:var(--mute)}
 </div></section>
 
 <section class="band" id="dcx"><div class="wrap md">
-  <h2>Behringer DCX2496</h2>
+  <h2><span class="num">4</span> Behringer DCX2496</h2>
   <p>Output configuration <code>lhlhlh</code>: three 2-way systems on Out1 and Out2, Out3 and Out4, Out5 and Out6. The crossover link is on, so moving the crossover of one way moves its partner by the same ratio. The stereo link A+B is on, so an edit to one way goes to the same way of the other systems. Inputs analog, input sum off (A+B at −6 dB each since 2026-12-19, for the centre), delay correction off, every output delay 0 ms and every polarity normal.</p>
   <table class="stack">
     <thead><tr><th>Socket</th><th>Name</th><th>Source</th><th>Goes to</th><th>Filters</th><th>Gain, EQ, limiter</th></tr></thead>
@@ -439,12 +439,12 @@ svg text.g{fill:var(--mute)}
 </div></section>
 
 <section class="band" id="amps"><div class="wrap md">
-  <h2>Amplifiers</h2>
+  <h2><span class="num">5</span> Amplifiers</h2>
   <p>At Krampustek the gain knobs of every amplifier, the GISEN M60D included, stood fully up (owner, 2026-12-22).
   So each ran at the gain of its DIP switches, which the limiter thresholds of sdwa5-3d
   (<code>src/Signal/LimiterSetting.php</code>) take as its gain; a knob below full lowers the level, not the
   protection.</p>
-  <h3>Tulun TIP10000q</h3>
+  <h3><span class="num">5.1</span> Tulun TIP10000q</h3>
   <table class="stack">
     <thead><tr><th>Socket</th><th>Carries</th><th>Goes to</th></tr></thead>
     <tbody>
@@ -458,7 +458,7 @@ svg text.g{fill:var(--mute)}
   </table>
   <p class="red">Gain 26 dB on the DIP switches, as planned in sdwa5-3d <code>docs/signal-chain.md</code>, not read off the unit yet.</p>
 
-  <h3>GISEN MM14K, four units</h3>
+  <h3><span class="num">5.2</span> GISEN MM14K, four units</h3>
   <table class="stack">
     <thead><tr><th>Unit and channel</th><th>Fed from</th><th>Speakers</th></tr></thead>
     <tbody>
@@ -476,7 +476,7 @@ svg text.g{fill:var(--mute)}
 </div></section>
 
 <section class="band" id="speakers"><div class="wrap md">
-  <h2>Speaker cables</h2>
+  <h2><span class="num">6</span> Speaker cables</h2>
   <table class="stack">
     <thead><tr><th>Box</th><th>Cable</th><th>Load</th><th>From</th></tr></thead>
     <tbody>
@@ -501,13 +501,13 @@ svg text.g{fill:var(--mute)}
       <text class="t-dim" x="270" y="162">2±: channel B or D, the horn way</text>
       <text class="t-note g" x="270" y="188">the box splits the horn way at ca. 6.5 kHz</text>
     </svg>
-    <figcaption>NL4 of a Tecnare cable as a schematic, not the face of the plug. Speakon A+B of the TIP carries channel A on 1± and channel B on 2±, Speakon C+D the same for C and D.</figcaption>
+    <figcaption><span class="num">Fig. 3</span> NL4 of a Tecnare cable as a schematic, not the face of the plug. Speakon A+B of the TIP carries channel A on 1± and channel B on 2±, Speakon C+D the same for C and D.</figcaption>
   </figure>
   <p class="note">Every take of a top starts with its horn way alone at <code>--trim=-30</code>: the horn has to answer and the woofer stay silent, which checks the pins of that box and cable.</p>
 </div></section>
 
 <section class="band" id="control"><div class="wrap md">
-  <h2>Board and measurement</h2>
+  <h2><span class="num">7</span> Board and measurement</h2>
   <table class="stack">
     <thead><tr><th>Socket</th><th>Connection</th><th>To</th></tr></thead>
     <tbody>
@@ -559,12 +559,12 @@ svg text.g{fill:var(--mute)}
       <text class="t-note g" x="660" y="388">hall: notebook cable, 10.42.0.69</text>
       <text class="t-note g" x="20" y="428">wifi SdWa5: editor https://192.168.68.11/</text>
     </svg>
-    <figcaption>Board connections. The VIM3 has two USB-A sockets, so the third device goes through a USB hub (<code>docs/vim3.md</code>); which devices share the hub is still to confirm at the rack (red).</figcaption>
+    <figcaption><span class="num">Fig. 4</span> Board connections. The VIM3 has two USB-A sockets, so the third device goes through a USB hub (<code>docs/vim3.md</code>); which devices share the hub is still to confirm at the rack (red).</figcaption>
   </figure>
 </div></section>
 
 <section class="band" id="event"><div class="wrap md">
-  <h2>At the event</h2>
+  <h2><span class="num">8</span> At the event</h2>
   <ul>
     <li>The editor runs on the board and needs no laptop: <code>https://10.42.0.1/</code> through the Deco, <code>https://192.168.68.11/</code> on the wifi <code>SdWa5</code>. A page opens from its address, such as <code>#matrix</code>, <code>#analyzer</code> or <code>#dcx</code> after it.</li>
     <li>Every channel shows its name in the editor: SKRAM, Flexy, Top L and Top R on the 8x8, Left Low to Right Hi on the DCX.</li>
@@ -574,7 +574,7 @@ svg text.g{fill:var(--mute)}
 </div></section>
 
 <section class="band" id="states"><div class="wrap md">
-  <h2>Stored states</h2>
+  <h2><span class="num">9</span> Stored states</h2>
   <table class="stack">
     <thead><tr><th>Device</th><th>File in <code>files/measurements/2026-12-16-egitlweg-6-hall/</code></th><th>Check</th></tr></thead>
     <tbody>

@@ -135,7 +135,7 @@ final class ParamChecksSection implements HallSection
             }
             $panels[] = [
                 'id' => 'param-'.$parameter,
-                'title' => \sprintf('%d. %s', \count($panels) + 1, $config['title']),
+                'title' => $config['title'],
                 'svg' => SessionCharts::stack(...$charts),
                 'read' => $this->read($parameter),
                 'legend' => [

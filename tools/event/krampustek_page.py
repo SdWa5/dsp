@@ -4,6 +4,7 @@ applied filters of every speaker group, the measured phase between the groups an
 
 Usage, from the sdwa5-dsp checkout that holds the git-ignored takes of both folders below:
   python3 -I tools/event/krampustek_page.py [<output html, default docs/krampustek-sessions.html>]
+The page comes without section and figure numbers; tools/render-docs.sh runs this script and adds them.
 
 Band levels come from tools/event/band_levels.py: power mean over the repeats of a set, the hall mic-match cal for
 IN2 and IN3 where a take has none, each mic relative to its own 1-4 kHz mean unless a chart says absolute. The applied
