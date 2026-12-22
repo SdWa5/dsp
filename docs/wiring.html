@@ -23,7 +23,7 @@ svg text.g{fill:var(--mute)}
 </style>
 </head>
 <body>
-<nav class="tabs"><a href="overview.html">Overview</a><a href="home-rig.html">Home rig</a><a href="hall-rig.html">Hall rig</a><a href="event-mics.html">Event mics</a><a href="routing.html">Routing</a><a href="wiring.html" aria-current="page">Wiring</a><a href="home-sessions.html">Home sessions</a><a href="hall-sessions.html">Hall sessions</a><a href="krampustek-session.html">Krampustek</a><a href="stack.html">Stack</a><a href="measurements.html">Measurements</a></nav>
+<nav class="tabs"><a href="overview.html">Overview</a><a href="home-rig.html">Home rig</a><a href="hall-rig.html">Hall rig</a><a href="event-mics.html">Event mics</a><a href="routing.html">Routing</a><a href="wiring.html" aria-current="page">Wiring</a><a href="home-sessions.html">Home sessions</a><a href="hall-sessions.html">Hall sessions</a><a href="krampustek-session.html">Event session</a><a href="stack.html">Stack</a><a href="measurements.html">Measurements</a></nav>
 
 <section class="band top"><div class="wrap md">
   <h1>Wiring</h1>
@@ -419,6 +419,10 @@ svg text.g{fill:var(--mute)}
 
 <section class="band" id="amps"><div class="wrap md">
   <h2>Amplifiers</h2>
+  <p>At Krampustek the gain knobs of every amplifier, the GISEN M60D included, stood fully up (owner, 2026-12-22).
+  So each ran at the gain of its DIP switches, which the limiter thresholds of sdwa5-3d
+  (<code>src/Signal/LimiterSetting.php</code>) take as its gain; a knob below full lowers the level, not the
+  protection.</p>
   <h3>Tulun TIP10000q</h3>
   <table class="stack">
     <thead><tr><th>Socket</th><th>Carries</th><th>Goes to</th></tr></thead>
@@ -431,7 +435,7 @@ svg text.g{fill:var(--mute)}
       <tr><td>Speakon C+D</td><td>channel C on 1±, channel D on 2±</td><td>Top R</td></tr>
     </tbody>
   </table>
-  <p class="red">Gain 26 dB on the DIP switches, as planned in sdwa5-3d <code>docs/signal-chain.md</code>, and the gain knobs: still to check on the photo.</p>
+  <p class="red">Gain 26 dB on the DIP switches, as planned in sdwa5-3d <code>docs/signal-chain.md</code>, not read off the unit yet.</p>
 
   <h3>GISEN MM14K, four units</h3>
   <table class="stack">
@@ -447,7 +451,7 @@ svg text.g{fill:var(--mute)}
       <tr><td>#3 B</td><td>#3 channel A out</td><td>Flexy 11 and 12, 4 Ω</td></tr>
     </tbody>
   </table>
-  <p>In the hall the Flexy play from MM14K #1 and the SKRAM from MM14K #4. <span class="red">Gain 32 dB on the DIP switches, as planned in the signal chain, and the gain knobs: still to check on the photo.</span></p>
+  <p>In the hall the Flexy play from MM14K #1 and the SKRAM from MM14K #4. Gain 32 dB on the DIP switches, as planned in the signal chain and read on #1 and #4 in the hall. <span class="red">The DIP switches of #2 and #3 are not read yet.</span></p>
 </div></section>
 
 <section class="band" id="speakers"><div class="wrap md">

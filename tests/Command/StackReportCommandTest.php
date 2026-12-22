@@ -28,6 +28,10 @@ final class StackReportCommandTest extends KernelTestCase
         }
 
         self::assertSame(Command::SUCCESS, $status);
+        // the page title is the tab's label, the pair is named below it
+        self::assertStringContainsString('<title>Stack</title>', $html);
+        self::assertStringContainsString('<h1>Stack</h1>', $html);
+        self::assertStringContainsString('<p>Filters of <code>2026-12-17-optimal-order.bin</code> and <code>2026-12-17-optimal-order.dcx.json</code>.</p>', $html);
         self::assertSame(2, preg_match_all('~<svg\b.*?</svg>~s', $html, $charts));
         foreach ($charts[0] as $chart) {
             self::assertSame(6, preg_match_all('~<path\b[^>]*stroke-width="2"~s', $chart));

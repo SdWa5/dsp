@@ -388,6 +388,10 @@ The speaker side, meaning the cabinet models and their inputs, is SPEC-22 in sdw
   to 2.4.0, PHPUnit 13.3.4 to 13.5.2, PHP CS Fixer and `ergebnis/agent-detector` 1.2.0 to 3.0.0, a major
   version (`composer update --dry-run` of 2026-12-09). Add a `.github/dependabot.yml` that groups Composer
   updates into one weekly pull request (ca. 25 Minuten).
+- (proposal) `composer validate` reports the lock file as out of date, on main as well: Composer's content-hash
+  covers the `version` field, and the bumps since 1.77.0 changed it without refreshing the lock. CI installs from
+  the lock and passes, so nothing else notices. Run `composer update --lock` with every bump, or check it in the
+  `php` job (ca. 10 Minuten, estimate `94c291f6`).
 - (proposal) VIM3 rollout of the login, HTTPS and firewall before 2026-12-19, needs the board (ca. 1 Stunde):
   run `deploy/vim3/sdwa5-cert.sh init` and `install`, set `SDWA5_DSP_PASSWORD_HASH`, check `ss -tulpn`, apply
   the firewall with rollback (docs/vim3.md#firewall), then on the crew wifi from a phone and a laptop: login,
@@ -775,7 +779,8 @@ also postponed. Any additional form proven to need a connection belongs here.
   ca. 35 Minuten, estimate `f7187360`.
   At Krampustek (2026-12-19), as centre top on DCX OUT5/OUT6 through the GISEN M60D, its horn way played nothing:
   5 to 16 kHz read −35.9 dB against one Tecnare at the same drive, the noise floor, also in the retake after the
-  owner's check (`center`, `center-2`); the low way read +10.0 dB from 160 Hz to 1.6 kHz, probably the M60D gain.
+  owner's check (`center`, `center-2`); the low way read +10.0 dB from 160 Hz to 1.6 kHz, probably the higher gain
+  of the M60D, since every amplifier's knobs stood fully up (owner, 2026-12-22).
   It stayed muted for the show. To do first: the horn way's path (drivers, M60D channel, cable), then its level
   −10 dB at the M60D or on the DCX with the stereo link off, then the centre alone measured again, its delay
   included: its low way reached P1 0.26 ms after the first side top although it stood ca. 20 cm nearer, so its

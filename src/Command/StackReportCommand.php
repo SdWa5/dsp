@@ -63,7 +63,9 @@ final class StackReportCommand extends Command
         );
 
         $html = $this->twig->render('report/stack.html.twig', [
-            'title' => 'Stack filters: '.basename($dump).(null === $dcxFile ? '' : ' + '.basename($dcxFile)),
+            'title' => 'Stack',
+            'dump' => basename($dump),
+            'dcx' => null === $dcxFile ? null : basename($dcxFile),
             'paths' => $stack->paths(),
             'muted' => $stack->muted(),
             'warnings' => $stack->warnings(),

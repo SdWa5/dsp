@@ -10,7 +10,7 @@ The show base is the preset pair `2026-12-18-hall-tuned.bin` and `2026-12-18-hal
 runs the event tag `event-2026-12-19` at version `1.73.1`.
 
 The event ran on 2026-12-19 without the wizard, measured and tuned from the notebook: the
-[Krampustek](krampustek-session.html) tab holds its takes, results and decisions, and the preset pair
+[Event session](krampustek-session.html) tab holds its takes, results and decisions, and the preset pair
 `2026-12-19-krampustek` the state it ended with.
 
 | Board address | Network |
@@ -36,7 +36,7 @@ amplifiers are switched on last and off first.
 4. Pre-event check.
 5. Mute the DJ mixer inputs: `$console mute in3` and `$console mute in4`.
 6. Mic check.
-7. Amplifiers on, one after the other.
+7. Amplifiers on, one after the other, gain knobs fully up: the levels of `2026-12-19-krampustek` were set that way.
 8. Event wizard.
 9. DJ mixer connected: `$console unmute in3` and `$console unmute in4`.
 

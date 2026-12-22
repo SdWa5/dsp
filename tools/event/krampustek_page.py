@@ -198,6 +198,13 @@ def range_text(values, unit=''):
     return f'{min(values):.1f} to {max(values):.1f}{unit}'
 
 
+def spread_text(values):
+    """'a to b dB by spot, c dB in the mean' of {spot: dB}, signed."""
+    mean = sum(values.values()) / len(values)
+
+    return f'{minus(min(values.values()))} to {minus(max(values.values()))} dB by spot, {minus(mean)} dB in the mean'
+
+
 def minus(value):
     return f'{value:+.1f}'.replace('-', '\u2212')
 
@@ -403,6 +410,29 @@ def figure(series, low_hz, high_hz, y_low, y_high, y_step, caption, reference=No
     return (f'<figure>{legend(series, reference, names)}'
             f'{chart(series, low_hz, high_hz, y_low, y_high, y_step, reference, caption, unit, **options)}'
             f'<figcaption>{caption}</figcaption>{table(series, low_hz, high_hz, unit)}</figure>')
+
+
+def drive_db(directory, set_name, output):
+    """The gain of output during the first take of the set in dB: 'to' of the take JSON's gains."""
+    path = band_levels.take_files(directory, set_name, set())[0]
+    with open(path, encoding='utf-8') as handle:
+        return json.load(handle)['gains'][output]['to']
+
+
+def gain_match(venue_set, venue_output, hall_sets, low_hz, high_hz):
+    """{spot: dB} of a venue set over hall sets per dB of drive: the mean over low_hz to high_hz of the absolute
+    band levels, paired by spot, minus the drive difference; hall_sets is [(set, output)], averaged. Equal
+    amplifier gains read about 0 dB, give or take the rooms and the box positions."""
+    venue = levels(VENUE, venue_set, absolute=True)
+    venue_drive = drive_db(VENUE, venue_set, venue_output)
+    found = {spot: [] for spot in SPOTS}
+    for hall_set, hall_output in hall_sets:
+        spots = by_spot(venue, levels(HALL, hall_set, absolute=True), hall=True)
+        offset = venue_drive - drive_db(HALL, hall_set, hall_output)
+        for spot in SPOTS:
+            found[spot].append(mean_in(spots[spot], low_hz, high_hz) - offset)
+
+    return {spot: sum(values) / len(values) for spot, values in found.items()}
 
 
 def spots_series(spots, keys=('P1', 'P2', 'P3', 'mean')):
@@ -649,6 +679,8 @@ def main():
     # The venue's tops stood 3.1 m apart and reached P1 and P3 0.2 to 0.4 ms apart, so their pair adds less over
     # one top there than the hall's pair 50 cm apart: the groups against one top instead of the pair
     venue_pair_gain = pair_gain(VENUE, 'tops-after', ['top-l'], {spot: inputs[0] for spot, inputs in SPOTS.items()})
+    tops_match = gain_match('top-l', 'Out5', [('tec-1-solo', 'Out5'), ('tec-2-solo', 'Out6')], 1000, 4000)
+    skram_match = gain_match('skram-before', 'Out3', [('skram-now-2', 'Out3')], 50, 100)
     hall_pair_gain = pair_gain(HALL, 'tops-final', ['tec-1-solo', 'tec-2-solo'],
                                {spot: inputs[1] for spot, inputs in SPOTS.items()})
     reference_shift = sum(venue_pair_gain[spot] - hall_pair_gain[spot] for spot in SPOTS) / len(SPOTS)
@@ -753,8 +785,8 @@ def main():
 
     sections = []
     sections.append(f'''<section class="band top">
-<h1>Krampustek, 19 December 2026</h1>
-<p>Gasthof Gut Staudham, rig of the hall preset <code>2026-12-18-hall-tuned</code> with 12 Flexy and 2 SKRAM instead of
+<h1>Event session</h1>
+<p>Krampustek on 19 December 2026 at Gasthof Gut Staudham: the rig of the hall preset <code>2026-12-18-hall-tuned</code> with 12 Flexy and 2 SKRAM instead of
 2 and 2. The subs stay at full, the tops follow them: +6 dB by measurement, then −3 dB and a 160 Hz cut on the subs by
 ear with music. The centre top Tecnare 3 stays muted, since its horn way plays nothing.</p>
 <table><thead><tr><th>Result</th><th>Value</th></tr></thead><tbody>
@@ -855,7 +887,7 @@ this room. {bell_text}</p>
 <p>Tecnare 3 on DCX Out5/Out6 through the GISEN M60D, fed from the Sum of A and B at −6 dB each, so it gets the drive
 of one side for the mono test signal. Measured alone against one Tecnare alone (<code>top-l</code>, DCX Out1/Out2,
 which played the physically right top).</p>
-{figure(spots_series(centre), 125, 20000, -45, 15, 5, "Centre minus one Tecnare at the same drive, absolute. The low way is about 10 dB louder, probably the M60D gain; from 5 kHz up only the noise floor remains, so the horn way plays nothing. The retake after the owner's check (<code>center-2</code>) shows the same.", (0, 'one Tecnare'))}
+{figure(spots_series(centre), 125, 20000, -45, 15, 5, "Centre minus one Tecnare at the same drive, absolute. The low way is about 10 dB louder, probably the higher gain of the M60D, whose knobs stood fully up like those of the TIP10000q; from 5 kHz up only the noise floor remains, so the horn way plays nothing. The retake after the owner's check (<code>center-2</code>) shows the same.", (0, 'one Tecnare'))}
 <table><thead><tr><th>Spot</th><th>Arrival, both tops</th><th>One Tecnare</th><th>Centre</th><th>RMS one Tecnare, dBFS</th><th>RMS centre, dBFS</th></tr></thead><tbody>
 {arrivals}
 </tbody></table>
@@ -893,7 +925,10 @@ right, P3 ca. 9.0 m out (venue log, 2026-12-22). IN2 and
 IN3 use the hall's mic match (<code>files/calibration/match-r1-in2.txt</code>, <code>-in3.txt</code>). The room's
 reverb kept the coherence at 0.6 to 0.8, so the transfer gates of <code>take-ways.sh</code> refused every set; the
 analysis uses third-octave band levels instead, which repeat within 1 dB except at 31.5 Hz and 20 kHz
-(<code>tools/event/band_levels.py</code>).</p>
+(<code>tools/event/band_levels.py</code>). Every amplifier's gain knobs stood fully up (owner, 2026-12-22). Per dB
+of drive against the hall, one Tecnare read {spread_text(tops_match)} at 1–4 kHz; two SKRAM read
+{spread_text(skram_match)} at 50–100 Hz. So the amplifier gains matched the hall's within the scatter of the
+rooms, and the comparisons with the hall stand.</p>
 <table><thead><tr><th>Set</th><th>8x8 outputs played</th><th>Output gain while playing, dB</th><th>Takes</th><th>Note</th></tr></thead><tbody>
 {rows}
 </tbody></table>
@@ -1043,7 +1078,7 @@ takes.</p>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Krampustek session</title>
+<title>Event session</title>
 <!-- Generated from the takes in {VENUE} and {HALL} by tools/event/krampustek_page.py; band levels via tools/event/band_levels.py. -->
 <link rel="stylesheet" href="docs.css">
 <style>
@@ -1054,7 +1089,7 @@ figure{{margin:16px 0 28px}}details{{margin-top:8px}}td,th{{vertical-align:top}}
 </style>
 </head>
 <body>
-<nav class="tabs"><a href="overview.html">Overview</a><a href="home-rig.html">Home rig</a><a href="hall-rig.html">Hall rig</a><a href="event-mics.html">Event mics</a><a href="routing.html">Routing</a><a href="wiring.html">Wiring</a><a href="home-sessions.html">Home sessions</a><a href="hall-sessions.html">Hall sessions</a><a href="krampustek-session.html" aria-current="page">Krampustek</a><a href="stack.html">Stack</a><a href="measurements.html">Measurements</a></nav>
+<nav class="tabs"><a href="overview.html">Overview</a><a href="home-rig.html">Home rig</a><a href="hall-rig.html">Hall rig</a><a href="event-mics.html">Event mics</a><a href="routing.html">Routing</a><a href="wiring.html">Wiring</a><a href="home-sessions.html">Home sessions</a><a href="hall-sessions.html">Hall sessions</a><a href="krampustek-session.html" aria-current="page">Event session</a><a href="stack.html">Stack</a><a href="measurements.html">Measurements</a></nav>
 {chr(10).join(sections)}
 </body>
 </html>

@@ -7,12 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.79.0] - 2026-12-22
+
 ### Added
 
 - `docs/krampustek-session.html`, written by `tools/event/krampustek_page.py`: the Krampustek session of
   2026-12-19 with the band levels against the hall by spot, the applied filters and measured phase of every
   speaker group, the final settings against the hall preset with their reasons, and what was suggested but not
-  applied; a Krampustek tab on every docs page and in the report tab template.
+  applied, and the amplifier gains against the hall's per dB of drive; an Event session tab on every docs page
+  and in the report tab template.
 - `tools/event/band_levels.py` with its self-check `test-band-levels.py`: band levels of a take set per mic, power
   mean over the takes, relative to a reference range or in dBFS, beside a second set paired by spot; the CI job
   `python-tools` runs the self-check. The README and `tools/event/README.md` list the event scripts.
@@ -38,14 +41,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- Stack page: titled "Stack" like its tab, with the preset pair named below the heading.
 - `docs/event-mics.html`: the stack as built, with both Flexy blocks turned 90°, the tops toed in and both SKRAM
   mouth down, in a top and a front view; P2 right of the axis at ca. 130 high, P3 at ca. 900, take 0 skipped,
   Tecnare 3 in the centre (reading ⑧).
 - `docs/wiring.html`: Tecnare 3 in the centre through the GISEN M60D on DCX Out5 and Out6, fed from the DCX
-  input sum, muted; the DCX sources swapped at the event; the stored show state.
-- Event runbook: the session page and the preset pair of the event; M1 to M3 go to P1 to P3.
+  input sum, muted; the DCX sources swapped at the event; the stored show state; the gain knobs of every amplifier
+  fully up at Krampustek, the MM14K DIP switches read on #1 and #4.
+- Event runbook: the session page and the preset pair of the event; M1 to M3 go to P1 to P3; the amplifiers'
+  gain knobs stand fully up.
+- TODO.md: Tecnare 3's louder low way set against every amplifier's knobs fully up; `composer validate` finds the
+  lock file out of date after version bumps (proposal).
 - `files/presets/README.md`: `2026-12-19-krampustek` is the current state.
-- `docs/measurements.md`: the Krampustek page; measurements.html and routing.html rendered again.
+- `docs/measurements.md`: the Event session page; measurements.html and routing.html rendered again.
 - TODO.md: the tops delay, the Tecnare treble and Tecnare 3 from the Krampustek takes, corrected by the
   re-analysis of 2026-12-22, and the arrival cross-check with the stack as built; proposals: a listening test of
   the room EQ gate, a band-level reference at another drive, the runbook's three-mic fallback, `alignment.py`
