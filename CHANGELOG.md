@@ -9,10 +9,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `TODO.md`: proposals for a live spectrum during take sets, a plot in the card Venue against reference, and tests that
+  never reach a running bridge
 - `TODO.md`: proposal to hand analyses to an on-site notebook
 
 ### Changed
 
+- `docs/event-runbook.md`: every step names its control in the browser, and the commands stand under "Fallbacks" only
 - `tools/home-rig/quiet-takes.sh`: user, home and runtime directory come from the checkout's owner, and `FAN_CTL` is
   required
 - `TODO.md`, `docs/`: internal items are kept outside this repository, descriptions shortened

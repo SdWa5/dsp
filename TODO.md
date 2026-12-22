@@ -585,6 +585,13 @@ also postponed. Any additional form proven to need a connection belongs here.
 - (proposal) **Prove the card Arrivals with taped distances.** Its test calculates the distances back from the onsets of
   2026-12-19, since the taped ones were not logged. At the next event save the taped distances first, compare a set of one
   top, and check that every error stays within 0.5 ms.
+- (proposal) **Live spectrum during a take set.** The card Take sets shows only the countdown and the result, so a dead mic
+  or a wrong level shows after the first take. To do: the levels per mic, or the spectrum of the running take.
+- (proposal) **A plot in the card Venue against reference.** The table lists 28 bands per mic. To do: the differences of
+  the three mics and their mean as curves over frequency, with the ±2 dB of the runbook's room EQ rule marked.
+- (proposal) **Tests never reach a running bridge.** A test that forgets its simulated bridge talks to `var/bridge.sock` of
+  the machine and passes only where one runs. To do: `phpunit.dist.xml` sets `SDWA5_DSP_BRIDGE_SOCKET` to a path that does
+  not exist, so such a test fails everywhere.
 - (proposal) **Take sets: record the takes back to back and analyse them afterwards.** `MeasureSet` records and analyses
   take by take, so the countdown covers the whole set, ca. 2 minutes 5 seconds for three takes of 20 s with the JIT ini
   and ca. 3 minutes without it, and the room has to stay quiet for all of it. Recording all takes first would shorten the

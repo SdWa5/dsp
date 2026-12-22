@@ -6,8 +6,8 @@ wizard. The last event was Krampustek on 2026-12-19, whose takes, results and de
 
 The cabling is on the [Wiring](wiring.html) page, the signal flow on [Routing](routing.md#krampustek-2026-12-19), and
 how a preset is loaded in [files/presets/README.md](../files/presets/README.md). Placeholders in angle brackets are
-chosen per event: `<event>` is its short name in take names, `<date>` its day as `2026-12-19`, `<version>` the
-version on the board.
+chosen per event: `<event>` is its full name on the Event page, such as `2026-12-19-krampustek`, `<date>` its day,
+`<version>` the version on the board.
 
 The show base is the preset pair `2026-12-18-hall-tuned.bin` and `2026-12-18-hall-tuned.dcx.json` in
 `files/presets/`, stored by the hall wizard on 2026-12-18 ([states](../files/presets/README.md#states)). The board
@@ -43,8 +43,6 @@ amplifiers are switched on last and off first.
 10. Once the levels are final, [save the show pair](#save-the-show-pair).
 
 At the end the amplifiers go off first, then the rest.
-
-Every console command below uses `$console` of the [Fallbacks](#fallbacks).
 
 - The editor runs on the board and needs no laptop: `https://10.42.0.1/` through the Deco, `https://192.168.68.11/` on
   the wifi `SdWa5`. A page opens from its address, such as `#matrix`, `#analyzer` or `#dcx` after it.
@@ -171,7 +169,7 @@ logged, the 8x8 and the DCX2496 get the preset pair `2026-12-18-hall-tuned`
   384 samples. With the stack built as in the hall, skip `eq` per group, `align` and `phase`. With the printed HF
   horns on the tops, measure the tops alone first. An `eq tops` proposal starts at ca. 70 Hz,
   because the tops' 184 Hz high-pass sits in the DCX2496, which the wizard does not read (TODO), so its bands
-  below 200 Hz are set to 0 dB with `edit` before `apply`.
+  below 200 Hz are set to 0 dB in the column To before "Apply".
 - The sub level is set with the row "Level", not with step 4, which moves only its second group, while SKRAM and Flexy
   are two groups. Judge it with music, tick skram and flexy, and move both by the same amount. At 0 dB
   the subs sat 9.9 dB over the tops in the hall at 5 m (50 to 100 Hz against 1 to 4 kHz).
@@ -181,15 +179,13 @@ logged, the 8x8 and the DCX2496 get the preset pair `2026-12-18-hall-tuned`
 - Keep room EQ centres at the built-in 40 Hz floor or higher, since `system` read 8.74 dB low at 29.11 Hz on M2.
 - `align` between the two sub groups refused in the hall: its transfer windows of 0.34 s are shorter than the
   room's reverberation, so the mic at 10 m read the subs as incoherent (TODO). Run it only when the stack
-  changes, and read every mic's polarity before `apply`.
-- Groups hold 8x8 outputs only (out3, out4, out5 with out6), never DCX outputs directly. No `--mic-map`.
-- `apply` only right after a fresh proposal that ran without an error or refusal; otherwise propose again.
-  `tune apply <step>` asks before it writes (`--yes` skips the question), and `verify` names its step, such as
-  `tune verify system`.
-- A `verify` counts only with real levels on all three mics.
+  changes, and read every mic's polarity before "Apply".
+- Groups hold 8x8 outputs only (out3, out4, out5 with out6), never DCX outputs directly.
+- "Apply" only right after a fresh proposal that ran without an error or refusal; otherwise "Measure and propose" again.
+  Then "Measure again" compares the result with the prediction. It counts only with real levels on all three mics.
 - From 1.63.1 the wizard drops an align proposal itself when a repeat hears no arrival, and gives no verify
   verdict on bands no mic heard.
-- If the three-mic run fails, the wizard runs on M1 alone (`--mic-channel=1`, no `--cal`), and M2 and M3 are still
+- If the three-mic run fails, the wizard runs on M1 alone ("Mic on inputs" `1`, no calibration), and M2 and M3 are still
   recorded after each applied step with a [take set](#take-sets) of all outputs, which also runs while a tuning session
   is open. This way was not tried on the bench yet (TODO).
 - The Event page's card Venue against reference compares the venue with the hall: set `stack-after` with 1 to 4 kHz from
@@ -233,7 +229,7 @@ The Event page's card Take sets measures every box before and after a change:
 ## Logging
 
 Open the event on the editor's **Event** page before the first step. The page adds rows with the browser's time, logs the
-mic distances, and every DCX2496 write logs itself. The log is `files/measurements/<date>-<event>/context.md`, laid out like the one of Krampustek,
+mic distances, and every DCX2496 write logs itself. The log is `files/measurements/<event>/context.md`, laid out like the one of Krampustek,
 `files/measurements/2026-12-19-krampustek/context.md` (both git-ignored): Host and versions, Rig, then a table
 Time | Step | Note. Every take notes its context: notebook fans and temperature
 (`journalctl -u thermal-log`), load, mixer and amplifier levels, mic positions and the room noise. A bad take is

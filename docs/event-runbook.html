@@ -18,8 +18,8 @@ wizard. The last event was Krampustek on 2026-12-19, whose takes, results and de
 <main class="band"><div class="wrap md">
 <p>The cabling is on the <a href="wiring.html">Wiring</a> page, the signal flow on <a href="routing.html#krampustek-2026-12-19">Routing</a>, and
 how a preset is loaded in <a href="../files/presets/README.md">files/presets/README.md</a>. Placeholders in angle brackets are
-chosen per event: <code>&lt;event&gt;</code> is its short name in take names, <code>&lt;date&gt;</code> its day as <code>2026-12-19</code>, <code>&lt;version&gt;</code> the
-version on the board.</p>
+chosen per event: <code>&lt;event&gt;</code> is its full name on the Event page, such as <code>2026-12-19-krampustek</code>, <code>&lt;date&gt;</code> its day,
+<code>&lt;version&gt;</code> the version on the board.</p>
 <p>The show base is the preset pair <code>2026-12-18-hall-tuned.bin</code> and <code>2026-12-18-hall-tuned.dcx.json</code> in
 <code>files/presets/</code>, stored by the hall wizard on 2026-12-18 (<a href="../files/presets/README.md#states">states</a>). The board
 runs the event tag <code>event-&lt;date&gt;</code> at version <code>&lt;version&gt;</code>.</p>
@@ -63,7 +63,6 @@ amplifiers are switched on last and off first.</p>
 <li>Once the levels are final, <a href="#save-the-show-pair">save the show pair</a>.</li>
 </ol>
 <p>At the end the amplifiers go off first, then the rest.</p>
-<p>Every console command below uses <code>$console</code> of the <a href="#fallbacks">Fallbacks</a>.</p>
 <ul>
 <li>The editor runs on the board and needs no laptop: <code>https://10.42.0.1/</code> through the Deco, <code>https://192.168.68.11/</code> on
 the wifi <code>SdWa5</code>. A page opens from its address, such as <code>#matrix</code>, <code>#analyzer</code> or <code>#dcx</code> after it.</li>
@@ -245,7 +244,7 @@ Flexy −6 dB at 104 Hz and inverted, SKRAM delayed by 302 samples, both tops �
 384 samples. With the stack built as in the hall, skip <code>eq</code> per group, <code>align</code> and <code>phase</code>. With the printed HF
 horns on the tops, measure the tops alone first. An <code>eq tops</code> proposal starts at ca. 70 Hz,
 because the tops' 184 Hz high-pass sits in the DCX2496, which the wizard does not read (TODO), so its bands
-below 200 Hz are set to 0 dB with <code>edit</code> before <code>apply</code>.</li>
+below 200 Hz are set to 0 dB in the column To before &quot;Apply&quot;.</li>
 <li>The sub level is set with the row &quot;Level&quot;, not with step 4, which moves only its second group, while SKRAM and Flexy
 are two groups. Judge it with music, tick skram and flexy, and move both by the same amount. At 0 dB
 the subs sat 9.9 dB over the tops in the hall at 5 m (50 to 100 Hz against 1 to 4 kHz).</li>
@@ -255,15 +254,13 @@ hall rehearsal (−9.0 dB at 67 Hz on every output, beside +3.0 dB at 281 Hz), a
 <li>Keep room EQ centres at the built-in 40 Hz floor or higher, since <code>system</code> read 8.74 dB low at 29.11 Hz on M2.</li>
 <li><code>align</code> between the two sub groups refused in the hall: its transfer windows of 0.34 s are shorter than the
 room's reverberation, so the mic at 10 m read the subs as incoherent (TODO). Run it only when the stack
-changes, and read every mic's polarity before <code>apply</code>.</li>
-<li>Groups hold 8x8 outputs only (out3, out4, out5 with out6), never DCX outputs directly. No <code>--mic-map</code>.</li>
-<li><code>apply</code> only right after a fresh proposal that ran without an error or refusal; otherwise propose again.
-<code>tune apply &lt;step&gt;</code> asks before it writes (<code>--yes</code> skips the question), and <code>verify</code> names its step, such as
-<code>tune verify system</code>.</li>
-<li>A <code>verify</code> counts only with real levels on all three mics.</li>
+changes, and read every mic's polarity before &quot;Apply&quot;.</li>
+<li>Groups hold 8x8 outputs only (out3, out4, out5 with out6), never DCX outputs directly.</li>
+<li>&quot;Apply&quot; only right after a fresh proposal that ran without an error or refusal; otherwise &quot;Measure and propose&quot; again.
+Then &quot;Measure again&quot; compares the result with the prediction. It counts only with real levels on all three mics.</li>
 <li>From 1.63.1 the wizard drops an align proposal itself when a repeat hears no arrival, and gives no verify
 verdict on bands no mic heard.</li>
-<li>If the three-mic run fails, the wizard runs on M1 alone (<code>--mic-channel=1</code>, no <code>--cal</code>), and M2 and M3 are still
+<li>If the three-mic run fails, the wizard runs on M1 alone (&quot;Mic on inputs&quot; <code>1</code>, no calibration), and M2 and M3 are still
 recorded after each applied step with a <a href="#take-sets">take set</a> of all outputs, which also runs while a tuning session
 is open. This way was not tried on the bench yet (TODO).</li>
 <li>The Event page's card Venue against reference compares the venue with the hall: set <code>stack-after</code> with 1 to 4 kHz from
@@ -303,7 +300,7 @@ the 8x8 ends the set.</li>
 </ul>
 <h2 id="logging"><span class="num">9</span> Logging</h2>
 <p>Open the event on the editor's <strong>Event</strong> page before the first step. The page adds rows with the browser's time, logs the
-mic distances, and every DCX2496 write logs itself. The log is <code>files/measurements/&lt;date&gt;-&lt;event&gt;/context.md</code>, laid out like the one of Krampustek,
+mic distances, and every DCX2496 write logs itself. The log is <code>files/measurements/&lt;event&gt;/context.md</code>, laid out like the one of Krampustek,
 <code>files/measurements/2026-12-19-krampustek/context.md</code> (both git-ignored): Host and versions, Rig, then a table
 Time | Step | Note. Every take notes its context: notebook fans and temperature
 (<code>journalctl -u thermal-log</code>), load, mixer and amplifier levels, mic positions and the room noise. A bad take is
