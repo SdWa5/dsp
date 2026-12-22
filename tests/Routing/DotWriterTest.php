@@ -62,12 +62,12 @@ final class DotWriterTest extends TestCase
         self::assertStringContainsString('"f: Left" -> "b" [ltail="cluster_f", tailport=e, headport=w];', $dot);
     }
 
-    public function testCollapsedViewSpacesItsBoxesWider(): void
+    public function testLinkLabelsArePaddedOnRequest(): void
     {
-        $rig = new Rig('One', ['A'], [], ['a' => new Node('a', 'A', 'A')], []);
+        $rig = new Rig('Pad', ['A', 'B'], [], ['a' => new Node('a', 'A', 'A'), 'b' => new Node('b', 'B', 'B')], [new Link('a', 'b', "L\nR")]);
 
-        self::assertStringContainsString('nodesep=0.3,', (new DotWriter())->write($rig));
-        self::assertStringContainsString('nodesep=0.85,', (new DotWriter())->write($rig, true));
+        self::assertStringContainsString('label=<L<BR/>R>]', (new DotWriter())->write($rig));
+        self::assertStringContainsString('CELLPADDING="11"><TR><TD>L<BR/>R</TD></TR></TABLE>>]', (new DotWriter())->write($rig, true));
     }
 
     public function testOutputIsStable(): void

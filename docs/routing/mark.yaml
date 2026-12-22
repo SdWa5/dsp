@@ -2,6 +2,9 @@
 title: MARK Salzburg
 columns: [Computer, Source, Mixer, Processor, AD/DA converter, Amplifier, Mic, Speaker crossover, Transducer, Acoustics]
 
+# With padding the USB control link crosses the label "L, R to IN3, IN4".
+unpadded: [overview]
+
 frames:
   vim3: {label: Khadas VIM3, column: Computer}
   tec: {label: "2 × Tecnare M2122\n1.55 kW each", column: Transducer}

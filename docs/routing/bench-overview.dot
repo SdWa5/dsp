@@ -1,5 +1,5 @@
 digraph rig {
-    graph [rankdir=LR, newrank=true, compound=true, bgcolor=transparent, nodesep=0.85, ranksep=0.6, fontname="Helvetica"];
+    graph [rankdir=LR, newrank=true, compound=true, bgcolor=transparent, nodesep=0.3, ranksep=0.6, fontname="Helvetica"];
     node [shape=box, style=rounded, fontname="Helvetica", fontsize=11];
     edge [fontname="Helvetica", fontsize=9];
 
@@ -53,13 +53,13 @@ digraph rig {
     "flexy" -> "skram" -> "a18" [style=invis];
     { rank=same; "column 8"; "room"; }
 
-    "computer" -> "box8x8: Processor" [lhead="cluster_box8x8", tailport=e, headport=w, label=<USB>, style=dashed];
-    "box8x8: Processor" -> "tip" [ltail="cluster_box8x8", tailport=e, headport=w, label=<OUT1 to ch 1<BR/>OUT2 to ch 2>];
-    "box8x8: Processor" -> "mm1" [ltail="cluster_box8x8", tailport=e, headport=w, label=<OUT3 to channel A>];
-    "box8x8: Processor" -> "mm4" [ltail="cluster_box8x8", tailport=e, headport=w, label=<OUT4>];
-    "box8x8: Processor" -> "a18amp" [ltail="cluster_box8x8", tailport=e, headport=w, label=<OUT6>];
-    "tip" -> "tec: Transducer" [lhead="cluster_tec", tailport=e, headport=w, label=<ch 1 woofer<BR/>ch 2 horn>];
-    "mm1" -> "flexy" [tailport=e, headport=w, label=<channel A>];
+    "computer" -> "box8x8: Processor" [lhead="cluster_box8x8", tailport=e, headport=w, label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="11"><TR><TD>USB</TD></TR></TABLE>>, style=dashed];
+    "box8x8: Processor" -> "tip" [ltail="cluster_box8x8", tailport=e, headport=w, label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="11"><TR><TD>OUT1 to ch 1<BR/>OUT2 to ch 2</TD></TR></TABLE>>];
+    "box8x8: Processor" -> "mm1" [ltail="cluster_box8x8", tailport=e, headport=w, label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="11"><TR><TD>OUT3 to channel A</TD></TR></TABLE>>];
+    "box8x8: Processor" -> "mm4" [ltail="cluster_box8x8", tailport=e, headport=w, label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="11"><TR><TD>OUT4</TD></TR></TABLE>>];
+    "box8x8: Processor" -> "a18amp" [ltail="cluster_box8x8", tailport=e, headport=w, label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="11"><TR><TD>OUT6</TD></TR></TABLE>>];
+    "tip" -> "tec: Transducer" [lhead="cluster_tec", tailport=e, headport=w, label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="11"><TR><TD>ch 1 woofer<BR/>ch 2 horn</TD></TR></TABLE>>];
+    "mm1" -> "flexy" [tailport=e, headport=w, label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="11"><TR><TD>channel A</TD></TR></TABLE>>];
     "mm4" -> "skram" [tailport=e, headport=w];
     "a18amp" -> "a18" [tailport=e, headport=w];
     "tec: Transducer" -> "room" [ltail="cluster_tec", tailport=e, headport=w];
@@ -67,7 +67,7 @@ digraph rig {
     "skram" -> "room" [tailport=e, headport=w];
     "a18" -> "room" [tailport=e, headport=w];
     "room" -> "mics" [constraint=false, tailport=w, headport=e];
-    "mics" -> "umc" [constraint=false, tailport=w, headport=e, label=<mic 1 to IN1<BR/>mic 2 to IN2>];
-    "box8x8: Processor" -> "umc" [ltail="cluster_box8x8", tailport=e, headport=w, label=<OUT7 to IN5<BR/>OUT6 to IN6>];
-    "umc" -> "computer" [constraint=false, tailport=w, headport=e, label=<USB>];
+    "mics" -> "umc" [constraint=false, tailport=w, headport=e, label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="11"><TR><TD>mic 1 to IN1<BR/>mic 2 to IN2</TD></TR></TABLE>>];
+    "box8x8: Processor" -> "umc" [ltail="cluster_box8x8", tailport=e, headport=w, label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="11"><TR><TD>OUT7 to IN5<BR/>OUT6 to IN6</TD></TR></TABLE>>];
+    "umc" -> "computer" [constraint=false, tailport=w, headport=e, label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="11"><TR><TD>USB</TD></TR></TABLE>>];
 }

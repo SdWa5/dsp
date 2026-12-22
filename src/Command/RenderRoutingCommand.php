@@ -63,8 +63,9 @@ final class RenderRoutingCommand extends Command
             }
             $base = \dirname($path).'/'.basename($path, '.yaml');
             $written = [];
-            foreach (Collapse::views($this->loader->load($path)) as $view => $rig) {
-                $text = $this->writer->write($rig, 'full' !== $view);
+            $model = $this->loader->load($path);
+            foreach (Collapse::views($model) as $view => $rig) {
+                $text = $this->writer->write($rig, $model->padsLabels($view));
                 $process = new Process([$dot, '-Tsvg'], null, null, $text, 30);
                 $process->mustRun();
                 $this->put("$base-$view.dot", $text, $output);

@@ -9,10 +9,11 @@ namespace App\Routing;
 final readonly class Rig
 {
     /**
-     * @param list<string>         $columns column headers from left to right
-     * @param array<string, Frame> $frames  by id, every parent before its children
-     * @param array<string, Node>  $nodes   by id, in file order
+     * @param list<string>         $columns  column headers from left to right
+     * @param array<string, Frame> $frames   by id, every parent before its children
+     * @param array<string, Node>  $nodes    by id, in file order
      * @param list<Link>           $links
+     * @param list<string>         $unpadded collapsed views that read better without free space around the link labels
      */
     public function __construct(
         public string $title,
@@ -20,7 +21,16 @@ final readonly class Rig
         public array $frames,
         public array $nodes,
         public array $links,
+        public array $unpadded = [],
     ) {
+    }
+
+    /**
+     * Whether a view gets free space around its link labels, which keeps them off the borders of the empty frames.
+     */
+    public function padsLabels(string $view): bool
+    {
+        return 'full' !== $view && !\in_array($view, $this->unpadded, true);
     }
 
     /**

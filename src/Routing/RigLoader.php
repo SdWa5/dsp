@@ -10,7 +10,8 @@ use Symfony\Component\Yaml\Yaml;
  *
  * Format: `title`, `columns` (list), `frames` (id => label, column, optional parent, style, color), `nodes`
  * (id => label, column, optional frame) and `links` (list of from, to, optional label, kind). A link may end at a
- * frame, which stands for the device as a whole.
+ * frame, which stands for the device as a whole. The optional `unpadded` lists the collapsed views drawn without
+ * free space around their link labels.
  */
 final class RigLoader
 {
@@ -105,13 +106,22 @@ final class RigLoader
             $links[] = new Link($ends['from'], $ends['to'], self::string($item, 'label') ?? '', $kind);
         }
 
-        $rig = new Rig($title, $columns, $frames, $nodes, $links);
+        $unpadded = $data['unpadded'] ?? [];
+        if (!\is_array($unpadded) || !array_is_list($unpadded) || $unpadded !== array_filter($unpadded, 'is_string')) {
+            throw $fail('unpadded', 'expected a list of views');
+        }
+        /** @var list<string> $unpadded */
+        $rig = new Rig($title, $columns, $frames, $nodes, $links, $unpadded);
         foreach ($frames as $id => $frame) {
             try {
                 $rig->firstNode($id);
             } catch (\LogicException) {
                 throw $fail("frames.$id", 'holds no node');
             }
+        }
+        $unknown = array_diff($unpadded, array_diff(array_keys(Collapse::views($rig)), ['full']));
+        if ([] !== $unknown) {
+            throw $fail('unpadded', \sprintf('"%s" is no collapsed view of this rig', reset($unknown)));
         }
 
         return $rig;

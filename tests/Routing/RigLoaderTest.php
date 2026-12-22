@@ -48,6 +48,16 @@ final class RigLoaderTest extends TestCase
         self::assertStringContainsString('OUT5, OUT6 to channels 1, 2, muted', $centre[0]->label);
     }
 
+    public function testUnpaddedNamesTheCollapsedViewsWithoutLabelPadding(): void
+    {
+        file_put_contents($this->file, "title: T\ncolumns: [A]\nunpadded: [overview]\nframes:\n  f: {label: F, column: A}\n  g: {label: G, column: A, parent: f}\nnodes:\n  n: {label: N, column: A, frame: g}\n");
+        $rig = (new RigLoader())->load($this->file);
+
+        self::assertFalse($rig->padsLabels('full'));
+        self::assertFalse($rig->padsLabels('overview'));
+        self::assertTrue($rig->padsLabels('level-1'));
+    }
+
     /**
      * @return iterable<string, array{string, string}>
      */
@@ -63,6 +73,8 @@ final class RigLoaderTest extends TestCase
         yield 'bad kind' => [$head."nodes:\n  n: {label: N, column: A}\nlinks:\n  - {from: n, to: n, kind: midi}\n", 'links.0.kind: expected audio or control, got "midi"'];
         yield 'bad style' => [$head."frames:\n  f: {label: F, column: A, style: rack}\nnodes:\n  n: {label: N, column: A, frame: f}\n", 'frames.f.style: expected device or system, got "rack"'];
         yield 'empty frame' => [$head."frames:\n  f: {label: F, column: A}\nnodes:\n  n: {label: N, column: A}\n", 'frames.f: holds no node'];
+        yield 'unpadded no list' => [$head."unpadded: overview\nnodes:\n  n: {label: N, column: A}\n", 'unpadded: expected a list of views'];
+        yield 'unpadded unknown view' => [$head."unpadded: [level-1]\nframes:\n  f: {label: F, column: A}\nnodes:\n  n: {label: N, column: A, frame: f}\n", 'unpadded: "level-1" is no collapsed view of this rig'];
         yield 'no title' => ["columns: [A]\n", 'title: missing'];
     }
 

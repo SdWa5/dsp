@@ -1,5 +1,5 @@
 digraph rig {
-    graph [rankdir=LR, newrank=true, compound=true, bgcolor=transparent, nodesep=0.85, ranksep=0.6, fontname="Helvetica"];
+    graph [rankdir=LR, newrank=true, compound=true, bgcolor=transparent, nodesep=0.3, ranksep=0.6, fontname="Helvetica"];
     node [shape=box, style=rounded, fontname="Helvetica", fontsize=11];
     edge [fontname="Helvetica", fontsize=9];
 
@@ -81,11 +81,11 @@ digraph rig {
     "djother" -> "djmix" [tailport=e, headport=w];
     "esx" -> "djmix" [tailport=e, headport=w];
     "other" -> "djmix" [tailport=e, headport=w];
-    "djmix" -> "psl: Processor" [lhead="cluster_psl", tailport=e, headport=w, label=<2 × L, R as 4 × XLR<BR/>on the CAT core planned,<BR/>as built not recorded>];
-    "djmix" -> "sepp: Amplifier" [lhead="cluster_sepp", tailport=e, headport=w, label=<booth out>];
+    "djmix" -> "psl: Processor" [lhead="cluster_psl", tailport=e, headport=w, label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="11"><TR><TD>2 × L, R as 4 × XLR<BR/>on the CAT core planned,<BR/>as built not recorded</TD></TR></TABLE>>];
+    "djmix" -> "sepp: Amplifier" [lhead="cluster_sepp", tailport=e, headport=w, label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="11"><TR><TD>booth out</TD></TR></TABLE>>];
     "sepp: Transducer" -> "room" [ltail="cluster_sepp", tailport=e, headport=w];
-    "psl: Processor" -> "sdwa5: System processor" [ltail="cluster_psl", lhead="cluster_sdwa5", tailport=e, headport=w, label=<L, R<BR/>to IN3, IN4>];
-    "psl: Processor" -> "inn: System processor" [ltail="cluster_psl", lhead="cluster_inn", tailport=e, headport=w, label=<L, R>];
+    "psl: Processor" -> "sdwa5: System processor" [ltail="cluster_psl", lhead="cluster_sdwa5", tailport=e, headport=w, label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="11"><TR><TD>L, R<BR/>to IN3, IN4</TD></TR></TABLE>>];
+    "psl: Processor" -> "inn: System processor" [ltail="cluster_psl", lhead="cluster_inn", tailport=e, headport=w, label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="11"><TR><TD>L, R</TD></TR></TABLE>>];
     "psl: Transducer" -> "room" [ltail="cluster_psl", tailport=e, headport=w];
     "inn: Transducer" -> "room" [ltail="cluster_inn", tailport=e, headport=w];
     "sdwa5: Transducer" -> "room" [ltail="cluster_sdwa5", tailport=e, headport=w];

@@ -26,8 +26,9 @@ final class RenderRoutingCommandTest extends KernelTestCase
         $expected = [];
         foreach (glob(self::DIR.'/*.yaml') ?: [] as $model) {
             $base = basename($model, '.yaml');
-            foreach (Collapse::views((new RigLoader())->load($model)) as $view => $rig) {
-                $dot = (new DotWriter())->write($rig, 'full' !== $view);
+            $loaded = (new RigLoader())->load($model);
+            foreach (Collapse::views($loaded) as $view => $rig) {
+                $dot = (new DotWriter())->write($rig, $loaded->padsLabels($view));
                 $expected[] = "$base-$view.dot";
                 self::assertFileExists(self::DIR."/$base-$view.dot", $hint);
                 self::assertSame($dot, file_get_contents(self::DIR."/$base-$view.dot"), "$base-$view.dot is stale; $hint");

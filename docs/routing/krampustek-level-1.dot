@@ -1,5 +1,5 @@
 digraph rig {
-    graph [rankdir=LR, newrank=true, compound=true, bgcolor=transparent, nodesep=0.85, ranksep=0.6, fontname="Helvetica"];
+    graph [rankdir=LR, newrank=true, compound=true, bgcolor=transparent, nodesep=0.3, ranksep=0.6, fontname="Helvetica"];
     node [shape=box, style=rounded, fontname="Helvetica", fontsize=11];
     edge [fontname="Helvetica", fontsize=9];
 
@@ -106,14 +106,14 @@ digraph rig {
     "djother" -> "djmix" [tailport=e, headport=w];
     "esx" -> "djmix" [tailport=e, headport=w];
     "other" -> "djmix" [tailport=e, headport=w];
-    "djmix" -> "soundcraft: Mixer" [lhead="cluster_soundcraft", label=<2 × L, R as 4 × XLR<BR/>on the CAT core planned,<BR/>as built not recorded>];
-    "djmix" -> "ep4000" [tailport=e, headport=w, label=<booth out>];
+    "djmix" -> "soundcraft: Mixer" [lhead="cluster_soundcraft", label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="11"><TR><TD>2 × L, R as 4 × XLR<BR/>on the CAT core planned,<BR/>as built not recorded</TD></TR></TABLE>>];
+    "djmix" -> "ep4000" [tailport=e, headport=w, label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="11"><TR><TD>booth out</TD></TR></TABLE>>];
     "ep4000" -> "sepptop" [tailport=e, headport=w];
     "sepptop" -> "room" [tailport=e, headport=w];
-    "pslpc" -> "soundcraft: Processor" [lhead="cluster_soundcraft", tailport=e, headport=w, label=<wifi>, style=dashed];
+    "pslpc" -> "soundcraft: Processor" [lhead="cluster_soundcraft", tailport=e, headport=w, label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="11"><TR><TD>wifi</TD></TR></TABLE>>, style=dashed];
     "soundcraft: Processor" -> "pslamps: System processor" [ltail="cluster_soundcraft", lhead="cluster_pslamps", tailport=e, headport=w];
-    "soundcraft: Processor" -> "dsp" [ltail="cluster_soundcraft", tailport=e, headport=w, label=<L, R<BR/>to IN3, IN4>];
-    "soundcraft: Processor" -> "innmix" [ltail="cluster_soundcraft", tailport=e, headport=w, label=<L, R>];
+    "soundcraft: Processor" -> "dsp" [ltail="cluster_soundcraft", tailport=e, headport=w, label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="11"><TR><TD>L, R<BR/>to IN3, IN4</TD></TR></TABLE>>];
+    "soundcraft: Processor" -> "innmix" [ltail="cluster_soundcraft", tailport=e, headport=w, label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="11"><TR><TD>L, R</TD></TR></TABLE>>];
     "pslamps: Amplifier" -> "pslsub" [ltail="cluster_pslamps", tailport=e, headport=w];
     "pslamps: Amplifier" -> "psltop" [ltail="cluster_pslamps", tailport=e, headport=w];
     "pslsub" -> "room" [tailport=e, headport=w];
@@ -123,16 +123,16 @@ digraph rig {
     "innamp" -> "inntop" [tailport=e, headport=w];
     "innsub" -> "room" [tailport=e, headport=w];
     "inntop" -> "room" [tailport=e, headport=w];
-    "vim3" -> "dsp" [tailport=e, headport=w, label=<USB>, style=dashed];
-    "dsp" -> "mm13" [tailport=e, headport=w, label=<OUT4 to #1 channel A>];
-    "dsp" -> "mm4" [tailport=e, headport=w, label=<OUT3 to channel A>];
-    "dsp" -> "dcx" [label=<OUT5, OUT6<BR/>to IN_A, IN_B>];
-    "dcx" -> "tip" [tailport=e, headport=w, label=<OUT1 to OUT4 to inputs A to D<BR/>OUT1, OUT2 (named Left) from IN_B,<BR/>OUT3, OUT4 from IN_A>];
-    "dcx" -> "m60d" [tailport=e, headport=w, label=<OUT5, OUT6 to channels 1, 2, muted<BR/>from the sum, A and B at −6 dB each>];
-    "mm13" -> "flexy" [tailport=e, headport=w, label=<21.60 kW<BR/>6 channels × 2<BR/>4 Ω each>];
-    "mm4" -> "skram" [tailport=e, headport=w, label=<3.60 kW<BR/>2 channels × 1<BR/>8 Ω each>];
-    "tip" -> "tec: Transducer" [lhead="cluster_tec", tailport=e, headport=w, label=<3.10 kW<BR/>A+B Top L, C+D Top R<BR/>one NL4 each>];
-    "m60d" -> "tec3" [tailport=e, headport=w, label=<1 low way<BR/>2 horn way>];
+    "vim3" -> "dsp" [tailport=e, headport=w, label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="11"><TR><TD>USB</TD></TR></TABLE>>, style=dashed];
+    "dsp" -> "mm13" [tailport=e, headport=w, label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="11"><TR><TD>OUT4 to #1 channel A</TD></TR></TABLE>>];
+    "dsp" -> "mm4" [tailport=e, headport=w, label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="11"><TR><TD>OUT3 to channel A</TD></TR></TABLE>>];
+    "dsp" -> "dcx" [label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="11"><TR><TD>OUT5, OUT6<BR/>to IN_A, IN_B</TD></TR></TABLE>>];
+    "dcx" -> "tip" [tailport=e, headport=w, label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="11"><TR><TD>OUT1 to OUT4 to inputs A to D<BR/>OUT1, OUT2 (named Left) from IN_B,<BR/>OUT3, OUT4 from IN_A</TD></TR></TABLE>>];
+    "dcx" -> "m60d" [tailport=e, headport=w, label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="11"><TR><TD>OUT5, OUT6 to channels 1, 2, muted<BR/>from the sum, A and B at −6 dB each</TD></TR></TABLE>>];
+    "mm13" -> "flexy" [tailport=e, headport=w, label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="11"><TR><TD>21.60 kW<BR/>6 channels × 2<BR/>4 Ω each</TD></TR></TABLE>>];
+    "mm4" -> "skram" [tailport=e, headport=w, label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="11"><TR><TD>3.60 kW<BR/>2 channels × 1<BR/>8 Ω each</TD></TR></TABLE>>];
+    "tip" -> "tec: Transducer" [lhead="cluster_tec", tailport=e, headport=w, label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="11"><TR><TD>3.10 kW<BR/>A+B Top L, C+D Top R<BR/>one NL4 each</TD></TR></TABLE>>];
+    "m60d" -> "tec3" [tailport=e, headport=w, label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="11"><TR><TD>1 low way<BR/>2 horn way</TD></TR></TABLE>>];
     "tec3" -> "room" [tailport=e, headport=w];
     "flexy" -> "room" [tailport=e, headport=w];
     "skram" -> "room" [tailport=e, headport=w];
@@ -140,12 +140,12 @@ digraph rig {
     "room" -> "mic1" [constraint=false, tailport=w, headport=e];
     "room" -> "mic2" [constraint=false, tailport=w, headport=e];
     "room" -> "mic3" [constraint=false, tailport=w, headport=e];
-    "mic1" -> "umc" [constraint=false, tailport=w, headport=e, label=<IN1>];
-    "mic2" -> "umc" [constraint=false, tailport=w, headport=e, label=<IN2>];
-    "mic3" -> "umc" [constraint=false, tailport=w, headport=e, label=<IN3>];
-    "dsp" -> "umc" [tailport=e, headport=w, label=<OUT7 to IN6<BR/>while tuning>];
-    "umc" -> "vim3" [constraint=false, tailport=w, headport=e, label=<USB>];
+    "mic1" -> "umc" [constraint=false, tailport=w, headport=e, label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="11"><TR><TD>IN1</TD></TR></TABLE>>];
+    "mic2" -> "umc" [constraint=false, tailport=w, headport=e, label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="11"><TR><TD>IN2</TD></TR></TABLE>>];
+    "mic3" -> "umc" [constraint=false, tailport=w, headport=e, label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="11"><TR><TD>IN3</TD></TR></TABLE>>];
+    "dsp" -> "umc" [tailport=e, headport=w, label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="11"><TR><TD>OUT7 to IN6<BR/>while tuning</TD></TR></TABLE>>];
+    "umc" -> "vim3" [constraint=false, tailport=w, headport=e, label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="11"><TR><TD>USB</TD></TR></TABLE>>];
     "room" -> "pslmic" [constraint=false, tailport=w, headport=e];
     "pslmic" -> "m2" [constraint=false, tailport=w, headport=e];
-    "m2" -> "pslpc" [constraint=false, tailport=w, headport=e, label=<USB<BR/>planned>];
+    "m2" -> "pslpc" [constraint=false, tailport=w, headport=e, label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="11"><TR><TD>USB<BR/>planned</TD></TR></TABLE>>];
 }

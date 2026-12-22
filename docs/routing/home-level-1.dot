@@ -1,5 +1,5 @@
 digraph rig {
-    graph [rankdir=LR, newrank=true, compound=true, bgcolor=transparent, nodesep=0.85, ranksep=0.6, fontname="Helvetica"];
+    graph [rankdir=LR, newrank=true, compound=true, bgcolor=transparent, nodesep=0.3, ranksep=0.6, fontname="Helvetica"];
     node [shape=box, style=rounded, fontname="Helvetica", fontsize=11];
     edge [fontname="Helvetica", fontsize=9];
 
@@ -46,17 +46,17 @@ digraph rig {
     "spkl" -> "spkr" [style=invis];
     { rank=same; "column 7"; "room"; }
 
-    "software: Processor" -> "soundcard" [ltail="cluster_software", tailport=e, headport=w, label=<OUT1, OUT2<BR/>to ch 1, ch 2>];
-    "soundcard" -> "amp" [tailport=e, headport=w, label=<ch 1, ch 2<BR/>to AV/AUX>];
-    "soundcard" -> "nbspk" [tailport=e, headport=w, label=<ch 1, ch 2<BR/>Speaker out>];
-    "amp" -> "spkl" [tailport=e, headport=w, label=<left>];
-    "amp" -> "spkr" [tailport=e, headport=w, label=<right>];
+    "software: Processor" -> "soundcard" [ltail="cluster_software", tailport=e, headport=w, label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="11"><TR><TD>OUT1, OUT2<BR/>to ch 1, ch 2</TD></TR></TABLE>>];
+    "soundcard" -> "amp" [tailport=e, headport=w, label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="11"><TR><TD>ch 1, ch 2<BR/>to AV/AUX</TD></TR></TABLE>>];
+    "soundcard" -> "nbspk" [tailport=e, headport=w, label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="11"><TR><TD>ch 1, ch 2<BR/>Speaker out</TD></TR></TABLE>>];
+    "amp" -> "spkl" [tailport=e, headport=w, label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="11"><TR><TD>left</TD></TR></TABLE>>];
+    "amp" -> "spkr" [tailport=e, headport=w, label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="11"><TR><TD>right</TD></TR></TABLE>>];
     "spkl" -> "room" [tailport=e, headport=w];
     "spkr" -> "room" [tailport=e, headport=w];
     "nbspk" -> "room" [tailport=e, headport=w];
     "room" -> "intmic" [constraint=false, tailport=w, headport=e];
-    "intmic" -> "soundcard" [constraint=false, tailport=w, headport=e, label=<Internal Mic in>];
+    "intmic" -> "soundcard" [constraint=false, tailport=w, headport=e, label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="11"><TR><TD>Internal Mic in</TD></TR></TABLE>>];
     "room" -> "mic" [constraint=false, tailport=w, headport=e];
-    "mic" -> "soundcard" [constraint=false, tailport=w, headport=e, label=<Front Mic in>];
-    "soundcard" -> "rec" [constraint=false, tailport=w, headport=e, label=<channel 1>];
+    "mic" -> "soundcard" [constraint=false, tailport=w, headport=e, label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="11"><TR><TD>Front Mic in</TD></TR></TABLE>>];
+    "soundcard" -> "rec" [constraint=false, tailport=w, headport=e, label=<<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="11"><TR><TD>channel 1</TD></TR></TABLE>>];
 }

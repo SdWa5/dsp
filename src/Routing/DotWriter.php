@@ -14,23 +14,17 @@ namespace App\Routing;
  */
 final class DotWriter
 {
-    /** Distance of the boxes in a column, in inches. */
-    private const NODESEP = '0.3';
-
-    /** The same in a collapsed view: the smallest of the tried steps that keeps every link label off the frame borders. */
-    private const NODESEP_COLLAPSED = '0.85';
+    /** Free space around a padded link label, in points: the smallest that keeps every label off the frame borders. */
+    private const LABEL_PADDING = 11;
 
     /**
-     * @param bool $collapsed whether $rig is a collapsed view, whose empty frames lie close to the link labels
+     * @param bool $padLabels whether link labels get free space, see Rig::padsLabels()
      */
-    public function write(Rig $rig, bool $collapsed = false): string
+    public function write(Rig $rig, bool $padLabels = false): string
     {
         $lines = [
             'digraph rig {',
-            \sprintf(
-                '    graph [rankdir=LR, newrank=true, compound=true, bgcolor=transparent, nodesep=%s, ranksep=0.6, fontname="Helvetica"];',
-                $collapsed ? self::NODESEP_COLLAPSED : self::NODESEP,
-            ),
+            '    graph [rankdir=LR, newrank=true, compound=true, bgcolor=transparent, nodesep=0.3, ranksep=0.6, fontname="Helvetica"];',
             '    node [shape=box, style=rounded, fontname="Helvetica", fontsize=11];',
             '    edge [fontname="Helvetica", fontsize=9];',
             '',
@@ -70,7 +64,7 @@ final class DotWriter
         $lines[] = '';
 
         foreach ($rig->links as $link) {
-            $lines[] = '    '.$this->link($rig, $link);
+            $lines[] = '    '.$this->link($rig, $link, $padLabels);
         }
         $lines[] = '}';
 
@@ -120,7 +114,7 @@ final class DotWriter
         return $lines;
     }
 
-    private function link(Rig $rig, Link $link): string
+    private function link(Rig $rig, Link $link, bool $padLabels): string
     {
         $attributes = [];
         $from = $link->from;
@@ -149,13 +143,23 @@ final class DotWriter
             $attributes[] = 'headport=e';
         }
         if ('' !== $link->label) {
-            $attributes[] = \sprintf('label=<%s>', self::html($link->label));
+            $label = self::html($link->label);
+            $attributes[] = \sprintf('label=<%s>', $padLabels ? self::padded($label) : $label);
         }
         if (Link::CONTROL === $link->kind) {
             $attributes[] = 'style=dashed';
         }
 
         return \sprintf('%s -> %s%s;', self::id($from), self::id($to), [] === $attributes ? '' : ' ['.implode(', ', $attributes).']');
+    }
+
+    private static function padded(string $label): string
+    {
+        return \sprintf(
+            '<TABLE BORDER="0" CELLBORDER="0" CELLSPACING="0" CELLPADDING="%d"><TR><TD>%s</TD></TR></TABLE>',
+            self::LABEL_PADDING,
+            $label,
+        );
     }
 
     private static function header(int $index): string

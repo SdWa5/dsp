@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.83.5] - 2026-12-22
+
+### Changed
+
+- Routing diagrams: the collapsed views keep their link labels off the frame borders by free space around each label;
+  the boxes stand as close as in the full views again. `unpadded` in a rig model names the views without it, which are
+  the overviews of MARK Salzburg and the home rig.
+
 ## [1.83.4] - 2026-12-22
 
 ### Fixed

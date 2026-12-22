@@ -1060,9 +1060,14 @@ also postponed. Any additional form proven to need a connection belongs here.
 - (proposal) **Settings calls the muted centre top "Top L · Full-range" (2026-12-22).** The line under "Settings at a
   glance" joins the 8x8 label with the DCX name of outputs 5 and 6, which feed Tecnare 3 in the centre. To do: a label
   for these outputs in `stack-report`.
-- (proposal) The collapsed Krampustek view `docs/routing/krampustek-level-1.svg` (2112 pt) is wider than the full
+- (proposal) The collapsed Krampustek view `docs/routing/krampustek-level-1.svg` (2244 pt) is wider than the full
   view (2106 pt), probably one long label in `docs/routing/krampustek.yaml`; cosmetic, since diagrams now fit
   the window.
+- (proposal) **Routing diagrams: links run through label text (2026-12-22).** Measured on the committed SVGs: the own
+  link crosses "2 × L, R as 4 × XLR …" (`krampustek-full`, `krampustek-level-1`) and "OUT5, OUT6 to IN_A, IN_B"
+  (these two, `mark-full`, `mark-overview`), and another link crosses "L, R to IN3, IN4" (`mark-full`) and "ch 1, ch 2
+  to AV/AUX" (`home-full`). Padding of 11 pt around the labels does not clear the own links. To do: try a
+  background in the page color behind the label text, light and dark, drawn after all links by `SvgPostProcessor`.
 
 ## Rig import
 

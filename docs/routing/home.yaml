@@ -2,6 +2,9 @@
 title: Home laptop rig
 columns: [Computer, Source, Processor, AD/DA converter, Amplifier, Mic, Transducer, Acoustics]
 
+# With padding the label "Front Mic in" moves right under the frame of the notebook.
+unpadded: [overview]
+
 frames:
   notebook: {label: Notebook, column: Computer}
   software: {label: sdwa5-dsp, parent: notebook, column: Processor}

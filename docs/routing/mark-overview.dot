@@ -1,5 +1,5 @@
 digraph rig {
-    graph [rankdir=LR, newrank=true, compound=true, bgcolor=transparent, nodesep=0.85, ranksep=0.6, fontname="Helvetica"];
+    graph [rankdir=LR, newrank=true, compound=true, bgcolor=transparent, nodesep=0.3, ranksep=0.6, fontname="Helvetica"];
     node [shape=box, style=rounded, fontname="Helvetica", fontsize=11];
     edge [fontname="Helvetica", fontsize=9];
 
