@@ -19,19 +19,18 @@ gets the notice "Put the device back" (S6, 1.56.0), and the bridge switches no t
   countdown, and `feature/dcx2496-review-fixes`. Their version numbers collide with `main`, and the top one conflicts
   in `CHANGELOG.md`, `README.md`, `TODO.md` and `composer.json`. The take countdown of `feature/take-countdown` is in
   `main` through `feature/countdown-ui` (`src/Countdown/`), so that branch's countdown is not merged again. To do:
-  merge the stack in one go with new versions, run the CI and the browser checks, delete the branches. ca. 1 Stunde
+  merge the stack in one go with new versions, run the CI and the browser checks, delete the branches.
 - (proposal) **Left over from the Codex review of 1.52.0.** A logout in one tab during a take in another can be undone,
   because Symfony's `ContextListener` writes the login back when the take answers. `Tuning::apply()` and `revert()`
   lock the measurements of DSP 1 only, not those of a second 8x8. The open event streams and the takes share the 16
   PHP-FPM workers with Mute (`deploy/vim3/php-fpm-sdwa5-dsp.conf:10`), so 15 open editors plus a take leave none. To
   do: no write-back for API answers, the lock of every DSP in a fixed order, a pool of its own for `/api/events`.
-  ca. 55 Minuten
 
 - (proposal) **The restore after a take can undo what someone set by hand meanwhile (S24, review of 1.56.0).** A mute
   pressed during a take, or between a cut-off take and "Put the device back", is undone, because the restore writes the
   saved values without a look at the current ones (`Playback::putBack()`). The file also does not name its device, so a
   bridge connected to another 8x8 meanwhile gets the frames. To do: mark the take's mutes in the editor, keep a mute set
-  by hand, store the target in the file and refuse another one. ca. 30 Minuten
+  by hand, store the target in the file and refuse another one.
 - **Routing in order and known restore points, in the week before 2026-12-19 (owner, 2026-12-12).** At MARK the
   8x8 held only a TEST preset, the show configuration was rebuilt from `sdwa5-3d/docs/signal-chain.md` on site, and
   the DCX had a stray delay, a 100 Hz LF high-pass, inverted polarity on every output, swapped OUT2/OUT3 settings
@@ -45,7 +44,6 @@ gets the notice "Put the device back" (S6, 1.56.0), and the bridge switches no t
   over RS-232 (`sdwa5-dsp:dcx state`) and store a DCX preset, and commit both under `files/presets/`, which needs
   an exception in `.gitignore` because `/files/` is ignored. Restore and pre-event check:
   [docs/event-runbook.md](docs/event-runbook.md).
-  ca. 1 Stunde 25 Minuten
 - (proposal) **The pre-event check stops on a harmless difference and misnames a running take (F6, F8).** Line 4
   compares the whole 8x8 dump with the preset (`tools/event/pre-event-check.sh:102`), but an upload writes no test
   tone (`Device::allFrames()`), so after the tone ran at another frequency the check stops although every show setting
@@ -55,19 +53,17 @@ gets the notice "Put the device back" (S6, 1.56.0), and the bridge switches no t
   stop at line 4 run `cmp -l` on both files, byte 1265 alone is the tone frequency and harmless, byte 1263 is the
   tone mode, so switch the tone off; on a stop at line 3 look for a running take in the editor and wait for it. To
   do: compare only the bytes an upload writes, or name the tone bytes in the stop; line 2 also asks the measurement
-  lock as `FileLock::held()` does, and line 3 says "cut-off" only while that lock is free. ca. 15 Minuten
+  lock as `FileLock::held()` does, and line 3 says "cut-off" only while that lock is free.
 - (proposal) **OUT7 and OUT8 cross into the UMC1820's IN6 and IN5 (owner's question, 2026-12-17).** OUT7 goes to IN6
   because IN6 is the reference input that `sdwa5-dsp:tune --rig=device` takes by default since 1.18.0
   (`--reference-input=6`, `docs/routing.md`), and IN5 holds the bench loop of OUT8. To do, after the event and only if
   the owner wants numerical order: OUT7 → IN5 and OUT8 → IN6 together with the reference default, `measure
   --reference`, `tools/hall/take-ways.sh`, the runbook and the wiring page; otherwise keep it. Owner decides.
-  ca. 15 Minuten
 - **Noise building up slowly to a pop at MARK (19:48, log), cause unknown.** IN3/IN4, open because the DJ mixer
   was not connected yet, were muted as the first suspect, and the noise was not traced further. On the hall rig
   with the amplifiers turned low, run the show configuration idle for ca. 10 minutes with IN3/IN4 open, then with
   the DJ mixer connected, then muted, watch `sdwa5-dsp:meters` and record the outputs, then repeat with the DCX
   alone. A pop can destroy a compression driver, so the cause is found or ruled out before the event.
-  ca. 25 Minuten
 - (proposal) **The wizard's transfers and align loss fail on sub takes in a reverberant hall (hall sessions,
   2026-12-16 and 2026-12-18).** The
   first pass of `TransferFunction::analyse()` (`src/Measurement/TransferFunction.php:81-84`) finds the lag in a
@@ -108,7 +104,6 @@ gets the notice "Put the device back" (S6, 1.56.0), and the bridge switches no t
   −11.8 dB, worst at M2). Replaying the same WAVs through PHP against regenerated full 10 s references confirmed
   0.87–2.25 dB RMS for group EQ and 0.98–2.10 dB for system EQ across 25–250 Hz, with M2 on `stack-now`
   reading 9.44 dB and 8.74 dB low, respectively, at 29.11 Hz.
-  ca. 2 Stunden 55 Minuten
 - (proposal) **Check coherence of shorter Welch windows before changing the hall transfer estimator.**
   In `tops-again` from 2–8 kHz, the 65,536-sample estimate reached γ² ≥ 0.5 in 61 of 144 bins over the three
   mics. The 4,096-sample estimate reached 0 bins without delay compensation and 50 bins with it. Compare
@@ -125,7 +120,7 @@ gets the notice "Put the device back" (S6, 1.56.0), and the bridge switches no t
   every output, so also on the subs above their 185 Hz LPF, and `verify system` missed at 250 Hz by 2.8 and 2.4 dB in
   two runs (limit 1 dB, sessions `20261218-155439` and `-155929`); whether the first gap causes the miss is not
   measured. The runbook works around all three (sub gain by hand, `eq tops` bands below 200 Hz to 0 dB, session left
-  open). ca. 2 Stunden, estimate `bd9d9131`.
+  open).
 - **Hall measurement of a stack and of every box alone, with three mics (owner, 2026-12-14).** The stack is 2
   SKRAM, 2 Flexy and 3 Tecnare: the two factory boxes and the self-build, whose provisional DR7 mid driver
   (inventur B-90) is replaced by a PRV D4400Ti-Nd (owner, 2026-12-16). Takes with `measure --channels=1,2,3,6
@@ -143,7 +138,6 @@ gets the notice "Put the device back" (S6, 1.56.0), and the bridge switches no t
   The layout and the readings still to take are drawn on the Hall rig tab (`docs/hall-rig.html`). The
   self-build's takes against the factory boxes decide whether it goes to Krampustek, which needs a further
   amplifier pair and DCX OUT5/OUT6.
-  ca. 2 Stunden 5 Minuten
 
 Set by the owner on 2026-11-18. The system tuning (`sdwa5-dsp:tune` and the editor's Tuning page, see
 [docs/automation.md](docs/automation.md)) is to measure and tune the whole rig at the event on 2026-12-19, and
@@ -151,21 +145,20 @@ it goes before the simulation baseline. The rig is one 8x8, 12 Flexy, 2 SKRAM, 2
 UMC1820, without Achenbach 18; MARK Salzburg on 2026-12-12 adds 6 Achenbach 18 (owner, 2026-12-09). The DCX2496 joins the
 wizard as a further DSP (`--dsp=dcx:<port>`, 1.50.0) once its bench test passed (item 8); until then its tops are
 tuned as one group per 8x8 output. Its remote control over RS-232 was set by the owner on 2026-12-02. The items
-are in working order and add up to ca. 9 hours.
+are in working order.
 
 From 2026-12-14 to the event the owner works at Egitlweg 6, where the rig is stored (owner, 2026-12-14), so the
 bench and PA items run there, and the Bose home rig (`sdwa5-dsp:tune --rig=laptop`) is out of reach until then.
 
-3. Measure the 8x8's PEQ, allpass, HPF and LPF shapes on the bench with `sdwa5-dsp:filter-shapes` (Automation,
-   ca. 45 minutes).
+3. Measure the 8x8's PEQ, allpass, HPF and LPF shapes on the bench with `sdwa5-dsp:filter-shapes` (Automation).
 4. Auto EQ with three mics on the stack in the hall measurement, after the mic matching (`--mic-channel=1,2,3`)
-   (Automation, ca. 10 minutes).
-7. A dry run of the whole wizard before the event (Automation, ca. 1 hour). Steps 1 and 5 ran on the home laptop
+   (Automation).
+7. A dry run of the whole wizard before the event (Automation). Steps 1 and 5 ran on the home laptop
    rig with planted polarity and delay errors on 2026-12-09 (session B in docs/measurements.md). At MARK on
    2026-12-12 the bench ran B0 to B3 on the VIM3, B4 to B6 did not run, and no wizard step reached the PA before
    the hard stop (log). The rest of the bench and the PA follow on the hall rig before the event, with the
    browser wizard's live view timed on the laptop and on the VIM3 over the crew WiFi.
-8. Bench test of the DCX2496 over RS-232 (Protocol, ca. 40 minutes): read the chip of the USB-to-RS-232 adapter
+8. Bench test of the DCX2496 over RS-232 (Protocol): read the chip of the USB-to-RS-232 adapter
    (SdWa5 ordered two generic ones, owner 2026-12-09), then search, readback, one write and restore with
    `sdwa5-dsp:dcx` as in [docs/automation.md](docs/automation.md#bench-test). ddev opens no tty yet, so run it on
    the host or give `.ddev/docker-compose.hidraw.yaml` the USB serial major. Settle the open questions listed
@@ -175,8 +168,8 @@ bench and PA items run there, and the Bose home rig (`sdwa5-dsp:tune --rig=lapto
    unit set to a nonzero id, as byte fixtures for `tests/Dcx/FakePort.php`, which packs its dumps with the
    production code.
 9. Bench check of the multi-DSP session (1.26.0, `--dsp`, docs/automation.md "Several DSPs") on the 8x8 and the
-   UMC1820, with a second bridge on the same unit or a second 8x8: check, apply and revert over both sockets
-   (ca. 30 minutes). A DCX2496 joins as `--dsp=dcx:<port>` once item 8 passed.
+   UMC1820, with a second bridge on the same unit or a second 8x8: check, apply and revert over both sockets.
+   A DCX2496 joins as `--dsp=dcx:<port>` once item 8 passed.
 
 - (proposal) **Auto EQ plays without a fade.** `src/AutoEq/AutoEq.php:219` runs Playback with its own PEQ bypass
   frames and every output as set, without `Solo`, so 1.65.0's fade does not reach it; its tone starts and stops
@@ -197,7 +190,6 @@ bench and PA items run there, and the Bose home rig (`sdwa5-dsp:tune --rig=lapto
   the preset pair. To do at the next event with this stack:
   one stack take before and one after setting the tops delay from 384 to 336 samples (−1 ms, 8x8 OUT5 and OUT6);
   keep it if 200 to 315 Hz rises at all three spots (`docs/krampustek-sessions.html`, Next steps).
-  ca. 15 Minuten, estimate `f88956d5`.
 
 - (proposal) **Tecnare 1 and 2: treble at 6.3 to 8 kHz (Krampustek, 2026-12-19).** The right top alone (`top-l`,
   DCX Out1/Out2) lies 1.5 to 6.5 dB below each hall top alone (`tec-1-solo`, `tec-2-solo`) at 6.3 and 8 kHz, least
@@ -219,7 +211,6 @@ bench and PA items run there, and the Bose home rig (`sdwa5-dsp:tune --rig=lapto
     box without room and aim and tests the plug interference; height, tilt, spacing and capsule directions logged
   - aim if the box keeps its rise at 6.3 to 8 kHz on axis, otherwise the high-way level or a bell, confirmed by
     the listening test of the next item
-  ca. 20 Minuten, estimate `dbee9674`.
 
 - (proposal) **`tools/event/band_levels.py`: a reference set at another drive (review, 2026-12-22).** A widely
   spaced pair of tops is a poor 1–4 kHz reference: at the Krampustek the pair added 1.5 dB over one top at P1 and
@@ -228,50 +219,46 @@ bench and PA items run there, and the Bose home rig (`sdwa5-dsp:tune --rig=lapto
   (`docs/krampustek-sessions.html`, Sub groups). `--ref-set` takes a set's 1–4 kHz as it is, so one top measured at
   another drive (`top-l` at −8 against `tops-before` at −20) needs the gain difference by hand. Proposal: correct
   `--ref-set` and `--compare-ref-set` by the drive difference the take JSONs record (`gains`), with a test, and drop
-  the condition of an equal drive from the runbook's comparison of the venue with the hall. ca. 20 Minuten, estimate
-  `e50ba17f`.
+  the condition of an equal drive from the runbook's comparison of the venue with the hall.
 
 - (proposal) **Listening test for the room EQ gate (owner, 2026-12-21).** At the Krampustek the session plan let a
   room EQ band through only as a cut and only where it lay at least 2 dB from the hall balance in the same direction
   at all three spots; above 200 Hz no band of the stack passed after the ear trim (`docs/krampustek-sessions.html`,
   Next steps). Neither rule was checked by ear. To do at the next session: blind A/B with music at the
   spots between no EQ, a cut that passes at two of three spots (such as 3.15 kHz, +3.2/+2.1/+1.2 dB at the
-  Krampustek) and one boost; keep, loosen or drop the gate by the result. ca. 25 Minuten, estimate `58913c16`.
+  Krampustek) and one boost; keep, loosen or drop the gate by the result.
 - (proposal) **Try the runbook's fallback for a failed three-mic run on the bench (review, 2026-12-22).**
   `docs/event-runbook.md` records M2 and M3 after each applied step with
   `measure -c 1,2,3,6 --reference=6 --reference-output=out7`, because `tools/hall/take-ways.sh` stops while a tuning
-  session is open. To do: run it once on the bench beside an open session. ca. 20 Minuten, estimate `158aaa4a`.
+  session is open. To do: run it once on the bench beside an open session.
 - (proposal) **`tools/hall/alignment.py` knows only the hall (Krampustek, 2026-12-19).** It fixes the hall
   mic-match files and the set names of 2026-12-18 (`alignment.py:23-28`), which `sub_top.py` and the other delay
   scripts use, so the venue analysis ran through scratch scripts and `tools/event/band_levels.py`. To do: the
-  calibration files and set names as options with the hall values as defaults, and a self-check. ca. 35 Minuten,
-  estimate `38ae95b4`.
+  calibration files and set names as options with the hall values as defaults, and a self-check.
 - (proposal) **8x8 presets from the console (Krampustek, 2026-12-19).** The 8x8 arrived on user slot U02 "MARK show
   base", because it boots the slot it last used, and no console command applies a dump or stores a slot: the
   restore of `2026-12-18-hall-tuned.bin` and the store into U03 "Krampustek" ran through scratch scripts over the
   bridge socket with the editor's own calls (`Device::fromDump()->allFrames()`, `Commands::presetName`,
   `Commands::storePreset`). To do: `sdwa5-dsp:apply <dump>` on the editor's upload path, a command that stores the
   live state into a named user slot, and a line of the pre-event check that names the loaded slot, each with tests.
-  ca. 1 Stunde 30 Minuten, estimate `e5be033e`.
 - (proposal) **`tools/hall/group_response.py` prints NaN for a range without its reference (review, 2026-12-22).**
   It computes bands only within the printed range (`group_response.py:28`), so `group_response.py <dir>
   stack-before 50 100` averages an empty 1–4 kHz reference and prints `nan` in every cell. To do: compute the
-  reference bands regardless of the printed range, with a self-check. ca. 15 Minuten, estimate `37e32934`.
+  reference bands regardless of the printed range, with a self-check.
 - (proposal) **The board's clock runs wrong off-site (Krampustek, 2026-12-19).** Without internet the board had no
   time sync and ran 7 h 54 min behind, so its take JSONs, dumps and DCX states carry board times that need a
   correction (venue log). To do: the pre-event check compares the board clock with the notebook's and sets it on
-  request, with a guard, and the runbook says so. ca. 25 Minuten, estimate `d35858c9`.
+  request, with a guard, and the runbook says so.
 - (proposal) **`tools/hall/take-ways.sh` at a venue (Krampustek, 2026-12-19).** Its γ² gate refused every set of the
   reverberant room (subs γ² 0.6–0.8 against 0.9 in the hall) while the band levels of the takes repeated within
   ca. 1.7 dB from 31.5 Hz up, so the sets were accepted by hand. It saves `dcx-before-<set>.json` without an
   existence check (line 527) and overwrote two guard snapshots, and its header prints the default trim −20 when a
   later `--trim` wins. To do: a band-level spread gate as an option (`tools/event/band_levels.py`), refusal of an
   existing snapshot name and the effective trim in the header, each in `tools/hall/test-take-ways.sh`.
-  ca. 1 Stunde 5 Minuten, estimate `dbed74b5`.
 - (proposal) **A session page for any event (review, 2026-12-22).** `tools/event/krampustek_page.py` (1067 lines)
   writes `docs/krampustek-sessions.html` with the set names, spots, geometry and prose of 2026-12-19 in its code.
   To do: a generator that reads them from a JSON in the take folder, the prose split from the computations, and a
-  self-check on a small fixture. ca. 2 Stunden 15 Minuten, estimate `0bdd999c`.
+  self-check on a small fixture.
 
 ## Realtime analyzer
 
@@ -285,9 +272,9 @@ table is [Professional baseline](docs/automation.md#professional-baseline). Stil
   `ssh khadas@… 'sudo -u sdwa5-dsp php /srv/sdwa5-dsp/bin/sdwa5-dsp measure …'` stopped before its recording with
   `proc_open(): posix_spawn() failed: Permission denied`, because it starts `sdwa5-dsp:analyzer-worker` in
   `/home/khadas`, which `sdwa5-dsp` cannot enter. `docs/vim3.md` shows this call pattern. Start the worker in the
-  project directory. ca. 5 Minuten
+  project directory.
 - (proposal) Multi-time-window: per band a window length that falls with frequency, long at low and short at high
-  frequencies (ca. 2 Stunden)
+  frequencies
 - (proposal) **Walking window and a shorter update interval (owner, 2026-12-21).** On the notebook (ddev, built-in
   mic) the tab reacted slowly. Each frame is one FFT of the newest `size` samples (`Analyzer::step()`,
   `WavTail::newest()`), computed once per interval of 0.25 to 5 s (`Analyzer::INTERVALS`). At the defaults of 8192
@@ -296,19 +283,18 @@ table is [Professional baseline](docs/automation.md#professional-baseline). Stil
   there. To do:
   - a window that walks over every sample: the worker sums the band sums of overlapping windows (hop half the
     size) over all samples since its last frame and writes their count, which the browser's average weighs
-    (ca. 1 Stunde 15 Minuten, estimate `e973d845`)
   - the interval floor from a parameter with an env override instead of the fixed 0.25 s, lower off the board, and
-    the form's minimum from it (ca. 15 Minuten, estimate `124cd102`)
+    the form's minimum from it
   - both checked on the VIM3 against [Realtime analyzer load](docs/vim3.md#realtime-analyzer-load)
-- (proposal) Live impulse response and ETC view from the averaged cross spectrum (ca. 1 Stunde 30 Minuten)
-- (proposal) Coherence blanking: hide the magnitude where coherence is below a set threshold (ca. 30 Minuten)
+- (proposal) Live impulse response and ETC view from the averaged cross spectrum
+- (proposal) Coherence blanking: hide the magnitude where coherence is below a set threshold
 - (proposal) Fractional delay: parabolic interpolation of the correlation peak; whole samples leave up to 37.5°
-  phase error at 10 kHz (ca. 30 Minuten)
-- (proposal) Delay tracking: a toggle that applies every search result by itself (ca. 25 Minuten)
+  phase error at 10 kHz
+- (proposal) Delay tracking: a toggle that applies every search result by itself
 
-- Stored takes, predictions and target curves as overlays, chosen in the view (ca. 2 Stunden)
+- Stored takes, predictions and target curves as overlays, chosen in the view
 - The analyzer inside the tuning wizard, with the wizard's capture, mic and reference copied, instead of the link
-  to the tab (ca. 45 Minuten)
+  to the tab
 
 ## Simulation baseline
 
@@ -368,31 +354,30 @@ The speaker side, meaning the cabinet models and their inputs, is SPEC-22 in sdw
   amplifier's coupling capacitors turn the low-end phase. A resistive divider from the speaker terminal to IN7
   or IN8, which have no +48V, closes that gap once the amplifier's outputs are confirmed as ground-referenced.
   Wired out for the testbed under Automation, the woofer's sweeps run without the crossover in the path
-  (ca. 3 hours)
 
 ## Rewrite
 
 - (proposal) After the event, update the dev tools held back by the security update of 1.17.1: PHPStan 2.2.15
   to 2.4.0, PHPUnit 13.3.4 to 13.5.2, PHP CS Fixer and `ergebnis/agent-detector` 1.2.0 to 3.0.0, a major
   version (`composer update --dry-run` of 2026-12-09). Add a `.github/dependabot.yml` that groups Composer
-  updates into one weekly pull request (ca. 25 Minuten).
+  updates into one weekly pull request.
 - (proposal) `composer audit --locked` of 2026-12-22 names 14 locked packages with security advisories, 12 of them in
   production: Symfony 7.4.22 to 7.4.26 (`http-foundation`, `http-kernel`, `cache`, `security-bundle` and
   `security-http` up to high), Twig 3.31.1 (up to high) and CommonMark 2.10.11 (medium). `composer update
   'symfony/*' twig/twig league/commonmark --with-dependencies` gets the fixed versions within the current constraints
   (dry run: Symfony 7.4.27, CommonMark 2.11.1). To do: update, run `tools/render-docs.sh` and check the pages, deploy
-  the board (ca. 45 Minuten).
+  the board.
 - (proposal) `composer validate` reports the lock file as out of date, on main as well: Composer's content-hash
   covers the `version` field, and the bumps since 1.77.0 changed it without refreshing the lock. CI installs from
   the lock and passes, so nothing else notices. Run `composer update --lock` with every bump, or check it in the
-  `php` job (ca. 10 Minuten, estimate `94c291f6`).
-- (proposal) VIM3 rollout of the login, HTTPS and firewall before 2026-12-19, needs the board (ca. 1 Stunde):
+  `php` job.
+- (proposal) VIM3 rollout of the login, HTTPS and firewall before 2026-12-19, needs the board:
   run `deploy/vim3/sdwa5-cert.sh init` and `install`, set `SDWA5_DSP_PASSWORD_HASH`, check `ss -tulpn`, apply
   the firewall with rollback (docs/vim3.md#firewall), then on the crew wifi from a phone and a laptop: login,
   editor, event stream, tuning wizard, analyzer, upload, logout, and `curl` without login gives 401. Check that
   Firefox accepts the certificate without a common name.
 - (proposal) Personal logins through SSO (Authentik or Vaultwarden SSO) once a second person needs own rights.
-  Today one crew account (ca. 4 Stunden)
+  Today one crew account
 - Browser editor: check every page and dialog against the device, with a harmless round trip per control
 - PHPUnit group `device` with read-only checks and reversible writes over LAN and USB
 - Packaging: `sdwa5-dsp:serve`, FrankenPHP static binary, installer, desktop entry
@@ -412,7 +397,7 @@ The speaker side, meaning the cabinet models and their inputs, is SPEC-22 in sdw
   The global ddev config of stefan-notebook sets another TLD, so `ddev describe` and `ddev launch` give
   `https://sdwa5-dsp.<that TLD>`, which `SDWA5_DSP_TRUSTED_HOSTS` (`.env`, `*.ddev.site` only) answers with 400
   Untrusted Host; `additional_fqdns` keeps `https://sdwa5-dsp.ddev.site` working. Fix: `project_tld: ddev.site` in
-  `.ddev/config.yaml`, then drop the additional FQDN. ca. 5 Minuten, estimate `f2c2ad96`.
+  `.ddev/config.yaml`, then drop the additional FQDN.
 
 ## Vendor parity evidence
 
@@ -470,7 +455,7 @@ also postponed. Any additional form proven to need a connection belongs here.
   when it is pressed, and the bridge reports it before the device has acknowledged it (`src/Bridge/Bridge.php`,
   `write()`). It also waits behind ordinary writes and a preset upload in both queues (`assets/lib/queue.js`,
   `src/Bridge/WriteQueue.php`). To do: mute-on goes to the front of both, an older queued unmute cannot follow it, and
-  the button shows pending until the acknowledgement. ca. 45 Minuten
+  the button shows pending until the acknowledgement.
 - (proposal) **A mouse click on a fader: jump or only select? (owner, 2026-12-12 at MARK and 2026-12-16).** Since
   1.63.0 a tap on touch only selects a fader and a drag moves it from its value (`assets/lib/fader_tap.js`); a mouse
   click on the track still jumps the value to that point, the native `<input type="range">` behaviour. Try a mouse
@@ -480,7 +465,7 @@ also postponed. Any additional form proven to need a connection belongs here.
   `assets/controllers/history_controller.js:58`): End on OUT3's Threshold sets +20 dB, Home on its Ratio 1:1.0, both
   switch the limiter off. Workaround: after a fader change on the notebook click on empty page space and scroll with
   the touchpad beside the faders. To do as well: `keydown` on the range input ignores those four keys, the arrows
-  stay, a case in `tools/test-gestures.mjs`. ca. 25 Minuten
+  stay, a case in `tools/test-gestures.mjs`.
 - (proposal) **The EQ graph and the EQ panel's sliders write without a question (F1).** On OUT3 a double tap on the
   graph's LowPass point bypasses the low-pass, so the sub plays full range, and on the HighPass point the subsonic
   filter goes off (`assets/controllers/peq_controller.js:357`, `templates/editor/_peq.html.twig:68`). A finger within
@@ -491,27 +476,26 @@ also postponed. Any additional form proven to need a connection belongs here.
   Workaround: phones and tablets stay off the channel pages and the Aux page during the show; on the notebook scroll
   beside the EQ graph. To do: the double tap asks with old and new value as the faders do; the wheel only on the
   focused graph, summed like `wheelSteps()`; on touch a tap selects a point and only a drag of the selected point
-  moves it; the two sliders use `assets/lib/fader_tap.js`; cases in `tools/test-gestures.mjs`. ca. 35 Minuten
+  moves it; the two sliders use `assets/lib/fader_tap.js`; cases in `tools/test-gestures.mjs`.
 - (proposal) **A double tap or Space removes a routing connection at once (F2).** A double tap on a connection, or
   Space or Enter on one focused by a click, removes it (`templates/editor/page/_matrix.html.twig:65`,
   `assets/controllers/routing_controller.js:60`), so an output that loses its only source, such as OUT3 for the
   subs, falls silent until Undo; documented as intended (`docs/editor.md`). Workaround: phones and tablets stay off
   the Matrix page; Edit > Undo brings a removed connection back. To do: the double tap asks with source and output;
-  only Delete and Backspace remove, and they ask too. ca. 10 Minuten
+  only Delete and Backspace remove, and they ask too.
 
 - (proposal) Console commands for the remaining channel settings, first `sdwa5-dsp:delay <outputs> <ms>`. At
   MARK 2026-12-12 the show configuration had to be rebuilt from `sdwa5-3d/docs/signal-chain.md` over SSH; gain,
   mute, route and compressor worked from the console, but the SKRAM delay (OUT4 2.0 ms) and the crossover filters
-  needed the editor. Also a read-back of routing and limiters, since `status` shows only mutes. Delay command
-  ca. 30 Minuten.
+  needed the editor. Also a read-back of routing and limiters, since `status` shows only mutes. 
 - (proposal) Page navigation as the editor grows. Today every page is rendered into the one editor document and
   switched with `hidden`, and `editor#tab` records the page with `history.replaceState`, so the browser's back
   button leaves the editor instead of returning to the previous page. Use `pushState` plus a `popstate` handler
-  so back and forward step through pages (ca. 15 Minuten). Keep live-control pages in the document, because a
+  so back and forward step through pages. Keep live-control pages in the document, because a
   tab switch then costs no round trip over the crew WiFi and the event stream state stays on the elements. Add
   `symfony/ux-turbo` once page-like parts arrive that need no live device state, such as a preset library,
   measurement reports or one page per device (Several devices); those become routes and Turbo Drive or a lazy
-  Turbo Frame loads them without a full reload (ca. 1 Stunde)
+  Turbo Frame loads them without a full reload
 - Link crossover points between outputs, so that a frequency set on one filter also lands on its partner, for
   example the HighPass of Out1 on the LowPass of Out2. Every pair links the frequency, and optionally the slope
   as well, which keeps the two sides of a crossover the same type and order, for example Linkwitz-Riley 24 on
@@ -536,13 +520,13 @@ also postponed. Any additional form proven to need a connection belongs here.
   the level, d3 transitions keyed by channel id morph between them, and expanding only the zoomed region comes
   later. `RoutingGesture` maps pointers through `getScreenCTM()`, so editing works under a zoom transform. Cytoscape's expand-collapse
   draws on canvas and would cost the SVG accessibility and the `RoutingGesture` editing. Requested by the user
-  on 2026-12-11 (ca. 3 Stunden)
+  on 2026-12-11
 - (proposal) Phones as second measurement mic in a take. Partial: the phone records a WAV with the
   `UNPROCESSED` audio source (no AGC, no noise suppression; check that the phone supports it) during a
   `tune take`; pull it with adb, trim it by cross-correlation with `<name>.play.wav` and run
-  `tools/reanalyse-take.php` on it, so magnitude and coherence come per shot (ca. 1 Stunde 15 Minuten). Full: a
+  `tools/reanalyse-take.php` on it, so magnitude and coherence come per shot. Full: a
   second capture in `tune take` that does this itself, and estimates the clock drift from the per-shot lag and
-  resamples, so phase and delay are usable too (ca. 3 Stunden 30 Minuten). Phone colouring is relative only,
+  resamples, so phase and delay are usable too. Phone colouring is relative only,
   from a match against the headset mic at the same spot. Requested by the user on 2026-12-11
 - (low priority) Expose all Aux compressor settings directly on the Aux page, like the output channel
   compressor sections, instead of requiring the Aux compressor modal for ratio, attack and release.
@@ -582,11 +566,10 @@ also postponed. Any additional form proven to need a connection belongs here.
   overwrites the board's files of the same name; on 2026-12-18 all 7 were byte-equal, so nothing changed. A
   calibration or preset file made on the board under a name the repo also holds would be replaced silently
   (only the backup keeps it). To do: before the extraction, compare the sha256 of every tracked `files/` path
-  with the board's copy and stop on a difference. ca. 10 Minuten.
+  with the board's copy and stop on a difference.
 - (proposal) **The editor's device lists say nothing when the web server sees no device.** Since 1.66.1 the
   php-fpm drop-in shows ALSA and the RS-232 adapter (`docs/vim3.md`). Without it the Analyzer, Auto EQ and Tuning
   pages offered only "Default device"; let them say "no capture device visible to the web server" instead.
-  ca. 10 Minuten
 
 - **Board after the reflash of 2026-12-12 (blocking for the event).** At MARK the board was reflashed on site over
   USB-C with Khadas Ubuntu 24.04.3 server (Fenix 1.7.5, kernel 5.15.137) and ran sdwa5-dsp 1.50.0, and the new
@@ -607,7 +590,7 @@ also postponed. Any additional form proven to need a connection belongs here.
   `id_ed25519_vim3` (BatchMode logins need `ssh-add -t 12h ~/.ssh/id_ed25519_vim3` first) in `docs/vim3.md`,
   whose trackdsp migration section no longer applies to the only board, with a host block (`User khadas`,
   `IdentityFile ~/.ssh/id_ed25519_vim3`), because the notebook's SSH defaults set `IdentitiesOnly yes`; add a
-  deploy check that compares the board's version with `main` or the event tag before every event. ca. 45 Minuten
+  deploy check that compares the board's version with `main` or the event tag before every event.
   plus the rollout
 - (proposal) The notebook cable as a path of its own in `docs/vim3.md`. On 2026-12-16 the notebook's
   NetworkManager profile `VIM3 share` (`ipv4.method shared` on `enp0s31f6`) gave the board `10.42.0.69`, NTP and
@@ -618,7 +601,7 @@ also postponed. Any additional form proven to need a connection belongs here.
   of 2026-12-16, V1): `deploy/vim3/Caddyfile:4`, the certificate's names (`deploy/vim3/sdwa5-cert.sh:66`) and
   `SDWA5_DSP_TRUSTED_HOSTS` (`deploy/vim3/env.local.dist:11`) lack `10.42.0.69`, so after the rollout the editor is
   gone over the cable. `10.43.0.1/24` lies outside the root CA's name constraints (`sdwa5-cert.sh:51`) and would need
-  a new root, an address inside `10.42.0.0/24` does not. ca. 30 Minuten
+  a new root, an address inside `10.42.0.0/24` does not.
 - **Use the VIM3's hardware fully (owner, 2026-12-18: make it sweat, but not so much that it stutters).** Measured
   and partly done in 1.70.0 ([docs/vim3.md](docs/vim3.md#compute)): the JIT halves every FFT workload on the A73s
   with equal results, and the worker can be pinned to CPUs 2 to 4. Left, in this order:
@@ -626,10 +609,10 @@ also postponed. Any additional form proven to need a connection belongs here.
     `SDWA5_DSP_WORKER_CPUS=2-4` as in docs/vim3.md#compute, then run the live test of
     docs/vim3.md#realtime-analyzer-load at 65536 with one and with three mics and two browsers; add a Fast or
     Quality setting only if it shows lag or xruns. Then try `deploy/vim3/php-fpm-sdwa5-dsp-jit.ini` with one
-    wizard step and one Auto EQ analysis (ca. 20 Minuten)
+    wizard step and one Auto EQ analysis
   - **FFTW on the board (1.71.0).** Time `tools/bench-compute.php` with and without `SDWA5_DSP_FFTW=0` on the
     board, then the live test at 65536 with three mics. Per-mic worker processes on the A73s only if one core is
-    still not enough (ca. 10 Minuten)
+    still not enough
 
 - Find out whether the Deco's WAN port is fixed. Its ports are marked 1 and 2 only, which suggests auto-sensing,
   where the Deco takes the port that gets a DHCP lease as WAN. Check in the Deco app which port is the internet
@@ -639,7 +622,7 @@ also postponed. Any additional form proven to need a connection belongs here.
 - Late start of the board: with the Deco on, keep the VIM3 off (or its Ethernet unplugged) for 10 minutes, then
   switch it on and time how long until `http://10.42.0.1/` answers from the crew wifi. The measured power cuts
   cover a gap of about a minute only, and a DHCP client may wait longer between retries after a long gap.
-  Silent, about 15 minutes. Add the result to the power cut table in `docs/vim3.md`. Path A does not depend on
+  Silent. Add the result to the power cut table in `docs/vim3.md`. Path A does not depend on
   it, the wifi power cuts of 2026-09-28 are measured
 - Vendor editor fallback without the board and the Deco: a cable straight from the laptop to the 8x8, laptop
   profile `nmcli connection add type ethernet con-name 8x8-direct ifname enp0s31f6 ipv4.method manual
@@ -657,31 +640,26 @@ also postponed. Any additional form proven to need a connection belongs here.
   neither sound nor a microphone until 2026-12-22. `README.md` and `docs/automation.md` name the `off` command without its
   way back. To do: a wrapper that notes the active profile, switches the card off, runs the take and restores the
   profile in an exit trap, also after a failure or Ctrl+C; both documents name it instead of the bare command.
-  ca. 25 Minuten
 - (proposal) **`PaChimesTest` fails when the rider moves input 1 during the countdown (CI run 50339110175,
   2026-12-18).** The test sets a rider on channel 1 (`ride`, target −24) and then expects the whole 8x8 state after
   the countdown to equal the state before; on the CI runner IN1 and its linked IN2 read gain 399 instead of 400, one
   rider step, while the same code passed locally and on `main`. To do: compare the state without the ridden inputs'
   gains, or stop the rider's steps during the test (fixed input level), and run the test in a loop to confirm.
-  ca. 15 Minuten
 - (proposal) **Any `ddev exec` restarts the main checkout's bridge, also from a worktree session (found
   2026-12-18).** The post-exec hook of `.ddev/config.bridge.yaml` runs `.ddev/bridge-reload.sh` in the project
   root, so a session working in `.claude/worktrees/*` restarts the local bridge whenever the main checkout's `src`
   is newer than the bridge (16:54, no writes queued). Workaround: `SDWA5_DSP_BRIDGE_RELOAD=1` before `ddev exec`.
   To do: name the workaround in the README's development notes, or skip the hook for `--dir` calls.
-  ca. 10 Minuten
 - (proposal) **`take-ways.sh` misses a tuning session started with `--dir` (found 2026-12-18).** Its guard runs
   `console tune status` without `--dir`, so a wizard session kept in a take folder (`tune start --dir=…/wizard`)
   passes and takes run on the session's touched state. To do: give the guard the session folder (or let `tune
   status` find the newest session under `files/measurements/`), keep the deliberate case as an option
   (`--in-session`), test with a session in a temporary folder.
-  ca. 10 Minuten
 - (proposal) **Wizard `eq` boosts at an LPF corner (1.73.0).** The fit range now ends at the group's LPF, but the
   measurement still holds the LPF's own slope, −6 dB at the corner of an LK-24, so the fit fills it up to the corner:
   `EqualiseTest::testNoBandAboveTheLowPass` (LK-24 at 185.1 Hz, +6 dB hump at 100 Hz) gives −5.8 dB at 99.2 Hz Q 4.02
   and +3.0 dB at 185.1 Hz Q 1.60. To do: take the outputs' own HPF and LPF out of the base in `Equalise::propose()`
-  as the current group bands are, add them back for the prediction, and test that no boost sits at the corner
-  (ca. 55 Minuten).
+  as the current group bands are, add them back for the prediction, and test that no boost sits at the corner.
 - (proposal) **More configurability across the existing tools (owner, 2026-12-18: "add more configurability to
   all the existing stuff").** `src/` holds 415 constants in 127 files and `tools/` 90 more. Many are device or
   protocol facts that stay fixed (`Dcx/Frame.php`, `Protocol/Scale.php`); others are measurement and tuning choices,
@@ -690,7 +668,7 @@ also postponed. Any additional form proven to need a connection belongs here.
   chart smoothing. To do: an inventory table in `docs/` (constant, file, what it decides, fixed or setting), then
   each setting group through the existing pattern of `CountdownSettings` and `RiderSettings` (settings object,
   editor card, console `set`, API endpoint), with today's values as defaults. The countdown item below is the
-  first such group. ca. 45 Minuten for the inventory, estimate `cced0b0f`; each group is estimated from it.
+  first such group.
 - **Countdown: quiet phase and phone vibration as settings (owner, 2026-12-18: "fully configurable audial and
   visual countdown").** The overlay's orange "Quiet please" phase starts 10 s before the take and phones vibrate
   over the last 5 s, both fixed as `QUIET_SECONDS` and `VIBRATE_SECONDS` in `assets/lib/countdown.js`. To do: two
@@ -699,25 +677,22 @@ also postponed. Any additional form proven to need a connection belongs here.
   `tools/hall/countdown.sh` (notebook chimes), which `take-ways.sh` no longer calls since 1.72.0, with its lines in
   `README.md` and `tools/hall/README.md` and the docblocks that name it (`src/Countdown/Countdown.php`,
   `BoardChimes.php`, `tests/Countdown/CountdownTest.php`).
-  ca. 15 Minuten
 - (proposal) **Three takes by default in every recording path (hall session, 2026-12-17).** The rule of at
   least three takes per setting lives in project memory only, and every hall set of 16. and 17.12. is a single
   take. Only `tools/hall/take-ways.sh` repeats (since 2026-12-17). One take per call: `measure`, `tune take` and
   the wizard shots, `auto-eq`, `bench`, `filter-shapes` and `tools/home-rig/take.sh`. To do: one shared
   `--repeats` (default 3) saving `<name>-r1..-rN`, the agreement check of `take-ways.sh` (within 1 dB where every
   take has γ² ≥ 0.9), a single take only with `--reason`. After the event, it changes the board build.
-  ca. 1 Stunde. The agreement check takes a band only when its lowest bin reaches γ² 0.9 in every take, so narrow
+  The agreement check takes a band only when its lowest bin reaches γ² 0.9 in every take, so narrow
   interference notches at a spot far off a box's axis reject a set whose takes agree: `tec-2-stack-hf` at M3
   (2026-12-19) had no such band, while its three takes differ by at most 0.14 dB up to 12.5 kHz; use the share of
-  bins with γ² ≥ 0.9 per band instead (ca. 15 Minuten, estimate `a7887c6c`).
+  bins with γ² ≥ 0.9 per band instead.
 - (proposal) **Split `src/Tuning/Tuning.php` (1057 lines since 1.64.0).** The wizard class holds every step
   (gains, align, phase, level, eq, system, verify) beside apply, revert and the session store. Move the steps into
-  one class each behind the existing public methods, so the next wizard fixes land in small files. ca. 45 Minuten,
-  estimate `054885f1`.
+  one class each behind the existing public methods, so the next wizard fixes land in small files.
 - (proposal) **Wizard overlap mode for groups sharing a band.** Automatic region where both are coherent and
   within 6 dB, loss weighted by the weaker group, up to two allpass bands. 1.64.0 gives only a manual region
-  (`--from`, `--to`); two subs that cross several times still need it set by hand. ca. 1 Stunde 15 Minuten,
-  estimate `b893fa5d`.
+  (`--from`, `--to`); two subs that cross several times still need it set by hand.
 - (proposal) **SKRAM and Flexy: overlap or split by a crossover, once more SKRAM are built (owner,
   2026-12-18).** Both play the same band (SKRAM 19.7 to 185 Hz, Flexy 35.1 to 185 Hz, LR24) and are matched only
   by delay, polarity and the Flexy cut at 104 Hz. Before the alignment (SKRAM 192 samples, Flexy not inverted)
@@ -733,7 +708,6 @@ also postponed. Any additional form proven to need a connection belongs here.
   one SKRAM and one Flexy per side): a split at 50 to 99 Hz (LR24, same polarity, best SKRAM delay) sums
   within 0.21 to 0.33 dB of loss but is 4.8 to 5.9 dB quieter from 31.5 to 125 Hz than the overlap, for an
   SD from 31.5 to 160 Hz of 2.7 to 3.4 dB against 4.3 to 4.8 dB at M1 and M3 and no gain at M2.
-  ca. 1 Stunde, estimate `4486d5dd`.
 - (proposal) **Show base parameters that were inherited or set without a measured comparison (review of
   `2026-12-18-hall-tuned`, owner 2026-12-18).** The sub pair, the tops delay, the Flexy and tops cuts, the Flexy
   high-pass and the sub/top split rest on hall takes (Parameter certainty on the Settings tab); these do not: (1) the
@@ -746,7 +720,7 @@ also postponed. Any additional form proven to need a connection belongs here.
   (low way shifted plus horn way), gains only 0.5 to 1.6 dB at 2 to 3.2 kHz on the axis, loses 0.5 to 0.9 dB at
   30° and stays within 0.5 dB over 1.2 to 5 kHz, so the split stays as it is; (2) the compressors of OUT3 and OUT4
   ("Limit from 11.5 dB"), from the MARK preset, never checked against the MM14K and the drivers. To do: (2) from
-  the amplifier and driver data; the printed HF horns on Tecnare 3 are the next item. ca. 1 Stunde 5 Minuten, estimate `d0ceaeae`.
+  the amplifier and driver data; the printed HF horns on Tecnare 3 are the next item.
 - (proposal) **Tecnare 3: treble deficit and the printed horns (hall, 2026-12-18).** The horn takes `tec-3-horns` and
   `tec-3-final-nohorn` (and the reference `tec-1-final`) also played Tecnare 2, because the show pair links Out5 with
   Out6 (next item). With Top R muted on the DCX (`tec-3-horns-solo`, `tec-3-nohorn-solo`, Tecnare 3 alone on the floor
@@ -764,7 +738,6 @@ also postponed. Any additional form proven to need a connection belongs here.
   polarity at 6.5 kHz checked with a near-field take of the horn way with each polarity; meanwhile a shelf on its own
   DCX outputs; its limiter rows (the 20 W resistors of its L-pad) before it runs as a center channel on DCX OUT5/OUT6.
   The horns act on drivers that play: the solo takes change with them.
-  ca. 35 Minuten, estimate `f7187360`.
   At Krampustek (2026-12-19), as centre top on DCX OUT5/OUT6 through the GISEN M60D, its horn way played nothing:
   5 to 16 kHz read −35.9 dB against one Tecnare at the same drive, the noise floor, also in the retake after the
   owner's check (`center`, `center-2`); the low way read +10.0 dB from 160 Hz to 1.6 kHz, probably the higher gain
@@ -772,15 +745,13 @@ also postponed. Any additional form proven to need a connection belongs here.
   It stayed muted for the show. To do first: the horn way's path (drivers, M60D channel, cable), then its level
   −10 dB at the M60D or on the DCX with the stereo link off, then the centre alone measured again, its delay
   included: its low way reached P1 0.26 ms after the first side top although it stood ca. 20 cm nearer, so its
-  path lagged by 0.8 to 0.9 ms (M60D or the box; venue log, 2026-12-22). The Krampustek
-  part ca. 25 Minuten, estimate `a1030630`.
+  path lagged by 0.8 to 0.9 ms (M60D or the box; venue log, 2026-12-22).
 - (proposal) **Arrival cross-check: the rest (owner, 2026-12-18).** `tools/hall/arrivals.py` runs on every set
   with its saved DCX state; `arrivals-2026-12-19.md` lies beside the takes (0.045 ms RMS; the stack way sets of
   2026-12-19 01:05 fit within 0.07 ms, so no stand moved). Open: M1's spot after 19:37 (ca. 20 cm farther than P1)
   in the Hall rig readings. Shares its fit with the spatial self-calibration item.
-  ca. 15 Minuten, estimate `bc8fa3ad`. Then a venue layout for the Krampustek takes, from the spots of
-  `docs/krampustek-rig.html` and its readings ① to ⑥, so the tool checks the taped distances there too
-  (ca. 15 Minuten, estimate `fb101dc8`).
+  Then a venue layout for the Krampustek takes, from the spots of
+  `docs/krampustek-rig.html` and its readings ① to ⑥, so the tool checks the taped distances there too.
   Hand check on 2026-12-22 with the stack as built (venue log, 22.12. 07:11): the left top's own response,
   H(`tops-after`) − H(`top-l`) at the same drive, has the right top's polarity and level at P1 and P3 and led it by
   0.375 ms at P1 and 0.23 ms at P3 (3-12 kHz peaks; the right top alone peaks twice at P1, 25.00 and 25.17 ms).
@@ -793,16 +764,15 @@ also postponed. Any additional form proven to need a connection belongs here.
   names a pattern matches, and a subdirectory breaks its sha256 check. On 2026-12-19 274 files (mostly 8x8 dumps,
   the DCX states of the stack way sets) and the 9 subdirectories `wizard`, `walkthrough`, `walkthrough-2` and
   `check-*` were on the board only; synced by hand. To do: a default that copies every file and subdirectory
-  missing here and compares all of them. ca. 10 Minuten, estimate `c8db75b5`.
+  missing here and compares all of them.
 - (proposal) **Sub arrivals from the phase (2026-12-18).** `tools/hall/arrivals.py` lists the subs unchecked:
   their 30–150 Hz envelope peaks are 4–26 ms wide and differ by up to 9 ms between two stands at the same
   distance. A group delay from the phase slope at 40–120 Hz, against each set's filter model, would check sub
-  spots too. ca. 25 Minuten, estimate `31db0d61`.
+  spots too.
 - (proposal) **Region fields on the Tuning page.** From and to for `align` and `phase`, sent as the API keys
-  `from` and `to` of 1.64.0. ca. 15 Minuten, estimate `c764705b`.
+  `from` and `to` of 1.64.0.
 - (proposal) **Multi-mic wizard: second review findings (Codex, 2026-12-17, on 1.61.1).** Source review, not run;
-  each fix gets a failing test first; findings 1 and 3 are fixed in 1.63.1. ca. 1 Stunde 30 Minuten, estimate
-  `376c7ba4`.
+  each fix gets a failing test first; findings 1 and 3 are fixed in 1.63.1.
   - Calibration: `Response` holds the first point below the file's range and interpolates holes (lines ca. 68,
     85), so bands `mic-match` left out at low γ² still get a correction. Carry the valid range into the take and
     flag or exclude the bands outside it.
@@ -824,7 +794,7 @@ also postponed. Any additional form proven to need a connection belongs here.
   - settings in three layers, each stored in the take JSON: code default, a permanent board default
     (Symfony parameter with an env override), per run (CLI option, API rig key, browser field): seconds (default
     20), repeats (see the item above), transfer window and maximum averages; for `measure`, both wizard rigs
-    and `auto-eq` (ca. 2 Stunden, estimate `c3517b7c`)
+    and `auto-eq`
   - windows: fixed size, multi-time window, or a window walking in frequency (the same number of cycles at
     every frequency, as REW's frequency-dependent window), all from the take's impulse response; the longest
     window decides the take length (24 cycles at 20 Hz is 1.2 s, so 20 s give ca. 30 averages). Efficient form,
@@ -833,7 +803,7 @@ also postponed. Any additional form proven to need a connection belongs here.
     `feature/multi-time-window`), so all lengths together cost less than twice the longest FFT; with FFTW
     (1.71.0) a 65536-point FFT takes ca. 16 ms on the board. Nothing of this exists on main yet
   - a window walking in time: slices over each take with their spread, so a burst (fans, a door) is flagged and
-    can be left out (with the item above ca. 30 Minuten, estimate `87f5687b`). Efficient form, checked
+    can be left out. Efficient form, checked
     2026-12-18: `TransferFunction`'s Welch pass already computes every segment's Gxx, Gyy and Gxy (16384 points,
     half overlap) and only sums them; keeping the per-segment band sums with prefix sums gives any slice of k
     segments by one subtraction per band, so slices, their spread and leaving one out cost no further FFT.
@@ -846,68 +816,67 @@ also postponed. Any additional form proven to need a connection belongs here.
 - (proposal) **`AGENTS.md` with the project rules (hall session, 2026-12-17).** Three repeats per take, capture
   all context, never discard data, `/usr/sbin` paths and the pro-grade goal live only in Claude's project memory,
   which a session started in another folder and Codex never load. To do: an `AGENTS.md` with them and a
-  `CLAUDE.md` that imports it. ca. 10 Minuten
+  `CLAUDE.md` that imports it.
 - (proposal) **A test for `tools/hall/take-ways.sh` (hall tools takeover, 2026-12-17).** Only `bash -n`, shellcheck
   and the argument guards were run; the guards against the board and the DCX writes were never run off the board.
   To do: a test with a fake `sudo` and `php` on `PATH` that answers `dump`, `tune status`, `dcx state`, `dcx set`
-  and `dcx restore` from fixture files, and checks every STOP and the order of the writes. ca. 30 Minuten.
+  and `dcx restore` from fixture files, and checks every STOP and the order of the writes.
   The repeat names, option guards and set agreement have `tools/hall/test-take-ways.sh` (2026-12-17), which CI does
-  not run yet; to do: a step in `.github/workflows/ci.yml` that runs it. ca. 10 Minuten
+  not run yet; to do: a step in `.github/workflows/ci.yml` that runs it.
   The hall Python self-checks (`test-arrivals.py`, `test-hires.py`, `test-param-checks.py`, `test-plot-sets.py`)
   and `tools/event/test-krampustek-page.py` do not run in CI either, because they need NumPy and SciPy; to do: a
   job that installs both and runs them, beside `python-tools`, which runs `tools/event/test-band-levels.py` since
-  2026-12-22. ca. 10 Minuten, estimate `b73e2f5e`.
+  2026-12-22.
 - (proposal) **`LaptopRig`'s docblock says a failed take is overwritten (F7).** Since 1.57.0 a failed take's files
   are set aside as `failed` (`src/Tuning/LaptopRig.php:132-133`, M2), but the docblock (`:41`) says its retry
-  overwrites them. To do: one sentence. ca. 5 Minuten
+  overwrites them. To do: one sentence.
 - (proposal) **Kept recordings need room (Codex review of 1.57.0).** Nothing deletes a recording any more, and 60 s of 32
   channels take ca. 369 MB. To do: refuse a take without free space for it and the restore file, name the size of
-  `var/` in the editor, check the writes of the take JSON. ca. 20 Minuten
+  `var/` in the editor, check the writes of the take JSON.
 - (proposal) **`measure` takes the reference by itself, reads the state under the lock and stores it (review of
   2026-12-16, M1, S13, M3).** `--channels=1,2,3 --reference=6` is refused, because the reference has to be in
   `--channels` as well. `measure` reads the state before it holds the measurement lock, so a take started
   in the ms in which another one ends would "restore" its solo and its tone. The JSON of `measure` lacks the device
   settings. To do: add the reference to the channels, read the state inside `Playback::exclusive()`, which a `run()`
-  inside shares, and put it into the JSON. ca. 20 Minuten
+  inside shares, and put it into the JSON.
 - (proposal) **Calibration files with decimal commas (review of 2026-12-16, M11).** The line `31,5 0,8` is read as +5
-  dB at 31 Hz without an error (`src/Measurement/Calibration.php:25`). Refuse or convert them. ca. 10 Minuten
+  dB at 31 Hz without an error (`src/Measurement/Calibration.php:25`). Refuse or convert them.
 - (proposal) **Cross-mic polarity in a `--mic-map` check (Codex review of 1.60.0, #6).** A take with a mapped shot
   records one mic per shot, so `check` with `--mic-channel=1,2,3 --mic-map=out6:2` skips the polarity agreement of
   the mics (`DeviceRig::take()`, `Tuning::check()`); since 1.61.1 it warns. To do: decide between refusing that
-  mix and checking the unmapped outputs on every mic. ca. 25 Minuten
+  mix and checking the unmapped outputs on every mic.
 - (proposal) **`tune check` refuses on a polarity disagreement and then prints no table (hall rehearsal 2026-12-18).**
   `Tuning::check()` lets `Mics::agree()` throw, so the tables of every output are lost, although the check proposes
   nothing and `system` ran right after the refusal. With M1 to M3 spread over P1, P3 and P2, M2 at 10 m read SKRAM
   "dead" in the morning (`20261218-080030`) and with the tuned pair once "normal" (`20261218-155439`) and once "dead"
   (`20261218-155929`), while M1 and M3 read it "inverted" each time; with "normal" the check refused. To do: print the
-  tables, turn the disagreement into a warning, and test both. ca. 15 Minuten
+  tables, turn the disagreement into a warning, and test both.
 - (proposal) **Left over from the Codex review of 1.54.0.** With three DSPs, a refusal by the last one rolls an earlier
   DCX2496 back through the 8x8's value steps (`DspSet::rollBack()`), which loses gains over 12 dB. A DCX file names its
   port by node, so the same adapter as `/dev/ttyUSB1` needs `--any-target`. Which settings the stereo link copies in the
   output configurations lmhlmh and llmmhh, and whether it copies inputs, polarity and phase, is not measured; a write
   there that the link changes fails with the outputs muted. To do: roll back natively, save the adapter's serial number,
-  measure on the bench. ca. 1 Stunde
+  measure on the bench.
 - (proposal) **Left over from the Codex review of 1.55.0.** Two DCX2496 with different ids on one serial port block each
   other, since each `TtyPort` holds the port's lock (`DspSet::fromRig()`). Auto EQ marks a session "applied" before the
   write, so a refused Apply shows as applied after a reload (`AutoEqController::apply()`). `tune set` reports a name the
   8x8 shortens or trims as not taken. To do: one port per device node, a state of its own for a write that failed,
-  compare names as the device stores them. ca. 30 Minuten
+  compare names as the device stores them.
 - (proposal) **The DCX2496 as DSP 2 of the wizard (review of 2026-12-16, D6).** The wizard refuses to edit a proposal
   for DSP 2 (`Tuning::edit()` validates through the 8x8's `HistoryPatch::frames()`). To do: validate an edit per DSP.
-  ca. 15 Minuten
 - (proposal) **A DCX write mutes every playing output for ca. 5 s without saying so (F4).** `dcx set out1.gain=-2`
   during the show, to bring the tops down, mutes every playing DCX output while the value goes out
   (`src/Dcx/Dcx.php:266`), and an error in a step leaves them muted (`:287`). This is D3's fix as designed, but the
   question (`src/Command/DcxCommand.php:187`) names neither, and the runbook has no rule for the show. Workaround: no
   `dcx set` or `dcx restore` during the show; the tops are changed on the 8x8. To do: the question names the pause
-  and the outputs; a show rule in `docs/event-runbook.md`. ca. 10 Minuten
+  and the outputs; a show rule in `docs/event-runbook.md`.
 - (proposal) **`measure --neutral`.** The B1 repeat of 2026-12-16 needed every output fed by one input and flat
   (phase, delay, EQ bypass, HPF, LPF and compressor as `bench` B1 sets them), because the MARK show state fed OUT1
   and OUT2 from muted inputs, gave OUT3, OUT4 and the reference OUT7 the test tone twice and filtered the subs. A
   one-off script wrote that state through the bridge's `history` op after saving the configuration for the
   restore. The
   option would set it for the played outputs and the reference during the take and put it back with the mutes
-  and gains. ca. 25 Minuten
+  and gains.
 - (high priority, owner 2026-12-11) **Speaker comparison, rest.** Plan and naming (`ComparisonRun`) and the spec
   reference exist since 1.48.0 (`docs/measurements.md`). Open: once `feature/tune-run` is merged, `tune compare`
   with `--mic <name>[:<capture source>]`, `--signal <name>:level=…`, `--repeats`, executing the planned takes
@@ -915,14 +884,14 @@ also postponed. Any additional form proven to need a connection belongs here.
   run, Bose L/R × headset and notebook mic, three takes each.
   Both tries of 2026-12-11 failed (`files/measurements/2026-12-11-speaker-comparison*/FLAGGED.md`): SNR below
   5 dB at −15 dBFS, below 1 dB at −13 dBFS with loud mic input, so check Bose power, cable and headset mic first;
-  −13 dBFS is the highest level without digital clipping (ca. 50 Minuten).
+  −13 dBFS is the highest level without digital clipping.
 - (proposal) **Device volume and phones beside the level meter.** The Analyzer's "Level to target" (1.39.0) shows
   the mic band level only. Show and log the device volume where it is reported (TV via its API or HDMI-CEC, ALSA
-  mixer, DSP gain) and the phone readings once phones are mics (ca. 45 Minuten)
+  mixer, DSP gain) and the phone readings once phones are mics
 - (proposal) **Take context over time in the session report.** Plot each take's fan speed, peak temperature and
   load over time next to its SNR and coherence, instead of the list of 1.40.0; give wizard takes (`Tuning::take`)
   the live snapshot and flags of `tune take`; store phone room-level readings as context instead of scratchpad
-  screenshots (ca. 1 Stunde)
+  screenshots
 - (proposal) **Room sensors recorded with every take (owner, 2026-12-19).** Air temperature, humidity, pressure,
   absolute level and distances measured instead of inferred: the hall's arrival fit gives 335.9 m/s; a
   thermo-hygrometer read 8.6 °C and 52 % RH on 2026-12-19 at 01:45 (owner photo `hygrometer-2026-12-19-0145.jpg`
@@ -938,7 +907,6 @@ also postponed. Any additional form proven to need a connection belongs here.
   typed in. Software: `measure` stores the readings at start and end in each take's JSON (`environment`: °C, %RH,
   hPa, dB SPL offset), the session report shows them, and `tools/hall/arrivals.py` takes c from temperature and
   humidity and fits the distance scale instead. Models and prices are picked before buying.
-  ca. 1 Stunde 55 Minuten, estimate `57bfc65a`.
 - (proposal) **Quiet measurement mode for the notebook fans.** Even idle the fans run at ca. 4800 RPM, which lifts
   every take's background. A mode in `clevo-fan-control` (its own TODO) that holds the fans low and constant during
   a take series and stops ddev, CI and other load beforehand; `tune take` checks it and logs the state. Filed in
@@ -948,24 +916,23 @@ also postponed. Any additional form proven to need a connection belongs here.
   live today as JSON files under `files/measurements/` and fixtures. Store them in a database whose schema comes
   from the data model item below (shared SdWa5 library), every value with source and uncertainty, so a question
   such as "which takes ran with the fans high" is one query. Plan with the data model item; migrate the existing
-  archive (ca. 3 Stunden)
+  archive
 
 - (proposal) Crossover across 4 speaker channels with at least 3 bands (owner, 2026-12-10), e.g. low on the Bose
   pair, mid and high on further drivers, measured 3 times each with `check`, `align` and `phase` between
   neighbouring bands. The home rig cannot do it: the ALC256 plays one stereo pair, and the headphone jack and the
   notebook speakers get the same two signals (`--map` reaches channels 1 and 2 only). Needs a multichannel
-  interface or the device rig at the event (ca. 1 Stunde)
+  interface or the device rig at the event
 
 - (proposal) Report upstream to `maantje/charts` 0.10.0 with a PR: `YAxis` sizes the left margin from the label
   of the maximum only (`src/YAxis.php:44`), so on a 0 to 1 axis the title lands on the label "0.6".
-  `SessionReport::labelMargin()` works around it since 1.20.1 and goes once a release fixes it (ca. 15 Minuten)
+  `SessionReport::labelMargin()` works around it since 1.20.1 and goes once a release fixes it
 - (proposal) Finish the routing model of 1.20.0. One node per speaker cabinet, each on its amplifier channel,
   which is 22 at the event (owner, 2026-12-09), and the column headers above each diagram instead of under it,
   where Graphviz 2.42 puts the header band whichever way it is chained (measured 2026-12-09). In the bench view
-  the label of the arecord USB link sits on the 8x8 frame title (ca. 1 Stunde)
+  the label of the arecord USB link sits on the 8x8 frame title
 - (proposal) Frames that collapse and open by click on the Routing tab: Cytoscape.js, cytoscape-elk and
   cytoscape-expand-collapse from the CDN, fed from `docs/routing/*.yaml`; the static views stay for GitHub
-  (ca. 1 Stunde 30 Minuten)
 - (proposal, owner to decide) Generate the routing diagrams from a shared SdWa5 PHP library rather than by hand
   (owner, 2026-12-09: the hardware, music math and logic are the same across all SdWa5 projects). It would
   hold a device and port model read from the `sdwa5-3d` specs, a patch model (which output feeds which
@@ -983,10 +950,10 @@ also postponed. Any additional form proven to need a connection belongs here.
   copy names, counts and RMS ratings that `DeviceSpec` of `sdwa5-3d` holds, and the system frames SdWa5, PSL
   and Innschleife are its `owner` directories; `sdwa5-3d` also has the PSL and Innschleife cabinets, but no
   amplifier, DSP, mixer or XDJ-RR specs (checked 2026-12-09). A `spec:` key per node would derive the labels
-  once dsp can read the specs (ca. 4 Stunden 25 Minuten). The same model would draw the inside of further
+  once dsp can read the specs. The same model would draw the inside of further
   devices as the Tecnare frame does since 1.24.0: DCX2496 ways, MM14K channels and link-through, TIP10000q
   channels and NL4 sockets, 8x8 and UMC1820 ports, Flexy, SKRAM and Achenbach 18 drivers, and the video
-  mapping machine on OUT7 after tuning (ca. 25 Minuten).
+  mapping machine on OUT7 after tuning.
   Extensions (owner, 2026-12-11):
   - **Mics and interfaces as specs.** The mic tables of `docs/measurements.md` ("Mics compared") hold spec
     values with their provenance (measured, sheet, estimate) by hand; ECM8000, headset, phone, notebook mic,
@@ -997,25 +964,24 @@ also postponed. Any additional form proven to need a connection belongs here.
     such as rig devices, take and measurement records, positions and geometry, events and inventory items
   - **Same sweep for structure**: redundant data or code, needless complexity, candidates for inheritance or
     composition, and code to reuse or extract into the shared library
-  (ca. 1 Stunde 40 Minuten)
 - (proposal) A Markdown version of every docs tab, so GitHub and agents read the same pages as the browser
   (owner, 2026-12-08). `routing.md` and `measurements.md` exist; `home-rig.html` is hand-written and
   `home-sessions.html` comes from `sdwa5-dsp:session-report` without a Markdown twin. Move the two rig SVGs into
   `docs/img/` and write `home-rig.md` around them for `render-docs`; let `session-report` also write
-  `home-sessions.md` with each chart as an SVG file. Optionally one combined page of all four (ca. 1 Stunde)
+  `home-sessions.md` with each chart as an SVG file. Optionally one combined page of all four
 - Measure the 8x8's PEQ shapes against the RBJ filters the fitter assumes. Include the allpass types and the
   phase of the HPF and LPF types, because the phase step of the system tuning predicts with them
 - (proposal) A calibration file per mic on the Auto EQ page: a calibration slot per mic and spectra kept per mic in
   the session, so the calibration applies before the average as `autoeq --cal=<input>:<file>` does since 1.61.0
-  (owner chose one shared file on 2026-12-09) (ca. 25 minutes)
+  (owner chose one shared file on 2026-12-09)
 - (medium priority, owner 2026-12-10) Assisted measurement mic calibration: a guided flow that builds a
   calibration file for a mic without one, by comparing it against a reference (calibrated mic or known
   speaker response) at the same position, plus a level step with a calibrator for absolute SPL. Writes the
   file the Auto EQ and the analyzer already load. Matching against another mic exists as `sdwa5-dsp:mic-match`
-  (1.60.0); left are the guided flow, the known speaker response and the level step (ca. 35 Minuten)
+  (1.60.0); left are the guided flow, the known speaker response and the level step
 - (low priority, owner 2026-12-11) Measurement signal outside the editor, built on the state light (`GET /api/measuring`, 1.39.0): a large
   warning light at events, lights at the doorways, or Bluetooth speakers outside the closed doors announcing a
-  running measurement (ca. 55 Minuten)
+  running measurement
 - (medium to high priority, owner 2026-12-11) Spatial self-calibration with sound and radio. At least four mics (five
   for redundancy) and three or more phones, each phone both source and mic, all positions taped into
   `geometry.json` first. Every device plays a known signal in turn, every mic records it, and the arrival time
@@ -1030,7 +996,7 @@ also postponed. Any additional form proven to need a connection belongs here.
   128 kbit/s or more. Radio ranging between phones, notebook and WiFi router gives a coarse start value and a
   plausibility check only: RSSI errs by metres, WiFi RTT (802.11mc, on supported Android phones and routers)
   by ca. 1 to 2 m, Bluetooth 6.0 channel sounding by decimetres where the hardware has it. Feeds
-  `RigGeometry`, the delay search and the home rig drawing (ca. 2 Stunden 35 Minuten)
+  `RigGeometry`, the delay search and the home rig drawing
 - (proposal) Develop the system tuning, crossover linking and multi-way EQ on a home testbed before the PA. One
   Bose 301 Series II gets its woofer and its forward tweeter wired out past the passive crossover, reversibly,
   and plays active from Out1 and Out2 through the two channels of the Rotel RA-820AX. That gives two real ways
@@ -1042,7 +1008,7 @@ also postponed. Any additional form proven to need a connection belongs here.
   measured impedance, its high-pass in the HPF section rather than a PEQ band, a low limiter, and no EQ bypass
   until the Protocol item on `3C` is measured. Tecnare L validates the result afterwards in its own chain,
   because a bug in code under development would otherwise risk a compression driver. Horn subs against tops
-  stay a PA test (ca. 1 hour 30 minutes)
+  stay a PA test
 - (proposal) Multi-speaker and multi-system measurement in the wizard, with one mic per measuring point,
   building on the two-mic capture of the Auto EQ:
   - **One mic per speaker**; every speaker of a rig measured separately without moving a mic, each by its own
@@ -1053,7 +1019,6 @@ also postponed. Any additional form proven to need a connection belongs here.
     drop while the listening mics keep theirs, with delay and polarity of a second source searched for the
     least level there, as cardioid sub arrays do. A first test is the notebook mic behind the home boxes and
     the headset mic in front
-  (ca. 5 Stunden 30 Minuten)
 - (proposal) Room level and sound transmission for the neighbours (owner, 2026-12-10). Absolute level in the
   listening room: a phone sound level app (A- and C-weighted, Leq) next to the headset mic during a pink take
   gives the offset that turns the take's dBFS into dB SPL, ±3 dB for an uncalibrated phone. Transmission:
@@ -1061,14 +1026,13 @@ also postponed. Any additional form proven to need a connection belongs here.
   fixed level; the difference to the listening room per octave is the attenuation, which needs no calibration.
   From it, the highest playback level per device (Bose, notebook, TV) that keeps the other rooms under a chosen
   night target, stored as a cap the rig and the wizard refuse to exceed. Inner walls are lighter than walls to
-  the neighbours, so the result is on the safe side for them (ca. 1 Stunde 25 Minuten)
+  the neighbours, so the result is on the safe side for them
 - (proposal) Phones as further mics, for the multi-speaker item above, its reduction points and the room level item: every Android phone at hand
   (Redmi Note 11 first, two mics, likely one usable channel) streams its mic with `scrcpy --no-video
   --audio-source=mic --audio-codec=raw` over wireless adb into a WAV or PipeWire source. Each runs on its own
   clock with variable Wi-Fi latency, so level and EQ only, with drift in ppm per take; check whether the phone
   applies AGC or noise suppression. `scrcpy` 3.3.4 is in trixie-backports, not installed (2026-12-10). The
   home built-in mic is useless at night levels (SNR 0–6 dB at 1 kHz, `dev-bose-a2-internal-*`)
-  (ca. 1 Stunde 15 Minuten)
 - (proposal) A wizard step that characterises one speaker on its own: magnitude and phase response, group delay
   and excess phase, the impulse response with its arrival, sensitivity in dB SPL at 1 W and 1 m, and distortion
   over frequency, with the coherence that limits each. Sensitivity needs a mic calibrated for absolute level
@@ -1076,17 +1040,16 @@ also postponed. Any additional form proven to need a connection belongs here.
   8 Ω, measured with a multimeter or derived from the measured amplifier gain, with the level referred from the
   mic distance to 1 m. It reuses the transfer function of `check` and `align` and
   stores the result with the take, so the Simulation baseline measurements above use it as well
-  (ca. 3 Stunden 30 Minuten)
 - (proposal) Generate the home rig drawing from the geometry fixture. `docs/home-rig.html` is drawn by hand on
   2026-12-08 and drifts whenever a reading changes. `sdwa5-dsp:rig-geometry --svg` renders the top and side view
   from `tests/fixtures/home-bose/geometry.json`, and `--sweep` reports the first reflection over a grid of mic
   positions, so the mic zone of the drawing comes from `App\Tuning\RigGeometry` rather than a one-off script.
-  The notebook mic marker was added by hand on 2026-12-09 (ca. 1 hour 45 minutes). The five session B mic
-  spots were added by hand on 2026-12-09 (ca. 10 Minuten). The Values table's reflections still assume the planned
+  The notebook mic marker was added by hand on 2026-12-09. The five session B mic
+  spots were added by hand on 2026-12-09. The Values table's reflections still assume the planned
   mic point, not the session spots; the generated drawing should derive them per spot.
 - (proposal) The collapsed Krampustek view `docs/routing/krampustek-level-1.svg` (2186 pt) is wider than the full
   view (2106 pt), probably one long label in `docs/routing/krampustek.yaml`; cosmetic, since diagrams now fit
-  the window (ca. 10 Minuten).
+  the window.
 
 ## Rig import
 
@@ -1154,15 +1117,14 @@ also postponed. Any additional form proven to need a connection belongs here.
   `adb-phone pair` (bestcodename/ai 0.215.0, `docs/adb-phone.md`: payload `WIFI:T:ADB;S:<name>;P:<password>;;`, mDNS
   `_adb-tls-pairing._tcp` then `_adb-tls-connect._tcp`) and lists the paired phones; ALSA and USB interfaces show
   their detected state. Needs adb and mDNS from the container or the bridge; fits the item "Phones as further mics"
-  above (ca. 2 Stunden)
+  above
 
 ## DJ library
 
 - (proposal) **Tell sub content from rumble at 16–25 Hz in `low_end.py` (2026-12-18).** The class counts only energy:
   among the top 12 of the run of 2026-12-18 are a rubber-chicken novelty and a whistled song, whose 20 Hz level is
   probably rumble or handling noise, not bass. Check per strong track whether the 20 Hz band is tonal (a peak in the
-  0.73 Hz PSD, a glide in the loudest block) or broadband, and report it as a column. ca. 45 Minuten, estimate
-  `8033baf6`.
+  0.73 Hz PSD, a glide in the loudest block) or broadband, and report it as a column.
 - (proposal) **Act on the library reviews at the next library sync (owner, 2026-12-18).** Before the next export
   of the DJ library to the stick, go through the flagged tracks of `docs/library/`: replace a track flagged
   `lossy` (spectrum ends below 17 kHz) or `clipped` with a better source where one exists, give `quiet` and `loud`
@@ -1170,13 +1132,12 @@ also postponed. Any additional form proven to need a connection belongs here.
   songs in `low-end-2026-12-18-20-30hz.md`). The quality review of 2026-12-18
   ([quality-2026-12-18](docs/library/quality-2026-12-18.md)) flagged, of 1273 tracks, 153 `lossy`, 332 `clipped`,
   28 `crushed` (PLR < 6 dB), 49 `quiet` and no `loud` one; 814 are `hot` (median true peak +0.9 dBTP), which alone
-  needs no action. Rerun `tools/library/quality.py` and `low_end.py` on the synced stick afterwards. ca. 15 Minuten
-  plus the owner's listening, estimate `76f1c79f`.
+  needs no action. Rerun `tools/library/quality.py` and `low_end.py` on the synced stick afterwards.
 - (proposal) **Correct the level outliers that the quality filter finds (owner, 2026-12-18).** First check whether
   rekordbox's analysis with the XDJ-RR's auto gain already levels the tracks on the stick, and which loudness it
   aims at; if it does, the task is only to enable and verify it. Otherwise a non-destructive path: a gain per track
   towards the library's median integrated loudness, written where the player reads it (rekordbox's track gain)
-  rather than into the audio files, which stay untouched. ca. 45 Minuten, estimate `27656694`.
+  rather than into the audio files, which stay untouched.
 - (proposal) **Flexy: a depression at 141–178 Hz in the box itself (hall, 2026-12-18).** With M1 3 cm in front of
   the joint mouth of both Flexy (show chain divided out, γ² ≥ 0.99), 141–178 Hz lie 4.8 dB below 100–125 Hz on
   average, lowest at 160 Hz. At 5 m it is 5.7 dB, so the room adds only 0.7 dB; MARK showed it at 165–175 Hz. A lower
@@ -1184,4 +1145,4 @@ also postponed. Any additional form proven to need a connection belongs here.
   is inferred: the hybrid's direct and horn paths may interfere (half a wavelength at 160 Hz is 1.07 m). A point
   reading near a mouth this size is less exact above ca. 130 Hz, but the near and far readings agree. To do:
   simulate the Flexy's path lengths (sdwa5-3d SPEC-22), measure one box outdoors on the ground plane, then decide
-  between a Flexy PEQ and a lower Flexy low-pass with the tops taking over. ca. 55 Minuten, estimate `5e0b14f5`.
+  between a Flexy PEQ and a lower Flexy low-pass with the tops taking over.
