@@ -19,44 +19,76 @@ digraph rig {
     }
     "column 0" -> "column 1" -> "column 2" -> "column 3" -> "column 4" -> "column 5" -> "column 6" -> "column 7" -> "column 8" -> "column 9" -> "column 10" [style=invis, weight=1000];
 
-    "sdwa5" [label=<SdWa5>];
-    "psl" [label=<PSL>];
     "turntables" [label=<2 × Reloop<BR/>RP-7000 MK2<BR/>use not recorded>];
     "djother" [label=<Other DJ controllers<BR/>use not recorded>];
     "esx" [label=<Korg Electribe<BR/>ESX-1, EMX-1<BR/>use not recorded>];
     "other" [label=<Other sources<BR/>not recorded>];
     "djmix" [label=<Allen &amp; Heath<BR/>Xone:92>];
-    "inn" [label=<Innschleife>];
-    "sepp" [label=<Sepp>];
     "room" [label=<Room, indoor<BR/>Gasthof Gut Staudham>];
+    subgraph "cluster_sdwa5" {
+        label=<<B>SdWa5</B>>; color="#257de0"; penwidth=2; fontname="Helvetica"; fontsize=12;
+        "sdwa5: Computer" [label="", style=invis, width=0.2, height=0.2];
+        "sdwa5: Source" [label="", style=invis, width=0.2, height=0.2];
+        "sdwa5: System processor" [label="", style=invis, width=0.2, height=0.2];
+        "sdwa5: AD/DA converter" [label="", style=invis, width=0.2, height=0.2];
+        "sdwa5: Amplifier" [label="", style=invis, width=0.2, height=0.2];
+        "sdwa5: Transducer" [label="", style=invis, width=0.2, height=0.2];
+        "sdwa5: Speaker crossover" [label="", style=invis, width=0.2, height=0.2];
+        "sdwa5: Mic" [label="", style=invis, width=0.2, height=0.2];
+        "sdwa5: Computer" -> "sdwa5: Source" -> "sdwa5: System processor" -> "sdwa5: AD/DA converter" -> "sdwa5: Amplifier" -> "sdwa5: Mic" -> "sdwa5: Speaker crossover" -> "sdwa5: Transducer" [style=invis, weight=100];
+    }
+    subgraph "cluster_psl" {
+        label=<<B>PSL</B>>; color="#888888"; penwidth=2; fontname="Helvetica"; fontsize=12;
+        "psl: Computer" [label="", style=invis, width=0.2, height=0.2];
+        "psl: AD/DA converter" [label="", style=invis, width=0.2, height=0.2];
+        "psl: Mic" [label="", style=invis, width=0.2, height=0.2];
+        "psl: Mixer" [label="", style=invis, width=0.2, height=0.2];
+        "psl: Processor" [label="", style=invis, width=0.2, height=0.2];
+        "psl: System processor" [label="", style=invis, width=0.2, height=0.2];
+        "psl: Amplifier" [label="", style=invis, width=0.2, height=0.2];
+        "psl: Transducer" [label="", style=invis, width=0.2, height=0.2];
+        "psl: Computer" -> "psl: Mixer" -> "psl: Processor" -> "psl: System processor" -> "psl: AD/DA converter" -> "psl: Amplifier" -> "psl: Mic" -> "psl: Transducer" [style=invis, weight=100];
+    }
+    subgraph "cluster_inn" {
+        label=<<B>Innschleife</B>>; color="#888888"; penwidth=2; fontname="Helvetica"; fontsize=12;
+        "inn: System processor" [label="", style=invis, width=0.2, height=0.2];
+        "inn: Amplifier" [label="", style=invis, width=0.2, height=0.2];
+        "inn: Transducer" [label="", style=invis, width=0.2, height=0.2];
+        "inn: System processor" -> "inn: Amplifier" -> "inn: Transducer" [style=invis, weight=100];
+    }
+    subgraph "cluster_sepp" {
+        label=<<B>Sepp</B>>; color="#888888"; penwidth=2; fontname="Helvetica"; fontsize=12;
+        "sepp: Amplifier" [label="", style=invis, width=0.2, height=0.2];
+        "sepp: Transducer" [label="", style=invis, width=0.2, height=0.2];
+        "sepp: Amplifier" -> "sepp: Transducer" [style=invis, weight=100];
+    }
 
-    { rank=same; "column 0"; }
-    { rank=same; "column 1"; "turntables"; "djother"; "esx"; "other"; }
+    { rank=same; "column 0"; "sdwa5: Computer"; "psl: Computer"; }
+    { rank=same; "column 1"; "sdwa5: Source"; "turntables"; "djother"; "esx"; "other"; }
     "turntables" -> "djother" -> "esx" -> "other" [style=invis];
-    { rank=same; "column 2"; "djmix"; }
-    { rank=same; "column 3"; "psl"; }
-    { rank=same; "column 4"; "sdwa5"; "inn"; }
-    "sdwa5" -> "inn" [style=invis];
-    { rank=same; "column 5"; }
-    { rank=same; "column 6"; "sepp"; }
-    { rank=same; "column 7"; }
-    { rank=same; "column 8"; }
-    { rank=same; "column 9"; }
+    { rank=same; "column 2"; "djmix"; "psl: Mixer"; }
+    { rank=same; "column 3"; "psl: Processor"; }
+    { rank=same; "column 4"; "psl: System processor"; "sdwa5: System processor"; "inn: System processor"; }
+    { rank=same; "column 5"; "psl: AD/DA converter"; "sdwa5: AD/DA converter"; }
+    { rank=same; "column 6"; "psl: Amplifier"; "sdwa5: Amplifier"; "inn: Amplifier"; "sepp: Amplifier"; }
+    { rank=same; "column 7"; "psl: Mic"; "sdwa5: Mic"; }
+    { rank=same; "column 8"; "sdwa5: Speaker crossover"; }
+    { rank=same; "column 9"; "psl: Transducer"; "sdwa5: Transducer"; "inn: Transducer"; "sepp: Transducer"; }
     { rank=same; "column 10"; "room"; }
 
-    "sdwa5" -> "djmix" [constraint=false, tailport=w, headport=e];
+    "sdwa5: Source" -> "djmix" [ltail="cluster_sdwa5", tailport=e, headport=w];
     "turntables" -> "djmix" [tailport=e, headport=w];
     "djother" -> "djmix" [tailport=e, headport=w];
     "esx" -> "djmix" [tailport=e, headport=w];
     "other" -> "djmix" [tailport=e, headport=w];
-    "djmix" -> "psl" [tailport=e, headport=w, label=<2 × L, R as 4 × XLR<BR/>on the CAT core planned,<BR/>as built not recorded>];
-    "djmix" -> "sepp" [tailport=e, headport=w, label=<booth out>];
-    "sepp" -> "room" [tailport=e, headport=w];
-    "psl" -> "sdwa5" [tailport=e, headport=w, label=<L, R<BR/>to IN3, IN4>];
-    "psl" -> "inn" [tailport=e, headport=w, label=<L, R>];
-    "psl" -> "room" [tailport=e, headport=w];
-    "inn" -> "room" [tailport=e, headport=w];
-    "sdwa5" -> "room" [tailport=e, headport=w];
-    "room" -> "sdwa5" [constraint=false, tailport=w, headport=e];
-    "room" -> "psl" [constraint=false, tailport=w, headport=e];
+    "djmix" -> "psl: Processor" [lhead="cluster_psl", tailport=e, headport=w, label=<2 × L, R as 4 × XLR<BR/>on the CAT core planned,<BR/>as built not recorded>];
+    "djmix" -> "sepp: Amplifier" [lhead="cluster_sepp", tailport=e, headport=w, label=<booth out>];
+    "sepp: Transducer" -> "room" [ltail="cluster_sepp", tailport=e, headport=w];
+    "psl: Processor" -> "sdwa5: System processor" [ltail="cluster_psl", lhead="cluster_sdwa5", tailport=e, headport=w, label=<L, R<BR/>to IN3, IN4>];
+    "psl: Processor" -> "inn: System processor" [ltail="cluster_psl", lhead="cluster_inn", tailport=e, headport=w, label=<L, R>];
+    "psl: Transducer" -> "room" [ltail="cluster_psl", tailport=e, headport=w];
+    "inn: Transducer" -> "room" [ltail="cluster_inn", tailport=e, headport=w];
+    "sdwa5: Transducer" -> "room" [ltail="cluster_sdwa5", tailport=e, headport=w];
+    "room" -> "sdwa5: Mic" [lhead="cluster_sdwa5", constraint=false, tailport=w, headport=e];
+    "room" -> "psl: Mic" [lhead="cluster_psl", constraint=false, tailport=w, headport=e];
 }

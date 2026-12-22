@@ -38,21 +38,36 @@ digraph rig {
         "m60d" [label=<GISEN M60D<BR/>gain not recorded<BR/>knobs fully up>];
         "flexy" [label=<12 × Flexy<BR/>1.80 kW, 8 Ω each>];
         "skram" [label=<2 × SKRAM<BR/>1.80 kW, 8 Ω each>];
-        "tec" [label=<2 × Tecnare M2122<BR/>1.55 kW each>];
         "tec3" [label=<Tecnare 3, centre<BR/>muted, horn way silent>];
         "mic1" [label=<M1, Behringer<BR/>ECM8000, at P1>];
         "mic2" [label=<M2, Behringer<BR/>ECM8000, at P2>];
         "mic3" [label=<M3, Superlux<BR/>ECM999, at P3>];
+        subgraph "cluster_tec" {
+            label=<<I>2 × Tecnare M2122<BR/>1.55 kW each</I>>; color="#888888"; penwidth=2; fontname="Helvetica"; fontsize=12;
+            "tec: Speaker crossover" [label="", style=invis, width=0.2, height=0.2];
+            "tec: Transducer" [label="", style=invis, width=0.2, height=0.2];
+            "tec: Speaker crossover" -> "tec: Transducer" [style=invis, weight=100];
+        }
     }
     subgraph "cluster_psl" {
         label=<<B>PSL</B>>; color="#888888"; penwidth=2; fontname="Helvetica"; fontsize=12;
         "pslpc" [label=<PSL control<BR/>computer>];
         "m2" [label=<MOTU M2<BR/>planned, as built<BR/>not recorded>];
         "pslmic" [label=<PSL measurement mic<BR/>model not recorded>];
-        "soundcraft" [label=<Soundcraft mixer, PSL stagebox>];
-        "pslamps" [label=<PSL DSP amplifiers>];
         "pslsub" [label=<9 × Concert Audio ESX, sub<BR/>planned, as built<BR/>not recorded>];
         "psltop" [label=<2 × Concert Audio EF 6, top<BR/>planned, as built<BR/>not recorded>];
+        subgraph "cluster_soundcraft" {
+            label=<<I>Soundcraft mixer, PSL stagebox</I>>; color="#888888"; penwidth=2; fontname="Helvetica"; fontsize=12;
+            "soundcraft: Mixer" [label="", style=invis, width=0.2, height=0.2];
+            "soundcraft: Processor" [label="", style=invis, width=0.2, height=0.2];
+            "soundcraft: Mixer" -> "soundcraft: Processor" [style=invis, weight=100];
+        }
+        subgraph "cluster_pslamps" {
+            label=<<I>PSL DSP amplifiers</I>>; color="#888888"; penwidth=2; fontname="Helvetica"; fontsize=12;
+            "pslamps: System processor" [label="", style=invis, width=0.2, height=0.2];
+            "pslamps: Amplifier" [label="", style=invis, width=0.2, height=0.2];
+            "pslamps: System processor" -> "pslamps: Amplifier" [style=invis, weight=100];
+        }
     }
     subgraph "cluster_inn" {
         label=<<B>Innschleife</B>>; color="#888888"; penwidth=2; fontname="Helvetica"; fontsize=12;
@@ -70,19 +85,19 @@ digraph rig {
     { rank=same; "column 0"; "vim3"; "pslpc"; }
     { rank=same; "column 1"; "xdj"; "turntables"; "djother"; "esx"; "other"; }
     "turntables" -> "djother" -> "esx" -> "other" [style=invis];
-    { rank=same; "column 2"; "djmix"; }
-    { rank=same; "column 3"; "soundcraft"; }
-    { rank=same; "column 4"; "dsp"; "dcx"; "innmix"; }
+    { rank=same; "column 2"; "djmix"; "soundcraft: Mixer"; }
+    { rank=same; "column 3"; "soundcraft: Processor"; }
+    { rank=same; "column 4"; "pslamps: System processor"; "dsp"; "dcx"; "innmix"; }
     "dcx" -> "dsp" [style=invis];
     { rank=same; "column 5"; "m2"; "umc"; }
-    { rank=same; "column 6"; "pslamps"; "mm13"; "mm4"; "tip"; "m60d"; "innamp"; "ep4000"; }
+    { rank=same; "column 6"; "pslamps: Amplifier"; "mm13"; "mm4"; "tip"; "m60d"; "innamp"; "ep4000"; }
     "m60d" -> "tip" -> "mm4" -> "mm13" [style=invis];
     { rank=same; "column 7"; "pslmic"; "mic1"; "mic2"; "mic3"; }
     "mic3" -> "mic2" -> "mic1" [style=invis];
-    { rank=same; "column 8"; }
-    { rank=same; "column 9"; "pslsub"; "psltop"; "flexy"; "skram"; "tec"; "tec3"; "innsub"; "inntop"; "sepptop"; }
+    { rank=same; "column 8"; "tec: Speaker crossover"; }
+    { rank=same; "column 9"; "pslsub"; "psltop"; "flexy"; "skram"; "tec: Transducer"; "tec3"; "innsub"; "inntop"; "sepptop"; }
     "psltop" -> "pslsub" [style=invis];
-    "tec3" -> "tec" -> "skram" -> "flexy" [style=invis];
+    "tec3" -> "skram" -> "flexy" [style=invis];
     "inntop" -> "innsub" [style=invis];
     { rank=same; "column 10"; "room"; }
 
@@ -91,16 +106,16 @@ digraph rig {
     "djother" -> "djmix" [tailport=e, headport=w];
     "esx" -> "djmix" [tailport=e, headport=w];
     "other" -> "djmix" [tailport=e, headport=w];
-    "djmix" -> "soundcraft" [tailport=e, headport=w, label=<2 × L, R as 4 × XLR<BR/>on the CAT core planned,<BR/>as built not recorded>];
+    "djmix" -> "soundcraft: Mixer" [lhead="cluster_soundcraft", label=<2 × L, R as 4 × XLR<BR/>on the CAT core planned,<BR/>as built not recorded>];
     "djmix" -> "ep4000" [tailport=e, headport=w, label=<booth out>];
     "ep4000" -> "sepptop" [tailport=e, headport=w];
     "sepptop" -> "room" [tailport=e, headport=w];
-    "pslpc" -> "soundcraft" [tailport=e, headport=w, label=<wifi>, style=dashed];
-    "soundcraft" -> "pslamps" [tailport=e, headport=w];
-    "soundcraft" -> "dsp" [tailport=e, headport=w, label=<L, R<BR/>to IN3, IN4>];
-    "soundcraft" -> "innmix" [tailport=e, headport=w, label=<L, R>];
-    "pslamps" -> "pslsub" [tailport=e, headport=w];
-    "pslamps" -> "psltop" [tailport=e, headport=w];
+    "pslpc" -> "soundcraft: Processor" [lhead="cluster_soundcraft", tailport=e, headport=w, label=<wifi>, style=dashed];
+    "soundcraft: Processor" -> "pslamps: System processor" [ltail="cluster_soundcraft", lhead="cluster_pslamps", tailport=e, headport=w];
+    "soundcraft: Processor" -> "dsp" [ltail="cluster_soundcraft", tailport=e, headport=w, label=<L, R<BR/>to IN3, IN4>];
+    "soundcraft: Processor" -> "innmix" [ltail="cluster_soundcraft", tailport=e, headport=w, label=<L, R>];
+    "pslamps: Amplifier" -> "pslsub" [ltail="cluster_pslamps", tailport=e, headport=w];
+    "pslamps: Amplifier" -> "psltop" [ltail="cluster_pslamps", tailport=e, headport=w];
     "pslsub" -> "room" [tailport=e, headport=w];
     "psltop" -> "room" [tailport=e, headport=w];
     "innmix" -> "innamp" [tailport=e, headport=w];
@@ -116,12 +131,12 @@ digraph rig {
     "dcx" -> "m60d" [tailport=e, headport=w, label=<OUT5, OUT6 to channels 1, 2, muted<BR/>from the sum, A and B at −6 dB each>];
     "mm13" -> "flexy" [tailport=e, headport=w, label=<21.60 kW<BR/>6 channels × 2<BR/>4 Ω each>];
     "mm4" -> "skram" [tailport=e, headport=w, label=<3.60 kW<BR/>2 channels × 1<BR/>8 Ω each>];
-    "tip" -> "tec" [tailport=e, headport=w, label=<3.10 kW<BR/>A+B Top L, C+D Top R<BR/>one NL4 each>];
+    "tip" -> "tec: Transducer" [lhead="cluster_tec", tailport=e, headport=w, label=<3.10 kW<BR/>A+B Top L, C+D Top R<BR/>one NL4 each>];
     "m60d" -> "tec3" [tailport=e, headport=w, label=<1 low way<BR/>2 horn way>];
     "tec3" -> "room" [tailport=e, headport=w];
     "flexy" -> "room" [tailport=e, headport=w];
     "skram" -> "room" [tailport=e, headport=w];
-    "tec" -> "room" [tailport=e, headport=w];
+    "tec: Transducer" -> "room" [ltail="cluster_tec", tailport=e, headport=w];
     "room" -> "mic1" [constraint=false, tailport=w, headport=e];
     "room" -> "mic2" [constraint=false, tailport=w, headport=e];
     "room" -> "mic3" [constraint=false, tailport=w, headport=e];

@@ -16,30 +16,39 @@ digraph rig {
     }
     "column 0" -> "column 1" -> "column 2" -> "column 3" -> "column 4" -> "column 5" -> "column 6" -> "column 7" [style=invis, weight=1000];
 
-    "notebook" [label=<Notebook>];
     "amp" [label=<Rotel<BR/>RA-820AX<BR/>2 × 30 W / 8 Ω>];
     "spkl" [label=<Bose 301 Series II<BR/>left<BR/>8 Ω, 75 W>];
     "spkr" [label=<Bose 301 Series II<BR/>right<BR/>8 Ω, 75 W>];
     "mic" [label=<JBL Quantum 200<BR/>headset mic, cardioid<BR/>100 Hz–10 kHz>];
     "room" [label=<Room>];
+    subgraph "cluster_notebook" {
+        label=<<I>Notebook</I>>; color="#888888"; penwidth=2; fontname="Helvetica"; fontsize=12;
+        "notebook: Computer" [label="", style=invis, width=0.2, height=0.2];
+        "notebook: Source" [label="", style=invis, width=0.2, height=0.2];
+        "notebook: Processor" [label="", style=invis, width=0.2, height=0.2];
+        "notebook: AD/DA converter" [label="", style=invis, width=0.2, height=0.2];
+        "notebook: Transducer" [label="", style=invis, width=0.2, height=0.2];
+        "notebook: Mic" [label="", style=invis, width=0.2, height=0.2];
+        "notebook: Computer" -> "notebook: Source" -> "notebook: Processor" -> "notebook: AD/DA converter" -> "notebook: Mic" -> "notebook: Transducer" [style=invis, weight=100];
+    }
 
-    { rank=same; "column 0"; "notebook"; }
-    { rank=same; "column 1"; }
-    { rank=same; "column 2"; }
-    { rank=same; "column 3"; }
+    { rank=same; "column 0"; "notebook: Computer"; }
+    { rank=same; "column 1"; "notebook: Source"; }
+    { rank=same; "column 2"; "notebook: Processor"; }
+    { rank=same; "column 3"; "notebook: AD/DA converter"; }
     { rank=same; "column 4"; "amp"; }
-    { rank=same; "column 5"; "mic"; }
-    { rank=same; "column 6"; "spkl"; "spkr"; }
+    { rank=same; "column 5"; "mic"; "notebook: Mic"; }
+    { rank=same; "column 6"; "spkl"; "spkr"; "notebook: Transducer"; }
     "spkl" -> "spkr" [style=invis];
     { rank=same; "column 7"; "room"; }
 
-    "notebook" -> "amp" [tailport=e, headport=w, label=<ch 1, ch 2<BR/>to AV/AUX>];
+    "notebook: AD/DA converter" -> "amp" [ltail="cluster_notebook", tailport=e, headport=w, label=<ch 1, ch 2<BR/>to AV/AUX>];
     "amp" -> "spkl" [tailport=e, headport=w, label=<left>];
     "amp" -> "spkr" [tailport=e, headport=w, label=<right>];
     "spkl" -> "room" [tailport=e, headport=w];
     "spkr" -> "room" [tailport=e, headport=w];
-    "notebook" -> "room" [tailport=e, headport=w];
-    "room" -> "notebook" [constraint=false, tailport=w, headport=e];
+    "notebook: Transducer" -> "room" [ltail="cluster_notebook", tailport=e, headport=w];
+    "room" -> "notebook: Mic" [lhead="cluster_notebook", constraint=false, tailport=w, headport=e];
     "room" -> "mic" [constraint=false, tailport=w, headport=e];
-    "mic" -> "notebook" [constraint=false, tailport=w, headport=e, label=<Front Mic in>];
+    "mic" -> "notebook: AD/DA converter" [lhead="cluster_notebook", constraint=false, tailport=w, headport=e, label=<Front Mic in>];
 }

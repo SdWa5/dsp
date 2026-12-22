@@ -136,7 +136,8 @@ the amplifiers, next to the speakers they hear. A device whose parts are drawn i
 control link ends at the device, and a frame with a bold name holds the devices of one system. Arrow labels name the
 output and input IDs, 8x8 ports in upper case (`OUT3`, `IN5`), and the Tecnare frame shows its NL4 input, pins 1± to
 the woofer and 2± through the passive 6.5 kHz crossover to MF and HF. Each rig comes in one view per frame depth, from
-all devices to every frame collapsed into one box.
+all devices to every frame collapsed. A collapsed frame reaches across every column its devices stand in, and its arrows
+leave and enter at the column of the device they belong to; with all devices in one column it is a single box.
 
 The diagrams are drawn from `docs/routing/<rig>.yaml`; after an edit run `ddev exec bin/console
 sdwa5-dsp:render-routing`, then `tools/render-docs.sh`, which renders this page as `routing.html`. Each view folds; the

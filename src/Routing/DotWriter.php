@@ -5,7 +5,8 @@ namespace App\Routing;
 /**
  * Writes a rig as Graphviz DOT for `dot -Tsvg`. Each column is one rank, held left to right by an invisible
  * chain of the headers, which sit in a band under the diagram. Inside a column the boxes follow file order; dot
- * chooses only the order of frames within a column. Frames are nested clusters.
+ * chooses only the order of frames within a column. Frames are nested clusters. A collapsed frame over several
+ * columns is a cluster of invisible stubs, chained from left to right, and its links are clipped at its border.
  *
  * Arrows leave and enter at the middle of a box side: forward from east to west, a link back to an earlier
  * column from west to east without moving the columns, and a link inside one column without ports, which
@@ -72,10 +73,21 @@ final class DotWriter
     private function members(Rig $rig, ?string $frame, string $indent): array
     {
         $lines = [];
+        $stubs = [];
         foreach ($rig->nodes as $box) {
-            if ($box->frame === $frame) {
+            if ($box->frame !== $frame) {
+                continue;
+            }
+            if ($box->stub) {
+                $lines[] = \sprintf('%s%s [label="", style=invis, width=0.2, height=0.2];', $indent, self::id($box->id));
+                $stubs[$rig->columnIndex($box->id)] = self::id($box->id);
+            } else {
                 $lines[] = \sprintf('%s%s [label=<%s>];', $indent, self::id($box->id), self::html($box->label));
             }
+        }
+        if (\count($stubs) > 1) {
+            ksort($stubs);
+            $lines[] = \sprintf('%s%s [style=invis, weight=100];', $indent, implode(' -> ', $stubs));
         }
         foreach ($rig->frames as $child) {
             if ($child->parent !== $frame) {
@@ -104,10 +116,14 @@ final class DotWriter
         if (isset($rig->frames[$from])) {
             $attributes[] = 'ltail='.self::cluster($from);
             $from = $rig->firstNode($from)->id;
+        } elseif ($rig->nodes[$from]->stub && null !== $rig->nodes[$from]->frame) {
+            $attributes[] = 'ltail='.self::cluster($rig->nodes[$from]->frame);
         }
         if (isset($rig->frames[$to])) {
             $attributes[] = 'lhead='.self::cluster($to);
             $to = $rig->firstNode($to)->id;
+        } elseif ($rig->nodes[$to]->stub && null !== $rig->nodes[$to]->frame) {
+            $attributes[] = 'lhead='.self::cluster($rig->nodes[$to]->frame);
         }
 
         $tail = $rig->columnIndex($link->from);

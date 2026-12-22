@@ -26,25 +26,72 @@ final class CollapseTest extends TestCase
         self::assertSame(['full'], array_keys(Collapse::views($rig)));
     }
 
-    public function testLevelZeroCollapsesTheTopFrame(): void
+    public function testLevelZeroKeepsTheTopFrameWithAStubPerColumn(): void
     {
         $view = Collapse::view(self::rig(), 0);
 
-        self::assertSame([], $view->frames);
-        self::assertSame(['o', 'a'], array_keys($view->nodes));
-        self::assertSame('C', $view->nodes['a']->column);
-        self::assertSame('Frame A', $view->nodes['a']->label);
-        self::assertEquals([new Link('o', 'a', 'L'), new Link('a', 'o')], $view->links);
+        self::assertSame(['a'], array_keys($view->frames));
+        self::assertEquals([
+            'o' => new Node('o', 'O', 'A'),
+            'a: C' => new Node('a: C', '', 'C', 'a', true),
+            'a: B' => new Node('a: B', '', 'B', 'a', true),
+        ], $view->nodes);
+        self::assertEquals([new Link('o', 'a: C', 'L'), new Link('o', 'a: B', 'L'), new Link('a: B', 'o')], $view->links);
     }
 
     public function testLevelOneCollapsesTheInnerFrame(): void
     {
         $view = Collapse::view(self::rig(), 1);
 
-        self::assertSame(['a'], array_keys($view->frames));
-        self::assertSame(['o', 'x', 'b'], array_keys($view->nodes));
-        self::assertSame('a', $view->nodes['b']->frame);
-        self::assertEquals([new Link('o', 'x', 'L'), new Link('o', 'b', 'L'), new Link('b', 'o')], $view->links);
+        self::assertSame(['a', 'b'], array_keys($view->frames));
+        self::assertSame(['o', 'x', 'b: B', 'b: C'], array_keys($view->nodes));
+        self::assertSame('b', $view->nodes['b: B']->frame);
+        self::assertEquals([new Link('o', 'x', 'L'), new Link('o', 'b: B', 'L'), new Link('b: C', 'o')], $view->links);
+    }
+
+    public function testFrameInOneColumnBecomesOneBox(): void
+    {
+        $rig = new Rig('One', ['A', 'B'], ['f' => new Frame('f', 'F', null, 'B')], [
+            'o' => new Node('o', 'O', 'A'),
+            'p' => new Node('p', 'P', 'B', 'f'),
+        ], [new Link('o', 'f', 'USB')]);
+        $view = Collapse::view($rig, 0);
+
+        self::assertSame([], $view->frames);
+        self::assertEquals(['o' => new Node('o', 'O', 'A'), 'f' => new Node('f', 'F', 'B')], $view->nodes);
+        self::assertEquals([new Link('o', 'f', 'USB')], $view->links);
+    }
+
+    public function testLinkToTheFrameItselfGoesToTheColumnOfTheFrame(): void
+    {
+        $rig = self::rig();
+        $rig = new Rig($rig->title, $rig->columns, $rig->frames, $rig->nodes, [new Link('o', 'a'), new Link('o', 'b')]);
+
+        self::assertEquals([new Link('o', 'a: C'), new Link('o', 'a: B')], Collapse::view($rig, 0)->links);
+    }
+
+    public function testLinkToAFrameWithoutABoxInItsColumnGoesToItsFirstBox(): void
+    {
+        $rig = new Rig('Entry', ['A', 'B', 'C'], ['f' => new Frame('f', 'F', null, 'A')], [
+            'o' => new Node('o', 'O', 'A'),
+            'p' => new Node('p', 'P', 'C', 'f'),
+            'q' => new Node('q', 'Q', 'B', 'f'),
+        ], [new Link('o', 'f')]);
+
+        self::assertEquals([new Link('o', 'f: C')], Collapse::view($rig, 0)->links);
+    }
+
+    public function testCollapsedKrampustekFramesReachAcrossTheirColumns(): void
+    {
+        $dot = (string) file_get_contents(\dirname(__DIR__, 2).'/docs/routing/krampustek-overview.dot');
+
+        self::assertStringContainsString('"sdwa5: Computer" -> "sdwa5: Source" -> "sdwa5: System processor"'
+            .' -> "sdwa5: AD/DA converter" -> "sdwa5: Amplifier" -> "sdwa5: Mic"'
+            .' -> "sdwa5: Speaker crossover" -> "sdwa5: Transducer" [style=invis', $dot);
+        self::assertStringContainsString('"sepp: Amplifier" -> "sepp: Transducer" [style=invis', $dot);
+        self::assertStringContainsString('"djmix" -> "psl: Processor" [lhead="cluster_psl"', $dot);
+        self::assertStringContainsString('"room" -> "sdwa5: Mic" [lhead="cluster_sdwa5"', $dot);
+        self::assertStringContainsString('"psl: Processor" -> "sdwa5: System processor" [ltail="cluster_psl", lhead="cluster_sdwa5"', $dot);
     }
 
     public function testDeepestLevelChangesNothing(): void

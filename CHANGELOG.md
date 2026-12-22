@@ -7,8 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.83.3] - 2026-12-22
+
 ### Changed
 
+- Routing diagrams: a collapsed frame spans the columns of its devices; its arrows leave and enter at their columns.
 - README lists the tabs of the docs pages by group.
 
 ### Removed

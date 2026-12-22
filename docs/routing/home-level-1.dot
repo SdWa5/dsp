@@ -23,16 +23,22 @@ digraph rig {
     "room" [label=<Room>];
     subgraph "cluster_notebook" {
         label=<<I>Notebook</I>>; color="#888888"; penwidth=2; fontname="Helvetica"; fontsize=12;
-        "software" [label=<sdwa5-dsp>];
         "soundcard" [label=<Sound card<BR/>Realtek ALC256, ALSA PCH>];
         "rec" [label=<arecord>];
         "nbspk" [label=<Notebook speakers<BR/>built-in, Speaker out>];
         "intmic" [label=<Notebook mic<BR/>built-in, Internal Mic>];
+        subgraph "cluster_software" {
+            label=<<I>sdwa5-dsp</I>>; color="#888888"; penwidth=2; fontname="Helvetica"; fontsize=12;
+            "software: Computer" [label="", style=invis, width=0.2, height=0.2];
+            "software: Source" [label="", style=invis, width=0.2, height=0.2];
+            "software: Processor" [label="", style=invis, width=0.2, height=0.2];
+            "software: Computer" -> "software: Source" -> "software: Processor" [style=invis, weight=100];
+        }
     }
 
-    { rank=same; "column 0"; "rec"; }
-    { rank=same; "column 1"; }
-    { rank=same; "column 2"; "software"; }
+    { rank=same; "column 0"; "software: Computer"; "rec"; }
+    { rank=same; "column 1"; "software: Source"; }
+    { rank=same; "column 2"; "software: Processor"; }
     { rank=same; "column 3"; "soundcard"; }
     { rank=same; "column 4"; "amp"; }
     { rank=same; "column 5"; "mic"; "intmic"; }
@@ -40,7 +46,7 @@ digraph rig {
     "spkl" -> "spkr" [style=invis];
     { rank=same; "column 7"; "room"; }
 
-    "software" -> "soundcard" [tailport=e, headport=w, label=<OUT1, OUT2<BR/>to ch 1, ch 2>];
+    "software: Processor" -> "soundcard" [ltail="cluster_software", tailport=e, headport=w, label=<OUT1, OUT2<BR/>to ch 1, ch 2>];
     "soundcard" -> "amp" [tailport=e, headport=w, label=<ch 1, ch 2<BR/>to AV/AUX>];
     "soundcard" -> "nbspk" [tailport=e, headport=w, label=<ch 1, ch 2<BR/>Speaker out>];
     "amp" -> "spkl" [tailport=e, headport=w, label=<left>];

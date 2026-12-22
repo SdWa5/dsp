@@ -3,7 +3,8 @@
 namespace App\Routing;
 
 /**
- * A frame around the boxes of one device or one system. Collapsed, it becomes a single box in its own column.
+ * A frame around the boxes of one device or one system. Collapsed, it becomes a single box in its own column, or an
+ * empty frame across all columns of its boxes when they stand in several.
  */
 final readonly class Frame
 {

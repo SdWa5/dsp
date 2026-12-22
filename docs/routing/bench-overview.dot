@@ -18,46 +18,56 @@ digraph rig {
     "column 0" -> "column 1" -> "column 2" -> "column 3" -> "column 4" -> "column 5" -> "column 6" -> "column 7" -> "column 8" [style=invis, weight=1000];
 
     "computer" [label=<Notebook>];
-    "box8x8" [label=<t.racks 8x8 Matrix>];
     "umc" [label=<Behringer UMC1820>];
     "tip" [label=<Tulun TIP10000q>];
     "mm1" [label=<GISEN MM14K #1>];
     "mm4" [label=<GISEN MM14K #4>];
     "a18amp" [label=<Amplifier<BR/>not noted>];
-    "tec" [label=<Tecnare L>];
     "flexy" [label=<Flexy>];
     "skram" [label=<SKRAM>];
     "a18" [label=<Achenbach 18>];
     "mics" [label=<2 × Behringer<BR/>ECM8000>];
     "room" [label=<Room>];
+    subgraph "cluster_box8x8" {
+        label=<<I>t.racks 8x8 Matrix</I>>; color="#888888"; penwidth=2; fontname="Helvetica"; fontsize=12;
+        "box8x8: Source" [label="", style=invis, width=0.2, height=0.2];
+        "box8x8: Processor" [label="", style=invis, width=0.2, height=0.2];
+        "box8x8: Source" -> "box8x8: Processor" [style=invis, weight=100];
+    }
+    subgraph "cluster_tec" {
+        label=<<I>Tecnare L</I>>; color="#888888"; penwidth=2; fontname="Helvetica"; fontsize=12;
+        "tec: Speaker crossover" [label="", style=invis, width=0.2, height=0.2];
+        "tec: Transducer" [label="", style=invis, width=0.2, height=0.2];
+        "tec: Speaker crossover" -> "tec: Transducer" [style=invis, weight=100];
+    }
 
     { rank=same; "column 0"; "computer"; }
-    { rank=same; "column 1"; }
-    { rank=same; "column 2"; "box8x8"; }
+    { rank=same; "column 1"; "box8x8: Source"; }
+    { rank=same; "column 2"; "box8x8: Processor"; }
     { rank=same; "column 3"; "umc"; }
     { rank=same; "column 4"; "tip"; "mm1"; "mm4"; "a18amp"; }
     "tip" -> "mm1" -> "mm4" -> "a18amp" [style=invis];
     { rank=same; "column 5"; "mics"; }
-    { rank=same; "column 6"; }
-    { rank=same; "column 7"; "tec"; "flexy"; "skram"; "a18"; }
-    "tec" -> "flexy" -> "skram" -> "a18" [style=invis];
+    { rank=same; "column 6"; "tec: Speaker crossover"; }
+    { rank=same; "column 7"; "tec: Transducer"; "flexy"; "skram"; "a18"; }
+    "flexy" -> "skram" -> "a18" [style=invis];
     { rank=same; "column 8"; "room"; }
 
-    "computer" -> "box8x8" [tailport=e, headport=w, label=<USB>, style=dashed];
-    "box8x8" -> "tip" [tailport=e, headport=w, label=<OUT1 to ch 1<BR/>OUT2 to ch 2>];
-    "box8x8" -> "mm1" [tailport=e, headport=w, label=<OUT3 to channel A>];
-    "box8x8" -> "mm4" [tailport=e, headport=w, label=<OUT4>];
-    "box8x8" -> "a18amp" [tailport=e, headport=w, label=<OUT6>];
-    "tip" -> "tec" [tailport=e, headport=w, label=<ch 1 woofer<BR/>ch 2 horn>];
+    "computer" -> "box8x8: Processor" [lhead="cluster_box8x8", tailport=e, headport=w, label=<USB>, style=dashed];
+    "box8x8: Processor" -> "tip" [ltail="cluster_box8x8", tailport=e, headport=w, label=<OUT1 to ch 1<BR/>OUT2 to ch 2>];
+    "box8x8: Processor" -> "mm1" [ltail="cluster_box8x8", tailport=e, headport=w, label=<OUT3 to channel A>];
+    "box8x8: Processor" -> "mm4" [ltail="cluster_box8x8", tailport=e, headport=w, label=<OUT4>];
+    "box8x8: Processor" -> "a18amp" [ltail="cluster_box8x8", tailport=e, headport=w, label=<OUT6>];
+    "tip" -> "tec: Transducer" [lhead="cluster_tec", tailport=e, headport=w, label=<ch 1 woofer<BR/>ch 2 horn>];
     "mm1" -> "flexy" [tailport=e, headport=w, label=<channel A>];
     "mm4" -> "skram" [tailport=e, headport=w];
     "a18amp" -> "a18" [tailport=e, headport=w];
-    "tec" -> "room" [tailport=e, headport=w];
+    "tec: Transducer" -> "room" [ltail="cluster_tec", tailport=e, headport=w];
     "flexy" -> "room" [tailport=e, headport=w];
     "skram" -> "room" [tailport=e, headport=w];
     "a18" -> "room" [tailport=e, headport=w];
     "room" -> "mics" [constraint=false, tailport=w, headport=e];
     "mics" -> "umc" [constraint=false, tailport=w, headport=e, label=<mic 1 to IN1<BR/>mic 2 to IN2>];
-    "box8x8" -> "umc" [tailport=e, headport=w, label=<OUT7 to IN5<BR/>OUT6 to IN6>];
+    "box8x8: Processor" -> "umc" [ltail="cluster_box8x8", tailport=e, headport=w, label=<OUT7 to IN5<BR/>OUT6 to IN6>];
     "umc" -> "computer" [constraint=false, tailport=w, headport=e, label=<USB>];
 }

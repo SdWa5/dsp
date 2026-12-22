@@ -47,6 +47,21 @@ final class DotWriterTest extends TestCase
         self::assertStringContainsString('"c" -> "b" [style=invis];', self::dot());
     }
 
+    public function testStubsAreInvisibleChainedAndClippedAtTheirFrame(): void
+    {
+        $dot = (new DotWriter())->write(new Rig('Span', ['Left', 'Right'], ['f' => new Frame('f', 'F', null, 'Left')], [
+            'f: Right' => new Node('f: Right', '', 'Right', 'f', true),
+            'f: Left' => new Node('f: Left', '', 'Left', 'f', true),
+            'a' => new Node('a', 'A', 'Left'),
+            'b' => new Node('b', 'B', 'Right'),
+        ], [new Link('a', 'f: Right'), new Link('f: Left', 'b')]));
+
+        self::assertStringContainsString('"f: Left" [label="", style=invis, width=0.2, height=0.2];', $dot);
+        self::assertStringContainsString('"f: Left" -> "f: Right" [style=invis, weight=100];', $dot);
+        self::assertStringContainsString('"a" -> "f: Right" [lhead="cluster_f", tailport=e, headport=w];', $dot);
+        self::assertStringContainsString('"f: Left" -> "b" [ltail="cluster_f", tailport=e, headport=w];', $dot);
+    }
+
     public function testOutputIsStable(): void
     {
         self::assertSame(self::dot(), self::dot());

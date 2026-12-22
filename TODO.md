@@ -1060,7 +1060,7 @@ also postponed. Any additional form proven to need a connection belongs here.
 - (proposal) **Settings calls the muted centre top "Top L · Full-range" (2026-12-22).** The line under "Settings at a
   glance" joins the 8x8 label with the DCX name of outputs 5 and 6, which feed Tecnare 3 in the centre. To do: a label
   for these outputs in `stack-report`.
-- (proposal) The collapsed Krampustek view `docs/routing/krampustek-level-1.svg` (2186 pt) is wider than the full
+- (proposal) The collapsed Krampustek view `docs/routing/krampustek-level-1.svg` (2112 pt) is wider than the full
   view (2106 pt), probably one long label in `docs/routing/krampustek.yaml`; cosmetic, since diagrams now fit
   the window.
 
