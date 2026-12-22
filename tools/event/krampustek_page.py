@@ -601,12 +601,13 @@ def relative_phase(set_a, set_b, mic, steps, skip=(), directory=VENUE):
     return result
 
 
-def phase_spots(set_a, set_b, steps, skip=(), gate=0.7):
+def phase_spots(set_a, set_b, steps, skip=(), gate=0.7, hall=False):
     """{spot: {hz: (band name, degrees, weak)}} for every band, weak where the consistency stays below the gate; the
     circular mean of the three spots under 'mean', weak where any spot is; the per-mic results of relative_phase
-    under 'raw'."""
-    raw = {spot: relative_phase(set_a, set_b, int(venue_input) - 1, steps, skip)
-           for spot, (venue_input, _) in SPOTS.items()}
+    under 'raw'. hall reads both sets from the hall's takes, each spot on its hall input."""
+    raw = {spot: relative_phase(set_a, set_b, int(hall_input if hall else venue_input) - 1, steps, skip,
+                                directory=HALL if hall else VENUE)
+           for spot, (venue_input, hall_input) in SPOTS.items()}
     spots = {}
     for spot in SPOTS:
         spots[spot] = {1000 * 2 ** (step / 6): (sixth_name(step), phase, consistency < gate)
@@ -784,6 +785,24 @@ def main():
                  f'{degrees_text(min(d for _, d in bells))} to {degrees_text(max(d for _, d in bells))}° (model); the '
                  f'table is from before it.')
 
+    # Measured phase across both crossovers, each upper group against the lower one: the tops against the subs here,
+    # the horn way of Tecnare 1 against its low way from the hall's way takes in the stack (none of single ways here)
+    tops_subs = phase_spots('tops-after', 'subs-after', list(range(-20, -7)), gate=0.5)
+    ways = phase_spots('tec-1-stack-hf', 'tec-1-stack-lf', list(range(2, 15)), gate=0.5, hall=True)
+    crossovers = {key: {**tops_subs[key], **ways[key]} for key in ('P1', 'P2', 'P3', 'mean')}
+    split = {spot: ways['raw'][spot][8][0] for spot in ('P1', 'P3')}
+    crossover_caption = (
+        'Measured phase across both crossovers: each upper group minus the lower one, 0° in phase. Around 185 Hz '
+        'the tops against the subs here (<code>tops-after</code>, '
+        '<code>subs-after</code>, before the ear trim like the table). Around 2510 Hz the high way of Tecnare 1 '
+        "against its low way, from the hall's way takes in the stack (<code>tec-1-stack-hf</code>, "
+        '<code>tec-1-stack-lf</code>, 2026-12-19; P2 stood left of the axis there) with the same DCX crossover, '
+        'since Krampustek has no takes of '
+        f"single ways; at 2.5 kHz the high way reads {degrees_text(split['P1'])}° at P1 and "
+        f"{degrees_text(split['P3'])}° at P3, on the axis. Faint where the band's phase consistency stays below "
+        '0.5, as in the table.'
+    )
+
     def cross_cells(spot):
         cells = []
         for step in table_steps:
@@ -884,6 +903,7 @@ between the 7.8 dB of a power sum and the 15.6 dB that six times the boxes give 
 {hall_text} The stack adds about like a power sum there instead of in phase, so a shorter tops delay could gain up to about 3 dB around
 250 Hz. Only a test take can tell: the broadband arrival times of the subs scatter by several ms between the spots in
 this room. {bell_text}</p>
+{figure(spots_series(crossovers), 80, 6300, -180, 180, 90, crossover_caption, (0, 'in phase'), '°', wrap=True, gap=1.5)}
 </section>''')
 
     arrivals = ''.join(
