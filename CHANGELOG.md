@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Event sessions: the phase of the applied filters with the delays kept, 20 to 500 Hz.
+
 ### Changed
 
 - Tabs "Event rig" (was "Event mics") and "Event sessions", like the home and hall tabs.

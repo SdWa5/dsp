@@ -527,8 +527,9 @@ def passband_centre(hz, db, within=1.0):
 
 
 def response_series(data, field, floor=None):
-    """Chart series per group from a model export: field 'db' (magnitude with gains) or 'degrees' (phase without the
-    path's delay); floor drops the points where the path's magnitude lies below it."""
+    """Chart series per group from a model export: field 'db' (magnitude with gains), 'degrees' (phase without the
+    path's delay) or 'delayed' (phase with it, wrapped to ±180°); floor drops the points where the path's magnitude
+    lies below it."""
     skram, flexy, lows, highs = applied_groups(data)
     entries = [
         ('skram', 'SKRAM, 8x8 Out3', skram),
@@ -541,6 +542,8 @@ def response_series(data, field, floor=None):
         values = {}
         for step, (hz, db, degrees) in enumerate(zip(data['hz'], path['db'], path['degrees']), start=GRID_FIRST_STEP):
             if floor is None or db >= floor:
+                if field == 'delayed':
+                    degrees = (degrees - 360 * hz * path['delay_ms'] / 1000 + 180) % 360 - 180
                 values[hz] = (band_name(step), db if field == 'db' else degrees)
         series.append((key, name, values, passband_centre(data['hz'], path['db'])))
 
@@ -692,6 +695,8 @@ def main():
     trim1 = applied('trim1')
     response = response_series(now, 'db')
     phase = response_series(now, 'degrees', floor=PHASE_FLOOR_DB)
+    phase_delayed = [entry for entry in response_series(now, 'delayed', floor=PHASE_FLOOR_DB)
+                     if any(20 <= hz <= 500 for hz in entry[2])]
     skram_path, flexy_path, low_paths, _ = applied_groups(now)
     delays_text = (f'SKRAM {skram_path["delay_ms"]:.2f} ms, Flexy {flexy_path["delay_ms"]:.2f} ms, tops '
                    f'{low_paths[0]["delay_ms"]:.2f} ms')
@@ -699,9 +704,14 @@ def main():
                         "184 and 2510 Hz on the DCX. Both subs carry the 161 Hz cut of the ear trim, Flexy also the "
                         "hall's 104 Hz cut and its 35 Hz high-pass; the tops carry +3 dB and the hall's 397 Hz cut.")
     phase_caption = (f"Phase with each group's own delay taken out ({delays_text}) and its polarity kept, drawn where "
-                     f"the group lies above {PHASE_FLOOR_DB} dB. The two ways of the tops overlap around 2510 Hz, "
-                     f"since Linkwitz-Riley ways stay in phase. How the groups meet with their delays in the room is "
-                     f"measured under Sub groups and Tops.").replace(' -', ' \u2212').replace('(-', '(\u2212')
+                     f"the group lies above {PHASE_FLOOR_DB} dB, so the lines show the filters alone. The two ways of "
+                     f"the tops overlap around 2510 Hz, since Linkwitz-Riley ways stay in phase. The next chart keeps "
+                     f"the delays.").replace(' -', ' \u2212').replace('(-', '(\u2212')
+    phase_delayed_caption = ('The same with the delays kept, from 20 to 500 Hz, where the groups overlap; above that '
+                             'only the tops play, both ways on the same delay. Electrical only: the boxes\' own '
+                             'delays from horn path and driver position, which these settings make up for, are not '
+                             'in it, so where the lines part is not what the room hears. How the groups meet in the '
+                             'room is measured under Sub groups and Tops.')
 
     # Measured phase of SKRAM against Flexy; the 161 Hz cut since sits on both, so the angle still holds
     sub_steps = list(range(-30, -14))
@@ -821,6 +831,7 @@ Flexy inverted, crossovers 185 Hz on the 8x8 and 184 Hz and 2510 Hz on the DCX, 
 Top R are identical, so each way of the tops is one line; the muted centre top is left out.</p>
 {figure(response, 20, 20000, -30, 6, 6, response_caption, None, 'dB', GROUP_LEGEND, clip=True)}
 {figure(phase, 20, 20000, -180, 180, 90, phase_caption, None, '°', GROUP_LEGEND, wrap=True)}
+{figure(phase_delayed, 20, 500, -180, 180, 90, phase_delayed_caption, None, '°', GROUP_LEGEND, wrap=True)}
 <table><thead><tr><th>Group</th><th>Stage</th><th>High-pass</th><th>Low-pass</th><th>EQ</th><th>Gain</th><th>Delay</th><th>Polarity</th></tr></thead><tbody>
 {filter_rows(now)}
 </tbody></table>
