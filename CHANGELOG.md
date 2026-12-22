@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- `tools/home-rig/quiet-takes.sh`: user, home and runtime directory come from the checkout's owner, and `FAN_CTL` is
+  required
+- `TODO.md`, `docs/`: internal items are kept outside this repository, descriptions shortened
+
 ## [1.83.5] - 2026-12-22
 
 ### Changed
@@ -822,7 +828,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Changed
 
 - TODO: the event's routing item records the first RS-232 read of the DCX, its output layout and its
-  Butterworth 24 filters; the board's reflash item records its two passwordless sudo drop-ins.
+  Butterworth 24 filters.
 - `docs/vim3.md`: the board's USB limits, two USB-A sockets, a USB-C socket that stays a device and header pins
   out of reach in the case.
 - TODO: review findings of 2026-12-16, without a show lock (owner, 2026-12-17).
@@ -860,12 +866,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `docs/measurements.md`: B1 repeated on 2026-12-16 after the repair of OUT8; every output reads -0.1 to +0.2 dB
   against OUT7.
-- TODO: VIM3 board item updated to the state after the reflash, with the measurements of 2026-12-16 (hostname,
-  Ethernet port, path B, capture device).
+- TODO: VIM3 board item updated.
 - TODO: event section updated for the week at Egitlweg 6; Auto EQ mic test moved to the hall with three mics;
   per-mic analyzer traces for any number of mics; PRV driver in the self-build.
 - TODO: the fader tap proposal applies maybe only to the phone UI.
-- Hall rig tab: the hall view draws the Egitlweg 6 hall, 1600 × 1100, with S in place, the top view carries readings ① to ③, and things stored in the hall stay in place until Friday's takes.
+- Hall rig tab: the hall view draws the Egitlweg 6 hall, 1600 × 1100, with S in place, the top view carries readings ① to ③.
 
 ### Removed
 

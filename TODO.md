@@ -1,5 +1,7 @@
 # TODO
 
+Items marked `(internal)` are tracked outside this repository.
+
 ## Event 2026-12-19
 
 Krampustek, together with PSL and Innschleife, indoors at Gasthof Gut Staudham near Wasserburg; MARK Salzburg
@@ -147,8 +149,8 @@ wizard as a further DSP (`--dsp=dcx:<port>`, 1.50.0) once its bench test passed 
 tuned as one group per 8x8 output. Its remote control over RS-232 was set by the owner on 2026-12-02. The items
 are in working order.
 
-From 2026-12-14 to the event the owner works at Egitlweg 6, where the rig is stored (owner, 2026-12-14), so the
-bench and PA items run there, and the Bose home rig (`sdwa5-dsp:tune --rig=laptop`) is out of reach until then.
+From 2026-12-14 to the event the bench and PA items run at the hall, and the Bose home rig
+(`sdwa5-dsp:tune --rig=laptop`) is out of reach until then.
 
 3. Measure the 8x8's PEQ, allpass, HPF and LPF shapes on the bench with `sdwa5-dsp:filter-shapes` (Automation).
 4. Auto EQ with three mics on the stack in the hall measurement, after the mic matching (`--mic-channel=1,2,3`)
@@ -361,12 +363,7 @@ The speaker side, meaning the cabinet models and their inputs, is SPEC-22 in sdw
   to 2.4.0, PHPUnit 13.3.4 to 13.5.2, PHP CS Fixer and `ergebnis/agent-detector` 1.2.0 to 3.0.0, a major
   version (`composer update --dry-run` of 2026-12-09). Add a `.github/dependabot.yml` that groups Composer
   updates into one weekly pull request.
-- (proposal) `composer audit --locked` of 2026-12-22 names 14 locked packages with security advisories, 12 of them in
-  production: Symfony 7.4.22 to 7.4.26 (`http-foundation`, `http-kernel`, `cache`, `security-bundle` and
-  `security-http` up to high), Twig 3.31.1 (up to high) and CommonMark 2.10.11 (medium). `composer update
-  'symfony/*' twig/twig league/commonmark --with-dependencies` gets the fixed versions within the current constraints
-  (dry run: Symfony 7.4.27, CommonMark 2.11.1). To do: update, run `tools/render-docs.sh` and check the pages, deploy
-  the board.
+- (internal) dsp-updates
 - (proposal) `composer validate` reports the lock file as out of date, on main as well: Composer's content-hash
   covers the `version` field, and the bumps since 1.77.0 changed it without refreshing the lock. CI installs from
   the lock and passes, so nothing else notices. Run `composer update --lock` with every bump, or check it in the
@@ -571,27 +568,7 @@ also postponed. Any additional form proven to need a connection belongs here.
   php-fpm drop-in shows ALSA and the RS-232 adapter (`docs/vim3.md`). Without it the Analyzer, Auto EQ and Tuning
   pages offered only "Default device"; let them say "no capture device visible to the web server" instead.
 
-- **Board after the reflash of 2026-12-12 (blocking for the event).** At MARK the board was reflashed on site over
-  USB-C with Khadas Ubuntu 24.04.3 server (Fenix 1.7.5, kernel 5.15.137) and ran sdwa5-dsp 1.50.0, and the new
-  `khadas` and `root` passwords are in Vaultwarden "SdWa5 DSP board" (log, confirmed by the owner on 2026-12-14).
-  Caddy still runs `tls internal`. Measured on 2026-12-16 over the notebook cable: the hostname is `Khadas`, so
-  `sdwa5-dsp.local` does not resolve; the Ethernet port is `eth0`, while `deploy/vim3/sdwa5-wan-dhcp`
-  (`IF=${IF:-end0}`), its unit, `nftables.conf` and `docs/vim3.md` name `end0`; `sdwa5-wan-dhcp.service` is not
-  installed, so path B does not exist; path A is the NetworkManager profile `SdWa5` (DHCP plus
-  `192.168.68.11/22`) instead of `30-wifi-sdwa5.yaml`; no capture device is set (no `SDWA5_DSP_CAPTURE_DEVICE` in
-  `.env.local`, no `asound.conf`), so `measure`, `tune`, `bench`, `autoeq` and `filter-shapes` record the onboard
-  AML card unless given `--device=plughw:CARD=UMC1820,DEV=0`. `/etc/sudoers.d/90-install-2026-12-12` and
-  `sdwa5-dsp-console`, both of 2026-12-12, give `khadas` sudo without a password, while `docs/vim3.md` says sudo
-  with password (measured 2026-12-16). To do: the HTTPS, login and firewall rollout under Rewrite; the hostname
-  `sdwa5-dsp`; after the event, the install's sudo drop-in removed and the console one documented;
-  `sdwa5-wan-dhcp` and the nftables rule on the board's actual Ethernet port,
-  installed and path B tested; `SDWA5_DSP_CAPTURE_DEVICE` in `env.local.dist` and the install; record the reflash,
-  where the passwords live and the passphrase of
-  `id_ed25519_vim3` (BatchMode logins need `ssh-add -t 12h ~/.ssh/id_ed25519_vim3` first) in `docs/vim3.md`,
-  whose trackdsp migration section no longer applies to the only board, with a host block (`User khadas`,
-  `IdentityFile ~/.ssh/id_ed25519_vim3`), because the notebook's SSH defaults set `IdentitiesOnly yes`; add a
-  deploy check that compares the board's version with `main` or the event tag before every event.
-  plus the rollout
+- (internal) dsp-board
 - (proposal) The notebook cable as a path of its own in `docs/vim3.md`. On 2026-12-16 the notebook's
   NetworkManager profile `VIM3 share` (`ipv4.method shared` on `enp0s31f6`) gave the board `10.42.0.69`, NTP and
   internet through the notebook, which stayed online over its wifi. The profile has autoconnect priority 50 and

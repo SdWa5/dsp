@@ -1067,8 +1067,8 @@ The room level was measured with two phones before more sound was played at nigh
 Meter (dB-A, AVG over each reading). The Redmi Note 11 was on USB as the reference at A2, and the Poco F7 was on
 Wi-Fi adb, paired by QR code with `adb-phone pair`. The headset mic recorded each reading at the same time. Each AVG
 covers ca. 3 s of silence and 10 s of pink, so the pink alone is ca. 1 dB higher. Fan speed and package temperature
-come from `thermal-log` for each run. Neighbours live behind the wall behind the couch, above and below the wooden
-floor.
+come from `thermal-log` for each run. The building is an old one with
+wooden floors and neighbouring flats.
 
 | Reading | Pink | Redmi AVG | Poco AVG | Headset RMS dBFS | Fans RPM |
 |---|---|---|---|---|---|
@@ -1083,7 +1083,7 @@ floor.
   the headset gets ca. 2.5 dB more than the spot left of it, 10 cm from the box. Neither phone is calibrated
   (±3–5 dB), so the absolute level is open and ca. 3 dB below the Redmi is the working midpoint.
 - On the Redmi's scale the floor at the couch got ca. 44 dB(A) at −30.5 dBFS pink. The earlier −20.5 dBFS level thus
-  gave ca. 54 dB(A) there, above the cap of ca. 50 dB(A) estimated for the neighbour below (25 dB(A) at night
+  gave ca. 54 dB(A) there, above the cap of ca. 50 dB(A) estimated for the neighbouring flats (25 dB(A) at night
   through an old wooden joist ceiling of ca. 35 dB effective insulation, with 10 dB margin). Night takes use
   −30.5 dBFS from now on.
 - A first floor run was void. The CPU reached 89 °C and the fans ramped up from ca. 4800 to 6614 and 7024 RPM. That
@@ -1145,7 +1145,7 @@ comparisons; the causes are logged in its `context-device-takes.txt`.
 | `dev-bose-headset-rotel10-fan40-1` (05:19) | doubtful | Inside the muted window, yet best octave SNR 20 dB; not explained |
 | `rotel-check-day/day-pink40-a3-{1,2,3}.INVALID-signal-ended` | invalid | `pink-40.wav` ended after 2 s, mostly silence |
 | `gate-bose-headset-a3-m20-fan40-{1,2,3}.INVALID-no-bridge` | invalid | Worktree without `var/bridge.sock`, nothing played |
-| all `gate-*` | disturbed | Bluetooth speaker of another person in the flat, in the room behind the door, and typing during the run; valid only as a test of the low-SNR gate |
+| all `gate-*` | disturbed | Bluetooth speaker in the next room and typing during the run; valid only as a test of the low-SNR gate |
 
 ## How it was measured
 
