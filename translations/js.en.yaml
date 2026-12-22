@@ -450,3 +450,8 @@
 "Subs over 1 to 4 kHz": "Subs over 1 to 4 kHz"
 "Differences are event minus reference in dB, with both levels in brackets. RMS from 40 Hz to 16 kHz: %rms% dB.": "Differences are event minus reference in dB, with both levels in brackets. RMS from 40 Hz to 16 kHz: %rms% dB."
 "%file% is written. The Tuning page offers it as target.": "%file% is written. The Tuning page offers it as target."
+"unclear": "unclear"
+"Every mic stands where its distance says.": "Every mic stands where its distance says."
+"A mic stands elsewhere, or two cables are swapped.": "A mic stands elsewhere, or two cables are swapped."
+"The arrival at a mic is unclear. Take a set of one top alone.": "The arrival at a mic is unclear. Take a set of one top alone."
+"Delay of the DSP and the interface: %ms%.": "Delay of the DSP and the interface: %ms%."

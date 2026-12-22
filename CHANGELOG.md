@@ -17,6 +17,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   required
 - `TODO.md`, `docs/`: internal items are kept outside this repository, descriptions shortened
 
+## [1.94.0] - 2026-12-22
+
+### Added
+
+- Event page: card "Arrivals", which holds the arrivals of a take set against the taped distances and names a mic at
+  another spot or swapped cables
+- `POST /api/event/arrivals` and `App\Event\Arrivals`
+
+### Changed
+
+- `docs/event-runbook.md`: the arrivals are compared after the first set of the tops, before the tuning
+
 ## [1.93.0] - 2026-12-22
 
 ### Added

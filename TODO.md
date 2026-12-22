@@ -582,6 +582,9 @@ also postponed. Any additional form proven to need a connection belongs here.
     hand. If the analysis is still too slow, the board hands its analyses to a worker it finds on the crew network,
     such as the same app in ddev on the notebook, and analyses alone when none answers; such a worker could also run
     the NumPy analyses on site
+- (proposal) **Prove the card Arrivals with taped distances.** Its test calculates the distances back from the onsets of
+  2026-12-19, since the taped ones were not logged. At the next event save the taped distances first, compare a set of one
+  top, and check that every error stays within 0.5 ms.
 - (proposal) **Take sets: record the takes back to back and analyse them afterwards.** `MeasureSet` records and analyses
   take by take, so the countdown covers the whole set, ca. 2 minutes 5 seconds for three takes of 20 s with the JIT ini
   and ca. 3 minutes without it, and the room has to stay quiet for all of it. Recording all takes first would shorten the
@@ -660,7 +663,7 @@ also postponed. Any additional form proven to need a connection belongs here.
   interference notches at a spot far off a box's axis reject a set whose takes agree: `tec-2-stack-hf` at M3
   (2026-12-19) had no such band, while its three takes differ by at most 0.14 dB up to 12.5 kHz; use the share of
   bins with γ² ≥ 0.9 per band instead.
-- (proposal) **Split `src/Tuning/Tuning.php` (1057 lines since 1.64.0).** The wizard class holds every step
+- (proposal) **Split `src/Tuning/Tuning.php` (1090 lines since 1.92.0).** The wizard class holds every step
   (gains, align, phase, level, eq, system, verify) beside apply, revert and the session store. Move the steps into
   one class each behind the existing public methods, so the next wizard fixes land in small files.
 - (proposal) **Wizard overlap mode for groups sharing a band.** Automatic region where both are coherent and

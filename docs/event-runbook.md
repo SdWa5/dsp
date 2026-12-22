@@ -128,6 +128,9 @@ off for the group 5–8.
 3. Card Mics, Mic check: once it records, tap M1, M2 and M3 in this order, a few seconds apart.
 4. Every input gets a ✓. The result is logged, and a repeat records under the next number.
 
+After the first take set of one top, such as `top-l`, and before the tuning, the card Arrivals compares that set with the
+taped distances. ✗ means that a mic stands elsewhere or two cables are swapped. Correct it and take the set again.
+
 The Analyzer tab shows a single mic live, with Mic 1 and Reference 6. A mic that stays silent is checked for its cable,
 its input and the 48 V of its group before the wizard.
 

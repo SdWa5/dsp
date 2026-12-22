@@ -1,0 +1,14 @@
+{# When the sound of a take set reached every mic, beside the taped distances. #}
+<section class="card" data-controller="collapse arrivals" data-collapse-key-value="event.arrivals" data-action="event:changed@window->arrivals#changed">
+    <h2 class="card__title"><button type="button" title="{{ 'editor.tip.panel.event_arrivals'|trans }}" class="fold" data-collapse-target="toggle" data-action="collapse#toggle" aria-expanded="true">{{ 'editor.event.arrivals.title'|trans }}</button></h2>
+    <form class="card__body" data-action="arrivals#compare">
+        <p class="dialog__note">{{ 'editor.event.arrivals.note'|trans }}</p>
+        <div class="form-grid"><label>{{ 'editor.event.arrivals.set'|trans }} <select data-arrivals-target="set" required></select></label></div>
+        <div class="dialog__buttons"><button type="submit" class="big" data-arrivals-target="button" disabled>{{ 'editor.event.arrivals.start'|trans }}</button></div>
+        <p class="dialog__note event__result" data-arrivals-target="result" role="status"></p>
+        <div class="event__scroll"><table class="table">
+            <thead><tr>{% for column in ['input', 'distance', 'taped', 'measured', 'error', 'ok'] %}<th scope="col">{{ ('editor.event.arrivals.' ~ column)|trans }}</th>{% endfor %}</tr></thead>
+            <tbody data-arrivals-target="rows"></tbody>
+        </table></div>
+    </form>
+</section>

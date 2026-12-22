@@ -5,8 +5,10 @@ namespace App\Controller;
 use App\Bridge\BridgeClient;
 use App\Dcx\Dcx;
 use App\Dcx\DcxPort;
+use App\Event\Arrivals;
 use App\Event\EventStore;
 use App\Event\PreEventCheck;
+use App\Measurement\MeasureSet;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Attribute\AsController;
@@ -14,7 +16,7 @@ use Symfony\Component\Routing\Attribute\Route;
 
 /**
  * The event of the evening: open one, append to its log, note where the mics stand and check the rig before it. Every
- * call but the check answers with the whole event, {"current", "sessions", "rows", "spots"}, where "rows" is empty and "spots" null without an open one.
+ * call but the check and the arrivals answers with the whole event, {"current", "sessions", "rows", "spots"}, where "rows" is empty and "spots" null without an open one.
  *
  * Errors are {"error"}: 400 for a wrong request, 409 without an open event, 500 when a file cannot be written.
  */
@@ -100,6 +102,26 @@ final readonly class EventController
         $logError = $this->events->note($body['clock'] ?? null, 'Check', PreEventCheck::summary($lines));
 
         return new JsonResponse(['lines' => $lines] + (null === $logError ? [] : ['log_error' => $logError]));
+    }
+
+    /**
+     * {"set": "top-l"}: holds the arrivals of that set against the taped distances and answers Arrivals::of(). The set
+     * must play a top (Out5 or Out6), since a sub alone gives no usable arrival.
+     */
+    #[Route('/arrivals', methods: ['POST'])]
+    public function arrivals(Request $request): JsonResponse
+    {
+        return Api::call(function () use ($request): array {
+            $name = Api::text(Api::body($request), 'set');
+            $takes = array_values(MeasureSet::takes($this->events->directory(), $name));
+            $played = \is_array($takes[0]['played'] ?? null) ? $takes[0]['played'] : [];
+            if ([] === array_diff(array_intersect($played, ['Out5', 'Out6']), [$takes[0]['reference'] ?? null])) {
+                throw new \InvalidArgumentException(\sprintf('The set "%s" plays no top (Out5 or Out6), and subs alone give no usable arrival.', $name));
+            }
+            $result = Arrivals::of($takes, $this->events->spots());
+
+            return ['mics' => (object) $result['mics']] + $result;
+        });
     }
 
     /**

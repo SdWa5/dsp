@@ -450,3 +450,8 @@
 "Subs over 1 to 4 kHz": "Subs über 1 bis 4 kHz"
 "Differences are event minus reference in dB, with both levels in brackets. RMS from 40 Hz to 16 kHz: %rms% dB.": "Differenzen sind Event minus Referenz in dB, beide Pegel stehen in Klammern. RMS von 40 Hz bis 16 kHz: %rms% dB."
 "%file% is written. The Tuning page offers it as target.": "%file% ist geschrieben. Die Seite Einmessen bietet sie als Zielkurve an."
+"unclear": "unklar"
+"Every mic stands where its distance says.": "Jedes Mikrofon steht dort, wo sein Abstand es sagt."
+"A mic stands elsewhere, or two cables are swapped.": "Ein Mikrofon steht woanders, oder zwei Kabel sind vertauscht."
+"The arrival at a mic is unclear. Take a set of one top alone.": "Die Ankunft an einem Mikrofon ist unklar. Einen Satz mit nur einem Top aufnehmen."
+"Delay of the DSP and the interface: %ms%.": "Verzögerung von DSP und Interface: %ms%."

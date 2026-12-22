@@ -67,6 +67,27 @@ final class EventControllerTest extends WebTestCase
         self::assertSame($data, $this->api(''));
     }
 
+    public function testHoldsTheArrivalsAgainstTheTapedDistances(): void
+    {
+        $this->api('/arrivals', ['set' => 'top-l'], 409);
+        $this->api('/open', ['slug' => '2026-12-19-club']);
+        $this->api('/arrivals', ['set' => 'top-l'], 400);
+        $channels = array_map(static fn (int $onset): array => ['transfer' => ['onset' => $onset]], [1 => 1182, 2 => 1081]);
+        foreach (['top-l' => ['Out5', 'Out7'], 'subs' => ['Out3', 'Out4', 'Out7']] as $set => $played) {
+            (new Filesystem())->dumpFile($this->paths[0].'/2026-12-19-club/'.$set.'-r1.json', (string) json_encode(['played' => $played, 'reference' => 'Out7', 'channels' => $channels]));
+        }
+        self::assertStringContainsString('at least two mics', $this->api('/arrivals', ['set' => 'top-l'], 400)['error']);
+
+        $spot = ['mic' => 'M', 'spot' => 'P', 'height_cm' => 160];
+        $this->api('/spots', ['time' => '18:10', 'temperature_c' => 20, 'inputs' => ['1' => ['distance_cm' => 516] + $spot, '2' => ['distance_cm' => 444] + $spot]]);
+        self::assertStringContainsString('plays no top', $this->api('/arrivals', ['set' => 'subs'], 400)['error']);
+        $result = $this->api('/arrivals', ['set' => 'top-l']);
+
+        self::assertTrue($result['ok']);
+        self::assertSame([1, 2], array_keys($result['mics']));
+        self::assertEqualsWithDelta(9.6, $result['offset_ms'], 0.05);
+    }
+
     public function testWrongRequests(): void
     {
         $this->api('/open', ['slug' => '../x'], 400);

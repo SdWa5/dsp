@@ -1108,6 +1108,13 @@ The card Mics checks the inputs and matches the mics:
   ones to use. Otherwise it writes nothing.
 - Both log what they found.
 
+The card Arrivals sends `POST /api/event/arrivals` `{"set"}`. `App\Event\Arrivals` turns the taped distances into times with
+331.3 + 0.606 × temperature m/s and compares the differences between the mics with those of `transfer.onset`. The answer
+holds `mics` by input with `distance_cm`, `taped_ms`, `measured_ms`, `spread_ms`, `error_ms`, `unclear` and `ok`, then
+`offset_ms`, the delay of the first clear mic beyond its distance, and `ok`. A mic is ok up to 0.5 ms (17 cm), and unclear
+when a take found no arrival there or the takes spread by more. A set without Out5 or Out6 is refused, since subs alone
+give no usable arrival. The sets come from `GET /api/event/venue`.
+
 The card Venue against reference compares the band levels of two take sets, as `tools/event/band_levels.py` does:
 
 | Route | Body | Answer |
