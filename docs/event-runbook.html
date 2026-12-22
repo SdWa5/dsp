@@ -244,9 +244,8 @@ Flexy −6 dB at 104 Hz and inverted, SKRAM delayed by 302 samples, both tops �
 horns on the tops, measure the tops alone first. An <code>eq tops</code> proposal starts at ca. 70 Hz,
 because the tops' 184 Hz high-pass sits in the DCX2496, which the wizard does not read (TODO), so its bands
 below 200 Hz are set to 0 dB with <code>edit</code> before <code>apply</code>.</li>
-<li>The sub level is set by hand, not with <code>level</code>, which moves only its second group, while SKRAM and Flexy are
-two groups. Judge it with music and move both subs by the same amount,
-<code>tune set outputs.2.gain=&lt;raw&gt; outputs.3.gain=&lt;raw&gt;</code>, where raw 280 is 0 dB and 10 raw steps are 1 dB. At 0 dB
+<li>The sub level is set with the row &quot;Level&quot;, not with step 4, which moves only its second group, while SKRAM and Flexy
+are two groups. Judge it with music, tick skram and flexy, and move both by the same amount. At 0 dB
 the subs sat 9.9 dB over the tops in the hall at 5 m (50 to 100 Hz against 1 to 4 kHz).</li>
 <li>The room EQ (<code>system</code>) comes last, after the sub level. Without it, <code>system</code> spent a band on the sub excess in the
 hall rehearsal (−9.0 dB at 67 Hz on every output, beside +3.0 dB at 281 Hz), and <code>verify system</code> missed at 250 Hz by
@@ -270,8 +269,8 @@ stand far apart add up less than in the hall. That top is measured at the same d
 with: <code>python3 -I tools/event/band_levels.py &lt;take dir&gt; &lt;set&gt; --ref-set=&lt;one top&gt;</code>, with
 <code>--compare=&lt;hall take dir&gt;:&lt;set&gt;</code> and <code>--compare-ref-set=&lt;one top&gt;</code> for the hall
 (<a href="../tools/event/README.md">tools/event/README.md</a>).</li>
-<li>The session stays open afterwards: <code>discard</code> refuses while something is touched, and <code>revert</code> would undo the
-tuning.</li>
+<li>&quot;End session, keep the changes&quot; ends the wizard. &quot;End session&quot; refuses while something is changed, and &quot;Revert all
+changes&quot; would undo the tuning.</li>
 <li>After the wizard, the state is stored as a new preset pair <code>&lt;date&gt;-&lt;event&gt;</code> per
 <a href="../files/presets/README.md">files/presets/README.md</a>.</li>
 </ul>
@@ -324,6 +323,10 @@ $console mic-match files/measurements/&lt;event&gt;/&lt;event&gt;-match-r1.json 
     --cal=3:files/calibration/&lt;take&gt;-in3.txt \
     --group=skram:out3 --group=flexy:out4 --group=tops:out5,out6
 </code></pre>
+</li>
+<li>
+<p>Sub level without the Tuning page: <code>$console tune set outputs.2.gain=&lt;raw&gt; outputs.3.gain=&lt;raw&gt;</code>, where raw 280 is
+0 dB and 10 raw steps are 1 dB. <code>$console tune keep</code> ends the session.</p>
 </li>
 <li>
 <p>Log without the editor: append <code>| HH:MM | step | note |</code> at the end of the event's <code>context.md</code>; the log stays its last

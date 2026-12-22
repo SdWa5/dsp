@@ -347,6 +347,9 @@ editor:
         dsps: "Weitere DSPs"
         dsps_tip: "Durch Leerzeichen getrennt: ein DCX2496 als dcx:<Port>, eine 8x8 als <Bridge-Socket>,<Referenzeingang>,<Referenzausgang>. Gruppen nennen ihre Ausgänge als dsp2:out1."
         event_setup: "Event-Einrichtung"
+        level: "Pegel"
+        level_tip: "Bewegt die Ausgangspegel der angehakten Gruppen um den gleichen Betrag, etwa beide Subs."
+        keep: "Einmessung beenden, Änderungen behalten"
         runs: "Durchläufe"
         edit_hint: "Vor dem Anwenden lässt sich jeder Wert in der Spalte „Bis“ ändern; die Kurve zeigt dann die neue Vorhersage."
     countdown:

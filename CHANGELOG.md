@@ -17,6 +17,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   required
 - `TODO.md`, `docs/`: internal items are kept outside this repository, descriptions shortened
 
+## [1.92.0] - 2026-12-22
+
+### Added
+
+- Tuning page: "Level" moves the ticked groups together by 0.5 or 1 dB, and "End session, keep the changes"
+- `sdwa5-dsp:tune keep`: ends a session, the device keeps its settings
+- `POST /api/tuning/set` and `POST /api/tuning/keep`
+
+### Changed
+
+- `docs/event-runbook.md`: sub level and the end of the session on the Tuning page, `tune set` moved to "Fallbacks"
+
 ## [1.91.0] - 2026-12-22
 
 ### Added

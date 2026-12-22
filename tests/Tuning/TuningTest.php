@@ -120,6 +120,22 @@ final class TuningTest extends TestCase
      * The console measures while a browser applies: without the lock the take would write back the session it read
      * at its start, and revert() would miss what was applied.
      */
+    public function testKeepEndsTheSessionWithItsChanges(): void
+    {
+        $session = $this->tuning->start(['rig' => 'laptop'], ['low' => [8]]);
+        $this->tuning->touch(['outputs.0.gain'], fn () => $this->set(['outputs.0.gain' => 270]));
+
+        $name = $this->tuning->keep();
+
+        self::assertSame("session-$session->id.json", $name);
+        self::assertStringContainsString('outputs.0.gain', (string) file_get_contents($this->directory.'/'.$name));
+        self::assertFileExists($session->backup);
+        self::assertSame(270, HistoryPatch::get($this->state(), 'outputs.0.gain'));
+        self::assertNull($this->tuning->session());
+        self::refused(fn () => $this->tuning->keep(), 'No tuning session');
+        self::assertSame([], $this->tuning->start(['rig' => 'laptop'], ['low' => [8]])->touched);
+    }
+
     public function testARunningStepRefusesEveryOther(): void
     {
         $this->tuning->start(['rig' => 'laptop', 'seed' => 1], ['low' => [8], 'high' => [9]]);

@@ -5,7 +5,6 @@ namespace App\Command;
 use App\AutoEq\AutoEq;
 use App\Bridge\BridgeClient;
 use App\Bridge\BridgeException;
-use App\Bridge\HistoryPatch;
 use App\Countdown\CountdownFactory;
 use App\Countdown\CountdownOptions;
 use App\Countdown\CountdownPlayer;
@@ -19,12 +18,12 @@ use App\Measurement\Transfer;
 use App\Measurement\WavReader;
 use App\Protocol\Channel;
 use App\Tuning\DeviceRig;
+use App\Tuning\DirectSet;
 use App\Tuning\Dsp;
 use App\Tuning\MixerCell;
 use App\Tuning\RigFactory;
 use App\Tuning\RoomNoise;
 use App\Tuning\Runner;
-use App\Tuning\Settle;
 use App\Tuning\Shot;
 use App\Tuning\Snr;
 use App\Tuning\TakeContext;
@@ -59,8 +58,8 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  * step 5, "phase <A> <B>" step 6 and "system" step 7, one mic position per call. "edit <step> <path>=<value>…"
  * changes values of a proposal before apply and predicts anew, without values it restores the proposal.
  * "apply <step>" writes the proposal after a confirmation, "verify <step>" measures the result against the
- * prediction, "revert" puts every changed setting back, "status" shows the session and "discard" drops it (see
- * Tuning).
+ * prediction, "revert" puts every changed setting back, "status" shows the session, "keep" ends it with its
+ * changes and "discard" drops it (see Tuning).
  *
  * take, run and the measuring steps count down before their first take and chime after it as the editor's countdown
  * settings say, which the countdown options override (see CountdownPlayer).
@@ -91,7 +90,7 @@ final class TuneCommand extends Command implements SignalableCommandInterface
     protected function configure(): void
     {
         $this
-            ->addArgument('action', InputArgument::REQUIRED, 'take, run, context, set, start, check, gains, eq, level, align, phase, system, edit, apply, verify, revert, status or discard')
+            ->addArgument('action', InputArgument::REQUIRED, 'take, run, context, set, start, check, gains, eq, level, align, phase, system, edit, apply, verify, revert, status, keep or discard')
             ->addArgument('args', InputArgument::IS_ARRAY, 'take: shots, each a comma list of outputs such as out1,out2. context: nothing, see --thermal. set: <path>=<value> pairs of raw state values such as outputs.1.phase=true; freq is a frequency index 0..300 (200 = 2 kHz), slope an index 0..20 into Labels::SLOPES (10 = LK -24), delay samples at 48 kHz; out-of-range values are refused, and revert restores them in a session. eq: a group. level, align, phase: two groups. edit: the step and <path>=<value> pairs of its proposal, none to restore it. apply, verify: the step, e.g. align')
             ->addOption('bands', null, InputOption::VALUE_REQUIRED, 'start: PEQ bands per output for the group EQ, the allpass and the system EQ', '3,2,2')
             ->addOption('target', null, InputOption::VALUE_REQUIRED, 'start: target curve, flat, tilt:<dB per octave> or file:<path>', 'flat')
@@ -168,6 +167,7 @@ final class TuneCommand extends Command implements SignalableCommandInterface
                 'verify' => self::verify($tuning, $args, $io, $progress),
                 'revert' => self::revert($tuning, $io),
                 'status' => self::status($tuning, $io),
+                'keep' => self::keep($tuning, $io),
                 'discard' => self::discard($tuning, $io),
                 default => throw new \InvalidArgumentException(\sprintf('Unknown action "%s", see --help.', $input->getArgument('action'))),
             };
@@ -399,28 +399,18 @@ final class TuneCommand extends Command implements SignalableCommandInterface
         if ([] === $args) {
             throw new \InvalidArgumentException('Name at least one <path>=<value>, e.g. outputs.1.phase=true.');
         }
-        $after = self::values($args);
-        // From the device, since the bridge's own copy also holds writes the device never took
-        $state = Settle::reread($bridge);
-        $changes = HistoryPatch::changes($state, $after);
+        ['changes' => $changes, 'missing' => $missing] = DirectSet::run($bridge, $tuning, self::values($args));
         if ([] === $changes) {
             $io->writeln('Nothing to change.');
 
             return Command::SUCCESS;
         }
-        // Builds the frames locally first, so a value out of the device range fails before any write
-        HistoryPatch::frames($state, $changes);
-        $now = [];
-        $tuning->touch(array_column($changes, 'path'), static function () use ($bridge, $changes, &$now): void {
-            $bridge->request('history', ['changes' => $changes]);
-            $now = Settle::reread($bridge);
-        });
         $io->table(['Setting', 'Before', 'After'], array_map(static fn (array $change): array => [
             $change['path'],
             json_encode($change['before'], \JSON_THROW_ON_ERROR),
-            json_encode(HistoryPatch::get($now, $change['path']), \JSON_THROW_ON_ERROR),
+            json_encode($change['now'], \JSON_THROW_ON_ERROR),
         ], $changes));
-        if ([] !== $missing = array_column(HistoryPatch::changes($now, array_column($changes, 'after', 'path')), 'path')) {
+        if ([] !== $missing) {
             $io->error(\sprintf('Not on the device: %s.', implode(', ', $missing)));
 
             return Command::FAILURE;
@@ -674,6 +664,15 @@ final class TuneCommand extends Command implements SignalableCommandInterface
             static fn (array $step): array => ['takes' => \count($step['takes']), 'proposal' => null !== $step['proposal'], 'applied' => $step['applied'], 'verify' => null === $step['verify'] ? null : ['max' => $step['verify']['max'] ?? null, 'rms' => $step['verify']['rms'] ?? null]],
             $session->steps,
         )], \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_THROW_ON_ERROR));
+
+        return Command::SUCCESS;
+    }
+
+    private static function keep(Tuning $tuning, SymfonyStyle $io): int
+    {
+        $backup = $tuning->session()?->backup;
+        $name = $tuning->keep();
+        $io->success(\sprintf('Session ended as %s, the device keeps its settings. To undo them later, open the backup %s in the editor with File > Open preset file.', $name, $backup));
 
         return Command::SUCCESS;
     }

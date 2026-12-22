@@ -58,7 +58,14 @@
                 <button type="button" class="big" data-tuning-target="busyOff" data-action="tuning#propose">{{ 'editor.tuning.propose'|trans }}</button>
                 <button type="button" class="toggle" data-tuning-target="busyOff" data-action="tuning#revert">{{ 'editor.tuning.revert'|trans }}</button>
                 <button type="button" class="toggle" data-tuning-target="busyOff" data-action="tuning#discard">{{ "End session"|trans }}</button>
+                <button type="button" class="toggle" data-tuning-target="busyOff" data-action="tuning#keep">{{ 'editor.tuning.keep'|trans }}</button>
                 <button type="button" class="toggle" data-action="editor#tab" data-editor-page-param="analyzer">{{ 'editor.analyzer.open'|trans }}</button>
+            </div>
+            <div class="dialog__buttons dialog__buttons--start tuning__level" role="group" aria-label="{{ 'editor.tuning.level'|trans }}">
+                <span title="{{ 'editor.tuning.level_tip'|trans }}">{{ 'editor.tuning.level'|trans }}</span>
+                <span class="tuning__groups" data-tuning-target="levelGroups"></span>
+                {% for db in [-1, -0.5, 0.5, 1] %}<button type="button" class="toggle" data-tuning-target="busyOff" data-action="tuning#level" data-tuning-db-param="{{ db }}">{{ db > 0 ? '+' : '−' }}{{ db|abs }} dB</button>
+                {% endfor %}
             </div>
             <p class="dialog__note" data-tuning-target="live" role="status"></p>
             <canvas class="autoeq__plot" data-tuning-target="plot"></canvas>

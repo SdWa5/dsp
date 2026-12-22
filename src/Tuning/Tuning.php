@@ -124,6 +124,21 @@ final class Tuning
     }
 
     /**
+     * Ends the session with its changes: the device stays as it is, the backup stays, and the session file is kept
+     * under the name returned. revert() is not possible afterwards.
+     */
+    public function keep(): string
+    {
+        $lock = $this->lock();
+        $name = \sprintf('session-%s.json', $this->require()->id);
+        if (file_exists($this->path($name)) || !@rename($this->path(self::SESSION), $this->path($name))) {
+            throw new \RuntimeException(\sprintf('Cannot keep the session as %s.', $name));
+        }
+
+        return $name;
+    }
+
+    /**
      * Step 1: every output of every group alone. With several mics the rows are the first mic's, 'mics' holds the
      * rows of every further mic and 'spread' the arrival spread of every output over the mics in ms (null without two
      * clear arrivals); mics that hear an output with opposite polarities refuse the step (see Mics). 'warnings' holds

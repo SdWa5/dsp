@@ -242,6 +242,26 @@ final class TuningControllerTest extends WebTestCase
         self::assertCount(2, $proposal['runs']);
     }
 
+    public function testSetsValuesAndKeepsTheSession(): void
+    {
+        $values = ['values' => ['outputs.0.gain' => 270, 'outputs.1.gain' => 270]];
+        self::assertStringContainsString('No tuning session', $this->call('POST', '/api/tuning/set', $values, 409)['error']);
+        $this->start();
+        $this->call('POST', '/api/tuning/set', ['values' => []], 400);
+        $this->call('POST', '/api/tuning/set', ['values' => ['outputs.0.gain' => 'loud']], 400);
+        $this->call('POST', '/api/tuning/set', $values + ['session' => 'other'], 409);
+
+        $set = $this->call('POST', '/api/tuning/set', $values);
+        self::assertSame(['path' => 'outputs.0.gain', 'before' => 280, 'after' => 270, 'now' => 270], $set['changes'][0]);
+        self::assertSame(['outputs.0.gain', 'outputs.1.gain'], $set['session']['touched']);
+
+        $this->call('POST', '/api/tuning/discard', [], 409);
+        $this->call('POST', '/api/tuning/keep', ['session' => 'other'], 409);
+        $kept = $this->call('POST', '/api/tuning/keep', ['session' => $set['session']['id']]);
+        self::assertSame(['kept' => 'session-'.$set['session']['id'].'.json', 'backup' => $set['session']['backup'], 'session' => null], $kept);
+        self::assertNull($this->call('GET', '/api/tuning')['session']);
+    }
+
     public function testRefusesAPositiveTrim(): void
     {
         $this->call('POST', '/api/tuning/start', ['rig' => ['rig' => 'device', 'trim' => 6], 'groups' => ['low' => 'out1']], 400);

@@ -1,6 +1,6 @@
 import { t } from './i18n.js';
 import { describeSetting } from './history.js';
-import { format, parse } from './scale.js';
+import { dbToGain, format, GAIN_MUTED, gainToDb, parse } from './scale.js';
 
 /**
  * Data preparation of the tuning wizard, without the DOM: change tables, live events, plot series. The page
@@ -331,6 +331,37 @@ export function eventCalibrations(files, event) {
     const first = files.map(({ name, path }) => ({ path, match: name.match(/^(.+)-r1-in(\d+)\.txt$/) })).filter(({ match }) => null !== event && match?.[1].startsWith(`${event}-`));
 
     return Object.fromEntries(first.filter(({ match }) => match[1] === first[0].match[1]).map(({ match, path }) => [match[2], path]));
+}
+
+/**
+ * The raw gains that move every output of the named groups by the same dB, as {values} for tuning/set, or {error}.
+ * One output that cannot follow stops all of them, since the groups would drift apart.
+ *
+ * @param {object}      session
+ * @param {string[]}    names  groups
+ * @param {number}      db
+ * @param {object|null} state  device state of the first DSP
+ */
+export function levelValues(session, names, db, state) {
+    const outputs = [...new Set(names.flatMap((name) => session?.groups?.[name] ?? []))];
+    if (0 === outputs.length) {
+        return { error: t("Tick the groups to move.") };
+    }
+    const values = {};
+    for (const index of outputs) {
+        const output = outputLabel(index);
+        const raw = index < 16 ? state?.outputs?.[index - 8]?.gain : undefined;
+        if (undefined === raw || GAIN_MUTED === raw) {
+            return { error: t("The gain of %output% cannot be moved here. Nothing was written.", { output }) };
+        }
+        const target = gainToDb(raw) + db;
+        if (target > 12 || target <= -60) {
+            return { error: t("%output% is at the end of its range. Nothing was written.", { output }) };
+        }
+        values[`outputs.${index - 8}.gain`] = dbToGain(target);
+    }
+
+    return { values };
 }
 
 /** Group names and outputs of a session as "low = Out1+Out2". */

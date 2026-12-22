@@ -100,19 +100,14 @@ gets the notice "Put the device back" (S6, 1.56.0), and the bridge switches no t
   In `tops-again` from 2–8 kHz, the 65,536-sample estimate reached γ² ≥ 0.5 in 61 of 144 bins over the three
   mics. The 4,096-sample estimate reached 0 bins without delay compensation and 50 bins with it. Compare
   window lengths with sample alignment on more takes before changing the estimator used for the hall plots.
-- (proposal) **Three wizard gaps for a stack whose tops sit behind the DCX2496 (hall review, 2026-12-18).** (1)
-  `Equalise::passband()` reads only the 8x8 filters, and the tops (out5, out6) have none there, since their 184 Hz
-  high-pass sits in the DCX, so `eq tops` and `level` with the tops count from the coherent start (71 Hz in the hall,
-  where `eq tops` proposed +3 dB at 77 and 137 Hz). To do: take the DCX crossover into the passband when the session
-  knows the DCX (`--dsp=dcx:…`), or let `eq` and `level` take `--from`/`--to` as `align` does. (2) `level` moves only
-  its second group, so the two sub groups cannot follow the tops together; to do: a group list for the moved side. (3)
-  A session cannot end with its changes kept: `discard` refuses while something is touched and `revert` undoes it, so
-  the hall session `20261218-080030` stays open; to do: `tune keep`, which ends the session and keeps the device state
-  and the backup. In the hall rehearsal on 2026-12-18 `system` proposed −9.0 dB at 67 Hz and +3.0 dB at 281 Hz on
-  every output, so also on the subs above their 185 Hz LPF, and `verify system` missed at 250 Hz by 2.8 and 2.4 dB in
-  two runs (limit 1 dB, sessions `20261218-155439` and `-155929`); whether the first gap causes the miss is not
-  measured. The runbook works around all three (sub gain by hand, `eq tops` bands below 200 Hz to 0 dB, session left
-  open).
+- (proposal) **`eq` and `level` read no DCX2496 crossover (hall review, 2026-12-18).** `Equalise::passband()` reads only
+  the 8x8 filters, and the tops (out5, out6) have none there, since their 184 Hz high-pass sits in the DCX, so `eq tops`
+  and `level` with the tops count from the coherent start (71 Hz in the hall, where `eq tops` proposed +3 dB at 77 and
+  137 Hz). To do: take the DCX crossover into the passband when the session knows the DCX (`--dsp=dcx:…`), or let `eq`
+  and `level` take `--from`/`--to` as `align` does. In the hall rehearsal on 2026-12-18 `system` proposed −9.0 dB at
+  67 Hz and +3.0 dB at 281 Hz on every output, so also on the subs above their 185 Hz LPF, and `verify system` missed at
+  250 Hz by 2.8 and 2.4 dB in two runs (limit 1 dB, sessions `20261218-155439` and `-155929`); whether this gap causes
+  the miss is not measured. The runbook works around it (`eq tops` bands below 200 Hz to 0 dB).
 - **Hall measurement of a stack and of every box alone, with three mics (owner, 2026-12-14).** The stack is 2
   SKRAM, 2 Flexy and 3 Tecnare: the two factory boxes and the self-build, whose provisional DR7 mid driver
   (inventur B-90) is replaced by a PRV D4400Ti-Nd (owner, 2026-12-16). Takes with `measure --channels=1,2,3,6

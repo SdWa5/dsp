@@ -10,6 +10,7 @@ use App\Event\EventStore;
 use App\Measurement\Duplex;
 use App\Measurement\Interrupt;
 use App\Measurement\RecorderFactory;
+use App\Tuning\DirectSet;
 use App\Tuning\Dsp;
 use App\Tuning\Live;
 use App\Tuning\RigFactory;
@@ -194,12 +195,7 @@ final class TuningController
     {
         return $this->call(function () use ($request): array {
             $body = self::body($request);
-            $values = $body['values'] ?? null;
-            if (!\is_array($values) || ([] !== $values && array_is_list($values)) || [] !== array_filter($values, static fn (mixed $value): bool => !\is_int($value) && !\is_bool($value))) {
-                throw new \InvalidArgumentException('"values" must be an object of settings and raw integer or boolean values, such as {"outputs.1.delay": 6}.');
-            }
-            /** @var array<string, bool|int> $values */
-            $proposal = $this->tuning->edit(self::string($body, 'step', ''), $values);
+            $proposal = $this->tuning->edit(self::string($body, 'step', ''), self::values($body));
 
             return ['proposal' => $proposal, 'session' => $this->tuning->session()?->toArray()];
         });
@@ -236,6 +232,46 @@ final class TuningController
         return $this->call(fn (): array => ['reverted' => $this->tuning->revert(), 'session' => $this->tuning->session()?->toArray()]);
     }
 
+    /**
+     * {"values": {"outputs.2.gain": 270}}: writes raw values beside the steps, in the session's list of changes, so
+     * revert covers them. Answers each {"path", "before", "after", "now"}; takes the optional "session", see own().
+     */
+    #[Route('/set', methods: ['POST'])]
+    public function set(Request $request): JsonResponse
+    {
+        return $this->call(function () use ($request): array {
+            $body = $this->own($request);
+            if ([] === $values = self::values($body)) {
+                throw new \InvalidArgumentException('Name at least one setting in "values".');
+            }
+            $session = $this->tuning->session();
+            if (null === $session) {
+                throw new BridgeException('No tuning session. Start one first.', 409);
+            }
+            ['changes' => $changes, 'missing' => $missing] = DirectSet::run($this->bridge, $this->tuning, $values);
+            if ([] !== $missing) {
+                throw new BridgeException(\sprintf('Not on the device: %s.', implode(', ', $missing)), 502);
+            }
+
+            return ['changes' => $changes, 'session' => $this->tuning->session()?->toArray()];
+        });
+    }
+
+    /**
+     * Ends the session with its changes, see Tuning::keep(). Answers the name of the kept session file and the backup;
+     * takes the optional "session", see own().
+     */
+    #[Route('/keep', methods: ['POST'])]
+    public function keep(Request $request): JsonResponse
+    {
+        return $this->call(function () use ($request): array {
+            $this->own($request);
+            $backup = $this->tuning->session()?->backup;
+
+            return ['kept' => $this->tuning->keep(), 'backup' => $backup, 'session' => null];
+        });
+    }
+
     #[Route('/discard', methods: ['POST'])]
     public function discard(): JsonResponse
     {
@@ -268,7 +304,7 @@ final class TuningController
         try {
             return new JsonResponse($call());
         } catch (BridgeException $e) {
-            $code = \in_array($e->getCode(), [400, 409, 503, 504], true) ? $e->getCode() : 500;
+            $code = \in_array($e->getCode(), [400, 409, 502, 503, 504], true) ? $e->getCode() : 500;
 
             return new JsonResponse(['error' => $e->getMessage()], $code);
         } catch (\InvalidArgumentException|\LengthException|\JsonException|\OutOfRangeException $e) {
@@ -324,6 +360,26 @@ final class TuningController
         } catch (\Throwable $e) {
             throw new \InvalidArgumentException('The body must be a JSON object.', 0, $e);
         }
+    }
+
+    /**
+     * "values": raw integers or booleans by setting.
+     *
+     * @param array<mixed> $body
+     *
+     * @return array<string, bool|int>
+     */
+    private static function values(array $body): array
+    {
+        $values = [];
+        foreach (\is_array($body['values'] ?? null) ? $body['values'] : [null] as $path => $value) {
+            if (!\is_string($path) || (!\is_int($value) && !\is_bool($value))) {
+                throw new \InvalidArgumentException('"values" must be an object of settings and raw integer or boolean values, such as {"outputs.1.delay": 6}.');
+            }
+            $values[$path] = $value;
+        }
+
+        return $values;
     }
 
     /**

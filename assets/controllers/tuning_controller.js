@@ -1,11 +1,11 @@
 import { t } from '../lib/i18n.js';
 import { Controller } from '@hotwired/stimulus';
 import { calibrationFields, chosenCalibrations } from '../lib/calibration.js';
-import { api, getLabels, history } from '../lib/device.js';
+import { api, getLabels, history, store } from '../lib/device.js';
 import { drawGrid, Plot, prepare } from '../lib/eq.js';
 import { describeSetting } from '../lib/history.js';
 import {
-    centred, changeRows, checkRows, editor, emptyLive, eventCalibrations, EVENT_SETUP, foldLive, groupText, liveText, micChannels, noiseQuestion, plotSeries, proposeBody,
+    centred, changeRows, checkRows, editor, emptyLive, eventCalibrations, EVENT_SETUP, foldLive, formatChange, groupText, levelValues, liveText, micChannels, noiseQuestion, plotSeries, proposeBody,
     PROPOSE_STEPS, sessionOutputs, shownChanges, startBody, verdict,
 } from '../lib/tuning.js';
 
@@ -22,7 +22,7 @@ const legend = (key) => ({
  */
 export default class extends Controller {
     static targets = ['status', 'warnings', 'setup', 'setupForm', 'cal', 'target', 'devices', 'laptopOnly', 'deviceOnly', 'session', 'summary', 'stepForm',
-        'groupField', 'groupSelect', 'expect', 'busyOff', 'live', 'plot', 'legend', 'table', 'tableHead', 'tableBody', 'proposalCard',
+        'groupField', 'groupSelect', 'expect', 'levelGroups', 'busyOff', 'live', 'plot', 'legend', 'table', 'tableHead', 'tableBody', 'proposalCard',
         'proposalStep', 'proposalSummary', 'changes', 'verifyStats', 'apply', 'verify', 'reset'];
 
     connect() {
@@ -211,6 +211,45 @@ export default class extends Controller {
         }
     }
 
+    /** Moves the ticked groups by the same amount. */
+    async level({ params: { db } }) {
+        const names = [...this.levelGroupsTarget.querySelectorAll('input:checked')].map(({ value }) => value);
+        const { values, error } = levelValues(this.session, names, db, store.state);
+        if (error) {
+            this.say(error, true);
+            return;
+        }
+        const done = await this.run(t("Writing…"), async () => {
+            const data = await history.run('Set tuning level', () => api('tuning/set', { values, session: this.session?.id }), { paths: Object.keys(values) });
+            this.show((data ?? await api('tuning', undefined, 'GET')).session);
+            const show = (path, value) => formatChange(path, value, getLabels());
+            this.showTable([t("Setting"), t("From"), t("To")], (data?.changes ?? []).map(({ path, before, now }) => [describeSetting(path), show(path, before), show(path, now)]));
+        });
+        if (!done) {
+            // A write that landed partly counts as changed, so Revert must know it
+            await this.reload();
+        }
+    }
+
+    /** The session as the server has it, after an answer that carried none. */
+    async reload() {
+        try {
+            this.show((await api('tuning', undefined, 'GET')).session);
+        } catch {
+            // The status already names the error
+        }
+    }
+
+    async keep() {
+        if (!window.confirm(t("End the tuning session and keep its changes on the device? Revert is no longer possible afterwards."))) {
+            return;
+        }
+        const data = await this.call(t("Ending the session…"), 'tuning/keep', { session: this.session?.id });
+        if (data) {
+            this.say(t("The device keeps its settings. To undo them later, open the backup %file% with File > Open preset file.", { file: data.backup }));
+        }
+    }
+
     async discard() {
         if (window.confirm(t("End the tuning session? The takes and the backup stay on the server."))) {
             await this.call(t("Ending the session…"), 'tuning/discard');
@@ -338,6 +377,21 @@ export default class extends Controller {
         }));
     }
 
+    /** One tick per group for the level row, kept while the session keeps its groups. */
+    renderLevel() {
+        const names = Object.keys(this.session.groups);
+        if (names.join() === this.levelGroupsTarget.dataset.groups) {
+            return;
+        }
+        this.levelGroupsTarget.dataset.groups = names.join();
+        this.levelGroupsTarget.replaceChildren(...names.map((name) => {
+            const field = document.createElement('label');
+            field.append(Object.assign(document.createElement('input'), { type: 'checkbox', value: name }), ` ${name}`);
+
+            return field;
+        }));
+    }
+
     render() {
         const active = null !== this.session;
         this.setupTarget.hidden = active;
@@ -359,6 +413,7 @@ export default class extends Controller {
         }
         this.stepChanged();
         this.renderExpected();
+        this.renderLevel();
         const step = this.session.steps?.[this.proposalStep];
         const proposal = step?.proposal;
         this.proposalCardTarget.hidden = !proposal;

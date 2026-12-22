@@ -704,7 +704,7 @@ bin/console sdwa5-dsp:tune eq low
 bin/console sdwa5-dsp:tune level low high --offset=0
 bin/console sdwa5-dsp:tune phase low high
 bin/console sdwa5-dsp:tune system
-bin/console sdwa5-dsp:tune revert
+bin/console sdwa5-dsp:tune revert   # or keep, which ends the session with its changes
 ```
 
 The command tunes groups of outputs in steps. Every step measures, proposes changes with their predicted effect,
@@ -832,6 +832,9 @@ to a 0 dB mean, since a take knows no absolute level. Until the step is applied,
 corrections as the editor shows its values (a delay in samples, or in ms with "ms"); each change predicts anew,
 marks the edited rows, and "Back to the proposal" restores it. "Apply" writes after a confirmation as one undo step of the
 editor's history, "Measure again" overlays the verify take, and "Revert all changes" writes the backup values.
+"Level" moves the output gains of the ticked groups together by 0.5 or 1 dB, also as one undo step, and writes nothing
+when one output is muted by its gain, at the end of its range or on a further DSP. "End session, keep the changes" ends
+the session as `tune keep` does.
 
 Every step that changes the session holds the lock `session.lock` in the session's directory, so the console and
 every browser take turns and a second step answers 409. Apply and revert also take the measurement lock, so neither
@@ -859,6 +862,8 @@ measures, writes no event and leaves the running take's events alone; its answer
 | `POST /api/tuning/propose/<eq\|level\|align\|phase\|system>` | `{group}`, `{a, b, offset}`, `{a, b, runs, from, to}`, `{a, b, from, to}` or `{}` | steps 3 to 7 |
 | `POST /api/tuning/edit` | `{step, values: {"outputs.1.delay": 6}}` | correct the proposal before apply, `{}` restores it |
 | `POST /api/tuning/apply`, `/verify` | `{step}` | write, measure again |
+| `POST /api/tuning/set` | `{values: {"outputs.2.gain": 270}}` | write raw values in the session, `changes` as `[{path, before, after, now}]`; 409 without a session, 502 when the device did not take one |
+| `POST /api/tuning/keep` | – | end the session with its changes, `kept` and `backup` name its files |
 | `POST /api/tuning/revert`, `/discard` | – | revert, end the session (409 while changes are not reverted) |
 | `GET /api/tuning/live?since=<n>` | – | live events after number n |
 
@@ -874,6 +879,8 @@ frames locally before it writes, so a value outside the device range (freq index
 nothing written. A step
 that is applied already is refused with a 409 until it is proposed again or reverted. `revert` writes the backup
 value of every touched path. `discard` refuses while something is touched.
+`keep` ends the session and leaves the device as it is: `session.json` becomes `session-<id>.json`, the backup stays, and
+the editor's File > Open preset file restores it later.
 
 | Step | Action | Measures | Proposal |
 |---|---|---|---|

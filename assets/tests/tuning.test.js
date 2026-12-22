@@ -114,6 +114,19 @@ test('the event setup takes the files of the newest matching set', () => {
     assert.deepEqual(T.eventCalibrations(files, null), {});
 });
 
+test('the level row moves its groups by the same amount or not at all', () => {
+    const session = { groups: { skram: [10], flexy: [11], tops: [12, 13], far: [25] } };
+    const state = { outputs: [280, 280, 270, 200, 400, 398, 0, 280].map((gain) => ({ gain })) };
+    assert.deepEqual(T.levelValues(session, ['skram', 'flexy'], -0.5, state), { values: { 'outputs.2.gain': 265, 'outputs.3.gain': 195 } });
+    assert.deepEqual(T.levelValues(session, ['skram', 'flexy'], 1, state), { values: { 'outputs.2.gain': 280, 'outputs.3.gain': 210 } });
+    assert.ok(T.levelValues(session, ['skram', 'tops'], 1, state).error);
+    assert.deepEqual(T.levelValues(session, ['tops'], -1, state), { values: { 'outputs.4.gain': 390, 'outputs.5.gain': 388 } });
+    assert.ok(T.levelValues({ groups: { muted: [14] } }, ['muted'], 1, state).error);
+    assert.ok(T.levelValues(session, ['far'], 1, state).error);
+    assert.ok(T.levelValues(session, [], 1, state).error);
+    assert.ok(T.levelValues(session, ['skram'], 1, null).error);
+});
+
 test('outputs carry the DSP they sit on', () => {
     const session = { groups: { low: [8], high: [25, 8] } };
     assert.deepEqual(T.sessionOutputs(session), [{ label: 'Out1', name: 'Out1' }, { label: 'DSP2 Out2', name: 'dsp2:out2' }]);

@@ -348,6 +348,9 @@ editor:
         dsps: "Further DSPs"
         dsps_tip: "Separated by spaces: a DCX2496 as dcx:<port>, an 8x8 as <bridge socket>,<reference input>,<reference output>. Groups name their outputs as dsp2:out1."
         event_setup: "Event setup"
+        level: "Level"
+        level_tip: "Moves the output gains of the ticked groups by the same amount, such as both subs."
+        keep: "End session, keep the changes"
         runs: "Runs"
         edit_hint: "Change a value in the To column before applying; the curve shows the new prediction."
     countdown:

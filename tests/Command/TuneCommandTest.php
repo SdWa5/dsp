@@ -183,6 +183,22 @@ final class TuneCommandTest extends KernelTestCase
         self::assertStringContainsString('outputs.0.lpf.slope', $revert->getDisplay());
     }
 
+    public function testKeepEndsTheSessionAndNamesTheBackup(): void
+    {
+        self::assertSame(Command::FAILURE, $this->tune(['action' => 'keep'])->getStatusCode());
+        $this->tune(['action' => 'start', '--group' => ['low:out1', 'high:out2']]);
+        $this->tune(['action' => 'set', 'args' => ['outputs.0.gain=270']]);
+
+        $keep = $this->tune(['action' => 'keep']);
+
+        self::assertSame(Command::SUCCESS, $keep->getStatusCode(), $keep->getDisplay());
+        self::assertStringContainsString('backup-', $keep->getDisplay());
+        self::assertStringContainsString('No tuning session', $this->tune(['action' => 'status'])->getDisplay());
+        $state = $this->client->request('state');
+        self::assertIsArray($state);
+        self::assertSame(270, $state['outputs'][0]['gain']);
+    }
+
     public function testEditChangesAProposal(): void
     {
         FakeDuplex::$delays = [1 => 140.0, 2 => 140.0];

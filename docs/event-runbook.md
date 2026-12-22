@@ -169,9 +169,8 @@ logged, the 8x8 and the DCX2496 get the preset pair `2026-12-18-hall-tuned`
   horns on the tops, measure the tops alone first. An `eq tops` proposal starts at ca. 70 Hz,
   because the tops' 184 Hz high-pass sits in the DCX2496, which the wizard does not read (TODO), so its bands
   below 200 Hz are set to 0 dB with `edit` before `apply`.
-- The sub level is set by hand, not with `level`, which moves only its second group, while SKRAM and Flexy are
-  two groups. Judge it with music and move both subs by the same amount,
-  `tune set outputs.2.gain=<raw> outputs.3.gain=<raw>`, where raw 280 is 0 dB and 10 raw steps are 1 dB. At 0 dB
+- The sub level is set with the row "Level", not with step 4, which moves only its second group, while SKRAM and Flexy
+  are two groups. Judge it with music, tick skram and flexy, and move both by the same amount. At 0 dB
   the subs sat 9.9 dB over the tops in the hall at 5 m (50 to 100 Hz against 1 to 4 kHz).
 - The room EQ (`system`) comes last, after the sub level. Without it, `system` spent a band on the sub excess in the
   hall rehearsal (−9.0 dB at 67 Hz on every output, beside +3.0 dB at 281 Hz), and `verify system` missed at 250 Hz by
@@ -195,8 +194,8 @@ logged, the 8x8 and the DCX2496 get the preset pair `2026-12-18-hall-tuned`
   with: `python3 -I tools/event/band_levels.py <take dir> <set> --ref-set=<one top>`, with
   `--compare=<hall take dir>:<set>` and `--compare-ref-set=<one top>` for the hall
   ([tools/event/README.md](../tools/event/README.md)).
-- The session stays open afterwards: `discard` refuses while something is touched, and `revert` would undo the
-  tuning.
+- "End session, keep the changes" ends the wizard. "End session" refuses while something is changed, and "Revert all
+  changes" would undo the tuning.
 - After the wizard, the state is stored as a new preset pair `<date>-<event>` per
   [files/presets/README.md](../files/presets/README.md).
 
@@ -256,6 +255,8 @@ and the editor then shows the old state for up to 60 s.
       --cal=3:files/calibration/<take>-in3.txt \
       --group=skram:out3 --group=flexy:out4 --group=tops:out5,out6
   ```
+- Sub level without the Tuning page: `$console tune set outputs.2.gain=<raw> outputs.3.gain=<raw>`, where raw 280 is
+  0 dB and 10 raw steps are 1 dB. `$console tune keep` ends the session.
 - Log without the editor: append `| HH:MM | step | note |` at the end of the event's `context.md`; the log stays its last
   section.
 - 8x8 restore without the Event page: in the editor File > Open preset file `2026-12-18-hall-tuned.bin`, then Apply to
