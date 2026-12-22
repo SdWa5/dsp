@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- README lists the tabs of the docs pages by group.
+
 ### Removed
 
 - TODO: inline effort estimates (public repo)

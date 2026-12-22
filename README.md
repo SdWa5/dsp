@@ -393,7 +393,16 @@ confirmation and reverts them; the Tuning page of the editor runs the same sessi
 The first measurements of the chain and of the 8x8 itself, with their commands and results, are in
 [docs/measurements.md](docs/measurements.md). The Overview tab ([docs/overview.html](docs/overview.html)) is the
 start page: the current state, which page answers which question, and the event wizard with the one hall chart per
-step; the full charts are under Hall sessions and Settings.
+step; the full charts are under Hall sessions and Settings. The tabs stand in five groups:
+
+| Group | Tabs |
+|---|---|
+| Start | Overview |
+| Before an event | Runbook, Wiring, Routing, Settings |
+| Krampustek | Krampustek rig, Krampustek sessions |
+| Hall | Hall rig, Hall sessions |
+| Home and bench | Home rig, Home sessions, Measurements |
+
 The Settings tab ([docs/stack.html](docs/stack.html)) comes from two saved states. On the board, save the state of a
 venue, copy both files to the report checkout and draw them; a `<dump>.review.json` beside the dump adds the table
 Parameter certainty ([files/presets/README.md](files/presets/README.md)):

@@ -255,7 +255,7 @@ bench and PA items run there, and the Bose home rig (`sdwa5-dsp:tune --rig=lapto
   existence check (line 527) and overwrote two guard snapshots, and its header prints the default trim −20 when a
   later `--trim` wins. To do: a band-level spread gate as an option (`tools/event/band_levels.py`), refusal of an
   existing snapshot name and the effective trim in the header, each in `tools/hall/test-take-ways.sh`.
-- (proposal) **A session page for any event (review, 2026-12-22).** `tools/event/krampustek_page.py` (1067 lines)
+- (proposal) **A session page for any event (review, 2026-12-22).** `tools/event/krampustek_page.py` (1361 lines)
   writes `docs/krampustek-sessions.html` with the set names, spots, geometry and prose of 2026-12-19 in its code.
   To do: a generator that reads them from a JSON in the take folder, the prose split from the computations, and a
   self-check on a small fixture.
@@ -708,6 +708,12 @@ also postponed. Any additional form proven to need a connection belongs here.
   one SKRAM and one Flexy per side): a split at 50 to 99 Hz (LR24, same polarity, best SKRAM delay) sums
   within 0.21 to 0.33 dB of loss but is 4.8 to 5.9 dB quieter from 31.5 to 125 Hz than the overlap, for an
   SD from 31.5 to 160 Hz of 2.7 to 3.4 dB against 4.3 to 4.8 dB at M1 and M3 and no gain at M2.
+- (proposal) **Flexy: the hall's cut at 104 Hz and the ear trim add up (Krampustek, 2026-12-19).** The hall
+  wizard's Flexy bell (−6 dB at 103.9 Hz, Q 1.42, in `2026-12-18-hall-tuned`, set with 2 Flexy against 2 SKRAM)
+  kept the 12 Flexy 3.3 to 3.7 dB below their maximum from 100 to 160 Hz before the ear trim; with the owner's
+  trim (−4 dB at 161.2 Hz, Q 1.01, both subs) it was 5.0 dB at 100 Hz, 5.9 at 118 and 6.9 at 160 (filter model,
+  `applied-response-trim1.json` and `-trim2.json` in the take folder). To do at the next event with this stack:
+  one stack take and a listen with and without the 104 Hz cut.
 - (proposal) **Show base parameters that were inherited or set without a measured comparison (review of
   `2026-12-18-hall-tuned`, owner 2026-12-18).** The sub pair, the tops delay, the Flexy and tops cuts, the Flexy
   high-pass and the sub/top split rest on hall takes (Parameter certainty on the Settings tab); these do not: (1) the
@@ -1047,6 +1053,13 @@ also postponed. Any additional form proven to need a connection belongs here.
   The notebook mic marker was added by hand on 2026-12-09. The five session B mic
   spots were added by hand on 2026-12-09. The Values table's reflections still assume the planned
   mic point, not the session spots; the generated drawing should derive them per spot.
+- (proposal) **`tools/check.sh`: every check of CI in one run (2026-12-22).** Two plans for the docs pages used a
+  scratch script that runs coding standard, lint, PHPStan, PHPUnit and the Python self-checks side by side in ca. 35 s,
+  and a second one that takes headless screenshots at 1280 and 390 px; the narrow ones showed three tables cut off or
+  without column names. To do: both into `tools/`, named in the README.
+- (proposal) **Settings calls the muted centre top "Top L · Full-range" (2026-12-22).** The line under "Settings at a
+  glance" joins the 8x8 label with the DCX name of outputs 5 and 6, which feed Tecnare 3 in the centre. To do: a label
+  for these outputs in `stack-report`.
 - (proposal) The collapsed Krampustek view `docs/routing/krampustek-level-1.svg` (2186 pt) is wider than the full
   view (2106 pt), probably one long label in `docs/routing/krampustek.yaml`; cosmetic, since diagrams now fit
   the window.
