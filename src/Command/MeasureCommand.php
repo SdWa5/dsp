@@ -6,6 +6,7 @@ use App\Bridge\BridgeClient;
 use App\Bridge\BridgeException;
 use App\Countdown\CountdownFactory;
 use App\Countdown\CountdownOptions;
+use App\Countdown\CountdownPlayer;
 use App\Measurement\Calibration;
 use App\Measurement\Fade;
 use App\Measurement\Interrupt;
@@ -13,8 +14,10 @@ use App\Measurement\Jit;
 use App\Measurement\Levels;
 use App\Measurement\MeasurePlan;
 use App\Measurement\Measurer;
+use App\Measurement\MeasureSet;
 use App\Measurement\Playback;
 use App\Measurement\RecorderFactory;
+use App\Measurement\Response;
 use App\Measurement\Solo;
 use App\Measurement\TestTone;
 use App\Measurement\Transfer;
@@ -38,6 +41,7 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
  * and a JSON file with the results stay in --dir. --wav analyses an existing recording without the bridge.
  * --reference names the input that records the reference loopback, and every other channel then also gets its
  * transfer function against it (see TransferFunction): delay, polarity, coherence and bands with phase.
+ * --repeats takes a set under one name and tells whether its takes agree (see MeasureSet).
  * --restore replays what a crashed measurement left in its restore file. Ctrl+C stops before the recording and
  * puts the device back. A recording counts down before it and chimes after it as the editor's countdown settings
  * say, which the countdown options override (see CountdownPlayer).
@@ -57,6 +61,7 @@ final class MeasureCommand extends Command implements SignalableCommandInterface
         private readonly string $defaultDirectory,
         private readonly RecorderFactory $recorders,
         private readonly Measurer $measurer,
+        private readonly MeasureSet $sets,
         private readonly ?CountdownFactory $countdowns = null,
     ) {
         parent::__construct();
@@ -80,6 +85,8 @@ final class MeasureCommand extends Command implements SignalableCommandInterface
             ->addOption('reference', null, InputOption::VALUE_REQUIRED, 'Input that records the reference loopback, for the transfer function of every other channel')
             ->addOption('wav', null, InputOption::VALUE_REQUIRED, 'Analyse this recording instead of measuring, without the bridge')
             ->addOption('save', null, InputOption::VALUE_REQUIRED, 'Base name of the recording and its JSON in --dir (default: measure-<time>)')
+            ->addOption('repeats', null, InputOption::VALUE_REQUIRED, 'Take a set of this many takes named <save>-r1 and so on, and compare them. Needs --save, and --reference for the comparison')
+            ->addOption('reason', null, InputOption::VALUE_REQUIRED, 'Why a set has fewer than three takes')
             ->addOption('restore', null, InputOption::VALUE_NONE, 'Replay the restore file a crashed measurement left behind, and stop')
             ->addOption('socket', 's', InputOption::VALUE_REQUIRED, 'Bridge socket (default: $SDWA5_DSP_BRIDGE_SOCKET or var/bridge.sock)')
             ->addOption('dir', null, InputOption::VALUE_REQUIRED, 'Directory for recordings and results (default: var/measure)');
@@ -113,6 +120,10 @@ final class MeasureCommand extends Command implements SignalableCommandInterface
             if ($stored && null !== $input->getArgument('outputs')) {
                 throw new \InvalidArgumentException('--wav analyses an existing recording. Leave out the outputs.');
             }
+            $repeats = null === self::optional($input, 'repeats') ? null : self::integer($input, 'repeats');
+            if (null !== $repeats && ($stored || null === $name || null !== $relative)) {
+                throw new \InvalidArgumentException('--repeats needs --save and goes with neither --wav nor --relative.');
+            }
             $bridge = new BridgeClient(self::optional($input, 'socket') ?? $this->defaultSocket);
             $countdown = $stored || null === $this->countdowns ? null : $this->countdowns->create(
                 $bridge,
@@ -127,6 +138,9 @@ final class MeasureCommand extends Command implements SignalableCommandInterface
         }
 
         $directory = self::optional($input, 'dir') ?? $this->defaultDirectory;
+        if (null !== $repeats) {
+            return $this->set($bridge, $plan, $directory, $name, $repeats, self::optional($input, 'reason'), $calibrations, $countdown, $io);
+        }
         try {
             $meta = [];
             if ($stored) {
@@ -178,6 +192,33 @@ final class MeasureCommand extends Command implements SignalableCommandInterface
         $this->interrupt?->trigger();
 
         return false;
+    }
+
+    /**
+     * @param array<int, array{file: string, curve: Response}> $calibrations
+     */
+    private function set(BridgeClient $bridge, MeasurePlan $plan, string $directory, string $name, int $repeats, ?string $reason, array $calibrations, ?CountdownPlayer $countdown, SymfonyStyle $io): int
+    {
+        try {
+            $set = $this->sets->run($bridge, $plan, $directory, $name, $repeats, $reason, $calibrations, [], $countdown, $this->interrupt, static fn (string $line) => $io->writeln($line));
+        } catch (\RuntimeException|\InvalidArgumentException $e) {
+            $io->error($e->getMessage());
+
+            return Command::FAILURE;
+        }
+        if ([] !== $set['warnings']) {
+            $io->warning($set['warnings']);
+        }
+        $rows = [];
+        foreach ($set['agreement']['inputs'] ?? [] as $input => ['spread' => $spread, 'band' => $band, 'accepted' => $accepted]) {
+            $rows[] = [$input, \sprintf('%.2f dB', $spread), $band, $accepted ? 'yes' : 'no'];
+        }
+        if ([] !== $rows) {
+            $io->table(['Input', 'Largest difference', 'Band', 'Accepted'], $rows);
+        }
+        $io->writeln(\sprintf('%s/%s: %s', $directory, $name, MeasureSet::verdict($set)));
+
+        return isset($set['error']) || false === ($set['agreement']['accepted'] ?? true) ? Command::FAILURE : Command::SUCCESS;
     }
 
     private function restore(string $socket, SymfonyStyle $io): int

@@ -220,9 +220,8 @@ From 2026-12-14 to the event the bench and PA items run at the hall, and the Bos
   spots between no EQ, a cut that passes at two of three spots (such as 3.15 kHz, +3.2/+2.1/+1.2 dB at the
   Krampustek) and one boost; keep, loosen or drop the gate by the result.
 - (proposal) **Try the runbook's fallback for a failed three-mic run on the bench (review, 2026-12-22).**
-  `docs/event-runbook.md` records M2 and M3 after each applied step with
-  `measure -c 1,2,3,6 --reference=6 --reference-output=out7`, because `tools/hall/take-ways.sh` stops while a tuning
-  session is open. To do: run it once on the bench beside an open session.
+  `docs/event-runbook.md` records M2 and M3 after each applied step with the card Take sets of the Event page. To do: run
+  it once on the bench beside an open session.
 - (proposal) **`tools/hall/alignment.py` knows only the hall (Krampustek, 2026-12-19).** It fixes the hall
   mic-match files and the set names of 2026-12-18 (`alignment.py:23-28`), which `sub_top.py` and the other delay
   scripts use, so the venue analysis ran through scratch scripts and `tools/event/band_levels.py`. To do: the
@@ -243,8 +242,9 @@ From 2026-12-14 to the event the bench and PA items run at the hall, and the Bos
   reverberant room (subs γ² 0.6–0.8 against 0.9 in the hall) while the band levels of the takes repeated within
   ca. 1.7 dB from 31.5 Hz up, so the sets were accepted by hand. It saves `dcx-before-<set>.json` without an
   existence check (line 527) and overwrote two guard snapshots, and its header prints the default trim −20 when a
-  later `--trim` wins. To do: a band-level spread gate as an option (`tools/event/band_levels.py`), refusal of an
-  existing snapshot name and the effective trim in the header, each in `tools/hall/test-take-ways.sh`.
+  later `--trim` wins. The Event page and `measure --repeats` have the band-level gate (`App\Measurement\Agreement`). To do
+  in the script: the same gate as an option, refusal of an existing snapshot name and the effective trim in the header,
+  each in `tools/hall/test-take-ways.sh`.
 - (proposal) **A session page for any event (review, 2026-12-22).** `tools/event/krampustek_page.py` (1361 lines)
   writes `docs/krampustek-sessions.html` with the set names, spots, geometry and prose of 2026-12-19 in its code.
   To do: a generator that reads them from a JSON in the take folder, the prose split from the computations, and a
@@ -653,11 +653,10 @@ also postponed. Any additional form proven to need a connection belongs here.
   `BoardChimes.php`, `tests/Countdown/CountdownTest.php`).
 - (proposal) **Three takes by default in every recording path (hall session, 2026-12-17).** The rule of at
   least three takes per setting lives in project memory only, and every hall set of 16. and 17.12. is a single
-  take. Only `tools/hall/take-ways.sh` repeats (since 2026-12-17). One take per call: `measure`, `tune take` and
-  the wizard shots, `auto-eq`, `bench`, `filter-shapes` and `tools/home-rig/take.sh`. To do: one shared
-  `--repeats` (default 3) saving `<name>-r1..-rN`, the agreement check of `take-ways.sh` (within 1 dB where every
-  take has γ² ≥ 0.9), a single take only with `--reason`. After the event, it changes the board build.
-  The agreement check takes a band only when its lowest bin reaches γ² 0.9 in every take, so narrow
+  take. `tools/hall/take-ways.sh` (since 2026-12-17), the Event page and `measure --repeats` take sets. One take per
+  call: `tune take` and the wizard shots, `auto-eq`, `bench`, `filter-shapes` and `tools/home-rig/take.sh`. To do: the
+  same `--repeats` and `--reason` there, with the rule of `App\Measurement\Agreement`.
+  The agreement check of `take-ways.sh` takes a band only when its lowest bin reaches γ² 0.9 in every take, so narrow
   interference notches at a spot far off a box's axis reject a set whose takes agree: `tec-2-stack-hf` at M3
   (2026-12-19) had no such band, while its three takes differ by at most 0.14 dB up to 12.5 kHz; use the share of
   bins with γ² ≥ 0.9 per band instead.
@@ -811,8 +810,8 @@ also postponed. Any additional form proven to need a connection belongs here.
   are set aside as `failed` (`src/Tuning/LaptopRig.php:132-133`, M2), but the docblock (`:41`) says its retry
   overwrites them. To do: one sentence.
 - (proposal) **Kept recordings need room (Codex review of 1.57.0).** Nothing deletes a recording any more, and 60 s of 32
-  channels take ca. 369 MB. To do: refuse a take without free space for it and the restore file, name the size of
-  `var/` in the editor, check the writes of the take JSON.
+  channels take ca. 369 MB. Take sets check the free space and their writes. To do for single takes: refuse one without free
+  space for it and the restore file, name the size of `var/` in the editor, check the writes of the take JSON.
 - (proposal) **Calibration files with decimal commas (review of 2026-12-16, M11).** The line `31,5 0,8` is read as +5
   dB at 31 Hz without an error (`src/Measurement/Calibration.php:25`). Refuse or convert them.
 - (proposal) **Cross-mic polarity in a `--mic-map` check (Codex review of 1.60.0, #6).** A take with a mapped shot

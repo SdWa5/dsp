@@ -1,0 +1,32 @@
+{# Take sets of the open event: three takes under one name and whether they agree. #}
+<section class="card" data-controller="collapse takes" data-collapse-key-value="event.takes" data-action="event:changed@window->takes#changed">
+    <h2 class="card__title"><button type="button" title="{{ 'editor.tip.panel.event_takes'|trans }}" class="fold" data-collapse-target="toggle" data-action="collapse#toggle" aria-expanded="true">{{ 'editor.event.takes.title'|trans }}</button></h2>
+    <div class="card__body">
+        <form data-takes-target="form" data-action="takes#start input->takes#shape">
+            <p class="dialog__note">{{ 'editor.event.takes.note'|trans }}</p>
+            <div class="form-grid">
+                <label>{{ 'editor.event.takes.set'|trans }} <input type="text" name="set" placeholder="stack-before" pattern="[a-z0-9][a-z0-9\-]*" maxlength="60" required autocomplete="off" spellcheck="false"></label>
+                <label>{{ 'editor.event.takes.outputs'|trans }} <input type="text" name="outputs" placeholder="out5,out6" autocomplete="off" spellcheck="false"></label>
+                <label>{{ 'editor.event.takes.trim'|trans }} <span class="unit-input"><input type="number" name="trim" value="-20" min="-60" max="0" step="0.5" required>dB</span></label>
+                <label>{{ 'editor.event.takes.seconds'|trans }} <span class="unit-input"><input type="number" name="seconds" value="20" min="2" max="100" required>s</span></label>
+                <label>{{ 'editor.event.takes.repeats'|trans }} <input type="number" name="repeats" value="3" min="1" max="10" required></label>
+                <label>{{ 'editor.event.takes.reason'|trans }} <input type="text" name="reason" data-takes-target="reason" autocomplete="off"></label>
+                <label>{{ 'editor.event.takes.mics'|trans }} <input type="text" name="mics" value="1,2,3" pattern="\s*\d+\s*(,\s*\d+\s*)*" required autocomplete="off"></label>
+                <label>{{ 'editor.event.takes.reference_input'|trans }} <input type="number" name="reference_input" value="6" min="1" max="64" required></label>
+                <label>{{ 'editor.event.takes.reference_output'|trans }} <input type="text" name="reference_output" value="out7" required autocomplete="off" spellcheck="false"></label>
+                <label>{{ 'editor.event.takes.signal'|trans }} <select name="signal"><option>pink</option><option>white</option></select></label>
+                <label>{{ 'editor.event.takes.device'|trans }} <select name="device" data-takes-target="device" data-action="takes#remember"></select></label>
+                <label>{{ 'editor.event.takes.amp'|trans }} <input type="text" name="amp" autocomplete="off"></label>
+                <label>{{ 'editor.event.takes.remark'|trans }} <input type="text" name="note" autocomplete="off"></label>
+            </div>
+            <div class="form-grid" data-takes-target="cal"></div>
+            <p class="dialog__note" data-takes-target="hint"></p>
+            <p class="dialog__note event__result" data-takes-target="result" role="status"></p>
+            <div class="dialog__buttons"><button type="submit" class="big" data-takes-target="button" disabled>{{ 'editor.event.takes.start'|trans }}</button></div>
+        </form>
+        <div class="event__scroll"><table class="table">
+            <thead><tr>{% for column in ['set', 'takes', 'verdict', 'remark'] %}<th scope="col">{{ ('editor.event.takes.' ~ column)|trans }}</th>{% endfor %}<th></th></tr></thead>
+            <tbody data-takes-target="rows"></tbody>
+        </table></div>
+    </div>
+</section>

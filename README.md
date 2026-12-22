@@ -268,7 +268,7 @@ talks to the bridge through the JSON API below. A ddev with another `project_tld
   `sdwa5-dsp:tune` with a live spectrum while it records. The DCX2496 page reads a DCX2496 on the server's
   RS-232 adapter, shows its setup, inputs and outputs, writes a preset, a backup or single values after a preview, and
   saves its state as a preset. The Event page opens the event of the evening, keeps its log and stores where the mics
-  stand, and loads the show base into both devices. See [docs/automation.md](docs/automation.md).
+  stand, loads the show base into both devices and takes measurement sets. See [docs/automation.md](docs/automation.md).
 - The matrix and the routing graph each fold under their own title. The matrix includes Aux as both a source
   and a destination, last on both axes. Its corner button swaps rows and columns and keeps the choice in the
   browser. Eight input-to-Aux cells use Aux's input selection; Aux-to-output cells use each output's Aux source
@@ -340,6 +340,7 @@ bin/console sdwa5-dsp:autoeq out1,out2 --revert=var/autoeq/backup-<time>.json
 bin/console sdwa5-dsp:measure out3 -c 1,6 --trim=-20                # Out3 alone, mic on input 1, Out8's loopback on 6
 bin/console sdwa5-dsp:measure out3 -c 1,6 --reference=6            # plus delay, polarity and phase against the loopback
 bin/console sdwa5-dsp:measure -c 1,6 --wav=var/measure/<name>.wav   # analyse a recording again, no bridge needed
+bin/console sdwa5-dsp:measure out3 -c 1,6 --reference=6 --seconds=20 --repeats=3 --save=skram   # three takes and whether they agree
 bin/console sdwa5-dsp:measure --restore                             # put the device back after a crashed measurement
 bin/console sdwa5-dsp:mic-match var/measure/match.json             # calibration files that bring mics 2, 3, … onto mic 1
 bin/console sdwa5-dsp:filter-shapes out7 -i 5 -r 6                 # measure the PEQ, HPF and LPF shapes against the model

@@ -17,6 +17,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   required
 - `TODO.md`, `docs/`: internal items are kept outside this repository, descriptions shortened
 
+## [1.89.0] - 2026-12-22
+
+### Added
+
+- Event page, card Take sets: three takes under one name with a verdict whether they agree, the sets of the event and a
+  flag for bad ones; routes `GET` and `POST /api/event/takes` and `POST /api/event/takes/flag`
+- `sdwa5-dsp:measure --repeats` and `--reason` take and compare a set
+- `App\Measurement\MeasureSet` and `App\Measurement\Agreement`; every take of a set stores its context
+- `docs/event-runbook.md`: section "Take sets"
+
+### Changed
+
+- Context of a take: the CPU temperature also comes from thermal zone 0, as on the VIM3
+
 ## [1.88.0] - 2026-12-22
 
 ### Added

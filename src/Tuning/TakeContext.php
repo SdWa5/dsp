@@ -5,8 +5,8 @@ namespace App\Tuning;
 /**
  * Everything around a take that may change its result, stored beside the take as <name>.context.json.
  *
- * `tune take` writes a live snapshot before and after the take (CPU package temperature, load, ALSA mixer) and the
- * settings given by flag (amp, positions, note). Fans and temperatures over the take's time span come from the
+ * `tune take` and a take set (MeasureSet) write a live snapshot before and after the take (CPU temperature, load, ALSA
+ * mixer) and what the caller knows (amp, positions, note). Fans and temperatures over the take's time span come from the
  * notebook's `thermal-log` journal, which the ddev container cannot read: `tune context` merges an exported journal
  * into the context of every take of a directory, also of takes older than this class.
  */
@@ -18,7 +18,8 @@ final class TakeContext
     public const FALLBACK_SECONDS = 60;
 
     /**
-     * A snapshot of the machine now.
+     * A snapshot of the machine now. The CPU temperature is the package's of an Intel CPU, or thermal zone 0, the CPU of
+     * the VIM3.
      *
      * @param string $root where /proc and /sys are, for tests
      *
@@ -32,6 +33,10 @@ final class TakeContext
                 $raw = @file_get_contents($hwmon.'/temp1_input');
                 $pkg = false === $raw ? null : (int) trim($raw) / 1000.0;
             }
+        }
+        if (null === $pkg) {
+            $raw = @file_get_contents($root.'/sys/class/thermal/thermal_zone0/temp');
+            $pkg = false === $raw ? null : (int) trim($raw) / 1000.0;
         }
         $load = @file_get_contents($root.'/proc/loadavg');
 

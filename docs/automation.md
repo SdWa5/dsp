@@ -294,11 +294,35 @@ at most, so that a long take with several mics fits PHP-FPM's memory limit.
 | `--reference` | – | input that records the reference loopback, recorded also when `--channels` lacks it. Every other recorded channel gets its transfer function against it, see [Transfer function](#transfer-function) |
 | `--wav` | – | analyses this recording instead of measuring, without the bridge. The JSON file is written only with `--save` |
 | `--save` | `measure-<time>` | base name of the recording and its JSON file in `--dir`. An existing file is never overwritten |
+| `--repeats` | – | takes a set of this many takes named `<save>-r1`, `-r2` and so on, see [Take sets](#take-sets). Needs `--save`, and `--reference` for the comparison |
+| `--reason` | – | why a set has fewer than three takes |
 | `--restore` | – | replays the restore file a crashed measurement left behind and stops, see [Restore](#restore) |
 | `-s`, `--socket` | `SDWA5_DSP_BRIDGE_SOCKET` or `var/bridge.sock` | bridge socket |
 | `--dir` | `var/measure` | directory for recordings and results |
 
 Symfony Console reads `-c=1,5,6` as `=1,5,6`. Write `-c 1,5,6` or `--channels=1,5,6`.
+
+### Take sets
+
+`--repeats=3 --save=tops-before --reference=6` takes a set (`App\Measurement\MeasureSet`): one countdown, then the takes
+under one measurement lock. A set leaves these files, never overwrites one and never deletes one:
+
+| File | Content |
+|---|---|
+| `<set>-8x8.bin` | the 8x8 before the first take |
+| `<set>-rN.wav`, `<set>-rN.json` | recording and result of take N |
+| `<set>-rN.context.json` | CPU temperature and load before and after, the mixer, and from the Event page also event, mic places, amplifier, note, tuning session and the DCX2496's sha256 |
+| `<set>.set.json` | takes, verdict, warnings, flag and note |
+
+- The verdict (`App\Measurement\Agreement`) compares the takes per mic in third-octave bands from 40 Hz to 16 kHz, each
+  band against the reference input, so that a change of the noise itself cancels. Bands more than 12 dB below the
+  loudest one do not count. The set is accepted when no band differs by more than 1 dB between two takes.
+- Takes of 10 s often differ by more than that at 40 to 50 Hz, so a set takes 20 s.
+- The 8x8 is read again after every take. A setting that changed ends the set with an error that names it. A set that
+  ended early keeps its takes and has no verdict.
+- Fewer than three takes need `--reason`. A set is refused before any sound when a file of its name exists or the disk
+  lacks room for it.
+- The command exits 1 when the set is not accepted or ended early.
 
 ### Solo
 
@@ -1054,6 +1078,18 @@ The card Pre-event check runs `App\Event\PreEventCheck`, as `sdwa5-dsp:pre-event
 "time": <unix seconds>, "clock": "18:05"}`, logs the result with `clock` and answers `{"lines": [{"key", "ok", "text"}]}`,
 where `ok` is `null` when nobody can tell. The keys are `version`, `take`, `restore`, `matrix`, `dcx`, `slot`, `services`
 and `clock`. It changes nothing.
+
+The card Take sets takes sets into the event's directory, see [Take sets](#take-sets). A set of three takes of 20 s takes ca.
+2 minutes 5 seconds on the board plus the countdown, and the countdown overlay's Cancel ends it.
+
+| Route | Body | Answer |
+|---|---|---|
+| `GET /api/event/takes` | | `sets` as in `<set>.set.json`, newest first, `devices`, `device`, `calibrations` in `files/calibration/` |
+| `POST /api/event/takes` | `{"set", "outputs": "out5,out6", "mics": [1, 2, 3], "reference_input": 6, "reference_output": "out7", "device", "seconds": 20, "trim": -20, "signal": "pink", "repeats": 3, "reason", "cal": {"2": file}, "amp", "note", "time"}`, empty `outputs` plays every output as set | `set`, with `error` when it ended early |
+| `POST /api/event/takes/flag` | `{"set", "flag": "bad" or null, "note", "time"}` | `set` |
+
+Single takes named `<name>-r1`, `-r2` and so on count as a set too. The last two routes log what they did. A set records
+300 s at most.
 
 ### Bench test
 

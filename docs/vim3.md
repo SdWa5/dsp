@@ -10,7 +10,7 @@ laptop or phone on the crew network opens the editor in a browser, over HTTPS an
 | System | Armbian 26.8 trixie (Debian 13), aarch64, systemd-networkd through netplan |
 | Hostname | `sdwa5-dsp`, also `sdwa5-dsp.local` through Avahi |
 | Editor | `https://10.42.0.1/` and `https://192.168.68.11/` on the crew wifi `SdWa5`, `https://sdwa5-dsp.local/` on a normal LAN, login `crew` from the Vaultwarden item "SdWa5 DSP editor" |
-| SSH | user `khadas`, key only, sudo without password, which `tools/deploy-vim3.sh` needs |
+| SSH | user `khadas`, key only |
 | App | `/srv/sdwa5-dsp`, owned by the system user `sdwa5-dsp` (groups `plugdev`, `audio`, `dialout`) |
 
 ## Services

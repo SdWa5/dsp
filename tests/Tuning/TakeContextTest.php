@@ -5,6 +5,7 @@ namespace App\Tests\Tuning;
 use App\Tuning\SessionContext;
 use App\Tuning\TakeContext;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Filesystem\Filesystem;
 
 final class TakeContextTest extends TestCase
 {
@@ -93,6 +94,18 @@ final class TakeContextTest extends TestCase
 
         self::assertSame(71.0, $snapshot['pkg_c']);
         self::assertSame(0.86, $snapshot['load1']);
+    }
+
+    public function testSnapshotReadsTheThermalZoneWithoutCoretemp(): void
+    {
+        $root = $this->dir.'/zone';
+        $files = new Filesystem();
+        $files->dumpFile($root.'/sys/class/thermal/thermal_zone0/temp', "54300\n");
+        try {
+            self::assertSame(54.3, TakeContext::snapshot($root)['pkg_c']);
+        } finally {
+            $files->remove($root);
+        }
     }
 
     public function testSectionFlagsFansOffTheMedian(): void

@@ -193,9 +193,8 @@ $console tune start --rig=device --device=plughw:CARD=UMC1820,DEV=0 --mic-channe
 - From 1.63.1 the wizard drops an align proposal itself when a repeat hears no arrival, and gives no verify
   verdict on bands no mic heard.
 - If the three-mic run fails, the wizard runs on M1 alone (`--mic-channel=1`, no `--cal`), and M2 and M3 are still
-  recorded after each applied step with three takes of all outputs:
-  `$console measure -c 1,2,3,6 --reference=6 --reference-output=out7 --save=<event>-<step>-r1`, then `-r2` and `-r3`.
-  `tools/hall/take-ways.sh` stops while a tuning session is open. This way was not tried on the bench yet (TODO).
+  recorded after each applied step with a [take set](#take-sets) of all outputs, which also runs while a tuning session
+  is open. This way was not tried on the bench yet (TODO).
 - A comparison of the venue with the hall takes one top as the 1–4 kHz reference, not the pair, because two tops that
   stand far apart add up less than in the hall. That top is measured at the same drive as the set it is compared
   with: `python3 -I tools/event/band_levels.py <take dir> <set> --ref-set=<one top>`, with
@@ -205,6 +204,19 @@ $console tune start --rig=device --device=plughw:CARD=UMC1820,DEV=0 --mic-channe
   tuning.
 - After the wizard, the state is stored as a new preset pair `<date>-<event>` per
   [files/presets/README.md](../files/presets/README.md).
+
+## Take sets
+
+The Event page's card Take sets measures every box before and after a change:
+
+- Names: `<box>-before` and `<box>-after`, such as `tops-before`. A name is used once.
+- Three takes of 20 s at the trim of the evening, the same for both sets of a comparison. Empty outputs play the whole
+  rig as set.
+- A set takes ca. 2 minutes 5 seconds plus the countdown. Nobody touches the rig meanwhile, because a changed setting of
+  the 8x8 ends the set.
+- "accepted" means that the takes of every mic agree within 1 dB. Otherwise the set is repeated under a new name, such as
+  `tops-before-2`, and the first one stays.
+- A set that something disturbed is flagged as bad with the reason. Nothing is deleted.
 
 ## Logging
 
@@ -228,6 +240,9 @@ $console pre-event 2026-12-18-hall-tuned 2026-12-18-hall-tuned --expect-version=
 The inputs are muted in the editor and not on the console, because the console opens the 8x8 beside the running bridge
 and the editor then shows the old state for up to 60 s.
 
+- Take set without the Event page:
+  `$console measure out5,out6 -c 1,2,3,6 --reference=6 --reference-output=out7 --trim=-20 --seconds=20 --repeats=3
+  --save=<box>-before --dir=files/measurements/<event>`. It exits 1 when the takes do not agree.
 - Log without the editor: append `| HH:MM | step | note |` at the end of the event's `context.md`; the log stays its last
   section.
 - 8x8 restore without the Event page: in the editor File > Open preset file `2026-12-18-hall-tuned.bin`, then Apply to

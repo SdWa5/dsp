@@ -34,6 +34,7 @@ final class MeasureCommandTest extends KernelTestCase
     protected function tearDown(): void
     {
         FakeRecorderFactory::$probe = null;
+        FakeRecorderFactory::$shape = null;
         $this->bridge?->stop();
         (new Filesystem())->remove($this->directory);
         parent::tearDown();
@@ -178,6 +179,30 @@ final class MeasureCommandTest extends KernelTestCase
         self::assertLessThan(strpos($text, 'Recording 2 s'), strpos($text, 'Countdown of 1 s on the PA, Sine Wave 1kHz on Out2 at -40 dB.'));
         self::assertGreaterThan(strpos($text, 'Recording 2 s'), strpos($text, 'End chimes on the PA'));
         self::assertSame($before, self::state($client));
+    }
+
+    public function testASetTellsWhetherItsTakesAgree(): void
+    {
+        $this->client();
+        $options = ['outputs' => 'out7', '-c' => '1', '--reference' => '2', '--trim' => '-10', '--socket' => $this->bridge?->socket];
+
+        $tester = $this->measure($options + ['--save' => 'tops', '--repeats' => '3']);
+        $tester->assertCommandIsSuccessful();
+        self::assertStringContainsString('tops: accepted', self::text($tester));
+        self::assertFileExists($this->directory.'/tops-r3.json');
+
+        $n = 0;
+        FakeRecorderFactory::$shape = static function (int $channel, array $samples) use (&$n): array {
+            $gain = 1 === $channel ? 1 / ++$n : 1.0;
+
+            return array_values(array_map(static fn (float $x): float => $x * $gain, $samples));
+        };
+        $tester = $this->measure($options + ['--save' => 'louder', '--repeats' => '2', '--reason' => 'test']);
+        self::assertSame(Command::FAILURE, $tester->getStatusCode());
+        self::assertStringContainsString('not accepted: IN1 6.0', self::text($tester));
+
+        $tester = $this->measure($options + ['--repeats' => '3']);
+        self::assertSame(Command::INVALID, $tester->getStatusCode());
     }
 
     public function testABadCountdownOptionStopsBeforeAnythingPlays(): void

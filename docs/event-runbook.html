@@ -260,9 +260,8 @@ changes, and read every mic's polarity before <code>apply</code>.</li>
 <li>From 1.63.1 the wizard drops an align proposal itself when a repeat hears no arrival, and gives no verify
 verdict on bands no mic heard.</li>
 <li>If the three-mic run fails, the wizard runs on M1 alone (<code>--mic-channel=1</code>, no <code>--cal</code>), and M2 and M3 are still
-recorded after each applied step with three takes of all outputs:
-<code>$console measure -c 1,2,3,6 --reference=6 --reference-output=out7 --save=&lt;event&gt;-&lt;step&gt;-r1</code>, then <code>-r2</code> and <code>-r3</code>.
-<code>tools/hall/take-ways.sh</code> stops while a tuning session is open. This way was not tried on the bench yet (TODO).</li>
+recorded after each applied step with a <a href="#take-sets">take set</a> of all outputs, which also runs while a tuning session
+is open. This way was not tried on the bench yet (TODO).</li>
 <li>A comparison of the venue with the hall takes one top as the 1–4 kHz reference, not the pair, because two tops that
 stand far apart add up less than in the hall. That top is measured at the same drive as the set it is compared
 with: <code>python3 -I tools/event/band_levels.py &lt;take dir&gt; &lt;set&gt; --ref-set=&lt;one top&gt;</code>, with
@@ -273,14 +272,26 @@ tuning.</li>
 <li>After the wizard, the state is stored as a new preset pair <code>&lt;date&gt;-&lt;event&gt;</code> per
 <a href="../files/presets/README.md">files/presets/README.md</a>.</li>
 </ul>
-<h2 id="logging"><span class="num">7</span> Logging</h2>
+<h2 id="take-sets"><span class="num">7</span> Take sets</h2>
+<p>The Event page's card Take sets measures every box before and after a change:</p>
+<ul>
+<li>Names: <code>&lt;box&gt;-before</code> and <code>&lt;box&gt;-after</code>, such as <code>tops-before</code>. A name is used once.</li>
+<li>Three takes of 20 s at the trim of the evening, the same for both sets of a comparison. Empty outputs play the whole
+rig as set.</li>
+<li>A set takes ca. 2 minutes 5 seconds plus the countdown. Nobody touches the rig meanwhile, because a changed setting of
+the 8x8 ends the set.</li>
+<li>&quot;accepted&quot; means that the takes of every mic agree within 1 dB. Otherwise the set is repeated under a new name, such as
+<code>tops-before-2</code>, and the first one stays.</li>
+<li>A set that something disturbed is flagged as bad with the reason. Nothing is deleted.</li>
+</ul>
+<h2 id="logging"><span class="num">8</span> Logging</h2>
 <p>Open the event on the editor's <strong>Event</strong> page before the first step. The page adds rows with the browser's time, logs the
 mic distances, and every DCX2496 write logs itself. The log is <code>files/measurements/&lt;date&gt;-&lt;event&gt;/context.md</code>, laid out like the one of Krampustek,
 <code>files/measurements/2026-12-19-krampustek/context.md</code> (both git-ignored): Host and versions, Rig, then a table
 Time | Step | Note. Every take notes its context: notebook fans and temperature
 (<code>journalctl -u thermal-log</code>), load, mixer and amplifier levels, mic positions and the room noise. A bad take is
 marked in the log, never deleted or overwritten.</p>
-<h2 id="fallbacks"><span class="num">8</span> Fallbacks</h2>
+<h2 id="fallbacks"><span class="num">9</span> Fallbacks</h2>
 <p>On the board, after <code>ssh -i ~/.ssh/id_ed25519_vim3 &lt;board address&gt;</code>:</p>
 <pre><code class="language-bash">cd /srv/sdwa5-dsp
 console=&quot;sudo -u sdwa5-dsp php bin/sdwa5-dsp&quot;
@@ -289,6 +300,8 @@ $console pre-event 2026-12-18-hall-tuned 2026-12-18-hall-tuned --expect-version=
 <p>The inputs are muted in the editor and not on the console, because the console opens the 8x8 beside the running bridge
 and the editor then shows the old state for up to 60 s.</p>
 <ul>
+<li>Take set without the Event page:
+<code>$console measure out5,out6 -c 1,2,3,6 --reference=6 --reference-output=out7 --trim=-20 --seconds=20 --repeats=3 --save=&lt;box&gt;-before --dir=files/measurements/&lt;event&gt;</code>. It exits 1 when the takes do not agree.</li>
 <li>Log without the editor: append <code>| HH:MM | step | note |</code> at the end of the event's <code>context.md</code>; the log stays its last
 section.</li>
 <li>8x8 restore without the Event page: in the editor File &gt; Open preset file <code>2026-12-18-hall-tuned.bin</code>, then Apply to
