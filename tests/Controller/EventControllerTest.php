@@ -88,6 +88,24 @@ final class EventControllerTest extends WebTestCase
         self::assertEqualsWithDelta(9.6, $result['offset_ms'], 0.05);
     }
 
+    public function testAPairNeedsAnEventAndTheDcx(): void
+    {
+        $presets = self::getContainer()->getParameter('sdwa5_dsp.presets_dir');
+        self::assertIsString($presets);
+        $former = getenv('SDWA5_DSP_DCX_PORT');
+        putenv('SDWA5_DSP_DCX_PORT=/dev/no-dcx');
+        try {
+            $this->api('/pair', ['time' => '23:05'], 409);
+            $this->api('/open', ['slug' => '2026-12-19-club']);
+            $this->api('/pair', ['time' => '23:05', 'suffix' => '../x'], 400);
+            $this->api('/pair', ['time' => '23:05'], 409);
+        } finally {
+            putenv(false === $former ? 'SDWA5_DSP_DCX_PORT' : 'SDWA5_DSP_DCX_PORT='.$former);
+        }
+        self::assertSame([], glob($presets.'/2026-12-19-club*'));
+        self::assertSame([], $this->api('')['rows']);
+    }
+
     public function testWrongRequests(): void
     {
         $this->api('/open', ['slug' => '../x'], 400);

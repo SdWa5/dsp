@@ -4,8 +4,8 @@ States of the rig's two processors, kept in git. Add the files of a state after 
 
 | File | Device | Saved with |
 |---|---|---|
-| `<date>-<label>.bin` | 8x8 | `bin/console sdwa5-dsp:dump <file>` |
-| `<date>-<label>.dcx.json` | DCX2496 | Save on the DCX2496 page, or `bin/console sdwa5-dsp:dcx state --save=<file>` |
+| `<date>-<label>.bin` | 8x8 | Card Show pair on the Event page, or `bin/console sdwa5-dsp:dump <file>` |
+| `<date>-<label>.dcx.json` | DCX2496 | Card Show pair on the Event page, Save on the DCX2496 page, or `bin/console sdwa5-dsp:dcx state --save=<file>` |
 | `<date>-<label>.review.json` | — | By hand: per parameter `parameter`, `value`, `set_by`, `basis`, `certainty` (`high`, `medium` or `low`) and `note`, with `reviewed` and `about`; the Settings tab draws it as Parameter certainty |
 
 The date is the day of the readback. The table of states below says which files belong together.

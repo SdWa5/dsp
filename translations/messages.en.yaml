@@ -240,6 +240,15 @@ editor:
             measured: "Arrival"
             error: "Error"
             ok: "OK"
+        pair:
+            title: "Show pair"
+            note: "Saves the 8x8 and the DCX2496 as they are now, as two preset files named after the event. Nothing is overwritten: a second pair needs a suffix."
+            name: "Name"
+            suffix: "Suffix"
+            save: "Save the pair"
+            slot_note: "After a power cut the 8x8 boots the slot it last used. Store the final state in a free slot, never in the slot of an older show."
+            slot: "Slot loaded now"
+            store: "Store in a slot …"
         venue:
             title: "Venue against reference"
             note: "Band levels of a set beside those of a reference, spot by spot: the tuned stack in the hall, or this event before a change. Every mic is held against its own mean from 1 to 4 kHz, so take that from one top for a set with subs."
@@ -565,6 +574,7 @@ editor:
             event_mics: "Which mic is on which input, and the files that make them read alike"
             event_takes: "Three takes in a row and whether they agree"
             event_arrivals: "Whether every mic stands where its taped distance says"
+            event_pair: "The final state of both processors, for the files and for the next power-up"
             event_venue: "How this room differs from the hall, or from before a change"
             event_spots: "Where each mic stands and how warm the air is"
             event_log: "What was done when, appended to context.md of the event"

@@ -7,8 +7,10 @@ use App\Bridge\BridgeException;
 use App\Event\EventStore;
 use App\Preset\MatrixPreset;
 use App\Preset\PresetLibrary;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
+use Symfony\Component\HttpFoundation\ResponseHeaderBag;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\Routing\Attribute\Route;
 
@@ -42,6 +44,23 @@ final readonly class PresetController
             'dcx' => $this->presets->names(PresetLibrary::DCX),
             'backups' => $this->matrix->backups(),
         ]);
+    }
+
+    /**
+     * A file of the list as a download, by its name with the suffix. 404 for any other name.
+     */
+    #[Route('/file/{name}', methods: ['GET'])]
+    public function file(string $name): BinaryFileResponse|JsonResponse
+    {
+        $suffix = str_ends_with($name, PresetLibrary::DCX) ? PresetLibrary::DCX : PresetLibrary::MATRIX;
+        try {
+            $path = $this->presets->path(str_ends_with($name, $suffix) ? substr($name, 0, -\strlen($suffix)) : '', $suffix);
+        } catch (\InvalidArgumentException) {
+            return new JsonResponse(['error' => \sprintf('There is no preset file "%s".', $name)], 404);
+        }
+
+        return (new BinaryFileResponse($path, headers: ['Content-Type' => 'application/octet-stream']))
+            ->setContentDisposition(ResponseHeaderBag::DISPOSITION_ATTACHMENT);
     }
 
     /**

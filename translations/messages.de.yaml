@@ -239,6 +239,15 @@ editor:
             measured: "Ankunft"
             error: "Fehler"
             ok: "OK"
+        pair:
+            title: "Show-Paar"
+            note: "Sichert 8x8 und DCX2496, wie sie jetzt sind, als zwei Preset-Dateien mit dem Namen des Events. Nichts wird überschrieben: ein zweites Paar braucht einen Zusatz."
+            name: "Name"
+            suffix: "Zusatz"
+            save: "Paar sichern"
+            slot_note: "Nach einem Stromausfall startet der 8x8 mit dem zuletzt benutzten Speicherplatz. Den Endstand in einen freien Platz speichern, nie in den einer älteren Show."
+            slot: "Jetzt geladener Platz"
+            store: "In einen Platz speichern …"
         venue:
             title: "Location gegen Referenz"
             note: "Bandpegel eines Satzes neben denen einer Referenz, Platz für Platz: der eingemessene Stack in der Halle oder dieses Event vor einer Änderung. Jedes Mikrofon zählt gegen seinen eigenen Mittelwert von 1 bis 4 kHz, für einen Satz mit Subs also von einem Top genommen."
@@ -564,6 +573,7 @@ editor:
             event_mics: "Welches Mikrofon an welchem Eingang hängt, und die Dateien, mit denen alle gleich messen"
             event_takes: "Drei Aufnahmen hintereinander und ob sie übereinstimmen"
             event_arrivals: "Ob jedes Mikrofon dort steht, wo sein gemessener Abstand es sagt"
+            event_pair: "Der Endstand beider Prozessoren, als Dateien und für das nächste Einschalten"
             event_venue: "Wie sich dieser Raum von der Halle unterscheidet, oder vom Stand vor einer Änderung"
             event_spots: "Wo jedes Mikrofon steht und wie warm die Luft ist"
             event_log: "Was wann gemacht wurde, angehängt an context.md des Events"

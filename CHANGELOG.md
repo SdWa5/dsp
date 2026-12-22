@@ -17,6 +17,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   required
 - `TODO.md`, `docs/`: internal items are kept outside this repository, descriptions shortened
 
+## [1.95.0] - 2026-12-22
+
+### Added
+
+- Event page: card "Show pair", which saves both processors under the name of the event, offers the files for download
+  and names the slot the 8x8 boots
+- `POST /api/event/pair` and `GET /api/presets/file/<name>`
+- `App\Event\ShowPair`
+
+### Changed
+
+- `docs/event-runbook.md`: section "Save the show pair"; `dump` and `dcx state --save` moved to "Fallbacks"
+
 ## [1.94.0] - 2026-12-22
 
 ### Added

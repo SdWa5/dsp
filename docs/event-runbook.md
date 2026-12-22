@@ -40,8 +40,7 @@ amplifiers are switched on last and off first.
 7. Amplifiers on, one after the other, gain knobs fully up: the levels of `2026-12-19-krampustek` were set that way.
 8. Event wizard.
 9. DJ mixer connected: unmute IN3 and IN4 in the editor.
-10. Once the levels are final, store the end state in a user slot of the 8x8 and make it active, because the 8x8 boots
-    the slot it last used after a power cut.
+10. Once the levels are final, [save the show pair](#save-the-show-pair).
 
 At the end the amplifiers go off first, then the rest.
 
@@ -203,8 +202,20 @@ logged, the 8x8 and the DCX2496 get the preset pair `2026-12-18-hall-tuned`
   session on.
 - "End session, keep the changes" ends the wizard. "End session" refuses while something is changed, and "Revert all
   changes" would undo the tuning.
-- After the wizard, the state is stored as a new preset pair `<date>-<event>` per
-  [files/presets/README.md](../files/presets/README.md).
+
+## Save the show pair
+
+Once the levels are final, on the Event page:
+
+1. Final take sets of every box and of all outputs, such as `stack-after`.
+2. Card Show pair: Save the pair. It writes `<event>.bin` and `<event>.dcx.json` and logs both sha256.
+3. Store in a slot, on the same card: a free slot of the 8x8, never the slot of an older show, because the 8x8 boots the
+   slot it last used after a power cut. The question before the store names what the slot holds.
+4. Tuning page: "End session, keep the changes", when a session is still open.
+
+After the event copy the pair, the new calibration files and the event's directory from the board into the repository
+checkout. The sha256 of the log is the one of the `.bin` file, and for the DCX2496 the value `sha256` inside its file. Then
+add the pair to the table of states in [files/presets/README.md](../files/presets/README.md).
 
 ## Take sets
 
@@ -267,6 +278,12 @@ and the editor then shows the old state for up to 60 s.
 - Venue against the hall without the Event page:
   `python3 -I tools/event/band_levels.py <take dir> <set> --ref-set=<one top> --compare=<hall take dir>:stack-final
   --compare-ref-set=tec-1-final --pair=1:1,2:3,3:2` ([tools/event/README.md](../tools/event/README.md)).
+- Show pair without the Event page, both files under a new name:
+
+  ```bash
+  $console dump files/presets/<event>.bin
+  $console dcx state --save=files/presets/<event>.dcx.json
+  ```
 - Log without the editor: append `| HH:MM | step | note |` at the end of the event's `context.md`; the log stays its last
   section.
 - 8x8 restore without the Event page: in the editor File > Open preset file `2026-12-18-hall-tuned.bin`, then Apply to

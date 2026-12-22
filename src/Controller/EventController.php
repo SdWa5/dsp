@@ -3,11 +3,14 @@
 namespace App\Controller;
 
 use App\Bridge\BridgeClient;
+use App\Bridge\BridgeException;
 use App\Dcx\Dcx;
+use App\Dcx\DcxException;
 use App\Dcx\DcxPort;
 use App\Event\Arrivals;
 use App\Event\EventStore;
 use App\Event\PreEventCheck;
+use App\Event\ShowPair;
 use App\Measurement\MeasureSet;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -16,7 +19,7 @@ use Symfony\Component\Routing\Attribute\Route;
 
 /**
  * The event of the evening: open one, append to its log, note where the mics stand and check the rig before it. Every
- * call but the check and the arrivals answers with the whole event, {"current", "sessions", "rows", "spots"}, where "rows" is empty and "spots" null without an open one.
+ * call but the check, the arrivals and the pair answers with the whole event, {"current", "sessions", "rows", "spots"}, where "rows" is empty and "spots" null without an open one.
  *
  * Errors are {"error"}: 400 for a wrong request, 409 without an open event, 500 when a file cannot be written.
  */
@@ -29,6 +32,7 @@ final readonly class EventController
         private PreEventCheck $check,
         private BridgeClient $bridge,
         private DcxPort $port,
+        private ShowPair $pair,
     ) {
     }
 
@@ -121,6 +125,31 @@ final readonly class EventController
             $result = Arrivals::of($takes, $this->events->spots());
 
             return ['mics' => (object) $result['mics']] + $result;
+        });
+    }
+
+    /**
+     * {"time", "suffix": "" or "2"}: saves both processors as the preset pair <event> or <event>-<suffix> and logs it.
+     * Answers ShowPair::save(), plus "log_error" when the log failed. 409 when the DCX2496 does not answer or a take runs.
+     */
+    #[Route('/pair', methods: ['POST'])]
+    public function pair(Request $request): JsonResponse
+    {
+        return Api::call(function () use ($request): array {
+            $body = Api::body($request);
+            $suffix = Api::text($body, 'suffix');
+            if (!preg_match('/^([a-z0-9][a-z0-9-]*)?$/D', $suffix)) {
+                throw new \InvalidArgumentException('A suffix takes lower case letters, digits and hyphens, such as 2.');
+            }
+            $name = basename($this->events->directory()).('' === $suffix ? '' : '-'.$suffix);
+            try {
+                $saved = $this->port->with(fn (Dcx $dcx): array => $this->pair->save($this->bridge, $dcx, $name));
+            } catch (DcxException $e) {
+                throw new BridgeException($e->getMessage(), 409, $e);
+            }
+            $error = $this->events->note($body['time'] ?? null, 'Show pair', \sprintf('%s sha256 %s; %s sha256 %s', $saved['matrix']['file'], $saved['matrix']['sha256'], $saved['dcx']['file'], $saved['dcx']['sha256']));
+
+            return $saved + (null === $error ? [] : ['log_error' => $error]);
         });
     }
 

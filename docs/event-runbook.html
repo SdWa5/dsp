@@ -60,8 +60,7 @@ amplifiers are switched on last and off first.</p>
 <li>Amplifiers on, one after the other, gain knobs fully up: the levels of <code>2026-12-19-krampustek</code> were set that way.</li>
 <li>Event wizard.</li>
 <li>DJ mixer connected: unmute IN3 and IN4 in the editor.</li>
-<li>Once the levels are final, store the end state in a user slot of the 8x8 and make it active, because the 8x8 boots
-the slot it last used after a power cut.</li>
+<li>Once the levels are final, <a href="#save-the-show-pair">save the show pair</a>.</li>
 </ol>
 <p>At the end the amplifiers go off first, then the rest.</p>
 <p>Every console command below uses <code>$console</code> of the <a href="#fallbacks">Fallbacks</a>.</p>
@@ -277,10 +276,20 @@ the same sign and at least 2 dB at all three mics. The other bands are set to 0 
 session on.</li>
 <li>&quot;End session, keep the changes&quot; ends the wizard. &quot;End session&quot; refuses while something is changed, and &quot;Revert all
 changes&quot; would undo the tuning.</li>
-<li>After the wizard, the state is stored as a new preset pair <code>&lt;date&gt;-&lt;event&gt;</code> per
-<a href="../files/presets/README.md">files/presets/README.md</a>.</li>
 </ul>
-<h2 id="take-sets"><span class="num">7</span> Take sets</h2>
+<h2 id="save-the-show-pair"><span class="num">7</span> Save the show pair</h2>
+<p>Once the levels are final, on the Event page:</p>
+<ol>
+<li>Final take sets of every box and of all outputs, such as <code>stack-after</code>.</li>
+<li>Card Show pair: Save the pair. It writes <code>&lt;event&gt;.bin</code> and <code>&lt;event&gt;.dcx.json</code> and logs both sha256.</li>
+<li>Store in a slot, on the same card: a free slot of the 8x8, never the slot of an older show, because the 8x8 boots the
+slot it last used after a power cut. The question before the store names what the slot holds.</li>
+<li>Tuning page: &quot;End session, keep the changes&quot;, when a session is still open.</li>
+</ol>
+<p>After the event copy the pair, the new calibration files and the event's directory from the board into the repository
+checkout. The sha256 of the log is the one of the <code>.bin</code> file, and for the DCX2496 the value <code>sha256</code> inside its file. Then
+add the pair to the table of states in <a href="../files/presets/README.md">files/presets/README.md</a>.</p>
+<h2 id="take-sets"><span class="num">8</span> Take sets</h2>
 <p>The Event page's card Take sets measures every box before and after a change:</p>
 <ul>
 <li>Names: <code>&lt;box&gt;-before</code> and <code>&lt;box&gt;-after</code>, such as <code>tops-before</code>. A name is used once.</li>
@@ -292,14 +301,14 @@ the 8x8 ends the set.</li>
 <code>tops-before-2</code>, and the first one stays.</li>
 <li>A set that something disturbed is flagged as bad with the reason. Nothing is deleted.</li>
 </ul>
-<h2 id="logging"><span class="num">8</span> Logging</h2>
+<h2 id="logging"><span class="num">9</span> Logging</h2>
 <p>Open the event on the editor's <strong>Event</strong> page before the first step. The page adds rows with the browser's time, logs the
 mic distances, and every DCX2496 write logs itself. The log is <code>files/measurements/&lt;date&gt;-&lt;event&gt;/context.md</code>, laid out like the one of Krampustek,
 <code>files/measurements/2026-12-19-krampustek/context.md</code> (both git-ignored): Host and versions, Rig, then a table
 Time | Step | Note. Every take notes its context: notebook fans and temperature
 (<code>journalctl -u thermal-log</code>), load, mixer and amplifier levels, mic positions and the room noise. A bad take is
 marked in the log, never deleted or overwritten.</p>
-<h2 id="fallbacks"><span class="num">9</span> Fallbacks</h2>
+<h2 id="fallbacks"><span class="num">10</span> Fallbacks</h2>
 <p>On the board, after <code>ssh -i ~/.ssh/id_ed25519_vim3 &lt;board address&gt;</code>:</p>
 <pre><code class="language-bash">cd /srv/sdwa5-dsp
 console=&quot;sudo -u sdwa5-dsp php bin/sdwa5-dsp&quot;
@@ -337,6 +346,12 @@ $console mic-match files/measurements/&lt;event&gt;/&lt;event&gt;-match-r1.json 
 <li>
 <p>Venue against the hall without the Event page:
 <code>python3 -I tools/event/band_levels.py &lt;take dir&gt; &lt;set&gt; --ref-set=&lt;one top&gt; --compare=&lt;hall take dir&gt;:stack-final --compare-ref-set=tec-1-final --pair=1:1,2:3,3:2</code> (<a href="../tools/event/README.md">tools/event/README.md</a>).</p>
+</li>
+<li>
+<p>Show pair without the Event page, both files under a new name:</p>
+<pre><code class="language-bash">$console dump files/presets/&lt;event&gt;.bin
+$console dcx state --save=files/presets/&lt;event&gt;.dcx.json
+</code></pre>
 </li>
 <li>
 <p>Log without the editor: append <code>| HH:MM | step | note |</code> at the end of the event's <code>context.md</code>; the log stays its last

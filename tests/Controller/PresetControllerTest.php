@@ -14,6 +14,7 @@ use App\Tests\Support\BridgeProcess;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Filesystem\Filesystem;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 
@@ -98,6 +99,35 @@ final class PresetControllerTest extends TestCase
 
         self::assertSame([], $this->post('apply', ['backup' => $applied['backup']])['differences']);
         self::assertCount(1, $this->events->rows());
+    }
+
+    public function testDownloadsAListedFile(): void
+    {
+        $response = $this->controller->file('hall.bin');
+
+        self::assertInstanceOf(BinaryFileResponse::class, $response);
+        self::assertSame($this->directory.'/presets/hall.bin', $response->getFile()->getPathname());
+        self::assertSame('attachment; filename=hall.bin', $response->headers->get('Content-Disposition'));
+    }
+
+    #[DataProvider('unlistedFiles')]
+    public function testAnyOtherNameIsNotFound(string $name): void
+    {
+        $response = $this->controller->file($name);
+
+        self::assertInstanceOf(JsonResponse::class, $response);
+        self::data($response, 404);
+    }
+
+    /**
+     * @return iterable<string, array{string}>
+     */
+    public static function unlistedFiles(): iterable
+    {
+        yield 'unknown' => ['other.bin'];
+        yield 'no suffix' => ['hall'];
+        yield 'other suffix' => ['hall.dcx.json'];
+        yield 'a path' => ['../presets/hall.bin'];
     }
 
     public function testARunningTakeRefusesTheWrite(): void

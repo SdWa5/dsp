@@ -1,0 +1,17 @@
+{# Saves both processors as the preset pair of the event, and the slot the 8x8 boots. #}
+<section class="card" data-controller="collapse pair" data-collapse-key-value="event.pair" data-action="event:changed@window->pair#changed">
+    <h2 class="card__title"><button type="button" title="{{ 'editor.tip.panel.event_pair'|trans }}" class="fold" data-collapse-target="toggle" data-action="collapse#toggle" aria-expanded="true">{{ 'editor.event.pair.title'|trans }}</button></h2>
+    <form class="card__body" data-action="pair#save">
+        <p class="dialog__note">{{ 'editor.event.pair.note'|trans }}</p>
+        <div class="form-grid">
+            <p>{{ 'editor.event.pair.name'|trans }}: <strong data-pair-target="name">–</strong></p>
+            <label>{{ 'editor.event.pair.suffix'|trans }} <input type="text" data-pair-target="suffix" placeholder="2" pattern="[a-z0-9][a-z0-9\-]*" maxlength="30" autocomplete="off" spellcheck="false"></label>
+        </div>
+        <div class="dialog__buttons"><button type="submit" class="big" data-pair-target="button" disabled>{{ 'editor.event.pair.save'|trans }}</button></div>
+        <p class="dialog__note event__result" data-pair-target="result" role="status"></p>
+        <ul class="event__list" data-pair-target="files"></ul>
+        <p class="dialog__note">{{ 'editor.event.pair.slot_note'|trans }}</p>
+        <p>{{ 'editor.event.pair.slot'|trans }}: <strong data-pair-target="slot">–</strong></p>
+        <div class="dialog__buttons dialog__buttons--start"><button type="button" class="toggle" data-action="editor#open" data-editor-dialog-param="store">{{ 'editor.event.pair.store'|trans }}</button></div>
+    </form>
+</section>

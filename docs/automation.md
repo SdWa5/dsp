@@ -1079,6 +1079,7 @@ count. The DCX2496 goes through `/api/dcx`.
 | Route | Body | Answer |
 |---|---|---|
 | `GET /api/presets` | | `matrix` and `dcx` in `files/presets/`, `backups` of the 8x8 |
+| `GET /api/presets/file/<name>` | | the listed `.bin` or `.dcx.json` file as a download, else 404 |
 | `POST /api/presets/preview` | `{"preset": name}` or `{"backup": name}` | `differences`, such as `outputs.4.gain` |
 | `POST /api/presets/apply` | the same, optional `"time"` to log it | `backup`, and the `differences` that remain |
 
@@ -1107,6 +1108,12 @@ The card Mics checks the inputs and matches the mics:
   that every take has, it writes `<event>-<set>-r<N>-in<input>.txt` for every take, and those of the first take are the
   ones to use. Otherwise it writes nothing.
 - Both log what they found.
+
+The card Show pair sends `POST /api/event/pair` `{"time", "suffix": ""}`. `App\Event\ShowPair` reads both devices under the
+measurement lock and then writes `<event>.bin` and `<event>.dcx.json`, or `<event>-<suffix>`, into `files/presets/`, never
+over an existing file. The answer names `matrix` and `dcx` with `file` and `sha256`: the one of the 8x8 is that of the
+file, the one of the DCX2496 that of its state, as in the file's own `sha256`. A DCX2496 that does not answer gives 409 and
+no file.
 
 The card Arrivals sends `POST /api/event/arrivals` `{"set"}`. `App\Event\Arrivals` turns the taped distances into times with
 331.3 + 0.606 × temperature m/s and compares the differences between the mics with those of `transfer.onset`. The answer
