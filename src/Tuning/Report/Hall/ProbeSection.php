@@ -27,7 +27,7 @@ final class ProbeSection implements HallSection
         $section = Sections::section(
             'probes',
             'Probes against the noise floor',
-            'One panel per mic, one line per probe: its band level minus the noise floor. Bold where the mic hears the played signal (γ² at least 0.5), faded where it hears room noise only. A probe that stays faded everywhere got nothing from the box.',
+            'The band level of each probe minus the noise floor, one line per probe. Bold where the mic hears the played signal (γ² at least 0.5), faded where it hears room noise only. A probe that stays faded everywhere got nothing from the box.',
             \sprintf('Takes <take>-probe* and <take>-trace-*: one way played at a low trim before its real takes. Each band of a mic input minus the same band of the silence take recorded last before the probe (by the take time), or the first one when none is earlier. Coherence from the transfer against the reference input, γ² %.1f the mark.', HallTakes::COHERENT),
         );
         $names = $takes->named(self::TAKES);
@@ -35,6 +35,7 @@ final class ProbeSection implements HallSection
         if ([] === $names || [] === $silences) {
             return [...$section, 'note' => 'No probes with a silence take in these directories.'];
         }
+        $spots = $takes->spots($names);
         $legend = $list = $heard = $silent = [];
         $curves = [];
         foreach ($names as $i => $name) {
@@ -42,7 +43,7 @@ final class ProbeSection implements HallSection
             $legend[] = Sections::key(HallCharts::color($i), $name);
             $parts = [];
             $coherent = false;
-            foreach (HallTakes::MICS as $input => $mic) {
+            foreach ($spots as $input => $mic) {
                 $coherence = [];
                 foreach ($takes->transfer($name, $input)['bands'] ?? [] as $band) {
                     $coherence[(string) round((float) $band['hz'])] = (float) $band['coherence'];
@@ -66,7 +67,7 @@ final class ProbeSection implements HallSection
             $list[] = \sprintf('%s at %s dB against %s: %s.', $name, HallCharts::db($takes->trim($name), 0), $silence, implode('; ', $parts));
         }
         $panels = [];
-        foreach (HallTakes::MICS as $input => $mic) {
+        foreach ($spots as $input => $mic) {
             $panels[] = ['title' => $mic, 'svg' => HallCharts::curveChart($curves[$input], zero: true)];
         }
         $result = \sprintf(

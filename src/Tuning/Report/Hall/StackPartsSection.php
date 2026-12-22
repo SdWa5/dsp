@@ -60,7 +60,7 @@ final class StackPartsSection implements HallSection
         $section = Sections::section(
             'stack-parts',
             'Groups alone and the stack, measured',
-            \sprintf('SKRAM, Flexy and the tops each alone and the stack together at each mic%s, and the stack before and after the wizard. Each panel has its own legend and reading.%s', self::day($takes), null === $takes->hires ? '' : ' '.HallHires::READING),
+            \sprintf('SKRAM, Flexy and the tops each alone and the stack together at each mic%s, and the stack before and after the wizard. Each panel has its own legend and reading.', self::day($takes)),
             'Per mic the transfer of the take against input 6, which records the reference output (Out7) straight from the 8x8, as in the sections of each set: third-octave bands, per band the mean dB of the set\'s takes. Calibrated: a band minus the calibration file the take names for its input (the mic-match file of take 0), log-interpolated at the band centre, as tools/hall/delays.py does for the Delays levels; measure --cal corrected only the level bands, not the transfer. Faded where γ² is below 0.5. The scatter of each set is in its own section.',
         );
         $sets = $takes->sets();
@@ -96,8 +96,10 @@ final class StackPartsSection implements HallSection
         return [
             ...$section,
             'result' => \sprintf(
-                'Measured: %s, %d takes; %s.',
-                implode(', ', array_map(static fn (string $set): string => \sprintf('%s (%d)', $set, \count($sets[$set])), [...array_column(self::PARTS, 'set'), self::BEFORE['set']])),
+                'Measured at %d mics: %s, and the %s; %d takes, %s.',
+                \count($mics),
+                implode(', ', array_column(self::PARTS, 'label')),
+                self::BEFORE['label'],
                 \count($names),
                 0 === $clipped ? 'no mic clips' : $clipped.' clipped samples at the mics',
             ),
@@ -111,8 +113,8 @@ final class StackPartsSection implements HallSection
                         $this->played($takes, $sets, array_column(self::PARTS, 'set')),
                         $this->calibrated($takes, $sets, array_keys($mics)),
                         $this->state(),
-                        implode('; ', array_map(static fn (array $m): string => '' === $m['spot'] ? $m['name'] : $m['name'].' '.$m['spot'], $mics)),
-                    ).(null === $takes->hires ? '' : ' '.HallHires::READING),
+                        implode('; ', array_column($mics, 'title')),
+                    ),
                     'legend' => [
                         ...array_map(static fn (array $p): array => Sections::key($p['color'], \sprintf('%s (%s)', $p['label'], $p['set'])), array_values(self::PARTS)),
                         $faded,
@@ -127,7 +129,7 @@ final class StackPartsSection implements HallSection
                         $this->played($takes, $sets, [self::BEFORE['set'], self::PARTS['stack']['set']]),
                         self::SHOW_BASE,
                         $this->calibrated($takes, $sets, array_keys($mics)),
-                    ).(null === $takes->hires ? '' : ' '.HallHires::READING),
+                    ),
                     'legend' => [
                         Sections::key(self::BEFORE['color'], \sprintf('%s (%s)', self::BEFORE['label'], self::BEFORE['set'])),
                         Sections::key(self::PARTS['stack']['color'], \sprintf('stack after the wizard, show base (%s)', self::PARTS['stack']['set'])),
@@ -170,18 +172,18 @@ final class StackPartsSection implements HallSection
     }
 
     /**
-     * The mics by input: names and spots from the delays file, the hall rig's input names without one.
+     * The mics by input: names and titles with the spot from the delays file, the hall rig's input names without one.
      *
-     * @return array<int, array{name: string, spot: string}>
+     * @return array<int, array{name: string, title: string}>
      */
     public static function mics(?HallDelays $delays): array
     {
         if (null === $delays) {
-            return array_map(static fn (string $name): array => ['name' => $name, 'spot' => ''], HallTakes::MICS);
+            return array_map(static fn (string $name): array => ['name' => $name, 'title' => $name], HallTakes::MICS);
         }
         $mics = [];
         foreach ($delays->mics() as $mic) {
-            $mics[$mic['input']] = ['name' => $mic['name'], 'spot' => '('.$mic['spot'].')'];
+            $mics[$mic['input']] = ['name' => $mic['name'], 'title' => HallDelays::title($mic)];
         }
 
         return $mics;

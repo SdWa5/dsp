@@ -85,6 +85,32 @@ final class HallDelays
     }
 
     /**
+     * A mic's spot, the mic and where it stood: "P3 (M2), 10 m on the axis".
+     *
+     * @param array{name: string, spot: string, ...} $mic
+     */
+    public static function title(array $mic): string
+    {
+        [$spot, $where] = [...explode(', ', $mic['spot'], 2), ''];
+
+        return '' === $spot ? $mic['name'] : $spot.' ('.$mic['name'].')'.('' === $where ? '' : ', '.$where);
+    }
+
+    /**
+     * The spots and mics in one go, in the order their figures are listed: "P1/P3/P2 (M1/M2/M3)".
+     */
+    public function spots(): string
+    {
+        $mics = $this->mics();
+
+        return \sprintf(
+            '%s (%s)',
+            implode('/', array_map(static fn (array $mic): string => explode(', ', $mic['spot'], 2)[0], $mics)),
+            implode('/', array_column($mics, 'name')),
+        );
+    }
+
+    /**
      * @return list<array{output: string, box: string, delay_before: int, delay_after: int, polarity_before: string, polarity_after: string, change: string, filters: string}>
      */
     public function settings(): array

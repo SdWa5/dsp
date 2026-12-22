@@ -195,8 +195,25 @@ final class SessionReportCommandTest extends KernelTestCase
         // the take log may quote −0.0; the numbers the page computes never show it
         preg_match_all('/<p class="result">(.*?)<\/p>|<li>(?!\d\d:\d\d: )(.*?)<\/li>/s', $html, $computed);
         self::assertStringNotContainsString('−0.0', implode(' ', $computed[0]));
-        foreach (['Bench loopbacks', 'Noise floors', 'SKRAM', 'Flexy', 'Box against box', 'Raw against show', 'Tecnares compared: horn way', 'Tecnares compared: low way', 'Tecnares compared: full take', 'Tecnare 1', 'Tecnare 2', 'Tecnare 3 (no horns)', 'subs-cand-i', 'stack-wiz-aligned', 'Groups alone and the stack, measured', 'Delays', 'Resolution check', 'Parameter checks', 'Probes against the noise floor'] as $title) {
-            self::assertStringContainsString('<h2>'.$title.'</h2>', $html);
+        foreach (['Bench loopbacks', 'Noise floors', 'SKRAM', 'Flexy', 'Box against box', 'Raw against show', 'Tecnares compared: horn way', 'Tecnares compared: low way', 'Tecnares compared: full take', 'Tecnare 1', 'Tecnare 2', 'Tecnare 3 (no horns)', 'All subs, candidate I (subs-cand-i)', 'Whole stack after the wizard (stack-wiz-aligned)', 'Delays', 'Parameter checks', 'Probes against the noise floor', 'Notebook fans'] as $title) {
+            self::assertStringContainsString('<summary><h3>'.$title.'</h3>', $html);
+        }
+        // four chapters, the results first, and every section in one of them
+        preg_match_all('~<section class="band (?:chapter|fold)" id="([^"]+)"~', $html, $order);
+        $chapters = array_values(array_filter($order[1], static fn (string $id): bool => str_starts_with($id, 'chapter-')));
+        self::assertSame(['chapter-results', 'chapter-boxes', 'chapter-sets', 'chapter-checks'], $chapters);
+        self::assertSame(['chapter-results', 'stack-parts', 'delays', 'param-checks', 'chapter-boxes', 'skram'], \array_slice($order[1], 0, 6));
+        self::assertSame(['chapter-checks', 'bench', 'floors', 'resolution-check', 'probes', 'fans'], \array_slice($order[1], -6));
+        // the reading guide stands once, not in every caption
+        self::assertSame(1, substr_count($html, 'Lines use variable fractional-octave smoothing'));
+        // the table of the sets names each set in words, where the mics stood and the filters
+        $sets = explode('<section', explode('id="chapter-sets"', $html)[1])[0];
+        self::assertSame(24, substr_count($sets, '<td data-l="Set">'));
+        self::assertStringContainsString('<td data-l="Set"><a href="#set-tops-again">Tops, on stands</a></td><td data-l="Played">3 × 20 s pink noise on Out5+Out6 at −20 dB</td><td data-l="Mics">stands P1 to P3</td><td data-l="Filter state">show</td>', $sets);
+        // the mics by their spot: on stands, on the floor, side by side
+        foreach (['set-tops-again' => ['P1 (M1)', 'P3 (M2)', 'P2 (M3)'], 'set-tops-floor' => ['F1 (M1)', 'F2 (M2)', 'F3 (M3)'], 'set-match' => ['Take 0 (M1)', 'Take 0 (M2)', 'Take 0 (M3)']] as $id => $spots) {
+            preg_match_all('~<h4>(.*?)</h4>~', explode('<section', explode('id="'.$id.'"', $html)[1])[0], $panels);
+            self::assertSame($spots, $panels[1], $id);
         }
         // every take has a section, so none is left for Other takes
         self::assertStringNotContainsString('id="other"', $html);
@@ -207,13 +224,13 @@ final class SessionReportCommandTest extends KernelTestCase
         $sections = substr_count($html, '<section class="band fold"');
         self::assertSame(39, $sections);
         self::assertSame($sections, substr_count($html, '<details class="section">'));
-        self::assertSame($sections, preg_match_all('~<summary><h2>[^<]+</h2><span class="about">[^<]+</span></summary>~', $html));
+        self::assertSame($sections, preg_match_all('~<summary><h3>[^<]+</h3><span class="about">[^<]+</span></summary>~', $html));
         self::assertDoesNotMatchRegularExpression('~<details class="section"[^>]*\bopen~', $html);
         self::assertStringContainsString('<button type="button" data-fold="open">Open all</button><button type="button" data-fold="close">Close all</button>', $html);
         self::assertStringContainsString("addEventListener('hashchange', reveal);", $html);
         // a set of repeats says what it played, from its takes
-        self::assertStringContainsString('<span class="about">Set tops-floor: 3 × 20 s pink noise on Out5+Out6 at −20 dB.</span>', $html);
-        self::assertStringContainsString('<h3 id="stack-parts-groups">', $html);
+        self::assertStringContainsString('<span class="about">Played 3 × 20 s pink noise on Out5+Out6 at −20 dB; filters: show.</span>', $html);
+        self::assertStringContainsString('<h4 id="stack-parts-groups">', $html);
         self::assertStringContainsString('Trims: 89 at −20 dB, 7 untrimmed (bench), 6 at −30 dB.', $html);
         // the delays section draws the settings table of delays-2026-12-18.json
         $delays = explode('<section', explode('id="delays"', $html)[1])[0];
@@ -229,6 +246,8 @@ final class SessionReportCommandTest extends KernelTestCase
         self::assertSame(13, substr_count($html, 'Single takes, no scatter band.'));
         self::assertStringStartsWith('12 of 108 takes ran with the fans faster than 4139 rpm, the fastest of any silence take: tec-1-hf-probe,', $result('fans'));
         self::assertStringContainsString('<li>tec-3-nohorn-hf-probe: fan1 6655–6956, fan2 6933–7187 rpm, faster than any silence take.</li>', $html);
+        self::assertStringContainsString('<li>74 takes have no thermal context.</li>', $html);
+        self::assertStringNotContainsString('no thermal context.</li><li>', $html);
         self::assertSame('Every output within +0.1 to +0.2 dB of the reference by RMS; no input clips.', $result('bench'));
         // The WAV transfers restore the F2 lines even though the original lag search failed.
         $boxes = explode('<section', explode('id="box-against-box"', $html)[1])[0];

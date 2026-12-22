@@ -29,9 +29,9 @@ final class ResolutionSection implements HallSection
         $flagged = $upper = 0;
         $maximum = $highMaximum = 0.0;
         foreach ($comparison as $set => $mics) {
-            $row = [$set];
+            $row = [$set, $takes->place($takes->sets()[$set][0] ?? $set)];
             $finding = $highFinding = false;
-            foreach (HallTakes::MICS as $input => $mic) {
+            foreach (array_keys(HallTakes::MICS) as $input) {
                 $values = $mics['M'.$input] ?? null;
                 if (null === $values || null === $values['max_db']) {
                     $row[] = '—';
@@ -79,8 +79,8 @@ final class ResolutionSection implements HallSection
 
         return [
             ...$section,
-            'read' => $read.HallHires::READING,
-            'table' => ['head' => ['Take set', 'M1 (F1)', 'M2 (F2)', 'M3 (F3)'], 'rows' => $rows],
+            'read' => trim($read),
+            'table' => ['head' => ['Take set', 'Mics at', 'M1', 'M2', 'M3'], 'rows' => $rows],
         ];
     }
 }

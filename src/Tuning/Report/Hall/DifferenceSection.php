@@ -3,6 +3,7 @@
 namespace App\Tuning\Report\Hall;
 
 use App\Tuning\Report\Sections;
+use App\Tuning\SessionCharts;
 
 /**
  * Pairs of takes as the difference of their transfer magnitudes per mic: box against box of the same model, box
@@ -72,7 +73,7 @@ final class DifferenceSection implements HallSection
         $section = Sections::section(
             $this->id,
             $this->title,
-            trim($this->about.' One panel per mic, one line per pair: the first take minus the second'.(null === $this->range ? '' : \sprintf(', with the zoom of %s to %s below', HallCharts::hz($this->range[0]), HallCharts::hz($this->range[1]))).'.'.(null === $takes->hires ? '' : ' Lines subtract the variable-smoothed Welch transfers from the WAVs and fade below γ² 0.5. Dots subtract the original third-octave transfer bands where available. Source: tools/hall/hires.py.')),
+            trim($this->about.' One line per pair: the first take minus the second'.(null === $this->range ? '' : \sprintf(', with the zoom of %s to %s below', HallCharts::hz($this->range[0]), HallCharts::hz($this->range[1]))).'.'.(null === $takes->hires ? '' : ' Lines subtract the variable-smoothed Welch transfers from the WAVs and fade below γ² 0.5. Dots subtract the original third-octave transfer bands where available. Source: tools/hall/hires.py.')),
             \sprintf('Both takes measured with --reference=6 on the same spot and mics, so their difference cancels the room and the mics. Bands below γ² %.1f in either take are left out of the mean.%s', HallTakes::COHERENT, null === $takes->hires ? '' : ' Welch uses the reference loopback directly and needs no peak from the original lag search.'),
         );
         $pairs = ($this->pairs)($takes);
@@ -98,17 +99,17 @@ final class DifferenceSection implements HallSection
             }
             $results[] = $label.' '.HallCharts::perMic($means);
         }
+        $names = array_values(array_unique(array_merge(...array_values($pairs))));
         $panels = [];
-        foreach (HallTakes::MICS as $input => $mic) {
+        foreach ($takes->spots($names) as $input => $mic) {
             $panels[] = ['title' => $mic, 'svg' => HallCharts::curveChart($series[$input], coherentOnly: true, zero: true, range: $this->range)];
         }
-        $names = array_values(array_unique(array_merge(...array_values($pairs))));
 
         return [
             ...$section,
             'result' => 'Mean difference over the coherent bands: '.implode('; ', $results).'.',
             'panels' => $panels,
-            'legend' => $legend,
+            'legend' => [...$legend, Sections::key(SessionCharts::MARK.SessionCharts::FADED, 'γ² below 0.5'.(null === $this->range ? '' : ', or outside the evaluated range'))],
             'list' => $takes->logFor($names),
             'takes' => $names,
         ];

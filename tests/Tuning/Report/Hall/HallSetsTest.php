@@ -81,11 +81,11 @@ final class HallSetsTest extends TestCase
         self::assertArrayHasKey('set-skram-both-floor', $sections);
         self::assertArrayNotHasKey('other', $sections);
         $set = $sections['set-skram-both-floor'];
-        self::assertSame('skram-both-floor: base and show', $set['title']);
+        self::assertSame('Both SKRAM, floor spots: base and show (skram-both-floor)', $set['title']);
         self::assertSame(['skram-both-floor-base, mean of 3 takes', 'skram-both-floor, mean of 3 takes'], \array_slice(array_column($set['legend'], 'label'), 0, 2));
         self::assertStringNotContainsString('Single takes', $set['read']);
         self::assertArrayHasKey('panels', $set);
-        self::assertCount(3, $set['panels']);
+        self::assertSame(['F1 (M1)', 'F2 (M2)', 'F3 (M3)'], array_column($set['panels'], 'title'));
         $svg = $set['panels'][0]['svg'];
         // ±1 SD band of each set inside the sub band, and two dashed zoom lines
         self::assertStringContainsString('fill="'.HallCharts::color(0).SessionCharts::BAND_FILL.'"', $svg);

@@ -9,8 +9,10 @@ use App\Tuning\Report\Hall\FloorSection;
 use App\Tuning\Report\Hall\GroupSection;
 use App\Tuning\Report\Hall\HallCharts;
 use App\Tuning\Report\Hall\HallDelays;
+use App\Tuning\Report\Hall\HallHires;
 use App\Tuning\Report\Hall\HallParamChecks;
 use App\Tuning\Report\Hall\HallSection;
+use App\Tuning\Report\Hall\HallSetNames;
 use App\Tuning\Report\Hall\HallTakes;
 use App\Tuning\Report\Hall\ParamChecksSection;
 use App\Tuning\Report\Hall\ProbeSection;
@@ -32,11 +34,21 @@ use App\Tuning\Report\Sections;
  * again. A set of repeats draws its mean with a ±1 SD band, and every chart with an evaluated range
  * (HallCharts::range()) its zoom. Every caption says when its takes are single takes without repeats, every section
  * what the notebook's fans did during its takes, and the last section lists the fans per take.
+ *
+ * The sections stand in chapters (CHAPTERS): the results first, then the boxes, the take sets and the checks.
  */
 final class HallReport
 {
     public const TITLE = 'Hall sessions';
     public const PAGE = 'hall-sessions.html';
+
+    /** The chapters in page order: id, title, text, and the sections they hold; the rest goes to the checks */
+    private const CHAPTERS = [
+        ['chapter-results', 'Results', 'What the hall showed about the stack and its settings.', '/^(stack-parts|delays|param-checks)$/'],
+        ['chapter-boxes', 'Single boxes', 'Each box alone on spot S, with the mics on the floor spots F1 to F3.', '/^(skram|flexy|box-against-box|raw-against-show|tecnare-.+)$/'],
+        ['chapter-sets', 'Take sets', 'Several boxes together, every set repeated. "Show" is the state of the event filters before the hall wizard, "base" the same with the low-pass of OUT3 and OUT4 off.', '/^(set-.+|other)$/'],
+        ['chapter-checks', 'Checks', 'Whether the measuring chain, the mics and the notebook can be trusted.', '/^(bench|floors|resolution-check|probes|fans)$/'],
+    ];
 
     private HallTakes $takes;
 
@@ -63,7 +75,7 @@ final class HallReport
     }
 
     /**
-     * @return list<array{id: string, title: string, result: string|null, read: string, method: string, svg: string|null, note: string|null, list: list<string>, legend: list<array{color: string, label: string, kind: string}>, panels?: list<array{id?: string, title: string, svg: string, read?: string, legend?: list<array{color: string, label: string, kind: string}>, table?: array{head: list<string>, rows: list<list<string>>}}>, table?: array{head: list<string>, rows: list<list<string>>}, takes?: list<string>, about?: string}>
+     * @return list<array{id: string, title: string, result: string|null, read: string, method: string, svg: string|null, note: string|null, list: list<string>, legend: list<array{color: string, label: string, kind: string}>, panels?: list<array{id?: string, title: string, svg: string, read?: string, legend?: list<array{color: string, label: string, kind: string}>, table?: array{head: list<string>, rows: list<list<string>>}}>, table?: array{head: list<string>, rows: list<list<string>>}, takes?: list<string>, about?: string, chapter?: string}>
      */
     public function sections(): array
     {
@@ -78,8 +90,93 @@ final class HallReport
 
         $built = array_map(fn (HallSection $section): array => $this->mark($section, self::about($section->build($this->takes))), $sections);
         $fans = $this->fans();
+        if (null !== $fans) {
+            $built[] = self::about($fans);
+        }
 
-        return null === $fans ? $built : [...$built, self::about($fans)];
+        $pages = [];
+        foreach ($built as $section) {
+            $chapter = self::chapter($section['id']);
+            // a result says more on a closed section than what it is about
+            $about = 'chapter-results' === $chapter ? $section['result'] ?? $section['about'] ?? '' : $section['about'] ?? '';
+            $pages[$chapter][] = ['chapter' => $chapter, 'about' => $about] + $section;
+        }
+
+        return array_merge(...array_map(static fn (array $chapter): array => $pages[$chapter[0]] ?? [], self::CHAPTERS));
+    }
+
+    /**
+     * The chapter that holds a section.
+     */
+    private static function chapter(string $section): string
+    {
+        foreach (self::CHAPTERS as [$chapter, , , $sections]) {
+            if (1 === preg_match($sections, $section)) {
+                return $chapter;
+            }
+        }
+
+        return 'chapter-checks';
+    }
+
+    /**
+     * The chapters by id, as their heading, one sentence and, for the take sets, a table of the sets.
+     *
+     * @return array<string, array{title: string, text: string, table: array{head: list<string>, rows: list<array{id: string, cells: list<string>}>}|null}>
+     */
+    public function chapters(): array
+    {
+        $chapters = [];
+        foreach (self::CHAPTERS as [$id, $title, $text]) {
+            $chapters[$id] = ['title' => $title, 'text' => $text, 'table' => 'chapter-sets' === $id ? $this->setTable() : null];
+        }
+
+        return $chapters;
+    }
+
+    /**
+     * How to read the charts, once for the whole page.
+     *
+     * @return list<string>
+     */
+    public function reading(): array
+    {
+        return [
+            'Most sections have one panel per mic and one line per take, set or box. The upper chart is the level at the mic against the reference loopback, the lower chart the coherence γ², the share of what the mic hears that comes from the played signal.',
+            'A section with an evaluated range has a second chart that zooms into it, linked by dashed lines.',
+            'A line is bold where γ² reaches 0.5 and faded where the mic hears mostly room noise. With an evaluated range, it is faded outside that range too.',
+            'Repeats are drawn as their mean with a ±1 SD band of the third octaves. A thin band means that the takes repeat.',
+            ...(null === $this->takes->hires ? [] : [HallHires::READING]),
+        ];
+    }
+
+    /**
+     * One row per set of repeats on the page: its name in words, what it played, where the mics stood and the filters.
+     *
+     * @return array{head: list<string>, rows: list<array{id: string, cells: list<string>}>}
+     */
+    private function setTable(): array
+    {
+        $rows = [];
+        foreach ($this->sections() as $section) {
+            if (!str_starts_with($section['id'], 'set-')) {
+                continue;
+            }
+            foreach (array_unique(array_map(HallTakes::set(...), $section['takes'] ?? [])) as $set) {
+                $rows[] = ['id' => $section['id'], 'cells' => [
+                    HallSetNames::title($set),
+                    $this->played($set),
+                    match ($this->takes->place($this->takes->sets()[$set][0])) {
+                        'stands' => 'stands P1 to P3',
+                        'take 0' => 'side by side',
+                        default => 'floor spots F1 to F3',
+                    },
+                    HallSetNames::state($set) ?? '—',
+                ]];
+            }
+        }
+
+        return ['head' => ['Set', 'Played', 'Mics', 'Filter state'], 'rows' => $rows];
     }
 
     /**
@@ -123,9 +220,9 @@ final class HallReport
      * Gives a built section its one-line description for the folded page: its own, or the first sentence of its
      * reading.
      *
-     * @param array{id: string, title: string, result: string|null, read: string, method: string, svg: string|null, note: string|null, list: list<string>, legend: list<array{color: string, label: string, kind: string}>, panels?: list<array{id?: string, title: string, svg: string, read?: string, legend?: list<array{color: string, label: string, kind: string}>, table?: array{head: list<string>, rows: list<list<string>>}}>, table?: array{head: list<string>, rows: list<list<string>>}, takes?: list<string>, about?: string} $built
+     * @param array{id: string, title: string, result: string|null, read: string, method: string, svg: string|null, note: string|null, list: list<string>, legend: list<array{color: string, label: string, kind: string}>, panels?: list<array{id?: string, title: string, svg: string, read?: string, legend?: list<array{color: string, label: string, kind: string}>, table?: array{head: list<string>, rows: list<list<string>>}}>, table?: array{head: list<string>, rows: list<list<string>>}, takes?: list<string>, about?: string, chapter?: string} $built
      *
-     * @return array{id: string, title: string, result: string|null, read: string, method: string, svg: string|null, note: string|null, list: list<string>, legend: list<array{color: string, label: string, kind: string}>, panels?: list<array{id?: string, title: string, svg: string, read?: string, legend?: list<array{color: string, label: string, kind: string}>, table?: array{head: list<string>, rows: list<list<string>>}}>, table?: array{head: list<string>, rows: list<list<string>>}, takes?: list<string>, about?: string}
+     * @return array{id: string, title: string, result: string|null, read: string, method: string, svg: string|null, note: string|null, list: list<string>, legend: list<array{color: string, label: string, kind: string}>, panels?: list<array{id?: string, title: string, svg: string, read?: string, legend?: list<array{color: string, label: string, kind: string}>, table?: array{head: list<string>, rows: list<list<string>>}}>, table?: array{head: list<string>, rows: list<list<string>>}, takes?: list<string>, about?: string, chapter?: string}
      */
     public static function about(array $built): array
     {
@@ -139,9 +236,9 @@ final class HallReport
     /**
      * Adds the single-take mark to the caption and the fan note to a built section.
      *
-     * @param array{id: string, title: string, result: string|null, read: string, method: string, svg: string|null, note: string|null, list: list<string>, legend: list<array{color: string, label: string, kind: string}>, panels?: list<array{id?: string, title: string, svg: string, read?: string, legend?: list<array{color: string, label: string, kind: string}>, table?: array{head: list<string>, rows: list<list<string>>}}>, table?: array{head: list<string>, rows: list<list<string>>}, takes?: list<string>, about?: string} $built
+     * @param array{id: string, title: string, result: string|null, read: string, method: string, svg: string|null, note: string|null, list: list<string>, legend: list<array{color: string, label: string, kind: string}>, panels?: list<array{id?: string, title: string, svg: string, read?: string, legend?: list<array{color: string, label: string, kind: string}>, table?: array{head: list<string>, rows: list<list<string>>}}>, table?: array{head: list<string>, rows: list<list<string>>}, takes?: list<string>, about?: string, chapter?: string} $built
      *
-     * @return array{id: string, title: string, result: string|null, read: string, method: string, svg: string|null, note: string|null, list: list<string>, legend: list<array{color: string, label: string, kind: string}>, panels?: list<array{id?: string, title: string, svg: string, read?: string, legend?: list<array{color: string, label: string, kind: string}>, table?: array{head: list<string>, rows: list<list<string>>}}>, table?: array{head: list<string>, rows: list<list<string>>}, takes?: list<string>, about?: string}
+     * @return array{id: string, title: string, result: string|null, read: string, method: string, svg: string|null, note: string|null, list: list<string>, legend: list<array{color: string, label: string, kind: string}>, panels?: list<array{id?: string, title: string, svg: string, read?: string, legend?: list<array{color: string, label: string, kind: string}>, table?: array{head: list<string>, rows: list<list<string>>}}>, table?: array{head: list<string>, rows: list<list<string>>}, takes?: list<string>, about?: string, chapter?: string}
      */
     private function mark(HallSection $section, array $built): array
     {
@@ -212,7 +309,13 @@ final class HallReport
         $list = [];
         foreach ($names as $name) {
             $fans = $this->takes->fanText($name);
-            $list[] = \sprintf('%s: %s%s.', $name, $fans ?? 'no thermal context', \in_array($name, $loud, true) ? ', faster than any silence take' : '');
+            if (null !== $fans) {
+                $list[] = \sprintf('%s: %s%s.', $name, $fans, \in_array($name, $loud, true) ? ', faster than any silence take' : '');
+            }
+        }
+        $without = \count($names) - \count($list);
+        if ($without > 0) {
+            $list[] = \sprintf('%d %s no thermal context.', $without, 1 === $without ? 'take has' : 'takes have');
         }
         $result = null === $quiet
             ? 'No silence take with fan speeds to hold the takes against.'
@@ -290,11 +393,11 @@ final class HallReport
             $paired = \count($sets) > 1;
             $sections[] = new GroupSection(
                 'set-'.$show,
-                $paired ? $show.': base and show' : $show,
+                HallSetNames::heading($show, $paired ? ': base and show' : ''),
                 self::exactly($sets),
                 $paired
-                    ? \sprintf('Set %s with the event filters (show) beside %s-base, the same with the low-pass of 8x8 OUT3 and OUT4 off (base): %s.', $show, $show, implode('; ', array_unique(array_map($this->played(...), $sets))))
-                    : \sprintf('Set %s: %s.', $show, $this->played($show)),
+                    ? \sprintf('With the event filters (show) beside %s-base, the same with the low-pass of 8x8 OUT3 and OUT4 off (base): %s.', $show, implode('; ', array_unique(array_map($this->played(...), $sets))))
+                    : \sprintf('Played %s%s.', $this->played($show), null === HallSetNames::state($show) ? '' : '; filters: '.HallSetNames::state($show)),
             );
         }
 

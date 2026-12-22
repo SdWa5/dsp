@@ -890,8 +890,8 @@ one chart of its result in the hall, each linked to its full section. Its charts
 base and four panels of Hall sessions: the groups alone and the stack, the two sum-loss charts of Delays, and the
 stack before and after the wizard.
 
-[Hall sessions](hall-sessions.html) folds every section into a closed line with its number, title and one-line
-description; Open all opens them, and a link to a section or a chart in it opens that section.
+[Hall sessions](hall-sessions.html) has four chapters, with the results first, then the single boxes, the take sets
+and the checks. It folds every section into a closed line with its number, title and one-line description; Open all opens them, and a link to a section or a chart in it opens that section.
 [Groups alone and the stack](hall-sessions.html#stack-parts) draws, per mic of 2026-12-18, SKRAM, Flexy and the
 tops each alone and the stack together, and the stack before and after the wizard, each the mean of a measured
 set. For the original third-octave transfers, dots use the calibration file each take names.

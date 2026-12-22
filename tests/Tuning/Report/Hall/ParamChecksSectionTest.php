@@ -27,9 +27,9 @@ final class ParamChecksSectionTest extends TestCase
 
         self::assertSame(ParamChecksSection::ID, $built['id']);
         self::assertFalse($section->claims('stack-now-r1'));
-        self::assertSame('5 parameters at 3 mics: 14 measured curves and 58 computed per mic.', $built['result']);
+        self::assertSame('The show base keeps its value in all 5 parameters, checked at 3 mics with 14 measured curves and 58 computed per mic.', $built['result']);
         self::assertStringContainsString('Computed equals measured within 0.03–0.28 dB in the figures of every measured variant.', $built['read']);
-        self::assertStringContainsString('M2 (P3, 10 m on the axis)', $built['read']);
+        self::assertStringContainsString('P3 (M2), 10 m on the axis', $built['read']);
 
         $panels = $built['panels'] ?? [];
         self::assertSame(['param-tops-eq', 'param-flexy-hpf', 'param-crossover', 'param-sub-split', 'param-skram-tuning'], array_column($panels, 'id'));

@@ -19,6 +19,13 @@ final class HallTakes
     /** Mic inputs of the hall rig and their floor spots, see docs/hall-rig.html */
     public const MICS = [1 => 'F1', 2 => 'F2', 3 => 'F3'];
 
+    /** Where the mics stood, with the title of each input there: the floor spots, the stands, or side by side */
+    private const SPOTS = [
+        'floor' => [1 => 'F1 (M1)', 2 => 'F2 (M2)', 3 => 'F3 (M3)'],
+        'stands' => [1 => 'P1 (M1)', 2 => 'P3 (M2)', 3 => 'P2 (M3)'],
+        'take 0' => [1 => 'Take 0 (M1)', 2 => 'Take 0 (M2)', 3 => 'Take 0 (M3)'],
+    ];
+
     /** A band counts as coherent from this γ² on, the same mark measure uses for the phase */
     public const COHERENT = Transfer::PHASE_COHERENCE;
 
@@ -205,6 +212,34 @@ final class HallTakes
         $file = $this->takes[$name]['channels'][(string) $input]['calibration'] ?? null;
 
         return \is_string($file) && '' !== $file ? $file : null;
+    }
+
+    /**
+     * Where the mics stood in a take: "take 0" for the mic match, "stands" when the take names the calibration that
+     * the match gave M2, or is the noise floor of the stands, else "floor".
+     */
+    public function place(string $name): string
+    {
+        return match (true) {
+            'match' === self::set($name) => 'take 0',
+            null !== $this->calibration($name, 2), str_ends_with($name, '-stands') => 'stands',
+            default => 'floor',
+        };
+    }
+
+    /**
+     * The title of each mic input over these takes, its spot and mic such as "P3 (M2)", only the mic when they stood
+     * in different places.
+     *
+     * @param list<string> $names
+     *
+     * @return array<int, string>
+     */
+    public function spots(array $names): array
+    {
+        $places = array_values(array_unique(array_map($this->place(...), $names)));
+
+        return 1 === \count($places) ? self::SPOTS[$places[0]] : [1 => 'M1', 2 => 'M2', 3 => 'M3'];
     }
 
     /**

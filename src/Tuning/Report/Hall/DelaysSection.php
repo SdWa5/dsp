@@ -82,8 +82,8 @@ final class DelaysSection implements HallSection
         return [
             ...$section,
             'result' => \sprintf(
-                'Set: SKRAM (OUT3) +110 samples and Flexy (OUT4) inverted, candidate I; tops (OUT5/OUT6) +384 samples (8.0 ms). Sub pair loss 40–160 Hz %s: %s dB before, %s dB with I. Sub/top loss 100–350 Hz, 20 ms gate, mean of the mics: %s dB at tops 0 ms, %s dB at 8.0 ms.',
-                implode('/', $names),
+                'Set: SKRAM (OUT3) +110 samples and Flexy (OUT4) inverted, candidate I; tops (OUT5/OUT6) +384 samples (8.0 ms). Sub pair loss 40–160 Hz at %s: %s dB before, %s dB with I. Sub/top loss 100–350 Hz, 20 ms gate, mean of the mics: %s dB at tops 0 ms, %s dB at 8.0 ms.',
+                $d->spots(),
                 implode('/', array_map(static fn (array $l): string => self::fixed($mark($l, 'now')['loss_db'] ?? null), $pair)),
                 implode('/', array_map(static fn (array $l): string => self::fixed($mark($l, 'I')['loss_db'] ?? null), $pair)),
                 self::fixed($top['marks']['20 ms']['0.0'] ?? null),
@@ -143,7 +143,7 @@ final class DelaysSection implements HallSection
         );
 
         return [
-            'title' => \sprintf('%s (%s): sub arrivals, 40–160 Hz', $mic['name'], $mic['spot']),
+            'title' => HallDelays::title($mic).': sub arrivals, 40–160 Hz',
             'svg' => SessionCharts::stack($plot('before', 'before'), $plot('after', 'after')),
             'read' => 'Upper: before (SKRAM 192 samples, Flexy normal; each box measured alone, the pair measured as set). Lower: after (SKRAM 302 samples, Flexy inverted; SKRAM and Flexy computed from the before takes, +110 samples and × −1, the pair measured as set). Where the blue and orange swings line up, the boxes add; one scale per mic, largest swing = 1.',
             'legend' => [
@@ -215,12 +215,13 @@ final class DelaysSection implements HallSection
         return [
             'title' => 'Sub pair: levels per candidate, measured',
             'svg' => SessionCharts::stack(...$charts),
-            'read' => \sprintf('Each line is a take set of the pair in that state (subs-both-wiz, subs-cand-i, -n, -h), third octaves 31.5–160 Hz, calibrated; faded where γ² is below 0.5. At 40 Hz I is %s dB above now at %s.', implode('/', $gains), implode('/', $names)).(null === $hires ? '' : ' '.HallHires::READING),
+            'read' => \sprintf('Each line is a take set of the pair in that state (subs-both-wiz, subs-cand-i, -n, -h), third octaves 31.5–160 Hz, calibrated; faded where γ² is below 0.5. At 40 Hz I is %s dB above now at %s.', implode('/', $gains), $d->spots()),
             'legend' => [
                 Sections::key(SessionCharts::MARK, 'now (before)'),
                 Sections::key(self::PICK, 'I: Flexy inverted, SKRAM 302 samples (set)'),
                 Sections::key(self::N, 'N: SKRAM 86 samples'),
                 Sections::key(self::H, 'H: SKRAM high-pass 35.1 Hz, 120 samples'),
+                Sections::key(SessionCharts::MARK.SessionCharts::FADED, 'γ² below 0.5'),
             ],
         ];
     }
@@ -330,12 +331,13 @@ final class DelaysSection implements HallSection
         return [
             'title' => 'Stack: levels before and after the tops delay',
             'svg' => SessionCharts::stack(...$charts),
-            'read' => 'Third octaves 100–630 Hz, calibrated. Before: subs (state I) + tops at 0 ms, computed from the measured parts. After: the stack measured as set (stack-wiz-aligned). Full response and 20 ms gate (direct sound; 1 / 20 ms = 50 Hz, so below ca. 200 Hz the gated line is smoother than a third octave). Faded where the measured stack\'s γ² is below 0.5.'.(null === $hires ? '' : ' For the measured full response, '.lcfirst(HallHires::READING)),
+            'read' => 'Third octaves 100–630 Hz, calibrated. Before: subs (state I) + tops at 0 ms, computed from the measured parts. After: the stack measured as set (stack-wiz-aligned). Full response and 20 ms gate (direct sound; 1 / 20 ms = 50 Hz, so below ca. 200 Hz the gated line is smoother than a third octave). Faded where the measured stack\'s γ² is below 0.5.'.(null === $hires ? '' : ' Only the measured full response is smoothed from the WAV transfer; its dots are the third octaves.'),
             'legend' => [
                 Sections::key(self::BEFORE, 'before, full (computed)'),
                 Sections::key(self::BEFORE_GATED, 'before, 20 ms gate (computed)'),
                 Sections::key(self::AFTER, 'after, full (measured)'),
                 Sections::key(self::AFTER_GATED, 'after, 20 ms gate (measured)'),
+                Sections::key(SessionCharts::MARK.SessionCharts::FADED, 'γ² below 0.5'),
             ],
         ];
     }

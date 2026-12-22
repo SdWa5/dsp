@@ -36,7 +36,7 @@ final class WaySection implements HallSection
         $section = Sections::section(
             'tecnare-'.('' === $this->way ? 'full' : $this->way),
             'Tecnares compared: '.$label,
-            \sprintf('One panel per mic, one line per Tecnare: the %s against the reference loopback (upper chart), the zoom of the crossover region %s to %s, and its coherence (lower chart), same spot, same trim. Bold where γ² reaches 0.5; repeats have a ±1 SD band of the original third octaves.%s', $label, HallCharts::hz(HallCharts::TOP_CROSSOVER[0]), HallCharts::hz(HallCharts::TOP_CROSSOVER[1]), null === $takes->hires ? '' : ' '.HallHires::READING),
+            \sprintf('The %s of every Tecnare on the same spot at the same trim, with the zoom of the crossover region %s to %s.', $label, HallCharts::hz(HallCharts::TOP_CROSSOVER[0]), HallCharts::hz(HallCharts::TOP_CROSSOVER[1])),
             \sprintf('Takes tec-<n>%s of each box, or their repeats -r1 … -rN averaged per band, measure with --reference=6 as in the box sections. The result is each box minus the first box, averaged over the third-octave bands where both are coherent (γ² %.1f); the list names the band of the largest difference.', '' === $this->way ? '' : '-'.$this->way, HallTakes::COHERENT),
         );
         $boxes = $members = [];
@@ -72,7 +72,7 @@ final class WaySection implements HallSection
             }
         }
         $panels = [];
-        foreach (HallTakes::MICS as $input => $mic) {
+        foreach ($takes->spots(array_merge(...array_values($members))) as $input => $mic) {
             $panels[] = ['title' => $mic, 'svg' => HallCharts::transferPanel($series[$input], HallCharts::TOP_CROSSOVER)];
         }
         $result = 'Against '.$boxes[$first].', mean over the coherent bands: '.implode('; ', array_map(

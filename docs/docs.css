@@ -38,9 +38,10 @@ details.method>summary{cursor:pointer}
 /* Folded sections of the hall page and the steps of the overview */
 .band.fold{padding-block:16px;border-top:1px solid var(--line)}
 details.section>summary{cursor:pointer}
-details.section>summary h2{display:inline;margin:0}
+details.section>summary h2,details.section>summary h3{display:inline;margin:0}
 details.section>summary .about{display:block;color:var(--mute);font-size:14px;margin:4px 0 0}
 details.section[open]>summary{margin-bottom:16px}
+details.section[open]>summary .about{display:none}
 .fold-all{display:flex;gap:6px;margin:12px 0 0}.fold-all button{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:2px 10px;cursor:pointer}.fold-all button:hover{border-color:var(--acc)}
 .step .more{font-size:14px;margin:8px 0 0}
 code{font-size:14px}

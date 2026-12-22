@@ -32,7 +32,7 @@ final class DelaysSectionTest extends TestCase
 
         $panels = $built['panels'] ?? [];
         self::assertCount(8, $panels);
-        self::assertStringStartsWith('M1 (P1, 5 m on the stack axis): sub arrivals', $panels[0]['title']);
+        self::assertStringStartsWith('P1 (M1), 5 m on the stack axis: sub arrivals', $panels[0]['title']);
         foreach ($panels as $panel) {
             self::assertStringStartsWith('<svg', $panel['svg'], $panel['title']);
             self::assertGreaterThan(2, substr_count($panel['svg'], '<path'), $panel['title']);
@@ -46,7 +46,7 @@ final class DelaysSectionTest extends TestCase
         self::assertStringContainsString('>I</text>', $panels[3]['svg']);
         self::assertStringContainsString('>set 8.0 ms</text>', $panels[6]['svg']);
 
-        self::assertStringContainsString('3.57/1.90/2.94 dB before, 0.87/0.54/0.66 dB with I', (string) $built['result']);
+        self::assertStringContainsString('at P1/P3/P2 (M1/M2/M3): 3.57/1.90/2.94 dB before, 0.87/0.54/0.66 dB with I', (string) $built['result']);
         self::assertStringContainsString('1.68 dB at tops 0 ms, 0.48 dB at 8.0 ms', (string) $built['result']);
         self::assertStringContainsString('20 ms gate +8.15 ms, 30 ms gate +7.95 ms, full +1.05 ms', $panels[6]['read'] ?? '');
         self::assertStringContainsString('At 40 Hz I is 11.6/9.5/9.8 dB above now', $panels[4]['read'] ?? '');

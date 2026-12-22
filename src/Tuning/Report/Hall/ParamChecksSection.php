@@ -111,10 +111,10 @@ final class ParamChecksSection implements HallSection
             self::ID,
             'Parameter checks',
             \sprintf(
-                'Five parameters of the show base %s, each measured at its show value and at one or two variants, with the computed sweep behind them. %sThe repeats of each set agree within 0.27 dB (hall log 18.12., 65536-sample segments). Lines use variable fractional-octave smoothing: 1/24 octave through 100 Hz, 1/6 at 1 kHz and 1/3 at 10 kHz and above; no dots, as the sets have no third-octave fixture. Mics: %s.',
+                'Five parameters of the show base %s, each measured at its show value and at one or two variants, with the computed sweep behind them. %sThe repeats of each set agree within 0.27 dB (hall log 18.12., 65536-sample segments). The lines have no dots, because the sets have no third-octave fixture. Mics: %s.',
                 StackPartsSection::SHOW_BASE,
                 null === $gaps ? '' : \sprintf('Computed equals measured within %s–%s dB in the figures of every measured variant. ', self::number($gaps[0], 2), self::number($gaps[1], 2)),
-                implode('; ', array_map(static fn (array $m): string => '' === $m['spot'] ? $m['name'] : $m['name'].' '.$m['spot'], $mics)),
+                implode('; ', array_column($mics, 'title')),
             ),
             'tools/hall/param_checks.py writes param-checks-<date>.json beside the takes: per parameter and mic the measured sets and the computed sweep at 1/24 octave, calibrated with the match-r1 files, with the figures of the tables. A filter on one output is linear, so a variant is the measured part times the ratio of the new filter to the old one; the measured variants verify the computation. The sets of 18.12. evening, 3 × 20 s each against input 6. The script\'s docstring defines every figure.',
         );
@@ -152,7 +152,7 @@ final class ParamChecksSection implements HallSection
         return [
             ...$section,
             'about' => 'Tops cut, Flexy high-pass, sub/top split, SKRAM/Flexy overlap and SKRAM vents: measured variants beside the computed sweep.',
-            'result' => \sprintf('%d parameters at %d mics: %d measured curves and %d computed per mic.', \count($panels), \count($mics), $measured, $computed),
+            'result' => \sprintf('The show base keeps its value in all %d parameters, checked at %d mics with %d measured curves and %d computed per mic.', \count($panels), \count($mics), $measured, $computed),
             'panels' => $panels,
         ];
     }

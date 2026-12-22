@@ -58,11 +58,13 @@ final class SessionReportCommand extends Command
             'sections' => $sections,
             'setup' => $report->setup(),
             'dirs' => (array) $input->getArgument('dirs'),
-        ] + ($hall ? [
+        ] + ($report instanceof HallReport ? [
             'page' => HallReport::PAGE,
             'title' => HallReport::TITLE,
             'closing' => 'The rig, spot S and the mic spots F1 to F3 are under Hall rig; the take log in context.md of the session folder, its rows listed under each section.',
             'fold' => true,
+            'chapters' => $report->chapters(),
+            'reading' => $report->reading(),
         ] : []));
         $this->write($out, $html, $output);
         if (\is_string($base)) {

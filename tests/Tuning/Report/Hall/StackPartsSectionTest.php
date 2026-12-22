@@ -24,7 +24,7 @@ final class StackPartsSectionTest extends TestCase
 
         self::assertSame('stack-parts', $built['id']);
         self::assertFalse($section->claims('stack-wiz-aligned-r1'));
-        self::assertSame('Measured: skram-both-wiz (3), flexy-both-wiz (3), tops-eq-wiz (3), stack-wiz-aligned (3), stack-raw-again (3), 15 takes; no mic clips.', $built['result']);
+        self::assertSame('Measured at 3 mics: SKRAM alone, Flexy alone, tops alone, stack, and the stack before the wizard; 15 takes, no mic clips.', $built['result']);
         self::assertStringContainsString('at each mic on 18.12.', $built['read']);
         self::assertCount(15, $built['takes'] ?? []);
 
@@ -47,7 +47,7 @@ final class StackPartsSectionTest extends TestCase
         self::assertStringContainsString('Calibrated: M2 minus files/calibration/match-r1-in2.txt, M3 minus files/calibration/match-r1-in3.txt.', $groups);
         self::assertStringContainsString('stack-wiz-aligned was taken in the show base 2026-12-18-hall-tuned.', $groups);
         self::assertStringContainsString('skram-both-wiz: OUT3 delay 192 samples (show base 302); flexy-both-wiz: OUT4 polarity normal (show base inverted); tops-eq-wiz: OUT5/OUT6 delay 0 samples (show base 384).', $groups);
-        self::assertStringContainsString('M2 (P3, 10 m on the axis)', $groups);
+        self::assertStringContainsString('Mics: P1 (M1), 5 m on the stack axis; P3 (M2), 10 m on the axis;', $groups);
         self::assertStringContainsString('stack-raw-again Out1–Out6, stack-wiz-aligned Out3–Out6', $panels[1]['read'] ?? '');
     }
 

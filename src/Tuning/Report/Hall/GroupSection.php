@@ -35,7 +35,7 @@ final class GroupSection implements HallSection
         $section = Sections::section(
             $this->id,
             $this->title,
-            trim($this->about.' One panel per mic, one line per set: the level at the mic against the reference loopback (upper chart), the zoom of the evaluated range where the section has one, and the coherence γ² (lower chart). Repeats have a ±1 SD band of the original third octaves: a thin band means the takes repeat. Bold where γ² reaches 0.5, faded where the mic hears mostly room noise; bands fade outside the evaluated range.'.(null === $takes->hires ? '' : ' '.HallHires::READING)),
+            trim($this->about),
             \sprintf('measure with --reference=6: each mic input against input 6, which records the reference output (Out7) straight from the 8x8, so the 8x8 test tone and the trim drop out and the curve is the path from the 8x8 output to the mic, at the take\'s trim. Third-octave bands from the transfer function measure stores per input; γ² %.1f the mark. A set is <set>-r1 … -rN of take-ways.sh: per band the mean dB of its takes, band = mean ± s, s the sample standard deviation (n − 1), and the mean γ². Evaluated range: %s to %s for the subs (high-pass of OUT3 to past the 185 Hz low-pass), %s to %s for the tops (one octave around the DCX crossover at 2.5 kHz), %s to %s for the stack (one octave around the subs\' low-pass); zoom below the full chart, linked by dashed zoom lines.', HallTakes::COHERENT, ...self::ranges()),
         );
         $sets = $takes->sets($this->pattern);
@@ -43,6 +43,7 @@ final class GroupSection implements HallSection
             return [...$section, 'note' => 'No such takes in these directories.'];
         }
         $names = array_merge(...array_values($sets));
+        $spots = $takes->spots($names);
         $range = HallCharts::range((string) array_key_first($sets));
         $legend = $list = $peaks = [];
         $clipped = 0;
@@ -52,7 +53,7 @@ final class GroupSection implements HallSection
         foreach ($sets as $set => $members) {
             $color = HallCharts::color($i++);
             $legend[] = Sections::key($color, 1 === \count($members) ? $set : \sprintf('%s, mean of %d takes', $set, \count($members)));
-            foreach (HallTakes::MICS as $input => $mic) {
+            foreach (array_keys($spots) as $input) {
                 $bands = $takes->setTransfer($members, $input);
                 $band = HallCharts::sdBand($bands);
                 $banded = $banded || null !== $band;
@@ -63,7 +64,7 @@ final class GroupSection implements HallSection
             }
             foreach ($members as $name) {
                 $parts = [];
-                foreach (HallTakes::MICS as $input => $mic) {
+                foreach ($spots as $input => $mic) {
                     $transfer = $takes->transfer($name, $input);
                     $levels = $takes->levels($name, $input);
                     $peaks[] = $levels['peak'] ?? null;
@@ -81,7 +82,7 @@ final class GroupSection implements HallSection
             }
         }
         $panels = [];
-        foreach (HallTakes::MICS as $input => $mic) {
+        foreach ($spots as $input => $mic) {
             $panels[] = ['title' => $mic, 'svg' => HallCharts::transferPanel($series[$input], $range)];
         }
         $peaks = array_values(array_filter($peaks, static fn (?float $p): bool => null !== $p));

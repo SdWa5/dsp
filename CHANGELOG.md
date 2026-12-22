@@ -7,6 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.83.0] - 2026-12-22
+
+### Added
+
+- Hall sessions: a table of every take set with what it played, where the mics stood and which filters were active, and
+  the sets named in words beside their file names.
+- Hall sessions: "How to read the charts" once at the top instead of in every caption, and a legend key for faint lines
+  in every chart that has them.
+
+### Changed
+
+- Hall sessions stand in four chapters: Results, Single boxes, Take sets and Checks. The closed line of a result shows
+  the result itself, and an open section no longer repeats its closed line.
+- Hall sessions name the mics by their spot, such as "P3 (M2)" on the stands and "F2 (M2)" on the floor.
+- Hall sessions: "Notebook fans" lists only takes with fan speeds and counts the others.
+
 ## [1.82.1] - 2026-12-22
 
 ### Changed
