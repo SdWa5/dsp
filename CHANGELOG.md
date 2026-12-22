@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Krampustek sessions: a group delay chart of the applied filters replaces their phase with the delays kept over the
+  full range; that phase stays from 20 to 500 Hz.
+
 ## [1.80.0] - 2026-12-22
 
 ### Added

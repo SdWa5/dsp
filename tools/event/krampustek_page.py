@@ -209,8 +209,9 @@ def spread_text(values):
     return f'{minus(min(values.values()))} to {minus(max(values.values()))} dB by spot, {minus(mean)} dB in the mean'
 
 
-def minus(value):
-    return f'{value:+.1f}'.replace('-', '\u2212')
+def minus(value, unit=''):
+    """One decimal with a real minus sign, and a plus sign except on milliseconds, which are no difference here."""
+    return f'{value:{"" if unit == "ms" else "+"}.1f}'.replace('-', '\u2212')
 
 
 def chart(series, low_hz, high_hz, y_low, y_high, y_step, reference=None, label='', unit='dB', clip=False,
@@ -245,7 +246,7 @@ def chart(series, low_hz, high_hz, y_low, y_high, y_step, reference=None, label=
     for value in range(y_low, y_high + 1, y_step):
         parts.append(f'<line x1="{left}" x2="{left + plot_w}" y1="{y(value):.1f}" y2="{y(value):.1f}" '
                      f'style="stroke:var(--line)" stroke-width="1"/>')
-        text = '0' if value == 0 else minus(value).replace('.0', '')
+        text = '0' if value == 0 else minus(value, unit).replace('.0', '')
         parts.append(f'<text x="{left - 8}" y="{y(value) + 4:.1f}" text-anchor="end" style="fill:var(--mute)">'
                      f'{text}</text>')
     for hz, text in TICKS:
@@ -313,7 +314,7 @@ def chart(series, low_hz, high_hz, y_low, y_high, y_step, reference=None, label=
             note = f' ({reason})' if len(point) > 2 and point[2] else ''
             if band is not None and inside(value):
                 parts.append(f'<circle cx="{x(hz):.1f}" cy="{y(value):.1f}" r="7" style="fill:transparent">'
-                             f'<title>{html.escape(name)} · {html.escape(band)}: {minus(value)} {unit}{note}</title>'
+                             f'<title>{html.escape(name)} · {html.escape(band)}: {minus(value, unit)} {unit}{note}</title>'
                              f'</circle>')
         visible = [(hz, point[1]) for hz, point in points if inside(point[1])]
         if not visible:
@@ -386,12 +387,12 @@ def legend(series, reference=None, names=None):
     return '<ul class="legend">' + ''.join(items) + '</ul>'
 
 
-def table_cell(point):
+def table_cell(point, unit):
     """A value with one decimal, in brackets when weak (low consistency or rolling off); — when the series has no
     such band."""
     if point is None:
         return '—'
-    text = minus(point[1])
+    text = minus(point[1], unit)
 
     return f'({text})' if len(point) > 2 and point[2] else text
 
@@ -404,9 +405,9 @@ def table(series, low_hz, high_hz, unit='dB'):
     rows = []
     for hz in bands:
         label = next(entry[2][hz][0] for entry in series if hz in entry[2])
-        cells = ''.join(f'<td>{table_cell(entry[2].get(hz))}</td>' for entry in series)
+        cells = ''.join(f'<td>{table_cell(entry[2].get(hz), unit)}</td>' for entry in series)
         rows.append(f'<tr><td>{html.escape(label)}</td>{cells}</tr>')
-    summary = 'Values in dB' if unit == 'dB' else 'Values in degrees'
+    summary = 'Values in ' + {'°': 'degrees'}.get(unit, unit)
 
     return (f'<details><summary>{summary}</summary><table><thead><tr><th>Band</th>{head}</tr></thead>'
             f'<tbody>{"".join(rows)}</tbody></table></details>')
@@ -535,9 +536,9 @@ def passband_centre(hz, db, within=1.0):
 
 def response_series(data, field, floor=None):
     """Chart series per group from a model export: field 'db' (magnitude with gains), 'degrees' (phase without the
-    path's delay) or 'delayed' (phase with it, see delayed_points). Points outside the path's played span
-    (played_span) are weak ('rolling off') and draw faint; floor drops the points outside its span within that
-    many dB of the maximum."""
+    path's delay), 'delayed' (phase with it, see delayed_points) or 'group_delay' (in ms, see group_delay_ms).
+    Points outside the path's played span (played_span) are weak ('rolling off') and draw faint; floor drops the
+    points outside its span within that many dB of the maximum."""
     skram, flexy, lows, highs = applied_groups(data)
     entries = [
         ('skram', 'SKRAM, 8x8 Out3', skram),
@@ -551,12 +552,14 @@ def response_series(data, field, floor=None):
                           path['degrees']))
         if field == 'delayed':
             points = delayed_points(points, path['delay_ms'])
+        elif field == 'group_delay':
+            points = [(*point[:3], ms) for point, ms in zip(points, group_delay_ms(data['hz'], path))]
         low, high = played_span(data, [path])
         floor_low, floor_high = (0, math.inf) if floor is None else played_span(data, [path], floor)
         values = {}
-        for step, hz, db, degrees in points:
+        for step, hz, db, value in points:
             if floor_low <= hz <= floor_high:
-                values[hz] = (None if step is None else band_name(step), db if field == 'db' else degrees,
+                values[hz] = (None if step is None else band_name(step), db if field == 'db' else value,
                               False if low <= hz <= high else 'rolling off')
         series.append((key, name, values, passband_centre(data['hz'], path['db'])))
 
@@ -629,6 +632,14 @@ def delayed_points(points, delay_ms):
 
     return [(step, hz, db, (degrees - 360 * hz * delay_ms / 1000 + 180) % 360 - 180)
             for step, hz, db, degrees in dense]
+
+
+def group_delay_ms(hz, path):
+    """Group delay of a path in ms per grid point: its delay setting plus what its filters hold back there, the slope
+    of their unwrapped phase over frequency."""
+    unwrapped = np.unwrap(np.radians(path['degrees']))
+
+    return path['delay_ms'] - np.gradient(unwrapped, np.array(hz)) / (2 * math.pi) * 1000
 
 
 def filter_rows(data):
@@ -777,8 +788,9 @@ def main():
     trim1 = applied('trim1')
     response = response_series(now, 'db')
     phase = response_series(now, 'degrees', floor=ROLL_OFF_DB)
-    phase_delayed = response_series(now, 'delayed', floor=ROLL_OFF_DB)
-    phase_zoom = [entry for entry in phase_delayed if any(20 <= hz <= 500 for hz in entry[2])]
+    group_delay = response_series(now, 'group_delay', floor=ROLL_OFF_DB)
+    phase_delayed = [entry for entry in response_series(now, 'delayed', floor=ROLL_OFF_DB)
+                     if any(20 <= hz <= 500 for hz in entry[2])]
     skram_path, flexy_path, low_paths, high_paths = applied_groups(now)
     top_paths = [low_paths[0], high_paths[0]]
     group_paths = {'skram': [skram_path], 'flexy': [flexy_path], 'subs': [skram_path, flexy_path],
@@ -796,16 +808,17 @@ def main():
                      f"lines show the filters alone, drawn down to {ROLL_OFF_DB} dB below each group's maximum and "
                      f"faint where it rolls off. The two ways of "
                      f"the tops overlap around 2510 Hz, since Linkwitz-Riley ways stay in phase. The next two charts "
-                     f"keep the delays.").replace(' -', ' \u2212').replace('(-', '(\u2212')
+                     f"add the delays, as group delay and as phase.").replace(' -', ' \u2212').replace('(-', '(\u2212')
     tops_delay = low_paths[0]['delay_ms']
-    phase_delayed_caption = (f'The same with the delays kept. The {tops_delay:.0f} ms of the tops turn their phase '
-                             f'once every {1000 / tops_delay:.0f} Hz, so toward the top octaves their lines merge '
-                             f'into a band; the zoom below shows where the groups overlap. Electrical only: the '
-                             f'boxes\' own delays from horn path and driver position, which these settings make up '
-                             f'for, are not in it, so where the lines part is not what the room hears. How the '
-                             f'groups meet in the room is measured under Sub groups and Tops.')
-    phase_zoom_caption = ('Zoom of the chart above to 20–500 Hz, where the groups overlap; above that only the tops '
-                          'play, both ways on the same delay.')
+    group_delay_caption = (f'Group delay: the delay setting of each group plus what its filters hold back at each '
+                           f'frequency. The tops lie at their {tops_delay:.0f} ms above 500 Hz and higher toward their '
+                           f'high-pass, the subs rise toward theirs. Where two groups overlap, equal values mean that '
+                           f'they leave the processing together. Electrical only: the boxes\' own delays from horn path '
+                           f'and driver position, which these settings make up for, are not in it, so a gap between '
+                           f'the lines is not what the room hears. How the groups meet in the room is measured under '
+                           f'Sub groups and Tops. Faint where a group rolls off.')
+    phase_delayed_caption = ('Phase with the delays kept, 20–500 Hz, where the groups overlap; above that only the tops '
+                             'play, both ways on the same delay.')
 
     # Measured phase of SKRAM against Flexy; the 161 Hz cut since sits on both, so the angle still holds
     sub_steps = list(range(-30, -14))
@@ -950,8 +963,8 @@ and their high way from {plays['high'][0]:.0f} Hz. The charts on this page draw 
 beyond that, and the phase between two groups only where both lie within {ROLL_OFF_DB} dB of their maxima.</p>
 {figure(response, 20, 20000, -30, 6, 6, response_caption, None, 'dB', GROUP_LEGEND, clip=True)}
 {figure(phase, 20, 20000, -180, 180, 90, phase_caption, None, '°', GROUP_LEGEND, wrap=True)}
-{figure(phase_delayed, 20, 20000, -180, 180, 90, phase_delayed_caption, None, '°', GROUP_LEGEND, wrap=True)}
-{figure(phase_zoom, 20, 500, -180, 180, 90, phase_zoom_caption, None, '°', GROUP_LEGEND, wrap=True)}
+{figure(group_delay, 20, 20000, 0, 35, 5, group_delay_caption, None, 'ms', GROUP_LEGEND)}
+{figure(phase_delayed, 20, 500, -180, 180, 90, phase_delayed_caption, None, '°', GROUP_LEGEND, wrap=True)}
 <table><thead><tr><th>Group</th><th>Stage</th><th>High-pass</th><th>Low-pass</th><th>EQ</th><th>Gain</th><th>Delay</th><th>Polarity</th></tr></thead><tbody>
 {filter_rows(now)}
 </tbody></table>
