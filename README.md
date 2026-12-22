@@ -394,6 +394,19 @@ The first measurements of the chain and of the 8x8 itself, with their commands a
 [docs/measurements.md](docs/measurements.md). The Overview tab ([docs/overview.html](docs/overview.html)) is the
 start page: the current state, which page answers which question, and the event wizard with the one hall chart per
 step; the full charts are under Hall sessions and Settings.
+The Settings tab ([docs/stack.html](docs/stack.html)) comes from two saved states. On the board, save the state of a
+venue, copy both files to the report checkout and draw them; a `<dump>.review.json` beside the dump adds the table
+Parameter certainty ([files/presets/README.md](files/presets/README.md)):
+
+```bash
+bin/console sdwa5-dsp:dump venue.bin                                # the 8x8, on the board
+bin/console sdwa5-dsp:dcx state --save=venue.dcx.json               # the DCX2496, on the board
+bin/console sdwa5-dsp:stack-report venue.bin venue.dcx.json         # in the report checkout
+```
+
+The Home rig tab ([docs/home-rig.html](docs/home-rig.html)) is drawn by hand from
+`tests/fixtures/home-bose/geometry.json`. A reading that changes, such as a moved box, goes into that file first. The
+derived values come from `sdwa5-dsp:rig-geometry`, which takes precedence when it and the drawing disagree.
 How much of the owner's DJ library reaches down to 20 Hz, per track and in classes, is in
 [docs/library/low-end-2026-12-18.md](docs/library/low-end-2026-12-18.md); its loudness, clipping and lossy
 sources are in [docs/library/quality-2026-12-18.md](docs/library/quality-2026-12-18.md).

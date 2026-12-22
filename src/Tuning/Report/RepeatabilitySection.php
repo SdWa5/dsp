@@ -20,7 +20,7 @@ final class RepeatabilitySection implements ReportSection
         $names = $takes->named('/^a2-full-\d+$/');
         $section = Sections::section(
             'repeatability',
-            'A2 repeatability',
+            'Repeatability (A2)',
             'The line is the mean of the takes, the band their scatter (±1 SD band): a thin band means the takes repeat. Faded parts lie outside 1 to 8 kHz and are no evidence.',
             '1/12-octave smoothed |H| of both ways over the five full takes; band = mean ± s, s the sample standard deviation (n − 1). The headset mic is deaf below ca. 200 Hz. Zoom chart below: the evaluated range, linked by dashed zoom lines. Pass: in every third-octave band from 1 to 8 kHz the min–max range of the takes is at most 0.5 dB, and the delay of Out2 − Out1 at most 0.5 samples.',
         );

@@ -24,7 +24,7 @@ final class SessionReportCommandTest extends KernelTestCase
         }
 
         self::assertSame(Command::SUCCESS, $status);
-        foreach (['A2 repeatability', 'A3 planted cut', 'Arrivals', 'Fake 2-way', 'Align per take', 'Verify per case', 'Mic channels'] as $title) {
+        foreach (['Repeatability (A2)', 'Planted cut (A3)', 'Arrivals', 'Fake 2-way', 'Align per take', 'Verify per case', 'Mic channels'] as $title) {
             self::assertStringContainsString($title, $html);
         }
         self::assertStringContainsString('Every take played periodic pink noise', $html);
@@ -48,8 +48,18 @@ final class SessionReportCommandTest extends KernelTestCase
         self::assertStringContainsString(': pass,', $results['cut']);
         self::assertStringContainsString('(worst at 1.6 kHz)', $results['cut']);
         self::assertStringContainsString('headset 0.996 to 0.999', $results['mic-channels']);
-        // The page top and every section fold their method.
-        self::assertSame(14, substr_count($html, '<details class="method">'));
+        // The page top and every section fold their method; the sections without takes in this directory are left out.
+        self::assertSame(substr_count($html, '<section class="band" id="') + 1, substr_count($html, '<details class="method">'));
+        foreach (['speaker-comparison', 'notebook-speakers', 'crossover'] as $id) {
+            self::assertStringNotContainsString("id=\"$id\"", $html);
+        }
+        // the results come first and keep the failed case
+        preg_match_all('/<section class="band chapter" id="([^"]*)"/', $html, $chapters);
+        self::assertSame(['chapter-results', 'chapter-rig', 'chapter-alignment', 'chapter-context'], $chapters[1]);
+        $table = explode('</section>', explode('id="chapter-results"', $html)[1])[0];
+        self::assertStringContainsString('<a href="#repeatability">Repeatability (A2)</a>', $table);
+        self::assertStringContainsString('samples from the tape-measure prediction', $table);
+        self::assertStringContainsString('of its group&#039;s mean (95 %)', $table);
 
         $twoWay = explode('<section', explode('id="two-way"', $html)[1])[0];
         self::assertSame(1, substr_count($twoWay, '<svg'));

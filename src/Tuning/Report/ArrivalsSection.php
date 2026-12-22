@@ -20,7 +20,7 @@ use Maantje\Charts\YAxis;
 final class ArrivalsSection implements ReportSection
 {
     /**
-     * @return array{id: string, title: string, result: string|null, read: string, method: string, svg: string|null, note: string|null, list: list<string>, legend: list<array{color: string, label: string, kind: string}>}
+     * @return array{id: string, title: string, result: string|null, read: string, method: string, svg: string|null, note: string|null, list: list<string>, legend: list<array{color: string, label: string, kind: string}>, verdict?: string}
      */
     public function build(SessionTakes $takes): array
     {
@@ -55,7 +55,7 @@ final class ArrivalsSection implements ReportSection
         if ([] === $rows) {
             return [...$section, 'note' => 'No take with an onset on both ways.'];
         }
-        $svg = $stats = [];
+        $svg = $stats = $means = [];
         foreach (['first sound' => SessionCharts::OUT1, 'loudest' => SessionCharts::OUT2] as $measure => $color) {
             $byGroup = array_filter(array_map(static fn (array $g): array => $g[$measure] ?? [], $groups));
             $svg[] = self::stripChart($measure, $byGroup, $color);
@@ -67,6 +67,7 @@ final class ArrivalsSection implements ReportSection
                     continue;
                 }
                 [$mean, $sigma] = Statistics::meanAndSigma($byMeasure[$measure]);
+                $means[$measure][] = $mean;
                 $count = \count($byMeasure[$measure]);
                 $parts[] = \sprintf('%s %s ± %.1f%s (%d %s)', $group, Sections::signed($mean), $sigma, [] === $parts ? ' samples' : '', $count, 1 === $count ? 'take' : 'takes');
             }
@@ -81,6 +82,12 @@ final class ArrivalsSection implements ReportSection
         return [
             ...$section,
             'result' => implode(' ', $stats),
+            'verdict' => isset($means['first sound']) ? \sprintf(
+                'The first sound arrives %s to %s samples from the tape-measure prediction, as the mean of each of %d take groups.',
+                Sections::signed(min($means['first sound'])),
+                Sections::signed(max($means['first sound'])),
+                \count($means['first sound']),
+            ) : implode(' ', $stats),
             'svg' => implode('', $svg),
             'list' => $rows,
             'legend' => [

@@ -11,7 +11,7 @@ namespace App\Tuning\Report;
 interface ReportSection
 {
     /**
-     * @return array{id: string, title: string, result: string|null, read: string, method: string, svg: string|null, note: string|null, list: list<string>, legend: list<array{color: string, label: string, kind: string}>, panels?: list<array{title: string, svg: string}>}
+     * @return array{id: string, title: string, result: string|null, read: string, method: string, svg: string|null, note: string|null, list: list<string>, legend: list<array{color: string, label: string, kind: string}>, panels?: list<array{title: string, svg: string}>, verdict?: string}
      */
     public function build(SessionTakes $takes): array;
 }

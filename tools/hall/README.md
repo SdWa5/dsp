@@ -29,6 +29,8 @@ docstring holds its full usage, options and environment.
 | `sub_top_robust.py <take dir> <delay ms>...` | Sub/top sum loss at chosen tops delays per mic, gated and full |
 | `stack_verify.py <take dir>` | The measured `stack-wiz-aligned` against subs + tops delayed 8.0 ms from the parts |
 | `delays.py <take dir> [out.json]` | The JSON of the Delays section of the hall page, default `tests/fixtures/hall-2026-12-16/delays-2026-12-18.json` |
+| `param_checks.py <take dir> <check> --json=<out.json>` | The JSON of the Parameter checks of the hall page; its docstring defines every figure |
+| `test-param-checks.py` | Synthetic self-check of the parameter check maths |
 | `hires.py <take dir> <fixture dir>` | 1/24-octave transfers and a third-octave comparison of hall WAVs with stored mic levels |
 | `test-hires.py` | Synthetic WAV self-check for the hi-res generator, including repeat averaging and comparison findings |
 | `plot_sets.py <out.png> --title … --row '<row>\|<M1>\|<M2>\|<M3>' '<label>=<set>[~<set>][@dashed][@gate<ms>]' …` | PNG of sets against each other, one panel per mic and row, calibrated and with the Resolution check's variable smoothing; `a~b` draws set a minus set b, `@gate<ms>` only the direct sound up to <ms> after the peak |
@@ -89,6 +91,22 @@ It averages the original mic levels in dB across repeats. Only bands inside ever
 with measured minimum coherence of at least 0.5 enter the offset fit and residual calculation. The fixture records
 the maximum residual and its band, the RMS residual, and whether the maximum exceeds 1.5 dB. A mic with no
 eligible bands has no residual or offset. The fixture also records skipped takes and their reasons.
+
+[Hall sessions](../../docs/hall-sessions.html) draws what these scripts write, through the `session-report` line of the
+[README](../../README.md); run it after new takes or a new JSON:
+
+- Groups alone and the stack: the lines come from the WAV transfers with the M2/M3 match corrections, the dots are the
+  original third-octave transfers with the calibration file each take names. `measure --cal` corrects the mic-level
+  bands.
+- Delays, from `delays.py`: impulse responses of SKRAM and Flexy from 40 to 160 Hz, the sum loss over the SKRAM delay
+  with the candidates I, N and H, the envelopes of subs and tops at the crossover, and the sub/top sum loss over the
+  tops delay for a 20 ms gate, a 30 ms gate and the full response.
+- Parameter checks, from `param_checks.py`: the tops cut, the Flexy high-pass, the sub/top split, SKRAM and Flexy
+  overlapping against separated, and the SKRAM vents, each at its show value and one or two variants. The show value
+  takes the first categorical colour, the variants the next ones, the computed sweep is thin and grey.
+- Resolution check, from `hires.py`: the lines use variable smoothing, 1/24 octave up to 100 Hz, 1/6 at 1 kHz and 1/3
+  from 10 kHz, with widths interpolated in log frequency. Box against box uses the same WAV transfer, which needs no
+  lag estimate from the original measurement.
 
 A box, then the stack, with the mic calibration files once `sdwa5-dsp:mic-match` has written them on the board (log
 in `/tmp/<name>.log` on the board):

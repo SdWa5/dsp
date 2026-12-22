@@ -12,6 +12,10 @@ docstring holds its full usage and options.
 | `krampustek_page.py [<out.html>]` | Writes `docs/krampustek-sessions.html` from the takes of 2026-12-19 and the hall takes of 2026-12-16/18, without section and figure numbers: `tools/render-docs.sh` runs it and adds them |
 | `test-krampustek-page.py` | Self-check of the chart helpers of `krampustek_page.py` on synthetic filter paths: the range a group plays between its crossover corners, its text, the legend's reasons for faint lines, the order of the sections and the wide tables on a phone |
 
+[Krampustek sessions](../../docs/krampustek-sessions.html) compares the takes with the hall's `stack-final` by spot,
+measures the phase of every speaker group and holds the settings the session ended with. Its band levels come from
+`band_levels.py`, everything else from `krampustek_page.py`.
+
 `band_levels.py` and its self-check need only the Python standard library; `krampustek_page.py` and its self-check
 need NumPy and SciPy like the hall scripts. CI runs the first self-check, the second waits for a CI job with NumPy
 and SciPy ([TODO](../../TODO.md)):

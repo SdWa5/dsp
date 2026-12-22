@@ -7,6 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.83.2] - 2026-12-22
+
+### Added
+
+- Home sessions start with a table of every test and its result, including the case that failed.
+
+### Changed
+
+- Home sessions stand in chapters: Results, Rig checks, Alignment, Speakers and mics compared, and Take context. A
+  section without takes is left out.
+- Measurements starts with what the results mean for presets, then follows seven chapters from the bench to the home
+  sessions, with the setup at the end.
+- The notes on how the pages are generated moved from Measurements to the README files, and the mic zone to Home rig.
+
 ## [1.83.1] - 2026-12-22
 
 ### Added
