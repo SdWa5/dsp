@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Tabs "Event rig" (was "Event mics") and "Event sessions", like the home and hall tabs.
+- `docs/wiring.html`: the routing drawing shows the centre path, DCX Out5 and Out6 from the input sum through
+  the GISEN M60D to Tecnare 3, muted.
+
 ## [1.79.0] - 2026-12-22
 
 ### Added

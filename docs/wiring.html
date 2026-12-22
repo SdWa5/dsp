@@ -23,7 +23,7 @@ svg text.g{fill:var(--mute)}
 </style>
 </head>
 <body>
-<nav class="tabs"><a href="overview.html">Overview</a><a href="home-rig.html">Home rig</a><a href="hall-rig.html">Hall rig</a><a href="event-mics.html">Event mics</a><a href="routing.html">Routing</a><a href="wiring.html" aria-current="page">Wiring</a><a href="home-sessions.html">Home sessions</a><a href="hall-sessions.html">Hall sessions</a><a href="krampustek-session.html">Event session</a><a href="stack.html">Stack</a><a href="measurements.html">Measurements</a></nav>
+<nav class="tabs"><a href="overview.html">Overview</a><a href="home-rig.html">Home rig</a><a href="hall-rig.html">Hall rig</a><a href="event-mics.html">Event rig</a><a href="routing.html">Routing</a><a href="wiring.html" aria-current="page">Wiring</a><a href="home-sessions.html">Home sessions</a><a href="hall-sessions.html">Hall sessions</a><a href="krampustek-session.html">Event sessions</a><a href="stack.html">Stack</a><a href="measurements.html">Measurements</a></nav>
 
 <section class="band top"><div class="wrap md">
   <h1>Wiring</h1>
@@ -253,7 +253,7 @@ svg text.g{fill:var(--mute)}
 <section class="band" id="routing-drawing"><div class="wrap">
   <h2>Routing and wiring</h2>
   <figure id="routing-view">
-    <svg viewBox="0 -40 900 1190" role="img" aria-label="Routing and wiring drawing: inside the 8x8, IN1 feeds OUT3, OUT4, OUT5 and OUT7, IN2 feeds OUT3, OUT4, OUT6 and OUT7, IN3 feeds OUT1 and IN4 feeds OUT2; mixer L and R into IN3 and IN4; OUT1 and OUT2 looped back into IN1 and IN2; OUT3 to MM14K #4 for the two SKRAM, OUT4 to MM14K #1 to #3 for twelve Flexy; OUT5 and OUT6 to DCX2496 inputs A and B; OUT7 and OUT8 to UMC1820 IN6 and IN5; inside the DCX, A feeds Out1 and Out2, B feeds Out3 and Out4; Out1 to Out4 into TIP10000q inputs A to D; Speakon A+B to Top L, C+D to Top R">
+    <svg viewBox="0 -40 900 1490" role="img" aria-label="Routing and wiring drawing: inside the 8x8, IN1 feeds OUT3, OUT4, OUT5 and OUT7, IN2 feeds OUT3, OUT4, OUT6 and OUT7, IN3 feeds OUT1 and IN4 feeds OUT2; mixer L and R into IN3 and IN4; OUT1 and OUT2 looped back into IN1 and IN2; OUT3 to MM14K #4 for the two SKRAM, OUT4 to MM14K #1 to #3 for twelve Flexy; OUT5 and OUT6 to DCX2496 inputs A and B; OUT7 and OUT8 to UMC1820 IN6 and IN5; inside the DCX, A feeds Out1 and Out2, B feeds Out3 and Out4; Out1 to Out4 into TIP10000q inputs A to D; Speakon A+B to Top L, C+D to Top R; DCX Out5 and Out6 take the sum of A and B, −6 dB each, into GISEN M60D inputs 1 and 2, whose Speakon drives Tecnare 3 in the centre, muted">
       <defs><marker id="r-a" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L6 3L0 6z" fill="currentColor"/></marker></defs>
       <!-- cables between devices -->
       <g fill="none" stroke="currentColor" stroke-width="1.6">
@@ -273,6 +273,9 @@ svg text.g{fill:var(--mute)}
         <path d="M610 910H655" marker-end="url(#r-a)"/>
         <path d="M710 1000V1035" marker-end="url(#r-a)"/>
         <path d="M810 1000V1035" marker-end="url(#r-a)"/>
+        <path d="M610 970H632V1200H655" marker-end="url(#r-a)"/>
+        <path d="M610 1030H622V1250H655" marker-end="url(#r-a)"/>
+        <path d="M765 1280V1315" marker-end="url(#r-a)"/>
       </g>
       <text class="t-note g" x="395" y="-2" text-anchor="middle">bus loop: OUT1 → IN1, OUT2 → IN2</text>
       <!-- mixer -->
@@ -326,12 +329,12 @@ svg text.g{fill:var(--mute)}
       <text class="t-note g" x="656" y="506">UMC IN6, reference</text>
       <text class="t-note g" x="656" y="566">UMC IN5, bench</text>
       <!-- DCX2496: inputs left, outputs right of the dotted line, its routing between -->
-      <rect x="170" y="660" width="440" height="340" rx="6" fill="var(--bg)" stroke="currentColor" stroke-width="1.4"/>
+      <rect x="170" y="660" width="440" height="410" rx="6" fill="var(--bg)" stroke="currentColor" stroke-width="1.4"/>
       <text class="t-name" x="390" y="700" text-anchor="middle">DCX2496</text>
-      <path d="M315 712V986" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 5"/>
+      <path d="M315 712V1056" fill="none" stroke="currentColor" stroke-width="1.2" stroke-dasharray="2 5"/>
       <g fill="none" stroke="currentColor" stroke-width="1.4">
-        <path d="M215 730L415 730M215 730L415 790"/>
-        <path d="M215 790L415 850M215 790L415 910" stroke-dasharray="7 4"/>
+        <path d="M215 730L415 730M215 730L415 790M215 730L415 970M215 730L415 1030"/>
+        <path d="M215 790L415 850M215 790L415 910M215 790L415 970M215 790L415 1030" stroke-dasharray="7 4"/>
       </g>
       <text class="t-dim" x="184" y="737">A</text>
       <text class="t-dim" x="184" y="797">B</text>
@@ -340,7 +343,10 @@ svg text.g{fill:var(--mute)}
       <text class="t-dim" x="596" y="797" text-anchor="end">Out2 Left Hi</text>
       <text class="t-dim" x="596" y="857" text-anchor="end">Out3 Right Low</text>
       <text class="t-dim" x="596" y="917" text-anchor="end">Out4 Right Hi</text>
-      <text class="t-note g" x="596" y="976" text-anchor="end">Out5, Out6 muted</text>
+      <text class="t-dim g" x="596" y="977" text-anchor="end">Out5 Centre Low</text>
+      <text class="t-dim g" x="596" y="1037" text-anchor="end">Out6 Centre Hi</text>
+      <text class="t-note g" x="184" y="1016">sum A+B,</text>
+      <text class="t-note g" x="184" y="1038">−6 dB each</text>
       <circle cx="170" cy="730" r="5" fill="var(--bg)" stroke="currentColor" stroke-width="1.4"/>
       <circle cx="170" cy="790" r="5" fill="var(--bg)" stroke="currentColor" stroke-width="1.4"/>
       <circle cx="170" cy="850" r="5" fill="var(--bg)" stroke="currentColor" stroke-width="1.4"/>
@@ -348,6 +354,8 @@ svg text.g{fill:var(--mute)}
       <circle cx="610" cy="790" r="5" fill="var(--bg)" stroke="currentColor" stroke-width="1.4"/>
       <circle cx="610" cy="850" r="5" fill="var(--bg)" stroke="currentColor" stroke-width="1.4"/>
       <circle cx="610" cy="910" r="5" fill="var(--bg)" stroke="currentColor" stroke-width="1.4"/>
+      <circle cx="610" cy="970" r="5" fill="var(--bg)" stroke="currentColor" stroke-width="1.4"/>
+      <circle cx="610" cy="1030" r="5" fill="var(--bg)" stroke="currentColor" stroke-width="1.4"/>
       <!-- TIP10000q and the two tops -->
       <rect x="660" y="700" width="210" height="300" rx="6" fill="var(--bg)" stroke="currentColor" stroke-width="1.4"/>
       <text class="t-name" x="765" y="960" text-anchor="middle">TIP10000q</text>
@@ -363,14 +371,27 @@ svg text.g{fill:var(--mute)}
       <text class="t-note g" x="810" y="990" text-anchor="middle">C+D</text>
       <circle cx="710" cy="1000" r="5" fill="var(--bg)" stroke="currentColor" stroke-width="1.4"/>
       <circle cx="810" cy="1000" r="5" fill="var(--bg)" stroke="currentColor" stroke-width="1.4"/>
-      <rect x="640" y="1040" width="140" height="90" rx="6" fill="var(--bg)" stroke="currentColor" stroke-width="1.4"/>
+      <rect x="650" y="1040" width="130" height="90" rx="6" fill="var(--bg)" stroke="currentColor" stroke-width="1.4"/>
       <text class="t-dim" x="710" y="1078" text-anchor="middle">Top L</text>
       <text class="t-note g" x="710" y="1106" text-anchor="middle">Tecnare</text>
       <rect x="790" y="1040" width="100" height="90" rx="6" fill="var(--bg)" stroke="currentColor" stroke-width="1.4"/>
       <text class="t-dim" x="840" y="1078" text-anchor="middle">Top R</text>
       <text class="t-note g" x="840" y="1106" text-anchor="middle">Tecnare</text>
+      <!-- GISEN M60D and the centre top -->
+      <rect x="660" y="1170" width="210" height="110" rx="6" fill="var(--bg)" stroke="currentColor" stroke-width="1.4"/>
+      <text class="t-name" x="765" y="1230" text-anchor="middle">GISEN M60D</text>
+      <text class="t-dim" x="674" y="1207">1</text>
+      <text class="t-dim" x="674" y="1257">2</text>
+      <circle cx="660" cy="1200" r="5" fill="var(--bg)" stroke="currentColor" stroke-width="1.4"/>
+      <circle cx="660" cy="1250" r="5" fill="var(--bg)" stroke="currentColor" stroke-width="1.4"/>
+      <text class="t-note g" x="765" y="1270" text-anchor="middle">1, 2</text>
+      <circle cx="765" cy="1280" r="5" fill="var(--bg)" stroke="currentColor" stroke-width="1.4"/>
+      <rect x="695" y="1320" width="140" height="90" rx="6" fill="var(--bg)" stroke="currentColor" stroke-width="1.4"/>
+      <text class="t-dim" x="765" y="1358" text-anchor="middle">Centre</text>
+      <text class="t-note g" x="765" y="1386" text-anchor="middle">Tecnare 3</text>
+      <text class="t-note m" x="765" y="1436" text-anchor="middle">muted: horn way silent</text>
     </svg>
-    <figcaption>Routing inside each processor and the cables between the devices, from <code>8x8-show-flexy-hpf35.bin</code> and <code>dcx-links.json</code>. Solid lines carry the left side, dashed lines the right; where two lines meet an output, the 8x8 sums both inputs. The amplifiers pass each input to its own channel.</figcaption>
+    <figcaption>Routing inside each processor and the cables between the devices, from <code>8x8-show-flexy-hpf35.bin</code> and <code>dcx-links.json</code>, the centre path from <code>2026-12-19-krampustek.dcx.json</code>; the tops as cabled to plan, the swap of Krampustek is under DCX2496 below. Solid lines carry the left side, dashed lines the right; where two lines meet an output, the processor sums both inputs. The amplifiers pass each input to its own channel.</figcaption>
   </figure>
 </div></section>
 

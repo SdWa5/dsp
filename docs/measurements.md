@@ -874,11 +874,11 @@ taped floor spot with three mics lying on the floor, the stack on a spot of its 
 the setup order, the outputs of the MARK cabling and the readings still to take. It shows the targets; the
 readings go into the session log beside the takes.
 
-[Event mics](event-mics.html) gives the mic spots for Krampustek at Gasthof Gut Staudham relative to the stack,
+[Event rig](event-mics.html) gives the mic spots for Krampustek at Gasthof Gut Staudham relative to the stack,
 since the venue room is not recorded: take 0 and P1 to P3 as at the hall stack, the rules for a room that is
 too short or blocked on one side, and the readings to tape on site.
 
-[Event session](krampustek-session.html) holds the Krampustek session of 2026-12-19 at Gasthof Gut Staudham: the band levels
+[Event sessions](krampustek-session.html) holds the Krampustek session of 2026-12-19 at Gasthof Gut Staudham: the band levels
 of the takes against the hall's `stack-final` by spot, the applied filters and the measured phase of every speaker
 group, the settings the session ended with against the hall preset and why, and what was suggested but not
 applied. `tools/event/krampustek_page.py` writes it from the takes, the band levels come from
