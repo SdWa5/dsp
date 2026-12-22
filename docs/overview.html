@@ -12,21 +12,51 @@
 <section class="band top">
   <div class="wrap">
     <h1>Overview</h1>
-    <p>The event wizard in the order of the <a href="event-runbook.html#event-wizard">Runbook</a>: per step what it does, when it is skipped, and the one chart that shows its result in the measurement hall on 2026-12-18, not at the venue, from the takes in <code>tests/fixtures/hall-2026-12-16</code>. Each chart links to its full section; everything else is under Hall sessions.</p>
+    <p>SdWa5's sound system and its two processors, the t.racks DSP 8x8 and the Behringer DCX2496: how they are set, wired and tuned, and what was measured.</p>
+  </div>
+</section>
+<section class="band" id="current-state">
+  <div class="wrap">
+    <h2><span class="num">1</span> Current state</h2>
+    <p>The next event starts from the preset pair <code>2026-12-18-hall-tuned</code>, tuned in the measurement hall on 18 December 2026. Its values per speaker group, and what Krampustek changed, are under <a href="stack.html">Settings</a>. What to test and measure next is under <a href="krampustek-sessions.html">Krampustek sessions</a>.</p>
+  </div>
+</section>
+<section class="band" id="where-to-find">
+  <div class="wrap">
+    <h2><span class="num">2</span> Where to find what</h2>
+    <table>
+      <thead><tr><th scope="col">Question</th><th scope="col">Page</th></tr></thead>
+      <tbody>
+        <tr><td>Which delay, filter or limiter has a group?</td><td><a href="stack.html">Settings</a></td></tr>
+        <tr><td>What do I do before an event?</td><td><a href="event-runbook.html">Runbook</a></td></tr>
+        <tr><td>Which cable goes where?</td><td><a href="wiring.html">Wiring</a></td></tr>
+        <tr><td>How does the signal flow?</td><td><a href="routing.html">Routing</a></td></tr>
+        <tr><td>How did Krampustek sound against the hall, and what is next?</td><td><a href="krampustek-sessions.html">Krampustek sessions</a></td></tr>
+        <tr><td>Where did the mics stand?</td><td><a href="krampustek-rig.html">Krampustek rig</a>, <a href="hall-rig.html">Hall rig</a>, <a href="home-rig.html">Home rig</a></td></tr>
+        <tr><td>How does each box measure alone?</td><td><a href="hall-sessions.html">Hall sessions</a></td></tr>
+        <tr><td>What does the 8x8 really do?</td><td><a href="measurements.html">Measurements</a></td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+<section class="band" id="tuning-steps">
+  <div class="wrap">
+    <h2><span class="num">3</span> Tuning steps</h2>
+    <p>The event wizard in the order of the <a href="event-runbook.html#event-wizard">Runbook</a>: per step what it does, when it is skipped, and the one chart that shows its result in the measurement hall on 2026-12-18, not at the venue, from the takes in <code>tests/fixtures/hall-2026-12-16</code>. Each chart links to its full section.</p>
   </div>
 </section>
 <section class="band step">
   <div class="wrap">
-    <h2><span class="num">1</span> Mic match</h2>
+    <h3><span class="num">3.1</span> Mic match</h3>
     <p>Three takes with the capsules of M1, M2 and M3 side by side; mic-match writes the calibration files of M2 and M3 onto M1, and every later step and every measured chart here uses them. Never skipped.</p>
   </div>
 </section>
 <section class="band step">
   <div class="wrap">
-    <h2><span class="num">2</span> Preset pair</h2>
+    <h3><span class="num">3.2</span> Preset pair</h3>
     <p>The 8x8 and the DCX2496 get the show base 2026-12-18-hall-tuned, which holds what the hall wizard found for the boxes and the stack. The chart is the electrical response of its settings per output.</p>
     <figure>
-      <h3><span class="num">2.1</span> Filters of every output, 2026-12-18-hall-tuned</h3>
+      <h4><span class="num">3.2.1</span> Filters of every output, 2026-12-18-hall-tuned</h4>
             <ul class="legend">
         <li><span class="sw line" style="--c:#257de0"></span>SKRAM</li><li><span class="sw line" style="--c:#f47230"></span>Flexy</li><li><span class="sw line" style="--c:#00b894"></span>Tops, low and high way</li>      </ul>
             <svg xmlns="http://www.w3.org/2000/svg" width="860" height="360" viewBox="0 0 860 360"><g transform="translate(0 0)">
@@ -59,16 +89,16 @@
 </section>
 <section class="band step">
   <div class="wrap">
-    <h2><span class="num">3</span> tune start and tune check</h2>
+    <h3><span class="num">3.3</span> tune start and tune check</h3>
     <p>The wizard starts with the three mics and their calibration files. check plays every output alone: listen that only its box plays. With the stack built as in the hall its polarity column is no reason to flip anything, because the polarities and delays come from measured sums; when the mics disagree it refuses, so run it once more or go on.</p>
   </div>
 </section>
 <section class="band step">
   <div class="wrap">
-    <h2><span class="num">4</span> EQ per group: skipped with the stack as in the hall</h2>
+    <h3><span class="num">3.4</span> EQ per group: skipped with the stack as in the hall</h3>
     <p>With the stack built as in the hall, the EQ of each group is already in the show base. Only with the printed HF horns on the tops, measure the tops alone and run eq tops again, with its bands below the tops&#039; DCX high-pass set to 0 dB. The chart shows each group alone and the stack, as the hall heard them.</p>
     <figure>
-      <h3><span class="num">4.1</span> Groups alone and the stack, per mic</h3>
+      <h4><span class="num">3.4.1</span> Groups alone and the stack, per mic</h4>
             <ul class="legend">
         <li><span class="sw line" style="--c:#257de0"></span>SKRAM alone (skram-both-wiz)</li><li><span class="sw line" style="--c:#f47230"></span>Flexy alone (flexy-both-wiz)</li><li><span class="sw line" style="--c:#00b894"></span>tops alone (tops-eq-wiz)</li><li><span class="sw line" style="--c:#6a4ce2"></span>stack (stack-wiz-aligned)</li><li><span class="sw line" style="--c:#7a7a7a40"></span>γ² below 0.5</li>      </ul>
             <svg xmlns="http://www.w3.org/2000/svg" width="860" height="660" viewBox="0 0 860 660"><g transform="translate(0 0)">
@@ -491,15 +521,15 @@
 </g></svg>
       <figcaption><span class="num">Fig. 2</span> All four curves measured: skram-both-wiz Out3, flexy-both-wiz Out4, tops-eq-wiz Out5+Out6, stack-wiz-aligned Out3–Out6, pink noise at −20 dB, 3 × 20 s each. Calibrated: M2 minus files/calibration/match-r1-in2.txt, M3 minus files/calibration/match-r1-in3.txt. stack-wiz-aligned was taken in the show base 2026-12-18-hall-tuned. The other sets differ from it only in a delay or a polarity: skram-both-wiz: OUT3 delay 192 samples (show base 302); flexy-both-wiz: OUT4 polarity normal (show base inverted); tops-eq-wiz: OUT5/OUT6 delay 0 samples (show base 384). A delay or a polarity changes how the groups add, not the level of a group alone, so the alone curves hold for the show base too. Mics: M1 (P1, 5 m on the stack axis); M2 (P3, 10 m on the axis); M3 (P2, 5 m at 30° on the F3 side). Lines use variable fractional-octave smoothing of the WAV transfers: 1/24 octave through 100 Hz, 1/6 at 1 kHz and 1/3 at 10 kHz and above. Dots show the original third-octave transfer bands. Source: <a href="../tools/hall/hires.py">tools/hall/hires.py</a>.</figcaption>
     </figure>
-    <p class="more"><a href="hall-sessions.html#stack-parts-groups">Full chart: Hall sessions, section 34. Groups alone and the stack, measured</a></p>
+    <p class="more"><a href="hall-sessions.html#stack-parts-groups">Full chart: Hall sessions: Groups alone and the stack, measured</a></p>
   </div>
 </section>
 <section class="band step">
   <div class="wrap">
-    <h2><span class="num">5</span> align and phase of the subs: skipped with the stack as in the hall</h2>
+    <h3><span class="num">3.5</span> align and phase of the subs: skipped with the stack as in the hall</h3>
     <p>SKRAM&#039;s delay and Flexy&#039;s polarity in the show base come from the sum loss of the sub pair. align between the two sub groups refused in the hall, because its short transfer windows read the far mic as incoherent; run it only when the stack changes, and read every mic&#039;s polarity before apply.</p>
     <figure>
-      <h3><span class="num">5.1</span> Sub pair: sum loss over the SKRAM delay, 40–160 Hz</h3>
+      <h4><span class="num">3.5.1</span> Sub pair: sum loss over the SKRAM delay, 40–160 Hz</h4>
             <ul class="legend">
         <li><span class="sw line" style="--c:#257de0"></span>polarity inverted between SKRAM and Flexy (I)</li><li><span class="sw line" style="--c:#f47230"></span>SKRAM normal (now, N)</li><li><span class="sw line" style="--c:#00b894"></span>SKRAM normal with high-pass 35.1 Hz (H)</li><li><span class="sw dash" style="--c:#7a7a7a"></span>setting, dot at its loss</li>      </ul>
             <svg xmlns="http://www.w3.org/2000/svg" width="860" height="660" viewBox="0 0 860 660"><g transform="translate(0 0)">
@@ -595,15 +625,15 @@
 </g></svg>
       <figcaption><span class="num">Fig. 3</span> Computed from SKRAM and Flexy measured alone (before): the loss if SKRAM were delayed by x ms more, per polarity. Lower is better. Dots: now (0 ms, normal), I (+110 samples, inverted, set), N (−106 samples, normal), H (−72 samples with Flexy&#039;s 35.1 Hz high-pass on SKRAM).</figcaption>
     </figure>
-    <p class="more"><a href="hall-sessions.html#delays-pair-loss">Full chart: Hall sessions, section 35. Delays</a></p>
+    <p class="more"><a href="hall-sessions.html#delays-pair-loss">Full chart: Hall sessions: Delays</a></p>
   </div>
 </section>
 <section class="band step">
   <div class="wrap">
-    <h2><span class="num">6</span> Tops delay: skipped with the stack as in the hall</h2>
+    <h3><span class="num">3.6</span> Tops delay: skipped with the stack as in the hall</h3>
     <p>The tops&#039; delay in the show base comes from the sum loss of subs and tops around the crossover, with the direct sound gated from the room.</p>
     <figure>
-      <h3><span class="num">6.1</span> Subs and tops: sum loss over the tops delay, 100–350 Hz</h3>
+      <h4><span class="num">3.6.1</span> Subs and tops: sum loss over the tops delay, 100–350 Hz</h4>
             <ul class="legend">
         <li><span class="sw line" style="--c:#257de0"></span>20 ms gate</li><li><span class="sw line" style="--c:#00b894"></span>30 ms gate</li><li><span class="sw line" style="--c:#f47230"></span>full response</li><li><span class="sw dash" style="--c:#7a7a7a"></span>before (0 ms) and set (8.0 ms)</li>      </ul>
             <svg xmlns="http://www.w3.org/2000/svg" width="860" height="880" viewBox="0 0 860 880"><g transform="translate(0 0)">
@@ -721,27 +751,27 @@
 </g></svg>
       <figcaption><span class="num">Fig. 4</span> Computed from the subs (state I) and the tops measured alone: the loss if the tops were delayed by x ms. The gated lines hold the direct sound only, the full line the hall as well. Best of the mean over the mics: 20 ms gate +8.15 ms, 30 ms gate +7.95 ms, full +1.05 ms; each mic&#039;s own minima are listed under Method. Dots: the loss at 0 and 8.0 ms.</figcaption>
     </figure>
-    <p class="more"><a href="hall-sessions.html#delays-top-loss">Full chart: Hall sessions, section 35. Delays</a></p>
+    <p class="more"><a href="hall-sessions.html#delays-top-loss">Full chart: Hall sessions: Delays</a></p>
   </div>
 </section>
 <section class="band step">
   <div class="wrap">
-    <h2><span class="num">7</span> Sub level by hand</h2>
-    <p>Judged with music, not with level, which moves only its second group while SKRAM and Flexy are two. Both subs move by the same amount. The subs against the tops at each mic are in the chart of step 4.</p>
+    <h3><span class="num">3.7</span> Sub level by hand</h3>
+    <p>Judged with music, not with level, which moves only its second group while SKRAM and Flexy are two. Both subs move by the same amount. The subs against the tops at each mic are in the chart of the step EQ per group.</p>
   </div>
 </section>
 <section class="band step">
   <div class="wrap">
-    <h2><span class="num">8</span> Room EQ (system)</h2>
+    <h3><span class="num">3.8</span> Room EQ (system)</h3>
     <p>The last tuning step, over the whole stack and after the sub level; before it, system spends a band on the subs&#039; excess.</p>
   </div>
 </section>
 <section class="band step">
   <div class="wrap">
-    <h2><span class="num">9</span> verify</h2>
+    <h3><span class="num">3.9</span> verify</h3>
     <p>verify names its step, such as tune verify system, and counts only with real levels on all three mics. The chart is the stack before and after the hall wizard, both measured on the same stands; after is the show base.</p>
     <figure>
-      <h3><span class="num">9.1</span> The stack before and after the wizard, per mic</h3>
+      <h4><span class="num">3.9.1</span> The stack before and after the wizard, per mic</h4>
             <ul class="legend">
         <li><span class="sw line" style="--c:#7a7a7a"></span>stack before the wizard (stack-raw-again)</li><li><span class="sw line" style="--c:#6a4ce2"></span>stack after the wizard, show base (stack-wiz-aligned)</li><li><span class="sw line" style="--c:#7a7a7a40"></span>γ² below 0.5</li>      </ul>
             <svg xmlns="http://www.w3.org/2000/svg" width="860" height="660" viewBox="0 0 860 660"><g transform="translate(0 0)">
@@ -1084,12 +1114,12 @@
 </g></svg>
       <figcaption><span class="num">Fig. 5</span> Both curves measured on the same stands: stack-raw-again Out1–Out6, stack-wiz-aligned Out3–Out6, pink noise at −20 dB, 3 × 20 s each. Before: the 8x8 show state from before the wizard. After: the show base 2026-12-18-hall-tuned. Calibrated: M2 minus files/calibration/match-r1-in2.txt, M3 minus files/calibration/match-r1-in3.txt. Lines use variable fractional-octave smoothing of the WAV transfers: 1/24 octave through 100 Hz, 1/6 at 1 kHz and 1/3 at 10 kHz and above. Dots show the original third-octave transfer bands. Source: <a href="../tools/hall/hires.py">tools/hall/hires.py</a>.</figcaption>
     </figure>
-    <p class="more"><a href="hall-sessions.html#stack-parts-wizard">Full chart: Hall sessions, section 34. Groups alone and the stack, measured</a></p>
+    <p class="more"><a href="hall-sessions.html#stack-parts-wizard">Full chart: Hall sessions: Groups alone and the stack, measured</a></p>
   </div>
 </section>
 <section class="band step">
   <div class="wrap">
-    <h2><span class="num">10</span> Store</h2>
+    <h3><span class="num">3.10</span> Store</h3>
     <p>The state after the wizard goes into a new preset pair, as files/presets/README.md describes.</p>
   </div>
 </section>

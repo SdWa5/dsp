@@ -391,8 +391,9 @@ afterwards, also after Ctrl+C or a device that drops off. What a crash leaves be
 group EQ, level, delay and polarity, allpass and system EQ changes with their predicted effect, writes them after
 confirmation and reverts them; the Tuning page of the editor runs the same session. Every option, the fitting rules and the solo rules are in [docs/automation.md](docs/automation.md).
 The first measurements of the chain and of the 8x8 itself, with their commands and results, are in
-[docs/measurements.md](docs/measurements.md). The Overview tab ([docs/overview.html](docs/overview.html)) walks
-through the event wizard with the one hall chart per step; the full charts are under Hall sessions and Settings.
+[docs/measurements.md](docs/measurements.md). The Overview tab ([docs/overview.html](docs/overview.html)) is the
+start page: the current state, which page answers which question, and the event wizard with the one hall chart per
+step; the full charts are under Hall sessions and Settings.
 How much of the owner's DJ library reaches down to 20 Hz, per track and in classes, is in
 [docs/library/low-end-2026-12-18.md](docs/library/low-end-2026-12-18.md); its loudness, clipping and lossy
 sources are in [docs/library/quality-2026-12-18.md](docs/library/quality-2026-12-18.md).

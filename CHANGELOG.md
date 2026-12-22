@@ -7,6 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.82.1] - 2026-12-22
+
+### Changed
+
+- Overview is the start page: the current state and a table of which page answers which question stand above the
+  tuning steps, and its chart links name the section of Hall sessions without a number.
+
 ## [1.82.0] - 2026-12-22
 
 ### Added

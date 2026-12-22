@@ -6,8 +6,9 @@ use App\Tuning\Report\Hall\DelaysSection;
 use App\Tuning\Report\Hall\StackPartsSection;
 
 /**
- * The overview page: the event wizard in the order of docs/event-runbook.md ("Event wizard"), per step what it does
- * and when it is skipped, and at most the one chart that shows its result in the hall.
+ * The tuning steps of the overview page: the event wizard in the order of docs/event-runbook.md ("Event wizard"), per
+ * step what it does and when it is skipped, and at most the one chart that shows its result in the hall. The current
+ * state and the table of pages above them stand in the template.
  *
  * It draws nothing itself: the measured charts are panels of the built Hall sessions sections, found by their id,
  * and the filter chart is the stack view's magnitude of the show base (StackCharts). Each chart links to the
@@ -29,7 +30,7 @@ final class HallOverview
         ['EQ per group: skipped with the stack as in the hall', 'With the stack built as in the hall, the EQ of each group is already in the show base. Only with the printed HF horns on the tops, measure the tops alone and run eq tops again, with its bands below the tops\' DCX high-pass set to 0 dB. The chart shows each group alone and the stack, as the hall heard them.', StackPartsSection::GROUPS],
         ['align and phase of the subs: skipped with the stack as in the hall', 'SKRAM\'s delay and Flexy\'s polarity in the show base come from the sum loss of the sub pair. align between the two sub groups refused in the hall, because its short transfer windows read the far mic as incoherent; run it only when the stack changes, and read every mic\'s polarity before apply.', DelaysSection::PAIR_LOSS],
         ['Tops delay: skipped with the stack as in the hall', 'The tops\' delay in the show base comes from the sum loss of subs and tops around the crossover, with the direct sound gated from the room.', DelaysSection::TOP_LOSS],
-        ['Sub level by hand', 'Judged with music, not with level, which moves only its second group while SKRAM and Flexy are two. Both subs move by the same amount. The subs against the tops at each mic are in the chart of step %groups%.', null],
+        ['Sub level by hand', 'Judged with music, not with level, which moves only its second group while SKRAM and Flexy are two. Both subs move by the same amount. The subs against the tops at each mic are in the chart of the step EQ per group.', null],
         ['Room EQ (system)', 'The last tuning step, over the whole stack and after the sub level; before it, system spends a band on the subs\' excess.', null],
         ['verify', 'verify names its step, such as tune verify system, and counts only with real levels on all three mics. The chart is the stack before and after the hall wizard, both measured on the same stands; after is the show base.', StackPartsSection::WIZARD],
         ['Store', 'The state after the wizard goes into a new preset pair, as files/presets/README.md describes.', null],
@@ -52,11 +53,9 @@ final class HallOverview
      */
     public function steps(): array
     {
-        // The step whose chart shows the groups, which a later step names.
-        $groups = array_search(StackPartsSection::GROUPS, array_column(self::STEPS, 2), true);
         $steps = [];
         foreach (self::STEPS as [$title, $text, $chart]) {
-            $text = strtr($text, ['%base%' => $this->base, '%groups%' => (string) ((int) $groups + 1)]);
+            $text = strtr($text, ['%base%' => $this->base]);
             $built = null === $chart ? null : ('stack' === $chart ? $this->stackChart() : $this->panel($chart));
             $steps[] = [
                 'title' => $title,
@@ -107,7 +106,7 @@ final class HallOverview
      */
     private function panel(string $id): ?array
     {
-        foreach ($this->sections as $index => $section) {
+        foreach ($this->sections as $section) {
             foreach ($section['panels'] ?? [] as $panel) {
                 if ($id === ($panel['id'] ?? null)) {
                     return [
@@ -116,7 +115,7 @@ final class HallOverview
                         'read' => $panel['read'] ?? '',
                         'legend' => $panel['legend'] ?? [],
                         'href' => HallReport::PAGE.'#'.$id,
-                        'link' => \sprintf('%s, section %d. %s', HallReport::TITLE, $index + 1, $section['title']),
+                        'link' => HallReport::TITLE.': '.$section['title'],
                     ];
                 }
             }

@@ -268,6 +268,9 @@ final class SessionReportCommandTest extends KernelTestCase
         self::assertStringContainsString('<title>Overview</title>', $html);
         self::assertStringContainsString('<a href="overview.html" aria-current="page">Overview</a>', $html);
         self::assertSame(10, substr_count($html, '<section class="band step">'));
+        preg_match_all('~<h2>(.*?)</h2>~', $html, $chapters);
+        self::assertSame(['Current state', 'Where to find what', 'Tuning steps'], $chapters[1]);
+        self::assertStringContainsString('The next event starts from the preset pair <code>2026-12-18-hall-tuned</code>, tuned in the measurement hall on 18 December 2026.', $html);
         // the stack filters, groups alone, sub pair loss, sub/top loss and the stack before and after
         self::assertSame(5, substr_count($html, '<svg'));
         self::assertDoesNotMatchRegularExpression('/\b(NAN|INF)\b/', $html);

@@ -884,11 +884,11 @@ group, the settings the session ended with against the hall preset and why, and 
 applied. `tools/event/krampustek_page.py` writes it from the takes, the band levels come from
 `tools/event/band_levels.py` ([tools/event/README.md](../tools/event/README.md)).
 
-[Overview](overview.html) follows the event wizard in the order of the
-[event runbook](event-runbook.md#event-wizard): per step what it does, when it is skipped, and the one chart of
-its result in the hall, each linked to its full section. Its charts are the stack filters of the show base and
-four panels of Hall sessions: the groups alone and the stack, the two sum-loss charts of Delays, and the stack
-before and after the wizard.
+[Overview](overview.html) names the current state and which page answers which question, and follows the event wizard
+in the order of the [event runbook](event-runbook.md#event-wizard): per step what it does, when it is skipped, and the
+one chart of its result in the hall, each linked to its full section. Its charts are the stack filters of the show
+base and four panels of Hall sessions: the groups alone and the stack, the two sum-loss charts of Delays, and the
+stack before and after the wizard.
 
 [Hall sessions](hall-sessions.html) folds every section into a closed line with its number, title and one-line
 description; Open all opens them, and a link to a section or a chart in it opens that section.
