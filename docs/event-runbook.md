@@ -1,17 +1,17 @@
-# Event runbook: Krampustek 2026-12-19
+# Event runbook
 
-Setup, restore of the show base, pre-event check and event wizard of the SdWa5 rig at Krampustek, in that order.
-The cabling is on the [Wiring](wiring.html) page and the signal flow in [Routing](routing.md#krampustek-2026-12-19);
-how a preset is loaded is in [files/presets/README.md](../files/presets/README.md). Placeholders in angle brackets
-are chosen on site.
+What to do with the rig at an event, in this order: setup, restore of the show base, pre-event check, mics and event
+wizard. The last event was Krampustek on 2026-12-19, whose takes, results and decisions are under
+[Krampustek sessions](krampustek-sessions.html).
+
+The cabling is on the [Wiring](wiring.html) page, the signal flow on [Routing](routing.md#krampustek-2026-12-19), and
+how a preset is loaded in [files/presets/README.md](../files/presets/README.md). Placeholders in angle brackets are
+chosen per event: `<event>` is its short name in take names, `<date>` its day as `2026-12-19`, `<version>` the
+version on the board.
 
 The show base is the preset pair `2026-12-18-hall-tuned.bin` and `2026-12-18-hall-tuned.dcx.json` in
 `files/presets/`, stored by the hall wizard on 2026-12-18 ([states](../files/presets/README.md#states)). The board
-runs the event tag `event-2026-12-19` at version `1.73.1`.
-
-The event ran on 2026-12-19 without the wizard, measured and tuned from the notebook: the
-[Krampustek sessions](krampustek-sessions.html) tab holds its takes, results and decisions, and the preset pair
-`2026-12-19-krampustek` the state it ended with.
+runs the event tag `event-<date>` at version `<version>`.
 
 | Board address | Network |
 |---|---|
@@ -20,10 +20,10 @@ The event ran on 2026-12-19 without the wizard, measured and tuned from the note
 
 ## Packing list
 
-Both RS-232 adapters, VIM3 and its USB-C supply, UMC1820 with its own power strip (dead socket at MARK), M1–M3 (M3
-is Sepp's Superlux ECM999) with stands, clips and XLR cables, a tape measure, the thermo-hygrometer, true-RMS meter, labelled NL4 cables, Deco, notebook charger. The preset pair and the
-calibration files need no stick: they are in this repository (`files/presets/`, `files/calibration/`) and on the
-board.
+Both RS-232 adapters, VIM3 and its USB-C supply, UMC1820 with its own power strip (dead socket at MARK), M1–M3 (M3 is
+Sepp's Superlux ECM999) with stands, clips and XLR cables, a tape measure, the thermo-hygrometer, true-RMS meter,
+labelled NL4 cables, Deco, notebook charger. The preset pair and the calibration files need no stick: they are in this
+repository (`files/presets/`, `files/calibration/`) and on the board.
 
 ## Setup order
 
@@ -34,13 +34,25 @@ amplifiers are switched on last and off first.
 2. UMC1820 on its own power strip, then the 8x8, the DCX2496 and the VIM3. Notebook on the crew wifi or the cable.
 3. Restore the show base (next section).
 4. Pre-event check.
-5. Mute the DJ mixer inputs: `$console mute in3` and `$console mute in4`.
-6. Mic check.
+5. Mute the DJ mixer inputs IN3 and IN4 in the editor. The show base stores them muted.
+6. Mic placement and mic check.
 7. Amplifiers on, one after the other, gain knobs fully up: the levels of `2026-12-19-krampustek` were set that way.
 8. Event wizard.
-9. DJ mixer connected: `$console unmute in3` and `$console unmute in4`.
+9. DJ mixer connected: unmute IN3 and IN4 in the editor.
+10. Once the levels are final, store the end state in a user slot of the 8x8 and make it active, because the 8x8 boots
+    the slot it last used after a power cut.
 
 At the end the amplifiers go off first, then the rest.
+
+The inputs are muted in the editor and not on the console, because the console opens the 8x8 beside the running bridge
+and the editor then shows the old state for up to 60 s.
+
+- The editor runs on the board and needs no laptop: `https://10.42.0.1/` through the Deco, `https://192.168.68.11/` on
+  the wifi `SdWa5`. A page opens from its address, such as `#matrix`, `#analyzer` or `#dcx` after it.
+- Every channel shows its name in the editor: SKRAM, Flexy, Top L and Top R on the 8x8, Left Low to Right Hi on the
+  DCX.
+- On the DCX the stereo link carries an edit of Left Low over to Right Low, and the crossover link moves the partner
+  way's corner along with it.
 
 ## Restore the show base
 
@@ -61,7 +73,7 @@ console="sudo -u sdwa5-dsp php bin/sdwa5-dsp"
 
 | # | Command | Expected |
 |---|---|---|
-| 1 | `grep '"version"' composer.json` | `"version": "1.73.1",` |
+| 1 | `grep '"version"' composer.json` | `"version": "<version>",` |
 | 2 | `pgrep -af 'sdwa5-dsp[: ](measure\|tune\|autoeq)'` | no output, no take is running |
 | 3 | `$console measure --restore` | `Nothing to restore.`; anything else means a take was cut off and has just been put back |
 | 4 | `$console dump /tmp/pre-event.bin`, then `cmp /tmp/pre-event.bin files/presets/2026-12-18-hall-tuned.bin` | `cmp` prints nothing; byte-equal covers routing, gains, filters, polarity, limiters, mutes and names of the 8x8 |
@@ -70,20 +82,43 @@ console="sudo -u sdwa5-dsp php bin/sdwa5-dsp"
 | 7 | On the notebook: `curl -skI https://<board ip>/login \| head -n 1` | `HTTP/2 200` |
 | 8 | On the notebook: `nmcli -g NAME,TYPE,AUTOCONNECT connection show \| grep ':802-11-wireless:yes'` | only the crew wifi `SdWa5`; the notebook joined `MARK Guest` by itself at MARK |
 
-Lines 4 and 5 hold only right after the restore, before IN3/IN4 are muted. A line that fails stops the setup until
-it is explained.
+Lines 4 and 5 hold only right after the restore, before anything is changed in the editor. A line that fails stops
+the setup until it is explained.
 
 `tools/event/pre-event-check.sh` runs lines 1 to 7 from the notebook and stops at the first that fails. It changes
 nothing, so a pending restore (line 3) is reported, not replayed:
 
 ```bash
-tools/event/pre-event-check.sh khadas@192.168.68.11 1.73.1 2026-12-18-hall-tuned 2026-12-18-hall-tuned
+tools/event/pre-event-check.sh khadas@192.168.68.11 '<version>' 2026-12-18-hall-tuned 2026-12-18-hall-tuned
 ```
 
-## Mic check
+## Mic placement and mic check
 
-M1–M3 are on the UMC1820 inputs 1–3 with 48 V on for the group 1–4. The reference loopback of 8x8 OUT7 is on
-input 6 with 48 V off for the group 5–8.
+Every distance runs from the middle of the stack front, in cm. How the spots stood at past sessions is on
+[Krampustek rig](krampustek-rig.html) and [Hall rig](hall-rig.html#stack).
+
+1. Mark the middle of the stack front and run a tape or a string from it straight ahead, square to the front. That is
+   the axis.
+2. Take 0, for the mic matching: tape M1, M2 and M3 together on one stand on the axis, 200 from the stack front and
+   160 high, with the capsule tips within 2 of each other.
+3. After take 0 each mic gets a stand of its own:
+
+   | Spot | Mic | Input | Place |
+   |---|---|---|---|
+   | P1 | M1, Behringer ECM8000 | IN1 | on the axis, 500 from the stack front |
+   | P2 | M2, Behringer ECM8000 | IN2 | 500 from the middle of the stack front at 30° from the axis, 433 ahead and 250 to the side, on the side with more room |
+   | P3 | M3, Superlux ECM999 | IN3 | on the axis, 1000 from the stack front; when the wall ahead is closer than 1150, two thirds of the depth to that wall, and at least 150 before it |
+
+4. Every capsule sits 160 high and points at the middle of the stack front, with nothing between capsule and stack.
+   Every stand keeps at least 150 from a wall, pillar or bar.
+5. On the UMC1820 48 V is on for the group 1–4, PAD is off on IN1 to IN3 and the gains are at 12 o'clock. After the
+   correction of the first take, tape and photograph the gain knobs.
+6. Tape the distance from the middle of the stack front to each capsule, its height, the side of P2 and the walls, and
+   log them before the first take.
+7. Nobody stands within 1 m of a mic during a take.
+
+For the mic check M1–M3 are on the UMC1820 inputs 1–3. The reference loopback of 8x8 OUT7 is on input 6 with 48 V
+off for the group 5–8.
 
 1. Trace the cable from 8x8 OUT7 to UMC1820 input 6, because the wizard takes `out7` as its reference by default.
 2. Editor, tab Analyzer: Mic 1, Reference 6, start.
@@ -97,8 +132,8 @@ A mic that stays silent is checked for its cable, its input and the 48 V of its 
 Mic matching first, with the capsules of M1–M3 side by side, three takes in a row (`<take>` below is one of them):
 
 ```bash
-$console measure -c 1,2,3,6 --reference=6 --relative=1 --reference-output=out7 --save=krampustek-match-r1   # then -r2, -r3
-$console mic-match var/measure/krampustek-match-r1.json      # files/calibration/krampustek-match-r1-in2.txt and -in3.txt
+$console measure -c 1,2,3,6 --reference=6 --relative=1 --reference-output=out7 --save=<event>-match-r1   # then -r2, -r3
+$console mic-match var/measure/<event>-match-r1.json      # files/calibration/<event>-match-r1-in2.txt and -in3.txt
 ```
 
 `mic-match` runs on each of the three takes. The three files of a mic agree within 1.0 dB per band, as a take set
@@ -110,8 +145,9 @@ is held beyond the file's range. Then the files are made read only and are never
 sudo -u sdwa5-dsp chmod 444 files/calibration/<take>-in2.txt files/calibration/<take>-in3.txt
 ```
 
-Then M1 goes to P1, M2 to P2 and M3 to P3 of [Krampustek rig](krampustek-rig.html), with the distances taped and logged, the 8x8 and the DCX2496 get the preset pair
-`2026-12-18-hall-tuned` ([files/presets/README.md](../files/presets/README.md)), and the wizard starts:
+Then M1 goes to P1, M2 to P2 and M3 to P3 ([Mic placement](#mic-placement-and-mic-check)), with the distances taped and
+logged, the 8x8 and the DCX2496 get the preset pair `2026-12-18-hall-tuned`
+([files/presets/README.md](../files/presets/README.md)), and the wizard starts:
 
 ```bash
 $console tune start --rig=device --device=plughw:CARD=UMC1820,DEV=0 --mic-channel=1,2,3 \
@@ -133,7 +169,7 @@ $console tune start --rig=device --device=plughw:CARD=UMC1820,DEV=0 --mic-channe
 - The hall-tuned pair already holds what belongs to the boxes and the stack, measured in the hall on 2026-12-18:
   Flexy −6 dB at 104 Hz and inverted, SKRAM delayed by 302 samples, both tops −6 dB at 397 Hz and delayed by
   384 samples. With the stack built as in the hall, skip `eq` per group, `align` and `phase`. With the printed HF
-  horns on the tops, measure the tops alone first (plan step 5.5). An `eq tops` proposal starts at ca. 70 Hz,
+  horns on the tops, measure the tops alone first. An `eq tops` proposal starts at ca. 70 Hz,
   because the tops' 184 Hz high-pass sits in the DCX2496, which the wizard does not read (TODO), so its bands
   below 200 Hz are set to 0 dB with `edit` before `apply`.
 - The sub level is set by hand, not with `level`, which moves only its second group, while SKRAM and Flexy are
@@ -154,43 +190,42 @@ $console tune start --rig=device --device=plughw:CARD=UMC1820,DEV=0 --mic-channe
 - A `verify` counts only with real levels on all three mics.
 - From 1.63.1 the wizard drops an align proposal itself when a repeat hears no arrival, and gives no verify
   verdict on bands no mic heard.
-- If the three-mic run fails, the wizard runs on M1 alone (`--mic-channel=1`, no `--cal`), and M2 and M3 are
-  still recorded with a take set of all outputs after each applied step:
-  `tools/hall/take-ways.sh <step> all --single` (inputs 1, 2, 3 and 6, three takes; [tools/hall/README.md](../tools/hall/README.md)).
+- If the three-mic run fails, the wizard runs on M1 alone (`--mic-channel=1`, no `--cal`), and M2 and M3 are still
+  recorded after each applied step with three takes of all outputs:
+  `$console measure -c 1,2,3,6 --reference=6 --reference-output=out7 --save=<event>-<step>-r1`, then `-r2` and `-r3`.
+  `tools/hall/take-ways.sh` stops while a tuning session is open. This way was not tried on the bench yet (TODO).
+- A comparison of the venue with the hall takes one top as the 1–4 kHz reference, not the pair, because two tops that
+  stand far apart add up less than in the hall. That top is measured at the same drive as the set it is compared
+  with: `python3 -I tools/event/band_levels.py <take dir> <set> --ref-set=<one top>`, with
+  `--compare=<hall take dir>:<set>` and `--compare-ref-set=<one top>` for the hall
+  ([tools/event/README.md](../tools/event/README.md)).
 - The session stays open afterwards: `discard` refuses while something is touched, and `revert` would undo the
   tuning.
-- After the wizard, the state is stored as a new preset pair `2026-12-19-krampustek` per
+- After the wizard, the state is stored as a new preset pair `<date>-<event>` per
   [files/presets/README.md](../files/presets/README.md).
 
 ## Logging
 
-The log is `files/measurements/2026-12-19-krampustek/context.md`, laid out like the MARK log
-`files/measurements/2026-12-12-mark-salzburg/context.md` (both git-ignored): Host and versions, Rig, then a table
+The log is `files/measurements/<date>-<event>/context.md`, laid out like the one of Krampustek,
+`files/measurements/2026-12-19-krampustek/context.md` (both git-ignored): Host and versions, Rig, then a table
 Time | Step | Note. Every take notes its context: notebook fans and temperature
 (`journalctl -u thermal-log`), load, mixer and amplifier levels, mic positions and the room noise. A bad take is
 marked in the log, never deleted or overwritten.
 
 ## Fallbacks
 
-- A blocker found on Friday gets a fix tagged `event-2026-12-19.1` only if it is small and retested in the hall
-  the same day; otherwise its workaround, or 1.50.0.
+- A blocker found on the day before gets a fix tagged `event-<date>.1` only if it is small and retested on the rig the
+  same day; otherwise its workaround, or 1.50.0.
 - Rollback archives on the board, newest first: `/var/backups/sdwa5-dsp-1.61.0-full.tgz`, `-1.60.0-full.tgz`,
   `-1.58.0-full.tgz`, `-1.51.0-app.tgz`. Extract one over `/srv/sdwa5-dsp` as an update does
   ([docs/vim3.md](vim3.md#update)), restart the services, then run the pre-event check again.
-- 1.50.0 is the version that ran at MARK.
-
-## Rehearsal timing
-
-Filled in at the rehearsal on 2026-12-18; the total is the setup budget for Saturday.
-
-| Step | Start | End | Minutes | Note |
-|---|---|---|---|---|
-| Restore the show base | – | – | 0 | the board already held the pair (lines 4 and 5 of the pre-event check) |
-| Pre-event check | 16:52 | 16:52 | 0.1 | 4 s, passed |
-| Mic check | – | – | – | not rehearsed, it needs hands at the mics |
-| Mic matching | – | – | – | not rehearsed, the hall's `match-r1` files were used |
-| `tune start` and `check` | 16:54:38 | 16:55:30 | 0.9 | 52 s in run 2; run 1 refused, run 2 passed |
-| `system` | 16:56:48 | 16:57:02 | 0.2 | 13 s in run 2 |
-| `apply` and `verify system` | 16:57:25 | 16:57:43 | 0.3 | 15 s in run 2; 250 Hz missed in both |
-| `revert` and `discard` | 16:57:52 | 16:57:55 | 0.1 | then the pre-event check passed again |
-| Total | 16:52 | 16:58 | 6 | ca. 1.5 minutes of it played or wrote; mic check, matching and sub level come on top |
+- Roll back to 1.61.0 first. 1.51.0 and 1.50.0, the version that ran at MARK, still carry the four blockers fixed in
+  1.52.0, S1 to S4 of the review of 2026-12-16. After a rollback to one of them:
+  - Start takes only from the console, on the board inside `tmux`, because a take started in the browser holds back
+    every mute of that browser until it ends (S3).
+  - Before the show, end the Auto EQ and the tuning session and clear the history, because an undo can switch the test
+    tone back on (S2).
+  - Switch "Mark changed settings" off on every phone, because a tap on the left edge of a changed field resets it
+    without a question (S1).
+  - Leave unattended editors on the DCX2496 page, which only reads, because scrolling over a fader or a double click
+    changes the device at once (S4).

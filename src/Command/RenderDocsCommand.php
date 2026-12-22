@@ -25,7 +25,7 @@ use Twig\Environment;
 #[AsCommand('sdwa5-dsp:render-docs', 'Render Markdown pages of docs/ as HTML with the docs tabs')]
 final class RenderDocsCommand extends Command
 {
-    public const DEFAULT_PAGES = ['docs/measurements.md', 'docs/routing.md'];
+    public const DEFAULT_PAGES = ['docs/event-runbook.md', 'docs/measurements.md', 'docs/routing.md'];
 
     private const LOCAL_PAGE = '/^([a-z0-9-]+)\.md(#.*)?$/';
 

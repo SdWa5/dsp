@@ -45,12 +45,19 @@ details.section[open]>summary{margin-bottom:16px}
 .step .more{font-size:14px;margin:8px 0 0}
 code{font-size:14px}
 @media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
-/* Tabs between the home rig pages */
-html{scroll-padding-top:56px}
-.tabs{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:4px;padding:10px max(5vw,16px) 0;background:var(--mint);font:600 15px/1 "Space Grotesk",Inter,sans-serif}
+/* Tabs between the pages of docs/, in groups */
+/* The bar takes two rows, one on a wide screen and three on a narrow one; on a phone it scrolls away */
+html{scroll-padding-top:120px}
+@media(min-width:1650px){html{scroll-padding-top:68px}}
+@media(max-width:960px){html{scroll-padding-top:172px}}
+@media(max-width:600px){html{scroll-padding-top:8px}}
+.tabs{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:4px 16px;padding:10px max(5vw,16px) 0;background:var(--mint);font:600 15px/1 "Space Grotesk",Inter,sans-serif}
+.tabs .group{display:flex;flex-wrap:wrap;gap:4px;position:relative;padding-top:14px}
+.tabs .group-name{position:absolute;top:0;left:16px;font:500 11px/1 Inter,sans-serif;color:var(--mute);white-space:nowrap}
 .tabs a{padding:10px 16px;border-radius:8px 8px 0 0;color:var(--ink);text-decoration:none;opacity:.7}
 .tabs a:hover{opacity:1}
 .tabs a[aria-current=page]{background:var(--bg);opacity:1}
+@media(max-width:600px){.tabs{position:static}}
 .md pre{overflow-x:auto;padding:10px;background:var(--line)}
 .md > details.diagram{margin-top:24px;padding-top:14px;border-top:1px solid var(--line)}
 .md details.diagram summary{font-size:17px;font-weight:600;cursor:pointer}

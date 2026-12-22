@@ -1,19 +1,17 @@
-{#- One tab bar for every page in docs/; current is the file name of the page that includes it. -#}
-{%- set tabs = {
-    'overview.html': 'Overview',
-    'home-rig.html': 'Home rig',
-    'hall-rig.html': 'Hall rig',
-    'krampustek-rig.html': 'Krampustek rig',
-    'routing.html': 'Routing',
-    'wiring.html': 'Wiring',
-    'home-sessions.html': 'Home sessions',
-    'hall-sessions.html': 'Hall sessions',
-    'krampustek-sessions.html': 'Krampustek sessions',
-    'stack.html': 'Stack',
-    'measurements.html': 'Measurements',
+{#- One tab bar for every page in docs/, grouped by where a page belongs; current is the file name of the page that includes it. -#}
+{%- set groups = {
+    'Start': {'overview.html': 'Overview'},
+    'Before an event': {'event-runbook.html': 'Runbook', 'wiring.html': 'Wiring', 'routing.html': 'Routing', 'stack.html': 'Settings'},
+    'Krampustek': {'krampustek-rig.html': 'Krampustek rig', 'krampustek-sessions.html': 'Krampustek sessions'},
+    'Hall': {'hall-rig.html': 'Hall rig', 'hall-sessions.html': 'Hall sessions'},
+    'Home and bench': {'home-rig.html': 'Home rig', 'home-sessions.html': 'Home sessions', 'measurements.html': 'Measurements'},
 } -%}
 <nav class="tabs">
+{%- for name, tabs in groups -%}
+<span class="group"><span class="group-name">{{ name }}</span>
 {%- for href, label in tabs -%}
 <a href="{{ href }}"{% if href == current %} aria-current="page"{% endif %}>{{ label }}</a>
+{%- endfor -%}
+</span>
 {%- endfor -%}
 </nav>

@@ -1131,6 +1131,19 @@ rooms, and the comparisons with the hall stand.</p>
 <table><thead><tr><th>Set</th><th>8x8 outputs played</th><th>Output gain while playing, dB</th><th>Takes</th><th>Note</th></tr></thead><tbody>
 {rows}
 </tbody></table>
+<h3>Rehearsal in the hall, 2026-12-18</h3>
+<p>The wizard of the event runbook as timed the day before, as the setup budget for the event.</p>
+<table><thead><tr><th>Step</th><th>Start</th><th>End</th><th>Minutes</th><th>Note</th></tr></thead><tbody>
+<tr><td>Restore the show base</td><td>–</td><td>–</td><td>0</td><td>the board already held the pair (lines 4 and 5 of the pre-event check)</td></tr>
+<tr><td>Pre-event check</td><td>16:52</td><td>16:52</td><td>0.1</td><td>4 s, passed</td></tr>
+<tr><td>Mic check</td><td>–</td><td>–</td><td>–</td><td>not rehearsed, it needs hands at the mics</td></tr>
+<tr><td>Mic matching</td><td>–</td><td>–</td><td>–</td><td>not rehearsed, the hall's <code>match-r1</code> files were used</td></tr>
+<tr><td><code>tune start</code> and <code>check</code></td><td>16:54:38</td><td>16:55:30</td><td>0.9</td><td>52 s in run 2; run 1 refused, run 2 passed</td></tr>
+<tr><td><code>system</code></td><td>16:56:48</td><td>16:57:02</td><td>0.2</td><td>13 s in run 2</td></tr>
+<tr><td><code>apply</code> and <code>verify system</code></td><td>16:57:25</td><td>16:57:43</td><td>0.3</td><td>15 s in run 2; 250 Hz missed in both</td></tr>
+<tr><td><code>revert</code> and <code>discard</code></td><td>16:57:52</td><td>16:57:55</td><td>0.1</td><td>then the pre-event check passed again</td></tr>
+<tr><td>Total</td><td>16:52</td><td>16:58</td><td>6</td><td>ca. 1.5 minutes of it played or wrote; mic check, matching and sub level come on top</td></tr>
+</tbody></table>
 </section>''')
 
     def band_text(hz):
@@ -1288,7 +1301,7 @@ figure{{margin:16px 0 28px}}details{{margin-top:8px}}td,th{{vertical-align:top}}
 </style>
 </head>
 <body>
-<nav class="tabs"><a href="overview.html">Overview</a><a href="home-rig.html">Home rig</a><a href="hall-rig.html">Hall rig</a><a href="krampustek-rig.html">Krampustek rig</a><a href="routing.html">Routing</a><a href="wiring.html">Wiring</a><a href="home-sessions.html">Home sessions</a><a href="hall-sessions.html">Hall sessions</a><a href="krampustek-sessions.html" aria-current="page">Krampustek sessions</a><a href="stack.html">Stack</a><a href="measurements.html">Measurements</a></nav>
+<nav class="tabs"><span class="group"><span class="group-name">Start</span><a href="overview.html">Overview</a></span><span class="group"><span class="group-name">Before an event</span><a href="event-runbook.html">Runbook</a><a href="wiring.html">Wiring</a><a href="routing.html">Routing</a><a href="stack.html">Settings</a></span><span class="group"><span class="group-name">Krampustek</span><a href="krampustek-rig.html">Krampustek rig</a><a href="krampustek-sessions.html" aria-current="page">Krampustek sessions</a></span><span class="group"><span class="group-name">Hall</span><a href="hall-rig.html">Hall rig</a><a href="hall-sessions.html">Hall sessions</a></span><span class="group"><span class="group-name">Home and bench</span><a href="home-rig.html">Home rig</a><a href="home-sessions.html">Home sessions</a><a href="measurements.html">Measurements</a></span></nav>
 {chr(10).join(sections)}
 </body>
 </html>

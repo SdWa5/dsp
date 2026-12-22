@@ -62,17 +62,6 @@ gets the notice "Put the device back" (S6, 1.56.0), and the bridge switches no t
   the owner wants numerical order: OUT7 → IN5 and OUT8 → IN6 together with the reference default, `measure
   --reference`, `tools/hall/take-ways.sh`, the runbook and the wiring page; otherwise keep it. Owner decides.
   ca. 15 Minuten
-- (proposal) **The event runbook: fallbacks before 1.52.0, mutes in the editor, and a tab (F9, F5).** Its fallbacks
-  lead to 1.51.0 or 1.50.0 (`docs/event-runbook.md:148`, `:150`) after a Friday blocker or a failed update, and both
-  predate 1.52.0, so S1 to S4 are back without a word on them or their workarounds; workaround: roll back to 1.61.0
-  first, after 1.51.0 or 1.50.0 follow items 1 and 8 of "For the hall session now" of the review. Steps 5 and 9 mute
-  and unmute IN3 and IN4 with the console (`:33`, `:37`), which opens the 8x8 beside the running bridge (S22), so the
-  editor shows them unmuted until the next resync, up to 60 s later; workaround: mute and unmute them in the editor.
-  `docs/event-runbook.md` also stays Markdown, because a tab needs `RenderDocsCommand::DEFAULT_PAGES`,
-  `templates/report/_tabs.html.twig`, the tab bars of the hand-written pages and `RenderDocsCommandTest`, and the
-  phpunit run waited for the hall takes. To do: one line under Fallbacks that 1.51.0 and 1.50.0 carry S1 to S4, with
-  their workarounds; steps 5 and 9 name the editor; after the event the tab, re-render, run the suite.
-  ca. 25 Minuten
 - **Noise building up slowly to a pop at MARK (19:48, log), cause unknown.** IN3/IN4, open because the DJ mixer
   was not connected yet, were muted as the first suspect, and the noise was not traced further. On the hall rig
   with the amplifiers turned low, run the show configuration idle for ca. 10 minutes with IN3/IN4 open, then with
@@ -238,8 +227,8 @@ bench and PA items run there, and the Bose home rig (`sdwa5-dsp:tune --rig=lapto
   apart, which shifted every venue-versus-hall group level by ca. 2.5 dB in the mean of the spots
   (`docs/krampustek-sessions.html`, Sub groups). `--ref-set` takes a set's 1–4 kHz as it is, so one top measured at
   another drive (`top-l` at −8 against `tops-before` at −20) needs the gain difference by hand. Proposal: correct
-  `--ref-set` and `--compare-ref-set` by the drive difference the take JSONs record (`gains`), with a test, and
-  name one top as the reference in the event runbook's venue-versus-hall step. ca. 20 Minuten, estimate
+  `--ref-set` and `--compare-ref-set` by the drive difference the take JSONs record (`gains`), with a test, and drop
+  the condition of an equal drive from the runbook's comparison of the venue with the hall. ca. 20 Minuten, estimate
   `e50ba17f`.
 
 - (proposal) **Listening test for the room EQ gate (owner, 2026-12-21).** At the Krampustek the session plan let a
@@ -248,11 +237,10 @@ bench and PA items run there, and the Bose home rig (`sdwa5-dsp:tune --rig=lapto
   Suggested, not applied). Neither rule was checked by ear. To do at the next session: blind A/B with music at the
   spots between no EQ, a cut that passes at two of three spots (such as 3.15 kHz, +3.2/+2.1/+1.2 dB at the
   Krampustek) and one boost; keep, loosen or drop the gate by the result. ca. 25 Minuten, estimate `58913c16`.
-- (proposal) **The runbook's fallback for a failed three-mic run cannot record (review, 2026-12-22).**
-  `docs/event-runbook.md` records M2 and M3 with `tools/hall/take-ways.sh <step> all --single` after each applied
-  step while the session stays open, but take-ways stops when a tuning session is open (`take-ways.sh:434`). To do:
-  record those sets with `measure -c 1,2,3,6 --reference=6 --reference-output=out7` instead, and try it on the
-  bench. ca. 20 Minuten, estimate `158aaa4a`.
+- (proposal) **Try the runbook's fallback for a failed three-mic run on the bench (review, 2026-12-22).**
+  `docs/event-runbook.md` records M2 and M3 after each applied step with
+  `measure -c 1,2,3,6 --reference=6 --reference-output=out7`, because `tools/hall/take-ways.sh` stops while a tuning
+  session is open. To do: run it once on the bench beside an open session. ca. 20 Minuten, estimate `158aaa4a`.
 - (proposal) **`tools/hall/alignment.py` knows only the hall (Krampustek, 2026-12-19).** It fixes the hall
   mic-match files and the set names of 2026-12-18 (`alignment.py:23-28`), which `sub_top.py` and the other delay
   scripts use, so the venue analysis ran through scratch scripts and `tools/event/band_levels.py`. To do: the

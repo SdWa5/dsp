@@ -7,8 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.81.0] - 2026-12-22
+
 ### Added
 
+- Tab "Runbook": `sdwa5-dsp:render-docs` also writes `docs/event-runbook.html`.
+- Event runbook: Mic placement, with the rules for the axis, take 0 and P1 to P3 that stood on the rig pages; the
+  editor's addresses, channel names and the DCX links from the Wiring page; the reference top for a comparison with the
+  hall; the workarounds after a rollback to 1.51.0 or 1.50.0.
+- `DocsLinksTest`: every link between the docs pages points at a file and an id, and the anchors in use stay.
 - Krampustek sessions: a band of mean ± s over the takes on every measured level chart, s in the hover text.
 - `tools/event/band_levels.py`: `set_levels` also returns each take's level, `deviation` their standard deviation.
 - `tools/event/test-krampustek-page.py`: self-check of the Krampustek page's played range between the crossover
@@ -16,6 +23,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- The docs tabs are grouped by place: Start, Before an event, Krampustek, Hall, Home and bench. The tab "Stack" is
+  called "Settings".
+- Event runbook: written for any event, with placeholders for its name, date and version. IN3 and IN4 are muted and
+  unmuted in the editor, and the fallback for a failed three-mic run records with `measure` instead of `take-ways.sh`.
+- Krampustek sessions: the rehearsal timing of 2026-12-18 stands under Takes and method instead of in the runbook.
 - Krampustek sessions: a group delay chart of the applied filters replaces their phase with the delays kept over the
   full range; that phase stays from 20 to 500 Hz.
 - Krampustek sessions: a group plays between the corners of its high-pass and low-pass, so an EQ cut shows as a dip

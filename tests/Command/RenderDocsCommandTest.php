@@ -9,7 +9,7 @@ use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 
 /**
- * sdwa5-dsp:render-docs on copies of docs/measurements.md and docs/routing.md, the tab bar shared with the hand
+ * sdwa5-dsp:render-docs on copies of docs/event-runbook.md, docs/measurements.md and docs/routing.md, the tab bar shared with the hand
  * drawn docs/home-rig.html, docs/hall-rig.html and docs/wiring.html, and the generated pages committed in docs/ against a fresh
  * rendering.
  */
@@ -44,6 +44,13 @@ final class RenderDocsCommandTest extends KernelTestCase
         self::assertStringContainsString('<pre><code class="language-bash">', $measurements);
         self::assertStringNotContainsString('mermaid.min.js', $measurements);
         self::assertStringContainsString('<a href="measurements.html" aria-current="page">', $measurements);
+
+        $runbook = $html['event-runbook'];
+        self::assertStringContainsString('<title>Event runbook</title>', $runbook);
+        self::assertStringContainsString('<a href="event-runbook.html" aria-current="page">Runbook</a>', $runbook);
+        self::assertStringContainsString('id="event-wizard"', $runbook);
+        self::assertStringContainsString('href="routing.html#krampustek-2026-12-19"', $runbook);
+        self::assertStringContainsString('href="event-runbook.html#event-wizard"', $measurements);
 
         $routing = $html['routing'];
         self::assertSame(0, substr_count($routing, '<code class="language-mermaid">'));
@@ -130,12 +137,12 @@ final class RenderDocsCommandTest extends KernelTestCase
     }
 
     /**
-     * @return array{measurements: string, routing: string}
+     * @return array{event-runbook: string, measurements: string, routing: string}
      */
     private function render(): array
     {
         $pages = [];
-        foreach (['measurements', 'routing'] as $name) {
+        foreach (['event-runbook', 'measurements', 'routing'] as $name) {
             copy(self::docs("$name.md"), "$this->dir/$name.md");
             $pages[] = "$this->dir/$name.md";
         }
@@ -143,6 +150,7 @@ final class RenderDocsCommandTest extends KernelTestCase
         self::assertSame(Command::SUCCESS, $this->tester('sdwa5-dsp:render-docs')->execute(['pages' => $pages]));
 
         return [
+            'event-runbook' => (string) file_get_contents("$this->dir/event-runbook.html"),
             'measurements' => (string) file_get_contents("$this->dir/measurements.html"),
             'routing' => (string) file_get_contents("$this->dir/routing.html"),
         ];
@@ -159,7 +167,7 @@ final class RenderDocsCommandTest extends KernelTestCase
             preg_match_all('/\[([^\]]+)\]\(/', (string) file_get_contents($file), $links);
             foreach ($links[1] as $text) {
                 self::assertDoesNotMatchRegularExpression(
-                    '/^`?(home-rig|hall-rig|wiring|home-sessions|hall-sessions|routing|measurements)\.(html|md)`?$/',
+                    '/^`?(overview|event-runbook|home-rig|hall-rig|krampustek-rig|wiring|home-sessions|hall-sessions|krampustek-sessions|stack|routing|measurements)\.(html|md)`?$/',
                     $text,
                     basename($file).': a link to a tab page carries the tab title, such as [Home rig](home-rig.html)',
                 );

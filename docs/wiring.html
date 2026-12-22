@@ -23,7 +23,7 @@ svg text.g{fill:var(--mute)}
 </style>
 </head>
 <body>
-<nav class="tabs"><a href="overview.html">Overview</a><a href="home-rig.html">Home rig</a><a href="hall-rig.html">Hall rig</a><a href="krampustek-rig.html">Krampustek rig</a><a href="routing.html">Routing</a><a href="wiring.html" aria-current="page">Wiring</a><a href="home-sessions.html">Home sessions</a><a href="hall-sessions.html">Hall sessions</a><a href="krampustek-sessions.html">Krampustek sessions</a><a href="stack.html">Stack</a><a href="measurements.html">Measurements</a></nav>
+<nav class="tabs"><span class="group"><span class="group-name">Start</span><a href="overview.html">Overview</a></span><span class="group"><span class="group-name">Before an event</span><a href="event-runbook.html">Runbook</a><a href="wiring.html" aria-current="page">Wiring</a><a href="routing.html">Routing</a><a href="stack.html">Settings</a></span><span class="group"><span class="group-name">Krampustek</span><a href="krampustek-rig.html">Krampustek rig</a><a href="krampustek-sessions.html">Krampustek sessions</a></span><span class="group"><span class="group-name">Hall</span><a href="hall-rig.html">Hall rig</a><a href="hall-sessions.html">Hall sessions</a></span><span class="group"><span class="group-name">Home and bench</span><a href="home-rig.html">Home rig</a><a href="home-sessions.html">Home sessions</a><a href="measurements.html">Measurements</a></span></nav>
 
 <section class="band top"><div class="wrap md">
   <h1>Wiring</h1>
@@ -563,18 +563,8 @@ svg text.g{fill:var(--mute)}
   </figure>
 </div></section>
 
-<section class="band" id="event"><div class="wrap md">
-  <h2><span class="num">8</span> At the event</h2>
-  <ul>
-    <li>The editor runs on the board and needs no laptop: <code>https://10.42.0.1/</code> through the Deco, <code>https://192.168.68.11/</code> on the wifi <code>SdWa5</code>. A page opens from its address, such as <code>#matrix</code>, <code>#analyzer</code> or <code>#dcx</code> after it.</li>
-    <li>Every channel shows its name in the editor: SKRAM, Flexy, Top L and Top R on the 8x8, Left Low to Right Hi on the DCX.</li>
-    <li>On the DCX the stereo link carries an edit of Left Low over to Right Low, and the crossover link moves the partner way's corner along with it.</li>
-    <li>The state the event ended with is in the 8x8 user slot U03 "Krampustek", active, so the 8x8 boots it after a power cut, and in the preset pair <code>2026-12-19-krampustek</code> in <code>files/presets/</code>.</li>
-  </ul>
-</div></section>
-
 <section class="band" id="states"><div class="wrap md">
-  <h2><span class="num">9</span> Stored states</h2>
+  <h2><span class="num">8</span> Stored states</h2>
   <table class="stack">
     <thead><tr><th>Device</th><th>File in <code>files/measurements/2026-12-16-egitlweg-6-hall/</code></th><th>Check</th></tr></thead>
     <tbody>
