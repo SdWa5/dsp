@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Stack;
 
 use App\Filter\Chain;
+use App\Model\Compressor;
 use App\Protocol\Labels;
 use App\Protocol\Scale;
 
@@ -70,13 +71,14 @@ final readonly class StackPath
     {
         return [...$this->settings, [
             'stage' => 'Total',
-            'gain' => $this->gainDb.' dB',
+            'gain' => round($this->gainDb, 2).' dB',
             'polarity' => $this->inverted ? 'Inverted' : 'Normal',
             'phase' => '—',
             'delay' => \sprintf('%.2f ms', $this->totalDelayMs),
             'hpf' => '—',
             'lpf' => '—',
             'eq' => '—',
+            'limiter' => '—',
         ]];
     }
 
@@ -112,6 +114,7 @@ final readonly class StackPath
             'hpf' => self::deviceFilter((array) ($output['hpf'] ?? [])),
             'lpf' => self::deviceFilter((array) ($output['lpf'] ?? [])),
             'eq' => [] === $bands ? '—' : implode(' · ', $bands),
+            'limiter' => self::deviceLimiter((array) ($output['comp'] ?? [])),
         ];
     }
 
@@ -139,6 +142,9 @@ final readonly class StackPath
             'hpf' => self::dcxFilter($channel, 'highpass'),
             'lpf' => self::dcxFilter($channel, 'lowpass'),
             'eq' => [] === $bands ? '—' : implode(' · ', $bands),
+            'limiter' => ($channel['limiter_on'] ?? false)
+                ? \sprintf('%s dB, release %s ms', $channel['limiter_threshold'], $channel['limiter_release'])
+                : '—',
         ];
     }
 
@@ -150,6 +156,20 @@ final readonly class StackPath
         $label = Labels::SLOPES[$slope] ?? throw new \InvalidArgumentException('Unknown 8x8 filter slope '.$slope);
 
         return 0 === $slope ? $label : $label.' at '.self::hz(Scale::indexToHz((int) $filter['freq'])).' Hz';
+    }
+
+    /**
+     * The 8x8's compressor where it can work at all: its ratio, or "Limit", and its threshold.
+     *
+     * @param array<mixed> $values
+     */
+    private static function deviceLimiter(array $values): string
+    {
+        $compressor = new Compressor(ratio: (int) ($values['ratio'] ?? 0), threshold: (int) ($values['threshold'] ?? 220));
+
+        return $compressor->works()
+            ? \sprintf('%s at %s dB', Labels::COMP_RATIOS[$compressor->ratio] ?? $compressor->ratio, Scale::thresholdToDb($compressor->threshold))
+            : '—';
     }
 
     /** An 8x8 frequency to 0.1 Hz, as the runbook and the editor give it; the index grid is finer than any decimal. */

@@ -93,10 +93,10 @@ final class HallOverview
         return [
             'title' => 'Filters of every output, '.$this->base,
             'svg' => $this->stack['magnitude'],
-            'read' => 'Computed from the preset pair\'s settings (8x8 dump and DCX state) with the gains: no box, driver, room or limiter. The phase and the settings of each path are on the Stack tab.',
+            'read' => 'Computed from the preset pair\'s settings (8x8 dump and DCX state) with the gains: no box, driver, room or limiter. The phase and the settings of each group are on the Settings tab.',
             'legend' => $this->stack['legend'],
             'href' => 'stack.html',
-            'link' => 'Stack',
+            'link' => 'Settings',
         ];
     }
 

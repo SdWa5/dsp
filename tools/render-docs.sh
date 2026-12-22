@@ -16,7 +16,7 @@ console() {
 }
 
 console sdwa5-dsp:render-docs
-console sdwa5-dsp:stack-report "$show_base.bin" "$show_base.dcx.json"
+console sdwa5-dsp:stack-report "$show_base.bin" "$show_base.dcx.json" --changes=files/presets/2026-12-19-krampustek
 console sdwa5-dsp:session-report tests/fixtures/hall-2026-12-16 --show-base="$show_base"
 console sdwa5-dsp:session-report \
     tests/fixtures/home-bose \

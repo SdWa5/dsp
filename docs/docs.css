@@ -44,7 +44,7 @@ details.section[open]>summary{margin-bottom:16px}
 .fold-all{display:flex;gap:6px;margin:12px 0 0}.fold-all button{font:inherit;font-size:14px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:2px 10px;cursor:pointer}.fold-all button:hover{border-color:var(--acc)}
 .step .more{font-size:14px;margin:8px 0 0}
 code{font-size:14px}
-@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
+@media(max-width:600px){table{font-size:13px}.stack thead,.stack colgroup{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
 /* Tabs between the pages of docs/, in groups */
 /* The bar takes two rows, one on a wide screen and three on a narrow one; on a phone it scrolls away */
 html{scroll-padding-top:120px}

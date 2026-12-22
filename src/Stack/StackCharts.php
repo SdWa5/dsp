@@ -12,8 +12,8 @@ use App\Tuning\SessionReport;
 use Maantje\Charts\Line\Line;
 
 /**
- * The stack view's charts of a preset pair: the electrical magnitude and phase of every labelled speaker path in one
- * graph each, one colour per path in drawing order. Shared by sdwa5-dsp:stack-report and the overview page.
+ * The Settings page's charts of a preset pair: the electrical magnitude and phase of every labelled speaker path in one
+ * graph each, one colour per speaker group in drawing order. Shared by sdwa5-dsp:stack-report and the overview page.
  */
 final class StackCharts
 {
@@ -25,6 +25,10 @@ final class StackCharts
 
     /** Number of logarithmically spaced steps across the displayed frequency range */
     private const STEPS = 300;
+
+    /** Range of the magnitude chart in dB; a line ends at the floor, and a louder path raises the ceiling */
+    private const FLOOR_DB = -30.0;
+    private const CEILING_DB = 6.0;
 
     /**
      * The stack of a saved 8x8 dump and an optional DCX state file.
@@ -57,34 +61,99 @@ final class StackCharts
     }
 
     /**
-     * Magnitude with gains and phase without pure delay, each one SVG with every path, and their legend.
+     * Magnitude with gains and phase without pure delay, each one SVG with one colour per speaker group, and their
+     * legend. Both ways of the tops share a colour, and Top R is drawn, dashed, only where it differs from Top L.
      *
      * @return array{legend: list<array{color: string, label: string, kind: string}>, magnitude: string, phase: string}
      */
     public static function charts(Stack $stack): array
     {
-        $legend = $magnitude = $phase = [];
-        $from = log10(SessionReport::PLOT_FROM_HZ);
-        $to = log10(SessionReport::PLOT_TO_HZ);
-        foreach ($stack->paths() as $index => $path) {
-            $color = HallCharts::color($index);
-            $legend[] = Sections::key($color, $path->label);
-            $db = $degrees = [];
-            for ($step = 0; $step <= self::STEPS; ++$step) {
-                $logHz = $from + ($to - $from) * $step / self::STEPS;
-                $hz = 10 ** $logHz;
-                $db[] = [$logHz, $path->db($hz)];
-                $degrees[] = [$logHz, $path->degrees($hz)];
+        $curves = [];
+        foreach ($stack->paths() as $path) {
+            [$name, $way] = [...explode(' · ', $path->label, 2), ''];
+            $side = 1 === preg_match('/^Top ([LR])$/', $name, $match) ? $match[1] : null;
+            // The DCX names its outputs by side and way ("Left Low"), so the last word pairs the two tops
+            $way = substr((string) strrchr(' '.$way, ' '), 1);
+            $points = self::points($path);
+            if ('R' === $side && $points === ($curves['Top L'][$way] ?? null)) {
+                continue;
             }
-
-            $magnitude[] = new Line($db, size: SessionCharts::THICK, color: $color);
-            $phase[] = new Line($degrees, size: SessionCharts::THICK, color: $color);
+            $curves[$name][$way] = $points;
         }
+
+        $legend = $magnitude = $phase = $groups = [];
+        foreach ($curves as $name => $ways) {
+            $top = 1 === preg_match('/^Top [LR]$/', $name);
+            $group = $top ? 'Tops' : $name;
+            $groups[$group] ??= \count($groups);
+            $color = HallCharts::color($groups[$group]);
+            $dashed = 'Top R' === $name;
+            $label = $top && !isset($curves['Top R']) ? $group : $name;
+            $legend[] = Sections::key($color, $label.(\count($ways) > 1 ? ', low and high way' : ''), $dashed ? 'dash' : 'line');
+
+            $line = static fn (array $points): Line => $dashed
+                ? new DashedLine($points, size: SessionCharts::THICK, color: $color)
+                : new Line($points, size: SessionCharts::THICK, color: $color);
+            foreach ($ways as $points) {
+                array_push($magnitude, ...array_map($line, self::above($points['db'], self::FLOOR_DB)));
+                $phase[] = $line($points['degrees']);
+            }
+        }
+
+        $highest = max([0.0, ...array_map(static fn (Line $line): float => $line->maxYValue(), $magnitude)]);
 
         return [
             'legend' => $legend,
-            'magnitude' => SessionCharts::stack(SessionCharts::frequencyPlot($magnitude, 'dB')),
+            'magnitude' => SessionCharts::stack(SessionCharts::frequencyPlot($magnitude, 'dB', min: self::FLOOR_DB, max: max(self::CEILING_DB, $highest))),
             'phase' => SessionCharts::stack(SessionCharts::frequencyPlot($phase, '°', min: -180, max: 180)),
         ];
+    }
+
+    /**
+     * @return array{db: list<array{float, float}>, degrees: list<array{float, float}>} points as [log10(Hz), value]
+     */
+    private static function points(StackPath $path): array
+    {
+        $from = log10(SessionReport::PLOT_FROM_HZ);
+        $to = log10(SessionReport::PLOT_TO_HZ);
+        $db = $degrees = [];
+        for ($step = 0; $step <= self::STEPS; ++$step) {
+            $logHz = $from + ($to - $from) * $step / self::STEPS;
+            $hz = 10 ** $logHz;
+            $db[] = [$logHz, $path->db($hz)];
+            $degrees[] = [$logHz, $path->degrees($hz)];
+        }
+
+        return ['db' => $db, 'degrees' => $degrees];
+    }
+
+    /**
+     * The parts of a curve at or above a floor, each ending on the floor where the curve crosses it. The chart
+     * library does not clip a line at the plot's edge.
+     *
+     * @param list<array{float, float}> $points
+     *
+     * @return list<list<array{float, float}>>
+     */
+    private static function above(array $points, float $floor): array
+    {
+        $parts = $part = [];
+        $previous = null;
+        foreach ($points as $point) {
+            $inside = $point[1] >= $floor;
+            if (null !== $previous && $previous[1] >= $floor !== $inside) {
+                $share = ($floor - $previous[1]) / ($point[1] - $previous[1]);
+                $part[] = [$previous[0] + $share * ($point[0] - $previous[0]), $floor];
+            }
+            if ($inside) {
+                $part[] = $point;
+            } elseif ([] !== $part) {
+                $parts[] = $part;
+                $part = [];
+            }
+            $previous = $point;
+        }
+
+        return [] === $part ? $parts : [...$parts, $part];
     }
 }

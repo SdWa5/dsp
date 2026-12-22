@@ -742,7 +742,7 @@ also postponed. Any additional form proven to need a connection belongs here.
   ca. 1 Stunde, estimate `4486d5dd`.
 - (proposal) **Show base parameters that were inherited or set without a measured comparison (review of
   `2026-12-18-hall-tuned`, owner 2026-12-18).** The sub pair, the tops delay, the Flexy and tops cuts, the Flexy
-  high-pass and the sub/top split rest on hall takes (Parameter certainty on the Stack tab); these do not: (1) the
+  high-pass and the sub/top split rest on hall takes (Parameter certainty on the Settings tab); these do not: (1) the
   horn way's −3.2 dB and the 2510 Hz LR24 split of the Tecnares, both from the MARK DCX state, measured as a sum
   in the stack on 2026-12-19 (`tec-1-stack`, `tec-2-stack` with their `-lf` and `-hf` sets, each top alone, mics
   on P1 to P3): the full set equals low way plus horn way within 0.03 dB; at 2.5 kHz the horn way lies 1 to 3 dB

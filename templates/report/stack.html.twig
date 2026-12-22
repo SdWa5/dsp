@@ -14,56 +14,79 @@
 <section class="band top">
   <div class="wrap">
     <h1>{{ title }}</h1>
-    <p>Filters of <code>{{ dump }}</code>{% if dcx %} and <code>{{ dcx }}</code>{% endif %}.</p>
+    {% if pair == start.pair %}
+    <p>The next event starts from <code>{{ pair }}</code>, {{ start.text }}. All stored states are in <a href="../files/presets/README.md#states">files/presets/README.md</a>.</p>
+    {% else %}
+    <p>The settings of <code>{{ dump }}</code>{% if dcx %} and <code>{{ dcx }}</code>{% endif %}. All stored states are in <a href="../files/presets/README.md#states">files/presets/README.md</a>.</p>
+    {% endif %}
   </div>
 </section>
-<section class="band">
+<section class="band" id="settings">
   <div class="wrap">
-    <figure>
-      {% if legend %}
-      <ul class="legend">
-        {% for key in legend %}<li><span class="sw {{ key.kind }}" style="--c:{{ key.color }}"></span>{{ key.label }}</li>{% endfor %}
-      </ul>
-      <p class="note">Top R lies on Top L where the settings are equal.</p>
-      {% else %}
-      <p>No speaker paths to plot.</p>
-      {% endif %}
-      <h2>Magnitude with gains</h2>
-      {{ magnitude|raw }}
-      <h2>Phase without pure delay</h2>
-      {{ phase|raw }}
-      <figcaption>Electrical response of the DSP settings only: no box, driver, room or limiter. Phase without each path's pure delay; the delays are in the table. No sums: the delays and the Flexy polarity line the boxes up acoustically, so an electrical sum would show notches the room does not hear. The measured stack is on the <a href="hall-sessions.html">Hall sessions page</a>.</figcaption>
-    </figure>
-  </div>
-</section>
-<section class="band">
-  <div class="wrap">
-    <h2>Settings by path</h2>
-    {% set columns = {stage: 'Stage', gain: 'Gain', polarity: 'Polarity', phase: 'Phase control', delay: 'Delay', hpf: 'HPF', lpf: 'LPF', eq: 'Active EQ'} %}
-    {% set widths = {stage: 15, gain: 7, polarity: 8, phase: 8, delay: 13, hpf: 14, lpf: 14, eq: 21} %}
-    {% for path in paths %}
-    <h3>{{ path.label }}</h3>
+    <h2>Settings at a glance</h2>
+    {% set columns = {group: 'Group'}|merge(settings) %}
+    {% set widths = {group: 11, gain: 7, polarity: 8, delay: 8, hpf: 13, lpf: 13, eq: 15, limiter: 13, output: 12} %}
+    {% if groups %}
     <table class="stack">
       <colgroup>{% for key, header in columns %}<col style="width:{{ widths[key] }}%">{% endfor %}</colgroup>
       <thead><tr>{% for header in columns %}<th scope="col">{{ header }}</th>{% endfor %}</tr></thead>
       <tbody>
-        {% for row in path.rows %}<tr>{% for key, header in columns %}<td data-l="{{ header }}">{{ row[key] }}</td>{% endfor %}</tr>
+        {% for row in groups %}<tr>{% for key, header in columns %}<td data-l="{{ header }}">{{ row[key] }}</td>{% endfor %}</tr>
         {% endfor %}
       </tbody>
     </table>
-    {% endfor %}
-    {% if muted %}
-    <h2>Muted</h2>
-    <ul>{% for label in muted %}<li>{{ label }}</li>{% endfor %}</ul>
+    <p class="note">Gain and delay are the sums over the 8x8 and the DCX2496.</p>
+    {% else %}
+    <p>No speaker path is open.</p>
     {% endif %}
-    <ul aria-label="Model warnings">
-      {% for warning in warnings %}<li>{{ warning }}</li>{% endfor %}
-      {% for path in paths %}
-        {% for warning in path.warnings %}<li>{{ path.label }} · {{ warning }}</li>{% endfor %}
-      {% endfor %}
-    </ul>
+    {% if muted %}<p>Muted: {{ muted|join(', ') }}.</p>{% endif %}
   </div>
 </section>
+{% if changes is not null %}
+<section class="band" id="changes">
+  <div class="wrap">
+    <h2>Changes {% if changed == '2026-12-19-krampustek' %}at Krampustek{% else %}in {{ changed }}{% endif %}</h2>
+    <p>What <code>{{ changed }}</code> sets differently from <code>{{ pair }}</code>.</p>
+    {% if changes %}
+    {% set columns = {group: 'Group', setting: 'Setting', from: pair, to: changed} %}
+    {% set widths = {group: 15, setting: 11, from: 37, to: 37} %}
+    <table class="stack">
+      <colgroup>{% for key, header in columns %}<col style="width:{{ widths[key] }}%">{% endfor %}</colgroup>
+      <thead><tr>{% for header in columns %}<th scope="col">{{ header }}</th>{% endfor %}</tr></thead>
+      <tbody>
+        {% for row in changes %}<tr>{% for key, header in columns %}<td data-l="{{ header }}">{{ row[key] }}</td>{% endfor %}</tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% else %}
+    <p>No group differs.</p>
+    {% endif %}
+    {% if changed == '2026-12-19-krampustek' %}
+    <p class="note">The compressor, the mutes of the mixer inputs and the centre routing are under Final settings in <a href="krampustek-sessions.html">Krampustek sessions</a>, with the reason for every change.</p>
+    {% endif %}
+  </div>
+</section>
+{% endif %}
+{% macro legend(keys) %}
+      <ul class="legend">
+        {% for key in keys %}<li><span class="sw {{ key.kind }}" style="--c:{{ key.color }}"></span>{{ key.label }}</li>{% endfor %}
+      </ul>
+{% endmacro %}
+{% for chart in legend ? [
+    {id: 'magnitude', title: 'Magnitude with gains', svg: magnitude, read: 'Electrical response of the DSP settings only: no box, driver, room or limiter. Lines end at −30 dB. No sums: the delays and the Flexy polarity line the boxes up acoustically, so an electrical sum would show notches the room does not hear. The measured stack is on Hall sessions.'},
+    {id: 'phase', title: 'Phase without pure delay', svg: phase, read: 'Phase of the same settings without each group\'s pure delay; the delays are under Settings at a glance.'},
+] : [] %}
+<section class="band" id="{{ chart.id }}">
+  <div class="wrap">
+    <h2>{{ chart.title }}</h2>
+    <figure>
+      {{- _self.legend(legend) }}
+      {{ chart.svg|raw }}
+      <figcaption>{{ chart.read|replace({'Hall sessions': '<a href="hall-sessions.html">Hall sessions</a>'})|raw }}</figcaption>
+    </figure>
+  </div>
+</section>
+{% endfor %}
 {% if review %}
 <section class="band" id="certainty">
   <div class="wrap">
@@ -82,6 +105,33 @@
   </div>
 </section>
 {% endif %}
+<section class="band" id="stages">
+  <div class="wrap">
+    <h2>Settings by stage</h2>
+    <details class="method">
+    <summary>Every stage of every path, from the 8x8 output to the DCX output</summary>
+    {% set columns = {stage: 'Stage', gain: 'Gain', polarity: 'Polarity', phase: 'Phase control', delay: 'Delay', hpf: 'HPF', lpf: 'LPF', eq: 'Active EQ', limiter: 'Limiter'} %}
+    {% set widths = {stage: 12, gain: 7, polarity: 8, phase: 7, delay: 12, hpf: 13, lpf: 13, eq: 15, limiter: 13} %}
+    {% for path in paths %}
+    <h3>{{ path.label }}</h3>
+    <table class="stack">
+      <colgroup>{% for key, header in columns %}<col style="width:{{ widths[key] }}%">{% endfor %}</colgroup>
+      <thead><tr>{% for header in columns %}<th scope="col">{{ header }}</th>{% endfor %}</tr></thead>
+      <tbody>
+        {% for row in path.rows %}<tr>{% for key, header in columns %}<td data-l="{{ header }}">{{ row[key] }}</td>{% endfor %}</tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    {% endfor %}
+    <ul aria-label="Model warnings">
+      {% for warning in warnings %}<li>{{ warning }}</li>{% endfor %}
+      {% for path in paths %}
+        {% for warning in path.warnings %}<li>{{ path.label }} · {{ warning }}</li>{% endfor %}
+      {% endfor %}
+    </ul>
+    </details>
+  </div>
+</section>
 <script src="charts.js"></script>
 </body>
 </html>

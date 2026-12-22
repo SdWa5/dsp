@@ -1981,8 +1981,9 @@ tops delay (20 ms gate, 30 ms gate, full response) and the stack levels before a
 curves are measured sets and which are computed from them. <code>tools/hall/delays.py</code> computes it from the takes into
 <code>tests/fixtures/hall-2026-12-16/delays-2026-12-18.json</code>; after new takes run it and the <code>session-report</code> line of the
 README (<code>tools/hall/README.md</code> lists the scripts behind each number).</p>
-<p><a href="stack.html">Stack filters</a>, the Stack tab, shows the electrical magnitude with gains and the phase with pure
-delay removed for each speaker way on shared charts, committed for the show base <code>2026-12-18-hall-tuned</code>. The settings table lists the delays. The delays and the Flexy polarity align
+<p><a href="stack.html">Settings</a> lists the settings of every speaker group in the show base <code>2026-12-18-hall-tuned</code> and what
+Krampustek changed, and draws the electrical magnitude with gains and the phase with pure delay removed for each
+group on shared charts. The delays and the Flexy polarity align
 the boxes acoustically, so an electrical sum would show notches the room does not hear. On the board, save the
 venue states with <code>bin/console sdwa5-dsp:dump venue.bin</code> and
 <code>bin/console sdwa5-dsp:dcx state --save=venue.dcx.json</code>.

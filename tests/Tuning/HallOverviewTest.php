@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * The overview's steps: runbook order, the chart of a step found by panel id and linked to its section, the stack
- * chart linked to the Stack tab, and the notes for a missing chart and for another show base.
+ * chart linked to the Settings tab, and the notes for a missing chart and for another show base.
  */
 final class HallOverviewTest extends TestCase
 {

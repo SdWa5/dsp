@@ -127,7 +127,7 @@ final class RenderDocsCommandTest extends KernelTestCase
         $html['hall-sessions'] = (string) file_get_contents($hall);
         $html['overview'] = (string) file_get_contents($this->dir.'/overview.html');
         $stack = $this->dir.'/stack.html';
-        self::assertSame(Command::SUCCESS, $this->tester('sdwa5-dsp:stack-report')->execute(['dump' => 'files/presets/2026-12-18-hall-tuned.bin', 'dcx' => 'files/presets/2026-12-18-hall-tuned.dcx.json', '--out' => $stack]));
+        self::assertSame(Command::SUCCESS, $this->tester('sdwa5-dsp:stack-report')->execute(['dump' => 'files/presets/2026-12-18-hall-tuned.bin', 'dcx' => 'files/presets/2026-12-18-hall-tuned.dcx.json', '--changes' => 'files/presets/2026-12-19-krampustek', '--out' => $stack]));
         $html['stack'] = (string) file_get_contents($stack);
 
         foreach ($html as $name => $fresh) {

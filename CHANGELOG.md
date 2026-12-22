@@ -7,6 +7,27 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.82.0] - 2026-12-22
+
+### Added
+
+- Settings page: "Settings at a glance" with one row per speaker group (gain, polarity, delay, filters, EQ, limiter and
+  output), and `sdwa5-dsp:stack-report --changes=<pair>` with what a second preset pair sets differently, for
+  Krampustek on the committed page.
+- Settings page: the limiters of the 8x8 and the DCX2496, per group and per stage.
+
+### Changed
+
+- The Stack page is called "Settings". Its settings come first, the charts and the parameter certainty follow, and the
+  tables per stage fold at the end.
+- Settings and Overview: the filter chart has one colour per speaker group, the same as on Krampustek sessions, and
+  ends at −30 dB; the right top is drawn only where it differs from the left.
+- `files/presets/README.md`: `2026-12-18-hall-tuned` is named as the start for the next event.
+
+### Fixed
+
+- Settings: on a phone the values of the tables use the full width instead of a narrow column.
+
 ## [1.81.0] - 2026-12-22
 
 ### Added

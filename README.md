@@ -372,7 +372,7 @@ python3 -I tools/library/low_end.py /media/$USER/VENTOY/Contents <output dir> --
 python3 -I tools/library/quality.py /media/$USER/VENTOY/Contents <output dir> --jobs=3   # loudness, true peak, clipping and lossy sources per track of the DJ library, with flags
 bin/console sdwa5-dsp:session-report tests/fixtures/hall-2026-12-16 --show-base=files/presets/2026-12-18-hall-tuned  # Hall sessions, folded per section: every measure take of the hall, repeats -r1 … -rN as mean ± 1 SD, zoom of the evaluated range, groups alone and the stack, the Delays section from delays-*.json, the Parameter checks from param-checks-*.json; writes docs/hall-sessions.html and, from the show base, the Overview tab docs/overview.html
 tools/take-fixture.sh tests/fixtures/hall-2026-12-16 files/measurements/2026-12-16-egitlweg-6-hall/{b1,flexy,silence,skram,tec,mic,stack,tops,match,subs}*.json   # refresh its fixtures and take log after new takes, then the line above
-bin/console sdwa5-dsp:stack-report files/presets/2026-12-18-hall-tuned.bin files/presets/2026-12-18-hall-tuned.dcx.json  # Stack filters of the show base (or any saved states) and the parameter certainty of <dump>.review.json beside it; writes docs/stack.html, the Stack tab
+bin/console sdwa5-dsp:stack-report files/presets/2026-12-18-hall-tuned.bin files/presets/2026-12-18-hall-tuned.dcx.json --changes=files/presets/2026-12-19-krampustek  # settings per speaker group and filters of the show base (or any saved states), what a second pair changes, and the parameter certainty of <dump>.review.json beside it; writes docs/stack.html, the Settings tab
 bin/console sdwa5-dsp:render-routing                               # routing diagrams of docs/routing/*.yaml as SVG, one per collapse level; needs Graphviz, run before render-docs
 bin/console sdwa5-dsp:render-docs                                  # docs/event-runbook.md, docs/measurements.md and docs/routing.md as HTML with the tabs
 bin/console sdwa5-dsp:number-docs                                  # section and figure numbers of all docs/*.html, after a hand edit; --check only names the stale pages
@@ -392,7 +392,7 @@ group EQ, level, delay and polarity, allpass and system EQ changes with their pr
 confirmation and reverts them; the Tuning page of the editor runs the same session. Every option, the fitting rules and the solo rules are in [docs/automation.md](docs/automation.md).
 The first measurements of the chain and of the 8x8 itself, with their commands and results, are in
 [docs/measurements.md](docs/measurements.md). The Overview tab ([docs/overview.html](docs/overview.html)) walks
-through the event wizard with the one hall chart per step; the full charts are under Hall sessions and Stack.
+through the event wizard with the one hall chart per step; the full charts are under Hall sessions and Settings.
 How much of the owner's DJ library reaches down to 20 Hz, per track and in classes, is in
 [docs/library/low-end-2026-12-18.md](docs/library/low-end-2026-12-18.md); its loudness, clipping and lossy
 sources are in [docs/library/quality-2026-12-18.md](docs/library/quality-2026-12-18.md).
