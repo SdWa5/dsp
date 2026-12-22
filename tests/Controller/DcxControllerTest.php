@@ -6,6 +6,7 @@ use App\AppVersion;
 use App\Bridge\BridgeClient;
 use App\Controller\DcxController;
 use App\Dcx\DcxFile;
+use App\Dcx\DcxPort;
 use App\Dcx\DcxSheet;
 use App\Dcx\DcxWriter;
 use App\Dcx\Frame;
@@ -40,7 +41,7 @@ final class DcxControllerTest extends TestCase
             new DcxWriter($this->directory.'/dcx'),
             new PresetLibrary($this->directory.'/presets'),
             $this->events,
-            fn (string $device): FakePort => $this->port,
+            new DcxPort(fn (string $device): FakePort => $this->port),
         );
     }
 

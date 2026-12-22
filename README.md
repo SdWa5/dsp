@@ -350,7 +350,7 @@ tools/hall/countdown.sh start                                      # 30 s of chi
 tools/hall/take-ways.sh tec-4 out5 --probe-only                    # hall take scripts on the board and the notebook, see tools/hall/README.md
 python3 -I tools/hall/pair_align.py <take dir> skram-both-wiz flexy-both-wiz subs-both-wiz   # sub pair and sub/top delay analysis from the parts (pair_*, sub_top*, stack_verify), see tools/hall/README.md
 python3 -I tools/hall/delays.py files/measurements/2026-12-16-egitlweg-6-hall   # the delays JSON of 2026-12-18 for the Delays section of Hall sessions
-tools/event/pre-event-check.sh khadas@192.168.68.11 1.73.1 2026-12-18-hall-tuned 2026-12-18-hall-tuned  # read-only pre-event check of the board, see docs/event-runbook.md
+bin/console sdwa5-dsp:pre-event 2026-12-18-hall-tuned 2026-12-18-hall-tuned --expect-version=1.87.0  # read-only pre-event check of both devices and the board, see docs/event-runbook.md
 python3 -I tools/event/band_levels.py <take dir> <set> --compare=<take dir>:<set> --pair=1:1,2:3,3:2   # band levels per mic for reverberant venues, beside a second set by spot, see tools/event/README.md
 python3 -I tools/event/test-band-levels.py  # Self-check of the band levels, run by CI
 python3 -I tools/event/krampustek_page.py   # the Krampustek tab from the takes of 2026-12-19 (NumPy and SciPy)

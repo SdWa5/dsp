@@ -1046,6 +1046,12 @@ count. The DCX2496 goes through `/api/dcx`.
 Preview and apply hold the measurement lock, so they answer 409 while a take runs. Apply also refuses while a cut-off
 measurement waits to be put back.
 
+The card Pre-event check runs `App\Event\PreEventCheck`, as `sdwa5-dsp:pre-event <8x8 preset> <dcx preset>
+[--expect-version=…]` does, which exits 1 when a line fails. `POST /api/event/check` takes `{"matrix", "dcx", "version",
+"time": <unix seconds>, "clock": "18:05"}`, logs the result with `clock` and answers `{"lines": [{"key", "ok", "text"}]}`,
+where `ok` is `null` when nobody can tell. The keys are `version`, `take`, `restore`, `matrix`, `dcx`, `slot`, `services`
+and `clock`. It changes nothing.
+
 ### Bench test
 
 Neither the adapter model nor the cable is known. ddev's web container reaches the adapter through

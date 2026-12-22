@@ -8,9 +8,9 @@ use App\Dcx\Dcx;
 use App\Dcx\DcxException;
 use App\Dcx\DcxFile;
 use App\Dcx\DcxPlan;
+use App\Dcx\DcxPort;
 use App\Dcx\DcxSheet;
 use App\Dcx\DcxWriter;
-use App\Dcx\SerialPort;
 use App\Dcx\TtyPort;
 use App\Event\EventStore;
 use App\Measurement\Playback;
@@ -32,15 +32,12 @@ use Symfony\Component\Routing\Attribute\Route;
 #[AsController]
 final class DcxController
 {
-    /**
-     * @param \Closure(string): SerialPort|null $ports opens a port by device path, TtyPort by default
-     */
     public function __construct(
         private readonly BridgeClient $bridge,
         private readonly DcxWriter $writer,
         private readonly PresetLibrary $presets,
         private readonly EventStore $events,
-        private readonly ?\Closure $ports = null,
+        private readonly DcxPort $port,
     ) {
     }
 
@@ -159,9 +156,8 @@ final class DcxController
     private function call(\Closure $call, ?string &$backup = null): JsonResponse
     {
         $device = TtyPort::configured();
-        $port = null !== $this->ports ? ($this->ports)($device) : new TtyPort($device, TtyPort::lockDirectory());
         try {
-            return new JsonResponse($call(new Dcx($port)));
+            return new JsonResponse($this->port->with($call));
         } catch (DcxException $e) {
             $error = $e->getMessage();
             if (DcxException::WRITE === $e->getCode()) {
@@ -175,8 +171,6 @@ final class DcxController
             return new JsonResponse(['port' => $device, 'error' => $e->getMessage()], $code);
         } catch (\InvalidArgumentException|\OutOfRangeException $e) {
             return new JsonResponse(['port' => $device, 'error' => $e->getMessage()], 400);
-        } finally {
-            $port->close();
         }
     }
 

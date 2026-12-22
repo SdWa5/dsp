@@ -177,6 +177,11 @@ editor:
             t_phase: "Phase of mic relative to reference, after the removed delay."
             t_coh: "Coherence from 0 to 1: how much of the mic follows the reference. Below about 0.8 the transfer curves are unreliable."
     event:
+        check:
+            title: "Pre-event check"
+            note: "Reads both devices and the board and changes nothing. A failed line stops the setup until it is explained."
+            version: "Expected version"
+            run: "Run"
         showbase:
             title: "Show base"
             note: "Compare names every setting in which the device differs from the file, Apply writes the file and reads it back. Each write mutes all outputs of its device and saves the state before it as a backup. Never apply during a show."
@@ -488,6 +493,7 @@ editor:
             autoeq_backups: "The PEQ bands from before every session, to revert to."
             dcx_write: "Load a preset or a backup into the DCX2496, set single values, or save its state as a preset"
             event_session: "Which event the log, the mic places and the takes belong to"
+            event_check: "Compare both devices with the show base and check the board before an event"
             event_showbase: "Load the preset files of the show base into both devices and check them"
             event_spots: "Where each mic stands and how warm the air is"
             event_log: "What was done when, appended to context.md of the event"

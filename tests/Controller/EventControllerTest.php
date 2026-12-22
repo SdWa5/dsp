@@ -79,4 +79,36 @@ final class EventControllerTest extends WebTestCase
         self::assertSame([], $this->api('')['rows']);
         self::assertEquals(20, $this->api('')['spots']['temperature_c']);
     }
+
+    public function testTheCheckAnswersEveryLineAndLogsItsResult(): void
+    {
+        $presets = self::getContainer()->getParameter('sdwa5_dsp.presets_dir');
+        self::assertIsString($presets);
+        self::assertStringContainsString('-test', $presets);
+        $name = 'check-'.bin2hex(random_bytes(4));
+        $files = new Filesystem();
+        foreach (['.bin', '.dcx.json'] as $suffix) {
+            $files->copy(__DIR__.'/../../files/presets/2026-12-18-hall-tuned'.$suffix, $presets.'/'.$name.$suffix);
+        }
+        $former = getenv('SDWA5_DSP_DCX_PORT');
+        putenv('SDWA5_DSP_DCX_PORT=/dev/no-dcx');
+        try {
+            $this->api('/open', ['slug' => '2026-12-19-club']);
+            $body = ['matrix' => $name, 'dcx' => $name, 'version' => '0.0.1', 'time' => time(), 'clock' => '18:05'];
+            $lines = array_column($this->api('/check', $body)['lines'], 'ok', 'key');
+
+            self::assertSame(['version', 'take', 'restore', 'matrix', 'dcx', 'slot', 'services', 'clock'], array_keys($lines));
+            self::assertFalse($lines['version']);
+            self::assertFalse($lines['dcx']);
+            self::assertTrue($lines['clock']);
+            $failed = implode(', ', array_keys($lines, false, true));
+            self::assertSame([['time' => '18:05', 'step' => 'Check', 'note' => 'failed: '.$failed]], $this->api('')['rows']);
+
+            $this->api('/check', ['matrix' => '../'.$name] + $body, 400);
+            $this->api('/check', ['time' => '18:05'] + $body, 400);
+        } finally {
+            putenv(false === $former ? 'SDWA5_DSP_DCX_PORT' : 'SDWA5_DSP_DCX_PORT='.$former);
+            $files->remove([$presets.'/'.$name.'.bin', $presets.'/'.$name.'.dcx.json']);
+        }
+    }
 }

@@ -44,8 +44,7 @@ amplifiers are switched on last and off first.
 
 At the end the amplifiers go off first, then the rest.
 
-The inputs are muted in the editor and not on the console, because the console opens the 8x8 beside the running bridge
-and the editor then shows the old state for up to 60 s.
+Every console command below uses `$console` of the [Fallbacks](#fallbacks).
 
 - The editor runs on the board and needs no laptop: `https://10.42.0.1/` through the Deco, `https://192.168.68.11/` on
   the wifi `SdWa5`. A page opens from its address, such as `#matrix`, `#analyzer` or `#dcx` after it.
@@ -72,32 +71,27 @@ down, lower them on the 8x8.
 
 ## Pre-event check
 
-On the board, after `ssh -i ~/.ssh/id_ed25519_vim3 <board address>`:
+On the editor's **Event** page, card Pre-event check: choose `2026-12-18-hall-tuned` for both devices, type the version
+that was deployed and press Run. It changes nothing, and an open event logs the result. Expected:
+
+| Line | Expected |
+|---|---|
+| Version | ✓ the typed version runs |
+| Take | ✓ no take is running |
+| Restore | ✓ nothing to put back; ✗ means a take was cut off, and the red notice at the bottom of the page puts the device back |
+| 8x8 | ✓ routing, gains, filters, polarity, limiters, mutes and names equal the file |
+| DCX2496 | ✓ every value equals the file |
+| Slot | – names the loaded user slot, which the 8x8 boots after a power cut |
+| Services | ✓ `active` three times |
+| Clock | ✓ the clocks agree; ✗ is harmless for the log, whose times come from the browser, but the board's own files carry the wrong time |
+
+The lines 8x8 and DCX2496 hold only right after the restore, before anything is changed in the editor. A line that fails
+stops the setup until it is explained.
+
+Then on the notebook, where only the crew wifi `SdWa5` may join by itself, because it joined `MARK Guest` at MARK:
 
 ```bash
-cd /srv/sdwa5-dsp
-console="sudo -u sdwa5-dsp php bin/sdwa5-dsp"
-```
-
-| # | Command | Expected |
-|---|---|---|
-| 1 | `grep '"version"' composer.json` | `"version": "<version>",` |
-| 2 | `pgrep -af 'sdwa5-dsp[: ](measure\|tune\|autoeq)'` | no output, no take is running |
-| 3 | `$console measure --restore` | `Nothing to restore.`; anything else means a take was cut off and has just been put back |
-| 4 | `$console dump /tmp/pre-event.bin`, then `cmp /tmp/pre-event.bin files/presets/2026-12-18-hall-tuned.bin` | `cmp` prints nothing; byte-equal covers routing, gains, filters, polarity, limiters, mutes and names of the 8x8 |
-| 5 | `$console dcx state --save=/tmp/pre-event.dcx.json`, then `jq -r .sha256 /tmp/pre-event.dcx.json files/presets/2026-12-18-hall-tuned.dcx.json` | two equal lines |
-| 6 | `systemctl is-active sdwa5-dsp-bridge php8.4-fpm caddy` | `active` three times |
-| 7 | On the notebook: `curl -skI https://<board ip>/login \| head -n 1` | `HTTP/2 200` |
-| 8 | On the notebook: `nmcli -g NAME,TYPE,AUTOCONNECT connection show \| grep ':802-11-wireless:yes'` | only the crew wifi `SdWa5`; the notebook joined `MARK Guest` by itself at MARK |
-
-Lines 4 and 5 hold only right after the restore, before anything is changed in the editor. A line that fails stops
-the setup until it is explained.
-
-`tools/event/pre-event-check.sh` runs lines 1 to 7 from the notebook and stops at the first that fails. It changes
-nothing, so a pending restore (line 3) is reported, not replayed:
-
-```bash
-tools/event/pre-event-check.sh khadas@192.168.68.11 '<version>' 2026-12-18-hall-tuned 2026-12-18-hall-tuned
+nmcli -g NAME,TYPE,AUTOCONNECT connection show | grep ':802-11-wireless:yes'
 ```
 
 ## Mic placement and mic check
@@ -222,6 +216,17 @@ Time | Step | Note. Every take notes its context: notebook fans and temperature
 marked in the log, never deleted or overwritten.
 
 ## Fallbacks
+
+On the board, after `ssh -i ~/.ssh/id_ed25519_vim3 <board address>`:
+
+```bash
+cd /srv/sdwa5-dsp
+console="sudo -u sdwa5-dsp php bin/sdwa5-dsp"
+$console pre-event 2026-12-18-hall-tuned 2026-12-18-hall-tuned --expect-version='<version>'   # the pre-event check
+```
+
+The inputs are muted in the editor and not on the console, because the console opens the 8x8 beside the running bridge
+and the editor then shows the old state for up to 60 s.
 
 - Log without the editor: append `| HH:MM | step | note |` at the end of the event's `context.md`; the log stays its last
   section.

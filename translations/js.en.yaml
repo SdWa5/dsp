@@ -406,3 +406,6 @@
 "Write %file%? All outputs of the device are muted while it writes.": "Write %file%? All outputs of the device are muted while it writes."
 "The device did not take everything, outputs may stay muted. Still different:": "The device did not take everything, outputs may stay muted. Still different:"
 "Written and read back. The state before is the backup %backup%.": "Written and read back. The state before is the backup %backup%."
+"The check passed.": "The check passed."
+"%count% line(s) failed.": "%count% line(s) failed."
+"The red notice at the bottom of the page puts it back.": "The red notice at the bottom of the page puts it back."

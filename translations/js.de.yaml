@@ -406,3 +406,6 @@
 "Write %file%? All outputs of the device are muted while it writes.": "%file% schreiben? Alle Ausgänge des Geräts sind dabei stumm."
 "The device did not take everything, outputs may stay muted. Still different:": "Das Gerät hat nicht alles übernommen, Ausgänge können stumm bleiben. Noch verschieden:"
 "Written and read back. The state before is the backup %backup%.": "Geschrieben und zurückgelesen. Der Stand davor ist die Sicherung %backup%."
+"The check passed.": "Die Prüfung ist bestanden."
+"%count% line(s) failed.": "%count% Zeile(n) fehlgeschlagen."
+"The red notice at the bottom of the page puts it back.": "Der rote Hinweis unten auf der Seite stellt es zurück."

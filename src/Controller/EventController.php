@@ -2,15 +2,19 @@
 
 namespace App\Controller;
 
+use App\Bridge\BridgeClient;
+use App\Dcx\Dcx;
+use App\Dcx\DcxPort;
 use App\Event\EventStore;
+use App\Event\PreEventCheck;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Attribute\AsController;
 use Symfony\Component\Routing\Attribute\Route;
 
 /**
- * The event of the evening: open one, append to its log and note where the mics stand. Every call answers with the
- * whole event, {"current", "sessions", "rows", "spots"}, where "rows" is empty and "spots" null without an open one.
+ * The event of the evening: open one, append to its log, note where the mics stand and check the rig before it. Every
+ * call but the check answers with the whole event, {"current", "sessions", "rows", "spots"}, where "rows" is empty and "spots" null without an open one.
  *
  * Errors are {"error"}: 400 for a wrong request, 409 without an open event, 500 when a file cannot be written.
  */
@@ -18,8 +22,12 @@ use Symfony\Component\Routing\Attribute\Route;
 #[AsController]
 final readonly class EventController
 {
-    public function __construct(private EventStore $events)
-    {
+    public function __construct(
+        private EventStore $events,
+        private PreEventCheck $check,
+        private BridgeClient $bridge,
+        private DcxPort $port,
+    ) {
     }
 
     #[Route('', methods: ['GET'])]
@@ -66,6 +74,32 @@ final readonly class EventController
             $spots = $this->events->spots();
             $this->events->log($time, 'Distances', self::describe($spots));
         });
+    }
+
+    /**
+     * {"matrix": 8x8 preset, "dcx": DCX2496 preset, "version": the one that should run or "", "time": unix seconds of the
+     * browser, "clock": "18:05" to log the result in the open event}. Changes nothing on the devices and answers {"lines":
+     * PreEventCheck::run()}, plus "log_error" when the log failed.
+     */
+    #[Route('/check', methods: ['POST'])]
+    public function check(Request $request): JsonResponse
+    {
+        try {
+            $body = self::body($request);
+            $matrix = self::text($body, 'matrix');
+            $dcxPreset = self::text($body, 'dcx');
+            $version = self::text($body, 'version');
+            $time = $body['time'] ?? null;
+            if (!\is_int($time)) {
+                throw new \InvalidArgumentException('"time" must be unix seconds.');
+            }
+            $lines = $this->port->with(fn (Dcx $dcx): array => $this->check->run($this->bridge, $dcx, $matrix, $dcxPreset, '' === $version ? null : $version, $time));
+        } catch (\InvalidArgumentException $e) {
+            return new JsonResponse(['error' => $e->getMessage()], 400);
+        }
+        $logError = $this->events->note($body['clock'] ?? null, 'Check', PreEventCheck::summary($lines));
+
+        return new JsonResponse(['lines' => $lines] + (null === $logError ? [] : ['log_error' => $logError]));
     }
 
     /**

@@ -17,6 +17,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   required
 - `TODO.md`, `docs/`: internal items are kept outside this repository, descriptions shortened
 
+## [1.87.0] - 2026-12-22
+
+### Added
+
+- Event page, card "Pre-event check": both devices against the show base, takes, services, loaded slot and clock, read
+  only and logged
+- `sdwa5-dsp:pre-event <8x8 preset> <dcx preset>` and `POST /api/event/check`
+- `App\Event\PreEventCheck`, `App\Dcx\DcxPort`
+
+### Changed
+
+- The check of the 8x8 ignores the test tone, and a running take is no longer called a cut-off one
+- Event runbook: the pre-event check runs on the Event page, the console moved to the fallbacks
+
+### Removed
+
+- `tools/event/pre-event-check.sh`, replaced by the command
+
 ## [1.86.0] - 2026-12-22
 
 ### Added

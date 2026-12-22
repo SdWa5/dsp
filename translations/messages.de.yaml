@@ -176,6 +176,11 @@ editor:
             t_phase: "Phase des Mikrofons relativ zur Referenz, nach der abgezogenen Verzögerung."
             t_coh: "Kohärenz von 0 bis 1: wie viel des Mikrofons der Referenz folgt. Unter etwa 0,8 sind die Übertragungskurven unzuverlässig."
     event:
+        check:
+            title: "Prüfung vor dem Event"
+            note: "Liest beide Geräte und das Board und ändert nichts. Eine fehlgeschlagene Zeile hält den Aufbau an, bis sie geklärt ist."
+            version: "Erwartete Version"
+            run: "Prüfen"
         showbase:
             title: "Show-Basis"
             note: "Vergleichen nennt jede Einstellung, in der das Gerät von der Datei abweicht, Anwenden schreibt die Datei und liest sie zurück. Jedes Schreiben schaltet alle Ausgänge des Geräts stumm und sichert vorher den Stand. Nie während einer Show anwenden."
@@ -487,6 +492,7 @@ editor:
             autoeq_backups: "Die PEQ-Bänder von vor jeder Sitzung, zum Zurücksetzen."
             dcx_write: "Ein Preset oder eine Sicherung in den DCX2496 laden, einzelne Werte setzen oder seinen Stand als Preset speichern"
             event_session: "Zu welchem Event Protokoll, Mikrofonplätze und Aufnahmen gehören"
+            event_check: "Beide Geräte mit der Show-Basis vergleichen und das Board vor dem Event prüfen"
             event_showbase: "Die Preset-Dateien der Show-Basis in beide Geräte laden und prüfen"
             event_spots: "Wo jedes Mikrofon steht und wie warm die Luft ist"
             event_log: "Was wann gemacht wurde, angehängt an context.md des Events"

@@ -63,8 +63,7 @@ amplifiers are switched on last and off first.</p>
 the slot it last used after a power cut.</li>
 </ol>
 <p>At the end the amplifiers go off first, then the rest.</p>
-<p>The inputs are muted in the editor and not on the console, because the console opens the 8x8 beside the running bridge
-and the editor then shows the old state for up to 60 s.</p>
+<p>Every console command below uses <code>$console</code> of the <a href="#fallbacks">Fallbacks</a>.</p>
 <ul>
 <li>The editor runs on the board and needs no laptop: <code>https://10.42.0.1/</code> through the Deco, <code>https://192.168.68.11/</code> on
 the wifi <code>SdWa5</code>. A page opens from its address, such as <code>#matrix</code>, <code>#analyzer</code> or <code>#dcx</code> after it.</li>
@@ -87,66 +86,54 @@ which the same card lists and writes back.</p>
 <p><strong>During the show nothing is written to the DCX2496</strong>, because every playing output mutes for ca. 5 s. To bring the tops
 down, lower them on the 8x8.</p>
 <h2 id="pre-event-check"><span class="num">4</span> Pre-event check</h2>
-<p>On the board, after <code>ssh -i ~/.ssh/id_ed25519_vim3 &lt;board address&gt;</code>:</p>
-<pre><code class="language-bash">cd /srv/sdwa5-dsp
-console=&quot;sudo -u sdwa5-dsp php bin/sdwa5-dsp&quot;
-</code></pre>
+<p>On the editor's <strong>Event</strong> page, card Pre-event check: choose <code>2026-12-18-hall-tuned</code> for both devices, type the version
+that was deployed and press Run. It changes nothing, and an open event logs the result. Expected:</p>
 <table>
 <thead>
 <tr>
-<th>#</th>
-<th>Command</th>
+<th>Line</th>
 <th>Expected</th>
 </tr>
 </thead>
 <tbody>
 <tr>
-<td>1</td>
-<td><code>grep '&quot;version&quot;' composer.json</code></td>
-<td><code>&quot;version&quot;: &quot;&lt;version&gt;&quot;,</code></td>
+<td>Version</td>
+<td>✓ the typed version runs</td>
 </tr>
 <tr>
-<td>2</td>
-<td><code>pgrep -af 'sdwa5-dsp[: ](measure|tune|autoeq)'</code></td>
-<td>no output, no take is running</td>
+<td>Take</td>
+<td>✓ no take is running</td>
 </tr>
 <tr>
-<td>3</td>
-<td><code>$console measure --restore</code></td>
-<td><code>Nothing to restore.</code>; anything else means a take was cut off and has just been put back</td>
+<td>Restore</td>
+<td>✓ nothing to put back; ✗ means a take was cut off, and the red notice at the bottom of the page puts the device back</td>
 </tr>
 <tr>
-<td>4</td>
-<td><code>$console dump /tmp/pre-event.bin</code>, then <code>cmp /tmp/pre-event.bin files/presets/2026-12-18-hall-tuned.bin</code></td>
-<td><code>cmp</code> prints nothing; byte-equal covers routing, gains, filters, polarity, limiters, mutes and names of the 8x8</td>
+<td>8x8</td>
+<td>✓ routing, gains, filters, polarity, limiters, mutes and names equal the file</td>
 </tr>
 <tr>
-<td>5</td>
-<td><code>$console dcx state --save=/tmp/pre-event.dcx.json</code>, then <code>jq -r .sha256 /tmp/pre-event.dcx.json files/presets/2026-12-18-hall-tuned.dcx.json</code></td>
-<td>two equal lines</td>
+<td>DCX2496</td>
+<td>✓ every value equals the file</td>
 </tr>
 <tr>
-<td>6</td>
-<td><code>systemctl is-active sdwa5-dsp-bridge php8.4-fpm caddy</code></td>
-<td><code>active</code> three times</td>
+<td>Slot</td>
+<td>– names the loaded user slot, which the 8x8 boots after a power cut</td>
 </tr>
 <tr>
-<td>7</td>
-<td>On the notebook: <code>curl -skI https://&lt;board ip&gt;/login | head -n 1</code></td>
-<td><code>HTTP/2 200</code></td>
+<td>Services</td>
+<td>✓ <code>active</code> three times</td>
 </tr>
 <tr>
-<td>8</td>
-<td>On the notebook: <code>nmcli -g NAME,TYPE,AUTOCONNECT connection show | grep ':802-11-wireless:yes'</code></td>
-<td>only the crew wifi <code>SdWa5</code>; the notebook joined <code>MARK Guest</code> by itself at MARK</td>
+<td>Clock</td>
+<td>✓ the clocks agree; ✗ is harmless for the log, whose times come from the browser, but the board's own files carry the wrong time</td>
 </tr>
 </tbody>
 </table>
-<p>Lines 4 and 5 hold only right after the restore, before anything is changed in the editor. A line that fails stops
-the setup until it is explained.</p>
-<p><code>tools/event/pre-event-check.sh</code> runs lines 1 to 7 from the notebook and stops at the first that fails. It changes
-nothing, so a pending restore (line 3) is reported, not replayed:</p>
-<pre><code class="language-bash">tools/event/pre-event-check.sh khadas@192.168.68.11 '&lt;version&gt;' 2026-12-18-hall-tuned 2026-12-18-hall-tuned
+<p>The lines 8x8 and DCX2496 hold only right after the restore, before anything is changed in the editor. A line that fails
+stops the setup until it is explained.</p>
+<p>Then on the notebook, where only the crew wifi <code>SdWa5</code> may join by itself, because it joined <code>MARK Guest</code> at MARK:</p>
+<pre><code class="language-bash">nmcli -g NAME,TYPE,AUTOCONNECT connection show | grep ':802-11-wireless:yes'
 </code></pre>
 <h2 id="mic-placement-and-mic-check"><span class="num">5</span> Mic placement and mic check</h2>
 <p>Every distance runs from the middle of the stack front, in cm. How the spots stood at past sessions is on
@@ -294,6 +281,13 @@ Time | Step | Note. Every take notes its context: notebook fans and temperature
 (<code>journalctl -u thermal-log</code>), load, mixer and amplifier levels, mic positions and the room noise. A bad take is
 marked in the log, never deleted or overwritten.</p>
 <h2 id="fallbacks"><span class="num">8</span> Fallbacks</h2>
+<p>On the board, after <code>ssh -i ~/.ssh/id_ed25519_vim3 &lt;board address&gt;</code>:</p>
+<pre><code class="language-bash">cd /srv/sdwa5-dsp
+console=&quot;sudo -u sdwa5-dsp php bin/sdwa5-dsp&quot;
+$console pre-event 2026-12-18-hall-tuned 2026-12-18-hall-tuned --expect-version='&lt;version&gt;'   # the pre-event check
+</code></pre>
+<p>The inputs are muted in the editor and not on the console, because the console opens the 8x8 beside the running bridge
+and the editor then shows the old state for up to 60 s.</p>
 <ul>
 <li>Log without the editor: append <code>| HH:MM | step | note |</code> at the end of the event's <code>context.md</code>; the log stays its last
 section.</li>

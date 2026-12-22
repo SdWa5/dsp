@@ -1,0 +1,15 @@
+{# The read-only check of both devices and the board before an event. #}
+<section class="card" data-controller="collapse precheck" data-collapse-key-value="event.check">
+    <h2 class="card__title"><button type="button" title="{{ 'editor.tip.panel.event_check'|trans }}" class="fold" data-collapse-target="toggle" data-action="collapse#toggle" aria-expanded="true">{{ 'editor.event.check.title'|trans }}</button></h2>
+    <form class="card__body" data-action="precheck#run">
+        <p class="dialog__note">{{ 'editor.event.check.note'|trans }}</p>
+        <div class="form-grid">
+            <label>8x8 <select data-precheck-target="matrix" required></select></label>
+            <label>DCX2496 <select data-precheck-target="dcx" required></select></label>
+            <label>{{ 'editor.event.check.version'|trans }} <input type="text" data-precheck-target="version" maxlength="20" autocomplete="off"></label>
+        </div>
+        <div class="event__scroll"><table class="table"><tbody data-precheck-target="rows"></tbody></table></div>
+        <p class="dialog__note" data-precheck-target="result" role="status"></p>
+        <div class="dialog__buttons"><button type="submit" class="big" data-precheck-target="button">{{ 'editor.event.check.run'|trans }}</button></div>
+    </form>
+</section>

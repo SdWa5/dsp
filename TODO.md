@@ -46,16 +46,6 @@ gets the notice "Put the device back" (S6, 1.56.0), and the bridge switches no t
   over RS-232 (`sdwa5-dsp:dcx state`) and store a DCX preset, and commit both under `files/presets/`, which needs
   an exception in `.gitignore` because `/files/` is ignored. Restore and pre-event check:
   [docs/event-runbook.md](docs/event-runbook.md).
-- (proposal) **The pre-event check stops on a harmless difference and misnames a running take (F6, F8).** Line 4
-  compares the whole 8x8 dump with the preset (`tools/event/pre-event-check.sh:102`), but an upload writes no test
-  tone (`Device::allFrames()`), so after the tone ran at another frequency the check stops although every show setting
-  matches, and a new upload does not clear it. A wizard or Auto EQ take started in the browser runs in a PHP-FPM
-  worker, so line 2 (`pgrep`, `:73`) passes and line 3 stops with "a cut-off take" (`:80`), while `measure --restore`
-  is refused under the take's lock; a service restart to clear it would cut the take off for real. Workaround: on a
-  stop at line 4 run `cmp -l` on both files, byte 1265 alone is the tone frequency and harmless, byte 1263 is the
-  tone mode, so switch the tone off; on a stop at line 3 look for a running take in the editor and wait for it. To
-  do: compare only the bytes an upload writes, or name the tone bytes in the stop; line 2 also asks the measurement
-  lock as `FileLock::held()` does, and line 3 says "cut-off" only while that lock is free.
 - (proposal) **OUT7 and OUT8 cross into the UMC1820's IN6 and IN5 (owner's question, 2026-12-17).** OUT7 goes to IN6
   because IN6 is the reference input that `sdwa5-dsp:tune --rig=device` takes by default since 1.18.0
   (`--reference-input=6`, `docs/routing.md`), and IN5 holds the bench loop of OUT8. To do, after the event and only if
@@ -240,16 +230,15 @@ From 2026-12-14 to the event the bench and PA items run at the hall, and the Bos
 - (proposal) **8x8 presets from the console (Krampustek, 2026-12-19).** The 8x8 arrived on user slot U02 "MARK show
   base", because it boots the slot it last used, and no console command stores a slot: the store into U03
   "Krampustek" ran through a scratch script over the bridge socket with the editor's own calls (`Commands::presetName`,
-  `Commands::storePreset`). To do: a command that stores the live state into a named user slot, and a line of the
-  pre-event check that names the loaded slot, each with tests.
+  `Commands::storePreset`). To do: a command that stores the live state into a named user slot, with tests.
 - (proposal) **`tools/hall/group_response.py` prints NaN for a range without its reference (review, 2026-12-22).**
   It computes bands only within the printed range (`group_response.py:28`), so `group_response.py <dir>
   stack-before 50 100` averages an empty 1–4 kHz reference and prints `nan` in every cell. To do: compute the
   reference bands regardless of the printed range, with a self-check.
 - (proposal) **The board's clock runs wrong off-site (Krampustek, 2026-12-19).** Without internet the board had no
   time sync and ran 7 h 54 min behind, so its take JSONs, dumps and DCX states carry board times that need a
-  correction (venue log). To do: the pre-event check compares the board clock with the notebook's and sets it on
-  request, with a guard, and the runbook says so.
+  correction (venue log). The pre-event check names the difference. To do: it sets the clock on request, with a guard,
+  and the runbook says so.
 - (proposal) **`tools/hall/take-ways.sh` at a venue (Krampustek, 2026-12-19).** Its γ² gate refused every set of the
   reverberant room (subs γ² 0.6–0.8 against 0.9 in the hall) while the band levels of the takes repeated within
   ca. 1.7 dB from 31.5 Hz up, so the sets were accepted by hand. It saves `dcx-before-<set>.json` without an
