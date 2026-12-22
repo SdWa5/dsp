@@ -227,6 +227,16 @@ an i9-13900HX in ddev, 8 to 9 times as fast as the board.
 | Transfer function of a 6 s shot | 2666.6 ± 12.0 | 1353.0 ± 10.1 | | 157.8 ± 0.2 |
 | WAV parse, one channel of a 6 s, 6-channel shot | | 157.6 ± 0.1 | | 21.9 ± 0.5 |
 
+Measured on 2026-12-22 on version 1.73.1, the whole `measure --wav` run on a stored 20 s take with three mics and the
+reference, three runs per variant, one variant at a time on one A73 each, the board idle, the SoC at 23 to 33 °C. The
+output is the same in every variant:
+
+| Variant | Mean | Runs |
+|---|---|---|
+| CLI, FFTW and JIT | 8.0 s | 7.97, 7.91, 8.01 s |
+| PHP-FPM with `php-fpm-sdwa5-dsp-jit.ini` | 19.8 s | 20.32, 19.65, 19.56 s |
+| PHP-FPM without it | 38.4 s | 38.16, 38.25, 38.91 s |
+
 - **JIT on ARM64.** PHP 8.4.28 halves every workload, and its results equal the interpreter's: a checksum of each
   result, every float rounded to 9 digits, is the same with and without the JIT, switched on at runtime or from the
   start, and on the notebook.

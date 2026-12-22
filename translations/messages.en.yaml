@@ -175,7 +175,7 @@ editor:
             t_coh: "Coherence from 0 to 1: how much of the mic follows the reference. Below about 0.8 the transfer curves are unreliable."
     dcx:
         title: Behringer DCX2496
-        note: "Reads the DCX2496 on the server's RS-232 adapter (SDWA5_DSP_DCX_PORT, default /dev/ttyUSB0). Read only; set and restore values with bin/console sdwa5-dsp:dcx."
+        note: "Reads the DCX2496 on the server's RS-232 adapter (SDWA5_DSP_DCX_PORT, default /dev/ttyUSB0). It writes only through the Write card."
         read: Read the DCX2496
         output: Output
         source: Source
@@ -203,6 +203,22 @@ editor:
         ratio: Ratio
         attack: Attack
         release: Release
+        write:
+            title: "Write"
+            file: "File"
+            no_file: "None, use the values"
+            presets: "Presets"
+            backups: "Backups of earlier writes"
+            values: "Values"
+            any_target: "File from another port or device id"
+            note: "Choose a file or enter values as path=value, separated by spaces. A write mutes every playing output for ca. 5 s, so none while music plays; it saves the state before as a backup."
+            preview: "Preview"
+            write: "Write"
+            path: "Setting"
+            now: "Now"
+            new: "New"
+            name: "Save the state of the device as preset"
+            save: "Save"
         group:
             setup: Setup
             inputs: Inputs
@@ -437,6 +453,7 @@ editor:
             autoeq_fit: "Fits PEQ bands to the measured curve against the target curve."
             autoeq_apply: "Writes the fitted bands to the outputs and measures again to verify them."
             autoeq_backups: "The PEQ bands from before every session, to revert to."
+            dcx_write: "Load a preset or a backup into the DCX2496, set single values, or save its state as a preset"
             tuning_setup: "Which rig measures, which outputs form the speaker groups and which PEQ bands each part of the tuning owns."
             analyzer_view: "Display settings of the analyzer: FFT, window, averaging, bands, ranges and traces"
             tuning_steps: "Measure every output alone, then propose one step at a time with its predicted effect."

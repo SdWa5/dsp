@@ -7,7 +7,7 @@ use App\Bridge\BridgeApi;
 use App\Bridge\BridgeClient;
 use App\Bridge\BridgeException;
 use App\Bridge\HistoryPatch;
-use App\Command\DcxCommand;
+use App\Dcx\DcxFile;
 use App\Dcx\DcxState;
 use App\Measurement\FileLock;
 use App\Measurement\Levels;
@@ -862,7 +862,7 @@ final class Tuning
         $paths = $session->touched;
         $native = [];
         if ($bridge instanceof DspSet) {
-            ['rest' => $paths, 'native' => $native] = $bridge->revertNative($paths, fn (int $dsp): DcxState => DcxCommand::load($this->path(\sprintf('backup-%s-dsp%d.json', $session->id, $dsp))));
+            ['rest' => $paths, 'native' => $native] = $bridge->revertNative($paths, fn (int $dsp): DcxState => DcxFile::load($this->path(\sprintf('backup-%s-dsp%d.json', $session->id, $dsp))));
         }
         $after = [];
         foreach ($paths as $path) {

@@ -174,7 +174,7 @@ editor:
             t_coh: "Kohärenz von 0 bis 1: wie viel des Mikrofons der Referenz folgt. Unter etwa 0,8 sind die Übertragungskurven unzuverlässig."
     dcx:
         title: Behringer DCX2496
-        note: "Liest den DCX2496 am RS-232-Adapter des Servers (SDWA5_DSP_DCX_PORT, sonst /dev/ttyUSB0). Nur lesen; Werte setzen und zurückspielen mit bin/console sdwa5-dsp:dcx."
+        note: "Liest den DCX2496 am RS-232-Adapter des Servers (SDWA5_DSP_DCX_PORT, sonst /dev/ttyUSB0). Geschrieben wird nur über die Karte Schreiben."
         read: DCX2496 lesen
         output: Ausgang
         source: Quelle
@@ -202,6 +202,22 @@ editor:
         ratio: Verhältnis
         attack: Ansprechzeit
         release: Rücklaufzeit
+        write:
+            title: "Schreiben"
+            file: "Datei"
+            no_file: "Keine, Werte verwenden"
+            presets: "Presets"
+            backups: "Sicherungen früherer Schreibvorgänge"
+            values: "Werte"
+            any_target: "Datei von anderem Port oder anderer Geräte-ID"
+            note: "Datei wählen oder Werte als Pfad=Wert eingeben, mit Leerzeichen getrennt. Das Schreiben schaltet jeden spielenden Ausgang ca. 5 s stumm, also nicht während Musik läuft; der Stand davor wird gesichert."
+            preview: "Vorschau"
+            write: "Schreiben"
+            path: "Einstellung"
+            now: "Jetzt"
+            new: "Neu"
+            name: "Stand des Geräts als Preset speichern"
+            save: "Speichern"
         group:
             setup: Einrichtung
             inputs: Eingänge
@@ -436,6 +452,7 @@ editor:
             autoeq_fit: "Passt PEQ-Bänder an die gemessene Kurve gegen die Zielkurve an."
             autoeq_apply: "Schreibt die angepassten Bänder auf die Ausgänge und misst zur Kontrolle erneut."
             autoeq_backups: "Die PEQ-Bänder von vor jeder Sitzung, zum Zurücksetzen."
+            dcx_write: "Ein Preset oder eine Sicherung in den DCX2496 laden, einzelne Werte setzen oder seinen Stand als Preset speichern"
             tuning_setup: "Welches Rig misst, welche Ausgänge die Lautsprechergruppen bilden und welche PEQ-Bänder jedem Teil der Einmessung gehören."
             analyzer_view: "Ansicht des Analyzers: FFT, Fenster, Mittelung, Bänder, Bereiche und Kurven"
             tuning_steps: "Jeden Ausgang einzeln messen, dann einen Schritt nach dem anderen mit seiner vorhergesagten Wirkung vorschlagen."

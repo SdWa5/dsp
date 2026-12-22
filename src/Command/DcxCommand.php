@@ -4,8 +4,10 @@ namespace App\Command;
 
 use App\Dcx\Dcx;
 use App\Dcx\DcxException;
+use App\Dcx\DcxFile;
+use App\Dcx\DcxPlan;
 use App\Dcx\DcxSheet;
-use App\Dcx\DcxState;
+use App\Dcx\DcxWriter;
 use App\Dcx\SerialPort;
 use App\Dcx\TtyPort;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -15,7 +17,6 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
-use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
  * Remote control of a Behringer DCX2496 over RS-232 (docs/automation.md "DCX2496").
@@ -30,14 +31,11 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 #[AsCommand('sdwa5-dsp:dcx', 'Read and set a DCX2496 over RS-232: search, ping, state, set, restore')]
 final class DcxCommand extends Command
 {
-    public const FILE_FORMAT = 'sdwa5-dsp-dcx2496';
-
     /**
      * @param \Closure(string): SerialPort|null $ports opens a port by device path, TtyPort by default
      */
     public function __construct(
-        #[Autowire('%kernel.project_dir%/var/dcx')]
-        private readonly string $directory,
+        private readonly DcxWriter $writer,
         private readonly ?\Closure $ports = null,
     ) {
         parent::__construct();
@@ -111,7 +109,7 @@ final class DcxCommand extends Command
     {
         $state = $dcx->read();
         if (\is_string($file = $input->getOption('save'))) {
-            $this->save($state, $dcx, $file);
+            DcxFile::save($state, $dcx, $file);
             $io->note(\sprintf('Saved to %s (sha256 %s).', $file, $state->hash()));
         }
         if ($input->getOption('json')) {
@@ -133,63 +131,37 @@ final class DcxCommand extends Command
 
     private function set(Dcx $dcx, InputInterface $input, SymfonyStyle $io): int
     {
-        $changes = [];
-        $current = $dcx->read();
-        foreach ((array) $input->getArgument('values') as $pair) {
-            if (!preg_match('/^([^=]+)=(.*)$/', (string) $pair, $m)) {
-                throw new \InvalidArgumentException(\sprintf('Expected path=value, got "%s".', $pair));
-            }
-            [$channel, $param] = DcxState::address($m[1]);
-            if (isset($changes[$channel.':'.$param])) {
-                throw new \InvalidArgumentException(\sprintf('%s is named twice.', $m[1]));
-            }
-            $changes[$channel.':'.$param] = [$channel, $param, DcxState::toRaw($channel, $param, $m[2])];
-        }
-        if ([] === $changes) {
-            throw new \InvalidArgumentException('Name at least one path=value.');
-        }
-
-        $changes = Dcx::mirrored($current, array_values($changes));
-        $target = Dcx::with($current, $changes);
-        if ([] !== $links = Dcx::links($target)) {
+        $plan = $this->writer->values($dcx, (array) $input->getArgument('values'));
+        if ([] !== $plan->changes && [] !== $links = $plan->links()) {
             $io->note(\sprintf('On: %s. Linked ways get the same value, listed below. The partner of a crossover frequency stays as it is unless you name it too.', implode(', ', $links)));
         }
 
-        return $this->apply($dcx, $current, $changes, $target, $input, $io);
+        return $this->apply($dcx, $plan, $input, $io);
     }
 
     private function restore(Dcx $dcx, InputInterface $input, SymfonyStyle $io): int
     {
         $file = (string) (((array) $input->getArgument('values'))[0] ?? throw new \InvalidArgumentException('Name the saved file.'));
-        $target = self::load($file);
-        $this->checkTarget($file, $dcx, (bool) $input->getOption('any-target'));
-        $current = $dcx->read();
-        $changes = $current->diff($target);
-        if ([] === $changes) {
+
+        return $this->apply($dcx, $this->writer->file($dcx, $file, (bool) $input->getOption('any-target')), $input, $io);
+    }
+
+    private function apply(Dcx $dcx, DcxPlan $plan, InputInterface $input, SymfonyStyle $io): int
+    {
+        if ([] === $plan->changes) {
             $io->success('The DCX2496 already holds that state.');
 
             return Command::SUCCESS;
         }
-
-        return $this->apply($dcx, $current, $changes, $target, $input, $io);
-    }
-
-    /**
-     * @param list<array{int, int, int}> $changes
-     */
-    private function apply(Dcx $dcx, DcxState $current, array $changes, DcxState $target, InputInterface $input, SymfonyStyle $io): int
-    {
-        $io->table(['Path', 'Now', 'Write'], array_map(static fn (array $c): array => [DcxState::path($c[0], $c[1]), self::show($current->value($c[0], $c[1])), self::show(DcxState::fromRaw(...$c))], $changes));
-        if (!$input->getOption('yes') && !$io->confirm(\sprintf('Write %d value(s) to the DCX2496 on %s?', \count($changes), $dcx->port()->describe()), false)) {
+        $io->table(['Path', 'Now', 'Write'], array_map(array_values(...), $plan->rows()));
+        if (!$input->getOption('yes') && !$io->confirm(\sprintf('Write %d value(s) to the DCX2496 on %s? Every playing output is muted for ca. 5 s.', \count($plan->changes), $dcx->port()->describe()), false)) {
             $io->warning('Nothing written.');
 
             return Command::FAILURE;
         }
-        $backup = \sprintf('%s/before-%s.json', $this->directory, date('Ymd-His'));
-        $this->save($current, $dcx, $backup);
-        $io->writeln(\sprintf('Saved the state before the write. Undo: %s', self::undo($dcx, $backup)));
-        $state = $dcx->restore($target, $current)['state'];
-        $io->success(\sprintf('Wrote and read back %d value(s), now sha256 %s.', \count($changes), $state->hash()));
+        $io->writeln(\sprintf('Saved the state before the write. Undo: %s', self::undo($dcx, $this->writer->backup($dcx, $plan))));
+        $state = $dcx->restore($plan->target, $plan->current)['state'];
+        $io->success(\sprintf('Wrote and read back %d value(s), now sha256 %s.', \count($plan->changes), $state->hash()));
 
         return Command::SUCCESS;
     }
@@ -200,70 +172,5 @@ final class DcxCommand extends Command
     public static function undo(Dcx $dcx, string $backup): string
     {
         return \sprintf('bin/console sdwa5-dsp:dcx restore %s --port=%s --id=%d', escapeshellarg($backup), escapeshellarg($dcx->port()->describe()), $dcx->id());
-    }
-
-    /**
-     * Refuses a file saved from another device id or port, unless $any. A file without them, such as a tuning
-     * session's per-DSP backup, passes. Ports compare by the device they resolve to.
-     */
-    private function checkTarget(string $file, Dcx $dcx, bool $any): void
-    {
-        $data = json_decode((string) file_get_contents($file), true);
-        $savedId = \is_array($data) && \is_int($data['id'] ?? null) ? $data['id'] : null;
-        $savedPort = \is_array($data) && \is_string($data['port'] ?? null) ? $data['port'] : null;
-        $port = $dcx->port()->describe();
-        $other = (null !== $savedId && $savedId !== $dcx->id())
-            || (null !== $savedPort && TtyPort::lockName($savedPort) !== TtyPort::lockName($port));
-        if ($other && !$any) {
-            throw new \InvalidArgumentException(\sprintf('"%s" was saved from DCX2496 %s on %s, this is %d on %s. Name its --port and --id, or pass --any-target to write it here.', $file, $savedId ?? '?', $savedPort ?? '?', $dcx->id(), $port));
-        }
-    }
-
-    private static function show(bool|float|string $value): string
-    {
-        return (string) json_encode($value);
-    }
-
-    private function save(DcxState $state, Dcx $dcx, string $file): void
-    {
-        $directory = \dirname($file);
-        if (!is_dir($directory) && !@mkdir($directory, 0o775, true) && !is_dir($directory)) {
-            throw new \InvalidArgumentException(\sprintf('Cannot create "%s".', $directory));
-        }
-        $saved = [
-            'format' => self::FILE_FORMAT,
-            'time' => date(\DATE_ATOM),
-            'port' => $dcx->port()->describe(),
-            'id' => $dcx->id(),
-            'sha256' => $state->hash(),
-            'parts' => [bin2hex($state->part(0)), bin2hex($state->part(1))],
-            'values' => $state->toArray(),
-        ];
-        if (false === @file_put_contents($file, json_encode($saved, \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_THROW_ON_ERROR))) {
-            throw new \InvalidArgumentException(\sprintf('Cannot write "%s".', $file));
-        }
-    }
-
-    /**
-     * A state from a file of `state --save`, a backup of a set or restore, or a tuning session's per-DSP backup
-     * (device.dcx.parts). The hash is checked when the file has one.
-     */
-    public static function load(string $file): DcxState
-    {
-        $data = is_file($file) ? json_decode((string) file_get_contents($file), true) : null;
-        if (!\is_array($data)) {
-            throw new \InvalidArgumentException(\sprintf('Cannot read "%s".', $file));
-        }
-        $dcx = \is_array($data['parts'] ?? null) ? $data : ($data['device']['dcx'] ?? null);
-        $parts = \is_array($dcx) ? ($dcx['parts'] ?? null) : null;
-        if (!\is_array($parts) || 2 !== \count($parts) || !ctype_xdigit((string) $parts[0]) || !ctype_xdigit((string) $parts[1])) {
-            throw new \InvalidArgumentException(\sprintf('"%s" holds no DCX2496 state.', $file));
-        }
-        $state = new DcxState((string) hex2bin((string) $parts[0]), (string) hex2bin((string) $parts[1]));
-        if (isset($dcx['sha256']) && $dcx['sha256'] !== $state->hash()) {
-            throw new \InvalidArgumentException(\sprintf('"%s" is damaged: its hash does not match its parts.', $file));
-        }
-
-        return $state;
     }
 }

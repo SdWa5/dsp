@@ -593,12 +593,12 @@ also postponed. Any additional form proven to need a connection belongs here.
   - **Offload to an on-site notebook (owner, 2026-12-22: "maybe dynamically").** The "Notebook" note in
     [docs/vim3.md](docs/vim3.md#compute) ruled it out for 6 s tuning shots, where it saves ca. 1 s of 8. Take sets
     in the web UI would be a heavier case: 20 s with three mics and the reference, analysed in PHP-FPM, which has
-    no FFTW and the JIT only with `deploy/vim3/php-fpm-sdwa5-dsp-jit.ini`. The NumPy analyses
+    no FFTW and the JIT only with `deploy/vim3/php-fpm-sdwa5-dsp-jit.ini`. Measured on the board on 2026-12-22, such
+    a take needs 19.8 s there with that file, 38.4 s without it and 8.0 s on the CLI. The NumPy analyses
     (`tools/hall/pair_align.py`, `sum_check.py`, `group_response.py`) run only on the notebook, after a sync by
-    hand. First time the analysis of a stored 20 s take in PHP-FPM on the board, with and without that file. If it
-    is still too slow, the board hands its analyses to a worker it finds on the crew network, such as the same app
-    in ddev on the notebook, and analyses alone when none answers; such a worker could also run the NumPy analyses
-    on site
+    hand. If the analysis is still too slow, the board hands its analyses to a worker it finds on the crew network,
+    such as the same app in ddev on the notebook, and analyses alone when none answers; such a worker could also run
+    the NumPy analyses on site
 
 - Find out whether the Deco's WAN port is fixed. Its ports are marked 1 and 2 only, which suggests auto-sensing,
   where the Deco takes the port that gets a DHCP lease as WAN. Check in the Deco app which port is the internet
@@ -856,12 +856,6 @@ also postponed. Any additional form proven to need a connection belongs here.
   compare names as the device stores them.
 - (proposal) **The DCX2496 as DSP 2 of the wizard (review of 2026-12-16, D6).** The wizard refuses to edit a proposal
   for DSP 2 (`Tuning::edit()` validates through the 8x8's `HistoryPatch::frames()`). To do: validate an edit per DSP.
-- (proposal) **A DCX write mutes every playing output for ca. 5 s without saying so (F4).** `dcx set out1.gain=-2`
-  during the show, to bring the tops down, mutes every playing DCX output while the value goes out
-  (`src/Dcx/Dcx.php:266`), and an error in a step leaves them muted (`:287`). This is D3's fix as designed, but the
-  question (`src/Command/DcxCommand.php:187`) names neither, and the runbook has no rule for the show. Workaround: no
-  `dcx set` or `dcx restore` during the show; the tops are changed on the 8x8. To do: the question names the pause
-  and the outputs; a show rule in `docs/event-runbook.md`.
 - (proposal) **`measure --neutral`.** The B1 repeat of 2026-12-16 needed every output fed by one input and flat
   (phase, delay, EQ bypass, HPF, LPF and compressor as `bench` B1 sets them), because the MARK show state fed OUT1
   and OUT2 from muted inputs, gave OUT3, OUT4 and the reference OUT7 the test tone twice and filtered the subs. A

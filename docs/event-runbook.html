@@ -76,10 +76,14 @@ way's corner along with it.</li>
 <h2 id="restore-the-show-base"><span class="num">3</span> Restore the show base</h2>
 <ol>
 <li>8x8: in the editor File &gt; Open preset file <code>2026-12-18-hall-tuned.bin</code>, then Apply to device.</li>
-<li>DCX2496, on the board: <code>$console dcx restore files/presets/2026-12-18-hall-tuned.dcx.json</code>.</li>
+<li>DCX2496: in the editor on the page DCX2496, card Write, choose the file <code>2026-12-18-hall-tuned</code>, then Preview and
+Write. If it names another port, tick &quot;File from another port or device id&quot; and preview again.</li>
 </ol>
 <p>Both mute their outputs while they write and stay muted if a write fails; the details are in
-<a href="../files/presets/README.md#load-a-preset">files/presets/README.md</a>.</p>
+<a href="../files/presets/README.md#load-a-preset">files/presets/README.md</a>. Every DCX2496 write saves the state before it as a
+backup, which the same card lists and writes back.</p>
+<p><strong>During the show nothing is written to the DCX2496</strong>, because every playing output mutes for ca. 5 s. To bring the tops
+down, lower them on the 8x8.</p>
 <h2 id="pre-event-check"><span class="num">4</span> Pre-event check</h2>
 <p>On the board, after <code>ssh -i ~/.ssh/id_ed25519_vim3 &lt;board address&gt;</code>:</p>
 <pre><code class="language-bash">cd /srv/sdwa5-dsp
@@ -288,6 +292,8 @@ Time | Step | Note. Every take notes its context: notebook fans and temperature
 marked in the log, never deleted or overwritten.</p>
 <h2 id="fallbacks"><span class="num">8</span> Fallbacks</h2>
 <ul>
+<li>DCX2496 restore without the editor, on the board:
+<code>$console dcx restore files/presets/2026-12-18-hall-tuned.dcx.json</code>. It asks before it writes and prints its undo.</li>
 <li>A blocker found on the day before gets a fix tagged <code>event-&lt;date&gt;.1</code> only if it is small and retested on the rig the
 same day; otherwise its workaround, or 1.50.0.</li>
 <li>Rollback archives on the board, newest first: <code>/var/backups/sdwa5-dsp-1.61.0-full.tgz</code>, <code>-1.60.0-full.tgz</code>,

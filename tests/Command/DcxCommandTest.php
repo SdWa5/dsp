@@ -3,6 +3,8 @@
 namespace App\Tests\Command;
 
 use App\Command\DcxCommand;
+use App\Dcx\DcxFile;
+use App\Dcx\DcxWriter;
 use App\Dcx\Frame;
 use App\Tests\Dcx\FakePort;
 use App\Tests\Dcx\FieldState;
@@ -24,7 +26,7 @@ final class DcxCommandTest extends TestCase
     {
         $this->directory = sys_get_temp_dir().'/dcx-command-'.bin2hex(random_bytes(4));
         $this->port = new FakePort(FieldState::state(), 'Tecnare');
-        $this->tester = new CommandTester(new DcxCommand($this->directory, fn (string $device): FakePort => $this->port));
+        $this->tester = new CommandTester(new DcxCommand(new DcxWriter($this->directory), fn (string $device): FakePort => $this->port));
     }
 
     protected function tearDown(): void
@@ -49,7 +51,7 @@ final class DcxCommandTest extends TestCase
 
         $display = $this->tester->getDisplay();
         self::assertMatchesRegularExpression('/Out2\s+A\s+\+0\.0 dB\s+muted\s+Normal\s+6\.499 ms\s+but24 2510 Hz\s+off/', $display);
-        self::assertSame(FieldState::state()->hash(), DcxCommand::load($file)->hash());
+        self::assertSame(FieldState::state()->hash(), DcxFile::load($file)->hash());
     }
 
     public function testSetAsksAndWritesNothingWithoutYes(): void
@@ -115,7 +117,7 @@ final class DcxCommandTest extends TestCase
 
     public function testSetWithTheLinksOnNamesTheLinkedWaysAndTheUndoPutsThemBack(): void
     {
-        $this->port->state = DcxCommand::load(__DIR__.'/../../files/presets/2026-12-17-links.dcx.json');
+        $this->port->state = DcxFile::load(__DIR__.'/../../files/presets/2026-12-17-links.dcx.json');
         $before = $this->port->state;
 
         self::assertSame(Command::SUCCESS, $this->tester->execute(['action' => 'set', 'values' => ['out1.lowpass_frequency=1000'], '--yes' => true]));

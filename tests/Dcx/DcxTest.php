@@ -2,9 +2,9 @@
 
 namespace App\Tests\Dcx;
 
-use App\Command\DcxCommand;
 use App\Dcx\Dcx;
 use App\Dcx\DcxException;
+use App\Dcx\DcxFile;
 use App\Dcx\DcxState;
 use App\Dcx\Frame;
 use PHPUnit\Framework\Attributes\TestWith;
@@ -234,7 +234,7 @@ final class DcxTest extends TestCase
      */
     public function testAWriteWithBothLinksOnMovesNothingElse(): void
     {
-        $before = DcxCommand::load(self::LINKS_ON);
+        $before = DcxFile::load(self::LINKS_ON);
         $port = new FakePort($before);
 
         $after = $this->dcx($port)->write([[6, 67, DcxState::toRaw(6, 67, 2000)]]);
@@ -252,7 +252,7 @@ final class DcxTest extends TestCase
 
     public function testLinkedWaysTakeOneValue(): void
     {
-        $port = new FakePort(DcxCommand::load(self::LINKS_ON));
+        $port = new FakePort(DcxFile::load(self::LINKS_ON));
         $gain = [[5, 2, 100], [7, 2, 90]];
         try {
             $this->dcx($port)->write($gain);
@@ -268,7 +268,7 @@ final class DcxTest extends TestCase
 
     public function testAMuteAloneLeavesTheOtherOutputsPlaying(): void
     {
-        $port = new FakePort(DcxCommand::load(self::LINKS_ON));
+        $port = new FakePort(DcxFile::load(self::LINKS_ON));
 
         $this->dcx($port)->write([[5, 3, 1]]);
 
@@ -284,7 +284,7 @@ final class DcxTest extends TestCase
     #[TestWith([3, 'Stopped while unmuting; every other value is written.'])]
     public function testACableDropLeavesTheOutputsMuted(int $commands, string $message): void
     {
-        $port = new FakePort(DcxCommand::load(self::LINKS_ON));
+        $port = new FakePort(DcxFile::load(self::LINKS_ON));
         $port->cut = $commands;
 
         try {
@@ -303,8 +303,8 @@ final class DcxTest extends TestCase
      */
     public function testTheVersionedStatesRestoreExactly(): void
     {
-        $off = DcxCommand::load(__DIR__.'/../../files/presets/2026-12-17-optimal-order.dcx.json');
-        $on = DcxCommand::load(self::LINKS_ON);
+        $off = DcxFile::load(__DIR__.'/../../files/presets/2026-12-17-optimal-order.dcx.json');
+        $on = DcxFile::load(self::LINKS_ON);
         self::assertSame([], Dcx::links($off));
         self::assertSame(['setup.stereolink', 'setup.crossover_link'], Dcx::links($on));
         $port = new FakePort($off);
@@ -327,8 +327,8 @@ final class DcxTest extends TestCase
      */
     public function testNothingUnmutesWhenALinkMovesAValue(): void
     {
-        $target = DcxCommand::load(self::LINKS_ON)->with(9, 69, 0);
-        $port = new FakePort(DcxCommand::load(self::LINKS_ON)->with(5, 2, 100));
+        $target = DcxFile::load(self::LINKS_ON)->with(9, 69, 0);
+        $port = new FakePort(DcxFile::load(self::LINKS_ON)->with(5, 2, 100));
 
         try {
             $this->dcx($port)->restore($target);

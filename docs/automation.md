@@ -969,7 +969,7 @@ correction is on, else 20 °C.
 
 `set` and `restore` show every change and ask before writing unless `--yes`. They save the state before to
 `var/dcx/before-<time>.json` and print the `restore` command that undoes them, with this `--port` and `--id`,
-before they write, so a failed write still has its way back. A write sends at most 8 changes per direct command.
+before they write, so a failed write still has its way back. The question names the mute. A write sends at most 8 changes per direct command.
 It mutes every output that plays and switches the links off, writes the settings, switches the links on again and
 unmutes last, and reads the whole state back after each step. A step that fails leaves the outputs muted, and the error
 names the step. Expect ca. 5 s of silence; a write of mutes alone has none. `restore` writes only the
@@ -996,11 +996,23 @@ its number is below the DCX's EQ number, so only the last bands can be bypassed.
 that does not read back right is undone natively before the error goes up. `tune apply` counts its paths as
 touched before it writes, so `tune revert` also covers a write that landed partly, and `tune revert` puts the
 DCX2496's paths back natively from its per-DSP backup, because the schema loses values (+15 dB reads as +12 dB).
-The editor's DCX2496 page reads the device on request and does not write. It shows every value of the readback as
+The editor's DCX2496 page reads the device on request. It shows every value of the readback as
 the device groups it: the setup, inputs A, B, C and Sum, and outputs 1 to 6 with name, limiter, phase and filters.
 A delay, EQ or dynamic EQ cell shows what `state` prints and opens into its details: the delay switch and distances,
 the bands 1 to the EQ number (also while the EQ is off) and every dynamic EQ value. `App\Dcx\DcxSheet` formats both
 the page and the `state` table, so both read alike; `GET /api/dcx` sends it as `sheet` beside the raw `state`.
+
+The page's Write card does what `set`, `restore` and `state --save` do, through the same `App\Dcx\DcxWriter`:
+
+| Route | Body | Answer |
+|---|---|---|
+| `GET /api/dcx/files` | | `presets` in `files/presets/`, `backups` in `var/dcx/`, newest first |
+| `POST /api/dcx/preview` | `{"preset": name}`, `{"backup": name}` or `{"values": ["out1.gain=-3"]}`, optional `"any_target": true` | `sha256` of the state now, `changes` (`path`, `now`, `write`), `links` that are on |
+| `POST /api/dcx/write` | the same with the preview's `sha256` | `sha256`, `sheet`, `backup`, `changes` |
+| `POST /api/dcx/save` | `{"name": name}` | `name`, `sha256`; an existing preset is refused |
+
+A write holds the measurement lock, so it answers 409 while a take runs, and also when the device changed since the
+preview. An error after the backup names it.
 
 ### Bench test
 

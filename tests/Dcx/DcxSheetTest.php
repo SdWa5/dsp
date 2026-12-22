@@ -2,7 +2,7 @@
 
 namespace App\Tests\Dcx;
 
-use App\Command\DcxCommand;
+use App\Dcx\DcxFile;
 use App\Dcx\DcxSheet;
 use App\Dcx\DcxState;
 use PHPUnit\Framework\TestCase;
@@ -17,7 +17,7 @@ final class DcxSheetTest extends TestCase
      */
     private static function links(): array
     {
-        return DcxSheet::of(DcxCommand::load(self::LINKS)->toArray());
+        return DcxSheet::of(DcxFile::load(self::LINKS)->toArray());
     }
 
     public function testShowsTheWholeSetupInMenuOrder(): void

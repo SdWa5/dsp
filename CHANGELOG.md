@@ -17,6 +17,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   required
 - `TODO.md`, `docs/`: internal items are kept outside this repository, descriptions shortened
 
+## [1.84.0] - 2026-12-22
+
+### Added
+
+- DCX2496 page: card Write loads a preset or a backup or sets single values after a preview, and saves the state as a
+  preset; `GET /api/dcx/files`, `POST /api/dcx/preview`, `/write` and `/save`
+- `docs/vim3.md`: analysis times of a 20 s take on the board
+
+### Changed
+
+- `sdwa5-dsp:dcx`: the question before a write names the ca. 5 s mute; a `set` that changes nothing writes nothing, and
+  a second backup in the same second keeps the first
+- Event runbook: the DCX2496 is restored in the browser, and nothing is written to it during the show
+
 ## [1.83.5] - 2026-12-22
 
 ### Changed
