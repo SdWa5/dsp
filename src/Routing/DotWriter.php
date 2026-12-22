@@ -14,11 +14,23 @@ namespace App\Routing;
  */
 final class DotWriter
 {
-    public function write(Rig $rig): string
+    /** Distance of the boxes in a column, in inches. */
+    private const NODESEP = '0.3';
+
+    /** The same in a collapsed view: the smallest of the tried steps that keeps every link label off the frame borders. */
+    private const NODESEP_COLLAPSED = '0.85';
+
+    /**
+     * @param bool $collapsed whether $rig is a collapsed view, whose empty frames lie close to the link labels
+     */
+    public function write(Rig $rig, bool $collapsed = false): string
     {
         $lines = [
             'digraph rig {',
-            '    graph [rankdir=LR, newrank=true, compound=true, bgcolor=transparent, nodesep=0.3, ranksep=0.6, fontname="Helvetica"];',
+            \sprintf(
+                '    graph [rankdir=LR, newrank=true, compound=true, bgcolor=transparent, nodesep=%s, ranksep=0.6, fontname="Helvetica"];',
+                $collapsed ? self::NODESEP_COLLAPSED : self::NODESEP,
+            ),
             '    node [shape=box, style=rounded, fontname="Helvetica", fontsize=11];',
             '    edge [fontname="Helvetica", fontsize=9];',
             '',

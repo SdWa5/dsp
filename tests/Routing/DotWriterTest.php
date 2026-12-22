@@ -62,6 +62,14 @@ final class DotWriterTest extends TestCase
         self::assertStringContainsString('"f: Left" -> "b" [ltail="cluster_f", tailport=e, headport=w];', $dot);
     }
 
+    public function testCollapsedViewSpacesItsBoxesWider(): void
+    {
+        $rig = new Rig('One', ['A'], [], ['a' => new Node('a', 'A', 'A')], []);
+
+        self::assertStringContainsString('nodesep=0.3,', (new DotWriter())->write($rig));
+        self::assertStringContainsString('nodesep=0.85,', (new DotWriter())->write($rig, true));
+    }
+
     public function testOutputIsStable(): void
     {
         self::assertSame(self::dot(), self::dot());

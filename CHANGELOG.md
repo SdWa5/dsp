@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.83.4] - 2026-12-22
+
+### Fixed
+
+- Routing diagrams: no link label lies on a frame border in the collapsed views; their boxes stand wider apart.
+
 ## [1.83.3] - 2026-12-22
 
 ### Changed
