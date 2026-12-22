@@ -11,6 +11,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Event sessions: the phase of the applied filters with the delays kept, over the full range and zoomed to 20 to
   500 Hz.
+- Event sessions: charts draw a speaker group faint where its filters roll it off, more than 6 dB below its
+  maximum, and the phase between two groups only where both lie within 24 dB of their maxima; Applied filters
+  names the range of each group.
 - Event sessions: measured phase across both crossovers, the tops against the subs and the tops' high way
   against their low way from the hall's way takes.
 

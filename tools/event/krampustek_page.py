@@ -76,7 +76,10 @@ THIRD_OCTAVES = ['20', '25', '31.5', '40', '50', '63', '80', '100', '125', '160'
                  '630', '800', '1k', '1.25k', '1.6k', '2k', '2.5k', '3.15k', '4k', '5k', '6.3k', '8k', '10k', '12.5k',
                  '16k', '20k']
 GRID_FIRST_STEP = -136
-PHASE_FLOOR_DB = -24
+# A group plays where the model of its set filters lies within PLAYS_DB of its maximum and rolls off beyond;
+# phase is drawn down to ROLL_OFF_DB below the maximum, and phase between two groups where both reach that far
+PLAYS_DB = 6
+ROLL_OFF_DB = 24
 CHART_IDS = iter(range(1, 1000))
 
 
@@ -214,7 +217,8 @@ def chart(series, low_hz, high_hz, y_low, y_high, y_step, reference=None, label=
     """Inline SVG: one line per series over log frequency, a dashed reference line, hover titles on the points that
     have a band label, and the series names at the line ends or centred above the point nearest a label frequency.
     series: list of (key, name, {hz: (band label or None, value[, weak])}[, label hz]); every stretch of a line that
-    touches a weak point (low consistency) draws faint. clip cuts the lines at the plot edges
+    touches a weak point draws faint, weak being True (low consistency) or the reason for the hover title, such as
+    'rolling off'. clip cuts the lines at the plot edges
     instead of pinning values there; wrap breaks a line where it jumps by more than 180 (wrapped phase); gap breaks it
     where the next point lies more than that frequency ratio away (bands left out)."""
     width, height = 960, 360
@@ -304,7 +308,8 @@ def chart(series, low_hz, high_hz, y_low, y_high, y_step, reference=None, label=
                 parts.append(f'<circle cx="{run[0][0]:.1f}" cy="{run[0][1]:.1f}" r="3.5" style="fill:{colour}"{opacity}/>')
         for hz, point in points:
             band, value = point[0], point[1]
-            note = ' (low consistency)' if len(point) > 2 and point[2] else ''
+            reason = point[2] if len(point) > 2 and isinstance(point[2], str) else 'low consistency'
+            note = f' ({reason})' if len(point) > 2 and point[2] else ''
             if band is not None and inside(value):
                 parts.append(f'<circle cx="{x(hz):.1f}" cy="{y(value):.1f}" r="7" style="fill:transparent">'
                              f'<title>{html.escape(name)} · {html.escape(band)}: {minus(value)} {unit}{note}</title>'
@@ -381,7 +386,8 @@ def legend(series, reference=None, names=None):
 
 
 def table_cell(point):
-    """A value with one decimal, in brackets when weak (low consistency); — when the series has no such band."""
+    """A value with one decimal, in brackets when weak (low consistency or rolling off); — when the series has no
+    such band."""
     if point is None:
         return '—'
     text = minus(point[1])
@@ -528,8 +534,9 @@ def passband_centre(hz, db, within=1.0):
 
 def response_series(data, field, floor=None):
     """Chart series per group from a model export: field 'db' (magnitude with gains), 'degrees' (phase without the
-    path's delay) or 'delayed' (phase with it, see delayed_points); floor drops the points where the path's
-    magnitude lies below it."""
+    path's delay) or 'delayed' (phase with it, see delayed_points). Points outside the path's played span
+    (played_span) are weak ('rolling off') and draw faint; floor drops the points outside its span within that
+    many dB of the maximum."""
     skram, flexy, lows, highs = applied_groups(data)
     entries = [
         ('skram', 'SKRAM, 8x8 Out3', skram),
@@ -543,13 +550,59 @@ def response_series(data, field, floor=None):
                           path['degrees']))
         if field == 'delayed':
             points = delayed_points(points, path['delay_ms'])
+        low, high = played_span(data, [path])
+        floor_low, floor_high = (0, math.inf) if floor is None else played_span(data, [path], floor)
         values = {}
         for step, hz, db, degrees in points:
-            if floor is None or db >= floor:
-                values[hz] = (None if step is None else band_name(step), db if field == 'db' else degrees)
+            if floor_low <= hz <= floor_high:
+                values[hz] = (None if step is None else band_name(step), db if field == 'db' else degrees,
+                              False if low <= hz <= high else 'rolling off')
         series.append((key, name, values, passband_centre(data['hz'], path['db'])))
 
     return series
+
+
+def played_span(data, paths, within=PLAYS_DB):
+    """Lowest and highest frequency of the model grid where a group lies within `within` dB of its own maximum by
+    the model of its set filters, over all its paths (a group's boxes, the ways of a top): where it plays. An EQ
+    notch inside the span counts as played."""
+    inside = [hz for path in paths for hz, db in zip(data['hz'], path['db']) if db >= max(path['db']) - within]
+
+    return min(inside), max(inside)
+
+
+def roll_off_text(data, span):
+    """Where a group rolls off by its filters, as text such as 'below 30 and above 118 Hz'."""
+    parts = []
+    if span[0] > data['hz'][0]:
+        parts.append(f'below {span[0]:.0f}')
+    if span[1] < data['hz'][-1]:
+        parts.append(f'above {span[1]:.0f}')
+
+    return ' and '.join(parts) + ' Hz'
+
+
+def roll_off_marks(series, span):
+    """Chart series of one group with every band outside its played span (played_span) marked weak ('rolling
+    off'); weak marks already there stay."""
+    low, high = span
+    marked = []
+    for entry in series:
+        values = {hz: point if (len(point) > 2 and point[2]) or low <= hz <= high
+                  else (point[0], point[1], 'rolling off')
+                  for hz, point in entry[2].items()}
+        marked.append((entry[0], entry[1], values, *entry[3:]))
+
+    return marked
+
+
+def both_contribute(spots, span_a, span_b):
+    """Spots of a phase between two groups, {key: {hz: point}} without 'raw', kept only inside both groups'
+    spans within ROLL_OFF_DB of their maxima (played_span with within=ROLL_OFF_DB): where both add to the sum."""
+    low, high = max(span_a[0], span_b[0]), min(span_a[1], span_b[1])
+
+    return {key: {hz: point for hz, point in values.items() if low <= hz <= high}
+            for key, values in spots.items() if key != 'raw'}
 
 
 def delayed_points(points, delay_ms):
@@ -722,17 +775,25 @@ def main():
     now = applied('trim2')
     trim1 = applied('trim1')
     response = response_series(now, 'db')
-    phase = response_series(now, 'degrees', floor=PHASE_FLOOR_DB)
-    phase_delayed = response_series(now, 'delayed', floor=PHASE_FLOOR_DB)
+    phase = response_series(now, 'degrees', floor=ROLL_OFF_DB)
+    phase_delayed = response_series(now, 'delayed', floor=ROLL_OFF_DB)
     phase_zoom = [entry for entry in phase_delayed if any(20 <= hz <= 500 for hz in entry[2])]
-    skram_path, flexy_path, low_paths, _ = applied_groups(now)
+    skram_path, flexy_path, low_paths, high_paths = applied_groups(now)
+    top_paths = [low_paths[0], high_paths[0]]
+    group_paths = {'skram': [skram_path], 'flexy': [flexy_path], 'subs': [skram_path, flexy_path],
+                   'tops': top_paths, 'low': [low_paths[0]], 'high': [high_paths[0]]}
+    plays = {name: played_span(now, paths) for name, paths in group_paths.items()}
+    reach = {name: played_span(now, paths, ROLL_OFF_DB) for name, paths in group_paths.items()}
+    groups = roll_off_marks(groups[:1], plays['skram']) + roll_off_marks(groups[1:], plays['flexy'])
     delays_text = (f'SKRAM {skram_path["delay_ms"]:.2f} ms, Flexy {flexy_path["delay_ms"]:.2f} ms, tops '
                    f'{low_paths[0]["delay_ms"]:.2f} ms')
     response_caption = ("Magnitude with the gains. The subs end at the 185 Hz low-pass of the 8x8, the tops split at "
                         "184 and 2510 Hz on the DCX. Both subs carry the 161 Hz cut of the ear trim, Flexy also the "
-                        "hall's 104 Hz cut and its 35 Hz high-pass; the tops carry +3 dB and the hall's 397 Hz cut.")
-    phase_caption = (f"Phase with each group's own delay taken out ({delays_text}) and its polarity kept, drawn where "
-                     f"the group lies above {PHASE_FLOOR_DB} dB, so the lines show the filters alone. The two ways of "
+                        "hall's 104 Hz cut and its 35 Hz high-pass; the tops carry +3 dB and the hall's 397 Hz cut. "
+                        "Faint where a group rolls off.")
+    phase_caption = (f"Phase with each group's own delay taken out ({delays_text}) and its polarity kept, so the "
+                     f"lines show the filters alone, drawn down to {ROLL_OFF_DB} dB below each group's maximum and "
+                     f"faint where it rolls off. The two ways of "
                      f"the tops overlap around 2510 Hz, since Linkwitz-Riley ways stay in phase. The next two charts "
                      f"keep the delays.").replace(' -', ' \u2212').replace('(-', '(\u2212')
     tops_delay = low_paths[0]['delay_ms']
@@ -820,7 +881,9 @@ def main():
     # the horn way of Tecnare 1 against its low way from the hall's way takes in the stack (none of single ways here)
     tops_subs = phase_spots('tops-after', 'subs-after', list(range(-20, -7)), gate=0.5)
     ways = phase_spots('tec-1-stack-hf', 'tec-1-stack-lf', list(range(2, 15)), gate=0.5, hall=True)
-    crossovers = {key: {**tops_subs[key], **ways[key]} for key in ('P1', 'P2', 'P3', 'mean')}
+    tops_subs = both_contribute(tops_subs, reach['tops'], reach['subs'])
+    ways_shown = both_contribute(ways, reach['high'], reach['low'])
+    crossovers = {key: {**tops_subs[key], **ways_shown[key]} for key in ('P1', 'P2', 'P3', 'mean')}
     split = {spot: ways['raw'][spot][8][0] for spot in ('P1', 'P3')}
     crossover_caption = (
         'Measured phase across both crossovers: each upper group minus the lower one, 0° in phase. Around 185 Hz '
@@ -831,7 +894,8 @@ def main():
         'since Krampustek has no takes of '
         f"single ways; at 2.5 kHz the high way reads {degrees_text(split['P1'])}° at P1 and "
         f"{degrees_text(split['P3'])}° at P3, on the axis. Faint where the band's phase consistency stays below "
-        '0.5, as in the table.'
+        f'0.5, as in the table; shown only where both groups lie within {ROLL_OFF_DB} dB of their maxima by their '
+        'filters.'
     )
 
     def cross_cells(spot):
@@ -878,7 +942,11 @@ Flexy inverted, crossovers 185 Hz on the 8x8 and 184 Hz and 2510 Hz on the DCX, 
 <p>What the 8x8 and the DCX apply to each speaker group in the final state (U03 "Krampustek", saved as
 <code>8x8-trim2.bin</code> with <code>dcx-center-muted-2.json</code>), computed with the model of the
 <a href="stack.html">Stack</a> tab: crossovers, EQ, gains and polarity, electrical, without speakers and room. Top L and
-Top R are identical, so each way of the tops is one line; the muted centre top is left out.</p>
+Top R are identical, so each way of the tops is one line; the muted centre top is left out. A group plays where
+its filters keep it within {PLAYS_DB} dB of its maximum: SKRAM up to {plays['skram'][1]:.0f} Hz, Flexy
+{plays['flexy'][0]:.0f}–{plays['flexy'][1]:.0f} Hz, the low way of the tops {plays['low'][0]:.0f}–{plays['low'][1]:.0f} Hz
+and their high way from {plays['high'][0]:.0f} Hz. The charts on this page draw a group faint where it rolls off
+beyond that, and the phase between two groups only where both lie within {ROLL_OFF_DB} dB of their maxima.</p>
 {figure(response, 20, 20000, -30, 6, 6, response_caption, None, 'dB', GROUP_LEGEND, clip=True)}
 {figure(phase, 20, 20000, -180, 180, 90, phase_caption, None, '°', GROUP_LEGEND, wrap=True)}
 {figure(phase_delayed, 20, 20000, -180, 180, 90, phase_delayed_caption, None, '°', GROUP_LEGEND, wrap=True)}
@@ -909,8 +977,9 @@ minus hall. Against the pair SKRAM gains {skram_gain:.1f} dB at 31.5–125 Hz an
 SKRAM gains about {skram_gain + reference_shift:.1f} dB from room and stack (here upright with both mouths down, in the
 hall on their sides with the mouths together), and the 12 Flexy add about {flexy_gain + reference_shift:.1f} dB,
 between the 7.8 dB of a power sum and the 15.6 dB that six times the boxes give coherently.</p>
-{figure(groups, 25, 200, -10, 30, 5, "Both groups stay at full by the owner's choice. <code>flexy-before-r2</code> is left out (a thump at 20–25 Hz).", (0, 'hall'))}
-{figure(spots_series(sub_phase), 31.5, 180, -180, 180, 90, sub_phase_caption, (0, 'in phase'), '°', wrap=True)}
+{figure(groups, 25, 200, -10, 30, 5, f"Both groups stay at full by the owner's choice. <code>flexy-before-r2</code> is left out (a thump at 20–25 Hz). "
+f"Faint where a group rolls off: SKRAM {roll_off_text(now, plays['skram'])}, Flexy {roll_off_text(now, plays['flexy'])}.", (0, 'hall'))}
+{figure(spots_series(both_contribute(sub_phase, reach['skram'], reach['flexy'])), 31.5, 180, -180, 180, 90, sub_phase_caption, (0, 'in phase'), '°', wrap=True)}
 <table><thead><tr><th>SKRAM against Flexy, 40–160 Hz (<code>pair_align.py</code>)</th><th>P1</th><th>P2</th><th>P3</th></tr></thead><tbody>
 <tr><td>Sum below the power sum now</td><td>0.84 dB</td><td>0.40 dB</td><td>0.48 dB</td></tr>
 <tr><td>Best SKRAM delay change, same polarity</td><td>+0.15 ms, 0.01 dB better</td><td>+0.15 ms, 0.00 dB</td><td>+0.75 ms, 0.13 dB</td></tr>
@@ -921,7 +990,7 @@ between the 7.8 dB of a power sum and the 15.6 dB that six times the boxes give 
 
     sections.append(f'''<section class="band">
 <h2>Tops</h2>
-{figure(spots_series(tops), 200, 20000, 4, 16, 2, f'Tops at trim −14 with +6 dB gain against trim −20 with 0 dB, absolute. The mean of the spots rises by {minus(tops_low)} to {minus(tops_high)} dB in every band, so no limiter acted. Below 200 Hz the tops roll off (DCX high-pass 184 Hz).', (12, 'expected +12 dB'))}
+{figure(roll_off_marks(spots_series(tops), plays['tops']), 200, 20000, 4, 16, 2, f'Tops at trim −14 with +6 dB gain against trim −20 with 0 dB, absolute. The mean of the spots rises by {minus(tops_low)} to {minus(tops_high)} dB in every band, so no limiter acted. Below 200 Hz the tops roll off (DCX high-pass 184 Hz).', (12, 'expected +12 dB'))}
 <table><thead><tr><th>Crossover, after block (<code>sum_check.py stack-after subs-after tops-after</code>, band phase from the same WAVs)</th><th>P1</th><th>P2</th><th>P3</th></tr></thead><tbody>
 <tr><td>Largest gap measured against the complex sum</td><td>0.94 dB at 200 Hz</td><td>1.14 dB</td><td>1.28 dB at 80 Hz, 8 of 25 bins coherent</td></tr>
 <tr><td>160 Hz measured against the power sum</td><td>−0.7 dB</td><td>−1.2 dB</td><td>no coherent bins</td></tr>
@@ -950,7 +1019,8 @@ this room. {bell_text}</p>
 <p>Tecnare 3 on DCX Out5/Out6 through the GISEN M60D, fed from the Sum of A and B at −6 dB each, so it gets the drive
 of one side for the mono test signal. Measured alone against one Tecnare alone (<code>top-l</code>, DCX Out1/Out2,
 which played the physically right top).</p>
-{figure(spots_series(centre), 125, 20000, -45, 15, 5, "Centre minus one Tecnare at the same drive, absolute. The low way is about 10 dB louder, probably the higher gain of the M60D, whose knobs stood fully up like those of the TIP10000q; from 5 kHz up only the noise floor remains, so the horn way plays nothing. The retake after the owner's check (<code>center-2</code>) shows the same.", (0, 'one Tecnare'))}
+{figure(roll_off_marks(spots_series(centre), plays['tops']), 125, 20000, -45, 15, 5, f"Centre minus one Tecnare at the same drive, absolute. The low way is about 10 dB louder, probably the higher gain of the M60D, whose knobs stood fully up like those of the TIP10000q; from 5 kHz up only the noise floor remains, so the horn way plays nothing. Faint below {plays['tops'][0]:.0f} Hz, "
+f"where the filters of the tops, the same on DCX Out5 and Out6, roll off. The retake after the owner's check (<code>center-2</code>) shows the same.", (0, 'one Tecnare'))}
 <table><thead><tr><th>Spot</th><th>Arrival, both tops</th><th>One Tecnare</th><th>Centre</th><th>RMS one Tecnare, dBFS</th><th>RMS centre, dBFS</th></tr></thead><tbody>
 {arrivals}
 </tbody></table>
