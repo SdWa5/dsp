@@ -70,28 +70,36 @@ export default class extends Controller {
             return label;
         }));
         this.reasonTarget.required = Number(repeats.value) < REPEATS;
-        this.hintTarget.textContent = t("%count% take(s) of %seconds% s take ca. %duration% plus the countdown.", { count: repeats.value, seconds: seconds.value, duration: this.duration() });
+        this.hintTarget.textContent = t("%count% take(s) of %seconds% s take ca. %duration% plus the countdown.", { count: repeats.value, seconds: seconds.value, duration: this.duration(Number(repeats.value), Number(seconds.value)) });
     }
 
     calibrations() {
         return Object.fromEntries([...this.calTarget.querySelectorAll('select')].map((select) => [select.dataset.input, select.value]));
     }
 
-    duration() {
-        const { repeats, seconds } = this.formTarget.elements;
-        const total = duration(Number(repeats.value), Number(seconds.value));
+    duration(repeats, seconds) {
+        const total = duration(repeats, seconds);
 
         return `${Math.floor(total / 60)} min ${total % 60} s`;
     }
 
     async start(event) {
         event.preventDefault();
-        const body = takesBody(Object.fromEntries(new FormData(this.formTarget)), this.calibrations());
-        const outputs = '' === body.outputs ? t("every output as set") : body.outputs;
-        if (!window.confirm(t("Play %signal% on %outputs% at %trim% dB, %repeats% × %seconds% s, ca. %duration% plus the countdown?", { signal: body.signal, outputs, trim: body.trim, repeats: body.repeats, seconds: body.seconds, duration: this.duration() }))) {
-            return;
+        const body = this.body();
+        if (this.confirm(body)) {
+            await this.run(t("Taking the set…"), () => api('event/takes', body));
         }
-        await this.run(t("Taking the set…"), () => api('event/takes', body));
+    }
+
+    /** What the fields ask for; the card Mics uses it too. */
+    body() {
+        return takesBody(Object.fromEntries(new FormData(this.formTarget)), this.calibrations());
+    }
+
+    confirm(body) {
+        const outputs = '' === body.outputs ? t("every output as set") : body.outputs;
+
+        return window.confirm(t("Play %signal% on %outputs% at %trim% dB, %repeats% × %seconds% s, ca. %duration% plus the countdown?", { signal: body.signal, outputs, trim: body.trim, repeats: body.repeats, seconds: body.seconds, duration: this.duration(body.repeats, body.seconds) }));
     }
 
     async flag({ params: { set, flag } }) {

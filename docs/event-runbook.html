@@ -200,22 +200,24 @@ log them before the first take.</p>
 off for the group 5–8.</p>
 <ol>
 <li>Trace the cable from 8x8 OUT7 to UMC1820 input 6, because the wizard takes <code>out7</code> as its reference by default.</li>
-<li>Editor, tab Analyzer: Mic 1, Reference 6, start.</li>
-<li>Tap M1: the spectrum rises; tapping M2 or M3 does not move it.</li>
-<li>The same with Mic 2 for M2 and Mic 3 for M3, in this order.</li>
+<li>Event page, card Take sets: Mics <code>1,2,3</code>, Loopback input 6, Interface UMC1820. The card Mics uses these fields.</li>
+<li>Card Mics, Mic check: once it records, tap M1, M2 and M3 in this order, a few seconds apart.</li>
+<li>Every input gets a ✓. The result is logged, and a repeat records under the next number.</li>
 </ol>
-<p>A mic that stays silent is checked for its cable, its input and the 48 V of its group before the wizard.</p>
+<p>The Analyzer tab shows a single mic live, with Mic 1 and Reference 6. A mic that stays silent is checked for its cable,
+its input and the 48 V of its group before the wizard.</p>
 <h2 id="event-wizard"><span class="num">6</span> Event wizard</h2>
-<p>Mic matching first, with the capsules of M1–M3 side by side, three takes in a row (<code>&lt;take&gt;</code> below is one of them):</p>
-<pre><code class="language-bash">$console measure -c 1,2,3,6 --reference=6 --relative=1 --reference-output=out7 --save=&lt;event&gt;-match-r1   # then -r2, -r3
-$console mic-match var/measure/&lt;event&gt;-match-r1.json      # files/calibration/&lt;event&gt;-match-r1-in2.txt and -in3.txt
-</code></pre>
-<p><code>mic-match</code> runs on each of the three takes. The three files of a mic agree within 1.0 dB per band, as a take set
-of <code>tools/hall/take-ways.sh</code> must; otherwise the capsules are placed again and the takes repeated under new names.
-Read the first and last line of each file and the left-out bands <code>mic-match</code> prints, because the outermost value
-is held beyond the file's range. Then the files are made read only and are never rewritten during the session:</p>
-<pre><code class="language-bash">sudo -u sdwa5-dsp chmod 444 files/calibration/&lt;take&gt;-in2.txt files/calibration/&lt;take&gt;-in3.txt
-</code></pre>
+<p>Mic matching first, with the capsules of M1–M3 side by side, on the Event page, card Mics:</p>
+<ol>
+<li>Take the matching set. It plays every output as set at trim −20, three takes of 20 s named <code>match</code>.</li>
+<li>Match. When the takes agree within 1.0 dB per band, it writes the calibration files and names the two to use,
+<code>&lt;event&gt;-match-r1-in2.txt</code> and <code>&lt;event&gt;-match-r1-in3.txt</code>. <code>&lt;take&gt;</code> below is <code>&lt;event&gt;-match-r1</code>.</li>
+<li>When they do not agree, nothing is written. Place the capsules again and take a set under a new name, such as
+<code>match-2</code>.</li>
+<li>Read the first and last band and the left-out bands of each mic, because the outermost value is held beyond the
+file's range.</li>
+</ol>
+<p>The files are read only and are never rewritten.</p>
 <p>Then M1 goes to P1, M2 to P2 and M3 to P3 (<a href="#mic-placement-and-mic-check">Mic placement</a>), with the distances taped and
 logged, the 8x8 and the DCX2496 get the preset pair <code>2026-12-18-hall-tuned</code>
 (<a href="../files/presets/README.md">files/presets/README.md</a>), and the wizard starts:</p>
@@ -300,22 +302,44 @@ $console pre-event 2026-12-18-hall-tuned 2026-12-18-hall-tuned --expect-version=
 <p>The inputs are muted in the editor and not on the console, because the console opens the 8x8 beside the running bridge
 and the editor then shows the old state for up to 60 s.</p>
 <ul>
-<li>Take set without the Event page:
-<code>$console measure out5,out6 -c 1,2,3,6 --reference=6 --reference-output=out7 --trim=-20 --seconds=20 --repeats=3 --save=&lt;box&gt;-before --dir=files/measurements/&lt;event&gt;</code>. It exits 1 when the takes do not agree.</li>
-<li>Log without the editor: append <code>| HH:MM | step | note |</code> at the end of the event's <code>context.md</code>; the log stays its last
-section.</li>
-<li>8x8 restore without the Event page: in the editor File &gt; Open preset file <code>2026-12-18-hall-tuned.bin</code>, then Apply to
+<li>
+<p>Take set without the Event page:
+<code>$console measure out5,out6 -c 1,2,3,6 --reference=6 --reference-output=out7 --trim=-20 --seconds=20 --repeats=3 --save=&lt;box&gt;-before --dir=files/measurements/&lt;event&gt;</code>. It exits 1 when the takes do not agree.</p>
+</li>
+<li>
+<p>Mic matching without the Event page: the take set <code>match</code> of all outputs with the capsules side by side, then
+<code>mic-match</code> on each of its takes. It writes read-only files and refuses to overwrite one. The three files of a mic must
+agree within 1.0 dB per band.</p>
+<pre><code class="language-bash">$console measure -c 1,2,3,6 --reference=6 --reference-output=out7 --trim=-20 --seconds=20 --repeats=3 \
+    --save=&lt;event&gt;-match --dir=files/measurements/&lt;event&gt;
+$console mic-match files/measurements/&lt;event&gt;/&lt;event&gt;-match-r1.json --relative=1      # then -r2 and -r3
+</code></pre>
+</li>
+<li>
+<p>Log without the editor: append <code>| HH:MM | step | note |</code> at the end of the event's <code>context.md</code>; the log stays its last
+section.</p>
+</li>
+<li>
+<p>8x8 restore without the Event page: in the editor File &gt; Open preset file <code>2026-12-18-hall-tuned.bin</code>, then Apply to
 device. Without the editor, on the board: <code>$console apply files/presets/2026-12-18-hall-tuned.bin</code>. It asks before it
-writes, reads back and prints its undo.</li>
-<li>DCX2496 restore without the Event page: the page DCX2496, card Write. Without the editor, on the board:
-<code>$console dcx restore files/presets/2026-12-18-hall-tuned.dcx.json</code>. It asks before it writes and prints its undo.</li>
-<li>A blocker found on the day before gets a fix tagged <code>event-&lt;date&gt;.1</code> only if it is small and retested on the rig the
-same day; otherwise its workaround, or 1.50.0.</li>
-<li>Rollback archives on the board, newest first: <code>/var/backups/sdwa5-dsp-1.61.0-full.tgz</code>, <code>-1.60.0-full.tgz</code>,
+writes, reads back and prints its undo.</p>
+</li>
+<li>
+<p>DCX2496 restore without the Event page: the page DCX2496, card Write. Without the editor, on the board:
+<code>$console dcx restore files/presets/2026-12-18-hall-tuned.dcx.json</code>. It asks before it writes and prints its undo.</p>
+</li>
+<li>
+<p>A blocker found on the day before gets a fix tagged <code>event-&lt;date&gt;.1</code> only if it is small and retested on the rig the
+same day; otherwise its workaround, or 1.50.0.</p>
+</li>
+<li>
+<p>Rollback archives on the board, newest first: <code>/var/backups/sdwa5-dsp-1.61.0-full.tgz</code>, <code>-1.60.0-full.tgz</code>,
 <code>-1.58.0-full.tgz</code>, <code>-1.51.0-app.tgz</code>. Extract one over <code>/srv/sdwa5-dsp</code> as an update does
-(<a href="vim3.md#update">docs/vim3.md</a>), restart the services, then run the pre-event check again.</li>
-<li>Roll back to 1.61.0 first. 1.51.0 and 1.50.0, the version that ran at MARK, still carry the four blockers fixed in
-1.52.0, S1 to S4 of the review of 2026-12-16. After a rollback to one of them:
+(<a href="vim3.md#update">docs/vim3.md</a>), restart the services, then run the pre-event check again.</p>
+</li>
+<li>
+<p>Roll back to 1.61.0 first. 1.51.0 and 1.50.0, the version that ran at MARK, still carry the four blockers fixed in
+1.52.0, S1 to S4 of the review of 2026-12-16. After a rollback to one of them:</p>
 <ul>
 <li>Start takes only from the console, on the board inside <code>tmux</code>, because a take started in the browser holds back
 every mute of that browser until it ends (S3).</li>

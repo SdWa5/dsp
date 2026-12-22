@@ -71,6 +71,14 @@ final class Agreement
     }
 
     /**
+     * The name of a band with a space before its unit, "50 Hz" for "50Hz".
+     */
+    public static function band(string $label): string
+    {
+        return (string) preg_replace('/(?<=\d)(?=k?Hz$)/', ' ', $label);
+    }
+
+    /**
      * @param array<int, array<string, array{hz: float, db: float}>> $takes      bands by take
      * @param array<int, array<string, float>>                       $references reference levels by take
      *
@@ -120,7 +128,7 @@ final class Agreement
         $levels = [];
         foreach (\is_array($channel) && \is_array($channel['bands'] ?? null) ? $channel['bands'] : [] as $band) {
             if (\is_array($band) && is_numeric($band['hz'] ?? null) && is_numeric($band['db'] ?? null)) {
-                $levels[(string) preg_replace('/(?<=\d)(?=k?Hz$)/', ' ', (string) ($band['label'] ?? $band['hz']))] = ['hz' => (float) $band['hz'], 'db' => (float) $band['db']];
+                $levels[self::band((string) ($band['label'] ?? $band['hz']))] = ['hz' => (float) $band['hz'], 'db' => (float) $band['db']];
             }
         }
 

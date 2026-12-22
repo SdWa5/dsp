@@ -1,0 +1,32 @@
+{# Which mic is on which input, and the calibration files that bring the mics onto one. #}
+<section class="card" data-controller="collapse mics" data-collapse-key-value="event.mics" data-mics-takes-outlet="[data-controller~=takes]" data-action="event:changed@window->mics#changed">
+    <h2 class="card__title"><button type="button" title="{{ 'editor.tip.panel.event_mics'|trans }}" class="fold" data-collapse-target="toggle" data-action="collapse#toggle" aria-expanded="true">{{ 'editor.event.mics.title'|trans }}</button></h2>
+    <div class="card__body">
+        <p class="dialog__note">{{ 'editor.event.mics.fields'|trans }}</p>
+        <div class="event__device">
+            <p class="dialog__note">{{ 'editor.event.mics.check_note'|trans }}</p>
+            <div class="form-grid">
+                <label>{{ 'editor.event.mics.seconds'|trans }} <span class="unit-input"><input type="number" data-mics-target="seconds" value="30" min="2" max="60">s</span></label>
+            </div>
+            <div class="event__scroll"><table class="table"><tbody data-mics-target="checked"></tbody></table></div>
+            <div class="dialog__buttons"><button type="button" class="big" data-mics-target="button" data-action="mics#check" disabled>{{ 'editor.event.mics.check'|trans }}</button></div>
+        </div>
+        <div class="event__device">
+            <p class="dialog__note">{{ 'editor.event.mics.match_note'|trans }}</p>
+            <div class="form-grid">
+                <label>{{ 'editor.event.mics.set'|trans }} <input type="text" data-mics-target="set" value="match" maxlength="60" autocomplete="off" spellcheck="false"></label>
+                <label>{{ 'editor.event.mics.relative'|trans }} <input type="number" data-mics-target="relative" value="1" min="1" max="64"></label>
+            </div>
+            <div class="event__scroll"><table class="table">
+                <thead><tr><th></th>{% for column in ['input', 'spread', 'range', 'left_out'] %}<th scope="col">{{ ('editor.event.mics.' ~ column)|trans }}</th>{% endfor %}</tr></thead>
+                <tbody data-mics-target="matched"></tbody>
+            </table></div>
+            <div class="dialog__buttons">
+                <button type="button" class="big" data-mics-target="button" data-action="mics#take" disabled>{{ 'editor.event.mics.take'|trans }}</button>
+                <button type="button" class="big" data-mics-target="button" data-action="mics#match" disabled>{{ 'editor.event.mics.match'|trans }}</button>
+            </div>
+        </div>
+        <p class="dialog__note" data-mics-target="files"></p>
+        <p class="dialog__note event__result" data-mics-target="result" role="status"></p>
+    </div>
+</section>

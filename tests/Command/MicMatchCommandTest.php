@@ -94,6 +94,12 @@ final class MicMatchCommandTest extends KernelTestCase
         self::assertStringContainsString(\sprintf('For later takes: --cal=2:%s --cal=3:%s', $in2, $in3), $text);
         self::assertStringStartsWith("* sdwa5-dsp:mic-match: input 2 onto input 1, from {$this->directory}/match.json\n", (string) file_get_contents($in2));
 
+        // A second run keeps the files, because takes name them.
+        $again = $this->console('sdwa5-dsp:mic-match', ['take' => $this->directory.'/match.json', '--dir' => $calibration]);
+        self::assertSame(Command::INVALID, $again->getStatusCode());
+        self::assertStringContainsString('never overwritten', (string) preg_replace('/\s+/', ' ', $again->getDisplay()));
+        self::assertSame(0o444, fileperms($in2) & 0o777);
+
         // Applied, the files leave no difference to mic 1 in any band.
         $check = $this->measure($wav, 'check', ['--cal' => ['2:'.$in2, '3:'.$in3]]);
         $mic1 = self::bands($check, 1);

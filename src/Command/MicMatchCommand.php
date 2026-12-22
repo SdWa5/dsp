@@ -3,6 +3,7 @@
 namespace App\Command;
 
 use App\Measurement\MicMatch;
+use App\Measurement\MicMatchSet;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
@@ -11,12 +12,12 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Style\SymfonyStyle;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
-use Symfony\Component\Filesystem\Filesystem;
 
 /**
  * Writes one calibration file per further mic of a matching take of sdwa5-dsp:measure (see MicMatch), named
  * <take>-in<input>.txt in --dir, and prints the files, the bands left out, the largest correction per mic and
- * the --cal options for later takes. Exits 1 when a mic gets no file.
+ * the --cal options for later takes. The files are read only, and an existing one is refused. Exits 1 when a mic gets no
+ * file.
  */
 #[AsCommand('sdwa5-dsp:mic-match', 'Write calibration files that bring further mics onto one mic, from a take with the capsules side by side')]
 final class MicMatchCommand extends Command
@@ -51,15 +52,15 @@ final class MicMatchCommand extends Command
             if ([] === $curves) {
                 throw new \InvalidArgumentException(\sprintf('The take holds no mic besides input %d.', $reference));
             }
+            $dir = rtrim((string) $input->getOption('dir'), '/');
+            $name = basename($file, '.json');
+            $files = MicMatchSet::save([$name => ['source' => $file, 'curves' => $curves]], $reference, $dir, str_starts_with($dir, '/') ? '' : $this->projectDir.'/')[$name] ?? [];
         } catch (\InvalidArgumentException|\JsonException $e) {
             $io->error($e->getMessage());
 
             return Command::INVALID;
         }
 
-        $dir = rtrim((string) $input->getOption('dir'), '/');
-        (new Filesystem())->mkdir($this->path($dir));
-        $name = basename($file, '.json');
         $rows = $options = $problems = [];
         foreach ($curves as $mic => $curve) {
             if (null !== $curve['problem']) {
@@ -67,23 +68,15 @@ final class MicMatchCommand extends Command
                 $rows[] = [$mic, 'none', '–', '–', '–'];
                 continue;
             }
-            $path = \sprintf('%s/%s-in%d.txt', $dir, $name, $mic);
-            $content = MicMatch::file($curve['points'], [
-                \sprintf('sdwa5-dsp:mic-match: input %d onto input %d, from %s', $mic, $reference, $file),
-                \sprintf('Use with sdwa5-dsp:measure --cal=%d:%s', $mic, $path),
-            ]);
-            if (false === file_put_contents($this->path($path), $content)) {
-                throw new \RuntimeException(\sprintf('Cannot write %s.', $path));
-            }
             $largest = array_reduce($curve['points'], static fn (?array $max, array $point): array => null === $max || abs($point['db']) > abs($max['db']) ? $point : $max);
             $rows[] = [
                 $mic,
-                $path,
+                $files[$mic],
                 \count($curve['points']),
                 [] === $curve['left_out'] ? 'none' : implode(', ', $curve['left_out']),
                 null === $largest ? '–' : \sprintf('%+.2f dB at %s', $largest['db'], $largest['label']),
             ];
-            $options[] = \sprintf('--cal=%d:%s', $mic, $path);
+            $options[] = \sprintf('--cal=%d:%s', $mic, $files[$mic]);
         }
 
         $io->writeln(\sprintf('Mics brought onto input %d:', $reference));

@@ -3,7 +3,6 @@
 namespace App\Controller;
 
 use App\Bridge\BridgeClient;
-use App\Bridge\BridgeException;
 use App\Countdown\CountdownFactory;
 use App\Dcx\Dcx;
 use App\Dcx\DcxPort;
@@ -26,8 +25,7 @@ use Symfony\Component\Routing\Attribute\Route;
 
 /**
  * The take sets of the open event (MeasureSet). A request that measures blocks for the whole set, with the countdown
- * before it as the countdown settings say; the overlay's Cancel ends it. Errors are {"error"}: 400 for a wrong request,
- * 409 without an open event or while another measurement runs.
+ * before it as the countdown settings say; the overlay's Cancel ends it. Errors as in Api::call().
  */
 #[Route('/api/event/takes', format: 'json')]
 #[AsController]
@@ -57,7 +55,7 @@ final readonly class TakesController
     #[Route('', methods: ['GET'])]
     public function index(): JsonResponse
     {
-        return $this->call(fn (): array => [
+        return Api::call(fn (): array => [
             'sets' => null === $this->events->current() ? [] : MeasureSet::all($this->events->directory()),
             'devices' => $this->recorders->devices(),
             'device' => $this->recorders->defaultDevice(),
@@ -74,16 +72,16 @@ final readonly class TakesController
     #[Route('', methods: ['POST'])]
     public function take(Request $request): JsonResponse
     {
-        return $this->call(function () use ($request): array {
+        return Api::call(function () use ($request): array {
             $directory = $this->events->directory();
-            $body = self::body($request);
-            $repeats = self::integer($body, 'repeats', MeasureSet::REPEATS);
+            $body = Api::body($request);
+            $repeats = Api::integer($body, 'repeats', MeasureSet::REPEATS);
             $plan = $this->plan($body);
             if ($repeats * $plan->seconds > self::MAX_SECONDS) {
                 throw new \InvalidArgumentException(\sprintf('A set records %d s at most.', self::MAX_SECONDS));
             }
             $calibrations = $this->calibrations($body, $plan);
-            $note = self::text($body, 'note');
+            $note = Api::text($body, 'note');
             $settings = $this->countdowns->settings();
             set_time_limit((int) $settings->lead + $repeats * (60 + 4 * $plan->seconds));
             $interrupt = new Interrupt();
@@ -91,11 +89,11 @@ final readonly class TakesController
                 $this->bridge,
                 $plan,
                 $directory,
-                self::text($body, 'set'),
+                Api::text($body, 'set'),
                 $repeats,
-                self::text($body, 'reason'),
+                Api::text($body, 'reason'),
                 $calibrations,
-                $this->context(self::text($body, 'amp'), $note),
+                $this->context(Api::text($body, 'amp'), $note),
                 $this->countdowns->create($this->bridge, $settings, $interrupt),
                 $interrupt,
             );
@@ -112,14 +110,14 @@ final readonly class TakesController
     #[Route('/flag', methods: ['POST'])]
     public function flag(Request $request): JsonResponse
     {
-        return $this->call(function () use ($request): array {
-            $body = self::body($request);
+        return Api::call(function () use ($request): array {
+            $body = Api::body($request);
             $flag = $body['flag'] ?? null;
             if (null !== $flag && !\is_string($flag)) {
                 throw new \InvalidArgumentException('"flag" must be "bad" or null.');
             }
-            $note = self::text($body, 'note');
-            $set = MeasureSet::flag($this->events->directory(), self::text($body, 'set'), $flag, $note);
+            $note = Api::text($body, 'note');
+            $set = MeasureSet::flag($this->events->directory(), Api::text($body, 'set'), $flag, $note);
 
             return $this->logged($body, $set, \sprintf('%s: %s%s', $set['set'], null === $flag ? 'flag removed' : 'flagged '.$flag, '' === $note ? '' : '; '.$note));
         });
@@ -130,32 +128,25 @@ final readonly class TakesController
      */
     private function plan(array $body): MeasurePlan
     {
-        $mics = [];
-        foreach (\is_array($body['mics'] ?? null) ? $body['mics'] : [] as $mic) {
-            $mics[] = \is_int($mic) ? $mic : throw new \InvalidArgumentException('"mics" must be a list of inputs such as [1, 2, 3].');
-        }
-        if ([] === $mics) {
-            throw new \InvalidArgumentException('Name one mic at least.');
-        }
-        $outputs = self::text($body, 'outputs');
-        $reference = self::text($body, 'reference_output', 'out7');
+        $outputs = Api::text($body, 'outputs');
+        $reference = Api::text($body, 'reference_output', 'out7');
         $trim = $body['trim'] ?? -20;
         if (!\is_int($trim) && !\is_float($trim)) {
             throw new \InvalidArgumentException('"trim" must be a number.');
         }
-        $device = self::text($body, 'device');
+        $device = Api::text($body, 'device');
 
         return new MeasurePlan(
             '' === $outputs ? null : array_values(array_unique(array_map(Channel::parse(...), explode(',', $outputs)))),
             (float) $trim,
             '' === $reference ? null : Channel::parse($reference),
-            self::text($body, 'signal', 'pink'),
-            self::integer($body, 'seconds', 20),
+            Api::text($body, 'signal', 'pink'),
+            Api::integer($body, 'seconds', 20),
             2.0,
             Fade::SECONDS,
             '' === $device ? $this->recorders->defaultDevice() : $device,
-            $mics,
-            self::integer($body, 'reference_input', 6),
+            Api::mics($body),
+            Api::integer($body, 'reference_input', 6),
         );
     }
 
@@ -219,53 +210,5 @@ final readonly class TakesController
         $error = $this->events->note($body['time'] ?? null, 'Takes', $line);
 
         return ['set' => $set] + (null === $error ? [] : ['log_error' => $error]);
-    }
-
-    /**
-     * @param \Closure(): array<string, mixed> $call
-     */
-    private function call(\Closure $call): JsonResponse
-    {
-        try {
-            return new JsonResponse($call());
-        } catch (BridgeException $e) {
-            return new JsonResponse(['error' => $e->getMessage()], \in_array($e->getCode(), [400, 409, 503, 504], true) ? $e->getCode() : 500);
-        } catch (\InvalidArgumentException|\OutOfRangeException $e) {
-            return new JsonResponse(['error' => $e->getMessage()], 400);
-        } catch (\RuntimeException $e) {
-            return new JsonResponse(['error' => $e->getMessage()], 409 === $e->getCode() ? 409 : 500);
-        }
-    }
-
-    /**
-     * @return array<mixed>
-     */
-    private static function body(Request $request): array
-    {
-        try {
-            return $request->toArray();
-        } catch (\Throwable $e) {
-            throw new \InvalidArgumentException('The body must be a JSON object.', 0, $e);
-        }
-    }
-
-    /**
-     * @param array<mixed> $body
-     */
-    private static function text(array $body, string $key, string $default = ''): string
-    {
-        $value = $body[$key] ?? $default;
-
-        return \is_string($value) ? trim($value) : throw new \InvalidArgumentException(\sprintf('"%s" must be a text.', $key));
-    }
-
-    /**
-     * @param array<mixed> $body
-     */
-    private static function integer(array $body, string $key, int $default): int
-    {
-        $value = $body[$key] ?? $default;
-
-        return \is_int($value) ? $value : throw new \InvalidArgumentException(\sprintf('"%s" must be a whole number.', $key));
     }
 }

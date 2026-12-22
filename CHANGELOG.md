@@ -17,6 +17,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   required
 - `TODO.md`, `docs/`: internal items are kept outside this repository, descriptions shortened
 
+## [1.90.0] - 2026-12-22
+
+### Added
+
+- Event page, card Mics: the tap check of the mic inputs, the matching set and the calibration files made from it;
+  routes `GET /api/event/mics`, `POST /api/event/mics/check` and `POST /api/event/mics/match`
+- `App\Measurement\MicCheck` and `App\Measurement\MicMatchSet`, which compares the curves of several matching takes
+- `TODO.md`: proposal to record the takes of a set back to back
+
+### Changed
+
+- `sdwa5-dsp:mic-match` writes its files read only and refuses to overwrite one
+- `docs/event-runbook.md`: mic check and mic matching on the Event page, the console commands under "Fallbacks"
+
 ## [1.89.0] - 2026-12-22
 
 ### Added

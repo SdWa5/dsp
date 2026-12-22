@@ -463,8 +463,9 @@ bin/console sdwa5-dsp:tune start --rig=device --mic-channel=1,2,3 --cal=2:files/
   holds the outermost kept band beyond the ends.
 - A further mic that the take already corrected with `--cal` gets no file, nor does one with fewer than two usable
   bands. The command then exits 1.
-- The files are named `<take>-in<input>.txt` in `--dir` (`files/calibration/` by default, tracked in git). The
-  command prints them with the bands left out, the largest correction per mic and the `--cal` options.
+- The files are named `<take>-in<input>.txt` in `--dir` (`files/calibration/` by default, tracked in git). They are
+  read only, and the command refuses to overwrite one, because takes name them. It prints them
+  with the bands left out, the largest correction per mic and the `--cal` options.
 - `sdwa5-dsp:tune` and `sdwa5-dsp:autoeq` take the same `--cal` options and correct each mic before the mics are
   averaged ([Several mics](#several-mics)).
 
@@ -1078,6 +1079,23 @@ The card Pre-event check runs `App\Event\PreEventCheck`, as `sdwa5-dsp:pre-event
 "time": <unix seconds>, "clock": "18:05"}`, logs the result with `clock` and answers `{"lines": [{"key", "ok", "text"}]}`,
 where `ok` is `null` when nobody can tell. The keys are `version`, `take`, `restore`, `matrix`, `dcx`, `slot`, `services`
 and `clock`. It changes nothing.
+
+The card Mics checks the inputs and matches the mics:
+
+| Route | Body | Answer |
+|---|---|---|
+| `GET /api/event/mics` | | `files`: the calibration files of the event to use |
+| `POST /api/event/mics/check` | `{"mics": [1, 2, 3], "reference_input": 6, "device", "seconds": 30, "time"}` | `take`, `ok`, `inputs` with `input`, `role`, `peak_db`, `peak_at`, `clipped`, `problem` |
+| `POST /api/event/mics/match` | `{"set": "match", "relative": 1, "time"}` | `accepted`, `mics` by input with `spread`, `band`, `accepted`, `points`, `left_out`, `problem`, and `files` by input |
+
+- The check (`App\Measurement\MicCheck`) records without a signal as `mic-check-<n>.wav` with the result in
+  `mic-check-<n>.check.json`. It names digital silence, clipping, a mic without a tap above −50 dBFS, a mic whose loudest
+  moment is not after that of the mic before it, and a loopback above −60 dBFS.
+- The match (`App\Measurement\MicMatchSet`) takes a set of at least three takes without a calibration file and compares
+  the curves of [Mic matching](#mic-matching-sdwa5-dspmic-match) per mic. When every mic agrees within 1 dB in all bands
+  that every take has, it writes `<event>-<set>-r<N>-in<input>.txt` for every take, and those of the first take are the
+  ones to use. Otherwise it writes nothing.
+- Both log what they found.
 
 The card Take sets takes sets into the event's directory, see [Take sets](#take-sets). A set of three takes of 20 s takes ca.
 2 minutes 5 seconds on the board plus the countdown, and the countdown overlay's Cancel ends it.

@@ -123,29 +123,26 @@ For the mic check M1–M3 are on the UMC1820 inputs 1–3. The reference loopbac
 off for the group 5–8.
 
 1. Trace the cable from 8x8 OUT7 to UMC1820 input 6, because the wizard takes `out7` as its reference by default.
-2. Editor, tab Analyzer: Mic 1, Reference 6, start.
-3. Tap M1: the spectrum rises; tapping M2 or M3 does not move it.
-4. The same with Mic 2 for M2 and Mic 3 for M3, in this order.
+2. Event page, card Take sets: Mics `1,2,3`, Loopback input 6, Interface UMC1820. The card Mics uses these fields.
+3. Card Mics, Mic check: once it records, tap M1, M2 and M3 in this order, a few seconds apart.
+4. Every input gets a ✓. The result is logged, and a repeat records under the next number.
 
-A mic that stays silent is checked for its cable, its input and the 48 V of its group before the wizard.
+The Analyzer tab shows a single mic live, with Mic 1 and Reference 6. A mic that stays silent is checked for its cable,
+its input and the 48 V of its group before the wizard.
 
 ## Event wizard
 
-Mic matching first, with the capsules of M1–M3 side by side, three takes in a row (`<take>` below is one of them):
+Mic matching first, with the capsules of M1–M3 side by side, on the Event page, card Mics:
 
-```bash
-$console measure -c 1,2,3,6 --reference=6 --relative=1 --reference-output=out7 --save=<event>-match-r1   # then -r2, -r3
-$console mic-match var/measure/<event>-match-r1.json      # files/calibration/<event>-match-r1-in2.txt and -in3.txt
-```
+1. Take the matching set. It plays every output as set at trim −20, three takes of 20 s named `match`.
+2. Match. When the takes agree within 1.0 dB per band, it writes the calibration files and names the two to use,
+   `<event>-match-r1-in2.txt` and `<event>-match-r1-in3.txt`. `<take>` below is `<event>-match-r1`.
+3. When they do not agree, nothing is written. Place the capsules again and take a set under a new name, such as
+   `match-2`.
+4. Read the first and last band and the left-out bands of each mic, because the outermost value is held beyond the
+   file's range.
 
-`mic-match` runs on each of the three takes. The three files of a mic agree within 1.0 dB per band, as a take set
-of `tools/hall/take-ways.sh` must; otherwise the capsules are placed again and the takes repeated under new names.
-Read the first and last line of each file and the left-out bands `mic-match` prints, because the outermost value
-is held beyond the file's range. Then the files are made read only and are never rewritten during the session:
-
-```bash
-sudo -u sdwa5-dsp chmod 444 files/calibration/<take>-in2.txt files/calibration/<take>-in3.txt
-```
+The files are read only and are never rewritten.
 
 Then M1 goes to P1, M2 to P2 and M3 to P3 ([Mic placement](#mic-placement-and-mic-check)), with the distances taped and
 logged, the 8x8 and the DCX2496 get the preset pair `2026-12-18-hall-tuned`
@@ -243,6 +240,15 @@ and the editor then shows the old state for up to 60 s.
 - Take set without the Event page:
   `$console measure out5,out6 -c 1,2,3,6 --reference=6 --reference-output=out7 --trim=-20 --seconds=20 --repeats=3
   --save=<box>-before --dir=files/measurements/<event>`. It exits 1 when the takes do not agree.
+- Mic matching without the Event page: the take set `match` of all outputs with the capsules side by side, then
+  `mic-match` on each of its takes. It writes read-only files and refuses to overwrite one. The three files of a mic must
+  agree within 1.0 dB per band.
+
+  ```bash
+  $console measure -c 1,2,3,6 --reference=6 --reference-output=out7 --trim=-20 --seconds=20 --repeats=3 \
+      --save=<event>-match --dir=files/measurements/<event>
+  $console mic-match files/measurements/<event>/<event>-match-r1.json --relative=1      # then -r2 and -r3
+  ```
 - Log without the editor: append `| HH:MM | step | note |` at the end of the event's `context.md`; the log stays its last
   section.
 - 8x8 restore without the Event page: in the editor File > Open preset file `2026-12-18-hall-tuned.bin`, then Apply to

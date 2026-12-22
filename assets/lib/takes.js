@@ -37,6 +37,11 @@ export function takesBody(fields, cal, date = new Date()) {
     };
 }
 
+/** The body of the matching set: the whole rig, three takes, no calibration. body is what the card Take sets would send. */
+export function matchBody(body, set) {
+    return { ...body, set: set.trim(), outputs: '', seconds: 20, trim: -20, signal: 'pink', repeats: 3, reason: '', cal: {} };
+}
+
 /** The mics whose takes do not agree, such as "IN2 1.25 dB at 50 Hz", empty when all do. */
 export function failures({ agreement }) {
     return Object.entries(agreement?.inputs ?? {})

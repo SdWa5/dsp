@@ -587,6 +587,11 @@ also postponed. Any additional form proven to need a connection belongs here.
     hand. If the analysis is still too slow, the board hands its analyses to a worker it finds on the crew network,
     such as the same app in ddev on the notebook, and analyses alone when none answers; such a worker could also run
     the NumPy analyses on site
+- (proposal) **Take sets: record the takes back to back and analyse them afterwards.** `MeasureSet` records and analyses
+  take by take, so the countdown covers the whole set, ca. 2 minutes 5 seconds for three takes of 20 s with the JIT ini
+  and ca. 3 minutes without it, and the room has to stay quiet for all of it. Recording all takes first would shorten the
+  quiet time to the recordings, ca. 66 s, and the page could show the analysis as a second state in which noise does no
+  harm.
 
 - Find out whether the Deco's WAN port is fixed. Its ports are marked 1 and 2 only, which suggests auto-sensing,
   where the Deco takes the port that gets a DHCP lease as WAN. Check in the Deco app which port is the internet

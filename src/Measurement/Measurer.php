@@ -15,7 +15,7 @@ final readonly class Measurer
      * Seconds at the start of a recording that the analysis leaves out. The UMC1820 sometimes starts a capture
      * with a click of a few milliseconds on a line input, up to -16 dBFS on an input that is silent afterwards.
      */
-    private const SKIP = 0.1;
+    public const SKIP = 0.1;
 
     public function __construct(private RecorderFactory $recorders = new RecorderFactory())
     {
@@ -132,7 +132,7 @@ final readonly class Measurer
      *
      * @return array{samples: list<float>, rate: int}
      */
-    private static function samples(string $wav, int $channel): array
+    public static function samples(string $wav, int $channel): array
     {
         $recording = WavReader::read($wav, $channel);
 
