@@ -577,6 +577,8 @@ input.fader__value:hover:not(:disabled) { border-color: var(--rider); }
 
 /* --- DCX2496: each table scrolls sideways inside its card, the page never does --- */
 .dcx__scroll { min-width: 0; max-width: 100%; overflow-x: auto; scrollbar-width: thin; }
+.event__scroll { overflow-x: auto; }
+.event__entry > label > input { flex: 1; min-width: 0; }
 .dcx .table { width: auto; }
 .dcx .table :is(th, td) { white-space: nowrap; vertical-align: top; }
 /* The channel column stays in view while a table scrolls */

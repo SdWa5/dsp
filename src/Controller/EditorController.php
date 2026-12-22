@@ -2,6 +2,7 @@
 
 namespace App\Controller;
 
+use App\AppVersion;
 use App\Automation\RiderSettings;
 use App\Bridge\HistoryPatch;
 use App\Model\FactoryDefaults;
@@ -26,8 +27,7 @@ final class EditorController extends AbstractController
     public function __construct(
         #[Autowire('%sdwa5_dsp.factory_config%')]
         private readonly string $factoryConfig,
-        #[Autowire('%kernel.project_dir%/composer.json')]
-        private readonly string $packageFile,
+        private readonly AppVersion $version,
         #[Autowire(service: 'translator')]
         private readonly TranslatorInterface&TranslatorBagInterface $translator,
     ) {
@@ -43,16 +43,8 @@ final class EditorController extends AbstractController
             'device_ids' => array_combine(range(1, 254), range(1, 254)),
             'rider_defaults' => (new RiderSettings(0))->toArray(),
             'defaults' => FactoryDefaults::fromFile($this->factoryConfig),
-            'version' => $this->version(),
+            'version' => $this->version->current(),
         ]);
-    }
-
-    /** The declared application version, including uncommitted release changes. */
-    private function version(): string
-    {
-        $package = json_decode((string) file_get_contents($this->packageFile), true, flags: \JSON_THROW_ON_ERROR);
-
-        return \is_array($package) && \is_string($package['version'] ?? null) ? $package['version'] : '';
     }
 
     /**

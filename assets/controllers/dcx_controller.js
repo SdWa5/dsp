@@ -1,6 +1,7 @@
 import { Controller } from '@hotwired/stimulus';
 import { api } from '../lib/device.js';
 import { writeBody } from '../lib/dcx.js';
+import { clock } from '../lib/event.js';
 import { t } from '../lib/i18n.js';
 
 /**
@@ -68,11 +69,14 @@ export default class extends Controller {
         }
         this.changed();
         await this.run(async () => {
-            const { sha256, sheet, backup, changes } = await api('dcx/write', previewed.body);
+            const { sha256, sheet, backup, changes, log_error: logError } = await api('dcx/write', { ...previewed.body, time: clock() });
             this.show(sheet);
             this.statusTarget.textContent = `sha256 ${sha256.slice(0, 12)}`;
 
-            return t("Wrote %count% values. The state before is the backup %backup%.", { count: changes.length, backup });
+            window.dispatchEvent(new CustomEvent('event:logged'));
+            const written = t("Wrote %count% values. The state before is the backup %backup%.", { count: changes.length, backup });
+
+            return undefined === logError ? written : `${written} ${t("The event log failed: %error%", { error: logError })}`;
         });
         // Also a failed write leaves a backup behind, the way back
         await this.files();

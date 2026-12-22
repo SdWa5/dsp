@@ -2,12 +2,14 @@
 
 namespace App\Tests\Controller;
 
+use App\AppVersion;
 use App\Bridge\BridgeClient;
 use App\Controller\DcxController;
 use App\Dcx\DcxFile;
 use App\Dcx\DcxSheet;
 use App\Dcx\DcxWriter;
 use App\Dcx\Frame;
+use App\Event\EventStore;
 use App\Measurement\FileLock;
 use App\Measurement\Playback;
 use App\Preset\PresetLibrary;
@@ -24,6 +26,7 @@ final class DcxControllerTest extends TestCase
 {
     private string $directory;
     private FakePort $port;
+    private EventStore $events;
     private DcxController $controller;
 
     protected function setUp(): void
@@ -31,10 +34,12 @@ final class DcxControllerTest extends TestCase
         $this->directory = sys_get_temp_dir().'/dcx-controller-'.bin2hex(random_bytes(4));
         (new Filesystem())->mkdir($this->directory.'/presets');
         $this->port = new FakePort(FieldState::state());
+        $this->events = new EventStore($this->directory.'/events', $this->directory.'/event.json', new AppVersion(__DIR__.'/../../composer.json'));
         $this->controller = new DcxController(
             new BridgeClient($this->socket()),
             new DcxWriter($this->directory.'/dcx'),
             new PresetLibrary($this->directory.'/presets'),
+            $this->events,
             fn (string $device): FakePort => $this->port,
         );
     }
@@ -128,6 +133,30 @@ final class DcxControllerTest extends TestCase
         $body = ['backup' => $written['backup']];
         $this->post('write', $body + ['sha256' => $this->post('preview', $body)['sha256']]);
         self::assertSame(FieldState::state()->hash(), $this->port->state->hash());
+    }
+
+    public function testAWriteIsLoggedInTheOpenEvent(): void
+    {
+        $this->events->open('2026-12-19-club');
+        $body = ['values' => ['out1.gain=-3'], 'sha256' => FieldState::state()->hash()];
+        $written = $this->post('write', $body + ['time' => '18:05']);
+
+        self::assertArrayNotHasKey('log_error', $written);
+        self::assertSame([[
+            'time' => '18:05',
+            'step' => 'DCX',
+            'note' => \sprintf('1 value(s), sha256 %s, undo %s', substr($written['sha256'], 0, 8), $written['backup']),
+        ]], $this->events->rows());
+    }
+
+    public function testALogThatFailsLeavesTheWriteDone(): void
+    {
+        $this->events->open('2026-12-19-club');
+        $body = ['values' => ['out1.gain=-3'], 'sha256' => FieldState::state()->hash()];
+
+        self::assertStringContainsString('"time"', $this->post('write', $body + ['time' => 'now'])['log_error']);
+        self::assertSame(-3.0, $this->port->state->value(5, 2));
+        self::assertSame([], $this->events->rows());
     }
 
     public function testAChangeSinceThePreviewIsRefused(): void

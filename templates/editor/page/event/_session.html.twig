@@ -1,0 +1,17 @@
+{# Opens an event of files/measurements/ or creates one. #}
+<div data-controller="event" data-action="event:logged@window->event#load">
+    <section class="card" data-controller="collapse" data-collapse-key-value="event.session">
+        <h2 class="card__title"><button type="button" title="{{ 'editor.tip.panel.event_session'|trans }}" class="fold" data-collapse-target="toggle" data-action="collapse#toggle" aria-expanded="true">{{ 'editor.event.session.title'|trans }}</button></h2>
+        <form class="card__body" data-action="event#open">
+            <p class="autoeq__status" data-event-target="status" role="status"></p>
+            <div class="form-grid">
+                <label>{{ 'editor.event.session.event'|trans }} <select data-event-target="session" data-action="event#changed">
+                    <option value="">{{ 'editor.event.session.new'|trans }}</option>
+                </select></label>
+                <label>{{ 'editor.event.session.name'|trans }} <input type="text" data-event-target="name" placeholder="krampustek" maxlength="60" autocomplete="off" spellcheck="false"></label>
+            </div>
+            <p class="dialog__note">{{ 'editor.event.session.note'|trans }}</p>
+            <div class="dialog__buttons"><button type="submit" class="big" data-event-target="open">{{ 'editor.event.session.open'|trans }}</button></div>
+        </form>
+    </section>
+</div>

@@ -396,3 +396,8 @@
 "Write %count% values to the DCX2496? Every playing output is muted for ca. 5 s.": "%count% Werte in den DCX2496 schreiben? Jeder spielende Ausgang ist ca. 5 s stumm."
 "Wrote %count% values. The state before is the backup %backup%.": "%count% Werte geschrieben. Der Stand davor ist die Sicherung %backup%."
 "Saved as %name%, sha256 %sha256%.": "Gespeichert als %name%, sha256 %sha256%."
+"Choose an event or enter a name.": "Wähle ein Event oder gib einen Namen ein."
+"No event is open.": "Kein Event ist geöffnet."
+"Open: %name%": "Geöffnet: %name%"
+"Logged.": "Protokolliert."
+"The event log failed: %error%": "Das Event-Protokoll schlug fehl: %error%"

@@ -211,7 +211,8 @@ $console tune start --rig=device --device=plughw:CARD=UMC1820,DEV=0 --mic-channe
 
 ## Logging
 
-The log is `files/measurements/<date>-<event>/context.md`, laid out like the one of Krampustek,
+Open the event on the editor's **Event** page before the first step. The page adds rows with the browser's time, logs the
+mic distances, and every DCX2496 write logs itself. The log is `files/measurements/<date>-<event>/context.md`, laid out like the one of Krampustek,
 `files/measurements/2026-12-19-krampustek/context.md` (both git-ignored): Host and versions, Rig, then a table
 Time | Step | Note. Every take notes its context: notebook fans and temperature
 (`journalctl -u thermal-log`), load, mixer and amplifier levels, mic positions and the room noise. A bad take is
@@ -219,6 +220,8 @@ marked in the log, never deleted or overwritten.
 
 ## Fallbacks
 
+- Log without the editor: append `| HH:MM | step | note |` at the end of the event's `context.md`; the log stays its last
+  section.
 - DCX2496 restore without the editor, on the board:
   `$console dcx restore files/presets/2026-12-18-hall-tuned.dcx.json`. It asks before it writes and prints its undo.
 - A blocker found on the day before gets a fix tagged `event-<date>.1` only if it is small and retested on the rig the

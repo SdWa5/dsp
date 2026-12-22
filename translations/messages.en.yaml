@@ -34,6 +34,8 @@ editor:
         tuning_hint: Check, level, align and EQ speaker groups
         analyzer: Analyzer
         analyzer_hint: Realtime spectrum and transfer function
+        event: "Event"
+        event_hint: "Open an event, log and mic distances"
         help: Help
         rs232: RS232 command builder and table
         about: About
@@ -90,6 +92,7 @@ editor:
         tuning: Tuning
         analyzer: Analyzer
         dcx: DCX2496
+        event: "Event"
     foot:
         number: Number
         name: Name
@@ -173,6 +176,30 @@ editor:
             t_mag: "Level of mic relative to reference: what the system does to the signal."
             t_phase: "Phase of mic relative to reference, after the removed delay."
             t_coh: "Coherence from 0 to 1: how much of the mic follows the reference. Below about 0.8 the transfer curves are unreliable."
+    event:
+        session:
+            title: "Event"
+            event: "Event"
+            new: "New event"
+            name: "Name"
+            note: "An event is a directory in files/measurements/ on the server. A new one gets the day of this browser before its name."
+            open: "Open"
+        spots:
+            title: "Mic distances"
+            input: "Input"
+            mic: "Mic"
+            spot: "Spot"
+            distance: "Distance to the stack (cm)"
+            height: "Height (cm)"
+            temperature: "Air temperature"
+            save: "Save and log"
+        log:
+            title: "Log"
+            time: "Time"
+            step: "Step"
+            note: "Note"
+            hint: "Every row gets the time of this browser. A bad take is marked here, never deleted."
+            add: "Add to log"
     dcx:
         title: Behringer DCX2496
         note: "Reads the DCX2496 on the server's RS-232 adapter (SDWA5_DSP_DCX_PORT, default /dev/ttyUSB0). It writes only through the Write card."
@@ -454,6 +481,9 @@ editor:
             autoeq_apply: "Writes the fitted bands to the outputs and measures again to verify them."
             autoeq_backups: "The PEQ bands from before every session, to revert to."
             dcx_write: "Load a preset or a backup into the DCX2496, set single values, or save its state as a preset"
+            event_session: "Which event the log, the mic places and the takes belong to"
+            event_spots: "Where each mic stands and how warm the air is"
+            event_log: "What was done when, appended to context.md of the event"
             tuning_setup: "Which rig measures, which outputs form the speaker groups and which PEQ bands each part of the tuning owns."
             analyzer_view: "Display settings of the analyzer: FFT, window, averaging, bands, ranges and traces"
             tuning_steps: "Measure every output alone, then propose one step at a time with its predicted effect."

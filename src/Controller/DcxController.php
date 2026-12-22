@@ -12,6 +12,7 @@ use App\Dcx\DcxSheet;
 use App\Dcx\DcxWriter;
 use App\Dcx\SerialPort;
 use App\Dcx\TtyPort;
+use App\Event\EventStore;
 use App\Measurement\Playback;
 use App\Preset\PresetLibrary;
 use Symfony\Component\HttpFoundation\JsonResponse;
@@ -38,6 +39,7 @@ final class DcxController
         private readonly BridgeClient $bridge,
         private readonly DcxWriter $writer,
         private readonly PresetLibrary $presets,
+        private readonly EventStore $events,
         private readonly ?\Closure $ports = null,
     ) {
     }
@@ -81,7 +83,8 @@ final class DcxController
 
     /**
      * The body of the preview plus its "sha256": saves a backup, writes and reads back. Answers {"sha256", "sheet",
-     * "backup", "changes"}. An error after the backup names it too.
+     * "backup", "changes"}. An error after the backup names it too. With "time", the browser's time of day, the write is
+     * logged in the open event; a log that fails is the "log_error" of an answer that still counts as written.
      */
     #[Route('/write', methods: ['POST'])]
     public function write(Request $request): JsonResponse
@@ -102,7 +105,10 @@ final class DcxController
                 $backup = basename($this->writer->backup($dcx, $plan));
                 $state = $dcx->restore($plan->target, $plan->current)['state'];
 
-                return ['sha256' => $state->hash(), 'sheet' => DcxSheet::of($state->toArray()), 'backup' => $backup, 'changes' => $plan->rows()];
+                $logError = $this->events->note($body['time'] ?? null, 'DCX', \sprintf('%d value(s), sha256 %s, undo %s', \count($plan->rows()), substr($state->hash(), 0, 8), $backup));
+
+                return ['sha256' => $state->hash(), 'sheet' => DcxSheet::of($state->toArray()), 'backup' => $backup, 'changes' => $plan->rows()]
+                    + (null === $logError ? [] : ['log_error' => $logError]);
             });
         }, $backup);
     }

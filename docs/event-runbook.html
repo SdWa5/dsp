@@ -285,13 +285,16 @@ tuning.</li>
 <a href="../files/presets/README.md">files/presets/README.md</a>.</li>
 </ul>
 <h2 id="logging"><span class="num">7</span> Logging</h2>
-<p>The log is <code>files/measurements/&lt;date&gt;-&lt;event&gt;/context.md</code>, laid out like the one of Krampustek,
+<p>Open the event on the editor's <strong>Event</strong> page before the first step. The page adds rows with the browser's time, logs the
+mic distances, and every DCX2496 write logs itself. The log is <code>files/measurements/&lt;date&gt;-&lt;event&gt;/context.md</code>, laid out like the one of Krampustek,
 <code>files/measurements/2026-12-19-krampustek/context.md</code> (both git-ignored): Host and versions, Rig, then a table
 Time | Step | Note. Every take notes its context: notebook fans and temperature
 (<code>journalctl -u thermal-log</code>), load, mixer and amplifier levels, mic positions and the room noise. A bad take is
 marked in the log, never deleted or overwritten.</p>
 <h2 id="fallbacks"><span class="num">8</span> Fallbacks</h2>
 <ul>
+<li>Log without the editor: append <code>| HH:MM | step | note |</code> at the end of the event's <code>context.md</code>; the log stays its last
+section.</li>
 <li>DCX2496 restore without the editor, on the board:
 <code>$console dcx restore files/presets/2026-12-18-hall-tuned.dcx.json</code>. It asks before it writes and prints its undo.</li>
 <li>A blocker found on the day before gets a fix tagged <code>event-&lt;date&gt;.1</code> only if it is small and retested on the rig the

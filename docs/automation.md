@@ -1008,11 +1008,29 @@ The page's Write card does what `set`, `restore` and `state --save` do, through 
 |---|---|---|
 | `GET /api/dcx/files` | | `presets` in `files/presets/`, `backups` in `var/dcx/`, newest first |
 | `POST /api/dcx/preview` | `{"preset": name}`, `{"backup": name}` or `{"values": ["out1.gain=-3"]}`, optional `"any_target": true` | `sha256` of the state now, `changes` (`path`, `now`, `write`), `links` that are on |
-| `POST /api/dcx/write` | the same with the preview's `sha256` | `sha256`, `sheet`, `backup`, `changes` |
+| `POST /api/dcx/write` | the same with the preview's `sha256`, optional `"time": "18:05"` to log it | `sha256`, `sheet`, `backup`, `changes` |
 | `POST /api/dcx/save` | `{"name": name}` | `name`, `sha256`; an existing preset is refused |
 
 A write holds the measurement lock, so it answers 409 while a take runs, and also when the device changed since the
-preview. An error after the backup names it.
+preview. An error after the backup names it. With `time` and an open event the write adds a row to the event's log; when
+that fails, the answer holds `log_error` and the write still counts.
+
+### Event page
+
+An event is a directory `files/measurements/<date>-<name>/` with the log `context.md` and the mic places `spots.json`.
+`App\Event\EventStore` keeps both, and `var/event.json` names the open one. The log is only appended to, and an existing
+`context.md` is never replaced. Saving new places keeps the former ones as `spots-<date>-<time>.json`. Times come from
+the browser, because the board's clock may be wrong at a venue.
+
+| Route | Body |
+|---|---|
+| `GET /api/event` | |
+| `POST /api/event/open` | `{"slug": "2026-12-19-krampustek"}`, created when new |
+| `POST /api/event/log` | `{"time": "18:05", "step", "note"}` |
+| `POST /api/event/spots` | `{"time", "temperature_c": 20, "inputs": {"1": {"mic", "spot", "distance_cm", "height_cm"}}}`, also logged |
+
+Every route answers `current`, `sessions` (newest first), `rows` (the last 30 of the log) and `spots`. Without an open
+event the last two routes answer 409.
 
 ### Bench test
 

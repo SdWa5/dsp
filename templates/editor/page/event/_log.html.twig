@@ -1,0 +1,45 @@
+{# The log of the open event, newest row first, and where its mics stand. #}
+<div class="autoeq" data-controller="eventlog" data-action="event:changed@window->eventlog#changed">
+    <section class="card" data-controller="collapse" data-collapse-key-value="event.spots">
+        <h2 class="card__title"><button type="button" title="{{ 'editor.tip.panel.event_spots'|trans }}" class="fold" data-collapse-target="toggle" data-action="collapse#toggle" aria-expanded="true">{{ 'editor.event.spots.title'|trans }}</button></h2>
+        <form class="card__body" data-action="eventlog#save">
+            <div class="event__scroll"><table class="table">
+                <thead><tr>{% for column in ['input', 'mic', 'spot', 'distance', 'height'] %}<th scope="col">{{ ('editor.event.spots.' ~ column)|trans }}</th>{% endfor %}</tr></thead>
+                <tbody>
+                    {% for n in 1..3 %}
+                        <tr data-eventlog-target="spot" data-input="{{ n }}">
+                            <th scope="row">IN{{ n }}</th>
+                            <td><input type="text" name="mic" value="M{{ n }}" maxlength="60" autocomplete="off" aria-label="IN{{ n }} {{ 'editor.event.spots.mic'|trans }}"></td>
+                            <td><input type="text" name="spot" value="P{{ n }}" maxlength="60" autocomplete="off" aria-label="IN{{ n }} {{ 'editor.event.spots.spot'|trans }}"></td>
+                            <td><input type="number" name="distance_cm" min="10" max="10000" step="any" aria-label="IN{{ n }} {{ 'editor.event.spots.distance'|trans }}"></td>
+                            <td><input type="number" name="height_cm" min="0" max="1000" step="any" aria-label="IN{{ n }} {{ 'editor.event.spots.height'|trans }}"></td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table></div>
+            <div class="form-grid">
+                <label>{{ 'editor.event.spots.temperature'|trans }} <span class="unit-input"><input type="number" data-eventlog-target="temperature" value="20" min="-20" max="50" step="any" required>°C</span></label>
+            </div>
+            <p class="dialog__note" data-eventlog-target="spotResult" role="status"></p>
+            <div class="dialog__buttons"><button type="submit" class="big" data-eventlog-target="button" disabled>{{ 'editor.event.spots.save'|trans }}</button></div>
+        </form>
+    </section>
+    <section class="card" data-controller="collapse" data-collapse-key-value="event.log">
+        <h2 class="card__title"><button type="button" title="{{ 'editor.tip.panel.event_log'|trans }}" class="fold" data-collapse-target="toggle" data-action="collapse#toggle" aria-expanded="true">{{ 'editor.event.log.title'|trans }}</button></h2>
+        <div class="card__body">
+            <form data-action="eventlog#log">
+                <div class="form-grid event__entry">
+                    <label>{{ 'editor.event.log.step'|trans }} <input type="text" data-eventlog-target="step" maxlength="60" autocomplete="off"></label>
+                    <label>{{ 'editor.event.log.note'|trans }} <input type="text" data-eventlog-target="note" required autocomplete="off"></label>
+                </div>
+                <p class="dialog__note">{{ 'editor.event.log.hint'|trans }}</p>
+                <p class="dialog__note" data-eventlog-target="result" role="status"></p>
+                <div class="dialog__buttons"><button type="submit" class="big" data-eventlog-target="button" disabled>{{ 'editor.event.log.add'|trans }}</button></div>
+            </form>
+            <div class="event__scroll"><table class="table">
+                <thead><tr>{% for column in ['time', 'step', 'note'] %}<th scope="col">{{ ('editor.event.log.' ~ column)|trans }}</th>{% endfor %}</tr></thead>
+                <tbody data-eventlog-target="rows"></tbody>
+            </table></div>
+        </div>
+    </section>
+</div>

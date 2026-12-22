@@ -1,0 +1,8 @@
+{#
+ # The event of the evening, one card per step. Each card has a controller of its own; the session card hands the open
+ # event to the others with the window event "event:changed".
+ #}
+<div class="autoeq event">
+    {{ include('editor/page/event/_session.html.twig') }}
+    {{ include('editor/page/event/_log.html.twig') }}
+</div>

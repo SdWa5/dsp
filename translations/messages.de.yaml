@@ -33,6 +33,8 @@ editor:
         tuning_hint: Lautsprechergruppen prüfen, pegeln, ausrichten und entzerren
         analyzer: Analyzer
         analyzer_hint: Echtzeit-Spektrum und Übertragungsfunktion
+        event: "Event"
+        event_hint: "Event öffnen, Protokoll und Mikrofonabstände"
         help: Hilfe
         rs232: RS232-Befehlseditor und Tabelle
         about: Über
@@ -89,6 +91,7 @@ editor:
         tuning: Einmessung
         analyzer: Analyzer
         dcx: DCX2496
+        event: "Event"
     foot:
         number: Nummer
         name: Name
@@ -172,6 +175,30 @@ editor:
             t_mag: "Pegel des Mikrofons relativ zur Referenz: was das System mit dem Signal macht."
             t_phase: "Phase des Mikrofons relativ zur Referenz, nach der abgezogenen Verzögerung."
             t_coh: "Kohärenz von 0 bis 1: wie viel des Mikrofons der Referenz folgt. Unter etwa 0,8 sind die Übertragungskurven unzuverlässig."
+    event:
+        session:
+            title: "Event"
+            event: "Event"
+            new: "Neues Event"
+            name: "Name"
+            note: "Ein Event ist ein Verzeichnis in files/measurements/ auf dem Server. Ein neues bekommt den Tag dieses Browsers vor seinen Namen."
+            open: "Öffnen"
+        spots:
+            title: "Mikrofonabstände"
+            input: "Eingang"
+            mic: "Mikrofon"
+            spot: "Platz"
+            distance: "Abstand zum Stack (cm)"
+            height: "Höhe (cm)"
+            temperature: "Lufttemperatur"
+            save: "Speichern und protokollieren"
+        log:
+            title: "Protokoll"
+            time: "Zeit"
+            step: "Schritt"
+            note: "Notiz"
+            hint: "Jede Zeile bekommt die Uhrzeit dieses Browsers. Eine schlechte Aufnahme wird hier markiert, nie gelöscht."
+            add: "Ins Protokoll"
     dcx:
         title: Behringer DCX2496
         note: "Liest den DCX2496 am RS-232-Adapter des Servers (SDWA5_DSP_DCX_PORT, sonst /dev/ttyUSB0). Geschrieben wird nur über die Karte Schreiben."
@@ -453,6 +480,9 @@ editor:
             autoeq_apply: "Schreibt die angepassten Bänder auf die Ausgänge und misst zur Kontrolle erneut."
             autoeq_backups: "Die PEQ-Bänder von vor jeder Sitzung, zum Zurücksetzen."
             dcx_write: "Ein Preset oder eine Sicherung in den DCX2496 laden, einzelne Werte setzen oder seinen Stand als Preset speichern"
+            event_session: "Zu welchem Event Protokoll, Mikrofonplätze und Aufnahmen gehören"
+            event_spots: "Wo jedes Mikrofon steht und wie warm die Luft ist"
+            event_log: "Was wann gemacht wurde, angehängt an context.md des Events"
             tuning_setup: "Welches Rig misst, welche Ausgänge die Lautsprechergruppen bilden und welche PEQ-Bänder jedem Teil der Einmessung gehören."
             analyzer_view: "Ansicht des Analyzers: FFT, Fenster, Mittelung, Bänder, Bereiche und Kurven"
             tuning_steps: "Jeden Ausgang einzeln messen, dann einen Schritt nach dem anderen mit seiner vorhergesagten Wirkung vorschlagen."

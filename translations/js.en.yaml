@@ -396,3 +396,8 @@
 "Write %count% values to the DCX2496? Every playing output is muted for ca. 5 s.": "Write %count% values to the DCX2496? Every playing output is muted for ca. 5 s."
 "Wrote %count% values. The state before is the backup %backup%.": "Wrote %count% values. The state before is the backup %backup%."
 "Saved as %name%, sha256 %sha256%.": "Saved as %name%, sha256 %sha256%."
+"Choose an event or enter a name.": "Choose an event or enter a name."
+"No event is open.": "No event is open."
+"Open: %name%": "Open: %name%"
+"Logged.": "Logged."
+"The event log failed: %error%": "The event log failed: %error%"

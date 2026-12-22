@@ -155,9 +155,12 @@ test('a preview takes a file by name or pairs, never both', () => {
 /** The Write card with a scripted API; calls lists every request. */
 function writeCard(answers, confirmed = true) {
     globalThis.document = { createElement: (tag) => new Node(tag) };
-    globalThis.window = { confirm: (question) => { calls.push(question); return confirmed; } };
+    globalThis.window = {
+        confirm: (question) => { calls.push(question); return confirmed; },
+        dispatchEvent: (event) => { calls.push(event.type); },
+    };
     const calls = [];
-    const Controller = new Function('Controller', 'writeBody', 't', 'api', body)(class {}, writeBody, t, async (path, data) => {
+    const Controller = new Function('Controller', 'writeBody', 't', 'clock', 'api', body)(class {}, writeBody, t, () => '18:05', async (path, data) => {
         calls.push([path, data]);
         const answer = answers[path];
         if (answer instanceof Error) {
@@ -222,8 +225,9 @@ test('a write asks with the count, sends the previewed state and names the backu
         await controller.write();
 
         assert.match(calls[0], /Write 1 values .* muted for ca\. 5 s/);
-        assert.deepEqual(calls[1], ['dcx/write', { values: ['out6.mute=on'], sha256: 'aa' }]);
+        assert.deepEqual(calls[1], ['dcx/write', { values: ['out6.mute=on'], sha256: 'aa', time: '18:05' }]);
         assert.equal(calls[2], 'sheet');
+        assert.equal(calls[3], 'event:logged');
         assert.match(controller.resultTarget.textContent, /before-2\.json/);
         assert.equal(controller.writeTarget.disabled, true);
     } finally {

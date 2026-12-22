@@ -267,7 +267,8 @@ talks to the bridge through the JSON API below. A ddev with another `project_tld
   The Auto EQ page leads through measure, fit, apply and verify, and the Tuning page through the steps of
   `sdwa5-dsp:tune` with a live spectrum while it records. The DCX2496 page reads a DCX2496 on the server's
   RS-232 adapter, shows its setup, inputs and outputs, writes a preset, a backup or single values after a preview, and
-  saves its state as a preset. See [docs/automation.md](docs/automation.md).
+  saves its state as a preset. The Event page opens the event of the evening, keeps its log and stores where the mics
+  stand. See [docs/automation.md](docs/automation.md).
 - The matrix and the routing graph each fold under their own title. The matrix includes Aux as both a source
   and a destination, last on both axes. Its corner button swaps rows and columns and keeps the choice in the
   browser. Eight input-to-Aux cells use Aux's input selection; Aux-to-output cells use each output's Aux source

@@ -17,6 +17,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   required
 - `TODO.md`, `docs/`: internal items are kept outside this repository, descriptions shortened
 
+## [1.85.0] - 2026-12-22
+
+### Added
+
+- Event page: open or create an event, add rows to its log and store the mic distances with the air temperature
+- `/api/event`, `/open`, `/log` and `/spots`
+- A DCX2496 write from the editor logs itself in the open event
+- `App\AppVersion`, `App\Event\EventStore`
+
 ## [1.84.0] - 2026-12-22
 
 ### Added
