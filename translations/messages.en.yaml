@@ -344,6 +344,11 @@ editor:
         read_back: Read back
         verify: Measure again
         back_to_proposal: Back to the proposal
+        seconds: "Length of a take"
+        dsps: "Further DSPs"
+        dsps_tip: "Separated by spaces: a DCX2496 as dcx:<port>, an 8x8 as <bridge socket>,<reference input>,<reference output>. Groups name their outputs as dsp2:out1."
+        event_setup: "Event setup"
+        runs: "Runs"
         edit_hint: "Change a value in the To column before applying; the curve shows the new prediction."
     countdown:
         title: Countdown before takes

@@ -1,9 +1,13 @@
 import { t } from '../lib/i18n.js';
 import { Controller } from '@hotwired/stimulus';
+import { calibrationFields, chosenCalibrations } from '../lib/calibration.js';
 import { api, getLabels, history } from '../lib/device.js';
 import { drawGrid, Plot, prepare } from '../lib/eq.js';
 import { describeSetting } from '../lib/history.js';
-import { centred, changeRows, checkRows, editor, emptyLive, foldLive, groupText, liveText, micChannels, noiseQuestion, plotSeries, proposeBody, PROPOSE_STEPS, shownChanges, verdict } from '../lib/tuning.js';
+import {
+    centred, changeRows, checkRows, editor, emptyLive, eventCalibrations, EVENT_SETUP, foldLive, groupText, liveText, micChannels, noiseQuestion, plotSeries, proposeBody,
+    PROPOSE_STEPS, sessionOutputs, shownChanges, startBody, verdict,
+} from '../lib/tuning.js';
 
 const POLL_MS = 500;
 const SPECTRUM = [['mic', '#ffee58'], ['ref', '#9e9e9e']];
@@ -17,14 +21,15 @@ const legend = (key) => ({
  * measuring call blocks, the page polls /api/tuning/live and draws the mic spectrum and every analysed shot.
  */
 export default class extends Controller {
-    static targets = ['status', 'warnings', 'setup', 'devices', 'laptopOnly', 'deviceOnly', 'session', 'summary', 'stepForm',
-        'groupField', 'groupSelect', 'busyOff', 'live', 'plot', 'legend', 'table', 'tableHead', 'tableBody', 'proposalCard',
+    static targets = ['status', 'warnings', 'setup', 'setupForm', 'cal', 'target', 'devices', 'laptopOnly', 'deviceOnly', 'session', 'summary', 'stepForm',
+        'groupField', 'groupSelect', 'expect', 'busyOff', 'live', 'plot', 'legend', 'table', 'tableHead', 'tableBody', 'proposalCard',
         'proposalStep', 'proposalSummary', 'changes', 'verifyStats', 'apply', 'verify', 'reset'];
 
     connect() {
         this.session = null;
         this.busy = false;
         this.view = emptyLive();
+        this.files = { event: null, calibrations: [], targets: [] };
         this.resize = new ResizeObserver(() => this.draw());
         this.resize.observe(this.plotTarget);
         this.load();
@@ -42,8 +47,53 @@ export default class extends Controller {
             const data = await api('tuning', undefined, 'GET');
             this.view = { ...emptyLive(), seq: data.live };
             this.fillDevices(data.devices ?? [], data.device);
+            this.fillFiles(data);
             this.show(data.session);
         });
+    }
+
+    /** Another event or new files of the open one, such as after the mic matching. */
+    async refreshFiles() {
+        try {
+            this.fillFiles(await api('tuning', undefined, 'GET'));
+        } catch {
+            // The next change of the event tries again
+        }
+    }
+
+    fillFiles({ event = null, calibrations = [], targets = [] }) {
+        this.files = { event, calibrations, targets };
+        this.micsChanged();
+        const chosen = this.targetTarget.value;
+        this.targetTarget.querySelectorAll('[data-file]').forEach((option) => option.remove());
+        this.targetTarget.append(...targets.map(({ name, path }) => {
+            const option = new Option(name, `file:${path}`);
+            option.dataset.file = '';
+
+            return option;
+        }));
+        this.targetTarget.value = chosen;
+        if (-1 === this.targetTarget.selectedIndex) {
+            this.targetTarget.value = 'flat';
+        }
+    }
+
+    /** One calibration select per mic input. */
+    micsChanged() {
+        const inputs = micChannels(this.setupFormTarget.elements.mic_channels.value).filter((input) => input > 0);
+        calibrationFields(this.calTarget, inputs, this.files.calibrations.map(({ name, path }) => [path, name]), (input) => t("Calibration IN%input%", { input }));
+    }
+
+    /** Fills the form for an event, with the calibration files its mic matching wrote. */
+    eventSetup() {
+        for (const [name, value] of Object.entries(EVENT_SETUP)) {
+            this.setupFormTarget.elements[name].value = value;
+        }
+        this.rigChanged();
+        this.micsChanged();
+        const chosen = eventCalibrations(this.files.calibrations, this.files.event);
+        this.calTarget.querySelectorAll('select').forEach((select) => { select.value = chosen[select.dataset.input] ?? ''; });
+        this.say(0 === Object.keys(chosen).length ? t("The open event has no calibration files. Match the mics on the Event page first.") : '');
     }
 
     rigChanged() {
@@ -59,25 +109,12 @@ export default class extends Controller {
 
     async start(event) {
         event.preventDefault();
-        const form = event.target.elements;
-        const groups = {};
-        for (const pair of form.groups.value.trim().split(/\s+/)) {
-            const [name, outputs] = pair.split(':');
-            groups[name] = outputs;
-        }
-        const rig = { rig: form.rig.value, capture: form.capture.value, mic_channels: micChannels(form.mic_channels.value) };
-        if ('device' === rig.rig) {
-            Object.assign(rig, { reference_output: form.reference_output.value, reference_input: Number(form.reference_input.value), trim: Number(form.trim.value) });
-        } else {
-            rig.playback = form.playback.value;
-            rig.map = Object.fromEntries(form.map.value.split(',').map((p) => p.split(':')).map(([o, c]) => [o.trim(), Number(c)]));
-        }
-        const bands = form.bands.value.split(',').map(Number);
-        await this.call(t("Taking the backup…"), 'tuning/start', { rig, groups, bands, target: form.target.value });
+        await this.call(t("Taking the backup…"), 'tuning/start', startBody(Object.fromEntries(new FormData(this.setupFormTarget)), chosenCalibrations(this.calTarget)));
     }
 
     async check() {
-        const data = await this.measure(t("Checking every output…"), 'tuning/check', {});
+        const expect = Object.fromEntries([...this.expectTarget.querySelectorAll('select')].filter(({ value }) => '' !== value).map(({ name, value }) => [name, value]));
+        const data = await this.measure(t("Checking every output…"), 'tuning/check', { expect });
         if (data) {
             this.showTable([t("Output"), t("RMS"), t("Coherent"), t("Polarity"), t("Delay"), t("SNR"), t("Flags")], checkRows(data));
             this.warningsTarget.replaceChildren(...(data.warnings ?? []).map((text) => Object.assign(document.createElement('li'), { textContent: text })));
@@ -95,7 +132,7 @@ export default class extends Controller {
         event?.preventDefault();
         const form = this.stepFormTarget.elements;
         const step = form.step.value;
-        const { body, error } = proposeBody(step, { group: form.group.value, a: form.a.value, b: form.b.value, offset: form.offset.value });
+        const { body, error } = proposeBody(step, Object.fromEntries(['group', 'a', 'b', 'offset', 'runs', 'from', 'to'].map((name) => [name, form[name].value])));
         if (error) {
             this.say(error, true);
             return;
@@ -282,6 +319,25 @@ export default class extends Controller {
         this.draw();
     }
 
+    /** One expected side per output, kept while the session keeps its outputs. */
+    renderExpected() {
+        const outputs = sessionOutputs(this.session);
+        const key = outputs.map(({ name }) => name).join();
+        if (key === this.expectTarget.dataset.outputs) {
+            return;
+        }
+        this.expectTarget.dataset.outputs = key;
+        this.expectTarget.replaceChildren(...outputs.map(({ name, label }) => {
+            const field = document.createElement('label');
+            const select = document.createElement('select');
+            select.name = name;
+            select.append(new Option('–', ''), new Option(t("low"), 'low'), new Option(t("high"), 'high'));
+            field.append(t("%output% should play", { output: label }), ' ', select);
+
+            return field;
+        }));
+    }
+
     render() {
         const active = null !== this.session;
         this.setupTarget.hidden = active;
@@ -302,6 +358,7 @@ export default class extends Controller {
             this.stepFormTarget.elements.b.value = names[1];
         }
         this.stepChanged();
+        this.renderExpected();
         const step = this.session.steps?.[this.proposalStep];
         const proposal = step?.proposal;
         this.proposalCardTarget.hidden = !proposal;

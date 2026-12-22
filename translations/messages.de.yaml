@@ -343,6 +343,11 @@ editor:
         read_back: Zurückgelesen
         verify: Erneut messen
         back_to_proposal: Zurück zum Vorschlag
+        seconds: "Länge einer Aufnahme"
+        dsps: "Weitere DSPs"
+        dsps_tip: "Durch Leerzeichen getrennt: ein DCX2496 als dcx:<Port>, eine 8x8 als <Bridge-Socket>,<Referenzeingang>,<Referenzausgang>. Gruppen nennen ihre Ausgänge als dsp2:out1."
+        event_setup: "Event-Einrichtung"
+        runs: "Durchläufe"
         edit_hint: "Vor dem Anwenden lässt sich jeder Wert in der Spalte „Bis“ ändern; die Kurve zeigt dann die neue Vorhersage."
     countdown:
         title: Countdown vor Aufnahmen

@@ -11,10 +11,15 @@ import { format, parse } from './scale.js';
 export const PROPOSE_STEPS = {
     eq: ['group'],
     level: ['a', 'b', 'offset'],
-    align: ['a', 'b'],
-    phase: ['a', 'b'],
+    align: ['a', 'b', 'runs', 'from', 'to'],
+    phase: ['a', 'b', 'from', 'to'],
     system: [],
 };
+
+/** Most runs of step 5, as Tuning::ALIGN_MAX_RUNS. */
+const MAX_RUNS = 10;
+/** Fields a step works without; an empty one is not sent. */
+const OPTIONAL = ['runs', 'from', 'to'];
 
 /** Curves of a proposal or verify, drawn in this order. */
 export const SERIES = [
@@ -205,7 +210,7 @@ export function liveText(view) {
  * The request body of a propose step from the form values, or an error text.
  *
  * @param {string} step  eq, level, align, phase or system
- * @param {object} values group, a, b, offset
+ * @param {object} values group, a, b, offset, runs, from, to as texts
  */
 export function proposeBody(step, values) {
     const fields = PROPOSE_STEPS[step];
@@ -217,6 +222,10 @@ export function proposeBody(step, values) {
         const value = values[field];
         if ('offset' === field) {
             body.offset = Number(value ?? 0) || 0;
+        } else if (OPTIONAL.includes(field)) {
+            if (value) {
+                body[field] = Number(value);
+            }
         } else if (!value) {
             return { error: t("Choose the groups of this step.") };
         } else {
@@ -225,6 +234,15 @@ export function proposeBody(step, values) {
     }
     if (body.a && body.a === body.b) {
         return { error: t("Choose two different groups.") };
+    }
+    if (undefined !== body.runs && !(Number.isInteger(body.runs) && body.runs >= 1 && body.runs <= MAX_RUNS)) {
+        return { error: t("Runs take a whole number from 1 to %max%.", { max: MAX_RUNS }) };
+    }
+    if ((undefined === body.from) !== (undefined === body.to)) {
+        return { error: t("Give From and To, or neither.") };
+    }
+    if (undefined !== body.from && !(body.from < body.to)) {
+        return { error: t("From must be below To.") };
     }
     return { body };
 }
@@ -255,9 +273,69 @@ export function centred(series, low = 100, high = 10000) {
     return series.map((s) => ({ ...s, db: s.db.map((v) => v - mean) }));
 }
 
+/** The name of an output index as Dsp::label(): "Out3", "DSP2 Out3". */
+export function outputLabel(index) {
+    const dsp = Math.floor(index / 16) + 1;
+
+    return `${1 === dsp ? '' : `DSP${dsp} `}Out${(index % 16) - 7}`;
+}
+
+/** The outputs of a session's groups, each once, as the check takes them ("Out3", "dsp2:out3") with their label. */
+export function sessionOutputs(session) {
+    return [...new Set(Object.values(session?.groups ?? {}).flat())].map(outputLabel).map((label) => ({ label, name: label.startsWith('DSP') ? label.toLowerCase().replace(' ', ':') : label }));
+}
+
+/**
+ * The body that starts a session. What the rig works without (calibration, further DSPs, length) is sent only when set.
+ *
+ * @param {object} fields texts of the setup form
+ * @param {object} cal    chosen calibration path by mic input
+ */
+export function startBody(fields, cal = {}) {
+    const mics = micChannels(fields.mic_channels);
+    const rig = { rig: fields.rig, capture: fields.capture, mic_channels: mics };
+    const files = Object.entries(cal).filter(([input, path]) => '' !== path && mics.includes(Number(input)));
+    if (files.length > 0) {
+        rig.cal = Object.fromEntries(files);
+    }
+    if ('device' === fields.rig) {
+        Object.assign(rig, { reference_output: fields.reference_output, reference_input: Number(fields.reference_input), trim: Number(fields.trim) });
+        const dsps = fields.dsps.trim().split(/\s+/).filter((dsp) => '' !== dsp);
+        if (dsps.length > 0) {
+            rig.dsps = dsps;
+        }
+        if ('' !== fields.seconds) {
+            rig.seconds = Number(fields.seconds);
+        }
+    } else {
+        rig.playback = fields.playback;
+        rig.map = Object.fromEntries(fields.map.split(',').map((pair) => pair.split(':')).map(([output, channel]) => [output.trim(), Number(channel)]));
+    }
+    // The first colon ends the name, because an output of a further DSP has one too
+    const groups = Object.fromEntries(fields.groups.trim().split(/\s+/).map((pair) => [pair.slice(0, pair.indexOf(':')), pair.slice(pair.indexOf(':') + 1)]));
+
+    return { rig, groups, bands: fields.bands.split(',').map(Number), target: fields.target };
+}
+
+/** The setup of an event: three mics, the loopback of OUT7 on input 6 and the groups of the rig (docs/event-runbook.md). */
+export const EVENT_SETUP = {
+    rig: 'device', mic_channels: '1,2,3', reference_input: '6', reference_output: 'out7', trim: '-20', groups: 'skram:out3 flexy:out4 tops:out5,out6',
+};
+
+/**
+ * The calibration files of an event by mic input: those of the first take of its newest matching set.
+ *
+ * @param {Array<{name: string, path: string}>} files newest first
+ */
+export function eventCalibrations(files, event) {
+    const first = files.map(({ name, path }) => ({ path, match: name.match(/^(.+)-r1-in(\d+)\.txt$/) })).filter(({ match }) => null !== event && match?.[1].startsWith(`${event}-`));
+
+    return Object.fromEntries(first.filter(({ match }) => match[1] === first[0].match[1]).map(({ match, path }) => [match[2], path]));
+}
+
 /** Group names and outputs of a session as "low = Out1+Out2". */
 export function groupText(session) {
-    return Object.entries(session?.groups ?? {}).map(([name, outputs]) => `${name} = ${outputs.map((o) => `Out${o - 7}`).join('+')}`).join(', ');
+    return Object.entries(session?.groups ?? {}).map(([name, outputs]) => `${name} = ${outputs.map(outputLabel).join('+')}`).join(', ');
 }
 
 /**

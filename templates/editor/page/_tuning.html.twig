@@ -2,34 +2,37 @@
  # The system tuning wizard, the same session as sdwa5-dsp:tune: setup, check, one proposal per step with its
  # predicted effect, apply, verify, revert. While a take records, the live panel shows the mic spectrum.
  #}
-<div class="autoeq tuning" data-controller="tuning">
+<div class="autoeq tuning" data-controller="tuning" data-action="event:changed@window->tuning#refreshFiles">
     <p class="autoeq__status" data-tuning-target="status" role="status" hidden></p>
     <ul class="autoeq__warnings" data-tuning-target="warnings" role="alert"></ul>
 
     <section class="card" data-tuning-target="setup" data-controller="collapse" data-collapse-key-value="tuning.setup">
         <h2 class="card__title"><button type="button" title="{{ 'editor.tip.panel.tuning_setup'|trans }}" class="fold" data-collapse-target="toggle" data-action="collapse#toggle" aria-expanded="true"><span class="step">1</span> {{ 'editor.tuning.setup'|trans }}</button></h2>
-        <form class="card__body" data-action="tuning#start">
+        <form class="card__body" data-tuning-target="setupForm" data-action="tuning#start">
             <div class="form-grid">
                 <label>{{ 'editor.tuning.rig'|trans }} <select name="rig" data-action="tuning#rigChanged">
                     <option value="laptop">{{ 'editor.tuning.rig_laptop'|trans }}</option>
                     <option value="device">{{ 'editor.tuning.rig_device'|trans }}</option>
                 </select></label>
-                <label>{{ 'editor.tuning.groups'|trans }} <input type="text" name="groups" value="low:out1 high:out2" required pattern="\s*[a-z0-9_\-]+:[a-z0-9,]+(\s+[a-z0-9_\-]+:[a-z0-9,]+)*\s*"></label>
+                <label>{{ 'editor.tuning.groups'|trans }} <input type="text" name="groups" value="low:out1 high:out2" required pattern="\s*[a-z0-9_\-]+:[a-z0-9:,]+(\s+[a-z0-9_\-]+:[a-z0-9:,]+)*\s*"></label>
                 <label>{{ "Capture device"|trans }} <select name="capture" data-tuning-target="devices"><option value="default">{{ "Default device"|trans }}</option></select></label>
-                <label>{{ "Mic on inputs"|trans }} <input type="text" name="mic_channels" value="1" required pattern="\s*\d+(\s*,\s*\d+)*\s*" title="{{ "One input, or several such as 1,2,3 for mics recorded at once; the first mic drives the live view, align and phase"|trans }}"></label>
+                <label>{{ "Mic on inputs"|trans }} <input type="text" name="mic_channels" value="1" data-action="input->tuning#micsChanged" required pattern="\s*\d+(\s*,\s*\d+)*\s*" title="{{ "One input, or several such as 1,2,3 for mics recorded at once; the first mic drives the live view, align and phase"|trans }}"></label>
                 <label data-tuning-target="laptopOnly">{{ 'editor.tuning.playback'|trans }} <input type="text" name="playback" value="default" required></label>
                 <label data-tuning-target="laptopOnly">{{ 'editor.tuning.map'|trans }} <input type="text" name="map" value="out1:1,out2:2" required></label>
                 <label data-tuning-target="deviceOnly" hidden>{{ 'editor.tuning.reference_output'|trans }} <input type="text" name="reference_output" value="{{ constant('App\\Tuning\\DeviceRig::REFERENCE_OUTPUT') }}"></label>
                 <label data-tuning-target="deviceOnly" hidden>{{ 'editor.tuning.reference_input'|trans }} <input type="number" name="reference_input" min="1" max="32" value="6"></label>
                 <label data-tuning-target="deviceOnly" hidden>{{ 'editor.tuning.trim'|trans }} <span class="unit-input"><input type="number" name="trim" min="-40" max="0" value="-20">dB</span></label>
+                <label data-tuning-target="deviceOnly" hidden>{{ 'editor.tuning.seconds'|trans }} <span class="unit-input"><input type="number" name="seconds" min="2" max="60" value="6">s</span></label>
+                <label data-tuning-target="deviceOnly" hidden>{{ 'editor.tuning.dsps'|trans }} <input type="text" name="dsps" placeholder="dcx:/dev/ttyUSB0" autocomplete="off" spellcheck="false" title="{{ 'editor.tuning.dsps_tip'|trans }}"></label>
                 <label>{{ 'editor.tuning.bands'|trans }} <input type="text" name="bands" value="3,2,2" required pattern="\s*\d\s*,\s*\d\s*,\s*\d\s*"></label>
-                <label>{{ "Target"|trans }} <select name="target">
+                <label>{{ "Target"|trans }} <select name="target" data-tuning-target="target">
                     <option value="flat">{{ "Flat"|trans }}</option>
                     {% for tilt in ['-0.5', '-1', '-1.5', '-2'] %}<option value="tilt:{{ tilt }}">{{ 'Tilt %tilt% dB per octave'|trans({'%tilt%': tilt}) }}</option>{% endfor %}
                 </select></label>
             </div>
+            <div class="form-grid form-grid--files" data-tuning-target="cal"></div>
             <p class="dialog__note">{{ 'editor.tuning.setup_note'|trans }}</p>
-            <div class="dialog__buttons"><button type="submit" class="big">{{ "Start session"|trans }}</button></div>
+            <div class="dialog__buttons"><button type="button" class="toggle" data-action="tuning#eventSetup">{{ 'editor.tuning.event_setup'|trans }}</button> <button type="submit" class="big">{{ "Start session"|trans }}</button></div>
         </form>
     </section>
 
@@ -44,7 +47,11 @@
                 <label data-tuning-target="groupField" data-field="a">{{ 'editor.tuning.group_a'|trans }} <select name="a" data-tuning-target="groupSelect"></select></label>
                 <label data-tuning-target="groupField" data-field="b">{{ 'editor.tuning.group_b'|trans }} <select name="b" data-tuning-target="groupSelect"></select></label>
                 <label data-tuning-target="groupField" data-field="offset">{{ 'editor.tuning.offset'|trans }} <span class="unit-input"><input type="number" name="offset" min="-20" max="20" step="0.5" value="0">dB</span></label>
+                <label data-tuning-target="groupField" data-field="runs">{{ 'editor.tuning.runs'|trans }} <input type="number" name="runs" min="1" max="{{ constant('App\\Tuning\\Tuning::ALIGN_MAX_RUNS') }}" placeholder="1"></label>
+                <label data-tuning-target="groupField" data-field="from">{{ "From"|trans }} <span class="unit-input"><input type="number" name="from" min="20" max="20000" step="any">Hz</span></label>
+                <label data-tuning-target="groupField" data-field="to">{{ "To"|trans }} <span class="unit-input"><input type="number" name="to" min="20" max="20000" step="any">Hz</span></label>
             </form>
+            <div class="form-grid" data-tuning-target="expect"></div>
             <div class="dialog__buttons dialog__buttons--start">
                 <button type="button" class="big" data-tuning-target="busyOff" data-action="tuning#check">{{ 'editor.tuning.check'|trans }}</button>
                 <button type="button" class="toggle" data-tuning-target="busyOff" data-action="tuning#gains">{{ 'editor.tuning.gains'|trans }}</button>
@@ -56,10 +63,10 @@
             <p class="dialog__note" data-tuning-target="live" role="status"></p>
             <canvas class="autoeq__plot" data-tuning-target="plot"></canvas>
             <ul class="legend" data-tuning-target="legend"></ul>
-            <table class="table" data-tuning-target="table" hidden>
+            <div class="event__scroll"><table class="table" data-tuning-target="table" hidden>
                 <thead><tr data-tuning-target="tableHead"></tr></thead>
                 <tbody data-tuning-target="tableBody"></tbody>
-            </table>
+            </table></div>
         </div>
     </section>
 
@@ -67,10 +74,10 @@
         <h2 class="card__title"><button type="button" title="{{ 'editor.tip.panel.tuning_proposal'|trans }}" class="fold" data-collapse-target="toggle" data-action="collapse#toggle" aria-expanded="true"><span class="step">3</span> {{ 'editor.tuning.proposal'|trans }} <small data-tuning-target="proposalStep"></small></button></h2>
         <div class="card__body">
             <p data-tuning-target="proposalSummary"></p>
-            <table class="table">
+            <div class="event__scroll"><table class="table">
                 <thead><tr><th>{{ 'editor.tuning.setting'|trans }}</th><th>{{ "From"|trans }}</th><th>{{ "To"|trans }}</th><th>{{ 'editor.tuning.read_back'|trans }}</th></tr></thead>
                 <tbody data-tuning-target="changes"></tbody>
-            </table>
+            </table></div>
             <p class="dialog__note">{{ 'editor.tuning.edit_hint'|trans }}</p>
             <p class="autoeq__stats" data-tuning-target="verifyStats"></p>
             <div class="dialog__buttons dialog__buttons--start">

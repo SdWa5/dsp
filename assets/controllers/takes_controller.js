@@ -1,4 +1,5 @@
 import { Controller } from '@hotwired/stimulus';
+import { calibrationFields, chosenCalibrations } from '../lib/calibration.js';
 import { api } from '../lib/device.js';
 import { clock } from '../lib/event.js';
 import { t } from '../lib/i18n.js';
@@ -58,23 +59,9 @@ export default class extends Controller {
     /** What follows from the fields: a calibration file per mic, the reason and the duration. */
     shape() {
         const { mics, repeats, seconds } = this.formTarget.elements;
-        const chosen = this.calibrations();
-        this.calTarget.replaceChildren(...inputs(mics.value).filter(Number.isInteger).map((input) => {
-            const label = document.createElement('label');
-            const select = document.createElement('select');
-            select.dataset.input = input;
-            select.append(new Option('–', ''), ...this.files.map((file) => new Option(file)));
-            select.value = this.files.includes(chosen[input]) ? chosen[input] : '';
-            label.append(t("Calibration IN%input%", { input }), ' ', select);
-
-            return label;
-        }));
+        calibrationFields(this.calTarget, inputs(mics.value), this.files.map((file) => [file, file]), (input) => t("Calibration IN%input%", { input }));
         this.reasonTarget.required = Number(repeats.value) < REPEATS;
         this.hintTarget.textContent = t("%count% take(s) of %seconds% s take ca. %duration% plus the countdown.", { count: repeats.value, seconds: seconds.value, duration: this.duration(Number(repeats.value), Number(seconds.value)) });
-    }
-
-    calibrations() {
-        return Object.fromEntries([...this.calTarget.querySelectorAll('select')].map((select) => [select.dataset.input, select.value]));
     }
 
     duration(repeats, seconds) {
@@ -93,7 +80,7 @@ export default class extends Controller {
 
     /** What the fields ask for; the card Mics uses it too. */
     body() {
-        return takesBody(Object.fromEntries(new FormData(this.formTarget)), this.calibrations());
+        return takesBody(Object.fromEntries(new FormData(this.formTarget)), chosenCalibrations(this.calTarget));
     }
 
     confirm(body) {

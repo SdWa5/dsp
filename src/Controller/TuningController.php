@@ -6,6 +6,7 @@ use App\Bridge\BridgeClient;
 use App\Bridge\BridgeException;
 use App\Countdown\CountdownFactory;
 use App\Countdown\CountdownPlayer;
+use App\Event\EventStore;
 use App\Measurement\Duplex;
 use App\Measurement\Interrupt;
 use App\Measurement\RecorderFactory;
@@ -45,6 +46,9 @@ final class TuningController
         Duplex $duplex,
         private readonly RecorderFactory $recorders,
         private readonly CountdownFactory $countdowns,
+        private readonly EventStore $events,
+        #[Autowire('%sdwa5_dsp.calibration_dir%')]
+        private readonly string $calibrations,
     ) {
         $this->interrupt = new Interrupt();
         // Built on the first take, so a request that takes nothing never reads the countdown settings
@@ -58,7 +62,9 @@ final class TuningController
     }
 
     /**
-     * The session, the capture devices with the configured one, and the number of the last live event.
+     * The session, the capture devices with the configured one, the number of the last live event, and what the setup
+     * form offers: the open event, the calibration files, newest first, and the event's target curves target-*.txt, each
+     * {"name", "path"}.
      */
     #[Route('', methods: ['GET'])]
     public function index(): JsonResponse
@@ -69,6 +75,9 @@ final class TuningController
             'devices' => $this->recorders->devices(),
             'device' => $this->recorders->defaultDevice(),
             'live' => Live::read(Tuning::livePath($this->directory), 0)['seq'],
+            'event' => $this->events->current(),
+            'calibrations' => self::files($this->calibrations.'/*.txt'),
+            'targets' => null === $this->events->current() ? [] : self::files($this->events->directory().'/target-*.txt'),
         ]);
     }
 
@@ -78,7 +87,8 @@ final class TuningController
      * RigFactory::create(); "mic_channels": [1, 2, 3] instead of "mic_channel" records several mics per shot;
      * "cal": {"2": "<absolute path>"} corrects mic input 2 with a calibration file before the mics are averaged;
      * "dsps" adds DSPs from DSP 2, each {"socket", "reference_input",
-     * "reference_output"}, whose outputs groups name as "dsp2:out1". Backs up the device and replaces a session that changed nothing.
+     * "reference_output"}, {"dcx", "id"} or a text as for --dsp (RigFactory::dsps()), whose outputs groups name as
+     * "dsp2:out1". Backs up the device and replaces a session that changed nothing.
      */
     #[Route('/start', methods: ['POST'])]
     public function start(Request $request): JsonResponse
@@ -88,6 +98,9 @@ final class TuningController
             $rig = $body['rig'] ?? null;
             if (!\is_array($rig) || [] === $rig) {
                 throw new \InvalidArgumentException('"rig" must be an object such as {"rig": "laptop"}.');
+            }
+            if (\is_array($rig['dsps'] ?? null)) {
+                $rig['dsps'] = array_map(static fn (mixed $dsp): mixed => \is_string($dsp) ? RigFactory::dsps([$dsp])[0] : $dsp, $rig['dsps']);
             }
             $groups = [];
             foreach ((array) ($body['groups'] ?? []) as $name => $outputs) {
@@ -266,6 +279,20 @@ final class TuningController
             $this->countdown?->end();
             $this->countdown = null;
         }
+    }
+
+    /**
+     * @return list<array{name: string, path: string}> newest first
+     */
+    private static function files(string $pattern): array
+    {
+        $times = [];
+        foreach (glob($pattern) ?: [] as $path) {
+            $times[$path] = (int) @filemtime($path);
+        }
+        arsort($times);
+
+        return array_map(static fn (string $path): array => ['name' => basename($path), 'path' => $path], array_keys($times));
     }
 
     /**

@@ -753,8 +753,6 @@ also postponed. Any additional form proven to need a connection belongs here.
   their 30–150 Hz envelope peaks are 4–26 ms wide and differ by up to 9 ms between two stands at the same
   distance. A group delay from the phase slope at 40–120 Hz, against each set's filter model, would check sub
   spots too.
-- (proposal) **Region fields on the Tuning page.** From and to for `align` and `phase`, sent as the API keys
-  `from` and `to` of 1.64.0.
 - (proposal) **Multi-mic wizard: second review findings (Codex, 2026-12-17, on 1.61.1).** Source review, not run;
   each fix gets a failing test first; findings 1 and 3 are fixed in 1.63.1.
   - Calibration: `Response` holds the first point below the file's range and interpolates holes (lines ca. 68,

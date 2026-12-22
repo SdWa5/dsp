@@ -17,6 +17,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   required
 - `TODO.md`, `docs/`: internal items are kept outside this repository, descriptions shortened
 
+## [1.91.0] - 2026-12-22
+
+### Added
+
+- Tuning page: calibration file per mic, further DSPs, length of a take, targets of the open event, runs and region for
+  steps 5 and 6, expected side per output for step 1, and "Event setup", which fills the form for an event
+- `GET /api/tuning`: `event`, `calibrations` and `targets`; `POST /api/tuning/start` takes `dsps` as written for `--dsp`
+
+### Changed
+
+- `docs/event-runbook.md`: the wizard starts on the Tuning page, `tune start` moved to "Fallbacks"
+
+### Fixed
+
+- Tuning page: outputs of a further DSP show their DSP, such as "DSP2 Out1", and groups can name them
+- Tuning page: wide tables scroll inside their card on a phone
+
 ## [1.90.0] - 2026-12-22
 
 ### Added

@@ -96,6 +96,36 @@ final class RigFactory
     }
 
     /**
+     * Further DSPs as written for --dsp: "<socket>,<reference input>[,<reference output>]" or "dcx:<port>[,<id>]", see
+     * DspSet::fromRig().
+     *
+     * @param list<string> $values
+     *
+     * @return list<array{socket: string, reference_input: int, reference_output: string}|array{dcx: string, id: int}>
+     */
+    public static function dsps(array $values): array
+    {
+        $dsps = [];
+        foreach ($values as $value) {
+            $parts = array_map('trim', explode(',', $value));
+            if (str_starts_with($parts[0], 'dcx:') && \strlen($parts[0]) > 4 && \count($parts) <= 2 && ctype_digit($parts[1] ?? '0')) {
+                $dsps[] = ['dcx' => substr($parts[0], 4), 'id' => (int) ($parts[1] ?? 0)];
+                continue;
+            }
+            if (\count($parts) < 2 || \count($parts) > 3 || '' === $parts[0] || !ctype_digit($parts[1])) {
+                throw new \InvalidArgumentException(\sprintf('--dsp takes <socket>,<reference input>[,<reference output>], e.g. var/bridge-rack2.sock,8,out7, got "%s".', $value));
+            }
+            $dsps[] = [
+                'socket' => $parts[0],
+                'reference_input' => (int) $parts[1],
+                'reference_output' => Channel::name(Channel::parse($parts[2] ?? DeviceRig::REFERENCE_OUTPUT)),
+            ];
+        }
+
+        return $dsps;
+    }
+
+    /**
      * @param array<mixed> $map output name => channel or input number
      *
      * @return array<int, int>

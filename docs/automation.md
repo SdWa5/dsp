@@ -821,7 +821,11 @@ otherwise, so a setting changed in the editor since the proposal is never overwr
 
 The editor's **Tuning** page (`/api/tuning`) runs the same session file as the command, so a session started on
 one continues on the other. Setup takes the rig options of `start`; the groups are typed as `low:out1 high:out2`.
-Step 1 shows the check table and step 2 the gains. One form chooses steps 3 to 7 and their groups, and
+Each mic input gets a calibration file of `files/calibration/`, further DSPs are typed as for `--dsp`, separated by
+spaces, and Target also lists the curves `target-*.txt` of the open event. "Event setup" fills the form for the
+[event runbook](event-runbook.md), with the calibration files of the event's newest matching set.
+Step 1 shows the check table and step 2 the gains. The side each output should play, low or high, is
+chosen beside it, as with `--expect`. One form chooses steps 3 to 7 and their groups, and
 "Measure and propose" shows the proposal: its summary, the warnings, a change table (setting, from, to, and after
 apply the value read back, marked when it differs) and the plot of the curves before and predicted, each shifted
 to a 0 dB mean, since a take knows no absolute level. Until the step is applied, the To column takes
@@ -848,8 +852,8 @@ measures, writes no event and leaves the running take's events alone; its answer
 
 | Route | Body | Does |
 |---|---|---|
-| `GET /api/tuning` | – | session, rigs, capture devices, last live number |
-| `POST /api/tuning/start` | `{rig: {rig, mic_channels: [1, 2, 3], …RigFactory keys}, groups: {low: "out1"}, bands: [3, 2, 2], target}` | backup and new session; `mic_channel: 1` still works |
+| `GET /api/tuning` | – | session, rigs, capture devices, last live number, `event`, `calibrations` and `targets` as `[{name, path}]`, newest first |
+| `POST /api/tuning/start` | `{rig: {rig, mic_channels: [1, 2, 3], …RigFactory keys}, groups: {low: "out1"}, bands: [3, 2, 2], target}` | backup and new session; `mic_channel: 1` still works; `dsps` takes objects or texts as for `--dsp` |
 | `POST /api/tuning/check` | `{expect: {Out1: "low"}}` | step 1 |
 | `GET /api/tuning/gains` | – | step 2 |
 | `POST /api/tuning/propose/<eq\|level\|align\|phase\|system>` | `{group}`, `{a, b, offset}`, `{a, b, runs, from, to}`, `{a, b, from, to}` or `{}` | steps 3 to 7 |

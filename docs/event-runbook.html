@@ -211,7 +211,7 @@ its input and the 48 V of its group before the wizard.</p>
 <ol>
 <li>Take the matching set. It plays every output as set at trim −20, three takes of 20 s named <code>match</code>.</li>
 <li>Match. When the takes agree within 1.0 dB per band, it writes the calibration files and names the two to use,
-<code>&lt;event&gt;-match-r1-in2.txt</code> and <code>&lt;event&gt;-match-r1-in3.txt</code>. <code>&lt;take&gt;</code> below is <code>&lt;event&gt;-match-r1</code>.</li>
+<code>&lt;event&gt;-match-r1-in2.txt</code> and <code>&lt;event&gt;-match-r1-in3.txt</code>.</li>
 <li>When they do not agree, nothing is written. Place the capsules again and take a set under a new name, such as
 <code>match-2</code>.</li>
 <li>Read the first and last band and the left-out bands of each mic, because the outermost value is held beyond the
@@ -220,15 +220,16 @@ file's range.</li>
 <p>The files are read only and are never rewritten.</p>
 <p>Then M1 goes to P1, M2 to P2 and M3 to P3 (<a href="#mic-placement-and-mic-check">Mic placement</a>), with the distances taped and
 logged, the 8x8 and the DCX2496 get the preset pair <code>2026-12-18-hall-tuned</code>
-(<a href="../files/presets/README.md">files/presets/README.md</a>), and the wizard starts:</p>
-<pre><code class="language-bash">$console tune start --rig=device --device=plughw:CARD=UMC1820,DEV=0 --mic-channel=1,2,3 \
-    --reference-input=6 --reference-output=out7 \
-    --cal=2:files/calibration/&lt;take&gt;-in2.txt \
-    --cal=3:files/calibration/&lt;take&gt;-in3.txt \
-    --group=skram:out3 --group=flexy:out4 --group=tops:out5,out6
-</code></pre>
+(<a href="../files/presets/README.md">files/presets/README.md</a>), and the wizard starts on the Tuning page:</p>
+<ol>
+<li>Event setup. It fills the device rig, the mics 1 to 3, the reference OUT7 on input 6, trim −20, the groups skram, flexy
+and tops, and the calibration files of the matching set.</li>
+<li>Capture device: UMC1820. Check that IN2 and IN3 show the files of this evening.</li>
+<li>Start session.</li>
+</ol>
 <ul>
-<li><code>tune check</code> with <code>--expect</code> first: every output plays alone, so listen that only its box plays. With the stack
+<li>Step 1 first, with SKRAM (Out3) and Flexy (Out4) expected low and the tops (Out5, Out6) high: every
+output plays alone, so listen that only its box plays. With the stack
 built as in the hall, its polarity column is no reason to flip anything: in the hall rehearsal on 2026-12-18 it read
 SKRAM (out3) &quot;inverted&quot; at 5 m in both runs, Flexy (out4, inverted on purpose) and the tops mostly &quot;unclear&quot;,
 and SKRAM at 10 m once &quot;normal&quot; and once &quot;dead&quot;, while the pair's polarity and delays come from measured sums. When
@@ -313,6 +314,15 @@ agree within 1.0 dB per band.</p>
 <pre><code class="language-bash">$console measure -c 1,2,3,6 --reference=6 --reference-output=out7 --trim=-20 --seconds=20 --repeats=3 \
     --save=&lt;event&gt;-match --dir=files/measurements/&lt;event&gt;
 $console mic-match files/measurements/&lt;event&gt;/&lt;event&gt;-match-r1.json --relative=1      # then -r2 and -r3
+</code></pre>
+</li>
+<li>
+<p>Wizard start without the Tuning page, with <code>&lt;take&gt;</code> as <code>&lt;event&gt;-match-r1</code>; <code>tune check --expect=…</code> then is step 1:</p>
+<pre><code class="language-bash">$console tune start --rig=device --device=plughw:CARD=UMC1820,DEV=0 --mic-channel=1,2,3 \
+    --reference-input=6 --reference-output=out7 \
+    --cal=2:files/calibration/&lt;take&gt;-in2.txt \
+    --cal=3:files/calibration/&lt;take&gt;-in3.txt \
+    --group=skram:out3 --group=flexy:out4 --group=tops:out5,out6
 </code></pre>
 </li>
 <li>

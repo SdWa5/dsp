@@ -619,6 +619,9 @@ details.card[open] > summary { border-bottom: 1px solid var(--panel-edge); }
 .serial-mask__channels { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px 8px; margin-top: 8px; }
 .serial-mask__channels label { white-space: nowrap; }
 .form-grid select { max-width: 60%; }
+/* File names tell takes apart by their end, so they need the room */
+.form-grid--files { grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr)); }
+.form-grid--files select { min-width: 0; max-width: none; }
 .unit-input { display: inline-flex; align-items: center; gap: 4px; }
 .recordings { margin: 0; padding-left: 22px; display: flex; flex-direction: column; gap: 4px; }
 .recordings:empty { display: none; }

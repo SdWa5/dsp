@@ -86,6 +86,40 @@ test('propose bodies need their groups', () => {
     assert.ok(T.proposeBody('dance', {}).error);
 });
 
+test('runs and region are optional, and both ends of a region belong together', () => {
+    const groups = { a: 'low', b: 'high' };
+    assert.deepEqual(T.proposeBody('align', { ...groups, runs: '', from: '', to: '' }), { body: groups });
+    assert.deepEqual(T.proposeBody('align', { ...groups, runs: '3', from: '70', to: '140' }), { body: { ...groups, runs: 3, from: 70, to: 140 } });
+    assert.deepEqual(T.proposeBody('phase', { ...groups, runs: '3', from: '70', to: '140' }), { body: { ...groups, from: 70, to: 140 } });
+    for (const wrong of [{ from: '70' }, { to: '140' }, { from: '140', to: '70' }, { runs: '11' }, { runs: '0' }, { runs: '1.5' }]) {
+        assert.ok(T.proposeBody('align', { ...groups, ...wrong }).error, JSON.stringify(wrong));
+    }
+});
+
+test('a start sends only what is set', () => {
+    const fields = {
+        rig: 'device', capture: 'default', mic_channels: '1,2', groups: ' low:out1  high:dsp2:out2,out3 ', bands: '3,2,2', target: 'flat',
+        reference_output: 'out7', reference_input: '6', trim: '-20', dsps: '', seconds: '', playback: 'default', map: 'out1:1, out2:2',
+    };
+    const rig = { rig: 'device', capture: 'default', mic_channels: [1, 2], reference_output: 'out7', reference_input: 6, trim: -20 };
+    assert.deepEqual(T.startBody(fields, { 1: '', 3: '/c/in3.txt' }), { rig, groups: { low: 'out1', high: 'dsp2:out2,out3' }, bands: [3, 2, 2], target: 'flat' });
+    assert.deepEqual(T.startBody({ ...fields, dsps: 'dcx:/dev/ttyUSB0 b.sock,8', seconds: '10' }, { 2: '/c/in2.txt' }).rig, { ...rig, cal: { 2: '/c/in2.txt' }, dsps: ['dcx:/dev/ttyUSB0', 'b.sock,8'], seconds: 10 });
+    assert.deepEqual(T.startBody({ ...fields, rig: 'laptop' }).rig, { rig: 'laptop', capture: 'default', mic_channels: [1, 2], playback: 'default', map: { out1: 1, out2: 2 } });
+});
+
+test('the event setup takes the files of the newest matching set', () => {
+    const file = (name) => ({ name, path: `/c/${name}` });
+    const files = ['e-match-2-r2-in2.txt', 'e-match-2-r1-in3.txt', 'e-match-2-r1-in2.txt', 'e-match-r1-in2.txt', 'e-match-r1-in4.txt', 'other-r1-in2.txt'].map(file);
+    assert.deepEqual(T.eventCalibrations(files, 'e'), { 2: '/c/e-match-2-r1-in2.txt', 3: '/c/e-match-2-r1-in3.txt' });
+    assert.deepEqual(T.eventCalibrations(files, null), {});
+});
+
+test('outputs carry the DSP they sit on', () => {
+    const session = { groups: { low: [8], high: [25, 8] } };
+    assert.deepEqual(T.sessionOutputs(session), [{ label: 'Out1', name: 'Out1' }, { label: 'DSP2 Out2', name: 'dsp2:out2' }]);
+    assert.equal(T.groupText(session), 'low = Out1, high = DSP2 Out2+Out1');
+});
+
 test('plot series keep the order and shift the verify by its offset', () => {
     const proposal = { curves: { predicted: { freqs: [100, 1000], db: [0, 1] }, before: { freqs: [100, 1000], db: [2, 3] } } };
     const series = T.plotSeries(proposal, { offset: 2, measured: { freqs: [100, 1000], db: [2, 4] } });

@@ -189,6 +189,59 @@ final class TuningControllerTest extends WebTestCase
         self::assertArrayHasKey('Out2', $check['spread']);
     }
 
+    public function testListsTheFilesOfTheSetupForm(): void
+    {
+        $paths = [];
+        foreach (['calibration_dir', 'measurements_dir', 'event_file'] as $name) {
+            $path = self::getContainer()->getParameter('sdwa5_dsp.'.$name);
+            self::assertIsString($path);
+            self::assertStringContainsString('-test', $path);
+            $paths[$name] = $path;
+        }
+        $files = new Filesystem();
+        $files->remove($paths);
+        try {
+            $files->dumpFile($paths['calibration_dir'].'/old.txt', "100 0\n");
+            touch($paths['calibration_dir'].'/old.txt', time() - 60);
+            $files->dumpFile($paths['calibration_dir'].'/2026-12-22-club-match-r1-in2.txt', "100 0\n");
+            $index = $this->call('GET', '/api/tuning');
+            self::assertSame([null, []], [$index['event'], $index['targets']]);
+
+            $this->call('POST', '/api/event/open', ['slug' => '2026-12-22-club']);
+            $target = $paths['measurements_dir'].'/2026-12-22-club/target-hall.txt';
+            $files->dumpFile($target, "100 0\n");
+
+            $index = $this->call('GET', '/api/tuning');
+            self::assertSame('2026-12-22-club', $index['event']);
+            self::assertSame(['2026-12-22-club-match-r1-in2.txt', 'old.txt'], array_column($index['calibrations'], 'name'));
+            self::assertSame([['name' => 'target-hall.txt', 'path' => $target]], $index['targets']);
+        } finally {
+            $files->remove($paths);
+        }
+    }
+
+    public function testTakesFurtherDspsAsOnTheConsole(): void
+    {
+        \assert(null !== self::$bridge);
+        $body = static fn (string $dsp): array => ['rig' => ['rig' => 'device', 'dsps' => [$dsp]], 'groups' => ['low' => 'out1', 'high' => 'dsp2:out2']];
+
+        self::assertStringContainsString('--dsp takes', $this->call('POST', '/api/tuning/start', $body('nonsense'), 400)['error']);
+
+        $session = $this->call('POST', '/api/tuning/start', $body(self::$bridge->socket.',8'))['session'];
+        self::assertSame([['socket' => self::$bridge->socket, 'reference_input' => 8, 'reference_output' => 'out7']], $session['rig']['dsps']);
+        self::assertSame([25], $session['groups']['high']);
+    }
+
+    public function testExpectedSidesAndRunsReachTheSteps(): void
+    {
+        $this->start();
+        self::assertCount(2, $this->call('POST', '/api/tuning/check', ['expect' => ['Out1' => 'low', 'Out2' => 'high']])['rows']);
+        $this->call('POST', '/api/tuning/check', ['expect' => ['Out1' => 'middle']], 400);
+
+        $proposal = $this->call('POST', '/api/tuning/propose/align', ['a' => 'low', 'b' => 'high', 'runs' => 2, 'from' => 500, 'to' => 2000])['proposal'];
+        self::assertCount(2, $proposal['runs']);
+    }
+
     public function testRefusesAPositiveTrim(): void
     {
         $this->call('POST', '/api/tuning/start', ['rig' => ['rig' => 'device', 'trim' => 6], 'groups' => ['low' => 'out1']], 400);
