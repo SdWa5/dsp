@@ -77,10 +77,11 @@ THIRD_OCTAVES = ['20', '25', '31.5', '40', '50', '63', '80', '100', '125', '160'
                  '630', '800', '1k', '1.25k', '1.6k', '2k', '2.5k', '3.15k', '4k', '5k', '6.3k', '8k', '10k', '12.5k',
                  '16k', '20k']
 GRID_FIRST_STEP = -136
-# A group plays where the model of its set filters lies within PLAYS_DB of its maximum and rolls off beyond;
-# phase is drawn down to ROLL_OFF_DB below the maximum, and phase between two groups where both reach that far
-PLAYS_DB = 6
+# A group plays between the corners of its high-pass and low-pass (corner_span) and rolls off beyond; phase is drawn
+# down to ROLL_OFF_DB below the maximum, and phase between two groups where both reach that far
 ROLL_OFF_DB = 24
+# A filter cell of the Stack model that has a corner, such as 'LK -24 at 185.1 Hz' or 'lr24 at 184 Hz'
+CORNER = re.compile(r'\bat ([0-9.]+) Hz')
 CHART_IDS = iter(range(1, 1000))
 
 
@@ -569,7 +570,7 @@ def passband_centre(hz, db, within=1.0):
 def response_series(data, field, floor=None):
     """Chart series per group from a model export: field 'db' (magnitude with gains), 'degrees' (phase without the
     path's delay), 'delayed' (phase with it, see delayed_points) or 'group_delay' (in ms, see group_delay_ms).
-    Points outside the path's played span (played_span) are weak ('rolling off') and draw faint; floor drops the
+    Points outside the path's filter corners (corner_span) are weak ('rolling off') and draw faint; floor drops the
     points outside its span within that many dB of the maximum."""
     skram, flexy, lows, highs = applied_groups(data)
     entries = [
@@ -586,7 +587,7 @@ def response_series(data, field, floor=None):
             points = delayed_points(points, path['delay_ms'])
         elif field == 'group_delay':
             points = [(*point[:3], ms) for point, ms in zip(points, group_delay_ms(data['hz'], path))]
-        low, high = played_span(data, [path])
+        low, high = corner_span(data, [path])
         floor_low, floor_high = (0, math.inf) if floor is None else played_span(data, [path], floor)
         values = {}
         for step, hz, db, value in points:
@@ -598,13 +599,28 @@ def response_series(data, field, floor=None):
     return series
 
 
-def played_span(data, paths, within=PLAYS_DB):
+def played_span(data, paths, within):
     """Lowest and highest frequency of the model grid where a group lies within `within` dB of its own maximum by
-    the model of its set filters, over all its paths (a group's boxes, the ways of a top): where it plays. An EQ
-    notch inside the span counts as played."""
+    the model of its set filters, over all its paths (a group's boxes, the ways of a top): how far it reaches. An
+    EQ notch inside the span counts."""
     inside = [hz for path in paths for hz, db in zip(data['hz'], path['db']) if db >= max(path['db']) - within]
 
     return min(inside), max(inside)
+
+
+def corner_span(data, paths):
+    """Lowest and highest frequency a group plays by its crossover filters: from the highest high-pass corner to the
+    lowest low-pass corner over the stages of each path, the ends of the model grid where a path has none, and over
+    all its paths (a group's boxes, the ways of a top). The corner of a Linkwitz-Riley filter is its -6 dB point. EQ
+    is left out, so a cut shows as a dip in the line and never as a range the group does not play."""
+    lows, highs = [], []
+    for path in paths:
+        corners = {kind: [float(match[1]) for row in path['rows'] if (match := CORNER.search(str(row.get(kind, ''))))]
+                   for kind in ('hpf', 'lpf')}
+        lows.append(max(corners['hpf'], default=data['hz'][0]))
+        highs.append(min(corners['lpf'], default=data['hz'][-1]))
+
+    return min(lows), max(highs)
 
 
 def roll_off_text(data, span):
@@ -619,7 +635,7 @@ def roll_off_text(data, span):
 
 
 def roll_off_marks(series, span):
-    """Chart series of one group with every band outside its played span (played_span) marked weak ('rolling
+    """Chart series of one group with every band outside its filter corners (corner_span) marked weak ('rolling
     off'); weak marks already there stay."""
     low, high = span
     marked = []
@@ -827,7 +843,7 @@ def main():
     top_paths = [low_paths[0], high_paths[0]]
     group_paths = {'skram': [skram_path], 'flexy': [flexy_path], 'subs': [skram_path, flexy_path],
                    'tops': top_paths, 'low': [low_paths[0]], 'high': [high_paths[0]]}
-    plays = {name: played_span(now, paths) for name, paths in group_paths.items()}
+    plays = {name: corner_span(now, paths) for name, paths in group_paths.items()}
     reach = {name: played_span(now, paths, ROLL_OFF_DB) for name, paths in group_paths.items()}
     groups = roll_off_marks(groups[:1], plays['skram']) + roll_off_marks(groups[1:], plays['flexy'])
     delays_text = (f'SKRAM {skram_path["delay_ms"]:.2f} ms, Flexy {flexy_path["delay_ms"]:.2f} ms, tops '
@@ -988,11 +1004,12 @@ Flexy inverted, crossovers 185 Hz on the 8x8 and 184 Hz and 2510 Hz on the DCX, 
 <p>What the 8x8 and the DCX apply to each speaker group in the final state (U03 "Krampustek", saved as
 <code>8x8-trim2.bin</code> with <code>dcx-center-muted-2.json</code>), computed with the model of the
 <a href="stack.html">Stack</a> tab: crossovers, EQ, gains and polarity, electrical, without speakers and room. Top L and
-Top R are identical, so each way of the tops is one line; the muted centre top is left out. A group plays where
-its filters keep it within {PLAYS_DB} dB of its maximum: SKRAM up to {plays['skram'][1]:.0f} Hz, Flexy
-{plays['flexy'][0]:.0f}–{plays['flexy'][1]:.0f} Hz, the low way of the tops {plays['low'][0]:.0f}–{plays['low'][1]:.0f} Hz
-and their high way from {plays['high'][0]:.0f} Hz. The charts on this page draw a group faint where it rolls off
-beyond that, and the phase between two groups only where both lie within {ROLL_OFF_DB} dB of their maxima.</p>
+Top R are identical, so each way of the tops is one line; the muted centre top is left out. A group plays between
+the corners of its high-pass and low-pass, where these Linkwitz-Riley filters are 6 dB down: SKRAM up to
+{plays['skram'][1]:.0f} Hz, Flexy {plays['flexy'][0]:.0f}–{plays['flexy'][1]:.0f} Hz, the low way of the tops
+{plays['low'][0]:.0f}–{plays['low'][1]:.0f} Hz and their high way from {plays['high'][0]:.0f} Hz. An EQ cut inside that
+range shows as a dip in the line. The charts on this page draw a group faint outside it, where its filters roll it
+off, and the phase between two groups only where both lie within {ROLL_OFF_DB} dB of their maxima.</p>
 {figure(response, 20, 20000, -30, 6, 6, response_caption, None, 'dB', GROUP_LEGEND, clip=True)}
 {figure(phase, 20, 20000, -180, 180, 90, phase_caption, None, '°', GROUP_LEGEND, wrap=True)}
 {figure(group_delay, 20, 20000, 0, 35, 5, group_delay_caption, None, 'ms', GROUP_LEGEND)}

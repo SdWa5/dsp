@@ -16,6 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Krampustek sessions: a group delay chart of the applied filters replaces their phase with the delays kept over the
   full range; that phase stays from 20 to 500 Hz.
+- Krampustek sessions: a group plays between the corners of its high-pass and low-pass, so an EQ cut shows as a dip
+  and no longer draws a line faint: SKRAM up to 185 Hz, Flexy 35–185 Hz, the tops' low way 184–2510 Hz and their
+  high way from 2510 Hz, instead of up to 144 Hz, 30–118 Hz, 198–2670 Hz and from 2594 Hz.
 
 ## [1.80.0] - 2026-12-22
 
