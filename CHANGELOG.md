@@ -9,7 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Event sessions: the phase of the applied filters with the delays kept, 20 to 500 Hz.
+- Event sessions: the phase of the applied filters with the delays kept, over the full range and zoomed to 20 to
+  500 Hz.
 - Event sessions: measured phase across both crossovers, the tops against the subs and the tops' high way
   against their low way from the hall's way takes.
 
