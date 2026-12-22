@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `TODO.md`: proposal to hand analyses to an on-site notebook
+
 ### Changed
 
 - `tools/home-rig/quiet-takes.sh`: user, home and runtime directory come from the checkout's owner, and `FAN_CTL` is

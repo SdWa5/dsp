@@ -590,6 +590,15 @@ also postponed. Any additional form proven to need a connection belongs here.
   - **FFTW on the board (1.71.0).** Time `tools/bench-compute.php` with and without `SDWA5_DSP_FFTW=0` on the
     board, then the live test at 65536 with three mics. Per-mic worker processes on the A73s only if one core is
     still not enough
+  - **Offload to an on-site notebook (owner, 2026-12-22: "maybe dynamically").** The "Notebook" note in
+    [docs/vim3.md](docs/vim3.md#compute) ruled it out for 6 s tuning shots, where it saves ca. 1 s of 8. Take sets
+    in the web UI would be a heavier case: 20 s with three mics and the reference, analysed in PHP-FPM, which has
+    no FFTW and the JIT only with `deploy/vim3/php-fpm-sdwa5-dsp-jit.ini`. The NumPy analyses
+    (`tools/hall/pair_align.py`, `sum_check.py`, `group_response.py`) run only on the notebook, after a sync by
+    hand. First time the analysis of a stored 20 s take in PHP-FPM on the board, with and without that file. If it
+    is still too slow, the board hands its analyses to a worker it finds on the crew network, such as the same app
+    in ddev on the notebook, and analyses alone when none answers; such a worker could also run the NumPy analyses
+    on site
 
 - Find out whether the Deco's WAN port is fixed. Its ports are marked 1 and 2 only, which suggests auto-sensing,
   where the Deco takes the port that gets a DHCP lease as WAN. Check in the Deco app which port is the internet
