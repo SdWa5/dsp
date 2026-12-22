@@ -49,6 +49,24 @@ final class DocsLinksTest extends TestCase
         self::assertSame([], $broken, $page);
     }
 
+    /**
+     * On a phone docs.css shows each row of a .stack table as a card, which needs the column name of every cell:
+     * written by the generator, or set by the script of the hand-drawn pages.
+     */
+    #[DataProvider('pages')]
+    public function testCellsOfStackTablesNameTheirColumn(string $page): void
+    {
+        $html = self::html($page);
+        if (str_contains($html, 'c.dataset.l=')) {
+            self::assertStringContainsString('<table class="stack"', $html);
+
+            return;
+        }
+        preg_match_all('/<table class="stack[^>]*>.*?<\/table>/s', $html, $tables);
+
+        self::assertDoesNotMatchRegularExpression('/<td(?![^>]*(data-l|colspan)=)/', implode('', $tables[0]), $page);
+    }
+
     public function testAnchorsInUseStay(): void
     {
         foreach (self::ANCHORS as $page => $anchors) {

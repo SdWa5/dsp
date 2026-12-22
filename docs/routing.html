@@ -11,97 +11,109 @@
 <nav class="tabs"><span class="group"><span class="group-name">Start</span><a href="overview.html">Overview</a></span><span class="group"><span class="group-name">Before an event</span><a href="event-runbook.html">Runbook</a><a href="wiring.html">Wiring</a><a href="routing.html" aria-current="page">Routing</a><a href="stack.html">Settings</a></span><span class="group"><span class="group-name">Krampustek</span><a href="krampustek-rig.html">Krampustek rig</a><a href="krampustek-sessions.html">Krampustek sessions</a></span><span class="group"><span class="group-name">Hall</span><a href="hall-rig.html">Hall rig</a><a href="hall-sessions.html">Hall sessions</a></span><span class="group"><span class="group-name">Home and bench</span><a href="home-rig.html">Home rig</a><a href="home-sessions.html">Home sessions</a><a href="measurements.html">Measurements</a></span></nav>
 <section class="band top"><div class="wrap md">
 <h1 id="routing">Routing</h1>
-<p>The signal paths of the rigs this repository measures with, drawn after the
-<a href="https://github.com/SdWa5/docs/blob/main/docs/sound-reinforcement/01-signals-and-systems.md#diagram-conventions-in-this-book">diagram conventions of the SdWa5 docs</a>.
-A box is a device or a function, a solid arrow carries audio and a dashed arrow carries control. Each column holds
-one device type, named under the diagram, so a box of the same purpose sits in the same place in every diagram,
-and the signal goes out along the top and comes back along the bottom. Measurement mics have a Mic column of their own after the amplifiers, next to the speakers they hear. A device whose parts are drawn is a frame
-with its name in italics, a control link ends at the device, and a frame with a bold name holds the devices of
-one system. Arrow labels name the output and input IDs, 8x8 ports in upper case (<code>OUT3</code>, <code>IN5</code>), and the
-Tecnare frame shows its NL4 input, pins 1± to the woofer and 2± through the passive 6.5 kHz crossover to MF and
-HF. Each rig comes in one view per frame depth, from all devices to every frame collapsed into one box.
-The diagrams are drawn from <code>docs/routing/&lt;rig&gt;.yaml</code>; after an edit run
-<code>ddev exec bin/console sdwa5-dsp:render-routing</code>, then <code>tools/render-docs.sh</code>, which renders this page as
-<code>routing.html</code>. Each view folds; the first of each rig is open, and a click on a diagram opens it full size.</p>
+<p>The signal paths of the rigs this repository measured with: Krampustek as it was built, the inside of the 8x8, and
+the earlier rigs. The cables with every socket are on <a href="wiring.html">Wiring</a>, the filters, delays and limiters on
+<a href="stack.html">Settings</a>.</p>
 </div></section>
 <main class="band"><div class="wrap md">
-<h2 id="home-laptop-rig"><span class="num">1</span> Home laptop rig</h2>
+<h2 id="krampustek"><span class="num">1</span> Krampustek</h2>
+<h3 id="krampustek-2026-12-19"><span class="num">1.1</span> Krampustek 2026-12-19</h3>
+<p>Krampustek ran on 2026-12-19 together with PSL and Innschleife, indoors at Gasthof Gut Staudham near Wasserburg.
+SdWa5, PSL, Innschleife and Sepp each have a frame. SdWa5's part is drawn as built; for the parts of the others,
+"planned" and "not recorded" say what nobody noted on site.</p>
+<ul>
+<li><strong>Booth:</strong> the Pioneer XDJ-RR of SdWa5 played into an Allen &amp; Heath Xone:92. From there the signal took two paths
+(owner, 2026-12-22): to PSL, who distributed it, and from the booth out to Sepp's Behringer EP4000 Europower with
+his two 15-inch 2-way boxes. Which other sources played is not recorded. Two L, R pairs as 4 × XLR over a CAT core
+were planned for the path to PSL.</li>
+<li><strong>PSL:</strong> a Soundcraft mixer behind at the amplifiers was planned as stagebox and only DSP, controlled wirelessly
+from a computer of PSL, and feeding the 8x8 of SdWa5, PSL's DSP amplifiers and the Innschleife DSP (PSL,
+2026-12-09). PSL measured its own system with a mic of its own; a MOTU M2 was planned for it. The amplifier and mic
+models are not recorded.</li>
+<li><strong>Tops of SdWa5:</strong> DCX Out1 and Out2 are named Left and were heard on the top standing right, so the DCX sources were
+swapped: Out1 and Out2 took input B, Out3 and Out4 input A. Where the sides crossed is not recorded, so this page
+and <a href="wiring.html#dcx">Wiring</a> draw the tops as cabled to plan.</li>
+<li><strong>Centre top:</strong> Tecnare 3 hung on DCX Out5 and Out6 through the GISEN M60D, fed from the sum of both inputs. It was
+muted, because its horn way played nothing (<a href="krampustek-sessions.html#centre-top">Krampustek sessions</a>).</li>
+<li><strong>Amplifiers:</strong> the gain knobs of every amplifier stood fully up (owner, 2026-12-22). The gains are those of the
+hall: 26 dB on the TIP10000q, and 32 dB on the MM14K, read on #1 and #4 only. The gain of the M60D is not recorded.</li>
+<li><strong>Mics:</strong> M1 to M3 stood on the stands P1 to P3 (<a href="krampustek-rig.html#mic-key">Krampustek rig</a>).</li>
+</ul>
+<p>The VIM3 did not control the Soundcraft. The PSL and Innschleife cabinets are those of the event file
+<a href="https://github.com/SdWa5/3d/blob/main/events/next-event-light.yaml"><code>events/next-event-light.yaml</code></a> of sdwa5-3d. The
+Achenbach 18 stayed home. A speaker box gives each cabinet's RMS rating from the sdwa5-3d specs, the Tecnare's from
+its type plate (1200 W LF, 350 W HF), and an arrow from an amplifier carries the sum of its cabinets. The amplifier
+boxes carry no rating: the MM14K's 14 kW is for bridged mode at 4 Ω, and no rating at these loads is recorded for the
+MM14K, the M60D or the TIP10000q. How the next event is set up is in the <a href="event-runbook.html">event runbook</a>.</p>
+
+<details class="diagram" open="" id="all-devices"><summary><span class="num">Fig. 1</span> All devices</summary><a href="routing/krampustek-full.svg" target="_blank" rel="noopener"><img src="routing/krampustek-full.svg" alt="Krampustek 2026-12-19, all devices"></a></details>
+
+<details class="diagram" id="khadas-vim3-soundcraft-psl-dsp-amplifiers-and-tecnare-collapsed"><summary><span class="num">Fig. 2</span> Khadas VIM3, Soundcraft, PSL DSP amplifiers and Tecnare collapsed</summary><a href="routing/krampustek-level-1.svg" target="_blank" rel="noopener"><img src="routing/krampustek-level-1.svg" alt="Krampustek 2026-12-19, Khadas VIM3, Soundcraft, PSL DSP amplifiers and Tecnare collapsed"></a></details>
+
+<details class="diagram" id="frames-collapsed"><summary><span class="num">Fig. 3</span> Frames collapsed</summary><a href="routing/krampustek-overview.svg" target="_blank" rel="noopener"><img src="routing/krampustek-overview.svg" alt="Krampustek 2026-12-19, frames collapsed"></a></details>
+<h2 id="inside-the-8x8"><span class="num">2</span> Inside the 8x8</h2>
+<p>The order of the processing as measured on 2026-09-29; the numbers are in
+<a href="protocol.md#signal-chain">protocol.md</a>. The filters, delay and polarity follow <code>Chain::output()</code>, the model,
+not a measured order of its parts.</p>
+<details class="diagram" open=""><summary><span class="num">Fig. 4</span> Inside the 8x8, all functions</summary><a href="routing/inside-8x8-full.svg" target="_blank" rel="noopener"><img src="routing/inside-8x8-full.svg" alt="Inside the 8x8, all functions"></a></details>
+<h2 id="earlier-rigs"><span class="num">3</span> Earlier rigs</h2>
+<h3 id="mark-salzburg"><span class="num">3.1</span> MARK Salzburg</h3>
+<p>The diagram shows the patch of 2026-09-19 with the Achenbach 18 on the spare OUT8, as
+<a href="https://github.com/SdWa5/3d/blob/main/docs/signal-chain.md"><code>signal-chain.md</code></a> of sdwa5-3d records it. On 2026-12-12
+MARK ran indoors without the Achenbach 18 and without the video mapping, because the panel connection of OUT8 was
+broken from 2026-09-28 until its repair on 2026-12-16. OUT6 feeds the DCX2496, so while tuning OUT7 leaves the video
+mapping and loops into IN6 of the UMC1820 as the reference, the default of <code>sdwa5-dsp:tune --rig=device</code> since
+1.18.0. One DJ controller is SdWa5's Pioneer XDJ-RR; whether 2 × Reloop RP-7000 MK2 played into an Allen &amp; Heath
+Xone:92 as the live mixer is not recorded.</p>
+
+<details class="diagram" id="all-devices-1"><summary><span class="num">Fig. 5</span> All devices</summary><a href="routing/mark-full.svg" target="_blank" rel="noopener"><img src="routing/mark-full.svg" alt="MARK Salzburg, all devices"></a></details>
+
+<details class="diagram" id="frames-collapsed-1"><summary><span class="num">Fig. 6</span> Frames collapsed</summary><a href="routing/mark-overview.svg" target="_blank" rel="noopener"><img src="routing/mark-overview.svg" alt="MARK Salzburg, frames collapsed"></a></details>
+<p>MARK and Krampustek ran on the VIM3 (<a href="vim3.md">vim3.md</a>), with the editor in a browser over the crew wifi. The wizard
+records where it runs, so the UMC1820 hangs on the VIM3 next to the 8x8. The Flexy and SKRAM split over the MM14K
+channels as in September; one channel takes up to three cabinets. The Flexy, SKRAM and Achenbach each have two inputs
+wired in parallel, so their arrows name no input. The mic inputs are those of the bench rig.</p>
+<p>The sums at the arrows are where the limiters held at MARK Salzburg in September, 34.30 kW in all. The gains are
+September's too, and they rest on an 18 dBu ceiling of the 8x8 that the bench did not confirm (SIG-7 of sdwa5-3d).
+Limiter thresholds, delays and crossovers per output are in
+<a href="https://github.com/SdWa5/3d/blob/main/docs/signal-chain.md#the-table">the table of that patch</a>.</p>
+<h3 id="home-laptop-rig"><span class="num">3.2</span> Home laptop rig</h3>
 <p>Home sessions A and B of the tuning plan (take JSON <code>rig laptop</code>, map <code>out1</code> to channel 1 and <code>out2</code> to channel
 2). The bridge runs on the simulated 8x8. <code>LaptopRig</code> applies each output's filters, polarity, delay and gain by
 <code>Chain::output()</code>, without the compressor, and plays and records through the notebook's sound card
 <code>plughw:CARD=PCH,DEV=0</code>. <code>arecord</code> captures both channels of the Front Mic jack; channel 1 is analysed, and
 channel 2 carries the same capsule. The geometry is on the <a href="home-rig.html">Home rig</a> tab.</p>
 
-<details class="diagram" open="" id="all-devices"><summary><span class="num">Fig. 1</span> All devices</summary><a href="routing/home-full.svg" target="_blank" rel="noopener"><img src="routing/home-full.svg" alt="Home laptop rig, all devices"></a></details>
+<details class="diagram" id="all-devices-2"><summary><span class="num">Fig. 7</span> All devices</summary><a href="routing/home-full.svg" target="_blank" rel="noopener"><img src="routing/home-full.svg" alt="Home laptop rig, all devices"></a></details>
 
-<details class="diagram" id="sdwa5-dsp-collapsed"><summary><span class="num">Fig. 2</span> sdwa5-dsp collapsed</summary><a href="routing/home-level-1.svg" target="_blank" rel="noopener"><img src="routing/home-level-1.svg" alt="Home laptop rig, sdwa5-dsp collapsed"></a></details>
+<details class="diagram" id="sdwa5-dsp-collapsed"><summary><span class="num">Fig. 8</span> sdwa5-dsp collapsed</summary><a href="routing/home-level-1.svg" target="_blank" rel="noopener"><img src="routing/home-level-1.svg" alt="Home laptop rig, sdwa5-dsp collapsed"></a></details>
 
-<details class="diagram" id="frames-collapsed"><summary><span class="num">Fig. 3</span> Frames collapsed</summary><a href="routing/home-overview.svg" target="_blank" rel="noopener"><img src="routing/home-overview.svg" alt="Home laptop rig, frames collapsed"></a></details>
+<details class="diagram" id="frames-collapsed-2"><summary><span class="num">Fig. 9</span> Frames collapsed</summary><a href="routing/home-overview.svg" target="_blank" rel="noopener"><img src="routing/home-overview.svg" alt="Home laptop rig, frames collapsed"></a></details>
 <p>Out1 feeds the left box and Out2 the right one, as seen from the listening spot; a beep on channel 1 confirmed
 it on 2026-12-09.</p>
-<h2 id="bench-rig"><span class="num">2</span> Bench rig</h2>
+<h3 id="bench-rig"><span class="num">3.3</span> Bench rig</h3>
 <p>The measurements of 2026-09-28 and 29 (<a href="measurements.html#setup">Setup</a>). Output 8 of the rack's panel has a
 broken connection, so OUT6 is the reference loopback (B1). The amplifiers were on for the speaker tests only.
 The 8x8 makes its own test tone and converts on its own outputs, so its frame spans the source and processor
 columns. The notes do not say which
 amplifier drove the Achenbach 18 on Out6, most likely a TIP10000q channel.</p>
 
-<details class="diagram" open="" id="all-devices-1"><summary><span class="num">Fig. 4</span> All devices</summary><a href="routing/bench-full.svg" target="_blank" rel="noopener"><img src="routing/bench-full.svg" alt="Bench rig, all devices"></a></details>
+<details class="diagram" id="all-devices-3"><summary><span class="num">Fig. 10</span> All devices</summary><a href="routing/bench-full.svg" target="_blank" rel="noopener"><img src="routing/bench-full.svg" alt="Bench rig, all devices"></a></details>
 
-<details class="diagram" id="frames-collapsed-1"><summary><span class="num">Fig. 5</span> Frames collapsed</summary><a href="routing/bench-overview.svg" target="_blank" rel="noopener"><img src="routing/bench-overview.svg" alt="Bench rig, frames collapsed"></a></details>
-<h2 id="inside-the-8x8"><span class="num">3</span> Inside the 8x8</h2>
-<p>The order of the processing as measured on 2026-09-29; the numbers are in
-<a href="protocol.md#signal-chain">protocol.md</a>. The filters, delay and polarity follow <code>Chain::output()</code>, the model,
-not a measured order of its parts.</p>
-<details class="diagram" open=""><summary><span class="num">Fig. 6</span> Inside the 8x8, all functions</summary><a href="routing/inside-8x8-full.svg" target="_blank" rel="noopener"><img src="routing/inside-8x8-full.svg" alt="Inside the 8x8, all functions"></a></details>
-<h2 id="event-rig"><span class="num">4</span> Event rig</h2>
-<h3 id="mark-salzburg"><span class="num">4.1</span> MARK Salzburg</h3>
-<p>The patch of each event is in <a href="https://github.com/SdWa5/3d/blob/main/docs/signal-chain.md"><code>signal-chain.md</code></a>
-of sdwa5-3d. MARK Salzburg follows on 2026-12-12, indoors, and Krampustek, together with PSL and Innschleife, on
-2026-12-19, indoors at Gasthof Gut Staudham near Wasserburg. The diagram shows the MARK Salzburg patch of 2026-09-19 with the Achenbach 18 on the spare OUT8. Its panel connection is broken since 2026-09-28 and is repaired before the event (TODO).
-OUT6 feeds the DCX2496, so while tuning OUT7 leaves the video mapping and loops into IN6 of the UMC1820 as the
-reference, the default of <code>sdwa5-dsp:tune --rig=device</code> since 1.18.0. One DJ controller is SdWa5's Pioneer
-XDJ-RR; 2 × Reloop RP-7000 MK2 into an Allen &amp; Heath Xone:92 as the live mixer are possible (owner, 2026-12-09).</p>
-
-<details class="diagram" open="" id="all-devices-2"><summary><span class="num">Fig. 7</span> All devices</summary><a href="routing/mark-full.svg" target="_blank" rel="noopener"><img src="routing/mark-full.svg" alt="MARK Salzburg, all devices"></a></details>
-
-<details class="diagram" id="frames-collapsed-2"><summary><span class="num">Fig. 8</span> Frames collapsed</summary><a href="routing/mark-overview.svg" target="_blank" rel="noopener"><img src="routing/mark-overview.svg" alt="MARK Salzburg, frames collapsed"></a></details>
-<p>Both events run on the VIM3 (<a href="vim3.md">vim3.md</a>), and the editor opens in a browser over the crew wifi. The
-wizard records where it runs, so the UMC1820 hangs on the VIM3 next to the 8x8. The video mapping machine gets
-OUT7 back after the tuning. The counts are the owner's of 2026-12-09: MARK brings 6 Achenbach 18 and Krampustek none; they name no
-Eighteensound 2-way. The Flexy
-and SKRAM split over the MM14K channels as in September; one channel takes up to three cabinets. The Flexy,
-SKRAM and Achenbach each have two inputs wired in parallel, so their arrows name no input. The mic inputs are
-those of the bench rig.</p>
-<p>A speaker box gives each cabinet's RMS rating from the sdwa5-3d specs, the Tecnare's from its type plate
-(1200 W LF, 350 W HF). An arrow from an amplifier carries the sum of its cabinets, which is where the limiters
-held at MARK Salzburg in September, 34.30 kW in all. The gains are September's too, and they rest on
-an 18 dBu ceiling of the 8x8 that the bench did not confirm (SIG-7 of sdwa5-3d). Limiter thresholds, delays
-and crossovers per output are in <a href="https://github.com/SdWa5/3d/blob/main/docs/signal-chain.md#the-table">the table of that patch</a>;
-for 2026-12-19 the tuning sets them. The amplifier boxes carry no rating: the MM14K's 14 kW is for bridged mode at 4 Ω, and
-no rating at these loads is recorded for the MM14K, the M60D or the TIP10000q.</p>
-<h3 id="krampustek-2026-12-19"><span class="num">4.2</span> Krampustek 2026-12-19</h3>
-<p>Krampustek runs on 2026-12-19 together with PSL and Innschleife (owner, 2026-12-09). The Pioneer XDJ-RR of
-SdWa5, possibly 2 × Reloop RP-7000 MK2, other DJ controllers, the Korg Electribe ESX-1 and EMX-1 and other
-sources play into the DJ mixers at the booth, possibly an Allen &amp; Heath Xone:92. Their two L, R pairs run as
-4 × XLR over a CAT core to PSL's Soundcraft mixer, which stands behind at the amplifiers and is PSL's stagebox
-and only DSP (PSL, 2026-12-09). PSL controls it wirelessly from a computer of its own; the VIM3 does not control
-it. The Soundcraft feeds the 8x8 of SdWa5, PSL's DSP amplifiers and the Innschleife DSP. PSL measures its own system, the
-wall next to SdWa5's, with a measurement mic into a MOTU M2 audio interface (PSL and owner, 2026-12-10), probably
-on the computer that controls the Soundcraft (owner, 2026-12-10); SdWa5 measures its own system itself. Which
-amplifiers and which mic PSL brings, and whether the amplifiers take a digital input, is open, so
-their frame has no AD/DA part yet. The PSL and
-Innschleife cabinets are those of the event file
-<a href="https://github.com/SdWa5/3d/blob/main/events/next-event-light.yaml"><code>events/next-event-light.yaml</code></a> of
-sdwa5-3d; the stagebox outputs are not known yet. SdWa5, PSL and Innschleife each have a frame. The Achenbach 18
-stays home. The rest is the MARK Salzburg patch above. Setup, restore of the show base and the pre-event check
-are in the <a href="event-runbook.html">event runbook</a>.</p>
-
-<details class="diagram" open="" id="all-devices-3"><summary><span class="num">Fig. 9</span> All devices</summary><a href="routing/krampustek-full.svg" target="_blank" rel="noopener"><img src="routing/krampustek-full.svg" alt="Krampustek 2026-12-19, all devices"></a></details>
-
-<details class="diagram" id="khadas-vim3-soundcraft-psl-dsp-amplifiers-and-tecnare-collapsed"><summary><span class="num">Fig. 10</span> Khadas VIM3, Soundcraft, PSL DSP amplifiers and Tecnare collapsed</summary><a href="routing/krampustek-level-1.svg" target="_blank" rel="noopener"><img src="routing/krampustek-level-1.svg" alt="Krampustek 2026-12-19, Khadas VIM3, Soundcraft, PSL DSP amplifiers and Tecnare collapsed"></a></details>
-
-<details class="diagram" id="frames-collapsed-3"><summary><span class="num">Fig. 11</span> Frames collapsed</summary><a href="routing/krampustek-overview.svg" target="_blank" rel="noopener"><img src="routing/krampustek-overview.svg" alt="Krampustek 2026-12-19, frames collapsed"></a></details>
+<details class="diagram" id="frames-collapsed-3"><summary><span class="num">Fig. 11</span> Frames collapsed</summary><a href="routing/bench-overview.svg" target="_blank" rel="noopener"><img src="routing/bench-overview.svg" alt="Bench rig, frames collapsed"></a></details>
+<h2 id="how-to-read-and-regenerate-the-diagrams"><span class="num">4</span> How to read and regenerate the diagrams</h2>
+<p>The diagrams follow the
+<a href="https://github.com/SdWa5/docs/blob/main/docs/sound-reinforcement/01-signals-and-systems.md#diagram-conventions-in-this-book">diagram conventions of the SdWa5 docs</a>.
+A box is a device or a function, a solid arrow carries audio and a dashed arrow carries control. Each column holds one
+device type, named under the diagram, so a box of the same purpose sits in the same place in every diagram, and the
+signal goes out along the top and comes back along the bottom. Measurement mics have a Mic column of their own after
+the amplifiers, next to the speakers they hear. A device whose parts are drawn is a frame with its name in italics, a
+control link ends at the device, and a frame with a bold name holds the devices of one system. Arrow labels name the
+output and input IDs, 8x8 ports in upper case (<code>OUT3</code>, <code>IN5</code>), and the Tecnare frame shows its NL4 input, pins 1± to
+the woofer and 2± through the passive 6.5 kHz crossover to MF and HF. Each rig comes in one view per frame depth, from
+all devices to every frame collapsed into one box.</p>
+<p>The diagrams are drawn from <code>docs/routing/&lt;rig&gt;.yaml</code>; after an edit run <code>ddev exec bin/console sdwa5-dsp:render-routing</code>, then <code>tools/render-docs.sh</code>, which renders this page as <code>routing.html</code>. Each view folds; the
+first of each rig is open, except under Earlier rigs, and a click on a diagram opens it full size.</p>
 </div></main>
 </body>
 </html>

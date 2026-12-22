@@ -1022,7 +1022,7 @@ def main():
 ear with music. The centre top Tecnare 3 stays muted, since its horn way plays nothing.</p>
 <p>In the charts a group plays between the corners of its high-pass and low-pass and draws faint outside them, where
 its filters roll it off; an EQ cut only shows as a dip. The phase between two groups is drawn only where both lie
-within {ROLL_OFF_DB} dB of their maxima.</p>
+within {ROLL_OFF_DB} dB of their maxima. P1 to P3 are the <a href="krampustek-rig.html#mic-key">mic spots</a>.</p>
 <table><thead><tr><th>Result</th><th>Value</th></tr></thead><tbody>
 <tr><td>Subs ahead of the hall balance, 40–125 Hz, mean of the spots, hall preset</td><td>{minus(lead_before)} dB</td></tr>
 <tr><td>The same with the tops +6 dB (<code>stack-after</code>, <code>stack-show</code>)</td><td>{minus(lead_after)} and {minus(lead_show)} dB</td></tr>

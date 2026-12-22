@@ -146,6 +146,7 @@ final class HallReport
             'A section with an evaluated range has a second chart that zooms into it, linked by dashed lines.',
             'A line is bold where γ² reaches 0.5 and faded where the mic hears mostly room noise. With an evaluated range, it is faded outside that range too.',
             'Repeats are drawn as their mean with a ±1 SD band of the third octaves. A thin band means that the takes repeat.',
+            'F1 to F3 are spots on the floor, P1 to P3 the stands; which mic stood where is on Hall rig.',
             ...(null === $this->takes->hires ? [] : [HallHires::READING]),
         ];
     }

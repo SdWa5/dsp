@@ -21,12 +21,13 @@ digraph rig {
 
     "sdwa5" [label=<SdWa5>];
     "psl" [label=<PSL>];
-    "turntables" [label=<2 × Reloop<BR/>RP-7000 MK2<BR/>possibly>];
-    "djother" [label=<Other DJ<BR/>controllers>];
-    "esx" [label=<Korg Electribe<BR/>ESX-1, EMX-1>];
-    "other" [label=<Other sources>];
-    "djmix" [label=<DJ mixers at the booth<BR/>2 × L, R<BR/>possibly Allen &amp; Heath Xone:92>];
+    "turntables" [label=<2 × Reloop<BR/>RP-7000 MK2<BR/>use not recorded>];
+    "djother" [label=<Other DJ controllers<BR/>use not recorded>];
+    "esx" [label=<Korg Electribe<BR/>ESX-1, EMX-1<BR/>use not recorded>];
+    "other" [label=<Other sources<BR/>not recorded>];
+    "djmix" [label=<Allen &amp; Heath<BR/>Xone:92>];
     "inn" [label=<Innschleife>];
+    "sepp" [label=<Sepp>];
     "room" [label=<Room, indoor<BR/>Gasthof Gut Staudham>];
 
     { rank=same; "column 0"; }
@@ -37,7 +38,7 @@ digraph rig {
     { rank=same; "column 4"; "sdwa5"; "inn"; }
     "sdwa5" -> "inn" [style=invis];
     { rank=same; "column 5"; }
-    { rank=same; "column 6"; }
+    { rank=same; "column 6"; "sepp"; }
     { rank=same; "column 7"; }
     { rank=same; "column 8"; }
     { rank=same; "column 9"; }
@@ -48,7 +49,9 @@ digraph rig {
     "djother" -> "djmix" [tailport=e, headport=w];
     "esx" -> "djmix" [tailport=e, headport=w];
     "other" -> "djmix" [tailport=e, headport=w];
-    "djmix" -> "psl" [tailport=e, headport=w, label=<4 × XLR<BR/>on the CAT core>];
+    "djmix" -> "psl" [tailport=e, headport=w, label=<2 × L, R as 4 × XLR<BR/>on the CAT core planned,<BR/>as built not recorded>];
+    "djmix" -> "sepp" [tailport=e, headport=w, label=<booth out>];
+    "sepp" -> "room" [tailport=e, headport=w];
     "psl" -> "sdwa5" [tailport=e, headport=w, label=<L, R<BR/>to IN3, IN4>];
     "psl" -> "inn" [tailport=e, headport=w, label=<L, R>];
     "psl" -> "room" [tailport=e, headport=w];

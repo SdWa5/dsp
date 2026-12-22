@@ -28,7 +28,10 @@
 {% if reading|default([]) %}
     <details class="method" id="reading"><summary>How to read the charts</summary>
       <ul>
-        {% for item in reading %}<li>{{ item|e|replace({'tools/hall/hires.py': '<a href="../tools/hall/hires.py">tools/hall/hires.py</a>'})|raw }}</li>{% endfor %}
+        {% for item in reading %}<li>{{ item|e|replace({
+            'tools/hall/hires.py': '<a href="../tools/hall/hires.py">tools/hall/hires.py</a>',
+            'Hall rig': '<a href="hall-rig.html#mic-key">Hall rig</a>',
+        })|raw }}</li>{% endfor %}
       </ul>
     </details>
 {% endif %}

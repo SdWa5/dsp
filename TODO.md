@@ -776,9 +776,8 @@ also postponed. Any additional form proven to need a connection belongs here.
   part ca. 25 Minuten, estimate `a1030630`.
 - (proposal) **Arrival cross-check: the rest (owner, 2026-12-18).** `tools/hall/arrivals.py` runs on every set
   with its saved DCX state; `arrivals-2026-12-19.md` lies beside the takes (0.045 ms RMS; the stack way sets of
-  2026-12-19 01:05 fit within 0.07 ms, so no stand moved). Open: enter the fitted stand spots in the Hall rig
-  readings (⑤ P2 ca. 487 at ca. 36° left, drawn 500 at 30°; ⑥ P3 ca. 995) and M1's spot after 19:37 (ca. 20 cm
-  farther than P1). Shares its fit with the spatial self-calibration item.
+  2026-12-19 01:05 fit within 0.07 ms, so no stand moved). Open: M1's spot after 19:37 (ca. 20 cm farther than P1)
+  in the Hall rig readings. Shares its fit with the spatial self-calibration item.
   ca. 15 Minuten, estimate `bc8fa3ad`. Then a venue layout for the Krampustek takes, from the spots of
   `docs/krampustek-rig.html` and its readings ① to ⑥, so the tool checks the taped distances there too
   (ca. 15 Minuten, estimate `fb101dc8`).
@@ -1085,8 +1084,8 @@ also postponed. Any additional form proven to need a connection belongs here.
   The notebook mic marker was added by hand on 2026-12-09 (ca. 1 hour 45 minutes). The five session B mic
   spots were added by hand on 2026-12-09 (ca. 10 Minuten). The Values table's reflections still assume the planned
   mic point, not the session spots; the generated drawing should derive them per spot.
-- (proposal) The collapsed Krampustek view `docs/routing/krampustek-level-1.svg` (1761 pt) is wider than the full
-  view (1687 pt), probably one long label in `docs/routing/krampustek.yaml`; cosmetic, since diagrams now fit
+- (proposal) The collapsed Krampustek view `docs/routing/krampustek-level-1.svg` (2186 pt) is wider than the full
+  view (2106 pt), probably one long label in `docs/routing/krampustek.yaml`; cosmetic, since diagrams now fit
   the window (ca. 10 Minuten).
 
 ## Rig import

@@ -40,6 +40,12 @@ final class RigLoaderTest extends TestCase
         self::assertSame('psl', $rig->frames['soundcraft']->parent);
         self::assertSame("sdwa5-dsp\nbridge", $rig->nodes['bridge']->label);
         self::assertContainsEquals(new Link('pslpc', 'soundcraft', 'wifi', Link::CONTROL), $rig->links);
+        self::assertContainsEquals(new Link('djmix', 'ep4000', 'booth out'), $rig->links);
+        self::assertStringContainsString('ECM999', $rig->nodes['mic3']->label);
+        self::assertStringContainsString('muted', $rig->nodes['tec3']->label);
+        $centre = array_values(array_filter($rig->links, static fn (Link $link): bool => 'dcx' === $link->from && 'm60d' === $link->to));
+        self::assertCount(1, $centre);
+        self::assertStringContainsString('OUT5, OUT6 to channels 1, 2, muted', $centre[0]->label);
     }
 
     /**

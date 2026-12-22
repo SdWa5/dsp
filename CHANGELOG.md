@@ -7,8 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.83.1] - 2026-12-22
+
+### Added
+
+- Hall rig and Krampustek rig: a key of which mic stood on which spot, linked from both session pages.
+- Krampustek rig: a table of the mic spots as planned and as they stood.
+
 ### Changed
 
+- Wiring follows the signal from the chain to the board and leaves filters, delays, gains and limiters to Settings.
+- Hall rig and Krampustek rig read as records in the past tense: as built, with the mic spots fitted from the arrivals
+  and what was not taped or not recorded.
+- Home rig starts with the mic position and the drawings; the values table is folded.
+- Routing shows Krampustek first and as built: the muted centre top, the swapped sources of the tops, the three mics,
+  the Xone:92 and Sepp's EP4000 on its booth out. The earlier rigs stand at the end with their diagrams closed.
 - Krampustek sessions show the results first: final settings, band balance, sub groups, tops and centre top, then the
   next steps, the applied filters and the takes. "Next steps" joins the suggested corrections and the open points.
 - Krampustek sessions: the mic spots have colours of their own, so blue, orange and green mean SKRAM, Flexy and tops

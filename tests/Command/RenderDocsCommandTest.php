@@ -93,6 +93,28 @@ final class RenderDocsCommandTest extends KernelTestCase
         self::assertStringNotContainsString('details', $this->render()['measurements']);
     }
 
+    public function testRoutingDiagramsOfEarlierRigsStartClosed(): void
+    {
+        file_put_contents("$this->dir/folds.md", implode("\n\n", [
+            '# Folds',
+            'Lead.',
+            '## Earlier rigs',
+            '### A',
+            '![one](routing/a-1.svg)',
+            '### B',
+            '![two](routing/b-1.svg)',
+            '## Now',
+            '![three](routing/c-1.svg)',
+        ]));
+
+        self::assertSame(Command::SUCCESS, $this->tester('sdwa5-dsp:render-docs')->execute(['pages' => ["$this->dir/folds.md"]]));
+        $html = (string) file_get_contents("$this->dir/folds.html");
+
+        self::assertSame(3, substr_count($html, '<details class="diagram"'));
+        self::assertSame(1, preg_match_all('~<details class="diagram"[^>]* open[^>]*><summary>([^<]*)~', $html, $open));
+        self::assertStringContainsString('three', $open[1][0]);
+    }
+
     public function testMissingSourceFails(): void
     {
         $tester = $this->tester('sdwa5-dsp:render-docs');

@@ -97,7 +97,7 @@ final class RenderDocsCommand extends Command
      * Folds every routing diagram, a paragraph holding only an <img src="routing/…">, into a <details class="diagram">
      * that links the image to its full-size SVG. The summary is the h4 right before it, whose id moves onto the fold
      * so links keep working, or else the image's alt. Only the first diagram after each h2 or h3, the first view of
-     * a rig, starts open. A page without routing diagrams comes back unchanged.
+     * a rig, starts open, except under the h2 "Earlier rigs". A page without routing diagrams comes back unchanged.
      */
     private static function collapseDiagrams(string $html): string
     {
@@ -108,9 +108,13 @@ final class RenderDocsCommand extends Command
         }
 
         $first = true;
+        $earlier = false;
         foreach ($document->querySelectorAll('body > *') as $element) {
             if (\in_array($element->localName, ['h2', 'h3'], true)) {
-                $first = true;
+                if ('h2' === $element->localName) {
+                    $earlier = 'Earlier rigs' === trim((string) $element->textContent);
+                }
+                $first = !$earlier;
                 continue;
             }
             $image = $element->firstElementChild;
