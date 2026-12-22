@@ -17,6 +17,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   required
 - `TODO.md`, `docs/`: internal items are kept outside this repository, descriptions shortened
 
+### Fixed
+
+- `EventControllerTest`: the show pair test runs against a simulated bridge of its own
+
 ## [1.95.0] - 2026-12-22
 
 ### Added

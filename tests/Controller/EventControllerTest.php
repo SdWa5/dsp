@@ -2,6 +2,7 @@
 
 namespace App\Tests\Controller;
 
+use App\Tests\Support\BridgeProcess;
 use App\Tests\Support\Crew;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -94,12 +95,20 @@ final class EventControllerTest extends WebTestCase
         self::assertIsString($presets);
         $former = getenv('SDWA5_DSP_DCX_PORT');
         putenv('SDWA5_DSP_DCX_PORT=/dev/no-dcx');
+        $bridge = new BridgeProcess();
+        $socket = $_SERVER['SDWA5_DSP_BRIDGE_SOCKET'] ?? null;
+        $_SERVER['SDWA5_DSP_BRIDGE_SOCKET'] = $_ENV['SDWA5_DSP_BRIDGE_SOCKET'] = $bridge->socket;
         try {
             $this->api('/pair', ['time' => '23:05'], 409);
             $this->api('/open', ['slug' => '2026-12-19-club']);
             $this->api('/pair', ['time' => '23:05', 'suffix' => '../x'], 400);
-            $this->api('/pair', ['time' => '23:05'], 409);
+            self::assertStringContainsString('/dev/no-dcx', $this->api('/pair', ['time' => '23:05'], 409)['error']);
         } finally {
+            $bridge->stop();
+            unset($_SERVER['SDWA5_DSP_BRIDGE_SOCKET'], $_ENV['SDWA5_DSP_BRIDGE_SOCKET']);
+            if (null !== $socket) {
+                $_SERVER['SDWA5_DSP_BRIDGE_SOCKET'] = $_ENV['SDWA5_DSP_BRIDGE_SOCKET'] = $socket;
+            }
             putenv(false === $former ? 'SDWA5_DSP_DCX_PORT' : 'SDWA5_DSP_DCX_PORT='.$former);
         }
         self::assertSame([], glob($presets.'/2026-12-19-club*'));
