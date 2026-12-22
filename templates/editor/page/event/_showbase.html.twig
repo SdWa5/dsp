@@ -1,0 +1,28 @@
+{# Compares a preset file of the server with each device and writes it: the 8x8 and the DCX2496. #}
+<div data-controller="showbase">
+    <section class="card" data-controller="collapse" data-collapse-key-value="event.showbase">
+        <h2 class="card__title"><button type="button" title="{{ 'editor.tip.panel.event_showbase'|trans }}" class="fold" data-collapse-target="toggle" data-action="collapse#toggle" aria-expanded="true">{{ 'editor.event.showbase.title'|trans }}</button></h2>
+        <div class="card__body">
+            <p class="dialog__note">{{ 'editor.event.showbase.note'|trans }}</p>
+            {% for device, name in {matrix: '8x8', dcx: 'DCX2496'} %}
+                <div class="event__device" data-showbase-target="device" data-device="{{ device }}" data-action="change->showbase#changed">
+                    <div class="form-grid">
+                        <label>{{ name }} <select>
+                            <option value="">{{ 'editor.event.showbase.no_file'|trans }}</option>
+                            <optgroup label="{{ 'editor.dcx.write.presets'|trans }}" data-kind="preset"></optgroup>
+                            <optgroup label="{{ 'editor.dcx.write.backups'|trans }}" data-kind="backup"></optgroup>
+                        </select></label>
+                        {% if 'dcx' == device %}<label class="check"><input type="checkbox"> {{ 'editor.dcx.write.any_target'|trans }}</label>{% endif %}
+                    </div>
+                    <p class="dialog__note" role="status"></p>
+                    <ul class="event__list"></ul>
+                    <div class="dialog__buttons">
+                        {% for action in ['compare', 'apply'] %}
+                            <button type="button" class="big" data-showbase-target="button" data-action="showbase#{{ action }}" data-showbase-device-param="{{ device }}" data-showbase-action-param="{{ action }}"{{ 'apply' == action ? ' disabled' }}>{{ ('editor.event.showbase.' ~ action)|trans }}</button>
+                        {% endfor %}
+                    </div>
+                </div>
+            {% endfor %}
+        </div>
+    </section>
+</div>

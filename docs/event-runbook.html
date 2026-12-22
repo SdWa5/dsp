@@ -74,14 +74,16 @@ DCX.</li>
 way's corner along with it.</li>
 </ul>
 <h2 id="restore-the-show-base"><span class="num">3</span> Restore the show base</h2>
+<p>On the editor's <strong>Event</strong> page, card Show base:</p>
 <ol>
-<li>8x8: in the editor File &gt; Open preset file <code>2026-12-18-hall-tuned.bin</code>, then Apply to device.</li>
-<li>DCX2496: in the editor on the page DCX2496, card Write, choose the file <code>2026-12-18-hall-tuned</code>, then Preview and
-Write. If it names another port, tick &quot;File from another port or device id&quot; and preview again.</li>
+<li>8x8: choose <code>2026-12-18-hall-tuned</code>, then Compare and Apply.</li>
+<li>DCX2496: choose <code>2026-12-18-hall-tuned</code>, then Compare and Apply. If it names another port, tick &quot;File from another
+port or device id&quot; and compare again.</li>
+<li>Compare once more on both: &quot;The device already holds that state.&quot;</li>
 </ol>
 <p>Both mute their outputs while they write and stay muted if a write fails; the details are in
-<a href="../files/presets/README.md#load-a-preset">files/presets/README.md</a>. Every DCX2496 write saves the state before it as a
-backup, which the same card lists and writes back.</p>
+<a href="../files/presets/README.md#load-a-preset">files/presets/README.md</a>. Every write saves the state before it as a backup,
+which the same card lists and writes back.</p>
 <p><strong>During the show nothing is written to the DCX2496</strong>, because every playing output mutes for ca. 5 s. To bring the tops
 down, lower them on the 8x8.</p>
 <h2 id="pre-event-check"><span class="num">4</span> Pre-event check</h2>
@@ -295,7 +297,10 @@ marked in the log, never deleted or overwritten.</p>
 <ul>
 <li>Log without the editor: append <code>| HH:MM | step | note |</code> at the end of the event's <code>context.md</code>; the log stays its last
 section.</li>
-<li>DCX2496 restore without the editor, on the board:
+<li>8x8 restore without the Event page: in the editor File &gt; Open preset file <code>2026-12-18-hall-tuned.bin</code>, then Apply to
+device. Without the editor, on the board: <code>$console apply files/presets/2026-12-18-hall-tuned.bin</code>. It asks before it
+writes, reads back and prints its undo.</li>
+<li>DCX2496 restore without the Event page: the page DCX2496, card Write. Without the editor, on the board:
 <code>$console dcx restore files/presets/2026-12-18-hall-tuned.dcx.json</code>. It asks before it writes and prints its undo.</li>
 <li>A blocker found on the day before gets a fix tagged <code>event-&lt;date&gt;.1</code> only if it is small and retested on the rig the
 same day; otherwise its workaround, or 1.50.0.</li>

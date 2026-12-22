@@ -268,7 +268,7 @@ talks to the bridge through the JSON API below. A ddev with another `project_tld
   `sdwa5-dsp:tune` with a live spectrum while it records. The DCX2496 page reads a DCX2496 on the server's
   RS-232 adapter, shows its setup, inputs and outputs, writes a preset, a backup or single values after a preview, and
   saves its state as a preset. The Event page opens the event of the evening, keeps its log and stores where the mics
-  stand. See [docs/automation.md](docs/automation.md).
+  stand, and loads the show base into both devices. See [docs/automation.md](docs/automation.md).
 - The matrix and the routing graph each fold under their own title. The matrix includes Aux as both a source
   and a destination, last on both axes. Its corner button swaps rows and columns and keeps the choice in the
   browser. Eight input-to-Aux cells use Aux's input selection; Aux-to-output cells use each output's Aux source
@@ -360,6 +360,7 @@ php tools/bench-compute.php --jit frame:65536:3 delay transfer:6   # time the bo
 bin/console sdwa5-dsp:tune take out1 out2 --rig=laptop --playback=plughw:CARD=PCH,DEV=0   # home rig, simulated device; warns per shot below 10 dB SNR, exit 1 when no shot reaches 3 dB
 bin/console sdwa5-dsp:tune run out1 out2 --save='dev-{speakers}-{mic}-{seed}' --floor=headset:<take>   # take series over speaker × mic cells, retakes on room noise
 bin/console sdwa5-dsp:tune start --group=low:out1 --group=high:out2  # --mic-channel=1,2,3 records three mics per shot, --cal=2:<file> corrects mic 2 (mic-match), --dsp=<socket>,<ref input> adds a DSP (dsp2:out1), --dsp=dcx:/dev/ttyUSB0 a DCX2496; then check, gains, eq, level, align, phase, system, edit, apply, verify, revert
+bin/console sdwa5-dsp:apply files/presets/2026-12-18-hall-tuned.bin  # write a dump to the 8x8 through the bridge, with backup, undo and readback
 bin/console sdwa5-dsp:dcx state --save=var/dcx/now.json           # DCX2496 over RS-232: search, ping, state, set out2.gain=-3, restore <file>
 bin/console sdwa5-dsp:rig-geometry                                  # home rig geometry, derived values with uncertainty, checks
 bin/console sdwa5-dsp:rig-geometry --page=docs/home-rig.html        # the same values as the table of the Home rig tab

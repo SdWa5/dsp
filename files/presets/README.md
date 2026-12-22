@@ -12,10 +12,12 @@ The date is the day of the readback. The table of states below says which files 
 
 ## Load a preset
 
-- 8x8: File > Open preset file in the editor shows the settings, Apply to device sends them. A dump holds no groups, so
+- 8x8: the editor's Event page, card Show base, compares a file of this directory, writes it and reads it back. On the
+  console it is `bin/console sdwa5-dsp:apply <file>`. File > Open preset file shows and sends a file of the browser's
+  computer. A dump holds no groups, so
   those stay as they are, and so do phantom power and the test tone. Applying it stops the gain riders, mutes
   every output first and gives each its own mute back at the end. If it fails halfway, the outputs stay muted.
-- DCX2496: on the editor's DCX2496 page choose the file in the card Write, then Preview and Write; a file saved from
+- DCX2496: the card Show base does the same, as does the card Write of the DCX2496 page; a file saved from
   another port needs its checkbox. On the console it is `bin/console sdwa5-dsp:dcx restore <file>`, with `--any-target`
   from another port. Every playing output is muted while it writes, ca. 5 s, so never during a show. If it fails, the
   outputs stay muted.

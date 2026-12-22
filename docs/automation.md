@@ -1029,8 +1029,22 @@ the browser, because the board's clock may be wrong at a venue.
 | `POST /api/event/log` | `{"time": "18:05", "step", "note"}` |
 | `POST /api/event/spots` | `{"time", "temperature_c": 20, "inputs": {"1": {"mic", "spot", "distance_cm", "height_cm"}}}`, also logged |
 
-Every route answers `current`, `sessions` (newest first), `rows` (the last 30 of the log) and `spots`. Without an open
+Every route above answers `current`, `sessions` (newest first), `rows` (the last 30 of the log) and `spots`. Without an open
 event the last two routes answer 409.
+
+The card Show base writes the preset files of the server. For the 8x8 it uses `App\Preset\MatrixPreset`, as
+`sdwa5-dsp:apply <file>` does: save the device to `var/presets/before-<date>-<time>.bin`, stop the gain riders, write the
+dump, read back and name every setting that still differs. Name, test tone and the bytes the unit keeps for itself do not
+count. The DCX2496 goes through `/api/dcx`.
+
+| Route | Body | Answer |
+|---|---|---|
+| `GET /api/presets` | | `matrix` and `dcx` in `files/presets/`, `backups` of the 8x8 |
+| `POST /api/presets/preview` | `{"preset": name}` or `{"backup": name}` | `differences`, such as `outputs.4.gain` |
+| `POST /api/presets/apply` | the same, optional `"time"` to log it | `backup`, and the `differences` that remain |
+
+Preview and apply hold the measurement lock, so they answer 409 while a take runs. Apply also refuses while a cut-off
+measurement waits to be put back.
 
 ### Bench test
 

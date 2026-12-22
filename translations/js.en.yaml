@@ -401,3 +401,8 @@
 "Open: %name%": "Open: %name%"
 "Logged.": "Logged."
 "The event log failed: %error%": "The event log failed: %error%"
+"The device already holds that state.": "The device already holds that state."
+"%count% settings differ.": "%count% settings differ."
+"Write %file%? All outputs of the device are muted while it writes.": "Write %file%? All outputs of the device are muted while it writes."
+"The device did not take everything, outputs may stay muted. Still different:": "The device did not take everything, outputs may stay muted. Still different:"
+"Written and read back. The state before is the backup %backup%.": "Written and read back. The state before is the backup %backup%."

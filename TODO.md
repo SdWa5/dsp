@@ -238,11 +238,10 @@ From 2026-12-14 to the event the bench and PA items run at the hall, and the Bos
   scripts use, so the venue analysis ran through scratch scripts and `tools/event/band_levels.py`. To do: the
   calibration files and set names as options with the hall values as defaults, and a self-check.
 - (proposal) **8x8 presets from the console (Krampustek, 2026-12-19).** The 8x8 arrived on user slot U02 "MARK show
-  base", because it boots the slot it last used, and no console command applies a dump or stores a slot: the
-  restore of `2026-12-18-hall-tuned.bin` and the store into U03 "Krampustek" ran through scratch scripts over the
-  bridge socket with the editor's own calls (`Device::fromDump()->allFrames()`, `Commands::presetName`,
-  `Commands::storePreset`). To do: `sdwa5-dsp:apply <dump>` on the editor's upload path, a command that stores the
-  live state into a named user slot, and a line of the pre-event check that names the loaded slot, each with tests.
+  base", because it boots the slot it last used, and no console command stores a slot: the store into U03
+  "Krampustek" ran through a scratch script over the bridge socket with the editor's own calls (`Commands::presetName`,
+  `Commands::storePreset`). To do: a command that stores the live state into a named user slot, and a line of the
+  pre-event check that names the loaded slot, each with tests.
 - (proposal) **`tools/hall/group_response.py` prints NaN for a range without its reference (review, 2026-12-22).**
   It computes bands only within the printed range (`group_response.py:28`), so `group_response.py <dir>
   stack-before 50 100` averages an empty 1–4 kHz reference and prints `nan` in every cell. To do: compute the

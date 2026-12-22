@@ -17,6 +17,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   required
 - `TODO.md`, `docs/`: internal items are kept outside this repository, descriptions shortened
 
+## [1.86.0] - 2026-12-22
+
+### Added
+
+- Event page, card "Show base": compare a preset file or backup with the 8x8 and the DCX2496, write it and read it back
+- `sdwa5-dsp:apply <file>`: write a dump to the 8x8, with a backup and an undo command
+- `/api/presets`, `/preview` and `/apply`
+- `App\Preset\MatrixPreset`
+
+### Changed
+
+- Event runbook: the show base is restored on the Event page, the former ways are fallbacks
+
 ## [1.85.0] - 2026-12-22
 
 ### Added

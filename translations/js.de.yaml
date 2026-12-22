@@ -401,3 +401,8 @@
 "Open: %name%": "Geöffnet: %name%"
 "Logged.": "Protokolliert."
 "The event log failed: %error%": "Das Event-Protokoll schlug fehl: %error%"
+"The device already holds that state.": "Das Gerät hat diesen Stand schon."
+"%count% settings differ.": "%count% Einstellungen weichen ab."
+"Write %file%? All outputs of the device are muted while it writes.": "%file% schreiben? Alle Ausgänge des Geräts sind dabei stumm."
+"The device did not take everything, outputs may stay muted. Still different:": "Das Gerät hat nicht alles übernommen, Ausgänge können stumm bleiben. Noch verschieden:"
+"Written and read back. The state before is the backup %backup%.": "Geschrieben und zurückgelesen. Der Stand davor ist die Sicherung %backup%."

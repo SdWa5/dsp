@@ -56,13 +56,16 @@ and the editor then shows the old state for up to 60 s.
 
 ## Restore the show base
 
-1. 8x8: in the editor File > Open preset file `2026-12-18-hall-tuned.bin`, then Apply to device.
-2. DCX2496: in the editor on the page DCX2496, card Write, choose the file `2026-12-18-hall-tuned`, then Preview and
-   Write. If it names another port, tick "File from another port or device id" and preview again.
+On the editor's **Event** page, card Show base:
+
+1. 8x8: choose `2026-12-18-hall-tuned`, then Compare and Apply.
+2. DCX2496: choose `2026-12-18-hall-tuned`, then Compare and Apply. If it names another port, tick "File from another
+   port or device id" and compare again.
+3. Compare once more on both: "The device already holds that state."
 
 Both mute their outputs while they write and stay muted if a write fails; the details are in
-[files/presets/README.md](../files/presets/README.md#load-a-preset). Every DCX2496 write saves the state before it as a
-backup, which the same card lists and writes back.
+[files/presets/README.md](../files/presets/README.md#load-a-preset). Every write saves the state before it as a backup,
+which the same card lists and writes back.
 
 **During the show nothing is written to the DCX2496**, because every playing output mutes for ca. 5 s. To bring the tops
 down, lower them on the 8x8.
@@ -222,7 +225,10 @@ marked in the log, never deleted or overwritten.
 
 - Log without the editor: append `| HH:MM | step | note |` at the end of the event's `context.md`; the log stays its last
   section.
-- DCX2496 restore without the editor, on the board:
+- 8x8 restore without the Event page: in the editor File > Open preset file `2026-12-18-hall-tuned.bin`, then Apply to
+  device. Without the editor, on the board: `$console apply files/presets/2026-12-18-hall-tuned.bin`. It asks before it
+  writes, reads back and prints its undo.
+- DCX2496 restore without the Event page: the page DCX2496, card Write. Without the editor, on the board:
   `$console dcx restore files/presets/2026-12-18-hall-tuned.dcx.json`. It asks before it writes and prints its undo.
 - A blocker found on the day before gets a fix tagged `event-<date>.1` only if it is small and retested on the rig the
   same day; otherwise its workaround, or 1.50.0.

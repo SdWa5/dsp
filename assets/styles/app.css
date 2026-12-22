@@ -578,6 +578,9 @@ input.fader__value:hover:not(:disabled) { border-color: var(--rider); }
 /* --- DCX2496: each table scrolls sideways inside its card, the page never does --- */
 .dcx__scroll { min-width: 0; max-width: 100%; overflow-x: auto; scrollbar-width: thin; }
 .event__scroll { overflow-x: auto; }
+.event__device + .event__device { border-top: 1px solid var(--panel-edge); padding-top: 10px; }
+.event__list { margin: 0; padding-left: 22px; max-height: 240px; overflow-y: auto; }
+.event__list:empty { display: none; }
 .event__entry > label > input { flex: 1; min-width: 0; }
 .dcx .table { width: auto; }
 .dcx .table :is(th, td) { white-space: nowrap; vertical-align: top; }
