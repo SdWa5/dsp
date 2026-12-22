@@ -147,6 +147,60 @@ final readonly class MeasureSet
     }
 
     /**
+     * The names of the sets of a directory without the bad ones and those that ended early, for a choice.
+     *
+     * @return list<string>
+     */
+    public static function names(string $directory): array
+    {
+        $names = [];
+        foreach (is_dir($directory) ? scandir($directory) ?: [] : [] as $file) {
+            if (preg_match('/^(.+)-r\d+\.json$/D', $file, $match)) {
+                $names[$match[1]] = true;
+            }
+        }
+        $names = array_filter(array_map(strval(...), array_keys($names)), static fn (string $name): bool => !self::unusable(self::decode($directory.'/'.$name.self::SUFFIX)));
+        natsort($names);
+
+        return array_values($names);
+    }
+
+    /**
+     * The takes of a set to calculate with. A bad set and one that ended early are refused.
+     *
+     * @return non-empty-array<string, array<mixed>> by name, in take order
+     */
+    public static function takes(string $directory, string $name): array
+    {
+        $files = '' === $name || basename($name) !== $name ? [] : array_filter(scandir($directory) ?: [], static fn (string $file): bool => 1 === preg_match('/^'.preg_quote($name, '/').'-r\d+\.json$/D', $file));
+        if ([] === $files) {
+            throw new \InvalidArgumentException(\sprintf('There is no set "%s".', $name));
+        }
+        if (self::unusable(self::decode($directory.'/'.$name.self::SUFFIX))) {
+            throw new \InvalidArgumentException(\sprintf('The set "%s" is flagged bad or ended early.', $name));
+        }
+        natsort($files);
+        $takes = [];
+        foreach ($files as $file) {
+            $take = self::decode($directory.'/'.$file);
+            if (!\is_array($take['channels'] ?? null)) {
+                throw new \RuntimeException(\sprintf('Cannot read %s.', $file));
+            }
+            $takes[basename($file, '.json')] = $take;
+        }
+
+        return $takes;
+    }
+
+    /**
+     * @param array<string, mixed>|null $set null for takes without a .set.json
+     */
+    private static function unusable(?array $set): bool
+    {
+        return isset($set['error']) || 'bad' === ($set['flag'] ?? null);
+    }
+
+    /**
      * Marks a set as bad, or with null takes the mark back. A note joins the one the set has.
      *
      * @return array<string, mixed> the set

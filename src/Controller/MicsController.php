@@ -135,21 +135,14 @@ final readonly class MicsController
      */
     private static function takes(string $directory, string $name): array
     {
-        $sets = array_column(MeasureSet::all($directory), null, 'set');
-        $set = $sets[$name] ?? throw new \InvalidArgumentException(\sprintf('There is no set "%s".', $name));
-        if (isset($set['error']) || 'bad' === $set['flag'] || !\is_array($set['takes']) || \count($set['takes']) < MeasureSet::REPEATS) {
-            throw new \InvalidArgumentException(\sprintf('The set "%s" is flagged bad or has fewer than %d takes.', $name, MeasureSet::REPEATS));
+        $takes = MeasureSet::takes($directory, $name);
+        if (\count($takes) < MeasureSet::REPEATS) {
+            throw new \InvalidArgumentException(\sprintf('The set "%s" has fewer than %d takes.', $name, MeasureSet::REPEATS));
         }
-        $takes = [];
-        foreach ($set['takes'] as $take) {
-            $data = json_decode((string) @file_get_contents($directory.'/'.$take.'.json'), true);
-            if (!\is_array($data) || !\is_array($data['channels'] ?? null)) {
-                throw new \RuntimeException(\sprintf('Cannot read %s.json.', $take));
-            }
+        foreach ($takes as $data) {
             if ([] !== array_filter(array_column($data['channels'], 'calibration'))) {
                 throw new \InvalidArgumentException(\sprintf('The set "%s" was taken with a calibration file. Match from one without.', $name));
             }
-            $takes[$take] = $data;
         }
 
         return $takes;

@@ -7,6 +7,7 @@ use App\Measurement\Playback;
 use App\Tests\Support\BridgeProcess;
 use App\Tests\Support\Crew;
 use App\Tests\Support\FakeDuplex;
+use App\Tests\Support\ScriptedBridge;
 use App\Tests\Support\TuningBase;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
@@ -260,6 +261,24 @@ final class TuningControllerTest extends WebTestCase
         $kept = $this->call('POST', '/api/tuning/keep', ['session' => $set['session']['id']]);
         self::assertSame(['kept' => 'session-'.$set['session']['id'].'.json', 'backup' => $set['session']['backup'], 'session' => null], $kept);
         self::assertNull($this->call('GET', '/api/tuning')['session']);
+    }
+
+    public function testNamesTheSettingsTheDeviceDidNotTake(): void
+    {
+        $this->start();
+        \assert(null !== self::$bridge);
+        $state = (new BridgeClient(self::$bridge->socket))->request('state');
+        self::assertIsArray($state);
+        // It accepts every write and keeps its state
+        $deaf = new ScriptedBridge(state: $state);
+        $_SERVER['SDWA5_DSP_BRIDGE_SOCKET'] = $_ENV['SDWA5_DSP_BRIDGE_SOCKET'] = $deaf->socket;
+        try {
+            $error = $this->call('POST', '/api/tuning/set', ['values' => ['outputs.0.gain' => 270]], 502)['error'];
+        } finally {
+            $deaf->stop();
+        }
+
+        self::assertSame('Not on the device: outputs.0.gain.', $error);
     }
 
     public function testRefusesAPositiveTrim(): void

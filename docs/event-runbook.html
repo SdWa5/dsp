@@ -45,7 +45,8 @@ runs the event tag <code>event-&lt;date&gt;</code> at version <code>&lt;version&
 <p>Both RS-232 adapters, VIM3 and its USB-C supply, UMC1820 with its own power strip (dead socket at MARK), M1–M3 (M3 is
 Sepp's Superlux ECM999) with stands, clips and XLR cables, a tape measure, the thermo-hygrometer, true-RMS meter,
 labelled NL4 cables, Deco, notebook charger. The preset pair and the calibration files need no stick: they are in this
-repository (<code>files/presets/</code>, <code>files/calibration/</code>) and on the board.</p>
+repository (<code>files/presets/</code>, <code>files/calibration/</code>) and on the board. The comparison with the hall needs its takes
+<code>stack-final</code> and <code>tec-1-final</code> on the board too.</p>
 <h2 id="setup-order"><span class="num">2</span> Setup order</h2>
 <p>The pop at MARK is not explained, so the inputs of the DJ mixer stay muted until it is connected, and the
 amplifiers are switched on last and off first.</p>
@@ -264,11 +265,14 @@ verdict on bands no mic heard.</li>
 <li>If the three-mic run fails, the wizard runs on M1 alone (<code>--mic-channel=1</code>, no <code>--cal</code>), and M2 and M3 are still
 recorded after each applied step with a <a href="#take-sets">take set</a> of all outputs, which also runs while a tuning session
 is open. This way was not tried on the bench yet (TODO).</li>
-<li>A comparison of the venue with the hall takes one top as the 1–4 kHz reference, not the pair, because two tops that
-stand far apart add up less than in the hall. That top is measured at the same drive as the set it is compared
-with: <code>python3 -I tools/event/band_levels.py &lt;take dir&gt; &lt;set&gt; --ref-set=&lt;one top&gt;</code>, with
-<code>--compare=&lt;hall take dir&gt;:&lt;set&gt;</code> and <code>--compare-ref-set=&lt;one top&gt;</code> for the hall
-(<a href="../tools/event/README.md">tools/event/README.md</a>).</li>
+<li>The Event page's card Venue against reference compares the venue with the hall: set <code>stack-after</code> with 1 to 4 kHz from
+<code>top-l</code>, against <code>stack-final</code> with <code>tec-1-final</code> of <code>2026-12-16-egitlweg-6-hall</code>, inputs <code>1:1, 2:3, 3:2</code>. The 1 to
+4 kHz come from one top, not the pair, because two tops that stand far apart add up less than in the hall. That top is
+measured at the same drive as the set it belongs to, and the card warns when it was not.</li>
+<li>A room EQ band of <code>system</code> is applied only as a cut, at 40 Hz or higher, and only where the card shows a difference of
+the same sign and at least 2 dB at all three mics. The other bands are set to 0 dB before &quot;Apply&quot;.</li>
+<li>&quot;Use the reference as target&quot; writes the hall balance as a target curve, which the Tuning page offers from the next
+session on.</li>
 <li>&quot;End session, keep the changes&quot; ends the wizard. &quot;End session&quot; refuses while something is changed, and &quot;Revert all
 changes&quot; would undo the tuning.</li>
 <li>After the wizard, the state is stored as a new preset pair <code>&lt;date&gt;-&lt;event&gt;</code> per
@@ -327,6 +331,10 @@ $console mic-match files/measurements/&lt;event&gt;/&lt;event&gt;-match-r1.json 
 <li>
 <p>Sub level without the Tuning page: <code>$console tune set outputs.2.gain=&lt;raw&gt; outputs.3.gain=&lt;raw&gt;</code>, where raw 280 is
 0 dB and 10 raw steps are 1 dB. <code>$console tune keep</code> ends the session.</p>
+</li>
+<li>
+<p>Venue against the hall without the Event page:
+<code>python3 -I tools/event/band_levels.py &lt;take dir&gt; &lt;set&gt; --ref-set=&lt;one top&gt; --compare=&lt;hall take dir&gt;:stack-final --compare-ref-set=tec-1-final --pair=1:1,2:3,3:2</code> (<a href="../tools/event/README.md">tools/event/README.md</a>).</p>
 </li>
 <li>
 <p>Log without the editor: append <code>| HH:MM | step | note |</code> at the end of the event's <code>context.md</code>; the log stays its last

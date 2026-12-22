@@ -1,0 +1,26 @@
+{# The band levels of the venue beside those of the hall or of an earlier set, and the reference as a tuning target. #}
+<section class="card" data-controller="collapse venue" data-collapse-key-value="event.venue" data-action="event:changed@window->venue#changed">
+    <h2 class="card__title"><button type="button" title="{{ 'editor.tip.panel.event_venue'|trans }}" class="fold" data-collapse-target="toggle" data-action="collapse#toggle" aria-expanded="true">{{ 'editor.event.venue.title'|trans }}</button></h2>
+    <div class="card__body">
+        <form data-venue-target="form" data-action="venue#compare">
+            <p class="dialog__note">{{ 'editor.event.venue.note'|trans }}</p>
+            <div class="form-grid">
+                <label>{{ 'editor.event.venue.set'|trans }} <select name="set" required></select></label>
+                <label>{{ 'editor.event.venue.ref_set'|trans }} <select name="ref_set"></select></label>
+                <label>{{ 'editor.event.venue.session'|trans }} <select name="session" data-action="venue#sessionChanged"></select></label>
+                <label>{{ 'editor.event.venue.compare'|trans }} <select name="compare" required></select></label>
+                <label>{{ 'editor.event.venue.compare_ref_set'|trans }} <select name="compare_ref_set"></select></label>
+                <label>{{ 'editor.event.venue.pairs'|trans }} <input type="text" name="pairs" value="1:1, 2:3, 3:2" pattern="\s*\d+\s*:\s*\d+\s*(,\s*\d+\s*:\s*\d+\s*)*" title="{{ 'editor.event.venue.pairs_tip'|trans }}" data-action="change->venue#shape" required autocomplete="off"></label>
+            </div>
+            <p class="dialog__note">{{ 'editor.event.venue.cal_note'|trans }}</p>
+            <div class="form-grid form-grid--files" data-venue-target="cal"></div>
+            <div class="dialog__buttons"><button type="submit" class="big" data-venue-target="button" disabled>{{ 'editor.event.venue.start'|trans }}</button></div>
+            <p class="dialog__note event__result" data-venue-target="result" role="status"></p>
+            <div class="event__scroll"><table class="table"><thead data-venue-target="head"></thead><tbody data-venue-target="rows"></tbody></table></div>
+            <div class="dialog__buttons dialog__buttons--start">
+                <label>{{ 'editor.event.venue.name'|trans }} <input type="text" name="name" value="hall" pattern="[a-z0-9][a-z0-9\-]*" maxlength="60" autocomplete="off" spellcheck="false"></label>
+                <button type="button" class="toggle" data-venue-target="button" data-action="venue#target" disabled>{{ 'editor.event.venue.target'|trans }}</button>
+            </div>
+        </form>
+    </div>
+</section>

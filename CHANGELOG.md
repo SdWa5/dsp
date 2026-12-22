@@ -17,6 +17,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   required
 - `TODO.md`, `docs/`: internal items are kept outside this repository, descriptions shortened
 
+## [1.93.0] - 2026-12-22
+
+### Added
+
+- Event page: card "Venue against reference" with the band levels of a set beside those of the hall or of an earlier
+  set, spot by spot, and the reference as a target curve for the Tuning page
+- `GET /api/event/venue`, `POST /api/event/venue` and `POST /api/event/venue/target`
+- `App\Event\BandLevels` and `App\Event\VenueComparison`, the rules of `tools/event/band_levels.py` in PHP
+
+### Changed
+
+- `docs/event-runbook.md`: comparison and target through the card, `band_levels.py` moved to "Fallbacks"
+
 ## [1.92.0] - 2026-12-22
 
 ### Added

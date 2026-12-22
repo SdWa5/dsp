@@ -1108,6 +1108,21 @@ The card Mics checks the inputs and matches the mics:
   ones to use. Otherwise it writes nothing.
 - Both log what they found.
 
+The card Venue against reference compares the band levels of two take sets, as `tools/event/band_levels.py` does:
+
+| Route | Body | Answer |
+|---|---|---|
+| `GET /api/event/venue?session=<event>` | | `sets` without the bad ones, of the open event by default, and `calibrations` |
+| `POST /api/event/venue` | `{"set", "ref_set", "session", "compare", "compare_ref_set", "pairs": {"1": 1, "2": 3, "3": 2}, "cal": {"2": file name}}` | `bands` with `hz`, `label`, `spots` by input (`venue`, `reference`, `difference`) and `mean`, `sub` by input, `rms`, `pairs`, `warnings` |
+| `POST /api/event/venue/target` | `{"session", "compare", "compare_ref_set", "cal", "name", "time"}` | `target`: the file name |
+
+- `App\Event\BandLevels` takes the power mean over the takes of a set and subtracts a calibration only where a take had
+  none. Every mic is relative to its mean from 1 to 4 kHz, taken from `ref_set` when given.
+- `App\Event\VenueComparison` pairs the spots. `sub` is the mean of 50 to 100 Hz over that of 1 to 4 kHz, `rms` covers the
+  differences from 40 Hz to 16 kHz. A set and its `ref_set` played at different gains give a warning.
+- The target is the mean of the reference over its mics, smoothed over three bands, as `target-<name>.txt` in the open
+  event. A file that exists is not replaced.
+
 The card Take sets takes sets into the event's directory, see [Take sets](#take-sets). A set of three takes of 20 s takes ca.
 2 minutes 5 seconds on the board plus the countdown, and the countdown overlay's Cancel ends it.
 
