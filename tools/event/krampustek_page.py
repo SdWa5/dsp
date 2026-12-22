@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Krampustek session tab: docs/krampustek-session.html with the band-level charts of the takes of 2026-12-19, the
+"""Krampustek session tab: docs/krampustek-sessions.html with the band-level charts of the takes of 2026-12-19, the
 applied filters of every speaker group, the measured phase between the groups and the settings the session ended with.
 
 Usage, from the sdwa5-dsp checkout that holds the git-ignored takes of both folders below:
-  python3 -I tools/event/krampustek_page.py [<output html, default docs/krampustek-session.html>]
+  python3 -I tools/event/krampustek_page.py [<output html, default docs/krampustek-sessions.html>]
 
 Band levels come from tools/event/band_levels.py: power mean over the repeats of a set, the hall mic-match cal for
 IN2 and IN3 where a take has none, each mic relative to its own 1-4 kHz mean unless a chart says absolute. The applied
@@ -36,7 +36,7 @@ CAL = {'2': 'files/calibration/match-r1-in2.txt', '3': 'files/calibration/match-
 HF_BAND = signal.butter(4, [3000, 12000], btype='bandpass', fs=48000, output='sos')
 #: Stack geometry in cm (x right as seen from the mics, y ahead of the front line, z up) for the path lag of the
 #: tops behind the subs: the tops' low way at the joined LF mouth centre, 36 above the base, at the front face;
-#: the subs at their mouth centres. Venue as built (docs/event-mics.html), its mics where the two tops' own
+#: the subs at their mouth centres. Venue as built (docs/krampustek-rig.html), its mics where the two tops' own
 #: arrivals put them with the hall latency at 340 m/s (venue log, 2026-12-22); the hall stack of
 #: docs/hall-rig.html with the spots fitted in arrivals-2026-12-19.md.
 GEOMETRY = {
@@ -720,7 +720,7 @@ def degrees_text(value):
 
 
 def main():
-    out = sys.argv[1] if len(sys.argv) > 1 else 'docs/krampustek-session.html'
+    out = sys.argv[1] if len(sys.argv) > 1 else 'docs/krampustek-sessions.html'
 
     hall_stack = levels(HALL, 'stack-final')
     stack_before = by_spot(levels(VENUE, 'stack-before'), hall_stack, hall=True)
@@ -909,7 +909,7 @@ def main():
 
     sections = []
     sections.append(f'''<section class="band top">
-<h1>Event sessions</h1>
+<h1>Krampustek sessions</h1>
 <p>Krampustek on 19 December 2026 at Gasthof Gut Staudham: the rig of the hall preset <code>2026-12-18-hall-tuned</code> with 12 Flexy and 2 SKRAM instead of
 2 and 2. The subs stay at full, the tops follow them: +6 dB by measurement, then −3 dB and a 160 Hz cut on the subs by
 ear with music. The centre top Tecnare 3 stays muted, since its horn way plays nothing.</p>
@@ -1211,7 +1211,7 @@ takes.</p>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Event sessions</title>
+<title>Krampustek sessions</title>
 <!-- Generated from the takes in {VENUE} and {HALL} by tools/event/krampustek_page.py; band levels via tools/event/band_levels.py. -->
 <link rel="stylesheet" href="docs.css">
 <style>
@@ -1222,7 +1222,7 @@ figure{{margin:16px 0 28px}}details{{margin-top:8px}}td,th{{vertical-align:top}}
 </style>
 </head>
 <body>
-<nav class="tabs"><a href="overview.html">Overview</a><a href="home-rig.html">Home rig</a><a href="hall-rig.html">Hall rig</a><a href="event-mics.html">Event rig</a><a href="routing.html">Routing</a><a href="wiring.html">Wiring</a><a href="home-sessions.html">Home sessions</a><a href="hall-sessions.html">Hall sessions</a><a href="krampustek-session.html" aria-current="page">Event sessions</a><a href="stack.html">Stack</a><a href="measurements.html">Measurements</a></nav>
+<nav class="tabs"><a href="overview.html">Overview</a><a href="home-rig.html">Home rig</a><a href="hall-rig.html">Hall rig</a><a href="krampustek-rig.html">Krampustek rig</a><a href="routing.html">Routing</a><a href="wiring.html">Wiring</a><a href="home-sessions.html">Home sessions</a><a href="hall-sessions.html">Hall sessions</a><a href="krampustek-sessions.html" aria-current="page">Krampustek sessions</a><a href="stack.html">Stack</a><a href="measurements.html">Measurements</a></nav>
 {chr(10).join(sections)}
 </body>
 </html>

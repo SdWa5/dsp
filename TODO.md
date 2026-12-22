@@ -207,7 +207,7 @@ bench and PA items run there, and the Bose home rig (`sdwa5-dsp:tune --rig=lapto
   single delay (re-analysis, venue log 2026-12-22). The tops delay therefore belongs to the stack layout, not to
   the preset pair. To do at the next event with this stack:
   one stack take before and one after setting the tops delay from 384 to 336 samples (−1 ms, 8x8 OUT5 and OUT6);
-  keep it if 200 to 315 Hz rises at all three spots (`docs/krampustek-session.html`, Suggested, not applied).
+  keep it if 200 to 315 Hz rises at all three spots (`docs/krampustek-sessions.html`, Suggested, not applied).
   ca. 15 Minuten, estimate `f88956d5`.
 
 - (proposal) **Tecnare 1 and 2: treble at 6.3 to 8 kHz (Krampustek, 2026-12-19).** The right top alone (`top-l`,
@@ -236,7 +236,7 @@ bench and PA items run there, and the Bose home rig (`sdwa5-dsp:tune --rig=lapto
   spaced pair of tops is a poor 1–4 kHz reference: at the Krampustek the pair added 1.5 dB over one top at P1 and
   P3 against 5.3 and 4.7 dB in the hall, since its tops stood 3.1 m apart and reached those mics 0.2 to 0.4 ms
   apart, which shifted every venue-versus-hall group level by ca. 2.5 dB in the mean of the spots
-  (`docs/krampustek-session.html`, Sub groups). `--ref-set` takes a set's 1–4 kHz as it is, so one top measured at
+  (`docs/krampustek-sessions.html`, Sub groups). `--ref-set` takes a set's 1–4 kHz as it is, so one top measured at
   another drive (`top-l` at −8 against `tops-before` at −20) needs the gain difference by hand. Proposal: correct
   `--ref-set` and `--compare-ref-set` by the drive difference the take JSONs record (`gains`), with a test, and
   name one top as the reference in the event runbook's venue-versus-hall step. ca. 20 Minuten, estimate
@@ -244,7 +244,7 @@ bench and PA items run there, and the Bose home rig (`sdwa5-dsp:tune --rig=lapto
 
 - (proposal) **Listening test for the room EQ gate (owner, 2026-12-21).** At the Krampustek the session plan let a
   room EQ band through only as a cut and only where it lay at least 2 dB from the hall balance in the same direction
-  at all three spots; above 200 Hz no band of the stack passed after the ear trim (`docs/krampustek-session.html`,
+  at all three spots; above 200 Hz no band of the stack passed after the ear trim (`docs/krampustek-sessions.html`,
   Suggested, not applied). Neither rule was checked by ear. To do at the next session: blind A/B with music at the
   spots between no EQ, a cut that passes at two of three spots (such as 3.15 kHz, +3.2/+2.1/+1.2 dB at the
   Krampustek) and one boost; keep, loosen or drop the gate by the result. ca. 25 Minuten, estimate `58913c16`.
@@ -281,7 +281,7 @@ bench and PA items run there, and the Bose home rig (`sdwa5-dsp:tune --rig=lapto
   existing snapshot name and the effective trim in the header, each in `tools/hall/test-take-ways.sh`.
   ca. 1 Stunde 5 Minuten, estimate `dbed74b5`.
 - (proposal) **A session page for any event (review, 2026-12-22).** `tools/event/krampustek_page.py` (1067 lines)
-  writes `docs/krampustek-session.html` with the set names, spots, geometry and prose of 2026-12-19 in its code.
+  writes `docs/krampustek-sessions.html` with the set names, spots, geometry and prose of 2026-12-19 in its code.
   To do: a generator that reads them from a JSON in the take folder, the prose split from the computations, and a
   self-check on a small fixture. ca. 2 Stunden 15 Minuten, estimate `0bdd999c`.
 
@@ -388,6 +388,12 @@ The speaker side, meaning the cabinet models and their inputs, is SPEC-22 in sdw
   to 2.4.0, PHPUnit 13.3.4 to 13.5.2, PHP CS Fixer and `ergebnis/agent-detector` 1.2.0 to 3.0.0, a major
   version (`composer update --dry-run` of 2026-12-09). Add a `.github/dependabot.yml` that groups Composer
   updates into one weekly pull request (ca. 25 Minuten).
+- (proposal) `composer audit --locked` of 2026-12-22 names 14 locked packages with security advisories, 12 of them in
+  production: Symfony 7.4.22 to 7.4.26 (`http-foundation`, `http-kernel`, `cache`, `security-bundle` and
+  `security-http` up to high), Twig 3.31.1 (up to high) and CommonMark 2.10.11 (medium). `composer update
+  'symfony/*' twig/twig league/commonmark --with-dependencies` gets the fixed versions within the current constraints
+  (dry run: Symfony 7.4.27, CommonMark 2.11.1). To do: update, run `tools/render-docs.sh` and check the pages, deploy
+  the board (ca. 45 Minuten).
 - (proposal) `composer validate` reports the lock file as out of date, on main as well: Composer's content-hash
   covers the `version` field, and the bumps since 1.77.0 changed it without refreshing the lock. CI installs from
   the lock and passes, so nothing else notices. Run `composer update --lock` with every bump, or check it in the
@@ -792,7 +798,7 @@ also postponed. Any additional form proven to need a connection belongs here.
   readings (⑤ P2 ca. 487 at ca. 36° left, drawn 500 at 30°; ⑥ P3 ca. 995) and M1's spot after 19:37 (ca. 20 cm
   farther than P1). Shares its fit with the spatial self-calibration item.
   ca. 15 Minuten, estimate `bc8fa3ad`. Then a venue layout for the Krampustek takes, from the spots of
-  `docs/event-mics.html` and its readings ① to ⑥, so the tool checks the taped distances there too
+  `docs/krampustek-rig.html` and its readings ① to ⑥, so the tool checks the taped distances there too
   (ca. 15 Minuten, estimate `fb101dc8`).
   Hand check on 2026-12-22 with the stack as built (venue log, 22.12. 07:11): the left top's own response,
   H(`tops-after`) − H(`top-l`) at the same drive, has the right top's polarity and level at P1 and P3 and led it by

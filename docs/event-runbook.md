@@ -10,7 +10,7 @@ The show base is the preset pair `2026-12-18-hall-tuned.bin` and `2026-12-18-hal
 runs the event tag `event-2026-12-19` at version `1.73.1`.
 
 The event ran on 2026-12-19 without the wizard, measured and tuned from the notebook: the
-[Event sessions](krampustek-session.html) tab holds its takes, results and decisions, and the preset pair
+[Krampustek sessions](krampustek-sessions.html) tab holds its takes, results and decisions, and the preset pair
 `2026-12-19-krampustek` the state it ended with.
 
 | Board address | Network |
@@ -110,7 +110,7 @@ is held beyond the file's range. Then the files are made read only and are never
 sudo -u sdwa5-dsp chmod 444 files/calibration/<take>-in2.txt files/calibration/<take>-in3.txt
 ```
 
-Then M1 goes to P1, M2 to P2 and M3 to P3 of [Event rig](event-mics.html), with the distances taped and logged, the 8x8 and the DCX2496 get the preset pair
+Then M1 goes to P1, M2 to P2 and M3 to P3 of [Krampustek rig](krampustek-rig.html), with the distances taped and logged, the 8x8 and the DCX2496 get the preset pair
 `2026-12-18-hall-tuned` ([files/presets/README.md](../files/presets/README.md)), and the wizard starts:
 
 ```bash

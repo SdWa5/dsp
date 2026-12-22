@@ -9,17 +9,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- Event sessions: the phase of the applied filters with the delays kept, over the full range and zoomed to 20 to
+- Krampustek sessions: the phase of the applied filters with the delays kept, over the full range and zoomed to 20 to
   500 Hz.
-- Event sessions: charts draw a speaker group faint where its filters roll it off, more than 6 dB below its
+- Krampustek sessions: charts draw a speaker group faint where its filters roll it off, more than 6 dB below its
   maximum, and the phase between two groups only where both lie within 24 dB of their maxima; Applied filters
   names the range of each group.
-- Event sessions: measured phase across both crossovers, the tops against the subs and the tops' high way
+- Krampustek sessions: measured phase across both crossovers, the tops against the subs and the tops' high way
   against their low way from the hall's way takes.
 
 ### Changed
 
-- Tabs "Event rig" (was "Event mics") and "Event sessions", like the home and hall tabs.
+- Tabs "Krampustek rig" (was "Event mics") and "Krampustek sessions" (was "Event session"), so each names its event;
+  `docs/event-mics.html` is now `docs/krampustek-rig.html`, `docs/krampustek-session.html` is now
+  `docs/krampustek-sessions.html`.
 - `docs/wiring.html`: the routing drawing shows the centre path, DCX Out5 and Out6 from the input sum through
   the GISEN M60D to Tecnare 3, muted.
 

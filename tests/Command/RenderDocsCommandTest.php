@@ -98,7 +98,7 @@ final class RenderDocsCommandTest extends KernelTestCase
         $twig = self::getContainer()->get('twig');
         self::assertInstanceOf(\Twig\Environment::class, $twig);
 
-        foreach (['home-rig.html', 'hall-rig.html', 'wiring.html'] as $page) {
+        foreach (['home-rig.html', 'hall-rig.html', 'krampustek-rig.html', 'krampustek-sessions.html', 'wiring.html'] as $page) {
             $tabs = $twig->render('report/_tabs.html.twig', ['current' => $page]);
             self::assertStringContainsString($tabs, (string) file_get_contents(self::docs($page)), $page);
         }
