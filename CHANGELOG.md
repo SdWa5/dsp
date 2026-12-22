@@ -17,6 +17,25 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   required
 - `TODO.md`, `docs/`: internal items are kept outside this repository, descriptions shortened
 
+## [1.88.0] - 2026-12-22
+
+### Added
+
+- `App\Measurement\Measurer` and `App\Measurement\MeasurePlan`, the take of `sdwa5-dsp:measure` without its console
+- JSON of a take: `state`, the settings of the 8x8 before it
+- `tools/deploy-vim3.sh` installs PHP-FPM's pool file and JIT ini when they differ, and refuses while a take of the
+  browser runs
+
+### Changed
+
+- `sdwa5-dsp:measure --reference` records its input also when `--channels` lacks it
+- PHP-FPM on the board: `memory_limit` 256M
+
+### Fixed
+
+- `sdwa5-dsp:measure` reads the 8x8 only once it holds the measurement lock
+- The analysis of a long take with several mics ran out of memory; it now holds two channels at most
+
 ## [1.87.0] - 2026-12-22
 
 ### Added

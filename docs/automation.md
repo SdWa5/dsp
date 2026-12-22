@@ -261,7 +261,7 @@ bin/console sdwa5-dsp:measure -c 1,2,5,6 --wav=var/measure/stage1-loopback.wav  
 The argument names the outputs to play, and every other output is muted for the recording. Without it every
 output plays as set. One run does this:
 
-1. Reads the device state from the bridge and plans the solo (see [Solo](#solo)). Every frame of the setup
+1. Takes the measurement lock, reads the device state from the bridge and plans the solo (see [Solo](#solo)). Every frame of the setup
    and of the restore is built before the first write.
 2. Saves the restore to a file, pauses the gain riders, mutes the other outputs, sets the compressor of a trimmed output at ratio 1:1.0 to
    1:1.1 from +20 dB, trims the played ones and unmutes a played output that is muted. 0.2 s later it starts the
@@ -273,7 +273,10 @@ output plays as set. One run does this:
    away, puts the gains, the compressors and the mutes back and starts the riders again. This also happens when the recording fails. Ctrl+C before or during the recording skips it
    and puts the device back.
 5. Prints the levels and the bands, with `--reference` also the transfer functions, and saves the recording
-   and its JSON file in `--dir`.
+   and its JSON file in `--dir`. `state` in that file holds the settings of the 8x8 before the take.
+
+`App\Measurement\Measurer` does the take and its analysis for the command and the editor. It holds two channels in memory
+at most, so that a long take with several mics fits PHP-FPM's memory limit.
 
 | Option | Default | Meaning |
 |---|---|---|
@@ -288,7 +291,7 @@ output plays as set. One run does this:
 | `--fade` | 0.5 | seconds over which the played outputs, not the reference, step from -60 dB to their gain after the tone starts and back before it stops, in steps of 0.05 s, each taken by the device before the next. Without it the abrupt onset overshot the steady tone by 1 to 3.4 dB on the SKRAM in the hall (`tools/hall/pop-capture.php`, 2026-12-17). `0` for none. The wizard's device rig fades the same way |
 | `--cal` | – | mic calibration file for the first recorded channel, or `<channel>:<file>`. It can be given once per channel and corrects the bands only |
 | `--relative` | – | shows the other channels relative to this input |
-| `--reference` | – | input that records the reference loopback. Every other recorded channel gets its transfer function against it, see [Transfer function](#transfer-function) |
+| `--reference` | – | input that records the reference loopback, recorded also when `--channels` lacks it. Every other recorded channel gets its transfer function against it, see [Transfer function](#transfer-function) |
 | `--wav` | – | analyses this recording instead of measuring, without the bridge. The JSON file is written only with `--save` |
 | `--save` | `measure-<time>` | base name of the recording and its JSON file in `--dir`. An existing file is never overwritten |
 | `--restore` | – | replays the restore file a crashed measurement left behind and stops, see [Restore](#restore) |

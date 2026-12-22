@@ -813,12 +813,6 @@ also postponed. Any additional form proven to need a connection belongs here.
 - (proposal) **Kept recordings need room (Codex review of 1.57.0).** Nothing deletes a recording any more, and 60 s of 32
   channels take ca. 369 MB. To do: refuse a take without free space for it and the restore file, name the size of
   `var/` in the editor, check the writes of the take JSON.
-- (proposal) **`measure` takes the reference by itself, reads the state under the lock and stores it (review of
-  2026-12-16, M1, S13, M3).** `--channels=1,2,3 --reference=6` is refused, because the reference has to be in
-  `--channels` as well. `measure` reads the state before it holds the measurement lock, so a take started
-  in the ms in which another one ends would "restore" its solo and its tone. The JSON of `measure` lacks the device
-  settings. To do: add the reference to the channels, read the state inside `Playback::exclusive()`, which a `run()`
-  inside shares, and put it into the JSON.
 - (proposal) **Calibration files with decimal commas (review of 2026-12-16, M11).** The line `31,5 0,8` is read as +5
   dB at 31 Hz without an error (`src/Measurement/Calibration.php:25`). Refuse or convert them.
 - (proposal) **Cross-mic polarity in a `--mic-map` check (Codex review of 1.60.0, #6).** A take with a mapped shot

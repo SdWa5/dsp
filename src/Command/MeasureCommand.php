@@ -11,15 +11,13 @@ use App\Measurement\Fade;
 use App\Measurement\Interrupt;
 use App\Measurement\Jit;
 use App\Measurement\Levels;
+use App\Measurement\MeasurePlan;
+use App\Measurement\Measurer;
 use App\Measurement\Playback;
 use App\Measurement\RecorderFactory;
-use App\Measurement\Response;
 use App\Measurement\Solo;
-use App\Measurement\Spectrum;
 use App\Measurement\TestTone;
 use App\Measurement\Transfer;
-use App\Measurement\TransferFunction;
-use App\Measurement\WavReader;
 use App\Protocol\Channel;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -47,14 +45,6 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 #[AsCommand('sdwa5-dsp:measure|trackdsp:measure', 'Play the test tone on outputs, record the interface and print levels and third-octave bands (needs a running bridge)')]
 final class MeasureCommand extends Command implements SignalableCommandInterface
 {
-    private const MIN_SECONDS = 2;
-
-    /**
-     * Seconds at the start of a recording that the analysis leaves out. The UMC1820 sometimes starts a capture
-     * with a click of a few milliseconds on a line input, up to -16 dBFS on an input that is silent afterwards.
-     */
-    private const SKIP = 0.1;
-
     /** A way coherent over fewer octaves gets a note that its delay and polarity come from a band-limited peak */
     private const BROADBAND_OCTAVES = 3;
 
@@ -65,7 +55,8 @@ final class MeasureCommand extends Command implements SignalableCommandInterface
         private readonly string $defaultSocket,
         #[Autowire('%sdwa5_dsp.measure_dir%')]
         private readonly string $defaultDirectory,
-        private readonly RecorderFactory $recorders = new RecorderFactory(),
+        private readonly RecorderFactory $recorders,
+        private readonly Measurer $measurer,
         private readonly ?CountdownFactory $countdowns = null,
     ) {
         parent::__construct();
@@ -104,16 +95,12 @@ final class MeasureCommand extends Command implements SignalableCommandInterface
             return $this->restore(self::optional($input, 'socket') ?? $this->defaultSocket, $io);
         }
         try {
-            $channels = self::channels($input);
-            $relative = null === ($value = self::optional($input, 'relative')) ? null : self::input($value, '--relative');
-            if (null !== $relative && !\in_array($relative, $channels, true)) {
-                throw new \InvalidArgumentException(\sprintf('--relative=%d is not among the recorded channels %s.', $relative, implode(',', $channels)));
+            $plan = $this->plan($input);
+            $relative = null === ($value = self::optional($input, 'relative')) ? null : MeasurePlan::input($value, '--relative');
+            if (null !== $relative && !\in_array($relative, $plan->channels, true)) {
+                throw new \InvalidArgumentException(\sprintf('--relative=%d is not among the recorded channels %s.', $relative, implode(',', $plan->channels)));
             }
-            $reference = null === ($value = self::optional($input, 'reference')) ? null : self::input($value, '--reference');
-            if (null !== $reference && (!\in_array($reference, $channels, true) || 1 === \count($channels))) {
-                throw new \InvalidArgumentException(\sprintf('--reference=%d must be one of at least two recorded channels, got %s.', $reference, implode(',', $channels)));
-            }
-            $calibrations = Calibration::options((array) $input->getOption('cal'), $channels);
+            $calibrations = Calibration::options((array) $input->getOption('cal'), $plan->channels);
             $wav = self::optional($input, 'wav');
             $name = self::optional($input, 'save');
             if (null !== $name) {
@@ -122,12 +109,13 @@ final class MeasureCommand extends Command implements SignalableCommandInterface
                     throw new \InvalidArgumentException('--save takes a file name without a directory, of letters, digits, dot, dash and underscore.');
                 }
             }
-            $plan = null === $wav ? $this->plan($input) : null;
-            if (null !== $wav && null !== $input->getArgument('outputs')) {
+            $stored = null !== $wav;
+            if ($stored && null !== $input->getArgument('outputs')) {
                 throw new \InvalidArgumentException('--wav analyses an existing recording. Leave out the outputs.');
             }
-            $countdown = null === $plan || null === $this->countdowns ? null : $this->countdowns->create(
-                new BridgeClient($plan['socket']),
+            $bridge = new BridgeClient(self::optional($input, 'socket') ?? $this->defaultSocket);
+            $countdown = $stored || null === $this->countdowns ? null : $this->countdowns->create(
+                $bridge,
                 $this->countdowns->settings()->with(CountdownOptions::overrides($input)),
                 $this->interrupt,
                 static fn (string $line) => $io->writeln($line),
@@ -141,25 +129,29 @@ final class MeasureCommand extends Command implements SignalableCommandInterface
         $directory = self::optional($input, 'dir') ?? $this->defaultDirectory;
         try {
             $meta = [];
-            if (null === $plan) {
+            if ($stored) {
                 $json = null === $name ? null : self::path($directory, $name.'.json');
             } else {
                 $name ??= 'measure-'.date('Ymd-His');
                 $wav = self::path($directory, $name.'.wav');
                 $json = self::path($directory, $name.'.json');
                 try {
-                    $countdown?->start($name, $plan['seconds'] + $plan['settle']);
-                    $meta = $this->record($plan, $channels, $wav, $io);
+                    $countdown?->start($name, $plan->seconds + $plan->settle);
+                    $meta = $this->measurer->take(new Playback($bridge, interrupt: $this->interrupt, quiet: Playback::QUIET), $bridge, $plan, $wav, static fn (Solo $solo, TestTone $tone) => self::announce($solo, $tone, $plan, $io));
                 } finally {
                     $countdown?->end();
                 }
             }
-            [$analysis, $samples] = self::analyse($wav, $channels, $calibrations);
-            self::report($analysis, $relative, $io);
-            $transfers = null === $reference ? [] : self::transfers($samples, $reference, $io);
+            $result = $this->measurer->analyse($wav, $plan, $calibrations);
+            self::report($result['analysis'], $relative, $io);
+            if (null !== $result['warning']) {
+                $io->warning($result['warning']);
+            } elseif (null !== $plan->referenceInput) {
+                self::transfers($result['transfers'], $plan->referenceInput, $io);
+            }
             if (null !== $json) {
-                file_put_contents($json, json_encode(self::json($wav, $meta, $analysis, $calibrations, $relative, $reference, $transfers), \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_THROW_ON_ERROR));
-                $io->writeln(\sprintf('Saved %s%s.', null === $plan ? '' : $wav.' and ', $json));
+                file_put_contents($json, json_encode(Measurer::json($wav, $meta, $result, $calibrations, $relative, $plan->referenceInput), \JSON_PRETTY_PRINT | \JSON_UNESCAPED_SLASHES | \JSON_THROW_ON_ERROR));
+                $io->writeln(\sprintf('Saved %s%s.', $stored ? '' : $wav.' and ', $json));
             }
         } catch (BridgeException|\RuntimeException|\InvalidArgumentException|\LengthException|\JsonException $e) {
             $io->error($e->getMessage());
@@ -208,75 +200,39 @@ final class MeasureCommand extends Command implements SignalableCommandInterface
     }
 
     /**
-     * The playback options, checked before anything talks to the bridge.
-     *
-     * @return array{outputs: list<int>|null, trim: float, reference: int|null, signal: string, seconds: int, settle: float, fade: float, device: string, socket: string}
+     * The options of the take, checked before anything talks to the bridge.
      */
-    private function plan(InputInterface $input): array
+    private function plan(InputInterface $input): MeasurePlan
     {
         $outputs = null;
         $argument = $input->getArgument('outputs');
         if (\is_string($argument) && '' !== trim($argument)) {
-            $outputs = [];
-            foreach (explode(',', $argument) as $name) {
-                $channel = Channel::parse($name);
-                if (!Channel::isOutput($channel)) {
-                    throw new \InvalidArgumentException(\sprintf('Only outputs play the test tone, got %s.', Channel::label($channel)));
-                }
-                $outputs[] = $channel;
-            }
-            $outputs = array_values(array_unique($outputs));
-        }
-        $trim = self::number($input, 'trim');
-        if ($trim > 0 && !$input->getOption('allow-boost')) {
-            throw new \InvalidArgumentException('A positive --trim needs --allow-boost.');
-        }
-        if ($trim < -60 || $trim > 12) {
-            throw new \InvalidArgumentException('--trim must be -60..+12 dB.');
+            $outputs = array_values(array_unique(array_map(Channel::parse(...), explode(',', $argument))));
         }
         $reference = strtolower((string) self::optional($input, 'reference-output'));
         $reference = '' === $reference || 'none' === $reference ? null : Channel::parse($reference);
-        if (null !== $reference && !Channel::isOutput($reference)) {
-            throw new \InvalidArgumentException(\sprintf('--reference-output must be an output or none, got %s.', Channel::label($reference)));
-        }
-        $signal = (string) self::optional($input, 'signal');
-        TestTone::parse($signal);
-        $seconds = self::integer($input, 'seconds');
-        if ($seconds < self::MIN_SECONDS) {
-            throw new \InvalidArgumentException(\sprintf('--seconds must be %d or more, the band analysis needs 1.4 s.', self::MIN_SECONDS));
-        }
-        $settle = self::number($input, 'settle');
-        if ($settle < 0) {
-            throw new \InvalidArgumentException('--settle must not be negative.');
-        }
-        $fade = self::number($input, 'fade');
-        if ($fade < 0) {
-            throw new \InvalidArgumentException('--fade must not be negative.');
-        }
+        $referenceInput = self::optional($input, 'reference');
 
-        return [
-            'outputs' => $outputs, 'trim' => $trim, 'reference' => $reference, 'signal' => $signal, 'seconds' => $seconds,
-            'settle' => $settle, 'fade' => $fade, 'device' => (string) self::optional($input, 'device'), 'socket' => self::optional($input, 'socket') ?? $this->defaultSocket,
-        ];
+        return new MeasurePlan(
+            $outputs,
+            self::number($input, 'trim'),
+            $reference,
+            (string) self::optional($input, 'signal'),
+            self::integer($input, 'seconds'),
+            self::number($input, 'settle'),
+            self::number($input, 'fade'),
+            (string) self::optional($input, 'device'),
+            self::channels($input),
+            null === $referenceInput ? null : MeasurePlan::input($referenceInput, '--reference'),
+            (bool) $input->getOption('allow-boost'),
+        );
     }
 
     /**
-     * Plays and records, and returns what the JSON keeps about it.
-     *
-     * @param array{outputs: list<int>|null, trim: float, reference: int|null, signal: string, seconds: int, settle: float, fade: float, device: string, socket: string} $plan
-     * @param non-empty-list<int>                                                                                                                                        $channels
-     *
-     * @return array<string, mixed>
+     * What the take is about to play.
      */
-    private function record(array $plan, array $channels, string $wav, SymfonyStyle $io): array
+    private static function announce(Solo $solo, TestTone $tone, MeasurePlan $plan, SymfonyStyle $io): void
     {
-        $bridge = new BridgeClient($plan['socket']);
-        $state = $bridge->request('state');
-        if (!\is_array($state)) {
-            throw new BridgeException('The bridge sent no device state.', 409);
-        }
-        $solo = Solo::plan($state, $plan['outputs'], $plan['trim'], $plan['reference']);
-        $tone = TestTone::parse($plan['signal'], $solo->original->freq);
         $played = array_map(static fn (int $ch): string => Channel::label($ch).($ch === $solo->reference ? ' (reference)' : ''), $solo->played);
         $io->writeln(\sprintf('%s on %s%s.', $tone->label(), [] === $played ? 'no output' : implode(', ', $played), $solo->solo ? ', the other outputs muted' : ''));
         if ([] !== $solo->notes) {
@@ -291,79 +247,18 @@ final class MeasureCommand extends Command implements SignalableCommandInterface
                 array_keys($solo->gains), $solo->gains,
             ));
         }
-        $recorder = $this->recorders->create($plan['device'], max($channels), $channels);
-        $io->writeln(\sprintf('Recording %d s from %s…', $plan['seconds'], $plan['device']));
-        (new Playback($bridge, interrupt: $this->interrupt, quiet: Playback::QUIET))->run($solo->setup, $tone, $solo->original, $solo->restore, $plan['settle'], static fn (): string => $recorder->record($plan['seconds'], $wav), $solo->fade($plan['fade']));
-
-        return [
-            'time' => date(\DATE_ATOM),
-            'device' => $plan['device'],
-            'signal' => $tone->label(),
-            'played' => array_map(Channel::label(...), $solo->played),
-            'reference' => null === $solo->reference ? null : Channel::label($solo->reference),
-            'solo' => $solo->solo,
-            'gains' => array_combine(array_map(Channel::label(...), array_keys($solo->gains)), array_values($solo->gains)),
-            'notes' => $solo->notes,
-            'warnings' => $solo->warnings,
-            'seconds' => $plan['seconds'],
-            'settle' => $plan['settle'],
-            'fade' => $plan['fade'],
-        ];
+        $io->writeln(\sprintf('Recording %d s from %s…', $plan->seconds, $plan->device));
     }
 
     /**
-     * Levels and bands of every channel, without the first SKIP seconds.
+     * The transfer functions as a summary and a band table.
      *
-     * @param list<int>                                        $channels
-     * @param array<int, array{file: string, curve: Response}> $calibrations
-     *
-     * @return array{array<int, array{levels: Levels, bands: list<array{hz: float, label: string, db: float}>}>, array<int, array{samples: list<float>, rate: int}>}
+     * @param array<int, Transfer> $transfers
      */
-    private static function analyse(string $wav, array $channels, array $calibrations): array
+    private static function transfers(array $transfers, int $reference, SymfonyStyle $io): void
     {
-        $spectrum = new Spectrum(65536);
-        $analysis = $kept = [];
-        foreach ($channels as $channel) {
-            $recording = WavReader::read($wav, $channel);
-            $samples = \array_slice($recording['samples'], (int) round($recording['rate'] * self::SKIP));
-            $bands = $spectrum->bands($samples, $recording['rate']);
-            if (isset($calibrations[$channel])) {
-                $curve = $calibrations[$channel]['curve'];
-                $bands = array_map(static fn (array $band): array => ['db' => $band['db'] <= Levels::FLOOR ? $band['db'] : $band['db'] - $curve->at($band['hz'])] + $band, $bands);
-            }
-            $analysis[$channel] = ['levels' => Levels::of($samples), 'bands' => $bands];
-            $kept[$channel] = ['samples' => $samples, 'rate' => $recording['rate']];
-        }
-
-        return [$analysis, $kept];
-    }
-
-    /**
-     * The transfer function of every channel against the reference channel, printed as a summary and a band
-     * table. A reference the analysis refuses, for example because it clips, gives a warning and no transfers,
-     * so that the levels and the bands above still count.
-     *
-     * @param array<int, array{samples: list<float>, rate: int}> $samples
-     *
-     * @return array<int, Transfer>
-     */
-    private static function transfers(array $samples, int $reference, SymfonyStyle $io): array
-    {
-        $function = new TransferFunction();
-        $transfers = [];
-        try {
-            foreach ($samples as $channel => $recording) {
-                if ($channel !== $reference) {
-                    $transfers[$channel] = $function->analyse($samples[$reference]['samples'], $recording['samples'], $recording['rate']);
-                }
-            }
-        } catch (\InvalidArgumentException|\LengthException $e) {
-            $io->warning(\sprintf('No transfer function against input %d. %s', $reference, $e->getMessage()));
-
-            return [];
-        }
         if ([] === $transfers) {
-            return [];
+            return;
         }
         $io->writeln(\sprintf('Transfer function against input %d:', $reference));
         $io->table(['Input', 'Delay', 'Polarity', 'Coherent', 'γ²'], array_map(static fn (int $channel, Transfer $t): array => [
@@ -398,8 +293,6 @@ final class MeasureCommand extends Command implements SignalableCommandInterface
                 break;
             }
         }
-
-        return $transfers;
     }
 
     /**
@@ -434,29 +327,6 @@ final class MeasureCommand extends Command implements SignalableCommandInterface
     }
 
     /**
-     * @param array<string, mixed>                                                                       $meta
-     * @param array<int, array{levels: Levels, bands: list<array{hz: float, label: string, db: float}>}> $analysis
-     * @param array<int, array{file: string, curve: Response}>                                           $calibrations
-     * @param array<int, Transfer>                                                                       $transfers
-     *
-     * @return array<string, mixed>
-     */
-    private static function json(string $wav, array $meta, array $analysis, array $calibrations, ?int $relative, ?int $reference, array $transfers): array
-    {
-        $channels = [];
-        foreach ($analysis as $channel => $a) {
-            $channels[(string) $channel] = [
-                'levels' => $a['levels']->toArray(),
-                'calibration' => $calibrations[$channel]['file'] ?? null,
-                'bands' => array_map(static fn (array $band): array => ['hz' => round($band['hz'], 1), 'label' => $band['label'], 'db' => round($band['db'], 2)], $a['bands']),
-                'transfer' => isset($transfers[$channel]) ? $transfers[$channel]->toArray() : null,
-            ];
-        }
-
-        return ['wav' => $wav] + $meta + ['relative' => $relative, 'reference_input' => $reference, 'channels' => $channels];
-    }
-
-    /**
      * A level, or with $base its difference to that one. Silence reads as such.
      */
     private static function db(float $db, ?float $base = null): string
@@ -475,20 +345,10 @@ final class MeasureCommand extends Command implements SignalableCommandInterface
     {
         $channels = [];
         foreach (explode(',', (string) self::optional($input, 'channels')) as $value) {
-            $channels[] = self::input($value, '--channels');
+            $channels[] = MeasurePlan::input($value, '--channels');
         }
 
         return array_values(array_unique($channels));
-    }
-
-    private static function input(string $value, string $option): int
-    {
-        $value = trim($value);
-        if (!preg_match('/^\d+$/', $value) || (int) $value < 1 || (int) $value > 64) {
-            throw new \InvalidArgumentException(\sprintf('%s takes inputs of the interface from 1, got "%s".', $option, $value));
-        }
-
-        return (int) $value;
     }
 
     /**

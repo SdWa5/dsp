@@ -2,15 +2,17 @@
 # Deploys main to the VIM3 board. Builds the release here with vendor/ and assets/vendor/, so the board needs no
 # internet; backs up the board's current code to /var/backups (root, mode 600; without var/, files/measurements/
 # and the .env.local files); extracts the release over the checkout on the board, clears the cache, compiles the
-# assets and restarts the bridge and PHP-FPM. Afterwards the 8x8 and the DCX2496 must hold the settings they held
-# before and the login page must answer; anything else is a STOP. Rollback: docs/vim3.md, section Update.
+# assets, installs PHP-FPM's pool file and JIT ini when they differ, and restarts the bridge and PHP-FPM.
+# Afterwards the 8x8 and the DCX2496 must hold the settings they held before and the login page must answer;
+# anything else is a STOP. Rollback: docs/vim3.md, section Update.
 #
 # Usage: tools/deploy-vim3.sh
 # Env:   BOARD      ssh target (default khadas@10.42.0.69)
 #        SSH_KEY    key for the board (default ~/.ssh/id_ed25519_vim3)
 #        BOARD_DIR  checkout on the board (default /srv/sdwa5-dsp)
 # Stops before any change when the checkout is not a clean main equal to origin/main, the release already exists
-# in var/release/, or a measurement, tune, Auto EQ or pop capture runs on the board.
+# in var/release/, or a measurement, tune, Auto EQ or pop capture runs on the board, started on the console or in a
+# browser. A configuration file that php-fpm refuses is put back before anything restarts.
 set -uo pipefail
 
 board=${BOARD:-khadas@10.42.0.69}
@@ -94,6 +96,12 @@ if pgrep -af 'bin/sdwa5-dsp (measure|tune|auto-eq)|pop-capture'; then
     echo 'STOP: a measurement, tune, Auto EQ or pop capture runs'
     exit 1
 fi
+# A take of the browser runs in a PHP-FPM worker, which the restart below would cut off
+lock=var/bridge.measure.lock
+if [ -e "$lock" ] && ! sudo -u sdwa5-dsp flock --nonblock "$lock" true; then
+    echo 'STOP: a take holds the measurement lock'
+    exit 1
+fi
 old=$(jq -r .version composer.json)
 if ! $console dump /tmp/deploy-before-8x8.bin > /dev/null; then
     echo 'STOP: 8x8 dump failed'
@@ -130,6 +138,36 @@ if ! $console asset-map:compile > /dev/null 2>&1; then
     echo 'STOP: asset-map:compile failed'
     exit 1
 fi
+install_fpm_config() {
+    local source=$1
+    local target=$2
+    local former=${backup%.tgz}-${target##*/}
+
+    if [ -e "$target" ] && cmp -s "$source" "$target"; then
+        return 0
+    fi
+    if [ -e "$target" ] && ! sudo cp -a "$target" "$former"; then
+        echo "STOP: backup of $target failed"
+        return 1
+    fi
+    if ! sudo install -m 644 "$source" "$target"; then
+        echo "STOP: install of $target failed"
+        return 1
+    fi
+    if ! sudo /usr/sbin/php-fpm8.4 -t; then
+        if [ -e "$former" ]; then
+            sudo cp -a "$former" "$target"
+        else
+            sudo rm "$target"
+        fi
+        echo "STOP: php-fpm refuses $target; the former state is back"
+        return 1
+    fi
+    echo "installed $target"
+}
+
+install_fpm_config deploy/vim3/php-fpm-sdwa5-dsp.conf /etc/php/8.4/fpm/pool.d/sdwa5-dsp.conf || exit 1
+install_fpm_config deploy/vim3/php-fpm-sdwa5-dsp-jit.ini /etc/php/8.4/fpm/conf.d/90-sdwa5-dsp-jit.ini || exit 1
 sudo systemctl restart sdwa5-dsp-bridge php8.4-fpm
 sleep 3
 echo "services $(systemctl is-active sdwa5-dsp-bridge php8.4-fpm caddy | paste -s -d' ' -)"

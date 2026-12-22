@@ -10,7 +10,7 @@ laptop or phone on the crew network opens the editor in a browser, over HTTPS an
 | System | Armbian 26.8 trixie (Debian 13), aarch64, systemd-networkd through netplan |
 | Hostname | `sdwa5-dsp`, also `sdwa5-dsp.local` through Avahi |
 | Editor | `https://10.42.0.1/` and `https://192.168.68.11/` on the crew wifi `SdWa5`, `https://sdwa5-dsp.local/` on a normal LAN, login `crew` from the Vaultwarden item "SdWa5 DSP editor" |
-| SSH | user `khadas`, key only, sudo with password |
+| SSH | user `khadas`, key only, sudo without password, which `tools/deploy-vim3.sh` needs |
 | App | `/srv/sdwa5-dsp`, owned by the system user `sdwa5-dsp` (groups `plugdev`, `audio`, `dialout`) |
 
 ## Services
@@ -102,11 +102,16 @@ The wifi fallback is `/etc/netplan/30-wifi-sdwa5.yaml` (mode 600, see [Network](
 `vendor/` and `assets/vendor/`, so the board needs no internet, and refuses while a measurement, tune, Auto EQ or
 pop capture runs. It backs up the board's code to `/var/backups/sdwa5-dsp-<old version>-<time>.tgz` (without
 `var/`, `files/measurements/` and the `.env.local` files, which stay), extracts the release over `/srv/sdwa5-dsp`,
-clears the cache, compiles the assets and restarts `sdwa5-dsp-bridge` and `php8.4-fpm`. Afterwards the 8x8 and
-the DCX2496 must hold the settings they held before, and the login page must answer.
+clears the cache and compiles the assets. It installs `deploy/vim3/php-fpm-sdwa5-dsp.conf` and
+`deploy/vim3/php-fpm-sdwa5-dsp-jit.ini` when they differ from the installed files, keeps the former ones as
+`/var/backups/sdwa5-dsp-<old version>-<time>-<file>`, and puts them back when `php-fpm8.4 -t` refuses the new ones. Then
+it restarts `sdwa5-dsp-bridge` and `php8.4-fpm`. Afterwards the 8x8 and the DCX2496 must hold the settings they held
+before, and the login page must answer.
 
-Rollback: extract the backup over `/srv/sdwa5-dsp` as `sdwa5-dsp`, then clear the cache, compile the assets and
-restart the two services as the tool does.
+Rollback: extract the backup over `/srv/sdwa5-dsp` as `sdwa5-dsp`, copy
+`/var/backups/sdwa5-dsp-<old version>-<time>-sdwa5-dsp.conf` back to `/etc/php/8.4/fpm/pool.d/sdwa5-dsp.conf`, delete
+`/etc/php/8.4/fpm/conf.d/90-sdwa5-dsp-jit.ini` when the update installed it first, then clear the cache, compile the
+assets and restart the two services as the tool does.
 
 ## Migrating from trackdsp
 
@@ -205,8 +210,8 @@ sudo -u sdwa5-dsp composer dump-env prod
 Both take effect with the next start of the analyzer; nothing needs a restart. To go back, delete
 `/etc/php/8.4/cli/conf.d/90-sdwa5-dsp.ini` or empty `SDWA5_DSP_WORKER_CPUS` and dump the environment again.
 
-The tuning wizard and the Auto EQ page analyse their recordings inside PHP-FPM, which keeps the JIT off. The
-optional `deploy/vim3/php-fpm-sdwa5-dsp-jit.ini` switches it on there:
+The tuning wizard, the Auto EQ page and the takes of the Event page analyse their recordings inside PHP-FPM, which keeps
+the JIT off without `deploy/vim3/php-fpm-sdwa5-dsp-jit.ini`. `tools/deploy-vim3.sh` installs it, by hand it is:
 
 ```bash
 sudo install -m 644 deploy/vim3/php-fpm-sdwa5-dsp-jit.ini /etc/php/8.4/fpm/conf.d/90-sdwa5-dsp-jit.ini

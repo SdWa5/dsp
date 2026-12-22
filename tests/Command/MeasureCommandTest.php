@@ -232,7 +232,7 @@ final class MeasureCommandTest extends KernelTestCase
     {
         $this->client();
 
-        $tester = $this->measure(['outputs' => 'out7', '-c' => '4,5,6', '--reference' => '5', '--socket' => $this->bridge?->socket, '--save' => 'transfer']);
+        $tester = $this->measure(['outputs' => 'out7', '-c' => '4,6', '--reference' => '5', '--socket' => $this->bridge?->socket, '--save' => 'transfer']);
 
         $tester->assertCommandIsSuccessful();
         $text = self::text($tester);
@@ -390,7 +390,7 @@ final class MeasureCommandTest extends KernelTestCase
             '--settle must not be negative.' => ['--settle' => '-1'],
             '--channels takes inputs of the interface from 1, got "0".' => ['-c' => '1,0'],
             '--relative=3 is not among the recorded channels 1,2.' => ['-c' => '1,2', '--relative' => '3'],
-            '--reference=3 must be one of at least two recorded channels, got 1,2.' => ['-c' => '1,2', '--reference' => '3'],
+            '--reference takes inputs of the interface from 1, got "0".' => ['-c' => '1,2', '--reference' => '0'],
             '--reference=1 must be one of at least two recorded channels, got 1.' => ['--reference' => '1'],
             '--cal names channel 3, which is not recorded.' => ['--cal' => ['3:mic.txt']],
             'Cannot read the calibration file' => ['--cal' => ['/nonexistent/mic.txt']],
