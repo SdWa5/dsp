@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="docs.css">
 </head>
 <body>
-<nav class="tabs"><a href="overview.html">Overview</a><a href="home-rig.html">Home rig</a><a href="hall-rig.html">Hall rig</a><a href="event-mics.html">Event mics</a><a href="routing.html">Routing</a><a href="wiring.html">Wiring</a><a href="home-sessions.html">Home sessions</a><a href="hall-sessions.html">Hall sessions</a><a href="stack.html">Stack</a><a href="measurements.html" aria-current="page">Measurements</a></nav>
+<nav class="tabs"><a href="overview.html">Overview</a><a href="home-rig.html">Home rig</a><a href="hall-rig.html">Hall rig</a><a href="event-mics.html">Event mics</a><a href="routing.html">Routing</a><a href="wiring.html">Wiring</a><a href="home-sessions.html">Home sessions</a><a href="hall-sessions.html">Hall sessions</a><a href="krampustek-session.html">Krampustek</a><a href="stack.html">Stack</a><a href="measurements.html" aria-current="page">Measurements</a></nav>
 <section class="band top"><div class="wrap md">
 <h1 id="measurements">Measurements</h1>
 <p>The first measurements with a Behringer UMC1820, two measurement mics and the 8x8's own test tone, taken on
@@ -1942,6 +1942,11 @@ readings go into the session log beside the takes.</p>
 <p><a href="event-mics.html">Event mics</a> gives the mic spots for Krampustek at Gasthof Gut Staudham relative to the stack,
 since the venue room is not recorded: take 0 and P1 to P3 as at the hall stack, the rules for a room that is
 too short or blocked on one side, and the readings to tape on site.</p>
+<p><a href="krampustek-session.html">Krampustek</a> holds the session of 2026-12-19 at Gasthof Gut Staudham: the band levels
+of the takes against the hall's <code>stack-final</code> by spot, the applied filters and the measured phase of every speaker
+group, the settings the session ended with against the hall preset and why, and what was suggested but not
+applied. <code>tools/event/krampustek_page.py</code> writes it from the takes, the band levels come from
+<code>tools/event/band_levels.py</code> (<a href="../tools/event/README.md">tools/event/README.md</a>).</p>
 <p><a href="overview.html">Overview</a> follows the event wizard in the order of the
 <a href="event-runbook.md#event-wizard">event runbook</a>: per step what it does, when it is skipped, and the one chart of
 its result in the hall, each linked to its full section. Its charts are the stack filters of the show base and

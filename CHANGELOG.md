@@ -9,6 +9,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `docs/krampustek-session.html`, written by `tools/event/krampustek_page.py`: the Krampustek session of
+  2026-12-19 with the band levels against the hall by spot, the applied filters and measured phase of every
+  speaker group, the final settings against the hall preset with their reasons, and what was suggested but not
+  applied; a Krampustek tab on every docs page and in the report tab template.
+- `tools/event/band_levels.py` with its self-check `test-band-levels.py`: band levels of a take set per mic, power
+  mean over the takes, relative to a reference range or in dBFS, beside a second set paired by spot; the CI job
+  `python-tools` runs the self-check. The README and `tools/event/README.md` list the event scripts.
+- Preset pair `2026-12-19-krampustek`: the state the event ended with, also in the 8x8 user slot U03.
 - `docs/event-mics.html`: the mic spots for Krampustek relative to the stack, as at the hall stack, with the
   readings to tape on site; a tab on every docs page and in the report tab template; linked from the runbook.
 - `tools/hall/arrivals.py` with its self-check `test-arrivals.py`: the arrival of every hall set per mic against
@@ -30,6 +38,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `docs/event-mics.html`: the stack as built, with both Flexy blocks turned 90°, the tops toed in and both SKRAM
+  mouth down, in a top and a front view; P2 right of the axis at ca. 130 high, P3 at ca. 900, take 0 skipped,
+  Tecnare 3 in the centre (reading ⑧).
+- `docs/wiring.html`: Tecnare 3 in the centre through the GISEN M60D on DCX Out5 and Out6, fed from the DCX
+  input sum, muted; the DCX sources swapped at the event; the stored show state.
+- Event runbook: the session page and the preset pair of the event; M1 to M3 go to P1 to P3.
+- `files/presets/README.md`: `2026-12-19-krampustek` is the current state.
+- `docs/measurements.md`: the Krampustek page; measurements.html and routing.html rendered again.
+- TODO.md: the tops delay, the Tecnare treble and Tecnare 3 from the Krampustek takes, corrected by the
+  re-analysis of 2026-12-22, and the arrival cross-check with the stack as built; proposals: a listening test of
+  the room EQ gate, a band-level reference at another drive, the runbook's three-mic fallback, `alignment.py`
+  beyond the hall, 8x8 presets from the console, NaN in `group_response.py`, the board clock off-site,
+  `take-ways.sh` at a venue, a session page for any event, the hall self-checks in CI, the analyzer's walking
+  window, the ddev URL on another TLD and a PipeWire profile a take leaves off; the 35.1 Hz preset item is done.
 - `take-ways.sh` names every take that played a box output beyond the ones asked for (`NOTE: … (linked)`).
 - TODO.md: room sensors, calibrator and distance meter recorded with every take (proposal).
 - TODO.md: the arrival cross-check gets the Krampustek venue layout.
@@ -58,6 +80,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- Event runbook: mic matching keeps Out7 playing as the reference (`--reference-output=out7`), since `measure`
+  defaults to out8.
 - `tools/hall/arrivals.py` reads the DCX states a way run of `take-ways.sh` saves (`dcx-<set>.json`,
   `dcx-<set>-full.json`), so a linked way set with the other box muted is fitted as one box.
 

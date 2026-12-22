@@ -9,6 +9,10 @@ The show base is the preset pair `2026-12-18-hall-tuned.bin` and `2026-12-18-hal
 `files/presets/`, stored by the hall wizard on 2026-12-18 ([states](../files/presets/README.md#states)). The board
 runs the event tag `event-2026-12-19` at version `1.73.1`.
 
+The event ran on 2026-12-19 without the wizard, measured and tuned from the notebook: the
+[Krampustek](krampustek-session.html) tab holds its takes, results and decisions, and the preset pair
+`2026-12-19-krampustek` the state it ended with.
+
 | Board address | Network |
 |---|---|
 | `khadas@192.168.68.11` | crew wifi |
@@ -93,7 +97,7 @@ A mic that stays silent is checked for its cable, its input and the 48 V of its 
 Mic matching first, with the capsules of M1–M3 side by side, three takes in a row (`<take>` below is one of them):
 
 ```bash
-$console measure -c 1,2,3,6 --reference=6 --relative=1 --save=krampustek-match-r1   # then -r2, -r3
+$console measure -c 1,2,3,6 --reference=6 --relative=1 --reference-output=out7 --save=krampustek-match-r1   # then -r2, -r3
 $console mic-match var/measure/krampustek-match-r1.json      # files/calibration/krampustek-match-r1-in2.txt and -in3.txt
 ```
 
@@ -106,7 +110,7 @@ is held beyond the file's range. Then the files are made read only and are never
 sudo -u sdwa5-dsp chmod 444 files/calibration/<take>-in2.txt files/calibration/<take>-in3.txt
 ```
 
-Then the mics go to P1, P2 and P3 of [Event mics](event-mics.html), with the distances taped and logged, the 8x8 and the DCX2496 get the preset pair
+Then M1 goes to P1, M2 to P2 and M3 to P3 of [Event mics](event-mics.html), with the distances taped and logged, the 8x8 and the DCX2496 get the preset pair
 `2026-12-18-hall-tuned` ([files/presets/README.md](../files/presets/README.md)), and the wizard starts:
 
 ```bash

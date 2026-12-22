@@ -23,11 +23,11 @@ svg text.g{fill:var(--mute)}
 </style>
 </head>
 <body>
-<nav class="tabs"><a href="overview.html">Overview</a><a href="home-rig.html">Home rig</a><a href="hall-rig.html">Hall rig</a><a href="event-mics.html">Event mics</a><a href="routing.html">Routing</a><a href="wiring.html" aria-current="page">Wiring</a><a href="home-sessions.html">Home sessions</a><a href="hall-sessions.html">Hall sessions</a><a href="stack.html">Stack</a><a href="measurements.html">Measurements</a></nav>
+<nav class="tabs"><a href="overview.html">Overview</a><a href="home-rig.html">Home rig</a><a href="hall-rig.html">Hall rig</a><a href="event-mics.html">Event mics</a><a href="routing.html">Routing</a><a href="wiring.html" aria-current="page">Wiring</a><a href="home-sessions.html">Home sessions</a><a href="hall-sessions.html">Hall sessions</a><a href="krampustek-session.html">Krampustek</a><a href="stack.html">Stack</a><a href="measurements.html">Measurements</a></nav>
 
 <section class="band top"><div class="wrap md">
   <h1>Wiring</h1>
-  <p>Every cable and setting from the mixer to the boxes for Krampustek on 2026-12-19, mainly the processors and amplifiers. The settings are the states stored in the hall at Egitlweg 6 on 2026-12-17, listed under Stored states. The <a href="routing.html">Routing</a> tab draws the same chain as diagrams. Red marks what is still to check or to set.</p>
+  <p>Every cable and setting from the mixer to the boxes for Krampustek on 2026-12-19, mainly the processors and amplifiers. The settings are the states stored in the hall at Egitlweg 6 on 2026-12-17, listed under Stored states; what the event changed is noted where it applies. The <a href="routing.html">Routing</a> tab draws the same chain as diagrams. Red marks what is still to check or to set.</p>
 </div></section>
 
 <section class="band" id="chain"><div class="wrap md">
@@ -37,12 +37,13 @@ svg text.g{fill:var(--mute)}
     <li>8x8 OUT1 and OUT2 back into its own IN1 and IN2, two short cables: the bus loop with the bus limiter. Every speaker output is fed from IN1 and IN2, so pulling those two cables silences the whole PA.</li>
     <li>8x8 OUT3 to MM14K #4 for the two SKRAM, OUT4 to MM14K #1 and on through #2 and #3 for the twelve Flexy.</li>
     <li>8x8 OUT5 and OUT6 to the DCX2496 inputs A and B, which split each side into a low and a high way for the TIP10000q and the Tecnare.</li>
+    <li>DCX2496 Out5 and Out6 to the GISEN M60D inputs 1 and 2, whose channels drive the low and the horn way of Tecnare 3 in the centre, fed from the sum of the DCX inputs A and B. Muted since 2026-12-19, because its horn way played nothing.</li>
   </ol>
 </div></section>
 
 <section class="band" id="chain-drawing"><div class="wrap">
   <figure id="chain-view">
-    <svg viewBox="-140 -80 1740 700" role="img" aria-label="Wiring drawing, inputs of each processor left and outputs right of a dotted line: mixer L and R into 8x8 IN3 and IN4; 8x8 OUT1 and OUT2 looped back into IN1 and IN2; OUT3 to MM14K #4 for the two SKRAM; OUT4 to MM14K #1, linked on through #2 and #3 to twelve Flexy in pairs; OUT5 and OUT6 to DCX2496 inputs A and B; DCX outputs 1 to 4 to TIP10000q inputs A to D; TIP Speakon A+B to Top L, C+D to Top R; OUT7 and OUT8 to the UMC1820">
+    <svg viewBox="-140 -80 1740 700" role="img" aria-label="Wiring drawing, inputs of each processor left and outputs right of a dotted line: mixer L and R into 8x8 IN3 and IN4; 8x8 OUT1 and OUT2 looped back into IN1 and IN2; OUT3 to MM14K #4 for the two SKRAM; OUT4 to MM14K #1, linked on through #2 and #3 to twelve Flexy in pairs; OUT5 and OUT6 to DCX2496 inputs A and B; DCX outputs 1 to 4 to TIP10000q inputs A to D; TIP Speakon A+B to Top L, C+D to Top R; DCX outputs 5 and 6, muted, to GISEN M60D inputs 1 and 2 for Tecnare 3 in the centre; OUT7 and OUT8 to the UMC1820">
       <defs><marker id="w-a" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0L6 3L0 6z" fill="currentColor"/></marker></defs>
       <g fill="none" stroke="currentColor" stroke-width="1.6">
         <path d="M15 200H135" marker-end="url(#w-a)"/>
@@ -61,6 +62,9 @@ svg text.g{fill:var(--mute)}
         <path d="M985 440H1075" marker-end="url(#w-a)"/>
         <path d="M1265 340H1335" marker-end="url(#w-a)"/>
         <path d="M1265 420H1335" marker-end="url(#w-a)"/>
+        <path d="M985 480H1030V540H1075" marker-end="url(#w-a)"/>
+        <path d="M985 520H1015V580H1075" marker-end="url(#w-a)"/>
+        <path d="M1265 560H1335" marker-end="url(#w-a)"/>
       </g>
       <!-- mixer -->
       <rect x="-120" y="170" width="130" height="120" rx="6" fill="var(--bg)" stroke="currentColor" stroke-width="1.4"/>
@@ -204,9 +208,9 @@ svg text.g{fill:var(--mute)}
       <circle cx="980" cy="440" r="5" fill="var(--bg)" stroke="currentColor" stroke-width="1.4"/>
       <text class="t-dim" x="966" y="446" text-anchor="end">Out4 Right Hi</text>
       <circle cx="980" cy="480" r="5" fill="var(--bg)" stroke="currentColor" stroke-width="1.4"/>
-      <text class="t-dim g" x="966" y="486" text-anchor="end">Out5 muted</text>
+      <text class="t-dim g" x="966" y="486" text-anchor="end">Out5 Centre Low</text>
       <circle cx="980" cy="520" r="5" fill="var(--bg)" stroke="currentColor" stroke-width="1.4"/>
-      <text class="t-dim g" x="966" y="526" text-anchor="end">Out6 muted</text>
+      <text class="t-dim g" x="966" y="526" text-anchor="end">Out6 Centre Hi</text>
       <!-- TIP10000q and the two tops -->
       <rect x="1080" y="290" width="180" height="210" rx="6" fill="var(--bg)" stroke="currentColor" stroke-width="1.4"/>
       <text class="t-name" x="1170" y="488" text-anchor="middle">TIP10000q</text>
@@ -228,8 +232,21 @@ svg text.g{fill:var(--mute)}
       <rect x="1340" y="390" width="230" height="80" rx="6" fill="var(--bg)" stroke="currentColor" stroke-width="1.4"/>
       <text class="t-dim" x="1356" y="422">Top R, Tecnare</text>
       <text class="t-note g" x="1356" y="448">NL4: same pinout</text>
+      <!-- GISEN M60D and the centre top -->
+      <rect x="1080" y="515" width="180" height="95" rx="6" fill="var(--bg)" stroke="currentColor" stroke-width="1.4"/>
+      <text class="t-name" x="1175" y="598" text-anchor="middle">GISEN M60D</text>
+      <circle cx="1080" cy="540" r="5" fill="var(--bg)" stroke="currentColor" stroke-width="1.4"/>
+      <text class="t-dim" x="1094" y="546">1</text>
+      <circle cx="1080" cy="580" r="5" fill="var(--bg)" stroke="currentColor" stroke-width="1.4"/>
+      <text class="t-dim" x="1094" y="586">2</text>
+      <circle cx="1260" cy="560" r="5" fill="var(--bg)" stroke="currentColor" stroke-width="1.4"/>
+      <text class="t-dim" x="1246" y="566" text-anchor="end">1, 2</text>
+      <rect x="1340" y="520" width="230" height="80" rx="6" fill="var(--bg)" stroke="currentColor" stroke-width="1.4"/>
+      <text class="t-dim" x="1356" y="546">Centre, Tecnare 3</text>
+      <text class="t-note g" x="1356" y="568">1 low way, 2 horn way</text>
+      <text class="t-note m" x="1356" y="588">muted: horn way silent</text>
     </svg>
-    <figcaption>The chain for Krampustek with every socket and cable, as a schematic. In each processor the dotted line parts the inputs (left) from the outputs (right). Red: IN3 and IN4 are muted in the stored state and unmuted for the show. In the hall, until a second XLR is there, only 8x8 OUT5 runs to DCX input A, and Tecnare 1 to 3 play one at a time from Speakon A+B.</figcaption>
+    <figcaption>The chain for Krampustek with every socket and cable, as a schematic. In each processor the dotted line parts the inputs (left) from the outputs (right). Red: IN3 and IN4 are muted in the stored state and unmuted for the show. In the hall, until a second XLR is there, only 8x8 OUT5 runs to DCX input A, and Tecnare 1 to 3 play one at a time from Speakon A+B. At the event DCX Out5 and Out6 fed Tecnare 3 in the centre through the GISEN M60D, muted, and Out1 and Out2 reached the right top, which the DCX sources make up for (Behringer DCX2496 below).</figcaption>
   </figure>
 </div></section>
 
@@ -382,7 +399,7 @@ svg text.g{fill:var(--mute)}
 
 <section class="band" id="dcx"><div class="wrap md">
   <h2>Behringer DCX2496</h2>
-  <p>Output configuration <code>lhlhlh</code>: three 2-way systems on Out1 and Out2, Out3 and Out4, Out5 and Out6. The crossover link is on, so moving the crossover of one way moves its partner by the same ratio. The stereo link A+B is on, so an edit to one way goes to the same way of the other systems. Inputs analog, input sum off, delay correction off, every output delay 0 ms and every polarity normal.</p>
+  <p>Output configuration <code>lhlhlh</code>: three 2-way systems on Out1 and Out2, Out3 and Out4, Out5 and Out6. The crossover link is on, so moving the crossover of one way moves its partner by the same ratio. The stereo link A+B is on, so an edit to one way goes to the same way of the other systems. Inputs analog, input sum off (A+B at −6 dB each since 2026-12-19, for the centre), delay correction off, every output delay 0 ms and every polarity normal.</p>
   <table class="stack">
     <thead><tr><th>Socket</th><th>Name</th><th>Source</th><th>Goes to</th><th>Filters</th><th>Gain, EQ, limiter</th></tr></thead>
     <tbody>
@@ -393,10 +410,11 @@ svg text.g{fill:var(--mute)}
       <tr><td>Out2</td><td>Left Hi</td><td>A</td><td>TIP input B</td><td>high-pass LR24 at 2510 Hz, low-pass off</td><td>−3.2 dB; EQ band 1 at 3850 Hz, −3 dB, Q 1, with the EQ switched off; limiter −10.3 dB, release 119 ms</td></tr>
       <tr><td>Out3</td><td>Right Low</td><td>B</td><td>TIP input C</td><td>as Out1</td><td>as Out1</td></tr>
       <tr><td>Out4</td><td>Right Hi</td><td>B</td><td>TIP input D</td><td>as Out2</td><td>as Out2</td></tr>
-      <tr><td>Out5, Out6</td><td>Full-range</td><td>A, muted</td><td>—</td><td>copies of Out1 and Out2</td><td>a spare system</td></tr>
+      <tr><td>Out5, Out6</td><td>Full-range</td><td>Sum, muted</td><td>GISEN M60D inputs 1 and 2, Tecnare 3 in the centre</td><td>copies of Out1 and Out2</td><td class="red">muted until the horn way of Tecnare 3 plays; before unmuting, the M60D ca. 10 dB down, or gain and limiter of Out5 and Out6 lowered with the stereo link off</td></tr>
     </tbody>
   </table>
   <p class="note">Measured on 2026-12-17: switching the stereo link on copied filters, gain, EQ and limiter of the first system to Out5 and Out6, but no mute, source or name. A crossover frequency turned at the front panel moves its partner too. Writes of <code>sdwa5-dsp:dcx</code> mute the outputs for ca. 5 s, switch the links off meanwhile and check the whole state (<code>docs/automation.md</code>).</p>
+  <p class="note">At Krampustek DCX Out1 and Out2 played the right top and Out3 and Out4 the left one, so the pair <code>2026-12-19-krampustek</code> takes Out1 and Out2 from input B and Out3 and Out4 from input A. With the tops cabled as drawn, Out1 and Out2 take A again, as in <code>2026-12-18-hall-tuned</code>.</p>
 </div></section>
 
 <section class="band" id="amps"><div class="wrap md">
@@ -526,7 +544,7 @@ svg text.g{fill:var(--mute)}
     <li>The editor runs on the board and needs no laptop: <code>https://10.42.0.1/</code> through the Deco, <code>https://192.168.68.11/</code> on the wifi <code>SdWa5</code>. A page opens from its address, such as <code>#matrix</code>, <code>#analyzer</code> or <code>#dcx</code> after it.</li>
     <li>Every channel shows its name in the editor: SKRAM, Flexy, Top L and Top R on the 8x8, Left Low to Right Hi on the DCX.</li>
     <li>On the DCX the stereo link carries an edit of Left Low over to Right Low, and the crossover link moves the partner way's corner along with it.</li>
-    <li class="red">The show base, with IN3 and IN4 unmuted and the wizard's tuning, still goes into an 8x8 user slot and a DCX preset after the wizard.</li>
+    <li>The state the event ended with is in the 8x8 user slot U03 "Krampustek", active, so the 8x8 boots it after a power cut, and in the preset pair <code>2026-12-19-krampustek</code> in <code>files/presets/</code>.</li>
   </ul>
 </div></section>
 
@@ -539,7 +557,7 @@ svg text.g{fill:var(--mute)}
       <tr><td>DCX2496</td><td><code>dcx-links.json</code></td><td>its <code>sha256</code> field c73cfb1f…</td></tr>
     </tbody>
   </table>
-  <p>The repository keeps the DCX state as <code>files/presets/2026-12-17-links.dcx.json</code> and the 8x8 state before the high-pass change as <code>files/presets/2026-12-17-named.bin</code> (sha256 3ef07ff7…, OUT4 high-pass 29.8 Hz); <span class="red">the 8x8 state with 35.1 Hz is not in <code>files/presets/</code> yet</span>. A DCX restore compares the whole state with the file itself and leaves the outputs muted when a value differs. After the wizard the tuned states replace these as the show base.</p>
+  <p>The repository keeps the DCX state as <code>files/presets/2026-12-17-links.dcx.json</code> and the 8x8 state before the high-pass change as <code>files/presets/2026-12-17-named.bin</code> (sha256 3ef07ff7…, OUT4 high-pass 29.8 Hz); the high-pass of 35.1 Hz went into the show base <code>2026-12-18-hall-tuned</code>, stored after the hall wizard. A DCX restore compares the whole state with the file itself and leaves the outputs muted when a value differs. The event ended with the pair <code>2026-12-19-krampustek</code> (<a href="../files/presets/README.md#states">states</a>).</p>
 </div></section>
 </body>
 </html>

@@ -1,0 +1,1078 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Krampustek session</title>
+<!-- Generated from the takes in files/measurements/2026-12-19-krampustek and files/measurements/2026-12-16-egitlweg-6-hall by tools/event/krampustek_page.py; band levels via tools/event/band_levels.py. -->
+<link rel="stylesheet" href="docs.css">
+<style>
+:root{--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888)}
+.legend .sw.dashed{border-top:3px dashed var(--c)}.legend .sw.dotted{border-top:3px dotted var(--c)}
+.legend .sw.bold{border-top-width:5px}
+figure{margin:16px 0 28px}details{margin-top:8px}td,th{vertical-align:top}
+</style>
+</head>
+<body>
+<nav class="tabs"><a href="overview.html">Overview</a><a href="home-rig.html">Home rig</a><a href="hall-rig.html">Hall rig</a><a href="event-mics.html">Event mics</a><a href="routing.html">Routing</a><a href="wiring.html">Wiring</a><a href="home-sessions.html">Home sessions</a><a href="hall-sessions.html">Hall sessions</a><a href="krampustek-session.html" aria-current="page">Krampustek</a><a href="stack.html">Stack</a><a href="measurements.html">Measurements</a></nav>
+<section class="band top">
+<h1>Krampustek, 19 December 2026</h1>
+<p>Gasthof Gut Staudham, rig of the hall preset <code>2026-12-18-hall-tuned</code> with 12 Flexy and 2 SKRAM instead of
+2 and 2. The subs stay at full, the tops follow them: +6 dB by measurement, then −3 dB and a 160 Hz cut on the subs by
+ear with music. The centre top Tecnare 3 stays muted, since its horn way plays nothing.</p>
+<table><thead><tr><th>Result</th><th>Value</th></tr></thead><tbody>
+<tr><td>Subs ahead of the hall balance, 40–125 Hz, mean of the spots, hall preset</td><td>+9.6 dB</td></tr>
+<tr><td>The same with the tops +6 dB (<code>stack-after</code>, <code>stack-show</code>)</td><td>+3.4 and +4.3 dB</td></tr>
+<tr><td>The same after the ear trim, tops +3 dB and the 161 Hz cut on the subs (<code>stack-ear</code>)</td><td>+5.8 dB</td></tr>
+<tr><td>Tops at trim −14 against −20 plus 6 dB gain, 200 Hz–20 kHz (expected +12)</td><td>+11.7 to +12.5 dB</td></tr>
+<tr><td>Centre against one Tecnare at the same drive, 160 Hz–1.6 kHz and 5–16 kHz</td><td>+10.0 and −35.9 dB</td></tr>
+</tbody></table>
+</section>
+<section class="band">
+<h2>Final settings against the hall preset</h2>
+<p>Everything not listed is as in <code>2026-12-18-hall-tuned</code>: sub gains 0 dB, SKRAM delay 302, tops delay 384,
+Flexy inverted, crossovers 185 Hz on the 8x8 and 184 Hz and 2510 Hz on the DCX, all limiters, no room EQ.</p>
+<table><thead><tr><th>Device</th><th>Setting</th><th>Hall preset</th><th>Now</th><th>Why</th><th>Decided by</th></tr></thead><tbody>
+<tr><td>8x8</td><td>Out5/Out6 Top L/R gain</td><td>0 dB (raw 280)</td><td>+3 dB (raw 310)</td><td>The subs at full led the hall balance by 9.6 dB. +6 dB first brought that to 3.4 to 4.3 dB; with music the tops were a bit too loud, so −3 dB.</td><td>Owner, +6 dB measured, −3 dB by ear</td></tr>
+<tr><td>8x8</td><td>Out5/Out6 compressor</td><td>1:1.0, threshold 0 dB</td><td>Limit, threshold +20 dB</td><td>A gain other than 0 dB at 1:1.0 acts more strongly than set and adds a mirror image above 4 kHz; Limit at +20 dB never acts (<a href="measurements.html">Measurements</a>).</td><td>Rule</td></tr>
+<tr><td>8x8</td><td>Out3 SKRAM and Out4 Flexy PEQ 4</td><td>flat</td><td>161 Hz, −4 dB, Q 1.0</td><td>With music the bass above 100 Hz was too loud. Measured, 160 Hz led the hall balance by 5.8 dB against 1.7 dB at 100 and 125 Hz. The same cut on both keeps their phase.</td><td>Owner by ear, frequency by measurement</td></tr>
+<tr><td>8x8</td><td>In3/In4 mixer</td><td>muted</td><td>on</td><td>Music</td><td>Owner</td></tr>
+<tr><td>8x8</td><td>Boot slot</td><td>U02 "MARK show base" active</td><td>U03 "Krampustek" stored and active</td><td>The 8x8 boots its last slot; after a power cut it brings back the show, not the MARK state.</td><td>Plan</td></tr>
+<tr><td>DCX</td><td>Out1/Out2 and Out3/Out4 source</td><td>A and B</td><td>B and A</td><td>The tops stood mirrored: Out1/Out2 played the physically right top.</td><td>Owner</td></tr>
+<tr><td>DCX</td><td>Sum input, Out5/Out6</td><td>Sum off, Out5/Out6 from A, muted</td><td>Sum A+B at −6 dB each, Out5/Out6 from Sum, muted</td><td>Centre top prepared: mono reaches it at the level of one side, never above. It stays muted until its horn way works and its level is set.</td><td>Owner</td></tr>
+</tbody></table>
+</section>
+<section class="band">
+<h2>Applied filters</h2>
+<p>What the 8x8 and the DCX apply to each speaker group in the final state (U03 "Krampustek", saved as
+<code>8x8-trim2.bin</code> with <code>dcx-center-muted-2.json</code>), computed with the model of the
+<a href="stack.html">Stack</a> tab: crossovers, EQ, gains and polarity, electrical, without speakers and room. Top L and
+Top R are identical, so each way of the tops is one line; the muted centre top is left out.</p>
+<figure><ul class="legend"><li><span class="sw" style="--c:var(--s1)"></span>SKRAM, 8x8 Out3</li><li><span class="sw dashed" style="--c:var(--s2)"></span>Flexy, 8x8 Out4, inverted</li><li><span class="sw dotted" style="--c:var(--s3)"></span>Tops L and R, low and high way, split on the DCX</li></ul><svg viewBox="0 0 960 360" role="img" aria-label="Magnitude with the gains. The subs end at the 185 Hz low-pass of the 8x8, the tops split at 184 and 2510 Hz on the DCX. Both subs carry the 161 Hz cut of the ear trim, Flexy also the hall&#x27;s 104 Hz cut and its 35 Hz high-pass; the tops carry +3 dB and the hall&#x27;s 397 Hz cut." font-size="13" font-family="Inter,system-ui,sans-serif">
+<clipPath id="plot-1"><rect x="52" y="28" width="758" height="296"/></clipPath>
+<line x1="52" x2="810" y1="324.0" y2="324.0" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="328.0" text-anchor="end" style="fill:var(--mute)">−30</text>
+<line x1="52" x2="810" y1="274.7" y2="274.7" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="278.7" text-anchor="end" style="fill:var(--mute)">−24</text>
+<line x1="52" x2="810" y1="225.3" y2="225.3" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="229.3" text-anchor="end" style="fill:var(--mute)">−18</text>
+<line x1="52" x2="810" y1="176.0" y2="176.0" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="180.0" text-anchor="end" style="fill:var(--mute)">−12</text>
+<line x1="52" x2="810" y1="126.7" y2="126.7" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="130.7" text-anchor="end" style="fill:var(--mute)">−6</text>
+<line x1="52" x2="810" y1="77.3" y2="77.3" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="81.3" text-anchor="end" style="fill:var(--mute)">0</text>
+<line x1="52" x2="810" y1="28.0" y2="28.0" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="32.0" text-anchor="end" style="fill:var(--mute)">+6</text>
+<line x1="112.3" x2="112.3" y1="28" y2="324" style="stroke:var(--line)" stroke-width="1"/>
+<text x="112.3" y="342" text-anchor="middle" style="fill:var(--mute)">31.5</text>
+<line x1="185.9" x2="185.9" y1="28" y2="324" style="stroke:var(--line)" stroke-width="1"/>
+<text x="185.9" y="342" text-anchor="middle" style="fill:var(--mute)">63</text>
+<line x1="258.7" x2="258.7" y1="28" y2="324" style="stroke:var(--line)" stroke-width="1"/>
+<text x="258.7" y="342" text-anchor="middle" style="fill:var(--mute)">125</text>
+<line x1="332.4" x2="332.4" y1="28" y2="324" style="stroke:var(--line)" stroke-width="1"/>
+<text x="332.4" y="342" text-anchor="middle" style="fill:var(--mute)">250</text>
+<line x1="406.0" x2="406.0" y1="28" y2="324" style="stroke:var(--line)" stroke-width="1"/>
+<text x="406.0" y="342" text-anchor="middle" style="fill:var(--mute)">500</text>
+<line x1="479.7" x2="479.7" y1="28" y2="324" style="stroke:var(--line)" stroke-width="1"/>
+<text x="479.7" y="342" text-anchor="middle" style="fill:var(--mute)">1k</text>
+<line x1="553.3" x2="553.3" y1="28" y2="324" style="stroke:var(--line)" stroke-width="1"/>
+<text x="553.3" y="342" text-anchor="middle" style="fill:var(--mute)">2k</text>
+<line x1="627.0" x2="627.0" y1="28" y2="324" style="stroke:var(--line)" stroke-width="1"/>
+<text x="627.0" y="342" text-anchor="middle" style="fill:var(--mute)">4k</text>
+<line x1="700.6" x2="700.6" y1="28" y2="324" style="stroke:var(--line)" stroke-width="1"/>
+<text x="700.6" y="342" text-anchor="middle" style="fill:var(--mute)">8k</text>
+<line x1="774.3" x2="774.3" y1="28" y2="324" style="stroke:var(--line)" stroke-width="1"/>
+<text x="774.3" y="342" text-anchor="middle" style="fill:var(--mute)">16k</text>
+<text x="810" y="358" text-anchor="end" style="fill:var(--mute)">Hz</text>
+<text x="44" y="14" text-anchor="end" style="fill:var(--mute)">dB</text>
+<path d="M62.4,127.7 L65.4,123.7 L68.5,120.0 L71.6,116.5 L74.6,113.2 L77.7,110.2 L80.8,107.4 L83.8,104.9 L86.9,102.5 L90.0,100.3 L93.0,98.3 L96.1,96.5 L99.2,94.9 L102.2,93.4 L105.3,92.1 L108.4,90.9 L111.5,89.9 L114.5,88.9 L117.6,88.1 L120.7,87.4 L123.7,86.7 L126.8,86.2 L129.9,85.7 L132.9,85.3 L136.0,85.0 L139.1,84.8 L142.1,84.6 L145.2,84.5 L148.3,84.4 L151.3,84.4 L154.4,84.4 L157.5,84.5 L160.6,84.6 L163.6,84.8 L166.7,85.0 L169.8,85.2 L172.8,85.5 L175.9,85.9 L179.0,86.2 L182.0,86.7 L185.1,87.1 L188.2,87.7 L191.2,88.2 L194.3,88.9 L197.4,89.5 L200.4,90.3 L203.5,91.1 L206.6,91.9 L209.6,92.9 L212.7,93.8 L215.8,94.9 L218.9,96.0 L221.9,97.3 L225.0,98.5 L228.1,99.9 L231.1,101.4 L234.2,103.0 L237.3,104.6 L240.3,106.4 L243.4,108.2 L246.5,110.2 L249.5,112.2 L252.6,114.3 L255.7,116.6 L258.7,118.9 L261.8,121.3 L264.9,123.8 L267.9,126.4 L271.0,129.0 L274.1,131.7 L277.2,134.5 L280.2,137.3 L283.3,140.3 L286.4,143.2 L289.4,146.3 L292.5,149.5 L295.6,152.7 L298.6,156.1 L301.7,159.5 L304.8,163.1 L307.8,166.9 L310.9,170.8 L314.0,174.9 L317.0,179.2 L320.1,183.6 L323.2,188.3 L326.3,193.1 L329.3,198.2 L332.4,203.4 L335.5,208.8 L338.5,214.4 L341.6,220.2 L344.7,226.1 L347.7,232.2 L350.8,238.4 L353.9,244.8 L356.9,251.3 L360.0,258.0 L363.1,264.8 L366.1,271.7 L369.2,278.6 L372.3,285.7 L375.3,292.9 L378.4,300.1 L381.5,307.5 L384.6,314.9 L387.6,322.3 L390.7,329.8 L393.8,337.4 L396.8,345.0 L399.9,352.7 L403.0,360.4 L406.0,368.2 L409.1,376.0 L412.2,383.8 L415.2,391.7 L418.3,399.6 L421.4,407.5 L424.4,415.4 L427.5,423.4 L430.6,431.3 L433.6,439.3 L436.7,447.4 L439.8,455.4 L442.9,463.5 L445.9,471.5 L449.0,479.6 L452.1,487.7 L455.1,495.8 L458.2,503.9 L461.3,512.1 L464.3,520.2 L467.4,528.3 L470.5,536.5 L473.5,544.7 L476.6,552.8 L479.7,561.0 L482.7,569.2 L485.8,577.4 L488.9,585.6 L491.9,593.8 L495.0,602.0 L498.1,610.2 L501.2,618.5 L504.2,626.7 L507.3,634.9 L510.4,643.2 L513.4,651.4 L516.5,659.7 L519.6,667.9 L522.6,676.2 L525.7,684.5 L528.8,692.7 L531.8,701.0 L534.9,709.3 L538.0,717.6 L541.0,725.9 L544.1,734.2 L547.2,742.5 L550.3,750.8 L553.3,759.1 L556.4,767.4 L559.5,775.8 L562.5,784.1 L565.6,792.5 L568.7,800.8 L571.7,809.2 L574.8,817.6 L577.9,826.0 L580.9,834.4 L584.0,842.8 L587.1,851.2 L590.1,859.6 L593.2,868.0 L596.3,876.5 L599.3,885.0 L602.4,893.4 L605.5,901.9 L608.6,910.4 L611.6,919.0 L614.7,927.5 L617.8,936.1 L620.8,944.6 L623.9,953.2 L627.0,961.9 L630.0,970.5 L633.1,979.2 L636.2,987.9 L639.2,996.6 L642.3,1005.4 L645.4,1014.2 L648.4,1023.0 L651.5,1031.8 L654.6,1040.7 L657.6,1049.7 L660.7,1058.7 L663.8,1067.7 L666.9,1076.8 L669.9,1085.9 L673.0,1095.1 L676.1,1104.3 L679.1,1113.6 L682.2,1123.0 L685.3,1132.5 L688.3,1142.0 L691.4,1151.6 L694.5,1161.4 L697.5,1171.2 L700.6,1181.1 L703.7,1191.1 L706.7,1201.3 L709.8,1211.6 L712.9,1222.0 L715.9,1232.6 L719.0,1243.4 L722.1,1254.3 L725.2,1265.4 L728.2,1276.8 L731.3,1288.4 L734.4,1300.2 L737.4,1312.3 L740.5,1324.7 L743.6,1337.5 L746.6,1350.6 L749.7,1364.2 L752.8,1378.2 L755.8,1392.7 L758.9,1407.8 L762.0,1423.5 L765.0,1440.0 L768.1,1457.3 L771.2,1475.6 L774.3,1494.9 L777.3,1515.5 L780.4,1537.7 L783.5,1561.6 L786.5,1587.6 L789.6,1616.3 L792.7,1648.3 L795.7,1684.5 L798.8,1726.3" fill="none" style="stroke:var(--s1)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" clip-path="url(#plot-1)"/>
+<circle cx="62.4" cy="127.7" r="7" style="fill:transparent"><title>SKRAM, 8x8 Out3 · 20Hz: −6.1 dB</title></circle>
+<circle cx="86.9" cy="102.5" r="7" style="fill:transparent"><title>SKRAM, 8x8 Out3 · 25Hz: −3.1 dB</title></circle>
+<circle cx="111.5" cy="89.9" r="7" style="fill:transparent"><title>SKRAM, 8x8 Out3 · 31.5Hz: −1.5 dB</title></circle>
+<circle cx="136.0" cy="85.0" r="7" style="fill:transparent"><title>SKRAM, 8x8 Out3 · 40Hz: −0.9 dB</title></circle>
+<circle cx="160.6" cy="84.6" r="7" style="fill:transparent"><title>SKRAM, 8x8 Out3 · 50Hz: −0.9 dB</title></circle>
+<circle cx="185.1" cy="87.1" r="7" style="fill:transparent"><title>SKRAM, 8x8 Out3 · 63Hz: −1.2 dB</title></circle>
+<circle cx="209.6" cy="92.9" r="7" style="fill:transparent"><title>SKRAM, 8x8 Out3 · 80Hz: −1.9 dB</title></circle>
+<circle cx="234.2" cy="103.0" r="7" style="fill:transparent"><title>SKRAM, 8x8 Out3 · 100Hz: −3.1 dB</title></circle>
+<circle cx="258.7" cy="118.9" r="7" style="fill:transparent"><title>SKRAM, 8x8 Out3 · 125Hz: −5.1 dB</title></circle>
+<circle cx="283.3" cy="140.3" r="7" style="fill:transparent"><title>SKRAM, 8x8 Out3 · 160Hz: −7.7 dB</title></circle>
+<circle cx="307.8" cy="166.9" r="7" style="fill:transparent"><title>SKRAM, 8x8 Out3 · 200Hz: −10.9 dB</title></circle>
+<circle cx="332.4" cy="203.4" r="7" style="fill:transparent"><title>SKRAM, 8x8 Out3 · 250Hz: −15.3 dB</title></circle>
+<circle cx="356.9" cy="251.3" r="7" style="fill:transparent"><title>SKRAM, 8x8 Out3 · 315Hz: −21.2 dB</title></circle>
+<circle cx="381.5" cy="307.5" r="7" style="fill:transparent"><title>SKRAM, 8x8 Out3 · 400Hz: −28.0 dB</title></circle>
+<path d="M62.4,251.9 L65.4,244.6 L68.5,237.4 L71.6,230.3 L74.6,223.3 L77.7,216.4 L80.8,209.7 L83.8,203.1 L86.9,196.7 L90.0,190.5 L93.0,184.4 L96.1,178.5 L99.2,172.8 L102.2,167.4 L105.3,162.1 L108.4,157.1 L111.5,152.4 L114.5,147.9 L117.6,143.7 L120.7,139.7 L123.7,136.0 L126.8,132.6 L129.9,129.4 L132.9,126.5 L136.0,123.9 L139.1,121.6 L142.1,119.5 L145.2,117.8 L148.3,116.2 L151.3,115.0 L154.4,113.9 L157.5,113.2 L160.6,112.6 L163.6,112.3 L166.7,112.2 L169.8,112.4 L172.8,112.7 L175.9,113.3 L179.0,114.1 L182.0,115.1 L185.1,116.3 L188.2,117.7 L191.2,119.3 L194.3,121.0 L197.4,123.0 L200.4,125.1 L203.5,127.4 L206.6,129.8 L209.6,132.3 L212.7,135.0 L215.8,137.7 L218.9,140.4 L221.9,143.1 L225.0,145.8 L228.1,148.3 L231.1,150.7 L234.2,152.8 L237.3,154.8 L240.3,156.5 L243.4,157.9 L246.5,159.1 L249.5,160.1 L252.6,160.9 L255.7,161.6 L258.7,162.2 L261.8,162.8 L264.9,163.4 L267.9,164.0 L271.0,164.7 L274.1,165.5 L277.2,166.4 L280.2,167.4 L283.3,168.6 L286.4,169.9 L289.4,171.3 L292.5,173.0 L295.6,174.8 L298.6,176.7 L301.7,178.9 L304.8,181.3 L307.8,184.0 L310.9,186.8 L314.0,189.9 L317.0,193.3 L320.1,196.8 L323.2,200.7 L326.3,204.7 L329.3,209.1 L332.4,213.6 L335.5,218.4 L338.5,223.4 L341.6,228.6 L344.7,234.0 L347.7,239.6 L350.8,245.4 L353.9,251.4 L356.9,257.5 L360.0,263.8 L363.1,270.2 L366.1,276.8 L369.2,283.5 L372.3,290.3 L375.3,297.2 L378.4,304.2 L381.5,311.3 L384.6,318.4 L387.6,325.7 L390.7,333.0 L393.8,340.4 L396.8,347.9 L399.9,355.4 L403.0,362.9 L406.0,370.5 L409.1,378.2 L412.2,385.9 L415.2,393.6 L418.3,401.4 L421.4,409.2 L424.4,417.0 L427.5,424.9 L430.6,432.8 L433.6,440.7 L436.7,448.7 L439.8,456.6 L442.9,464.6 L445.9,472.6 L449.0,480.6 L452.1,488.7 L455.1,496.7 L458.2,504.8 L461.3,512.9 L464.3,521.0 L467.4,529.1 L470.5,537.2 L473.5,545.3 L476.6,553.4 L479.7,561.6 L482.7,569.7 L485.8,577.9 L488.9,586.1 L491.9,594.2 L495.0,602.4 L498.1,610.6 L501.2,618.8 L504.2,627.0 L507.3,635.3 L510.4,643.5 L513.4,651.7 L516.5,659.9 L519.6,668.2 L522.6,676.4 L525.7,684.7 L528.8,692.9 L531.8,701.2 L534.9,709.5 L538.0,717.8 L541.0,726.1 L544.1,734.3 L547.2,742.6 L550.3,751.0 L553.3,759.3 L556.4,767.6 L559.5,775.9 L562.5,784.2 L565.6,792.6 L568.7,800.9 L571.7,809.3 L574.8,817.7 L577.9,826.1 L580.9,834.4 L584.0,842.8 L587.1,851.2 L590.1,859.7 L593.2,868.1 L596.3,876.6 L599.3,885.0 L602.4,893.5 L605.5,902.0 L608.6,910.5 L611.6,919.0 L614.7,927.5 L617.8,936.1 L620.8,944.7 L623.9,953.3 L627.0,961.9 L630.0,970.5 L633.1,979.2 L636.2,987.9 L639.2,996.6 L642.3,1005.4 L645.4,1014.2 L648.4,1023.0 L651.5,1031.9 L654.6,1040.8 L657.6,1049.7 L660.7,1058.7 L663.8,1067.7 L666.9,1076.8 L669.9,1085.9 L673.0,1095.1 L676.1,1104.3 L679.1,1113.7 L682.2,1123.0 L685.3,1132.5 L688.3,1142.0 L691.4,1151.7 L694.5,1161.4 L697.5,1171.2 L700.6,1181.1 L703.7,1191.1 L706.7,1201.3 L709.8,1211.6 L712.9,1222.0 L715.9,1232.6 L719.0,1243.4 L722.1,1254.3 L725.2,1265.4 L728.2,1276.8 L731.3,1288.4 L734.4,1300.2 L737.4,1312.3 L740.5,1324.7 L743.6,1337.5 L746.6,1350.6 L749.7,1364.2 L752.8,1378.2 L755.8,1392.7 L758.9,1407.8 L762.0,1423.5 L765.0,1440.0 L768.1,1457.3 L771.2,1475.6 L774.3,1494.9 L777.3,1515.5 L780.4,1537.7 L783.5,1561.6 L786.5,1587.6 L789.6,1616.3 L792.7,1648.3 L795.7,1684.5 L798.8,1726.3" fill="none" style="stroke:var(--s2)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 5" clip-path="url(#plot-1)"/>
+<circle cx="62.4" cy="251.9" r="7" style="fill:transparent"><title>Flexy, 8x8 Out4, inverted · 20Hz: −21.2 dB</title></circle>
+<circle cx="86.9" cy="196.7" r="7" style="fill:transparent"><title>Flexy, 8x8 Out4, inverted · 25Hz: −14.5 dB</title></circle>
+<circle cx="111.5" cy="152.4" r="7" style="fill:transparent"><title>Flexy, 8x8 Out4, inverted · 31.5Hz: −9.1 dB</title></circle>
+<circle cx="136.0" cy="123.9" r="7" style="fill:transparent"><title>Flexy, 8x8 Out4, inverted · 40Hz: −5.7 dB</title></circle>
+<circle cx="160.6" cy="112.6" r="7" style="fill:transparent"><title>Flexy, 8x8 Out4, inverted · 50Hz: −4.3 dB</title></circle>
+<circle cx="185.1" cy="116.3" r="7" style="fill:transparent"><title>Flexy, 8x8 Out4, inverted · 63Hz: −4.7 dB</title></circle>
+<circle cx="209.6" cy="132.3" r="7" style="fill:transparent"><title>Flexy, 8x8 Out4, inverted · 80Hz: −6.7 dB</title></circle>
+<circle cx="234.2" cy="152.8" r="7" style="fill:transparent"><title>Flexy, 8x8 Out4, inverted · 100Hz: −9.2 dB</title></circle>
+<circle cx="258.7" cy="162.2" r="7" style="fill:transparent"><title>Flexy, 8x8 Out4, inverted · 125Hz: −10.3 dB</title></circle>
+<circle cx="283.3" cy="168.6" r="7" style="fill:transparent"><title>Flexy, 8x8 Out4, inverted · 160Hz: −11.1 dB</title></circle>
+<circle cx="307.8" cy="184.0" r="7" style="fill:transparent"><title>Flexy, 8x8 Out4, inverted · 200Hz: −13.0 dB</title></circle>
+<circle cx="332.4" cy="213.6" r="7" style="fill:transparent"><title>Flexy, 8x8 Out4, inverted · 250Hz: −16.6 dB</title></circle>
+<circle cx="356.9" cy="257.5" r="7" style="fill:transparent"><title>Flexy, 8x8 Out4, inverted · 315Hz: −21.9 dB</title></circle>
+<circle cx="381.5" cy="311.3" r="7" style="fill:transparent"><title>Flexy, 8x8 Out4, inverted · 400Hz: −28.4 dB</title></circle>
+<path d="M62.4,691.5 L65.4,683.2 L68.5,675.0 L71.6,666.8 L74.6,658.6 L77.7,650.3 L80.8,642.1 L83.8,633.9 L86.9,625.7 L90.0,617.5 L93.0,609.2 L96.1,601.0 L99.2,592.8 L102.2,584.6 L105.3,576.4 L108.4,568.2 L111.5,560.0 L114.5,551.8 L117.6,543.6 L120.7,535.4 L123.7,527.3 L126.8,519.1 L129.9,510.9 L132.9,502.7 L136.0,494.6 L139.1,486.4 L142.1,478.3 L145.2,470.1 L148.3,462.0 L151.3,453.9 L154.4,445.7 L157.5,437.6 L160.6,429.5 L163.6,421.4 L166.7,413.4 L169.8,405.3 L172.8,397.3 L175.9,389.2 L179.0,381.2 L182.0,373.2 L185.1,365.3 L188.2,357.3 L191.2,349.4 L194.3,341.5 L197.4,333.6 L200.4,325.8 L203.5,318.0 L206.6,310.2 L209.6,302.5 L212.7,294.8 L215.8,287.2 L218.9,279.6 L221.9,272.1 L225.0,264.6 L228.1,257.2 L231.1,249.9 L234.2,242.6 L237.3,235.5 L240.3,228.5 L243.4,221.5 L246.5,214.7 L249.5,208.0 L252.6,201.4 L255.7,195.0 L258.7,188.7 L261.8,182.6 L264.9,176.7 L267.9,171.0 L271.0,165.5 L274.1,160.1 L277.2,155.0 L280.2,150.2 L283.3,145.5 L286.4,141.2 L289.4,137.1 L292.5,133.2 L295.6,129.6 L298.6,126.3 L301.7,123.3 L304.8,120.5 L307.8,118.0 L310.9,115.8 L314.0,113.8 L317.0,112.1 L320.1,110.6 L323.2,109.3 L326.3,108.2 L329.3,107.4 L332.4,106.7 L335.5,106.2 L338.5,105.8 L341.6,105.6 L344.7,105.5 L347.7,105.4 L350.8,105.5 L353.9,105.6 L356.9,105.7 L360.0,105.8 L363.1,105.9 L366.1,105.9 L369.2,106.0 L372.3,105.9 L375.3,105.8 L378.4,105.6 L381.5,105.3 L384.6,104.9 L387.6,104.3 L390.7,103.7 L393.8,103.0 L396.8,102.2 L399.9,101.3 L403.0,100.3 L406.0,99.2 L409.1,98.1 L412.2,96.9 L415.2,95.6 L418.3,94.4 L421.4,93.1 L424.4,91.8 L427.5,90.4 L430.6,89.1 L433.6,87.8 L436.7,86.5 L439.8,85.3 L442.9,84.0 L445.9,82.8 L449.0,81.6 L452.1,80.5 L455.1,79.4 L458.2,78.3 L461.3,77.3 L464.3,76.3 L467.4,75.4 L470.5,74.5 L473.5,73.7 L476.6,72.9 L479.7,72.2 L482.7,71.6 L485.8,71.0 L488.9,70.5 L491.9,70.0 L495.0,69.6 L498.1,69.3 L501.2,69.0 L504.2,68.9 L507.3,68.8 L510.4,68.8 L513.4,68.9 L516.5,69.1 L519.6,69.3 L522.6,69.7 L525.7,70.3 L528.8,70.9 L531.8,71.7 L534.9,72.6 L538.0,73.7 L541.0,74.9 L544.1,76.4 L547.2,78.0 L550.3,79.7 L553.3,81.7 L556.4,83.9 L559.5,86.4 L562.5,89.0 L565.6,91.9 L568.7,95.0 L571.7,98.4 L574.8,102.0 L577.9,105.9 L580.9,110.0 L584.0,114.4 L587.1,119.0 L590.1,123.9 L593.2,129.0 L596.3,134.3 L599.3,139.8 L602.4,145.6 L605.5,151.6 L608.6,157.7 L611.6,164.1 L614.7,170.6 L617.8,177.3 L620.8,184.1 L623.9,191.1 L627.0,198.2 L630.0,205.4 L633.1,212.7 L636.2,220.2 L639.2,227.7 L642.3,235.3 L645.4,243.0 L648.4,250.8 L651.5,258.7 L654.6,266.6 L657.6,274.6 L660.7,282.6 L663.8,290.7 L666.9,298.8 L669.9,306.9 L673.0,315.2 L676.1,323.4 L679.1,331.7 L682.2,340.0 L685.3,348.4 L688.3,356.8 L691.4,365.2 L694.5,373.7 L697.5,382.2 L700.6,390.7 L703.7,399.3 L706.7,407.9 L709.8,416.5 L712.9,425.1 L715.9,433.8 L719.0,442.6 L722.1,451.4 L725.2,460.2 L728.2,469.0 L731.3,477.9 L734.4,486.9 L737.4,495.9 L740.5,505.0 L743.6,514.1 L746.6,523.2 L749.7,532.5 L752.8,541.8 L755.8,551.1 L758.9,560.6 L762.0,570.1 L765.0,579.7 L768.1,589.4 L771.2,599.2 L774.3,609.1 L777.3,619.2 L780.4,629.3 L783.5,639.6 L786.5,650.0 L789.6,660.6 L792.7,671.4 L795.7,682.3 L798.8,693.4" fill="none" style="stroke:var(--s3)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 4" clip-path="url(#plot-1)"/>
+<circle cx="209.6" cy="302.5" r="7" style="fill:transparent"><title>Tops low way · 80Hz: −27.4 dB</title></circle>
+<circle cx="234.2" cy="242.6" r="7" style="fill:transparent"><title>Tops low way · 100Hz: −20.1 dB</title></circle>
+<circle cx="258.7" cy="188.7" r="7" style="fill:transparent"><title>Tops low way · 125Hz: −13.6 dB</title></circle>
+<circle cx="283.3" cy="145.5" r="7" style="fill:transparent"><title>Tops low way · 160Hz: −8.3 dB</title></circle>
+<circle cx="307.8" cy="118.0" r="7" style="fill:transparent"><title>Tops low way · 200Hz: −4.9 dB</title></circle>
+<circle cx="332.4" cy="106.7" r="7" style="fill:transparent"><title>Tops low way · 250Hz: −3.6 dB</title></circle>
+<circle cx="356.9" cy="105.7" r="7" style="fill:transparent"><title>Tops low way · 315Hz: −3.4 dB</title></circle>
+<circle cx="381.5" cy="105.3" r="7" style="fill:transparent"><title>Tops low way · 400Hz: −3.4 dB</title></circle>
+<circle cx="406.0" cy="99.2" r="7" style="fill:transparent"><title>Tops low way · 500Hz: −2.7 dB</title></circle>
+<circle cx="430.6" cy="89.1" r="7" style="fill:transparent"><title>Tops low way · 630Hz: −1.4 dB</title></circle>
+<circle cx="455.1" cy="79.4" r="7" style="fill:transparent"><title>Tops low way · 800Hz: −0.2 dB</title></circle>
+<circle cx="479.7" cy="72.2" r="7" style="fill:transparent"><title>Tops low way · 1kHz: +0.6 dB</title></circle>
+<circle cx="504.2" cy="68.9" r="7" style="fill:transparent"><title>Tops low way · 1.25kHz: +1.0 dB</title></circle>
+<circle cx="528.8" cy="70.9" r="7" style="fill:transparent"><title>Tops low way · 1.6kHz: +0.8 dB</title></circle>
+<circle cx="553.3" cy="81.7" r="7" style="fill:transparent"><title>Tops low way · 2kHz: −0.5 dB</title></circle>
+<circle cx="577.9" cy="105.9" r="7" style="fill:transparent"><title>Tops low way · 2.5kHz: −3.5 dB</title></circle>
+<circle cx="602.4" cy="145.6" r="7" style="fill:transparent"><title>Tops low way · 3.15kHz: −8.3 dB</title></circle>
+<circle cx="627.0" cy="198.2" r="7" style="fill:transparent"><title>Tops low way · 4kHz: −14.7 dB</title></circle>
+<circle cx="651.5" cy="258.7" r="7" style="fill:transparent"><title>Tops low way · 5kHz: −22.1 dB</title></circle>
+<circle cx="676.1" cy="323.4" r="7" style="fill:transparent"><title>Tops low way · 6.3kHz: −29.9 dB</title></circle>
+<path d="M62.4,1464.9 L65.4,1456.7 L68.5,1448.4 L71.6,1440.2 L74.6,1432.0 L77.7,1423.8 L80.8,1415.5 L83.8,1407.3 L86.9,1399.1 L90.0,1390.9 L93.0,1382.7 L96.1,1374.4 L99.2,1366.2 L102.2,1358.0 L105.3,1349.8 L108.4,1341.6 L111.5,1333.4 L114.5,1325.2 L117.6,1317.0 L120.7,1308.8 L123.7,1300.6 L126.8,1292.4 L129.9,1284.2 L132.9,1276.0 L136.0,1267.9 L139.1,1259.7 L142.1,1251.5 L145.2,1243.3 L148.3,1235.2 L151.3,1227.0 L154.4,1218.9 L157.5,1210.7 L160.6,1202.6 L163.6,1194.5 L166.7,1186.3 L169.8,1178.2 L172.8,1170.1 L175.9,1162.0 L179.0,1153.9 L182.0,1145.8 L185.1,1137.8 L188.2,1129.7 L191.2,1121.6 L194.3,1113.6 L197.4,1105.6 L200.4,1097.5 L203.5,1089.5 L206.6,1081.5 L209.6,1073.5 L212.7,1065.6 L215.8,1057.6 L218.9,1049.7 L221.9,1041.8 L225.0,1033.9 L228.1,1026.0 L231.1,1018.1 L234.2,1010.3 L237.3,1002.5 L240.3,994.7 L243.4,986.9 L246.5,979.1 L249.5,971.4 L252.6,963.7 L255.7,956.0 L258.7,948.4 L261.8,940.8 L264.9,933.2 L267.9,925.6 L271.0,918.1 L274.1,910.6 L277.2,903.1 L280.2,895.7 L283.3,888.3 L286.4,880.9 L289.4,873.6 L292.5,866.3 L295.6,859.1 L298.6,851.8 L301.7,844.6 L304.8,837.5 L307.8,830.3 L310.9,823.3 L314.0,816.2 L317.0,809.2 L320.1,802.1 L323.2,795.1 L326.3,788.1 L329.3,781.2 L332.4,774.2 L335.5,767.2 L338.5,760.3 L341.6,753.3 L344.7,746.2 L347.7,739.2 L350.8,732.1 L353.9,724.9 L356.9,717.7 L360.0,710.3 L363.1,702.9 L366.1,695.4 L369.2,687.8 L372.3,680.0 L375.3,672.1 L378.4,664.1 L381.5,655.9 L384.6,647.6 L387.6,639.1 L390.7,630.5 L393.8,621.8 L396.8,612.9 L399.9,604.0 L403.0,594.9 L406.0,585.7 L409.1,576.5 L412.2,567.2 L415.2,557.8 L418.3,548.4 L421.4,538.9 L424.4,529.4 L427.5,519.9 L430.6,510.4 L433.6,500.9 L436.7,491.4 L439.8,482.0 L442.9,472.5 L445.9,463.1 L449.0,453.7 L452.1,444.3 L455.1,435.0 L458.2,425.7 L461.3,416.4 L464.3,407.2 L467.4,398.0 L470.5,388.9 L473.5,379.9 L476.6,370.9 L479.7,361.9 L482.7,353.0 L485.8,344.2 L488.9,335.4 L491.9,326.7 L495.0,318.0 L498.1,309.5 L501.2,300.9 L504.2,292.5 L507.3,284.2 L510.4,275.9 L513.4,267.7 L516.5,259.7 L519.6,251.7 L522.6,243.8 L525.7,236.1 L528.8,228.5 L531.8,221.0 L534.9,213.7 L538.0,206.5 L541.0,199.5 L544.1,192.6 L547.2,185.9 L550.3,179.4 L553.3,173.2 L556.4,167.1 L559.5,161.2 L562.5,155.6 L565.6,150.2 L568.7,145.1 L571.7,140.1 L574.8,135.5 L577.9,131.1 L580.9,126.9 L584.0,123.0 L587.1,119.3 L590.1,115.9 L593.2,112.7 L596.3,109.7 L599.3,106.9 L602.4,104.4 L605.5,102.1 L608.6,99.9 L611.6,97.9 L614.7,96.1 L617.8,94.5 L620.8,93.0 L623.9,91.6 L627.0,90.4 L630.0,89.2 L633.1,88.2 L636.2,87.3 L639.2,86.5 L642.3,85.7 L645.4,85.0 L648.4,84.4 L651.5,83.9 L654.6,83.4 L657.6,82.9 L660.7,82.5 L663.8,82.2 L666.9,81.9 L669.9,81.6 L673.0,81.3 L676.1,81.1 L679.1,80.9 L682.2,80.7 L685.3,80.5 L688.3,80.4 L691.4,80.2 L694.5,80.1 L697.5,80.0 L700.6,79.9 L703.7,79.8 L706.7,79.7 L709.8,79.6 L712.9,79.6 L715.9,79.5 L719.0,79.5 L722.1,79.4 L725.2,79.4 L728.2,79.3 L731.3,79.3 L734.4,79.3 L737.4,79.2 L740.5,79.2 L743.6,79.2 L746.6,79.2 L749.7,79.1 L752.8,79.1 L755.8,79.1 L758.9,79.1 L762.0,79.1 L765.0,79.1 L768.1,79.1 L771.2,79.0 L774.3,79.0 L777.3,79.0 L780.4,79.0 L783.5,79.0 L786.5,79.0 L789.6,79.0 L792.7,79.0 L795.7,79.0 L798.8,79.0" fill="none" style="stroke:var(--s3)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 4" clip-path="url(#plot-1)"/>
+<circle cx="504.2" cy="292.5" r="7" style="fill:transparent"><title>Tops high way · 1.25kHz: −26.2 dB</title></circle>
+<circle cx="528.8" cy="228.5" r="7" style="fill:transparent"><title>Tops high way · 1.6kHz: −18.4 dB</title></circle>
+<circle cx="553.3" cy="173.2" r="7" style="fill:transparent"><title>Tops high way · 2kHz: −11.7 dB</title></circle>
+<circle cx="577.9" cy="131.1" r="7" style="fill:transparent"><title>Tops high way · 2.5kHz: −6.5 dB</title></circle>
+<circle cx="602.4" cy="104.4" r="7" style="fill:transparent"><title>Tops high way · 3.15kHz: −3.3 dB</title></circle>
+<circle cx="627.0" cy="90.4" r="7" style="fill:transparent"><title>Tops high way · 4kHz: −1.6 dB</title></circle>
+<circle cx="651.5" cy="83.9" r="7" style="fill:transparent"><title>Tops high way · 5kHz: −0.8 dB</title></circle>
+<circle cx="676.1" cy="81.1" r="7" style="fill:transparent"><title>Tops high way · 6.3kHz: −0.5 dB</title></circle>
+<circle cx="700.6" cy="79.9" r="7" style="fill:transparent"><title>Tops high way · 8kHz: −0.3 dB</title></circle>
+<circle cx="725.2" cy="79.4" r="7" style="fill:transparent"><title>Tops high way · 10kHz: −0.2 dB</title></circle>
+<circle cx="749.7" cy="79.1" r="7" style="fill:transparent"><title>Tops high way · 12.5kHz: −0.2 dB</title></circle>
+<circle cx="774.3" cy="79.0" r="7" style="fill:transparent"><title>Tops high way · 16kHz: −0.2 dB</title></circle>
+<circle cx="798.8" cy="79.0" r="7" style="fill:transparent"><title>Tops high way · 20kHz: −0.2 dB</title></circle>
+<text x="166.7" y="103.2" text-anchor="middle">Flexy</text>
+<text x="157.5" y="75.5" text-anchor="middle">SKRAM</text>
+<text x="719.0" y="70.5" text-anchor="middle">Tops high way</text>
+<text x="504.2" y="59.9" text-anchor="middle">Tops low way</text>
+</svg><figcaption>Magnitude with the gains. The subs end at the 185 Hz low-pass of the 8x8, the tops split at 184 and 2510 Hz on the DCX. Both subs carry the 161 Hz cut of the ear trim, Flexy also the hall's 104 Hz cut and its 35 Hz high-pass; the tops carry +3 dB and the hall's 397 Hz cut.</figcaption><details><summary>Values in dB</summary><table><thead><tr><th>Band</th><th>SKRAM</th><th>Flexy</th><th>Tops low way</th><th>Tops high way</th></tr></thead><tbody><tr><td>20Hz</td><td>−6.1</td><td>−21.2</td><td>−74.7</td><td>−168.8</td></tr><tr><td>25Hz</td><td>−3.1</td><td>−14.5</td><td>−66.7</td><td>−160.8</td></tr><tr><td>31.5Hz</td><td>−1.5</td><td>−9.1</td><td>−58.7</td><td>−152.8</td></tr><tr><td>40Hz</td><td>−0.9</td><td>−5.7</td><td>−50.7</td><td>−144.8</td></tr><tr><td>50Hz</td><td>−0.9</td><td>−4.3</td><td>−42.8</td><td>−136.9</td></tr><tr><td>63Hz</td><td>−1.2</td><td>−4.7</td><td>−35.0</td><td>−129.0</td></tr><tr><td>80Hz</td><td>−1.9</td><td>−6.7</td><td>−27.4</td><td>−121.2</td></tr><tr><td>100Hz</td><td>−3.1</td><td>−9.2</td><td>−20.1</td><td>−113.5</td></tr><tr><td>125Hz</td><td>−5.1</td><td>−10.3</td><td>−13.6</td><td>−105.9</td></tr><tr><td>160Hz</td><td>−7.7</td><td>−11.1</td><td>−8.3</td><td>−98.6</td></tr><tr><td>200Hz</td><td>−10.9</td><td>−13.0</td><td>−4.9</td><td>−91.6</td></tr><tr><td>250Hz</td><td>−15.3</td><td>−16.6</td><td>−3.6</td><td>−84.8</td></tr><tr><td>315Hz</td><td>−21.2</td><td>−21.9</td><td>−3.4</td><td>−77.9</td></tr><tr><td>400Hz</td><td>−28.0</td><td>−28.4</td><td>−3.4</td><td>−70.4</td></tr><tr><td>500Hz</td><td>−35.4</td><td>−35.7</td><td>−2.7</td><td>−61.8</td></tr><tr><td>630Hz</td><td>−43.1</td><td>−43.2</td><td>−1.4</td><td>−52.7</td></tr><tr><td>800Hz</td><td>−50.9</td><td>−51.0</td><td>−0.2</td><td>−43.5</td></tr><tr><td>1kHz</td><td>−58.8</td><td>−58.9</td><td>+0.6</td><td>−34.6</td></tr><tr><td>1.25kHz</td><td>−66.8</td><td>−66.9</td><td>+1.0</td><td>−26.2</td></tr><tr><td>1.6kHz</td><td>−74.8</td><td>−74.9</td><td>+0.8</td><td>−18.4</td></tr><tr><td>2kHz</td><td>−82.9</td><td>−82.9</td><td>−0.5</td><td>−11.7</td></tr><tr><td>2.5kHz</td><td>−91.0</td><td>−91.1</td><td>−3.5</td><td>−6.5</td></tr><tr><td>3.15kHz</td><td>−99.3</td><td>−99.3</td><td>−8.3</td><td>−3.3</td></tr><tr><td>4kHz</td><td>−107.6</td><td>−107.6</td><td>−14.7</td><td>−1.6</td></tr><tr><td>5kHz</td><td>−116.1</td><td>−116.1</td><td>−22.1</td><td>−0.8</td></tr><tr><td>6.3kHz</td><td>−124.9</td><td>−124.9</td><td>−29.9</td><td>−0.5</td></tr><tr><td>8kHz</td><td>−134.2</td><td>−134.2</td><td>−38.1</td><td>−0.3</td></tr><tr><td>10kHz</td><td>−144.5</td><td>−144.5</td><td>−46.6</td><td>−0.2</td></tr><tr><td>12.5kHz</td><td>−156.5</td><td>−156.5</td><td>−55.4</td><td>−0.2</td></tr><tr><td>16kHz</td><td>−172.4</td><td>−172.4</td><td>−64.7</td><td>−0.2</td></tr><tr><td>20kHz</td><td>−200.6</td><td>−200.6</td><td>−74.9</td><td>−0.2</td></tr></tbody></table></details></figure>
+<figure><ul class="legend"><li><span class="sw" style="--c:var(--s1)"></span>SKRAM, 8x8 Out3</li><li><span class="sw dashed" style="--c:var(--s2)"></span>Flexy, 8x8 Out4, inverted</li><li><span class="sw dotted" style="--c:var(--s3)"></span>Tops L and R, low and high way, split on the DCX</li></ul><svg viewBox="0 0 960 360" role="img" aria-label="Phase with each group&#x27;s own delay taken out (SKRAM 6.29 ms, Flexy 0.00 ms, tops 8.00 ms) and its polarity kept, drawn where the group lies above −24 dB. The two ways of the tops overlap around 2510 Hz, since Linkwitz-Riley ways stay in phase. How the groups meet with their delays in the room is measured under Sub groups and Tops." font-size="13" font-family="Inter,system-ui,sans-serif">
+<line x1="52" x2="810" y1="324.0" y2="324.0" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="328.0" text-anchor="end" style="fill:var(--mute)">−180</text>
+<line x1="52" x2="810" y1="250.0" y2="250.0" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="254.0" text-anchor="end" style="fill:var(--mute)">−90</text>
+<line x1="52" x2="810" y1="176.0" y2="176.0" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="180.0" text-anchor="end" style="fill:var(--mute)">0</text>
+<line x1="52" x2="810" y1="102.0" y2="102.0" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="106.0" text-anchor="end" style="fill:var(--mute)">+90</text>
+<line x1="52" x2="810" y1="28.0" y2="28.0" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="32.0" text-anchor="end" style="fill:var(--mute)">+180</text>
+<line x1="112.3" x2="112.3" y1="28" y2="324" style="stroke:var(--line)" stroke-width="1"/>
+<text x="112.3" y="342" text-anchor="middle" style="fill:var(--mute)">31.5</text>
+<line x1="185.9" x2="185.9" y1="28" y2="324" style="stroke:var(--line)" stroke-width="1"/>
+<text x="185.9" y="342" text-anchor="middle" style="fill:var(--mute)">63</text>
+<line x1="258.7" x2="258.7" y1="28" y2="324" style="stroke:var(--line)" stroke-width="1"/>
+<text x="258.7" y="342" text-anchor="middle" style="fill:var(--mute)">125</text>
+<line x1="332.4" x2="332.4" y1="28" y2="324" style="stroke:var(--line)" stroke-width="1"/>
+<text x="332.4" y="342" text-anchor="middle" style="fill:var(--mute)">250</text>
+<line x1="406.0" x2="406.0" y1="28" y2="324" style="stroke:var(--line)" stroke-width="1"/>
+<text x="406.0" y="342" text-anchor="middle" style="fill:var(--mute)">500</text>
+<line x1="479.7" x2="479.7" y1="28" y2="324" style="stroke:var(--line)" stroke-width="1"/>
+<text x="479.7" y="342" text-anchor="middle" style="fill:var(--mute)">1k</text>
+<line x1="553.3" x2="553.3" y1="28" y2="324" style="stroke:var(--line)" stroke-width="1"/>
+<text x="553.3" y="342" text-anchor="middle" style="fill:var(--mute)">2k</text>
+<line x1="627.0" x2="627.0" y1="28" y2="324" style="stroke:var(--line)" stroke-width="1"/>
+<text x="627.0" y="342" text-anchor="middle" style="fill:var(--mute)">4k</text>
+<line x1="700.6" x2="700.6" y1="28" y2="324" style="stroke:var(--line)" stroke-width="1"/>
+<text x="700.6" y="342" text-anchor="middle" style="fill:var(--mute)">8k</text>
+<line x1="774.3" x2="774.3" y1="28" y2="324" style="stroke:var(--line)" stroke-width="1"/>
+<text x="774.3" y="342" text-anchor="middle" style="fill:var(--mute)">16k</text>
+<text x="810" y="358" text-anchor="end" style="fill:var(--mute)">Hz</text>
+<text x="44" y="14" text-anchor="end" style="fill:var(--mute)">°</text>
+<path d="M62.4,45.5 L65.4,49.9 L68.5,54.2 L71.6,58.6 L74.6,63.0 L77.7,67.3 L80.8,71.6 L83.8,75.9 L86.9,80.1 L90.0,84.3 L93.0,88.4 L96.1,92.5 L99.2,96.5 L102.2,100.4 L105.3,104.3 L108.4,108.2 L111.5,111.9 L114.5,115.6 L117.6,119.3 L120.7,122.9 L123.7,126.4 L126.8,129.8 L129.9,133.2 L132.9,136.6 L136.0,139.9 L139.1,143.2 L142.1,146.4 L145.2,149.6 L148.3,152.7 L151.3,155.8 L154.4,158.9 L157.5,161.9 L160.6,164.9 L163.6,168.0 L166.7,170.9 L169.8,173.9 L172.8,176.8 L175.9,179.8 L179.0,182.7 L182.0,185.7 L185.1,188.6 L188.2,191.5 L191.2,194.5 L194.3,197.4 L197.4,200.3 L200.4,203.3 L203.5,206.2 L206.6,209.2 L209.6,212.2 L212.7,215.2 L215.8,218.2 L218.9,221.2 L221.9,224.3 L225.0,227.3 L228.1,230.4 L231.1,233.5 L234.2,236.6 L237.3,239.7 L240.3,242.8 L243.4,246.0 L246.5,249.1 L249.5,252.2 L252.6,255.4 L255.7,258.5 L258.7,261.7 L261.8,264.8 L264.9,267.9 L267.9,271.0 L271.0,274.2 L274.1,277.3 L277.2,280.5 L280.2,283.6 L283.3,286.8 L286.4,290.0 L289.4,293.2 L292.5,296.5 L295.6,299.8 L298.6,303.1 L301.7,306.5 L304.8,309.9 L307.8,313.4 L310.9,316.9 L314.0,320.4 L317.0,324.0 M320.1,31.5 L323.2,35.0 L326.3,38.6 L329.3,42.1 L332.4,45.6 L335.5,49.1 L338.5,52.5 L341.6,55.9 L344.7,59.2 L347.7,62.5 L350.8,65.7 L353.9,68.8 L356.9,71.9 L360.0,74.9 L363.1,77.8 L366.1,80.6" fill="none" style="stroke:var(--s1)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="62.4" cy="45.5" r="7" style="fill:transparent"><title>SKRAM, 8x8 Out3 · 20Hz: +158.7 °</title></circle>
+<circle cx="86.9" cy="80.1" r="7" style="fill:transparent"><title>SKRAM, 8x8 Out3 · 25Hz: +116.6 °</title></circle>
+<circle cx="111.5" cy="111.9" r="7" style="fill:transparent"><title>SKRAM, 8x8 Out3 · 31.5Hz: +77.9 °</title></circle>
+<circle cx="136.0" cy="139.9" r="7" style="fill:transparent"><title>SKRAM, 8x8 Out3 · 40Hz: +43.9 °</title></circle>
+<circle cx="160.6" cy="164.9" r="7" style="fill:transparent"><title>SKRAM, 8x8 Out3 · 50Hz: +13.4 °</title></circle>
+<circle cx="185.1" cy="188.6" r="7" style="fill:transparent"><title>SKRAM, 8x8 Out3 · 63Hz: −15.3 °</title></circle>
+<circle cx="209.6" cy="212.2" r="7" style="fill:transparent"><title>SKRAM, 8x8 Out3 · 80Hz: −44.0 °</title></circle>
+<circle cx="234.2" cy="236.6" r="7" style="fill:transparent"><title>SKRAM, 8x8 Out3 · 100Hz: −73.7 °</title></circle>
+<circle cx="258.7" cy="261.7" r="7" style="fill:transparent"><title>SKRAM, 8x8 Out3 · 125Hz: −104.2 °</title></circle>
+<circle cx="283.3" cy="286.8" r="7" style="fill:transparent"><title>SKRAM, 8x8 Out3 · 160Hz: −134.7 °</title></circle>
+<circle cx="307.8" cy="313.4" r="7" style="fill:transparent"><title>SKRAM, 8x8 Out3 · 200Hz: −167.1 °</title></circle>
+<circle cx="332.4" cy="45.6" r="7" style="fill:transparent"><title>SKRAM, 8x8 Out3 · 250Hz: +158.6 °</title></circle>
+<circle cx="356.9" cy="71.9" r="7" style="fill:transparent"><title>SKRAM, 8x8 Out3 · 315Hz: +126.7 °</title></circle>
+<path d="M62.4,132.6 L65.4,136.0 L68.5,139.4 L71.6,142.9 L74.6,146.5 L77.7,150.3 L80.8,154.1 L83.8,158.1 L86.9,162.2 L90.0,166.4 L93.0,170.6 L96.1,175.0 L99.2,179.5 L102.2,184.1 L105.3,188.7 L108.4,193.4 L111.5,198.3 L114.5,203.1 L117.6,208.1 L120.7,213.0 L123.7,218.1 L126.8,223.1 L129.9,228.2 L132.9,233.3 L136.0,238.4 L139.1,243.5 L142.1,248.5 L145.2,253.6 L148.3,258.6 L151.3,263.6 L154.4,268.6 L157.5,273.5 L160.6,278.3 L163.6,283.1 L166.7,287.9 L169.8,292.6 L172.8,297.2 L175.9,301.7 L179.0,306.2 L182.0,310.6 L185.1,314.9 L188.2,319.1 L191.2,323.2 M194.3,31.2 L197.4,35.1 L200.4,38.8 L203.5,42.4 L206.6,45.9 L209.6,49.2 L212.7,52.4 L215.8,55.4 L218.9,58.1 L221.9,60.7 L225.0,63.2 L228.1,65.4 L231.1,67.5 L234.2,69.5 L237.3,71.5 L240.3,73.3 L243.4,75.2 L246.5,77.1 L249.5,79.1 L252.6,81.2 L255.7,83.4 L258.7,85.8 L261.8,88.3 L264.9,90.9 L267.9,93.7 L271.0,96.7 L274.1,99.7 L277.2,102.9 L280.2,106.2 L283.3,109.6 L286.4,113.1 L289.4,116.6 L292.5,120.3 L295.6,124.0 L298.6,127.9 L301.7,131.7 L304.8,135.7 L307.8,139.7 L310.9,143.7 L314.0,147.8 L317.0,151.9 L320.1,156.0 L323.2,160.1 L326.3,164.3 L329.3,168.3 L332.4,172.4 L335.5,176.4 L338.5,180.3 L341.6,184.3 L344.7,188.1 L347.7,191.9 L350.8,195.6 L353.9,199.2 L356.9,202.7 L360.0,206.2 L363.1,209.6" fill="none" style="stroke:var(--s2)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 5"/>
+<circle cx="62.4" cy="132.6" r="7" style="fill:transparent"><title>Flexy, 8x8 Out4, inverted · 20Hz: +52.7 °</title></circle>
+<circle cx="86.9" cy="162.2" r="7" style="fill:transparent"><title>Flexy, 8x8 Out4, inverted · 25Hz: +16.8 °</title></circle>
+<circle cx="111.5" cy="198.3" r="7" style="fill:transparent"><title>Flexy, 8x8 Out4, inverted · 31.5Hz: −27.1 °</title></circle>
+<circle cx="136.0" cy="238.4" r="7" style="fill:transparent"><title>Flexy, 8x8 Out4, inverted · 40Hz: −75.9 °</title></circle>
+<circle cx="160.6" cy="278.3" r="7" style="fill:transparent"><title>Flexy, 8x8 Out4, inverted · 50Hz: −124.5 °</title></circle>
+<circle cx="185.1" cy="314.9" r="7" style="fill:transparent"><title>Flexy, 8x8 Out4, inverted · 63Hz: −168.9 °</title></circle>
+<circle cx="209.6" cy="49.2" r="7" style="fill:transparent"><title>Flexy, 8x8 Out4, inverted · 80Hz: +154.2 °</title></circle>
+<circle cx="234.2" cy="69.5" r="7" style="fill:transparent"><title>Flexy, 8x8 Out4, inverted · 100Hz: +129.5 °</title></circle>
+<circle cx="258.7" cy="85.8" r="7" style="fill:transparent"><title>Flexy, 8x8 Out4, inverted · 125Hz: +109.7 °</title></circle>
+<circle cx="283.3" cy="109.6" r="7" style="fill:transparent"><title>Flexy, 8x8 Out4, inverted · 160Hz: +80.8 °</title></circle>
+<circle cx="307.8" cy="139.7" r="7" style="fill:transparent"><title>Flexy, 8x8 Out4, inverted · 200Hz: +44.1 °</title></circle>
+<circle cx="332.4" cy="172.4" r="7" style="fill:transparent"><title>Flexy, 8x8 Out4, inverted · 250Hz: +4.4 °</title></circle>
+<circle cx="356.9" cy="202.7" r="7" style="fill:transparent"><title>Flexy, 8x8 Out4, inverted · 315Hz: −32.5 °</title></circle>
+<path d="M221.9,259.4 L225.0,262.0 L228.1,264.7 L231.1,267.4 L234.2,270.3 L237.3,273.2 L240.3,276.2 L243.4,279.3 L246.5,282.5 L249.5,285.8 L252.6,289.1 L255.7,292.6 L258.7,296.1 L261.8,299.8 L264.9,303.5 L267.9,307.2 L271.0,311.1 L274.1,315.0 L277.2,319.0 L280.2,323.1 M283.3,31.2 L286.4,35.3 L289.4,39.5 L292.5,43.7 L295.6,47.9 L298.6,52.1 L301.7,56.2 L304.8,60.4 L307.8,64.5 L310.9,68.6 L314.0,72.6 L317.0,76.5 L320.1,80.3 L323.2,84.1 L326.3,87.7 L329.3,91.2 L332.4,94.6 L335.5,97.9 L338.5,101.1 L341.6,104.1 L344.7,107.0 L347.7,109.7 L350.8,112.3 L353.9,114.8 L356.9,117.1 L360.0,119.3 L363.1,121.4 L366.1,123.3 L369.2,125.2 L372.3,126.9 L375.3,128.6 L378.4,130.1 L381.5,131.6 L384.6,133.1 L387.6,134.5 L390.7,135.9 L393.8,137.3 L396.8,138.6 L399.9,140.0 L403.0,141.4 L406.0,142.8 L409.1,144.3 L412.2,145.8 L415.2,147.4 L418.3,148.9 L421.4,150.6 L424.4,152.3 L427.5,154.0 L430.6,155.8 L433.6,157.6 L436.7,159.5 L439.8,161.5 L442.9,163.5 L445.9,165.5 L449.0,167.6 L452.1,169.8 L455.1,172.0 L458.2,174.2 L461.3,176.6 L464.3,178.9 L467.4,181.3 L470.5,183.7 L473.5,186.2 L476.6,188.8 L479.7,191.4 L482.7,194.0 L485.8,196.8 L488.9,199.5 L491.9,202.3 L495.0,205.2 L498.1,208.1 L501.2,211.1 L504.2,214.2 L507.3,217.3 L510.4,220.5 L513.4,223.8 L516.5,227.1 L519.6,230.5 L522.6,234.0 L525.7,237.5 L528.8,241.1 L531.8,244.8 L534.9,248.6 L538.0,252.4 L541.0,256.3 L544.1,260.2 L547.2,264.3 L550.3,268.4 L553.3,272.5 L556.4,276.7 L559.5,281.0 L562.5,285.3 L565.6,289.6 L568.7,293.9 L571.7,298.3 L574.8,302.6 L577.9,307.0 L580.9,311.4 L584.0,315.7 L587.1,320.0 M590.1,28.2 L593.2,32.4 L596.3,36.6 L599.3,40.7 L602.4,44.7 L605.5,48.6 L608.6,52.5 L611.6,56.3 L614.7,59.9 L617.8,63.5 L620.8,67.0 L623.9,70.4 L627.0,73.7 L630.0,77.0 L633.1,80.1 L636.2,83.1 L639.2,86.0 L642.3,88.9 L645.4,91.6 L648.4,94.3 L651.5,96.9 L654.6,99.4 L657.6,101.8" fill="none" style="stroke:var(--s3)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 4"/>
+<circle cx="234.2" cy="270.3" r="7" style="fill:transparent"><title>Tops low way · 100Hz: −114.7 °</title></circle>
+<circle cx="258.7" cy="296.1" r="7" style="fill:transparent"><title>Tops low way · 125Hz: −146.1 °</title></circle>
+<circle cx="283.3" cy="31.2" r="7" style="fill:transparent"><title>Tops low way · 160Hz: +176.1 °</title></circle>
+<circle cx="307.8" cy="64.5" r="7" style="fill:transparent"><title>Tops low way · 200Hz: +135.6 °</title></circle>
+<circle cx="332.4" cy="94.6" r="7" style="fill:transparent"><title>Tops low way · 250Hz: +98.9 °</title></circle>
+<circle cx="356.9" cy="117.1" r="7" style="fill:transparent"><title>Tops low way · 315Hz: +71.6 °</title></circle>
+<circle cx="381.5" cy="131.6" r="7" style="fill:transparent"><title>Tops low way · 400Hz: +54.0 °</title></circle>
+<circle cx="406.0" cy="142.8" r="7" style="fill:transparent"><title>Tops low way · 500Hz: +40.3 °</title></circle>
+<circle cx="430.6" cy="155.8" r="7" style="fill:transparent"><title>Tops low way · 630Hz: +24.6 °</title></circle>
+<circle cx="455.1" cy="172.0" r="7" style="fill:transparent"><title>Tops low way · 800Hz: +4.9 °</title></circle>
+<circle cx="479.7" cy="191.4" r="7" style="fill:transparent"><title>Tops low way · 1kHz: −18.7 °</title></circle>
+<circle cx="504.2" cy="214.2" r="7" style="fill:transparent"><title>Tops low way · 1.25kHz: −46.5 °</title></circle>
+<circle cx="528.8" cy="241.1" r="7" style="fill:transparent"><title>Tops low way · 1.6kHz: −79.2 °</title></circle>
+<circle cx="553.3" cy="272.5" r="7" style="fill:transparent"><title>Tops low way · 2kHz: −117.4 °</title></circle>
+<circle cx="577.9" cy="307.0" r="7" style="fill:transparent"><title>Tops low way · 2.5kHz: −159.3 °</title></circle>
+<circle cx="602.4" cy="44.7" r="7" style="fill:transparent"><title>Tops low way · 3.15kHz: +159.7 °</title></circle>
+<circle cx="627.0" cy="73.7" r="7" style="fill:transparent"><title>Tops low way · 4kHz: +124.4 °</title></circle>
+<circle cx="651.5" cy="96.9" r="7" style="fill:transparent"><title>Tops low way · 5kHz: +96.2 °</title></circle>
+<path d="M513.4,241.7 L516.5,244.5 L519.6,247.4 L522.6,250.4 L525.7,253.5 L528.8,256.6 L531.8,259.8 L534.9,263.2 L538.0,266.6 L541.0,270.1 L544.1,273.6 L547.2,277.3 L550.3,281.0 L553.3,284.8 L556.4,288.6 L559.5,292.6 L562.5,296.5 L565.6,300.5 L568.7,304.5 L571.7,308.6 L574.8,312.7 L577.9,316.7 L580.9,320.8 M584.0,28.9 L587.1,32.9 L590.1,36.9 L593.2,40.8 L596.3,44.8 L599.3,48.6 L602.4,52.4 L605.5,56.1 L608.6,59.8 L611.6,63.3 L614.7,66.8 L617.8,70.2 L620.8,73.5 L623.9,76.7 L627.0,79.8 L630.0,82.9 L633.1,85.8 L636.2,88.7 L639.2,91.5 L642.3,94.1 L645.4,96.7 L648.4,99.3 L651.5,101.7 L654.6,104.0 L657.6,106.3 L660.7,108.5 L663.8,110.7 L666.9,112.7 L669.9,114.7 L673.0,116.7 L676.1,118.5 L679.1,120.3 L682.2,122.1 L685.3,123.8 L688.3,125.4 L691.4,127.0 L694.5,128.6 L697.5,130.1 L700.6,131.5 L703.7,132.9 L706.7,134.3 L709.8,135.6 L712.9,136.9 L715.9,138.1 L719.0,139.3 L722.1,140.5 L725.2,141.6 L728.2,142.7 L731.3,143.8 L734.4,144.8 L737.4,145.8 L740.5,146.8 L743.6,147.8 L746.6,148.7 L749.7,149.6 L752.8,150.5 L755.8,151.4 L758.9,152.2 L762.0,153.0 L765.0,153.8 L768.1,154.6 L771.2,155.3 L774.3,156.1 L777.3,156.8 L780.4,157.5 L783.5,158.2 L786.5,158.9 L789.6,159.5 L792.7,160.2 L795.7,160.8 L798.8,161.5" fill="none" style="stroke:var(--s3)" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 4"/>
+<circle cx="528.8" cy="256.6" r="7" style="fill:transparent"><title>Tops high way · 1.6kHz: −98.0 °</title></circle>
+<circle cx="553.3" cy="284.8" r="7" style="fill:transparent"><title>Tops high way · 2kHz: −132.3 °</title></circle>
+<circle cx="577.9" cy="316.7" r="7" style="fill:transparent"><title>Tops high way · 2.5kHz: −171.2 °</title></circle>
+<circle cx="602.4" cy="52.4" r="7" style="fill:transparent"><title>Tops high way · 3.15kHz: +150.3 °</title></circle>
+<circle cx="627.0" cy="79.8" r="7" style="fill:transparent"><title>Tops high way · 4kHz: +117.0 °</title></circle>
+<circle cx="651.5" cy="101.7" r="7" style="fill:transparent"><title>Tops high way · 5kHz: +90.4 °</title></circle>
+<circle cx="676.1" cy="118.5" r="7" style="fill:transparent"><title>Tops high way · 6.3kHz: +69.9 °</title></circle>
+<circle cx="700.6" cy="131.5" r="7" style="fill:transparent"><title>Tops high way · 8kHz: +54.1 °</title></circle>
+<circle cx="725.2" cy="141.6" r="7" style="fill:transparent"><title>Tops high way · 10kHz: +41.8 °</title></circle>
+<circle cx="749.7" cy="149.6" r="7" style="fill:transparent"><title>Tops high way · 12.5kHz: +32.1 °</title></circle>
+<circle cx="774.3" cy="156.1" r="7" style="fill:transparent"><title>Tops high way · 16kHz: +24.2 °</title></circle>
+<circle cx="798.8" cy="161.5" r="7" style="fill:transparent"><title>Tops high way · 20kHz: +17.7 °</title></circle>
+<text x="174.7" y="281.9" text-anchor="start">Flexy</text>
+<text x="512.2" y="208.2" text-anchor="start">Tops low way</text>
+<text x="165.5" y="155.9" text-anchor="start">SKRAM</text>
+<text x="727.0" y="133.3" text-anchor="start">Tops high way</text>
+</svg><figcaption>Phase with each group's own delay taken out (SKRAM 6.29 ms, Flexy 0.00 ms, tops 8.00 ms) and its polarity kept, drawn where the group lies above −24 dB. The two ways of the tops overlap around 2510 Hz, since Linkwitz-Riley ways stay in phase. How the groups meet with their delays in the room is measured under Sub groups and Tops.</figcaption><details><summary>Values in degrees</summary><table><thead><tr><th>Band</th><th>SKRAM</th><th>Flexy</th><th>Tops low way</th><th>Tops high way</th></tr></thead><tbody><tr><td>20Hz</td><td>+158.7</td><td>+52.7</td><td>—</td><td>—</td></tr><tr><td>25Hz</td><td>+116.6</td><td>+16.8</td><td>—</td><td>—</td></tr><tr><td>31.5Hz</td><td>+77.9</td><td>−27.1</td><td>—</td><td>—</td></tr><tr><td>40Hz</td><td>+43.9</td><td>−75.9</td><td>—</td><td>—</td></tr><tr><td>50Hz</td><td>+13.4</td><td>−124.5</td><td>—</td><td>—</td></tr><tr><td>63Hz</td><td>−15.3</td><td>−168.9</td><td>—</td><td>—</td></tr><tr><td>80Hz</td><td>−44.0</td><td>+154.2</td><td>—</td><td>—</td></tr><tr><td>100Hz</td><td>−73.7</td><td>+129.5</td><td>−114.7</td><td>—</td></tr><tr><td>125Hz</td><td>−104.2</td><td>+109.7</td><td>−146.1</td><td>—</td></tr><tr><td>160Hz</td><td>−134.7</td><td>+80.8</td><td>+176.1</td><td>—</td></tr><tr><td>200Hz</td><td>−167.1</td><td>+44.1</td><td>+135.6</td><td>—</td></tr><tr><td>250Hz</td><td>+158.6</td><td>+4.4</td><td>+98.9</td><td>—</td></tr><tr><td>315Hz</td><td>+126.7</td><td>−32.5</td><td>+71.6</td><td>—</td></tr><tr><td>400Hz</td><td>—</td><td>—</td><td>+54.0</td><td>—</td></tr><tr><td>500Hz</td><td>—</td><td>—</td><td>+40.3</td><td>—</td></tr><tr><td>630Hz</td><td>—</td><td>—</td><td>+24.6</td><td>—</td></tr><tr><td>800Hz</td><td>—</td><td>—</td><td>+4.9</td><td>—</td></tr><tr><td>1kHz</td><td>—</td><td>—</td><td>−18.7</td><td>—</td></tr><tr><td>1.25kHz</td><td>—</td><td>—</td><td>−46.5</td><td>—</td></tr><tr><td>1.6kHz</td><td>—</td><td>—</td><td>−79.2</td><td>−98.0</td></tr><tr><td>2kHz</td><td>—</td><td>—</td><td>−117.4</td><td>−132.3</td></tr><tr><td>2.5kHz</td><td>—</td><td>—</td><td>−159.3</td><td>−171.2</td></tr><tr><td>3.15kHz</td><td>—</td><td>—</td><td>+159.7</td><td>+150.3</td></tr><tr><td>4kHz</td><td>—</td><td>—</td><td>+124.4</td><td>+117.0</td></tr><tr><td>5kHz</td><td>—</td><td>—</td><td>+96.2</td><td>+90.4</td></tr><tr><td>6.3kHz</td><td>—</td><td>—</td><td>—</td><td>+69.9</td></tr><tr><td>8kHz</td><td>—</td><td>—</td><td>—</td><td>+54.1</td></tr><tr><td>10kHz</td><td>—</td><td>—</td><td>—</td><td>+41.8</td></tr><tr><td>12.5kHz</td><td>—</td><td>—</td><td>—</td><td>+32.1</td></tr><tr><td>16kHz</td><td>—</td><td>—</td><td>—</td><td>+24.2</td></tr><tr><td>20kHz</td><td>—</td><td>—</td><td>—</td><td>+17.7</td></tr></tbody></table></details></figure>
+<table><thead><tr><th>Group</th><th>Stage</th><th>High-pass</th><th>Low-pass</th><th>EQ</th><th>Gain</th><th>Delay</th><th>Polarity</th></tr></thead><tbody>
+<tr><td>SKRAM</td><td>8x8 OUT3</td><td>LK −24 at 19.7 Hz</td><td>LK −24 at 185.1 Hz</td><td>Peak at 161.2 Hz, −4 dB, Q 1.01</td><td>0 dB</td><td>302 samples (6.29 ms)</td><td>Normal</td></tr><tr><td>SKRAM</td><td>Total</td><td>—</td><td>—</td><td>—</td><td>0 dB</td><td>6.29 ms</td><td>Normal</td></tr><tr><td>Flexy</td><td>8x8 OUT4</td><td>LK −24 at 35.1 Hz</td><td>LK −24 at 185.1 Hz</td><td>Peak at 103.9 Hz, −6 dB, Q 1.42 · Peak at 161.2 Hz, −4 dB, Q 1.01</td><td>0 dB</td><td>0 samples (0.00 ms)</td><td>Inverted</td></tr><tr><td>Flexy</td><td>Total</td><td>—</td><td>—</td><td>—</td><td>0 dB</td><td>0.00 ms</td><td>Inverted</td></tr><tr><td>Tops low way</td><td>8x8 OUT5 (L) and OUT6 (R)</td><td>Bypass</td><td>Bypass</td><td>Peak at 396.9 Hz, −6 dB, Q 0.90</td><td>3 dB</td><td>384 samples (8.00 ms)</td><td>Normal</td></tr><tr><td>Tops low way</td><td>DCX output 3 (L) and 1 (R)</td><td>lr24 at 184 Hz</td><td>lr24 at 2510 Hz</td><td>—</td><td>0 dB</td><td>0.00 ms</td><td>Normal</td></tr><tr><td>Tops low way</td><td>Total</td><td>—</td><td>—</td><td>—</td><td>3 dB</td><td>8.00 ms</td><td>Normal</td></tr><tr><td>Tops high way</td><td>8x8 OUT5 (L) and OUT6 (R)</td><td>Bypass</td><td>Bypass</td><td>Peak at 396.9 Hz, −6 dB, Q 0.90</td><td>3 dB</td><td>384 samples (8.00 ms)</td><td>Normal</td></tr><tr><td>Tops high way</td><td>DCX output 4 (L) and 2 (R)</td><td>lr24 at 2510 Hz</td><td>off</td><td>—</td><td>−3.2 dB</td><td>0.00 ms</td><td>Normal</td></tr><tr><td>Tops high way</td><td>Total</td><td>—</td><td>—</td><td>—</td><td>−0.2 dB</td><td>8.00 ms</td><td>Normal</td></tr>
+</tbody></table>
+</section>
+<section class="band">
+<h2>Balance against the hall</h2>
+<p>Each mic relative to its own 1–4 kHz mean, the venue minus the hall's <code>stack-final</code> spot by spot, so
+0 dB is the hall balance. Above 0 the venue has more than the hall in that band. The venue's tops stood 3.1 m apart
+and reached P1 and P3 0.2 to 0.4 ms apart, so their pair added only
+1.5 dB at both over one top at 1–4 kHz there, against
+5.3 and 4.7 dB in the hall: about 2.5 dB of the lead in the mean of the spots is the
+tops adding less at these spots, not more subs.</p>
+<figure><ul class="legend"><li><span class="sw" style="--c:var(--s1)"></span>Final: tops +3 dB, 161 Hz cut on the subs, mean of the three spots</li><li><span class="sw dashed" style="--c:var(--s2)"></span>After: tops +6 dB, mean of the three spots</li><li><span class="sw dotted" style="--c:var(--s3)"></span>Before: hall preset, mean of the three spots</li><li><span class="sw dash" style="--c:var(--mute)"></span>hall balance</li></ul><svg viewBox="0 0 960 360" role="img" aria-label="The +6 dB on the tops lowered the whole sub range against the 1–4 kHz reference by 6.2 dB, as predicted. The ear trim then raised 25–80 Hz by 1.7 to 3.3 dB and changed 125–200 Hz by −1.0 to −0.7 dB against stack-show: the tops −3 dB lift everything below against the reference, the 161 Hz cut takes it back above 100 Hz." font-size="13" font-family="Inter,system-ui,sans-serif">
+<line x1="52" x2="810" y1="324.0" y2="324.0" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="328.0" text-anchor="end" style="fill:var(--mute)">−10</text>
+<line x1="52" x2="810" y1="274.7" y2="274.7" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="278.7" text-anchor="end" style="fill:var(--mute)">−5</text>
+<line x1="52" x2="810" y1="225.3" y2="225.3" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="229.3" text-anchor="end" style="fill:var(--mute)">0</text>
+<line x1="52" x2="810" y1="176.0" y2="176.0" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="180.0" text-anchor="end" style="fill:var(--mute)">+5</text>
+<line x1="52" x2="810" y1="126.7" y2="126.7" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="130.7" text-anchor="end" style="fill:var(--mute)">+10</text>
+<line x1="52" x2="810" y1="77.3" y2="77.3" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="81.3" text-anchor="end" style="fill:var(--mute)">+15</text>
+<line x1="52" x2="810" y1="28.0" y2="28.0" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="32.0" text-anchor="end" style="fill:var(--mute)">+20</text>
+<line x1="89.8" x2="89.8" y1="28" y2="324" style="stroke:var(--line)" stroke-width="1"/>
+<text x="89.8" y="342" text-anchor="middle" style="fill:var(--mute)">31.5</text>
+<line x1="165.8" x2="165.8" y1="28" y2="324" style="stroke:var(--line)" stroke-width="1"/>
+<text x="165.8" y="342" text-anchor="middle" style="fill:var(--mute)">63</text>
+<line x1="240.9" x2="240.9" y1="28" y2="324" style="stroke:var(--line)" stroke-width="1"/>
+<text x="240.9" y="342" text-anchor="middle" style="fill:var(--mute)">125</text>
+<line x1="317.0" x2="317.0" y1="28" y2="324" style="stroke:var(--line)" stroke-width="1"/>
+<text x="317.0" y="342" text-anchor="middle" style="fill:var(--mute)">250</text>
+<line x1="393.0" x2="393.0" y1="28" y2="324" style="stroke:var(--line)" stroke-width="1"/>
+<text x="393.0" y="342" text-anchor="middle" style="fill:var(--mute)">500</text>
+<line x1="469.0" x2="469.0" y1="28" y2="324" style="stroke:var(--line)" stroke-width="1"/>
+<text x="469.0" y="342" text-anchor="middle" style="fill:var(--mute)">1k</text>
+<line x1="545.0" x2="545.0" y1="28" y2="324" style="stroke:var(--line)" stroke-width="1"/>
+<text x="545.0" y="342" text-anchor="middle" style="fill:var(--mute)">2k</text>
+<line x1="621.1" x2="621.1" y1="28" y2="324" style="stroke:var(--line)" stroke-width="1"/>
+<text x="621.1" y="342" text-anchor="middle" style="fill:var(--mute)">4k</text>
+<line x1="697.1" x2="697.1" y1="28" y2="324" style="stroke:var(--line)" stroke-width="1"/>
+<text x="697.1" y="342" text-anchor="middle" style="fill:var(--mute)">8k</text>
+<line x1="773.1" x2="773.1" y1="28" y2="324" style="stroke:var(--line)" stroke-width="1"/>
+<text x="773.1" y="342" text-anchor="middle" style="fill:var(--mute)">16k</text>
+<text x="810" y="358" text-anchor="end" style="fill:var(--mute)">Hz</text>
+<text x="44" y="14" text-anchor="end" style="fill:var(--mute)">dB</text>
+<line x1="52" x2="810" y1="225.3" y2="225.3" style="stroke:var(--mute)" stroke-width="1.5" stroke-dasharray="4 4"/>
+<path d="M64.9,204.7 L90.1,145.9 L115.4,121.7 L140.7,123.7 L166.0,148.3 L191.2,199.5 L216.5,201.7 L241.7,214.2 L267.0,177.9 L292.2,242.2 L317.5,186.2 L342.7,205.4 L368.0,211.6 L393.3,208.7 L418.5,199.1 L443.8,201.2 L469.0,225.3 L494.3,238.9 L519.5,242.7 L544.8,215.3 L570.0,230.2 L595.3,204.2 L620.5,220.7 L645.8,233.9 L671.0,256.4 L696.3,238.1 L721.5,207.5 L746.8,233.9 L772.1,266.0 L797.3,250.3" fill="none" style="stroke:var(--s1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="64.9" cy="204.7" r="7" style="fill:transparent"><title>Final: tops +3 dB, 161 Hz cut on the subs, mean of the three spots · 25Hz: +2.1 dB</title></circle>
+<circle cx="90.1" cy="145.9" r="7" style="fill:transparent"><title>Final: tops +3 dB, 161 Hz cut on the subs, mean of the three spots · 31.5Hz: +8.1 dB</title></circle>
+<circle cx="115.4" cy="121.7" r="7" style="fill:transparent"><title>Final: tops +3 dB, 161 Hz cut on the subs, mean of the three spots · 40Hz: +10.5 dB</title></circle>
+<circle cx="140.7" cy="123.7" r="7" style="fill:transparent"><title>Final: tops +3 dB, 161 Hz cut on the subs, mean of the three spots · 50Hz: +10.3 dB</title></circle>
+<circle cx="166.0" cy="148.3" r="7" style="fill:transparent"><title>Final: tops +3 dB, 161 Hz cut on the subs, mean of the three spots · 63Hz: +7.8 dB</title></circle>
+<circle cx="191.2" cy="199.5" r="7" style="fill:transparent"><title>Final: tops +3 dB, 161 Hz cut on the subs, mean of the three spots · 80Hz: +2.6 dB</title></circle>
+<circle cx="216.5" cy="201.7" r="7" style="fill:transparent"><title>Final: tops +3 dB, 161 Hz cut on the subs, mean of the three spots · 100Hz: +2.4 dB</title></circle>
+<circle cx="241.7" cy="214.2" r="7" style="fill:transparent"><title>Final: tops +3 dB, 161 Hz cut on the subs, mean of the three spots · 125Hz: +1.1 dB</title></circle>
+<circle cx="267.0" cy="177.9" r="7" style="fill:transparent"><title>Final: tops +3 dB, 161 Hz cut on the subs, mean of the three spots · 160Hz: +4.8 dB</title></circle>
+<circle cx="292.2" cy="242.2" r="7" style="fill:transparent"><title>Final: tops +3 dB, 161 Hz cut on the subs, mean of the three spots · 200Hz: −1.7 dB</title></circle>
+<circle cx="317.5" cy="186.2" r="7" style="fill:transparent"><title>Final: tops +3 dB, 161 Hz cut on the subs, mean of the three spots · 250Hz: +4.0 dB</title></circle>
+<circle cx="342.7" cy="205.4" r="7" style="fill:transparent"><title>Final: tops +3 dB, 161 Hz cut on the subs, mean of the three spots · 315Hz: +2.0 dB</title></circle>
+<circle cx="368.0" cy="211.6" r="7" style="fill:transparent"><title>Final: tops +3 dB, 161 Hz cut on the subs, mean of the three spots · 400Hz: +1.4 dB</title></circle>
+<circle cx="393.3" cy="208.7" r="7" style="fill:transparent"><title>Final: tops +3 dB, 161 Hz cut on the subs, mean of the three spots · 500Hz: +1.7 dB</title></circle>
+<circle cx="418.5" cy="199.1" r="7" style="fill:transparent"><title>Final: tops +3 dB, 161 Hz cut on the subs, mean of the three spots · 630Hz: +2.7 dB</title></circle>
+<circle cx="443.8" cy="201.2" r="7" style="fill:transparent"><title>Final: tops +3 dB, 161 Hz cut on the subs, mean of the three spots · 800Hz: +2.4 dB</title></circle>
+<circle cx="469.0" cy="225.3" r="7" style="fill:transparent"><title>Final: tops +3 dB, 161 Hz cut on the subs, mean of the three spots · 1kHz: +0.0 dB</title></circle>
+<circle cx="494.3" cy="238.9" r="7" style="fill:transparent"><title>Final: tops +3 dB, 161 Hz cut on the subs, mean of the three spots · 1.25kHz: −1.4 dB</title></circle>
+<circle cx="519.5" cy="242.7" r="7" style="fill:transparent"><title>Final: tops +3 dB, 161 Hz cut on the subs, mean of the three spots · 1.6kHz: −1.8 dB</title></circle>
+<circle cx="544.8" cy="215.3" r="7" style="fill:transparent"><title>Final: tops +3 dB, 161 Hz cut on the subs, mean of the three spots · 2kHz: +1.0 dB</title></circle>
+<circle cx="570.0" cy="230.2" r="7" style="fill:transparent"><title>Final: tops +3 dB, 161 Hz cut on the subs, mean of the three spots · 2.5kHz: −0.5 dB</title></circle>
+<circle cx="595.3" cy="204.2" r="7" style="fill:transparent"><title>Final: tops +3 dB, 161 Hz cut on the subs, mean of the three spots · 3.15kHz: +2.1 dB</title></circle>
+<circle cx="620.5" cy="220.7" r="7" style="fill:transparent"><title>Final: tops +3 dB, 161 Hz cut on the subs, mean of the three spots · 4kHz: +0.5 dB</title></circle>
+<circle cx="645.8" cy="233.9" r="7" style="fill:transparent"><title>Final: tops +3 dB, 161 Hz cut on the subs, mean of the three spots · 5kHz: −0.9 dB</title></circle>
+<circle cx="671.0" cy="256.4" r="7" style="fill:transparent"><title>Final: tops +3 dB, 161 Hz cut on the subs, mean of the three spots · 6.3kHz: −3.2 dB</title></circle>
+<circle cx="696.3" cy="238.1" r="7" style="fill:transparent"><title>Final: tops +3 dB, 161 Hz cut on the subs, mean of the three spots · 8kHz: −1.3 dB</title></circle>
+<circle cx="721.5" cy="207.5" r="7" style="fill:transparent"><title>Final: tops +3 dB, 161 Hz cut on the subs, mean of the three spots · 10kHz: +1.8 dB</title></circle>
+<circle cx="746.8" cy="233.9" r="7" style="fill:transparent"><title>Final: tops +3 dB, 161 Hz cut on the subs, mean of the three spots · 12.5kHz: −0.9 dB</title></circle>
+<circle cx="772.1" cy="266.0" r="7" style="fill:transparent"><title>Final: tops +3 dB, 161 Hz cut on the subs, mean of the three spots · 16kHz: −4.1 dB</title></circle>
+<circle cx="797.3" cy="250.3" r="7" style="fill:transparent"><title>Final: tops +3 dB, 161 Hz cut on the subs, mean of the three spots · 20kHz: −2.5 dB</title></circle>
+<path d="M64.9,257.9 L90.1,192.8 L115.4,152.6 L140.7,152.0 L166.0,179.9 L191.2,227.3 L216.5,215.1 L241.7,222.0 L267.0,178.5 L292.2,237.6 L317.5,187.9 L342.7,212.0 L368.0,217.2 L393.3,210.7 L418.5,203.7 L443.8,205.4 L469.0,224.1 L494.3,244.5 L519.5,243.3 L544.8,215.5 L570.0,228.3 L595.3,200.3 L620.5,221.3 L645.8,228.5 L671.0,247.2 L696.3,245.3 L721.5,215.4 L746.8,236.6 L772.1,248.6 L797.3,258.3" fill="none" style="stroke:var(--s2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 5"/>
+<circle cx="64.9" cy="257.9" r="7" style="fill:transparent"><title>After: tops +6 dB, mean of the three spots · 25Hz: −3.3 dB</title></circle>
+<circle cx="90.1" cy="192.8" r="7" style="fill:transparent"><title>After: tops +6 dB, mean of the three spots · 31.5Hz: +3.3 dB</title></circle>
+<circle cx="115.4" cy="152.6" r="7" style="fill:transparent"><title>After: tops +6 dB, mean of the three spots · 40Hz: +7.4 dB</title></circle>
+<circle cx="140.7" cy="152.0" r="7" style="fill:transparent"><title>After: tops +6 dB, mean of the three spots · 50Hz: +7.4 dB</title></circle>
+<circle cx="166.0" cy="179.9" r="7" style="fill:transparent"><title>After: tops +6 dB, mean of the three spots · 63Hz: +4.6 dB</title></circle>
+<circle cx="191.2" cy="227.3" r="7" style="fill:transparent"><title>After: tops +6 dB, mean of the three spots · 80Hz: −0.2 dB</title></circle>
+<circle cx="216.5" cy="215.1" r="7" style="fill:transparent"><title>After: tops +6 dB, mean of the three spots · 100Hz: +1.0 dB</title></circle>
+<circle cx="241.7" cy="222.0" r="7" style="fill:transparent"><title>After: tops +6 dB, mean of the three spots · 125Hz: +0.3 dB</title></circle>
+<circle cx="267.0" cy="178.5" r="7" style="fill:transparent"><title>After: tops +6 dB, mean of the three spots · 160Hz: +4.8 dB</title></circle>
+<circle cx="292.2" cy="237.6" r="7" style="fill:transparent"><title>After: tops +6 dB, mean of the three spots · 200Hz: −1.2 dB</title></circle>
+<circle cx="317.5" cy="187.9" r="7" style="fill:transparent"><title>After: tops +6 dB, mean of the three spots · 250Hz: +3.8 dB</title></circle>
+<circle cx="342.7" cy="212.0" r="7" style="fill:transparent"><title>After: tops +6 dB, mean of the three spots · 315Hz: +1.4 dB</title></circle>
+<circle cx="368.0" cy="217.2" r="7" style="fill:transparent"><title>After: tops +6 dB, mean of the three spots · 400Hz: +0.8 dB</title></circle>
+<circle cx="393.3" cy="210.7" r="7" style="fill:transparent"><title>After: tops +6 dB, mean of the three spots · 500Hz: +1.5 dB</title></circle>
+<circle cx="418.5" cy="203.7" r="7" style="fill:transparent"><title>After: tops +6 dB, mean of the three spots · 630Hz: +2.2 dB</title></circle>
+<circle cx="443.8" cy="205.4" r="7" style="fill:transparent"><title>After: tops +6 dB, mean of the three spots · 800Hz: +2.0 dB</title></circle>
+<circle cx="469.0" cy="224.1" r="7" style="fill:transparent"><title>After: tops +6 dB, mean of the three spots · 1kHz: +0.1 dB</title></circle>
+<circle cx="494.3" cy="244.5" r="7" style="fill:transparent"><title>After: tops +6 dB, mean of the three spots · 1.25kHz: −1.9 dB</title></circle>
+<circle cx="519.5" cy="243.3" r="7" style="fill:transparent"><title>After: tops +6 dB, mean of the three spots · 1.6kHz: −1.8 dB</title></circle>
+<circle cx="544.8" cy="215.5" r="7" style="fill:transparent"><title>After: tops +6 dB, mean of the three spots · 2kHz: +1.0 dB</title></circle>
+<circle cx="570.0" cy="228.3" r="7" style="fill:transparent"><title>After: tops +6 dB, mean of the three spots · 2.5kHz: −0.3 dB</title></circle>
+<circle cx="595.3" cy="200.3" r="7" style="fill:transparent"><title>After: tops +6 dB, mean of the three spots · 3.15kHz: +2.5 dB</title></circle>
+<circle cx="620.5" cy="221.3" r="7" style="fill:transparent"><title>After: tops +6 dB, mean of the three spots · 4kHz: +0.4 dB</title></circle>
+<circle cx="645.8" cy="228.5" r="7" style="fill:transparent"><title>After: tops +6 dB, mean of the three spots · 5kHz: −0.3 dB</title></circle>
+<circle cx="671.0" cy="247.2" r="7" style="fill:transparent"><title>After: tops +6 dB, mean of the three spots · 6.3kHz: −2.2 dB</title></circle>
+<circle cx="696.3" cy="245.3" r="7" style="fill:transparent"><title>After: tops +6 dB, mean of the three spots · 8kHz: −2.0 dB</title></circle>
+<circle cx="721.5" cy="215.4" r="7" style="fill:transparent"><title>After: tops +6 dB, mean of the three spots · 10kHz: +1.0 dB</title></circle>
+<circle cx="746.8" cy="236.6" r="7" style="fill:transparent"><title>After: tops +6 dB, mean of the three spots · 12.5kHz: −1.1 dB</title></circle>
+<circle cx="772.1" cy="248.6" r="7" style="fill:transparent"><title>After: tops +6 dB, mean of the three spots · 16kHz: −2.4 dB</title></circle>
+<circle cx="797.3" cy="258.3" r="7" style="fill:transparent"><title>After: tops +6 dB, mean of the three spots · 20kHz: −3.3 dB</title></circle>
+<path d="M64.9,156.8 L90.1,131.5 L115.4,92.2 L140.7,91.9 L166.0,115.0 L191.2,167.0 L216.5,154.4 L241.7,160.6 L267.0,112.1 L292.2,182.4 L317.5,159.9 L342.7,205.7 L368.0,216.9 L393.3,207.7 L418.5,201.1 L443.8,204.0 L469.0,227.1 L494.3,245.5 L519.5,241.9 L544.8,213.3 L570.0,228.5 L595.3,197.6 L620.5,223.5 L645.8,224.7 L671.0,248.1 L696.3,241.8 L721.5,209.6 L746.8,231.4 L772.1,246.0 L797.3,259.7" fill="none" style="stroke:var(--s3)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 4"/>
+<circle cx="64.9" cy="156.8" r="7" style="fill:transparent"><title>Before: hall preset, mean of the three spots · 25Hz: +6.9 dB</title></circle>
+<circle cx="90.1" cy="131.5" r="7" style="fill:transparent"><title>Before: hall preset, mean of the three spots · 31.5Hz: +9.5 dB</title></circle>
+<circle cx="115.4" cy="92.2" r="7" style="fill:transparent"><title>Before: hall preset, mean of the three spots · 40Hz: +13.5 dB</title></circle>
+<circle cx="140.7" cy="91.9" r="7" style="fill:transparent"><title>Before: hall preset, mean of the three spots · 50Hz: +13.5 dB</title></circle>
+<circle cx="166.0" cy="115.0" r="7" style="fill:transparent"><title>Before: hall preset, mean of the three spots · 63Hz: +11.2 dB</title></circle>
+<circle cx="191.2" cy="167.0" r="7" style="fill:transparent"><title>Before: hall preset, mean of the three spots · 80Hz: +5.9 dB</title></circle>
+<circle cx="216.5" cy="154.4" r="7" style="fill:transparent"><title>Before: hall preset, mean of the three spots · 100Hz: +7.2 dB</title></circle>
+<circle cx="241.7" cy="160.6" r="7" style="fill:transparent"><title>Before: hall preset, mean of the three spots · 125Hz: +6.6 dB</title></circle>
+<circle cx="267.0" cy="112.1" r="7" style="fill:transparent"><title>Before: hall preset, mean of the three spots · 160Hz: +11.5 dB</title></circle>
+<circle cx="292.2" cy="182.4" r="7" style="fill:transparent"><title>Before: hall preset, mean of the three spots · 200Hz: +4.4 dB</title></circle>
+<circle cx="317.5" cy="159.9" r="7" style="fill:transparent"><title>Before: hall preset, mean of the three spots · 250Hz: +6.6 dB</title></circle>
+<circle cx="342.7" cy="205.7" r="7" style="fill:transparent"><title>Before: hall preset, mean of the three spots · 315Hz: +2.0 dB</title></circle>
+<circle cx="368.0" cy="216.9" r="7" style="fill:transparent"><title>Before: hall preset, mean of the three spots · 400Hz: +0.9 dB</title></circle>
+<circle cx="393.3" cy="207.7" r="7" style="fill:transparent"><title>Before: hall preset, mean of the three spots · 500Hz: +1.8 dB</title></circle>
+<circle cx="418.5" cy="201.1" r="7" style="fill:transparent"><title>Before: hall preset, mean of the three spots · 630Hz: +2.5 dB</title></circle>
+<circle cx="443.8" cy="204.0" r="7" style="fill:transparent"><title>Before: hall preset, mean of the three spots · 800Hz: +2.2 dB</title></circle>
+<circle cx="469.0" cy="227.1" r="7" style="fill:transparent"><title>Before: hall preset, mean of the three spots · 1kHz: −0.2 dB</title></circle>
+<circle cx="494.3" cy="245.5" r="7" style="fill:transparent"><title>Before: hall preset, mean of the three spots · 1.25kHz: −2.0 dB</title></circle>
+<circle cx="519.5" cy="241.9" r="7" style="fill:transparent"><title>Before: hall preset, mean of the three spots · 1.6kHz: −1.7 dB</title></circle>
+<circle cx="544.8" cy="213.3" r="7" style="fill:transparent"><title>Before: hall preset, mean of the three spots · 2kHz: +1.2 dB</title></circle>
+<circle cx="570.0" cy="228.5" r="7" style="fill:transparent"><title>Before: hall preset, mean of the three spots · 2.5kHz: −0.3 dB</title></circle>
+<circle cx="595.3" cy="197.6" r="7" style="fill:transparent"><title>Before: hall preset, mean of the three spots · 3.15kHz: +2.8 dB</title></circle>
+<circle cx="620.5" cy="223.5" r="7" style="fill:transparent"><title>Before: hall preset, mean of the three spots · 4kHz: +0.2 dB</title></circle>
+<circle cx="645.8" cy="224.7" r="7" style="fill:transparent"><title>Before: hall preset, mean of the three spots · 5kHz: +0.1 dB</title></circle>
+<circle cx="671.0" cy="248.1" r="7" style="fill:transparent"><title>Before: hall preset, mean of the three spots · 6.3kHz: −2.3 dB</title></circle>
+<circle cx="696.3" cy="241.8" r="7" style="fill:transparent"><title>Before: hall preset, mean of the three spots · 8kHz: −1.7 dB</title></circle>
+<circle cx="721.5" cy="209.6" r="7" style="fill:transparent"><title>Before: hall preset, mean of the three spots · 10kHz: +1.6 dB</title></circle>
+<circle cx="746.8" cy="231.4" r="7" style="fill:transparent"><title>Before: hall preset, mean of the three spots · 12.5kHz: −0.6 dB</title></circle>
+<circle cx="772.1" cy="246.0" r="7" style="fill:transparent"><title>Before: hall preset, mean of the three spots · 16kHz: −2.1 dB</title></circle>
+<circle cx="797.3" cy="259.7" r="7" style="fill:transparent"><title>Before: hall preset, mean of the three spots · 20kHz: −3.5 dB</title></circle>
+<text x="807.3" y="254.3" text-anchor="start">Final: tops +3 dB</text>
+<text x="807.3" y="269.3" text-anchor="start">After: tops +6 dB</text>
+<text x="807.3" y="284.3" text-anchor="start">Before: hall preset</text>
+</svg><figcaption>The +6 dB on the tops lowered the whole sub range against the 1–4 kHz reference by 6.2 dB, as predicted. The ear trim then raised 25–80 Hz by 1.7 to 3.3 dB and changed 125–200 Hz by −1.0 to −0.7 dB against <code>stack-show</code>: the tops −3 dB lift everything below against the reference, the 161 Hz cut takes it back above 100 Hz.</figcaption><details><summary>Values in dB</summary><table><thead><tr><th>Band</th><th>Final: tops +3 dB</th><th>After: tops +6 dB</th><th>Before: hall preset</th></tr></thead><tbody><tr><td>25Hz</td><td>+2.1</td><td>−3.3</td><td>+6.9</td></tr><tr><td>31.5Hz</td><td>+8.1</td><td>+3.3</td><td>+9.5</td></tr><tr><td>40Hz</td><td>+10.5</td><td>+7.4</td><td>+13.5</td></tr><tr><td>50Hz</td><td>+10.3</td><td>+7.4</td><td>+13.5</td></tr><tr><td>63Hz</td><td>+7.8</td><td>+4.6</td><td>+11.2</td></tr><tr><td>80Hz</td><td>+2.6</td><td>−0.2</td><td>+5.9</td></tr><tr><td>100Hz</td><td>+2.4</td><td>+1.0</td><td>+7.2</td></tr><tr><td>125Hz</td><td>+1.1</td><td>+0.3</td><td>+6.6</td></tr><tr><td>160Hz</td><td>+4.8</td><td>+4.8</td><td>+11.5</td></tr><tr><td>200Hz</td><td>−1.7</td><td>−1.2</td><td>+4.4</td></tr><tr><td>250Hz</td><td>+4.0</td><td>+3.8</td><td>+6.6</td></tr><tr><td>315Hz</td><td>+2.0</td><td>+1.4</td><td>+2.0</td></tr><tr><td>400Hz</td><td>+1.4</td><td>+0.8</td><td>+0.9</td></tr><tr><td>500Hz</td><td>+1.7</td><td>+1.5</td><td>+1.8</td></tr><tr><td>630Hz</td><td>+2.7</td><td>+2.2</td><td>+2.5</td></tr><tr><td>800Hz</td><td>+2.4</td><td>+2.0</td><td>+2.2</td></tr><tr><td>1kHz</td><td>+0.0</td><td>+0.1</td><td>−0.2</td></tr><tr><td>1.25kHz</td><td>−1.4</td><td>−1.9</td><td>−2.0</td></tr><tr><td>1.6kHz</td><td>−1.8</td><td>−1.8</td><td>−1.7</td></tr><tr><td>2kHz</td><td>+1.0</td><td>+1.0</td><td>+1.2</td></tr><tr><td>2.5kHz</td><td>−0.5</td><td>−0.3</td><td>−0.3</td></tr><tr><td>3.15kHz</td><td>+2.1</td><td>+2.5</td><td>+2.8</td></tr><tr><td>4kHz</td><td>+0.5</td><td>+0.4</td><td>+0.2</td></tr><tr><td>5kHz</td><td>−0.9</td><td>−0.3</td><td>+0.1</td></tr><tr><td>6.3kHz</td><td>−3.2</td><td>−2.2</td><td>−2.3</td></tr><tr><td>8kHz</td><td>−1.3</td><td>−2.0</td><td>−1.7</td></tr><tr><td>10kHz</td><td>+1.8</td><td>+1.0</td><td>+1.6</td></tr><tr><td>12.5kHz</td><td>−0.9</td><td>−1.1</td><td>−0.6</td></tr><tr><td>16kHz</td><td>−4.1</td><td>−2.4</td><td>−2.1</td></tr><tr><td>20kHz</td><td>−2.5</td><td>−3.3</td><td>−3.5</td></tr></tbody></table></details></figure>
+<figure><ul class="legend"><li><span class="sw" style="--c:var(--s1)"></span>P1, 5 m on the axis</li><li><span class="sw dashed" style="--c:var(--s2)"></span>P2, 5 m off axis to the right</li><li><span class="sw dotted" style="--c:var(--s3)"></span>P3, 9 m on the axis</li><li><span class="sw bold" style="--c:var(--ink)"></span>Mean of the three spots</li><li><span class="sw dash" style="--c:var(--mute)"></span>hall balance</li></ul><svg viewBox="0 0 960 360" role="img" aria-label="Final measured state (stack-ear, after the ear trim), spot by spot. The spots differ by up to 16 dB in the sub range, which is the room; their mean steers." font-size="13" font-family="Inter,system-ui,sans-serif">
+<line x1="52" x2="810" y1="324.0" y2="324.0" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="328.0" text-anchor="end" style="fill:var(--mute)">−15</text>
+<line x1="52" x2="810" y1="287.0" y2="287.0" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="291.0" text-anchor="end" style="fill:var(--mute)">−10</text>
+<line x1="52" x2="810" y1="250.0" y2="250.0" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="254.0" text-anchor="end" style="fill:var(--mute)">−5</text>
+<line x1="52" x2="810" y1="213.0" y2="213.0" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="217.0" text-anchor="end" style="fill:var(--mute)">0</text>
+<line x1="52" x2="810" y1="176.0" y2="176.0" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="180.0" text-anchor="end" style="fill:var(--mute)">+5</text>
+<line x1="52" x2="810" y1="139.0" y2="139.0" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="143.0" text-anchor="end" style="fill:var(--mute)">+10</text>
+<line x1="52" x2="810" y1="102.0" y2="102.0" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="106.0" text-anchor="end" style="fill:var(--mute)">+15</text>
+<line x1="52" x2="810" y1="65.0" y2="65.0" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="69.0" text-anchor="end" style="fill:var(--mute)">+20</text>
+<line x1="52" x2="810" y1="28.0" y2="28.0" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="32.0" text-anchor="end" style="fill:var(--mute)">+25</text>
+<line x1="89.8" x2="89.8" y1="28" y2="324" style="stroke:var(--line)" stroke-width="1"/>
+<text x="89.8" y="342" text-anchor="middle" style="fill:var(--mute)">31.5</text>
+<line x1="165.8" x2="165.8" y1="28" y2="324" style="stroke:var(--line)" stroke-width="1"/>
+<text x="165.8" y="342" text-anchor="middle" style="fill:var(--mute)">63</text>
+<line x1="240.9" x2="240.9" y1="28" y2="324" style="stroke:var(--line)" stroke-width="1"/>
+<text x="240.9" y="342" text-anchor="middle" style="fill:var(--mute)">125</text>
+<line x1="317.0" x2="317.0" y1="28" y2="324" style="stroke:var(--line)" stroke-width="1"/>
+<text x="317.0" y="342" text-anchor="middle" style="fill:var(--mute)">250</text>
+<line x1="393.0" x2="393.0" y1="28" y2="324" style="stroke:var(--line)" stroke-width="1"/>
+<text x="393.0" y="342" text-anchor="middle" style="fill:var(--mute)">500</text>
+<line x1="469.0" x2="469.0" y1="28" y2="324" style="stroke:var(--line)" stroke-width="1"/>
+<text x="469.0" y="342" text-anchor="middle" style="fill:var(--mute)">1k</text>
+<line x1="545.0" x2="545.0" y1="28" y2="324" style="stroke:var(--line)" stroke-width="1"/>
+<text x="545.0" y="342" text-anchor="middle" style="fill:var(--mute)">2k</text>
+<line x1="621.1" x2="621.1" y1="28" y2="324" style="stroke:var(--line)" stroke-width="1"/>
+<text x="621.1" y="342" text-anchor="middle" style="fill:var(--mute)">4k</text>
+<line x1="697.1" x2="697.1" y1="28" y2="324" style="stroke:var(--line)" stroke-width="1"/>
+<text x="697.1" y="342" text-anchor="middle" style="fill:var(--mute)">8k</text>
+<line x1="773.1" x2="773.1" y1="28" y2="324" style="stroke:var(--line)" stroke-width="1"/>
+<text x="773.1" y="342" text-anchor="middle" style="fill:var(--mute)">16k</text>
+<text x="810" y="358" text-anchor="end" style="fill:var(--mute)">Hz</text>
+<text x="44" y="14" text-anchor="end" style="fill:var(--mute)">dB</text>
+<line x1="52" x2="810" y1="213.0" y2="213.0" style="stroke:var(--mute)" stroke-width="1.5" stroke-dasharray="4 4"/>
+<path d="M64.9,188.8 L90.1,133.3 L115.4,108.4 L140.7,146.1 L166.0,112.0 L191.2,172.9 L216.5,210.9 L241.7,184.7 L267.0,161.6 L292.2,205.7 L317.5,193.6 L342.7,183.6 L368.0,194.2 L393.3,179.9 L418.5,193.9 L443.8,213.3 L469.0,209.1 L494.3,226.0 L519.5,255.3 L544.8,212.2 L570.0,214.5 L595.3,189.6 L620.5,184.4 L645.8,210.5 L671.0,238.1 L696.3,234.4 L721.5,174.6 L746.8,181.6 L772.1,263.6 L797.3,218.1" fill="none" style="stroke:var(--s1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="64.9" cy="188.8" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 25Hz: +3.3 dB</title></circle>
+<circle cx="90.1" cy="133.3" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 31.5Hz: +10.8 dB</title></circle>
+<circle cx="115.4" cy="108.4" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 40Hz: +14.1 dB</title></circle>
+<circle cx="140.7" cy="146.1" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 50Hz: +9.0 dB</title></circle>
+<circle cx="166.0" cy="112.0" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 63Hz: +13.7 dB</title></circle>
+<circle cx="191.2" cy="172.9" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 80Hz: +5.4 dB</title></circle>
+<circle cx="216.5" cy="210.9" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 100Hz: +0.3 dB</title></circle>
+<circle cx="241.7" cy="184.7" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 125Hz: +3.8 dB</title></circle>
+<circle cx="267.0" cy="161.6" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 160Hz: +6.9 dB</title></circle>
+<circle cx="292.2" cy="205.7" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 200Hz: +1.0 dB</title></circle>
+<circle cx="317.5" cy="193.6" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 250Hz: +2.6 dB</title></circle>
+<circle cx="342.7" cy="183.6" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 315Hz: +4.0 dB</title></circle>
+<circle cx="368.0" cy="194.2" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 400Hz: +2.5 dB</title></circle>
+<circle cx="393.3" cy="179.9" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 500Hz: +4.5 dB</title></circle>
+<circle cx="418.5" cy="193.9" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 630Hz: +2.6 dB</title></circle>
+<circle cx="443.8" cy="213.3" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 800Hz: −0.0 dB</title></circle>
+<circle cx="469.0" cy="209.1" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 1kHz: +0.5 dB</title></circle>
+<circle cx="494.3" cy="226.0" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 1.25kHz: −1.8 dB</title></circle>
+<circle cx="519.5" cy="255.3" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 1.6kHz: −5.7 dB</title></circle>
+<circle cx="544.8" cy="212.2" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 2kHz: +0.1 dB</title></circle>
+<circle cx="570.0" cy="214.5" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 2.5kHz: −0.2 dB</title></circle>
+<circle cx="595.3" cy="189.6" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 3.15kHz: +3.2 dB</title></circle>
+<circle cx="620.5" cy="184.4" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 4kHz: +3.9 dB</title></circle>
+<circle cx="645.8" cy="210.5" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 5kHz: +0.3 dB</title></circle>
+<circle cx="671.0" cy="238.1" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 6.3kHz: −3.4 dB</title></circle>
+<circle cx="696.3" cy="234.4" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 8kHz: −2.9 dB</title></circle>
+<circle cx="721.5" cy="174.6" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 10kHz: +5.2 dB</title></circle>
+<circle cx="746.8" cy="181.6" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 12.5kHz: +4.2 dB</title></circle>
+<circle cx="772.1" cy="263.6" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 16kHz: −6.8 dB</title></circle>
+<circle cx="797.3" cy="218.1" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 20kHz: −0.7 dB</title></circle>
+<path d="M64.9,164.3 L90.1,203.1 L115.4,201.6 L140.7,191.2 L166.0,211.4 L191.2,204.1 L216.5,221.0 L241.7,242.7 L267.0,203.6 L292.2,262.7 L317.5,203.6 L342.7,234.8 L368.0,245.8 L393.3,211.1 L418.5,179.6 L443.8,189.3 L469.0,213.1 L494.3,222.2 L519.5,214.2 L544.8,192.1 L570.0,219.1 L595.3,197.8 L620.5,232.4 L645.8,216.2 L671.0,226.1 L696.3,213.6 L721.5,213.7 L746.8,245.6 L772.1,241.9 L797.3,270.2" fill="none" style="stroke:var(--s2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 5"/>
+<circle cx="64.9" cy="164.3" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 25Hz: +6.6 dB</title></circle>
+<circle cx="90.1" cy="203.1" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 31.5Hz: +1.3 dB</title></circle>
+<circle cx="115.4" cy="201.6" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 40Hz: +1.5 dB</title></circle>
+<circle cx="140.7" cy="191.2" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 50Hz: +3.0 dB</title></circle>
+<circle cx="166.0" cy="211.4" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 63Hz: +0.2 dB</title></circle>
+<circle cx="191.2" cy="204.1" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 80Hz: +1.2 dB</title></circle>
+<circle cx="216.5" cy="221.0" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 100Hz: −1.1 dB</title></circle>
+<circle cx="241.7" cy="242.7" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 125Hz: −4.0 dB</title></circle>
+<circle cx="267.0" cy="203.6" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 160Hz: +1.3 dB</title></circle>
+<circle cx="292.2" cy="262.7" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 200Hz: −6.7 dB</title></circle>
+<circle cx="317.5" cy="203.6" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 250Hz: +1.3 dB</title></circle>
+<circle cx="342.7" cy="234.8" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 315Hz: −3.0 dB</title></circle>
+<circle cx="368.0" cy="245.8" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 400Hz: −4.4 dB</title></circle>
+<circle cx="393.3" cy="211.1" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 500Hz: +0.3 dB</title></circle>
+<circle cx="418.5" cy="179.6" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 630Hz: +4.5 dB</title></circle>
+<circle cx="443.8" cy="189.3" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 800Hz: +3.2 dB</title></circle>
+<circle cx="469.0" cy="213.1" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 1kHz: −0.0 dB</title></circle>
+<circle cx="494.3" cy="222.2" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 1.25kHz: −1.2 dB</title></circle>
+<circle cx="519.5" cy="214.2" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 1.6kHz: −0.2 dB</title></circle>
+<circle cx="544.8" cy="192.1" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 2kHz: +2.8 dB</title></circle>
+<circle cx="570.0" cy="219.1" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 2.5kHz: −0.8 dB</title></circle>
+<circle cx="595.3" cy="197.8" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 3.15kHz: +2.1 dB</title></circle>
+<circle cx="620.5" cy="232.4" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 4kHz: −2.6 dB</title></circle>
+<circle cx="645.8" cy="216.2" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 5kHz: −0.4 dB</title></circle>
+<circle cx="671.0" cy="226.1" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 6.3kHz: −1.8 dB</title></circle>
+<circle cx="696.3" cy="213.6" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 8kHz: −0.1 dB</title></circle>
+<circle cx="721.5" cy="213.7" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 10kHz: −0.1 dB</title></circle>
+<circle cx="746.8" cy="245.6" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 12.5kHz: −4.4 dB</title></circle>
+<circle cx="772.1" cy="241.9" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 16kHz: −3.9 dB</title></circle>
+<circle cx="797.3" cy="270.2" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 20kHz: −7.7 dB</title></circle>
+<path d="M64.9,239.6 L90.1,123.7 L115.4,95.9 L140.7,73.1 L166.0,142.2 L191.2,203.9 L216.5,154.1 L241.7,186.7 L267.0,167.2 L292.2,208.4 L317.5,153.7 L342.7,175.8 L368.0,168.1 L393.3,210.6 L418.5,206.4 L443.8,182.1 L469.0,216.8 L494.3,221.3 L519.5,208.7 L544.8,212.2 L570.0,216.4 L595.3,204.1 L620.5,211.6 L645.8,231.5 L671.0,244.8 L696.3,219.7 L721.5,210.6 L746.8,231.0 L772.1,225.0 L797.3,207.0" fill="none" style="stroke:var(--s3)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 4"/>
+<circle cx="64.9" cy="239.6" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 25Hz: −3.6 dB</title></circle>
+<circle cx="90.1" cy="123.7" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 31.5Hz: +12.1 dB</title></circle>
+<circle cx="115.4" cy="95.9" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 40Hz: +15.8 dB</title></circle>
+<circle cx="140.7" cy="73.1" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 50Hz: +18.9 dB</title></circle>
+<circle cx="166.0" cy="142.2" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 63Hz: +9.6 dB</title></circle>
+<circle cx="191.2" cy="203.9" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 80Hz: +1.2 dB</title></circle>
+<circle cx="216.5" cy="154.1" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 100Hz: +8.0 dB</title></circle>
+<circle cx="241.7" cy="186.7" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 125Hz: +3.6 dB</title></circle>
+<circle cx="267.0" cy="167.2" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 160Hz: +6.2 dB</title></circle>
+<circle cx="292.2" cy="208.4" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 200Hz: +0.6 dB</title></circle>
+<circle cx="317.5" cy="153.7" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 250Hz: +8.0 dB</title></circle>
+<circle cx="342.7" cy="175.8" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 315Hz: +5.0 dB</title></circle>
+<circle cx="368.0" cy="168.1" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 400Hz: +6.1 dB</title></circle>
+<circle cx="393.3" cy="210.6" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 500Hz: +0.3 dB</title></circle>
+<circle cx="418.5" cy="206.4" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 630Hz: +0.9 dB</title></circle>
+<circle cx="443.8" cy="182.1" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 800Hz: +4.2 dB</title></circle>
+<circle cx="469.0" cy="216.8" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 1kHz: −0.5 dB</title></circle>
+<circle cx="494.3" cy="221.3" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 1.25kHz: −1.1 dB</title></circle>
+<circle cx="519.5" cy="208.7" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 1.6kHz: +0.6 dB</title></circle>
+<circle cx="544.8" cy="212.2" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 2kHz: +0.1 dB</title></circle>
+<circle cx="570.0" cy="216.4" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 2.5kHz: −0.5 dB</title></circle>
+<circle cx="595.3" cy="204.1" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 3.15kHz: +1.2 dB</title></circle>
+<circle cx="620.5" cy="211.6" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 4kHz: +0.2 dB</title></circle>
+<circle cx="645.8" cy="231.5" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 5kHz: −2.5 dB</title></circle>
+<circle cx="671.0" cy="244.8" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 6.3kHz: −4.3 dB</title></circle>
+<circle cx="696.3" cy="219.7" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 8kHz: −0.9 dB</title></circle>
+<circle cx="721.5" cy="210.6" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 10kHz: +0.3 dB</title></circle>
+<circle cx="746.8" cy="231.0" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 12.5kHz: −2.4 dB</title></circle>
+<circle cx="772.1" cy="225.0" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 16kHz: −1.6 dB</title></circle>
+<circle cx="797.3" cy="207.0" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 20kHz: +0.8 dB</title></circle>
+<path d="M64.9,197.6 L90.1,153.4 L115.4,135.3 L140.7,136.8 L166.0,155.2 L191.2,193.6 L216.5,195.3 L241.7,204.7 L267.0,177.5 L292.2,225.6 L317.5,183.6 L342.7,198.1 L368.0,202.7 L393.3,200.5 L418.5,193.3 L443.8,194.9 L469.0,213.0 L494.3,223.2 L519.5,226.1 L544.8,205.5 L570.0,216.7 L595.3,197.1 L620.5,209.5 L645.8,219.4 L671.0,236.3 L696.3,222.5 L721.5,199.6 L746.8,219.4 L772.1,243.5 L797.3,231.8" fill="none" style="stroke:var(--ink)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="64.9" cy="197.6" r="7" style="fill:transparent"><title>Mean of the three spots · 25Hz: +2.1 dB</title></circle>
+<circle cx="90.1" cy="153.4" r="7" style="fill:transparent"><title>Mean of the three spots · 31.5Hz: +8.1 dB</title></circle>
+<circle cx="115.4" cy="135.3" r="7" style="fill:transparent"><title>Mean of the three spots · 40Hz: +10.5 dB</title></circle>
+<circle cx="140.7" cy="136.8" r="7" style="fill:transparent"><title>Mean of the three spots · 50Hz: +10.3 dB</title></circle>
+<circle cx="166.0" cy="155.2" r="7" style="fill:transparent"><title>Mean of the three spots · 63Hz: +7.8 dB</title></circle>
+<circle cx="191.2" cy="193.6" r="7" style="fill:transparent"><title>Mean of the three spots · 80Hz: +2.6 dB</title></circle>
+<circle cx="216.5" cy="195.3" r="7" style="fill:transparent"><title>Mean of the three spots · 100Hz: +2.4 dB</title></circle>
+<circle cx="241.7" cy="204.7" r="7" style="fill:transparent"><title>Mean of the three spots · 125Hz: +1.1 dB</title></circle>
+<circle cx="267.0" cy="177.5" r="7" style="fill:transparent"><title>Mean of the three spots · 160Hz: +4.8 dB</title></circle>
+<circle cx="292.2" cy="225.6" r="7" style="fill:transparent"><title>Mean of the three spots · 200Hz: −1.7 dB</title></circle>
+<circle cx="317.5" cy="183.6" r="7" style="fill:transparent"><title>Mean of the three spots · 250Hz: +4.0 dB</title></circle>
+<circle cx="342.7" cy="198.1" r="7" style="fill:transparent"><title>Mean of the three spots · 315Hz: +2.0 dB</title></circle>
+<circle cx="368.0" cy="202.7" r="7" style="fill:transparent"><title>Mean of the three spots · 400Hz: +1.4 dB</title></circle>
+<circle cx="393.3" cy="200.5" r="7" style="fill:transparent"><title>Mean of the three spots · 500Hz: +1.7 dB</title></circle>
+<circle cx="418.5" cy="193.3" r="7" style="fill:transparent"><title>Mean of the three spots · 630Hz: +2.7 dB</title></circle>
+<circle cx="443.8" cy="194.9" r="7" style="fill:transparent"><title>Mean of the three spots · 800Hz: +2.4 dB</title></circle>
+<circle cx="469.0" cy="213.0" r="7" style="fill:transparent"><title>Mean of the three spots · 1kHz: +0.0 dB</title></circle>
+<circle cx="494.3" cy="223.2" r="7" style="fill:transparent"><title>Mean of the three spots · 1.25kHz: −1.4 dB</title></circle>
+<circle cx="519.5" cy="226.1" r="7" style="fill:transparent"><title>Mean of the three spots · 1.6kHz: −1.8 dB</title></circle>
+<circle cx="544.8" cy="205.5" r="7" style="fill:transparent"><title>Mean of the three spots · 2kHz: +1.0 dB</title></circle>
+<circle cx="570.0" cy="216.7" r="7" style="fill:transparent"><title>Mean of the three spots · 2.5kHz: −0.5 dB</title></circle>
+<circle cx="595.3" cy="197.1" r="7" style="fill:transparent"><title>Mean of the three spots · 3.15kHz: +2.1 dB</title></circle>
+<circle cx="620.5" cy="209.5" r="7" style="fill:transparent"><title>Mean of the three spots · 4kHz: +0.5 dB</title></circle>
+<circle cx="645.8" cy="219.4" r="7" style="fill:transparent"><title>Mean of the three spots · 5kHz: −0.9 dB</title></circle>
+<circle cx="671.0" cy="236.3" r="7" style="fill:transparent"><title>Mean of the three spots · 6.3kHz: −3.2 dB</title></circle>
+<circle cx="696.3" cy="222.5" r="7" style="fill:transparent"><title>Mean of the three spots · 8kHz: −1.3 dB</title></circle>
+<circle cx="721.5" cy="199.6" r="7" style="fill:transparent"><title>Mean of the three spots · 10kHz: +1.8 dB</title></circle>
+<circle cx="746.8" cy="219.4" r="7" style="fill:transparent"><title>Mean of the three spots · 12.5kHz: −0.9 dB</title></circle>
+<circle cx="772.1" cy="243.5" r="7" style="fill:transparent"><title>Mean of the three spots · 16kHz: −4.1 dB</title></circle>
+<circle cx="797.3" cy="231.8" r="7" style="fill:transparent"><title>Mean of the three spots · 20kHz: −2.5 dB</title></circle>
+<text x="807.3" y="211.0" text-anchor="start">P3</text>
+<text x="807.3" y="226.0" text-anchor="start">P1</text>
+<text x="807.3" y="241.0" text-anchor="start">Mean of the three spots</text>
+<text x="807.3" y="274.2" text-anchor="start">P2</text>
+</svg><figcaption>Final measured state (<code>stack-ear</code>, after the ear trim), spot by spot. The spots differ by up to 16 dB in the sub range, which is the room; their mean steers.</figcaption><details><summary>Values in dB</summary><table><thead><tr><th>Band</th><th>P1</th><th>P2</th><th>P3</th><th>Mean of the three spots</th></tr></thead><tbody><tr><td>25Hz</td><td>+3.3</td><td>+6.6</td><td>−3.6</td><td>+2.1</td></tr><tr><td>31.5Hz</td><td>+10.8</td><td>+1.3</td><td>+12.1</td><td>+8.1</td></tr><tr><td>40Hz</td><td>+14.1</td><td>+1.5</td><td>+15.8</td><td>+10.5</td></tr><tr><td>50Hz</td><td>+9.0</td><td>+3.0</td><td>+18.9</td><td>+10.3</td></tr><tr><td>63Hz</td><td>+13.7</td><td>+0.2</td><td>+9.6</td><td>+7.8</td></tr><tr><td>80Hz</td><td>+5.4</td><td>+1.2</td><td>+1.2</td><td>+2.6</td></tr><tr><td>100Hz</td><td>+0.3</td><td>−1.1</td><td>+8.0</td><td>+2.4</td></tr><tr><td>125Hz</td><td>+3.8</td><td>−4.0</td><td>+3.6</td><td>+1.1</td></tr><tr><td>160Hz</td><td>+6.9</td><td>+1.3</td><td>+6.2</td><td>+4.8</td></tr><tr><td>200Hz</td><td>+1.0</td><td>−6.7</td><td>+0.6</td><td>−1.7</td></tr><tr><td>250Hz</td><td>+2.6</td><td>+1.3</td><td>+8.0</td><td>+4.0</td></tr><tr><td>315Hz</td><td>+4.0</td><td>−3.0</td><td>+5.0</td><td>+2.0</td></tr><tr><td>400Hz</td><td>+2.5</td><td>−4.4</td><td>+6.1</td><td>+1.4</td></tr><tr><td>500Hz</td><td>+4.5</td><td>+0.3</td><td>+0.3</td><td>+1.7</td></tr><tr><td>630Hz</td><td>+2.6</td><td>+4.5</td><td>+0.9</td><td>+2.7</td></tr><tr><td>800Hz</td><td>−0.0</td><td>+3.2</td><td>+4.2</td><td>+2.4</td></tr><tr><td>1kHz</td><td>+0.5</td><td>−0.0</td><td>−0.5</td><td>+0.0</td></tr><tr><td>1.25kHz</td><td>−1.8</td><td>−1.2</td><td>−1.1</td><td>−1.4</td></tr><tr><td>1.6kHz</td><td>−5.7</td><td>−0.2</td><td>+0.6</td><td>−1.8</td></tr><tr><td>2kHz</td><td>+0.1</td><td>+2.8</td><td>+0.1</td><td>+1.0</td></tr><tr><td>2.5kHz</td><td>−0.2</td><td>−0.8</td><td>−0.5</td><td>−0.5</td></tr><tr><td>3.15kHz</td><td>+3.2</td><td>+2.1</td><td>+1.2</td><td>+2.1</td></tr><tr><td>4kHz</td><td>+3.9</td><td>−2.6</td><td>+0.2</td><td>+0.5</td></tr><tr><td>5kHz</td><td>+0.3</td><td>−0.4</td><td>−2.5</td><td>−0.9</td></tr><tr><td>6.3kHz</td><td>−3.4</td><td>−1.8</td><td>−4.3</td><td>−3.2</td></tr><tr><td>8kHz</td><td>−2.9</td><td>−0.1</td><td>−0.9</td><td>−1.3</td></tr><tr><td>10kHz</td><td>+5.2</td><td>−0.1</td><td>+0.3</td><td>+1.8</td></tr><tr><td>12.5kHz</td><td>+4.2</td><td>−4.4</td><td>−2.4</td><td>−0.9</td></tr><tr><td>16kHz</td><td>−6.8</td><td>−3.9</td><td>−1.6</td><td>−4.1</td></tr><tr><td>20kHz</td><td>−0.7</td><td>−7.7</td><td>+0.8</td><td>−2.5</td></tr></tbody></table></details></figure>
+</section>
+<section class="band">
+<h2>Sub groups</h2>
+<p>Each group against the tops of its own session (venue <code>tops-before</code>, hall <code>tops-final</code>), venue
+minus hall. Against the pair SKRAM gains 4.2 dB at 31.5–125 Hz and the 12 Flexy 14.1 dB at
+40–125 Hz. Against one top (<code>top-l</code>; <code>tec-1-solo</code> and <code>tec-2-solo</code>) both lie
+2.5 dB lower in the mean of the spots, since the venue's pair added less (Balance against the hall):
+SKRAM gains about 1.7 dB from room and stack (here upright with both mouths down, in the
+hall on their sides with the mouths together), and the 12 Flexy add about 11.6 dB,
+between the 7.8 dB of a power sum and the 15.6 dB that six times the boxes give coherently.</p>
+<figure><ul class="legend"><li><span class="sw" style="--c:var(--s1)"></span>SKRAM, 2 boxes in both rooms, mean of the spots</li><li><span class="sw dashed" style="--c:var(--s2)"></span>Flexy, 12 boxes here against 2 in the hall, mean of the spots</li><li><span class="sw dash" style="--c:var(--mute)"></span>hall</li></ul><svg viewBox="0 0 960 360" role="img" aria-label="Both groups stay at full by the owner&#x27;s choice. flexy-before-r2 is left out (a thump at 20–25 Hz)." font-size="13" font-family="Inter,system-ui,sans-serif">
+<line x1="52" x2="810" y1="324.0" y2="324.0" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="328.0" text-anchor="end" style="fill:var(--mute)">−10</text>
+<line x1="52" x2="810" y1="287.0" y2="287.0" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="291.0" text-anchor="end" style="fill:var(--mute)">−5</text>
+<line x1="52" x2="810" y1="250.0" y2="250.0" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="254.0" text-anchor="end" style="fill:var(--mute)">0</text>
+<line x1="52" x2="810" y1="213.0" y2="213.0" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="217.0" text-anchor="end" style="fill:var(--mute)">+5</text>
+<line x1="52" x2="810" y1="176.0" y2="176.0" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="180.0" text-anchor="end" style="fill:var(--mute)">+10</text>
+<line x1="52" x2="810" y1="139.0" y2="139.0" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="143.0" text-anchor="end" style="fill:var(--mute)">+15</text>
+<line x1="52" x2="810" y1="102.0" y2="102.0" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="106.0" text-anchor="end" style="fill:var(--mute)">+20</text>
+<line x1="52" x2="810" y1="65.0" y2="65.0" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="69.0" text-anchor="end" style="fill:var(--mute)">+25</text>
+<line x1="52" x2="810" y1="28.0" y2="28.0" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="32.0" text-anchor="end" style="fill:var(--mute)">+30</text>
+<line x1="165.2" x2="165.2" y1="28" y2="324" style="stroke:var(--line)" stroke-width="1"/>
+<text x="165.2" y="342" text-anchor="middle" style="fill:var(--mute)">31.5</text>
+<line x1="393.0" x2="393.0" y1="28" y2="324" style="stroke:var(--line)" stroke-width="1"/>
+<text x="393.0" y="342" text-anchor="middle" style="fill:var(--mute)">63</text>
+<line x1="618.3" x2="618.3" y1="28" y2="324" style="stroke:var(--line)" stroke-width="1"/>
+<text x="618.3" y="342" text-anchor="middle" style="fill:var(--mute)">125</text>
+<text x="810" y="358" text-anchor="end" style="fill:var(--mute)">Hz</text>
+<text x="44" y="14" text-anchor="end" style="fill:var(--mute)">dB</text>
+<line x1="52" x2="810" y1="250.0" y2="250.0" style="stroke:var(--mute)" stroke-width="1.5" stroke-dasharray="4 4"/>
+<path d="M90.6,244.3 L166.3,199.4 L242.1,187.1 L317.7,211.2 L393.6,225.5 L469.1,249.0 L544.9,228.1 L620.6,232.9 L696.3,216.8 L771.9,265.5" fill="none" style="stroke:var(--s1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="90.6" cy="244.3" r="7" style="fill:transparent"><title>SKRAM, 2 boxes in both rooms, mean of the spots · 25Hz: +0.8 dB</title></circle>
+<circle cx="166.3" cy="199.4" r="7" style="fill:transparent"><title>SKRAM, 2 boxes in both rooms, mean of the spots · 31.5Hz: +6.8 dB</title></circle>
+<circle cx="242.1" cy="187.1" r="7" style="fill:transparent"><title>SKRAM, 2 boxes in both rooms, mean of the spots · 40Hz: +8.5 dB</title></circle>
+<circle cx="317.7" cy="211.2" r="7" style="fill:transparent"><title>SKRAM, 2 boxes in both rooms, mean of the spots · 50Hz: +5.2 dB</title></circle>
+<circle cx="393.6" cy="225.5" r="7" style="fill:transparent"><title>SKRAM, 2 boxes in both rooms, mean of the spots · 63Hz: +3.3 dB</title></circle>
+<circle cx="469.1" cy="249.0" r="7" style="fill:transparent"><title>SKRAM, 2 boxes in both rooms, mean of the spots · 80Hz: +0.1 dB</title></circle>
+<circle cx="544.9" cy="228.1" r="7" style="fill:transparent"><title>SKRAM, 2 boxes in both rooms, mean of the spots · 100Hz: +3.0 dB</title></circle>
+<circle cx="620.6" cy="232.9" r="7" style="fill:transparent"><title>SKRAM, 2 boxes in both rooms, mean of the spots · 125Hz: +2.3 dB</title></circle>
+<circle cx="696.3" cy="216.8" r="7" style="fill:transparent"><title>SKRAM, 2 boxes in both rooms, mean of the spots · 160Hz: +4.5 dB</title></circle>
+<circle cx="771.9" cy="265.5" r="7" style="fill:transparent"><title>SKRAM, 2 boxes in both rooms, mean of the spots · 200Hz: −2.1 dB</title></circle>
+<path d="M90.6,80.2 L166.3,82.0 L242.1,113.4 L317.7,125.7 L393.6,123.8 L469.1,171.6 L544.9,162.5 L620.6,176.4 L696.3,137.9 L771.9,180.8" fill="none" style="stroke:var(--s2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 5"/>
+<circle cx="90.6" cy="80.2" r="7" style="fill:transparent"><title>Flexy, 12 boxes here against 2 in the hall, mean of the spots · 25Hz: +22.9 dB</title></circle>
+<circle cx="166.3" cy="82.0" r="7" style="fill:transparent"><title>Flexy, 12 boxes here against 2 in the hall, mean of the spots · 31.5Hz: +22.7 dB</title></circle>
+<circle cx="242.1" cy="113.4" r="7" style="fill:transparent"><title>Flexy, 12 boxes here against 2 in the hall, mean of the spots · 40Hz: +18.5 dB</title></circle>
+<circle cx="317.7" cy="125.7" r="7" style="fill:transparent"><title>Flexy, 12 boxes here against 2 in the hall, mean of the spots · 50Hz: +16.8 dB</title></circle>
+<circle cx="393.6" cy="123.8" r="7" style="fill:transparent"><title>Flexy, 12 boxes here against 2 in the hall, mean of the spots · 63Hz: +17.1 dB</title></circle>
+<circle cx="469.1" cy="171.6" r="7" style="fill:transparent"><title>Flexy, 12 boxes here against 2 in the hall, mean of the spots · 80Hz: +10.6 dB</title></circle>
+<circle cx="544.9" cy="162.5" r="7" style="fill:transparent"><title>Flexy, 12 boxes here against 2 in the hall, mean of the spots · 100Hz: +11.8 dB</title></circle>
+<circle cx="620.6" cy="176.4" r="7" style="fill:transparent"><title>Flexy, 12 boxes here against 2 in the hall, mean of the spots · 125Hz: +9.9 dB</title></circle>
+<circle cx="696.3" cy="137.9" r="7" style="fill:transparent"><title>Flexy, 12 boxes here against 2 in the hall, mean of the spots · 160Hz: +15.2 dB</title></circle>
+<circle cx="771.9" cy="180.8" r="7" style="fill:transparent"><title>Flexy, 12 boxes here against 2 in the hall, mean of the spots · 200Hz: +9.4 dB</title></circle>
+<text x="781.9" y="184.8" text-anchor="start">Flexy</text>
+<text x="781.9" y="269.5" text-anchor="start">SKRAM</text>
+</svg><figcaption>Both groups stay at full by the owner's choice. <code>flexy-before-r2</code> is left out (a thump at 20–25 Hz).</figcaption><details><summary>Values in dB</summary><table><thead><tr><th>Band</th><th>SKRAM</th><th>Flexy</th></tr></thead><tbody><tr><td>25Hz</td><td>+0.8</td><td>+22.9</td></tr><tr><td>31.5Hz</td><td>+6.8</td><td>+22.7</td></tr><tr><td>40Hz</td><td>+8.5</td><td>+18.5</td></tr><tr><td>50Hz</td><td>+5.2</td><td>+16.8</td></tr><tr><td>63Hz</td><td>+3.3</td><td>+17.1</td></tr><tr><td>80Hz</td><td>+0.1</td><td>+10.6</td></tr><tr><td>100Hz</td><td>+3.0</td><td>+11.8</td></tr><tr><td>125Hz</td><td>+2.3</td><td>+9.9</td></tr><tr><td>160Hz</td><td>+4.5</td><td>+15.2</td></tr><tr><td>200Hz</td><td>−2.1</td><td>+9.4</td></tr></tbody></table></details></figure>
+<figure><ul class="legend"><li><span class="sw" style="--c:var(--s1)"></span>P1, 5 m on the axis</li><li><span class="sw dashed" style="--c:var(--s2)"></span>P2, 5 m off axis to the right</li><li><span class="sw dotted" style="--c:var(--s3)"></span>P3, 9 m on the axis</li><li><span class="sw bold" style="--c:var(--ink)"></span>Mean of the three spots</li><li><span class="sw dash" style="--c:var(--mute)"></span>in phase</li></ul><svg viewBox="0 0 960 360" role="img" aria-label="SKRAM minus Flexy, measured (skram-before, flexy-before; the 161 Hz cut since sits on both, so the angle still holds). Bands with a phase consistency below 0.7 are drawn faint and bracketed in the table. From 50 to 100 Hz SKRAM is 1 to 75° ahead of Flexy at all three spots. With the 12 Flexy 5 to 17 dB louder, a perfect phase match would add at most 1.3 dB there, and no delay gets near it (table)." font-size="13" font-family="Inter,system-ui,sans-serif">
+<line x1="52" x2="810" y1="324.0" y2="324.0" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="328.0" text-anchor="end" style="fill:var(--mute)">−180</text>
+<line x1="52" x2="810" y1="250.0" y2="250.0" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="254.0" text-anchor="end" style="fill:var(--mute)">−90</text>
+<line x1="52" x2="810" y1="176.0" y2="176.0" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="180.0" text-anchor="end" style="fill:var(--mute)">0</text>
+<line x1="52" x2="810" y1="102.0" y2="102.0" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="106.0" text-anchor="end" style="fill:var(--mute)">+90</text>
+<line x1="52" x2="810" y1="28.0" y2="28.0" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="32.0" text-anchor="end" style="fill:var(--mute)">+180</text>
+<line x1="95.6" x2="95.6" y1="28" y2="324" style="stroke:var(--line)" stroke-width="1"/>
+<text x="95.6" y="342" text-anchor="middle" style="fill:var(--mute)">31.5</text>
+<line x1="362.4" x2="362.4" y1="28" y2="324" style="stroke:var(--line)" stroke-width="1"/>
+<text x="362.4" y="342" text-anchor="middle" style="fill:var(--mute)">63</text>
+<line x1="626.1" x2="626.1" y1="28" y2="324" style="stroke:var(--line)" stroke-width="1"/>
+<text x="626.1" y="342" text-anchor="middle" style="fill:var(--mute)">125</text>
+<text x="810" y="358" text-anchor="end" style="fill:var(--mute)">Hz</text>
+<text x="44" y="14" text-anchor="end" style="fill:var(--mute)">°</text>
+<line x1="52" x2="810" y1="176.0" y2="176.0" style="stroke:var(--mute)" stroke-width="1.5" stroke-dasharray="4 4"/>
+<path d="M92.5,221.4 L137.0,226.4 L181.5,219.5 L225.9,209.5 L270.4,129.5 L314.8,132.3 L359.3,123.6 L403.8,146.2 L448.2,120.2 L492.7,131.1 M581.6,145.1 L626.1,173.4 L670.5,196.2" fill="none" style="stroke:var(--s1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M492.7,131.1 L537.1,101.9 L581.6,145.1 M670.5,196.2 L715.0,255.3 L759.4,239.1" fill="none" style="stroke:var(--s1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-opacity="0.35"/>
+<circle cx="92.5" cy="221.4" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 31.5Hz: −55.2 °</title></circle>
+<circle cx="137.0" cy="226.4" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 35Hz: −61.3 °</title></circle>
+<circle cx="181.5" cy="219.5" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 40Hz: −53.0 °</title></circle>
+<circle cx="225.9" cy="209.5" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 44Hz: −40.7 °</title></circle>
+<circle cx="270.4" cy="129.5" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 50Hz: +56.5 °</title></circle>
+<circle cx="314.8" cy="132.3" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 56Hz: +53.1 °</title></circle>
+<circle cx="359.3" cy="123.6" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 63Hz: +63.7 °</title></circle>
+<circle cx="403.8" cy="146.2" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 70Hz: +36.3 °</title></circle>
+<circle cx="448.2" cy="120.2" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 80Hz: +67.8 °</title></circle>
+<circle cx="492.7" cy="131.1" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 88Hz: +54.7 °</title></circle>
+<circle cx="537.1" cy="101.9" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 100Hz: +90.1 ° (low consistency)</title></circle>
+<circle cx="581.6" cy="145.1" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 111Hz: +37.6 °</title></circle>
+<circle cx="626.1" cy="173.4" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 125Hz: +3.2 °</title></circle>
+<circle cx="670.5" cy="196.2" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 140Hz: −24.6 °</title></circle>
+<circle cx="715.0" cy="255.3" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 160Hz: −96.4 ° (low consistency)</title></circle>
+<circle cx="759.4" cy="239.1" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 177Hz: −76.8 °</title></circle>
+<path d="M92.5,241.3 L137.0,224.1 L181.5,224.1 L225.9,197.8 L270.4,129.1 L314.8,114.2 L359.3,127.2 L403.8,136.5 L448.2,151.9 L492.7,161.7 L537.1,174.9 L581.6,154.6 L626.1,183.3 L670.5,228.1" fill="none" style="stroke:var(--s2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 5"/>
+<path d="M670.5,228.1 L715.0,209.4 L759.4,161.1" fill="none" style="stroke:var(--s2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 5" stroke-opacity="0.35"/>
+<circle cx="92.5" cy="241.3" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 31.5Hz: −79.4 °</title></circle>
+<circle cx="137.0" cy="224.1" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 35Hz: −58.5 °</title></circle>
+<circle cx="181.5" cy="224.1" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 40Hz: −58.5 °</title></circle>
+<circle cx="225.9" cy="197.8" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 44Hz: −26.6 °</title></circle>
+<circle cx="270.4" cy="129.1" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 50Hz: +57.0 °</title></circle>
+<circle cx="314.8" cy="114.2" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 56Hz: +75.1 °</title></circle>
+<circle cx="359.3" cy="127.2" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 63Hz: +59.3 °</title></circle>
+<circle cx="403.8" cy="136.5" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 70Hz: +48.1 °</title></circle>
+<circle cx="448.2" cy="151.9" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 80Hz: +29.3 °</title></circle>
+<circle cx="492.7" cy="161.7" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 88Hz: +17.4 °</title></circle>
+<circle cx="537.1" cy="174.9" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 100Hz: +1.3 °</title></circle>
+<circle cx="581.6" cy="154.6" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 111Hz: +26.0 °</title></circle>
+<circle cx="626.1" cy="183.3" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 125Hz: −8.8 °</title></circle>
+<circle cx="670.5" cy="228.1" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 140Hz: −63.4 °</title></circle>
+<circle cx="715.0" cy="209.4" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 160Hz: −40.7 ° (low consistency)</title></circle>
+<circle cx="759.4" cy="161.1" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 177Hz: +18.1 °</title></circle>
+<path d="M92.5,222.6 L137.0,224.2 L181.5,220.4 L225.9,204.3 L270.4,132.2 L314.8,123.4 L359.3,130.0 L403.8,140.5 L448.2,151.5 L492.7,123.0 L537.1,124.4 L581.6,149.8 L626.1,163.5" fill="none" style="stroke:var(--s3)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 4"/>
+<path d="M626.1,163.5 L670.5,217.0 L715.0,153.4 L759.4,185.2" fill="none" style="stroke:var(--s3)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 4" stroke-opacity="0.35"/>
+<circle cx="92.5" cy="222.6" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 31.5Hz: −56.7 °</title></circle>
+<circle cx="137.0" cy="224.2" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 35Hz: −58.7 °</title></circle>
+<circle cx="181.5" cy="220.4" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 40Hz: −54.0 °</title></circle>
+<circle cx="225.9" cy="204.3" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 44Hz: −34.4 °</title></circle>
+<circle cx="270.4" cy="132.2" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 50Hz: +53.2 °</title></circle>
+<circle cx="314.8" cy="123.4" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 56Hz: +64.0 °</title></circle>
+<circle cx="359.3" cy="130.0" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 63Hz: +56.0 °</title></circle>
+<circle cx="403.8" cy="140.5" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 70Hz: +43.2 °</title></circle>
+<circle cx="448.2" cy="151.5" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 80Hz: +29.8 °</title></circle>
+<circle cx="492.7" cy="123.0" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 88Hz: +64.4 °</title></circle>
+<circle cx="537.1" cy="124.4" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 100Hz: +62.8 °</title></circle>
+<circle cx="581.6" cy="149.8" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 111Hz: +31.9 °</title></circle>
+<circle cx="626.1" cy="163.5" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 125Hz: +15.2 °</title></circle>
+<circle cx="670.5" cy="217.0" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 140Hz: −49.8 ° (low consistency)</title></circle>
+<circle cx="715.0" cy="153.4" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 160Hz: +27.5 ° (low consistency)</title></circle>
+<circle cx="759.4" cy="185.2" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 177Hz: −11.2 °</title></circle>
+<path d="M92.5,228.4 L137.0,224.9 L181.5,221.3 L225.9,203.9 L270.4,130.3 L314.8,123.3 L359.3,126.9 L403.8,141.0 L448.2,141.4 L492.7,138.4 M581.6,149.8 L626.1,173.4" fill="none" style="stroke:var(--ink)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<path d="M492.7,138.4 L537.1,132.6 L581.6,149.8 M626.1,173.4 L670.5,213.8 L715.0,207.0 L759.4,193.8" fill="none" style="stroke:var(--ink)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round" stroke-opacity="0.35"/>
+<circle cx="92.5" cy="228.4" r="7" style="fill:transparent"><title>Mean of the three spots · 31.5Hz: −63.7 °</title></circle>
+<circle cx="137.0" cy="224.9" r="7" style="fill:transparent"><title>Mean of the three spots · 35Hz: −59.5 °</title></circle>
+<circle cx="181.5" cy="221.3" r="7" style="fill:transparent"><title>Mean of the three spots · 40Hz: −55.1 °</title></circle>
+<circle cx="225.9" cy="203.9" r="7" style="fill:transparent"><title>Mean of the three spots · 44Hz: −33.9 °</title></circle>
+<circle cx="270.4" cy="130.3" r="7" style="fill:transparent"><title>Mean of the three spots · 50Hz: +55.6 °</title></circle>
+<circle cx="314.8" cy="123.3" r="7" style="fill:transparent"><title>Mean of the three spots · 56Hz: +64.1 °</title></circle>
+<circle cx="359.3" cy="126.9" r="7" style="fill:transparent"><title>Mean of the three spots · 63Hz: +59.7 °</title></circle>
+<circle cx="403.8" cy="141.0" r="7" style="fill:transparent"><title>Mean of the three spots · 70Hz: +42.5 °</title></circle>
+<circle cx="448.2" cy="141.4" r="7" style="fill:transparent"><title>Mean of the three spots · 80Hz: +42.1 °</title></circle>
+<circle cx="492.7" cy="138.4" r="7" style="fill:transparent"><title>Mean of the three spots · 88Hz: +45.8 °</title></circle>
+<circle cx="537.1" cy="132.6" r="7" style="fill:transparent"><title>Mean of the three spots · 100Hz: +52.7 ° (low consistency)</title></circle>
+<circle cx="581.6" cy="149.8" r="7" style="fill:transparent"><title>Mean of the three spots · 111Hz: +31.8 °</title></circle>
+<circle cx="626.1" cy="173.4" r="7" style="fill:transparent"><title>Mean of the three spots · 125Hz: +3.2 °</title></circle>
+<circle cx="670.5" cy="213.8" r="7" style="fill:transparent"><title>Mean of the three spots · 140Hz: −46.0 ° (low consistency)</title></circle>
+<circle cx="715.0" cy="207.0" r="7" style="fill:transparent"><title>Mean of the three spots · 160Hz: −37.7 ° (low consistency)</title></circle>
+<circle cx="759.4" cy="193.8" r="7" style="fill:transparent"><title>Mean of the three spots · 177Hz: −21.6 °</title></circle>
+<text x="769.4" y="165.1" text-anchor="start">P2</text>
+<text x="769.4" y="189.2" text-anchor="start">P3</text>
+<text x="769.4" y="204.2" text-anchor="start">Mean of the three spots</text>
+<text x="769.4" y="243.1" text-anchor="start">P1</text>
+</svg><figcaption>SKRAM minus Flexy, measured (<code>skram-before</code>, <code>flexy-before</code>; the 161 Hz cut since sits on both, so the angle still holds). Bands with a phase consistency below 0.7 are drawn faint and bracketed in the table. From 50 to 100 Hz SKRAM is 1 to 75° ahead of Flexy at all three spots. With the 12 Flexy 5 to 17 dB louder, a perfect phase match would add at most 1.3 dB there, and no delay gets near it (table).</figcaption><details><summary>Values in degrees</summary><table><thead><tr><th>Band</th><th>P1</th><th>P2</th><th>P3</th><th>Mean of the three spots</th></tr></thead><tbody><tr><td>31.5Hz</td><td>−55.2</td><td>−79.4</td><td>−56.7</td><td>−63.7</td></tr><tr><td>35Hz</td><td>−61.3</td><td>−58.5</td><td>−58.7</td><td>−59.5</td></tr><tr><td>40Hz</td><td>−53.0</td><td>−58.5</td><td>−54.0</td><td>−55.1</td></tr><tr><td>44Hz</td><td>−40.7</td><td>−26.6</td><td>−34.4</td><td>−33.9</td></tr><tr><td>50Hz</td><td>+56.5</td><td>+57.0</td><td>+53.2</td><td>+55.6</td></tr><tr><td>56Hz</td><td>+53.1</td><td>+75.1</td><td>+64.0</td><td>+64.1</td></tr><tr><td>63Hz</td><td>+63.7</td><td>+59.3</td><td>+56.0</td><td>+59.7</td></tr><tr><td>70Hz</td><td>+36.3</td><td>+48.1</td><td>+43.2</td><td>+42.5</td></tr><tr><td>80Hz</td><td>+67.8</td><td>+29.3</td><td>+29.8</td><td>+42.1</td></tr><tr><td>88Hz</td><td>+54.7</td><td>+17.4</td><td>+64.4</td><td>+45.8</td></tr><tr><td>100Hz</td><td>(+90.1)</td><td>+1.3</td><td>+62.8</td><td>(+52.7)</td></tr><tr><td>111Hz</td><td>+37.6</td><td>+26.0</td><td>+31.9</td><td>+31.8</td></tr><tr><td>125Hz</td><td>+3.2</td><td>−8.8</td><td>+15.2</td><td>+3.2</td></tr><tr><td>140Hz</td><td>−24.6</td><td>−63.4</td><td>(−49.8)</td><td>(−46.0)</td></tr><tr><td>160Hz</td><td>(−96.4)</td><td>(−40.7)</td><td>(+27.5)</td><td>(−37.7)</td></tr><tr><td>177Hz</td><td>−76.8</td><td>+18.1</td><td>−11.2</td><td>−21.6</td></tr></tbody></table></details></figure>
+<table><thead><tr><th>SKRAM against Flexy, 40–160 Hz (<code>pair_align.py</code>)</th><th>P1</th><th>P2</th><th>P3</th></tr></thead><tbody>
+<tr><td>Sum below the power sum now</td><td>0.84 dB</td><td>0.40 dB</td><td>0.48 dB</td></tr>
+<tr><td>Best SKRAM delay change, same polarity</td><td>+0.15 ms, 0.01 dB better</td><td>+0.15 ms, 0.00 dB</td><td>+0.75 ms, 0.13 dB</td></tr>
+<tr><td>Best with SKRAM inverted</td><td>−4.05 ms, 0.12 dB better</td><td>−4.45 ms, 0.24 dB better</td><td>−12.2 ms, worse</td></tr>
+</tbody></table>
+<p>The hall alignment stays: the best candidate gains 0.24 dB at one spot, and the spots disagree.</p>
+</section>
+<section class="band">
+<h2>Tops</h2>
+<figure><ul class="legend"><li><span class="sw" style="--c:var(--s1)"></span>P1, 5 m on the axis</li><li><span class="sw dashed" style="--c:var(--s2)"></span>P2, 5 m off axis to the right</li><li><span class="sw dotted" style="--c:var(--s3)"></span>P3, 9 m on the axis</li><li><span class="sw bold" style="--c:var(--ink)"></span>Mean of the three spots</li><li><span class="sw dash" style="--c:var(--mute)"></span>expected +12 dB</li></ul><svg viewBox="0 0 960 360" role="img" aria-label="Tops at trim −14 with +6 dB gain against trim −20 with 0 dB, absolute. The mean of the spots rises by +11.7 to +12.5 dB in every band, so no limiter acted. Below 200 Hz the tops roll off (DCX high-pass 184 Hz)." font-size="13" font-family="Inter,system-ui,sans-serif">
+<line x1="52" x2="810" y1="324.0" y2="324.0" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="328.0" text-anchor="end" style="fill:var(--mute)">+4</text>
+<line x1="52" x2="810" y1="274.7" y2="274.7" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="278.7" text-anchor="end" style="fill:var(--mute)">+6</text>
+<line x1="52" x2="810" y1="225.3" y2="225.3" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="229.3" text-anchor="end" style="fill:var(--mute)">+8</text>
+<line x1="52" x2="810" y1="176.0" y2="176.0" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="180.0" text-anchor="end" style="fill:var(--mute)">+10</text>
+<line x1="52" x2="810" y1="126.7" y2="126.7" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="130.7" text-anchor="end" style="fill:var(--mute)">+12</text>
+<line x1="52" x2="810" y1="77.3" y2="77.3" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="81.3" text-anchor="end" style="fill:var(--mute)">+14</text>
+<line x1="52" x2="810" y1="28.0" y2="28.0" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="32.0" text-anchor="end" style="fill:var(--mute)">+16</text>
+<line x1="104.8" x2="104.8" y1="28" y2="324" style="stroke:var(--line)" stroke-width="1"/>
+<text x="104.8" y="342" text-anchor="middle" style="fill:var(--mute)">250</text>
+<line x1="213.5" x2="213.5" y1="28" y2="324" style="stroke:var(--line)" stroke-width="1"/>
+<text x="213.5" y="342" text-anchor="middle" style="fill:var(--mute)">500</text>
+<line x1="322.3" x2="322.3" y1="28" y2="324" style="stroke:var(--line)" stroke-width="1"/>
+<text x="322.3" y="342" text-anchor="middle" style="fill:var(--mute)">1k</text>
+<line x1="431.0" x2="431.0" y1="28" y2="324" style="stroke:var(--line)" stroke-width="1"/>
+<text x="431.0" y="342" text-anchor="middle" style="fill:var(--mute)">2k</text>
+<line x1="539.7" x2="539.7" y1="28" y2="324" style="stroke:var(--line)" stroke-width="1"/>
+<text x="539.7" y="342" text-anchor="middle" style="fill:var(--mute)">4k</text>
+<line x1="648.5" x2="648.5" y1="28" y2="324" style="stroke:var(--line)" stroke-width="1"/>
+<text x="648.5" y="342" text-anchor="middle" style="fill:var(--mute)">8k</text>
+<line x1="757.2" x2="757.2" y1="28" y2="324" style="stroke:var(--line)" stroke-width="1"/>
+<text x="757.2" y="342" text-anchor="middle" style="fill:var(--mute)">16k</text>
+<text x="810" y="358" text-anchor="end" style="fill:var(--mute)">Hz</text>
+<text x="44" y="14" text-anchor="end" style="fill:var(--mute)">dB</text>
+<line x1="52" x2="810" y1="126.7" y2="126.7" style="stroke:var(--mute)" stroke-width="1.5" stroke-dasharray="4 4"/>
+<path d="M69.4,113.8 L105.5,124.4 L141.6,135.8 L177.8,115.6 L213.9,122.3 L250.0,128.2 L286.1,126.5 L322.3,107.3 L358.4,112.5 L394.5,125.0 L430.6,131.0 L466.8,120.5 L502.9,115.5 L539.0,119.5 L575.1,129.4 L611.2,136.7 L647.4,126.7 L683.5,128.8 L719.6,131.7 L755.7,128.6 L791.8,129.7" fill="none" style="stroke:var(--s1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="69.4" cy="113.8" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 200Hz: +12.5 dB</title></circle>
+<circle cx="105.5" cy="124.4" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 250Hz: +12.1 dB</title></circle>
+<circle cx="141.6" cy="135.8" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 315Hz: +11.6 dB</title></circle>
+<circle cx="177.8" cy="115.6" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 400Hz: +12.4 dB</title></circle>
+<circle cx="213.9" cy="122.3" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 500Hz: +12.2 dB</title></circle>
+<circle cx="250.0" cy="128.2" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 630Hz: +11.9 dB</title></circle>
+<circle cx="286.1" cy="126.5" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 800Hz: +12.0 dB</title></circle>
+<circle cx="322.3" cy="107.3" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 1kHz: +12.8 dB</title></circle>
+<circle cx="358.4" cy="112.5" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 1.25kHz: +12.6 dB</title></circle>
+<circle cx="394.5" cy="125.0" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 1.6kHz: +12.1 dB</title></circle>
+<circle cx="430.6" cy="131.0" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 2kHz: +11.8 dB</title></circle>
+<circle cx="466.8" cy="120.5" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 2.5kHz: +12.2 dB</title></circle>
+<circle cx="502.9" cy="115.5" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 3.15kHz: +12.5 dB</title></circle>
+<circle cx="539.0" cy="119.5" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 4kHz: +12.3 dB</title></circle>
+<circle cx="575.1" cy="129.4" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 5kHz: +11.9 dB</title></circle>
+<circle cx="611.2" cy="136.7" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 6.3kHz: +11.6 dB</title></circle>
+<circle cx="647.4" cy="126.7" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 8kHz: +12.0 dB</title></circle>
+<circle cx="683.5" cy="128.8" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 10kHz: +11.9 dB</title></circle>
+<circle cx="719.6" cy="131.7" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 12.5kHz: +11.8 dB</title></circle>
+<circle cx="755.7" cy="128.6" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 16kHz: +11.9 dB</title></circle>
+<circle cx="791.8" cy="129.7" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 20kHz: +11.9 dB</title></circle>
+<path d="M69.4,124.4 L105.5,136.3 L141.6,122.8 L177.8,140.2 L213.9,128.3 L250.0,122.2 L286.1,133.7 L322.3,128.6 L358.4,128.3 L394.5,129.6 L430.6,127.2 L466.8,124.7 L502.9,120.4 L539.0,111.3 L575.1,126.8 L611.2,113.4 L647.4,117.3 L683.5,138.0 L719.6,133.6 L755.7,129.2 L791.8,139.6" fill="none" style="stroke:var(--s2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 5"/>
+<circle cx="69.4" cy="124.4" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 200Hz: +12.1 dB</title></circle>
+<circle cx="105.5" cy="136.3" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 250Hz: +11.6 dB</title></circle>
+<circle cx="141.6" cy="122.8" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 315Hz: +12.2 dB</title></circle>
+<circle cx="177.8" cy="140.2" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 400Hz: +11.5 dB</title></circle>
+<circle cx="213.9" cy="128.3" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 500Hz: +11.9 dB</title></circle>
+<circle cx="250.0" cy="122.2" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 630Hz: +12.2 dB</title></circle>
+<circle cx="286.1" cy="133.7" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 800Hz: +11.7 dB</title></circle>
+<circle cx="322.3" cy="128.6" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 1kHz: +11.9 dB</title></circle>
+<circle cx="358.4" cy="128.3" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 1.25kHz: +11.9 dB</title></circle>
+<circle cx="394.5" cy="129.6" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 1.6kHz: +11.9 dB</title></circle>
+<circle cx="430.6" cy="127.2" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 2kHz: +12.0 dB</title></circle>
+<circle cx="466.8" cy="124.7" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 2.5kHz: +12.1 dB</title></circle>
+<circle cx="502.9" cy="120.4" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 3.15kHz: +12.3 dB</title></circle>
+<circle cx="539.0" cy="111.3" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 4kHz: +12.6 dB</title></circle>
+<circle cx="575.1" cy="126.8" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 5kHz: +12.0 dB</title></circle>
+<circle cx="611.2" cy="113.4" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 6.3kHz: +12.5 dB</title></circle>
+<circle cx="647.4" cy="117.3" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 8kHz: +12.4 dB</title></circle>
+<circle cx="683.5" cy="138.0" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 10kHz: +11.5 dB</title></circle>
+<circle cx="719.6" cy="133.6" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 12.5kHz: +11.7 dB</title></circle>
+<circle cx="755.7" cy="129.2" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 16kHz: +11.9 dB</title></circle>
+<circle cx="791.8" cy="139.6" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 20kHz: +11.5 dB</title></circle>
+<path d="M69.4,127.9 L105.5,107.4 L141.6,125.0 L177.8,117.9 L213.9,114.6 L250.0,112.3 L286.1,113.8 L322.3,104.1 L358.4,110.6 L394.5,105.1 L430.6,106.5 L466.8,124.3 L502.9,135.4 L539.0,119.2 L575.1,128.0 L611.2,107.7 L647.4,125.5 L683.5,127.1 L719.6,102.1 L755.7,111.4 L791.8,133.4" fill="none" style="stroke:var(--s3)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 4"/>
+<circle cx="69.4" cy="127.9" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 200Hz: +11.9 dB</title></circle>
+<circle cx="105.5" cy="107.4" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 250Hz: +12.8 dB</title></circle>
+<circle cx="141.6" cy="125.0" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 315Hz: +12.1 dB</title></circle>
+<circle cx="177.8" cy="117.9" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 400Hz: +12.4 dB</title></circle>
+<circle cx="213.9" cy="114.6" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 500Hz: +12.5 dB</title></circle>
+<circle cx="250.0" cy="112.3" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 630Hz: +12.6 dB</title></circle>
+<circle cx="286.1" cy="113.8" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 800Hz: +12.5 dB</title></circle>
+<circle cx="322.3" cy="104.1" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 1kHz: +12.9 dB</title></circle>
+<circle cx="358.4" cy="110.6" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 1.25kHz: +12.7 dB</title></circle>
+<circle cx="394.5" cy="105.1" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 1.6kHz: +12.9 dB</title></circle>
+<circle cx="430.6" cy="106.5" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 2kHz: +12.8 dB</title></circle>
+<circle cx="466.8" cy="124.3" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 2.5kHz: +12.1 dB</title></circle>
+<circle cx="502.9" cy="135.4" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 3.15kHz: +11.6 dB</title></circle>
+<circle cx="539.0" cy="119.2" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 4kHz: +12.3 dB</title></circle>
+<circle cx="575.1" cy="128.0" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 5kHz: +11.9 dB</title></circle>
+<circle cx="611.2" cy="107.7" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 6.3kHz: +12.8 dB</title></circle>
+<circle cx="647.4" cy="125.5" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 8kHz: +12.0 dB</title></circle>
+<circle cx="683.5" cy="127.1" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 10kHz: +12.0 dB</title></circle>
+<circle cx="719.6" cy="102.1" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 12.5kHz: +13.0 dB</title></circle>
+<circle cx="755.7" cy="111.4" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 16kHz: +12.6 dB</title></circle>
+<circle cx="791.8" cy="133.4" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 20kHz: +11.7 dB</title></circle>
+<path d="M69.4,122.1 L105.5,122.7 L141.6,127.9 L177.8,124.6 L213.9,121.7 L250.0,120.9 L286.1,124.7 L322.3,113.3 L358.4,117.1 L394.5,119.9 L430.6,121.5 L466.8,123.2 L502.9,123.8 L539.0,116.7 L575.1,128.0 L611.2,119.3 L647.4,123.2 L683.5,131.3 L719.6,122.5 L755.7,123.1 L791.8,134.2" fill="none" style="stroke:var(--ink)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="69.4" cy="122.1" r="7" style="fill:transparent"><title>Mean of the three spots · 200Hz: +12.2 dB</title></circle>
+<circle cx="105.5" cy="122.7" r="7" style="fill:transparent"><title>Mean of the three spots · 250Hz: +12.2 dB</title></circle>
+<circle cx="141.6" cy="127.9" r="7" style="fill:transparent"><title>Mean of the three spots · 315Hz: +12.0 dB</title></circle>
+<circle cx="177.8" cy="124.6" r="7" style="fill:transparent"><title>Mean of the three spots · 400Hz: +12.1 dB</title></circle>
+<circle cx="213.9" cy="121.7" r="7" style="fill:transparent"><title>Mean of the three spots · 500Hz: +12.2 dB</title></circle>
+<circle cx="250.0" cy="120.9" r="7" style="fill:transparent"><title>Mean of the three spots · 630Hz: +12.2 dB</title></circle>
+<circle cx="286.1" cy="124.7" r="7" style="fill:transparent"><title>Mean of the three spots · 800Hz: +12.1 dB</title></circle>
+<circle cx="322.3" cy="113.3" r="7" style="fill:transparent"><title>Mean of the three spots · 1kHz: +12.5 dB</title></circle>
+<circle cx="358.4" cy="117.1" r="7" style="fill:transparent"><title>Mean of the three spots · 1.25kHz: +12.4 dB</title></circle>
+<circle cx="394.5" cy="119.9" r="7" style="fill:transparent"><title>Mean of the three spots · 1.6kHz: +12.3 dB</title></circle>
+<circle cx="430.6" cy="121.5" r="7" style="fill:transparent"><title>Mean of the three spots · 2kHz: +12.2 dB</title></circle>
+<circle cx="466.8" cy="123.2" r="7" style="fill:transparent"><title>Mean of the three spots · 2.5kHz: +12.1 dB</title></circle>
+<circle cx="502.9" cy="123.8" r="7" style="fill:transparent"><title>Mean of the three spots · 3.15kHz: +12.1 dB</title></circle>
+<circle cx="539.0" cy="116.7" r="7" style="fill:transparent"><title>Mean of the three spots · 4kHz: +12.4 dB</title></circle>
+<circle cx="575.1" cy="128.0" r="7" style="fill:transparent"><title>Mean of the three spots · 5kHz: +11.9 dB</title></circle>
+<circle cx="611.2" cy="119.3" r="7" style="fill:transparent"><title>Mean of the three spots · 6.3kHz: +12.3 dB</title></circle>
+<circle cx="647.4" cy="123.2" r="7" style="fill:transparent"><title>Mean of the three spots · 8kHz: +12.1 dB</title></circle>
+<circle cx="683.5" cy="131.3" r="7" style="fill:transparent"><title>Mean of the three spots · 10kHz: +11.8 dB</title></circle>
+<circle cx="719.6" cy="122.5" r="7" style="fill:transparent"><title>Mean of the three spots · 12.5kHz: +12.2 dB</title></circle>
+<circle cx="755.7" cy="123.1" r="7" style="fill:transparent"><title>Mean of the three spots · 16kHz: +12.1 dB</title></circle>
+<circle cx="791.8" cy="134.2" r="7" style="fill:transparent"><title>Mean of the three spots · 20kHz: +11.7 dB</title></circle>
+<text x="801.8" y="133.7" text-anchor="start">P1</text>
+<text x="801.8" y="148.7" text-anchor="start">P3</text>
+<text x="801.8" y="163.7" text-anchor="start">Mean of the three spots</text>
+<text x="801.8" y="178.7" text-anchor="start">P2</text>
+</svg><figcaption>Tops at trim −14 with +6 dB gain against trim −20 with 0 dB, absolute. The mean of the spots rises by +11.7 to +12.5 dB in every band, so no limiter acted. Below 200 Hz the tops roll off (DCX high-pass 184 Hz).</figcaption><details><summary>Values in dB</summary><table><thead><tr><th>Band</th><th>P1</th><th>P2</th><th>P3</th><th>Mean of the three spots</th></tr></thead><tbody><tr><td>200Hz</td><td>+12.5</td><td>+12.1</td><td>+11.9</td><td>+12.2</td></tr><tr><td>250Hz</td><td>+12.1</td><td>+11.6</td><td>+12.8</td><td>+12.2</td></tr><tr><td>315Hz</td><td>+11.6</td><td>+12.2</td><td>+12.1</td><td>+12.0</td></tr><tr><td>400Hz</td><td>+12.4</td><td>+11.5</td><td>+12.4</td><td>+12.1</td></tr><tr><td>500Hz</td><td>+12.2</td><td>+11.9</td><td>+12.5</td><td>+12.2</td></tr><tr><td>630Hz</td><td>+11.9</td><td>+12.2</td><td>+12.6</td><td>+12.2</td></tr><tr><td>800Hz</td><td>+12.0</td><td>+11.7</td><td>+12.5</td><td>+12.1</td></tr><tr><td>1kHz</td><td>+12.8</td><td>+11.9</td><td>+12.9</td><td>+12.5</td></tr><tr><td>1.25kHz</td><td>+12.6</td><td>+11.9</td><td>+12.7</td><td>+12.4</td></tr><tr><td>1.6kHz</td><td>+12.1</td><td>+11.9</td><td>+12.9</td><td>+12.3</td></tr><tr><td>2kHz</td><td>+11.8</td><td>+12.0</td><td>+12.8</td><td>+12.2</td></tr><tr><td>2.5kHz</td><td>+12.2</td><td>+12.1</td><td>+12.1</td><td>+12.1</td></tr><tr><td>3.15kHz</td><td>+12.5</td><td>+12.3</td><td>+11.6</td><td>+12.1</td></tr><tr><td>4kHz</td><td>+12.3</td><td>+12.6</td><td>+12.3</td><td>+12.4</td></tr><tr><td>5kHz</td><td>+11.9</td><td>+12.0</td><td>+11.9</td><td>+11.9</td></tr><tr><td>6.3kHz</td><td>+11.6</td><td>+12.5</td><td>+12.8</td><td>+12.3</td></tr><tr><td>8kHz</td><td>+12.0</td><td>+12.4</td><td>+12.0</td><td>+12.1</td></tr><tr><td>10kHz</td><td>+11.9</td><td>+11.5</td><td>+12.0</td><td>+11.8</td></tr><tr><td>12.5kHz</td><td>+11.8</td><td>+11.7</td><td>+13.0</td><td>+12.2</td></tr><tr><td>16kHz</td><td>+11.9</td><td>+11.9</td><td>+12.6</td><td>+12.1</td></tr><tr><td>20kHz</td><td>+11.9</td><td>+11.5</td><td>+11.7</td><td>+11.7</td></tr></tbody></table></details></figure>
+<table><thead><tr><th>Crossover, after block (<code>sum_check.py stack-after subs-after tops-after</code>, band phase from the same WAVs)</th><th>P1</th><th>P2</th><th>P3</th></tr></thead><tbody>
+<tr><td>Largest gap measured against the complex sum</td><td>0.94 dB at 200 Hz</td><td>1.14 dB</td><td>1.28 dB at 80 Hz, 8 of 25 bins coherent</td></tr>
+<tr><td>160 Hz measured against the power sum</td><td>−0.7 dB</td><td>−1.2 dB</td><td>no coherent bins</td></tr>
+<tr><td>200 Hz measured against the power sum</td><td>+2.0 dB</td><td>+1.0 dB</td><td>+2.1 dB, 1 of 63 bins</td></tr>
+<tr><td>250 Hz measured against the power sum</td><td>−0.3 dB</td><td>−1.6 dB</td><td>+1.0 dB, 4 of 79 bins</td></tr>
+<tr><td>Tops and subs at equal level, show gains</td><td>240 Hz</td><td>236 Hz</td><td>264 Hz</td></tr>
+<tr><td>Phase of the tops against the subs at 200, 223, 250 and 281 Hz; — where the band's phase consistency is below 0.5</td><td>−44 / −84 / −92 / −150°</td><td>−58 / — / — / +162°</td><td>— / −123 / — / −105°</td></tr>
+</tbody></table>
+<p>Subs and tops add as modelled. With 12 Flexy they reach equal level at about 236 to
+264 Hz instead of near the 185 Hz crossover. Where the phase is consistent, P1 and P3 show the tops 84 to 150° behind the subs at 223–281 Hz, about 1.0 to 1.5 ms; P2 shows +162° at 281 Hz.
+In the hall the same sets (<code>tops-final</code>, <code>subs-final</code>) read −38 to +2° at P1 there, so the venue puts the tops 0.6 to 1.5 ms further behind at P1 and 1.0 ms at P3, where both are consistent. The stack's layout accounts for about 0.5 to 1.0 ms of it at P1 and 0.3 to 0.6 ms at P3: the tops stood 1.55 m out from the axis and 57 cm higher than in the hall, the Flexy in two blocks 1.09 m out (path lengths, against Flexy or SKRAM). P2 hears both tops and both Flexy blocks at other spacings, so its band phase is no single delay. The stack adds about like a power sum there instead of in phase, so a shorter tops delay could gain up to about 3 dB around
+250 Hz. Only a test take can tell: the broadband arrival times of the subs scatter by several ms between the spots in
+this room. The ear trim lowers the tops by 3 dB and the subs there by 2.1 to 3.6 dB, and shifts the phase of the subs by +8 to +13° (model); the table is from before it.</p>
+</section>
+<section class="band">
+<h2>Centre top</h2>
+<p>Tecnare 3 on DCX Out5/Out6 through the GISEN M60D, fed from the Sum of A and B at −6 dB each, so it gets the drive
+of one side for the mono test signal. Measured alone against one Tecnare alone (<code>top-l</code>, DCX Out1/Out2,
+which played the physically right top).</p>
+<figure><ul class="legend"><li><span class="sw" style="--c:var(--s1)"></span>P1, 5 m on the axis</li><li><span class="sw dashed" style="--c:var(--s2)"></span>P2, 5 m off axis to the right</li><li><span class="sw dotted" style="--c:var(--s3)"></span>P3, 9 m on the axis</li><li><span class="sw bold" style="--c:var(--ink)"></span>Mean of the three spots</li><li><span class="sw dash" style="--c:var(--mute)"></span>one Tecnare</li></ul><svg viewBox="0 0 960 360" role="img" aria-label="Centre minus one Tecnare at the same drive, absolute. The low way is about 10 dB louder, probably the M60D gain; from 5 kHz up only the noise floor remains, so the horn way plays nothing. The retake after the owner&#x27;s check (center-2) shows the same." font-size="13" font-family="Inter,system-ui,sans-serif">
+<line x1="52" x2="810" y1="324.0" y2="324.0" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="328.0" text-anchor="end" style="fill:var(--mute)">−45</text>
+<line x1="52" x2="810" y1="299.3" y2="299.3" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="303.3" text-anchor="end" style="fill:var(--mute)">−40</text>
+<line x1="52" x2="810" y1="274.7" y2="274.7" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="278.7" text-anchor="end" style="fill:var(--mute)">−35</text>
+<line x1="52" x2="810" y1="250.0" y2="250.0" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="254.0" text-anchor="end" style="fill:var(--mute)">−30</text>
+<line x1="52" x2="810" y1="225.3" y2="225.3" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="229.3" text-anchor="end" style="fill:var(--mute)">−25</text>
+<line x1="52" x2="810" y1="200.7" y2="200.7" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="204.7" text-anchor="end" style="fill:var(--mute)">−20</text>
+<line x1="52" x2="810" y1="176.0" y2="176.0" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="180.0" text-anchor="end" style="fill:var(--mute)">−15</text>
+<line x1="52" x2="810" y1="151.3" y2="151.3" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="155.3" text-anchor="end" style="fill:var(--mute)">−10</text>
+<line x1="52" x2="810" y1="126.7" y2="126.7" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="130.7" text-anchor="end" style="fill:var(--mute)">−5</text>
+<line x1="52" x2="810" y1="102.0" y2="102.0" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="106.0" text-anchor="end" style="fill:var(--mute)">0</text>
+<line x1="52" x2="810" y1="77.3" y2="77.3" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="81.3" text-anchor="end" style="fill:var(--mute)">+5</text>
+<line x1="52" x2="810" y1="52.7" y2="52.7" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="56.7" text-anchor="end" style="fill:var(--mute)">+10</text>
+<line x1="52" x2="810" y1="28.0" y2="28.0" style="stroke:var(--line)" stroke-width="1"/>
+<text x="44" y="32.0" text-anchor="end" style="fill:var(--mute)">+15</text>
+<line x1="68.2" x2="68.2" y1="28" y2="324" style="stroke:var(--line)" stroke-width="1"/>
+<text x="68.2" y="342" text-anchor="middle" style="fill:var(--mute)">125</text>
+<line x1="167.3" x2="167.3" y1="28" y2="324" style="stroke:var(--line)" stroke-width="1"/>
+<text x="167.3" y="342" text-anchor="middle" style="fill:var(--mute)">250</text>
+<line x1="266.4" x2="266.4" y1="28" y2="324" style="stroke:var(--line)" stroke-width="1"/>
+<text x="266.4" y="342" text-anchor="middle" style="fill:var(--mute)">500</text>
+<line x1="365.5" x2="365.5" y1="28" y2="324" style="stroke:var(--line)" stroke-width="1"/>
+<text x="365.5" y="342" text-anchor="middle" style="fill:var(--mute)">1k</text>
+<line x1="464.6" x2="464.6" y1="28" y2="324" style="stroke:var(--line)" stroke-width="1"/>
+<text x="464.6" y="342" text-anchor="middle" style="fill:var(--mute)">2k</text>
+<line x1="563.7" x2="563.7" y1="28" y2="324" style="stroke:var(--line)" stroke-width="1"/>
+<text x="563.7" y="342" text-anchor="middle" style="fill:var(--mute)">4k</text>
+<line x1="662.8" x2="662.8" y1="28" y2="324" style="stroke:var(--line)" stroke-width="1"/>
+<text x="662.8" y="342" text-anchor="middle" style="fill:var(--mute)">8k</text>
+<line x1="761.9" x2="761.9" y1="28" y2="324" style="stroke:var(--line)" stroke-width="1"/>
+<text x="761.9" y="342" text-anchor="middle" style="fill:var(--mute)">16k</text>
+<text x="810" y="358" text-anchor="end" style="fill:var(--mute)">Hz</text>
+<text x="44" y="14" text-anchor="end" style="fill:var(--mute)">dB</text>
+<line x1="52" x2="810" y1="102.0" y2="102.0" style="stroke:var(--mute)" stroke-width="1.5" stroke-dasharray="4 4"/>
+<path d="M69.2,67.5 L102.1,36.7 L135.0,46.9 L168.0,68.2 L200.9,48.5 L233.8,51.7 L266.7,46.3 L299.7,47.9 L332.6,62.5 L365.5,51.6 L398.4,52.3 L431.3,48.1 L464.3,65.2 L497.2,79.5 L530.1,129.7 L563.0,178.9 L595.9,281.7 L628.9,278.9 L661.8,291.7 L694.7,306.4 L727.6,302.2 L760.5,286.5 L793.5,269.0" fill="none" style="stroke:var(--s1)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="69.2" cy="67.5" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 125Hz: +7.0 dB</title></circle>
+<circle cx="102.1" cy="36.7" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 160Hz: +13.2 dB</title></circle>
+<circle cx="135.0" cy="46.9" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 200Hz: +11.2 dB</title></circle>
+<circle cx="168.0" cy="68.2" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 250Hz: +6.9 dB</title></circle>
+<circle cx="200.9" cy="48.5" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 315Hz: +10.9 dB</title></circle>
+<circle cx="233.8" cy="51.7" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 400Hz: +10.2 dB</title></circle>
+<circle cx="266.7" cy="46.3" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 500Hz: +11.3 dB</title></circle>
+<circle cx="299.7" cy="47.9" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 630Hz: +11.0 dB</title></circle>
+<circle cx="332.6" cy="62.5" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 800Hz: +8.0 dB</title></circle>
+<circle cx="365.5" cy="51.6" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 1kHz: +10.2 dB</title></circle>
+<circle cx="398.4" cy="52.3" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 1.25kHz: +10.1 dB</title></circle>
+<circle cx="431.3" cy="48.1" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 1.6kHz: +10.9 dB</title></circle>
+<circle cx="464.3" cy="65.2" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 2kHz: +7.5 dB</title></circle>
+<circle cx="497.2" cy="79.5" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 2.5kHz: +4.6 dB</title></circle>
+<circle cx="530.1" cy="129.7" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 3.15kHz: −5.6 dB</title></circle>
+<circle cx="563.0" cy="178.9" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 4kHz: −15.6 dB</title></circle>
+<circle cx="595.9" cy="281.7" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 5kHz: −36.4 dB</title></circle>
+<circle cx="628.9" cy="278.9" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 6.3kHz: −35.9 dB</title></circle>
+<circle cx="661.8" cy="291.7" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 8kHz: −38.4 dB</title></circle>
+<circle cx="694.7" cy="306.4" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 10kHz: −41.4 dB</title></circle>
+<circle cx="727.6" cy="302.2" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 12.5kHz: −40.6 dB</title></circle>
+<circle cx="760.5" cy="286.5" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 16kHz: −37.4 dB</title></circle>
+<circle cx="793.5" cy="269.0" r="7" style="fill:transparent"><title>P1, 5 m on the axis · 20kHz: −33.8 dB</title></circle>
+<path d="M69.2,61.1 L102.1,70.8 L135.0,51.1 L168.0,51.6 L200.9,48.4 L233.8,53.8 L266.7,57.6 L299.7,60.5 L332.6,73.1 L365.5,51.3 L398.4,54.7 L431.3,62.2 L464.3,79.3 L497.2,106.1 L530.1,149.6 L563.0,185.9 L595.9,271.8 L628.9,281.2 L661.8,276.0 L694.7,288.6 L727.6,293.9 L760.5,267.8 L793.5,235.8" fill="none" style="stroke:var(--s2)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="7 5"/>
+<circle cx="69.2" cy="61.1" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 125Hz: +8.3 dB</title></circle>
+<circle cx="102.1" cy="70.8" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 160Hz: +6.3 dB</title></circle>
+<circle cx="135.0" cy="51.1" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 200Hz: +10.3 dB</title></circle>
+<circle cx="168.0" cy="51.6" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 250Hz: +10.2 dB</title></circle>
+<circle cx="200.9" cy="48.4" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 315Hz: +10.9 dB</title></circle>
+<circle cx="233.8" cy="53.8" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 400Hz: +9.8 dB</title></circle>
+<circle cx="266.7" cy="57.6" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 500Hz: +9.0 dB</title></circle>
+<circle cx="299.7" cy="60.5" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 630Hz: +8.4 dB</title></circle>
+<circle cx="332.6" cy="73.1" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 800Hz: +5.9 dB</title></circle>
+<circle cx="365.5" cy="51.3" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 1kHz: +10.3 dB</title></circle>
+<circle cx="398.4" cy="54.7" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 1.25kHz: +9.6 dB</title></circle>
+<circle cx="431.3" cy="62.2" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 1.6kHz: +8.1 dB</title></circle>
+<circle cx="464.3" cy="79.3" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 2kHz: +4.6 dB</title></circle>
+<circle cx="497.2" cy="106.1" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 2.5kHz: −0.8 dB</title></circle>
+<circle cx="530.1" cy="149.6" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 3.15kHz: −9.7 dB</title></circle>
+<circle cx="563.0" cy="185.9" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 4kHz: −17.0 dB</title></circle>
+<circle cx="595.9" cy="271.8" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 5kHz: −34.4 dB</title></circle>
+<circle cx="628.9" cy="281.2" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 6.3kHz: −36.3 dB</title></circle>
+<circle cx="661.8" cy="276.0" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 8kHz: −35.3 dB</title></circle>
+<circle cx="694.7" cy="288.6" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 10kHz: −37.8 dB</title></circle>
+<circle cx="727.6" cy="293.9" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 12.5kHz: −38.9 dB</title></circle>
+<circle cx="760.5" cy="267.8" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 16kHz: −33.6 dB</title></circle>
+<circle cx="793.5" cy="235.8" r="7" style="fill:transparent"><title>P2, 5 m off axis to the right · 20kHz: −27.1 dB</title></circle>
+<path d="M69.2,65.5 L102.1,43.3 L135.0,67.9 L168.0,37.8 L200.9,41.7 L233.8,66.8 L266.7,45.8 L299.7,45.0 L332.6,61.9 L365.5,47.7 L398.4,44.0 L431.3,46.6 L464.3,53.2 L497.2,78.9 L530.1,124.6 L563.0,161.3 L595.9,258.7 L628.9,259.4 L661.8,266.3 L694.7,267.8 L727.6,258.6 L760.5,282.3 L793.5,269.5" fill="none" style="stroke:var(--s3)" stroke-width="2" stroke-linejoin="round" stroke-linecap="round" stroke-dasharray="2 4"/>
+<circle cx="69.2" cy="65.5" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 125Hz: +7.4 dB</title></circle>
+<circle cx="102.1" cy="43.3" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 160Hz: +11.9 dB</title></circle>
+<circle cx="135.0" cy="67.9" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 200Hz: +6.9 dB</title></circle>
+<circle cx="168.0" cy="37.8" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 250Hz: +13.0 dB</title></circle>
+<circle cx="200.9" cy="41.7" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 315Hz: +12.2 dB</title></circle>
+<circle cx="233.8" cy="66.8" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 400Hz: +7.1 dB</title></circle>
+<circle cx="266.7" cy="45.8" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 500Hz: +11.4 dB</title></circle>
+<circle cx="299.7" cy="45.0" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 630Hz: +11.6 dB</title></circle>
+<circle cx="332.6" cy="61.9" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 800Hz: +8.1 dB</title></circle>
+<circle cx="365.5" cy="47.7" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 1kHz: +11.0 dB</title></circle>
+<circle cx="398.4" cy="44.0" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 1.25kHz: +11.8 dB</title></circle>
+<circle cx="431.3" cy="46.6" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 1.6kHz: +11.2 dB</title></circle>
+<circle cx="464.3" cy="53.2" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 2kHz: +9.9 dB</title></circle>
+<circle cx="497.2" cy="78.9" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 2.5kHz: +4.7 dB</title></circle>
+<circle cx="530.1" cy="124.6" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 3.15kHz: −4.6 dB</title></circle>
+<circle cx="563.0" cy="161.3" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 4kHz: −12.0 dB</title></circle>
+<circle cx="595.9" cy="258.7" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 5kHz: −31.8 dB</title></circle>
+<circle cx="628.9" cy="259.4" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 6.3kHz: −31.9 dB</title></circle>
+<circle cx="661.8" cy="266.3" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 8kHz: −33.3 dB</title></circle>
+<circle cx="694.7" cy="267.8" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 10kHz: −33.6 dB</title></circle>
+<circle cx="727.6" cy="258.6" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 12.5kHz: −31.7 dB</title></circle>
+<circle cx="760.5" cy="282.3" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 16kHz: −36.5 dB</title></circle>
+<circle cx="793.5" cy="269.5" r="7" style="fill:transparent"><title>P3, 9 m on the axis · 20kHz: −34.0 dB</title></circle>
+<path d="M69.2,64.7 L102.1,50.3 L135.0,55.3 L168.0,52.5 L200.9,46.2 L233.8,57.4 L266.7,49.9 L299.7,51.1 L332.6,65.9 L365.5,50.2 L398.4,50.3 L431.3,52.3 L464.3,65.9 L497.2,88.1 L530.1,134.7 L563.0,175.4 L595.9,270.7 L628.9,273.2 L661.8,278.0 L694.7,287.6 L727.6,284.9 L760.5,278.9 L793.5,258.1" fill="none" style="stroke:var(--ink)" stroke-width="3.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle cx="69.2" cy="64.7" r="7" style="fill:transparent"><title>Mean of the three spots · 125Hz: +7.6 dB</title></circle>
+<circle cx="102.1" cy="50.3" r="7" style="fill:transparent"><title>Mean of the three spots · 160Hz: +10.5 dB</title></circle>
+<circle cx="135.0" cy="55.3" r="7" style="fill:transparent"><title>Mean of the three spots · 200Hz: +9.5 dB</title></circle>
+<circle cx="168.0" cy="52.5" r="7" style="fill:transparent"><title>Mean of the three spots · 250Hz: +10.0 dB</title></circle>
+<circle cx="200.9" cy="46.2" r="7" style="fill:transparent"><title>Mean of the three spots · 315Hz: +11.3 dB</title></circle>
+<circle cx="233.8" cy="57.4" r="7" style="fill:transparent"><title>Mean of the three spots · 400Hz: +9.0 dB</title></circle>
+<circle cx="266.7" cy="49.9" r="7" style="fill:transparent"><title>Mean of the three spots · 500Hz: +10.6 dB</title></circle>
+<circle cx="299.7" cy="51.1" r="7" style="fill:transparent"><title>Mean of the three spots · 630Hz: +10.3 dB</title></circle>
+<circle cx="332.6" cy="65.9" r="7" style="fill:transparent"><title>Mean of the three spots · 800Hz: +7.3 dB</title></circle>
+<circle cx="365.5" cy="50.2" r="7" style="fill:transparent"><title>Mean of the three spots · 1kHz: +10.5 dB</title></circle>
+<circle cx="398.4" cy="50.3" r="7" style="fill:transparent"><title>Mean of the three spots · 1.25kHz: +10.5 dB</title></circle>
+<circle cx="431.3" cy="52.3" r="7" style="fill:transparent"><title>Mean of the three spots · 1.6kHz: +10.1 dB</title></circle>
+<circle cx="464.3" cy="65.9" r="7" style="fill:transparent"><title>Mean of the three spots · 2kHz: +7.3 dB</title></circle>
+<circle cx="497.2" cy="88.1" r="7" style="fill:transparent"><title>Mean of the three spots · 2.5kHz: +2.8 dB</title></circle>
+<circle cx="530.1" cy="134.7" r="7" style="fill:transparent"><title>Mean of the three spots · 3.15kHz: −6.6 dB</title></circle>
+<circle cx="563.0" cy="175.4" r="7" style="fill:transparent"><title>Mean of the three spots · 4kHz: −14.9 dB</title></circle>
+<circle cx="595.9" cy="270.7" r="7" style="fill:transparent"><title>Mean of the three spots · 5kHz: −34.2 dB</title></circle>
+<circle cx="628.9" cy="273.2" r="7" style="fill:transparent"><title>Mean of the three spots · 6.3kHz: −34.7 dB</title></circle>
+<circle cx="661.8" cy="278.0" r="7" style="fill:transparent"><title>Mean of the three spots · 8kHz: −35.7 dB</title></circle>
+<circle cx="694.7" cy="287.6" r="7" style="fill:transparent"><title>Mean of the three spots · 10kHz: −37.6 dB</title></circle>
+<circle cx="727.6" cy="284.9" r="7" style="fill:transparent"><title>Mean of the three spots · 12.5kHz: −37.1 dB</title></circle>
+<circle cx="760.5" cy="278.9" r="7" style="fill:transparent"><title>Mean of the three spots · 16kHz: −35.9 dB</title></circle>
+<circle cx="793.5" cy="258.1" r="7" style="fill:transparent"><title>Mean of the three spots · 20kHz: −31.6 dB</title></circle>
+<text x="803.5" y="239.8" text-anchor="start">P2</text>
+<text x="803.5" y="262.1" text-anchor="start">Mean of the three spots</text>
+<text x="803.5" y="277.1" text-anchor="start">P1</text>
+<text x="803.5" y="292.1" text-anchor="start">P3</text>
+</svg><figcaption>Centre minus one Tecnare at the same drive, absolute. The low way is about 10 dB louder, probably the M60D gain; from 5 kHz up only the noise floor remains, so the horn way plays nothing. The retake after the owner's check (<code>center-2</code>) shows the same.</figcaption><details><summary>Values in dB</summary><table><thead><tr><th>Band</th><th>P1</th><th>P2</th><th>P3</th><th>Mean of the three spots</th></tr></thead><tbody><tr><td>125Hz</td><td>+7.0</td><td>+8.3</td><td>+7.4</td><td>+7.6</td></tr><tr><td>160Hz</td><td>+13.2</td><td>+6.3</td><td>+11.9</td><td>+10.5</td></tr><tr><td>200Hz</td><td>+11.2</td><td>+10.3</td><td>+6.9</td><td>+9.5</td></tr><tr><td>250Hz</td><td>+6.9</td><td>+10.2</td><td>+13.0</td><td>+10.0</td></tr><tr><td>315Hz</td><td>+10.9</td><td>+10.9</td><td>+12.2</td><td>+11.3</td></tr><tr><td>400Hz</td><td>+10.2</td><td>+9.8</td><td>+7.1</td><td>+9.0</td></tr><tr><td>500Hz</td><td>+11.3</td><td>+9.0</td><td>+11.4</td><td>+10.6</td></tr><tr><td>630Hz</td><td>+11.0</td><td>+8.4</td><td>+11.6</td><td>+10.3</td></tr><tr><td>800Hz</td><td>+8.0</td><td>+5.9</td><td>+8.1</td><td>+7.3</td></tr><tr><td>1kHz</td><td>+10.2</td><td>+10.3</td><td>+11.0</td><td>+10.5</td></tr><tr><td>1.25kHz</td><td>+10.1</td><td>+9.6</td><td>+11.8</td><td>+10.5</td></tr><tr><td>1.6kHz</td><td>+10.9</td><td>+8.1</td><td>+11.2</td><td>+10.1</td></tr><tr><td>2kHz</td><td>+7.5</td><td>+4.6</td><td>+9.9</td><td>+7.3</td></tr><tr><td>2.5kHz</td><td>+4.6</td><td>−0.8</td><td>+4.7</td><td>+2.8</td></tr><tr><td>3.15kHz</td><td>−5.6</td><td>−9.7</td><td>−4.6</td><td>−6.6</td></tr><tr><td>4kHz</td><td>−15.6</td><td>−17.0</td><td>−12.0</td><td>−14.9</td></tr><tr><td>5kHz</td><td>−36.4</td><td>−34.4</td><td>−31.8</td><td>−34.2</td></tr><tr><td>6.3kHz</td><td>−35.9</td><td>−36.3</td><td>−31.9</td><td>−34.7</td></tr><tr><td>8kHz</td><td>−38.4</td><td>−35.3</td><td>−33.3</td><td>−35.7</td></tr><tr><td>10kHz</td><td>−41.4</td><td>−37.8</td><td>−33.6</td><td>−37.6</td></tr><tr><td>12.5kHz</td><td>−40.6</td><td>−38.9</td><td>−31.7</td><td>−37.1</td></tr><tr><td>16kHz</td><td>−37.4</td><td>−33.6</td><td>−36.5</td><td>−35.9</td></tr><tr><td>20kHz</td><td>−33.8</td><td>−27.1</td><td>−34.0</td><td>−31.6</td></tr></tbody></table></details></figure>
+<table><thead><tr><th>Spot</th><th>Arrival, both tops</th><th>One Tecnare</th><th>Centre</th><th>RMS one Tecnare, dBFS</th><th>RMS centre, dBFS</th></tr></thead><tbody>
+<tr><td>P1</td><td>24.63 ms</td><td>25.07 ms</td><td>24.89 ms</td><td>−35.4</td><td>−27.5</td></tr><tr><td>P2</td><td>22.53 ms</td><td>22.53 ms</td><td>24.78 ms</td><td>−34.7</td><td>−27.6</td></tr><tr><td>P3</td><td>36.55 ms</td><td>36.57 ms</td><td>36.74 ms</td><td>−34.4</td><td>−25.7</td></tr>
+</tbody></table>
+<p>Its low way reached P1 0.26 ms after the first side top, although the centre stood about 20 cm nearer to P1 than
+either side top, so its path lags by about 0.8 to 0.9 ms, cause open (the M60D or the self-build's low way); its
+delay is decided once the horn way plays. Its output gain, polarity and limiter
+are stereo-linked with Out1–Out4 on the DCX; only mute, name and source are free. Before it plays: the horn way must
+work, and its level must come down by about 10 dB, either at the M60D or on the DCX with the stereo link off and gain
+and limiter of Out5/Out6 lowered together.</p>
+</section>
+<section class="band">
+<h2>Takes and method</h2>
+<p>Pink noise from the 8x8 on the played outputs, Out7 as the reference into UMC input 6, three mics: M1 ECM8000 at P1
+(5 m, 1.60 m high), M2 ECM8000 at P2 (5 m, right of the axis, 1.30 m high), M3 Superlux ECM999 at P3 (9 m). By the two
+tops' own arrivals at 340 m/s P1 stood ca. 4.95 m out and 9 to 22 cm left of the axis, P2 ca. 4.9 m out at 26 to 27°
+right, P3 ca. 9.0 m out (venue log, 2026-12-22). IN2 and
+IN3 use the hall's mic match (<code>files/calibration/match-r1-in2.txt</code>, <code>-in3.txt</code>). The room's
+reverb kept the coherence at 0.6 to 0.8, so the transfer gates of <code>take-ways.sh</code> refused every set; the
+analysis uses third-octave band levels instead, which repeat within 1 dB except at 31.5 Hz and 20 kHz
+(<code>tools/event/band_levels.py</code>).</p>
+<table><thead><tr><th>Set</th><th>8x8 outputs played</th><th>Output gain while playing, dB</th><th>Takes</th><th>Note</th></tr></thead><tbody>
+<tr><td><code>silence-before</code></td><td>—</td><td>—</td><td>1 × 20 s</td><td>noise floor</td></tr><tr><td><code>skram-before</code></td><td>Out3</td><td>−20</td><td>3 × 10 s</td><td>hall preset</td></tr><tr><td><code>flexy-before</code></td><td>Out4</td><td>−20</td><td>3 × 20 s</td><td>r2 left out: thump</td></tr><tr><td><code>subs-before</code></td><td>Out3, Out4</td><td>−20</td><td>3 × 20 s</td><td></td></tr><tr><td><code>tops-before</code></td><td>Out5, Out6</td><td>−20</td><td>3 × 10 s</td><td></td></tr><tr><td><code>stack-before</code></td><td>all</td><td>−20</td><td>3 × 20 s</td><td>hall preset</td></tr><tr><td><code>silence-after</code></td><td>—</td><td>—</td><td>1 × 20 s</td><td>noise floor</td></tr><tr><td><code>subs-after</code></td><td>Out3, Out4</td><td>−14</td><td>3 × 20 s</td><td>tops +6 dB from here on</td></tr><tr><td><code>tops-after</code></td><td>Out5, Out6</td><td>−8</td><td>3 × 20 s</td><td></td></tr><tr><td><code>stack-after</code></td><td>all</td><td>−14, −8</td><td>3 × 20 s</td><td></td></tr><tr><td><code>top-l</code></td><td>Out5, Out6</td><td>−8</td><td>3 × 20 s</td><td>DCX Out1/Out2 only</td></tr><tr><td><code>center</code></td><td>Out5, Out6</td><td>−8</td><td>3 × 20 s</td><td>DCX Out5/Out6 only</td></tr><tr><td><code>center-2</code></td><td>Out5, Out6</td><td>−8</td><td>3 × 20 s</td><td>retake after the owner's check</td></tr><tr><td><code>stack-show</code></td><td>all</td><td>−14, −8</td><td>3 × 20 s</td><td>L/R source swap, centre muted</td></tr><tr><td><code>stack-ear</code></td><td>all</td><td>−14, −11</td><td>3 × 20 s</td><td>after the ear trim: tops +3 dB, 161 Hz cut on the subs</td></tr>
+</tbody></table>
+</section>
+<section class="band">
+<h2>Suggested, not applied</h2>
+<p>Corrections that the analysis after the ear trim suggests or checked, and why none was written. The open ones are
+filed in <code>TODO.md</code>. The room EQ gate of the session plan: a band gets a correction only where it lies at
+least 2 dB from the hall balance in the same direction at all three spots, since a deviation at one or two spots is
+the room at those spots, and an EQ would make the others worse; 2 dB stays above the 1 dB repeatability of the
+takes.</p>
+<table><thead><tr><th>Correction</th><th>Basis</th><th>Expected</th><th>Not applied because</th><th>Next step</th></tr></thead><tbody>
+<tr><td>Tops delay −1 ms, 8x8 Out5/Out6 384 → 336 samples</td><td>Band phase of the after block: P1 and P3 show the tops 84 to 150° behind the subs at 223–281 Hz, about 1.0 to 1.5 ms; P2 shows +162° at 281 Hz; the hall read −38 to +2° at P1 there, and the venue stack's layout accounts for about 0.5 to 1.0 ms of the lag at P1; the stack adds about like a power sum at 250 Hz (−1.6 to +1.0 dB)</td><td>Up to about 3 dB more around 250 Hz, if it holds</td><td>Unconfirmed: P2 hears both tops and both Flexy blocks at other spacings, the broadband arrivals scatter, and the mics were away before a test take</td><td>Next event with this stack: one stack take before and after, kept if 200–315 Hz rises at all three spots; the delay belongs to the stack layout, not to the preset pair</td></tr><tr><td>Centre top, horn way</td><td>5–16 kHz −35.9 dB against one Tecnare at the same drive, the noise floor; the retake shows the same</td><td>The centre plays its whole range</td><td>Hardware: drivers, M60D channel or cable</td><td>Check them, then measure the centre alone again</td></tr><tr><td>Centre top, level −10 dB</td><td>Low way 160 Hz–1.6 kHz +10.0 dB against one Tecnare at the same drive</td><td>The centre at the level of one side</td><td>Muted while its horn way is silent; DCX gain, polarity and limiter of Out5/Out6 are stereo-linked</td><td>M60D gain −10 dB, or DCX stereo link off and Out5/Out6 gain and limiter −10 dB</td></tr><tr><td>SKRAM delay or polarity</td><td><code>pair_align.py</code>: the best same-polarity change gains 0.00 to 0.13 dB, SKRAM inverted gains 0.12 and 0.24 dB at P1 and P2 and loses at P3; band phase: a perfect match would add at most 1.3 dB</td><td>At most 0.24 dB with a delay</td><td>The spots disagree, and the gain stays below the 1 dB repeatability</td><td>—</td></tr><tr><td>Room EQ cut above 200 Hz</td><td>No band at all three spots; two of three at 250 Hz, 315 Hz, 400 Hz, 630 Hz, 800 Hz, 3.15 kHz (<code>stack-ear</code> against the hall balance, gate ≥ 2 dB)</td><td>—</td><td>Gate missed</td><td>—</td></tr><tr><td>Room EQ boost</td><td>Two of three spots ≤ −2 dB at 6.3 kHz, 12.5 kHz, 16 kHz</td><td>—</td><td>Gate missed; the session plan also allowed cuts only, while the Auto EQ allows up to 3 dB of boost</td><td>—</td></tr><tr><td>Tecnare treble boost, 6.3–8 kHz</td><td>One top alone (<code>top-l</code>) −6.5 to −1.5 dB against each hall top alone (<code>tec-1-solo</code>, <code>tec-2-solo</code>), least at P2 (−2.4 to −1.5 dB); 2–5 kHz −3.7 to +2.4 dB (0.8–2 kHz reference); at equal drive the pair lies +1.8 to +3.9 dB above one top there, as two equal tops do</td><td>About 3.5 dB more at 6.3–8 kHz on average, the hall's treble</td><td>Cause open: at P1 each hall top rose +3.9 to +7.6 dB at 6.3–8 kHz over 0.8–2 kHz, the venue top +0.2 to +1.2 dB; air cannot account for that over 5 m. The direct sound alone (1 ms before to 2.5 ms after the arrival, 2.5–4 kHz reference) shows it too, so it is no room reverb: P1 −9.9 to −9.5 dB at 6.3 kHz and −5.7 to −5.5 dB at 8 kHz, P3 −7.2 to −2.9 dB at 5–8 kHz, P2 +0.4 to +1.7 dB. As built the right top stood 1.55 m right of the axis with its HF plugs at about 199 and 228 cm, 3 to 11° above the mics; in the hall they stood around the mics' height (142 and 171 against 160). Two plugs 29 cm apart cancel near 6 kHz about 5° below them (P1 at 5.7°) and add at 6.25 kHz at P2 (10.6°), which fits P1 and P2 but not P3 (hypothesis); tilt and capsule directions were not logged</td><td>Next session: each top alone at 1 m on the horn axis at the height of its HF plugs and once about 5° below, then aim, high-way level or a bell, checked by ear</td></tr><tr><td>Sub range back to the hall balance</td><td>40–125 Hz +5.8 dB above the hall balance; 50 Hz passes the cut gate at all three spots</td><td>Hall balance</td><td>Owner's choice: subs at full, the tops by ear</td><td>—</td></tr>
+</tbody></table>
+</section>
+<section class="band">
+<h2>Open points</h2>
+<ul>
+<li><strong>Show pair</strong>; <code>files/presets/2026-12-19-krampustek</code> after the trim, wiring page with the L/R swap and the centre</li>
+<li><strong>take-ways.sh</strong>; writes <code>dcx-before-&lt;set&gt;.json</code> without checking for an existing file, its header shows the default trim when a later <code>--trim</code> wins</li>
+</ul>
+</section>
+</body>
+</html>

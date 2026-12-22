@@ -56,13 +56,6 @@ gets the notice "Put the device back" (S6, 1.56.0), and the bridge switches no t
   tone mode, so switch the tone off; on a stop at line 3 look for a running take in the editor and wait for it. To
   do: compare only the bytes an upload writes, or name the tone bytes in the stop; line 2 also asks the measurement
   lock as `FileLock::held()` does, and line 3 says "cut-off" only while that lock is free. ca. 15 Minuten
-- (proposal) **The 8x8 show state with the Flexy high-pass at 35.1 Hz is not a preset yet (wiring page, 2026-12-17).**
-  Since 22:15 the board holds `8x8-show-flexy-hpf35.bin` (sha256 e00dad7a…, OUT4 high-pass 35.1 Hz), but
-  `files/presets/` has only `2026-12-17-named.bin` with 29.8 Hz, and `docs/event-runbook.md`, the README and the
-  example of `tools/event/pre-event-check.sh` name that one: a restore by the runbook brings 29.8 Hz back, and line 4
-  of the check stops against the board. To do: commit the dump as a preset with its row in `files/presets/README.md`,
-  name it in the runbook, the README and the check's example, or decide that the show base stays at 29.8 Hz.
-  ca. 10 Minuten
 - (proposal) **OUT7 and OUT8 cross into the UMC1820's IN6 and IN5 (owner's question, 2026-12-17).** OUT7 goes to IN6
   because IN6 is the reference input that `sdwa5-dsp:tune --rig=device` takes by default since 1.18.0
   (`--reference-input=6`, `docs/routing.md`), and IN5 holds the bench loop of OUT8. To do, after the event and only if
@@ -202,6 +195,96 @@ bench and PA items run there, and the Bose home rig (`sdwa5-dsp:tune --rig=lapto
   build a `Fade` from the played outputs' gains in the state and pass it to `run()`. Until then no Auto EQ run on
   the event rig.
 
+- (proposal) **Tops delay at the sub/top crossover with 12 Flexy (Krampustek, 2026-12-19).** With 12 Flexy and 2
+  SKRAM the subs reach the level of the tops at 236 to 264 Hz instead of near the 185 Hz crossover (`tops-after`
+  against `subs-after`, show gains). Where the band phase is consistent (at least 0.5, 1/6 octave), the tops trail
+  the subs by 84 to 150° at 223 to 281 Hz at P1 and P3, about 1.0 to 1.5 ms; P2 shows +162° at 281 Hz. The stack
+  adds about like a power sum at 250 Hz (−0.3, −1.6 and +1.0 dB against it, `sum_check.py`). The broadband arrivals
+  of the subs scatter by several ms between the spots and decide nothing. In the hall the same sets (`tops-final`,
+  `subs-final`) read −38 to +2° at P1 there, so the venue put the tops 0.6 to 1.5 ms further behind at P1 and
+  1.0 ms at P3; the stack's layout accounts for ca. 0.5 to 1.0 ms of it at P1 and 0.3 to 0.6 ms at P3 (tops 1.55 m
+  out and 57 cm higher, Flexy in two blocks 1.09 m out), while P2 hears both tops and both blocks and shows no
+  single delay (re-analysis, venue log 2026-12-22). The tops delay therefore belongs to the stack layout, not to
+  the preset pair. To do at the next event with this stack:
+  one stack take before and one after setting the tops delay from 384 to 336 samples (−1 ms, 8x8 OUT5 and OUT6);
+  keep it if 200 to 315 Hz rises at all three spots (`docs/krampustek-session.html`, Suggested, not applied).
+  ca. 15 Minuten, estimate `f88956d5`.
+
+- (proposal) **Tecnare 1 and 2: treble at 6.3 to 8 kHz (Krampustek, 2026-12-19).** The right top alone (`top-l`,
+  DCX Out1/Out2) lies 1.5 to 6.5 dB below each hall top alone (`tec-1-solo`, `tec-2-solo`) at 6.3 and 8 kHz, least
+  at P2 (1.5 to 2.4 dB), while 2 to 5 kHz stays between −3.7 and +2.4 dB (`tools/event/band_levels.py` with
+  `--cal`, 0.8 to 2 kHz reference, paired by spot). The other top behaves the same, since at equal drive the pair
+  (`tops-after`) lies 1.8 to 3.9 dB above the single top there, close to the 3 dB of two equal tops. At P1 each hall
+  top rose 3.9 to 7.6 dB at 6.3 to 8 kHz over its 0.8 to 2 kHz level, and the venue top only 0.2 to 1.2 dB, which
+  air absorption over 5 m cannot explain. The direct sound alone shows it too (1 ms before to 2.5 ms after the
+  arrival, 2.5 to 4 kHz reference): P1 −9.9 to −9.5 dB at 6.3 kHz and −5.7 to −5.5 dB at 8 kHz, P3 −7.2 to −2.9 dB
+  at 5 to 8 kHz, P2 +0.4 to +1.7 dB, so it is no room reverb. As built the right top stood 1.55 m right of the axis,
+  toed in, with its HF plugs at ca. 199 and 228 cm, 3 to 11° above the mics, while in the hall they stood around the
+  mics' height (142 and 171 against 160). Two plugs 29 cm apart cancel near 6 kHz ca. 5° below them (P1 at 5.7°)
+  and add at 6.25 kHz at P2 (10.6°), which fits P1 and P2 but not P3 (hypothesis, re-analysis 2026-12-22). The
+  venue log lacks the climate (reading ⑦), the tops' tilt and the capsule directions,
+  and in the hall M1's treble rose by up to 6.3 dB at 10 kHz between two placements (hall log, 20:02). The DCX high
+  ways were at −3.2 dB already in `dcx-before.json` at the start of the hall session, and no hall log entry sets
+  them. A boost waits for the cause. To do at the next session with the tops:
+  - each top alone at 1 m on the horn axis at the height of its HF plugs and once ca. 5° below, which shows the
+    box without room and aim and tests the plug interference; height, tilt, spacing and capsule directions logged
+  - aim if the box keeps its rise at 6.3 to 8 kHz on axis, otherwise the high-way level or a bell, confirmed by
+    the listening test of the next item
+  ca. 20 Minuten, estimate `dbee9674`.
+
+- (proposal) **`tools/event/band_levels.py`: a reference set at another drive (review, 2026-12-22).** A widely
+  spaced pair of tops is a poor 1–4 kHz reference: at the Krampustek the pair added 1.5 dB over one top at P1 and
+  P3 against 5.3 and 4.7 dB in the hall, since its tops stood 3.1 m apart and reached those mics 0.2 to 0.4 ms
+  apart, which shifted every venue-versus-hall group level by ca. 2.5 dB in the mean of the spots
+  (`docs/krampustek-session.html`, Sub groups). `--ref-set` takes a set's 1–4 kHz as it is, so one top measured at
+  another drive (`top-l` at −8 against `tops-before` at −20) needs the gain difference by hand. Proposal: correct
+  `--ref-set` and `--compare-ref-set` by the drive difference the take JSONs record (`gains`), with a test, and
+  name one top as the reference in the event runbook's venue-versus-hall step. ca. 20 Minuten, estimate
+  `e50ba17f`.
+
+- (proposal) **Listening test for the room EQ gate (owner, 2026-12-21).** At the Krampustek the session plan let a
+  room EQ band through only as a cut and only where it lay at least 2 dB from the hall balance in the same direction
+  at all three spots; above 200 Hz no band of the stack passed after the ear trim (`docs/krampustek-session.html`,
+  Suggested, not applied). Neither rule was checked by ear. To do at the next session: blind A/B with music at the
+  spots between no EQ, a cut that passes at two of three spots (such as 3.15 kHz, +3.2/+2.1/+1.2 dB at the
+  Krampustek) and one boost; keep, loosen or drop the gate by the result. ca. 25 Minuten, estimate `58913c16`.
+- (proposal) **The runbook's fallback for a failed three-mic run cannot record (review, 2026-12-22).**
+  `docs/event-runbook.md` records M2 and M3 with `tools/hall/take-ways.sh <step> all --single` after each applied
+  step while the session stays open, but take-ways stops when a tuning session is open (`take-ways.sh:434`). To do:
+  record those sets with `measure -c 1,2,3,6 --reference=6 --reference-output=out7` instead, and try it on the
+  bench. ca. 20 Minuten, estimate `158aaa4a`.
+- (proposal) **`tools/hall/alignment.py` knows only the hall (Krampustek, 2026-12-19).** It fixes the hall
+  mic-match files and the set names of 2026-12-18 (`alignment.py:23-28`), which `sub_top.py` and the other delay
+  scripts use, so the venue analysis ran through scratch scripts and `tools/event/band_levels.py`. To do: the
+  calibration files and set names as options with the hall values as defaults, and a self-check. ca. 35 Minuten,
+  estimate `38ae95b4`.
+- (proposal) **8x8 presets from the console (Krampustek, 2026-12-19).** The 8x8 arrived on user slot U02 "MARK show
+  base", because it boots the slot it last used, and no console command applies a dump or stores a slot: the
+  restore of `2026-12-18-hall-tuned.bin` and the store into U03 "Krampustek" ran through scratch scripts over the
+  bridge socket with the editor's own calls (`Device::fromDump()->allFrames()`, `Commands::presetName`,
+  `Commands::storePreset`). To do: `sdwa5-dsp:apply <dump>` on the editor's upload path, a command that stores the
+  live state into a named user slot, and a line of the pre-event check that names the loaded slot, each with tests.
+  ca. 1 Stunde 30 Minuten, estimate `e5be033e`.
+- (proposal) **`tools/hall/group_response.py` prints NaN for a range without its reference (review, 2026-12-22).**
+  It computes bands only within the printed range (`group_response.py:28`), so `group_response.py <dir>
+  stack-before 50 100` averages an empty 1–4 kHz reference and prints `nan` in every cell. To do: compute the
+  reference bands regardless of the printed range, with a self-check. ca. 15 Minuten, estimate `37e32934`.
+- (proposal) **The board's clock runs wrong off-site (Krampustek, 2026-12-19).** Without internet the board had no
+  time sync and ran 7 h 54 min behind, so its take JSONs, dumps and DCX states carry board times that need a
+  correction (venue log). To do: the pre-event check compares the board clock with the notebook's and sets it on
+  request, with a guard, and the runbook says so. ca. 25 Minuten, estimate `d35858c9`.
+- (proposal) **`tools/hall/take-ways.sh` at a venue (Krampustek, 2026-12-19).** Its γ² gate refused every set of the
+  reverberant room (subs γ² 0.6–0.8 against 0.9 in the hall) while the band levels of the takes repeated within
+  ca. 1.7 dB from 31.5 Hz up, so the sets were accepted by hand. It saves `dcx-before-<set>.json` without an
+  existence check (line 527) and overwrote two guard snapshots, and its header prints the default trim −20 when a
+  later `--trim` wins. To do: a band-level spread gate as an option (`tools/event/band_levels.py`), refusal of an
+  existing snapshot name and the effective trim in the header, each in `tools/hall/test-take-ways.sh`.
+  ca. 1 Stunde 5 Minuten, estimate `dbed74b5`.
+- (proposal) **A session page for any event (review, 2026-12-22).** `tools/event/krampustek_page.py` (1067 lines)
+  writes `docs/krampustek-session.html` with the set names, spots, geometry and prose of 2026-12-19 in its code.
+  To do: a generator that reads them from a JSON in the take folder, the prose split from the computations, and a
+  self-check on a small fixture. ca. 2 Stunden 15 Minuten, estimate `0bdd999c`.
+
 ## Realtime analyzer
 
 Very high priority, set by the owner on 2026-12-10, second only to the event items above. The MVP of 1.31.0 has
@@ -217,6 +300,18 @@ table is [Professional baseline](docs/automation.md#professional-baseline). Stil
   project directory. ca. 5 Minuten
 - (proposal) Multi-time-window: per band a window length that falls with frequency, long at low and short at high
   frequencies (ca. 2 Stunden)
+- (proposal) **Walking window and a shorter update interval (owner, 2026-12-21).** On the notebook (ddev, built-in
+  mic) the tab reacted slowly. Each frame is one FFT of the newest `size` samples (`Analyzer::step()`,
+  `WavTail::newest()`), computed once per interval of 0.25 to 5 s (`Analyzer::INTERVALS`). At the defaults of 8192
+  samples every 0.5 s the frames see 34 % of the audio, so a clap between two windows never shows, and the curve
+  moves only with the browser's average (exponential, weight 0.3, 90 % after ca. 3.2 s). One frame took 1.3 ms
+  there. To do:
+  - a window that walks over every sample: the worker sums the band sums of overlapping windows (hop half the
+    size) over all samples since its last frame and writes their count, which the browser's average weighs
+    (ca. 1 Stunde 15 Minuten, estimate `e973d845`)
+  - the interval floor from a parameter with an env override instead of the fixed 0.25 s, lower off the board, and
+    the form's minimum from it (ca. 15 Minuten, estimate `124cd102`)
+  - both checked on the VIM3 against [Realtime analyzer load](docs/vim3.md#realtime-analyzer-load)
 - (proposal) Live impulse response and ETC view from the averaged cross spectrum (ca. 1 Stunde 30 Minuten)
 - (proposal) Coherence blanking: hide the magnitude where coherence is below a set threshold (ca. 30 Minuten)
 - (proposal) Fractional delay: parabolic interpolation of the correlation peak; whole samples leave up to 37.5°
@@ -315,6 +410,11 @@ The speaker side, meaning the cabinet models and their inputs, is SPEC-22 in sdw
   ceiling. For programme with a crest factor of 12 to 15 dB that is about where its peaks reach the ceiling,
   while a sine or a limited signal lights it that much too early. Decide where the red top belongs. The
   decision waits for a session with the DSP (2026-10-04)
+- (proposal) **ddev's primary URL is an untrusted host on a workstation with another `project_tld` (2026-12-21).**
+  The global ddev config of stefan-notebook sets another TLD, so `ddev describe` and `ddev launch` give
+  `https://sdwa5-dsp.<that TLD>`, which `SDWA5_DSP_TRUSTED_HOSTS` (`.env`, `*.ddev.site` only) answers with 400
+  Untrusted Host; `additional_fqdns` keeps `https://sdwa5-dsp.ddev.site` working. Fix: `project_tld: ddev.site` in
+  `.ddev/config.yaml`, then drop the additional FQDN. ca. 5 Minuten, estimate `f2c2ad96`.
 
 ## Vendor parity evidence
 
@@ -552,6 +652,14 @@ also postponed. Any additional form proven to need a connection belongs here.
 
 ## Automation
 
+- (proposal) **A take that switches a sound card's PipeWire profile off never switches it back (found
+  2026-12-22).** The TV and Bose takes of 2026-12-10 ran `pactl set-card-profile <card> off` at 21:16 for the
+  notebook's built-in codec and for the RTX HDMI audio, and the restore stayed a planned step. WirePlumber saves the
+  profile in `~/.local/state/wireplumber/default-profile`, so `off` survived two reboots, and the built-in codec had
+  neither sound nor a microphone until 2026-12-22. `README.md` and `docs/automation.md` name the `off` command without its
+  way back. To do: a wrapper that notes the active profile, switches the card off, runs the take and restores the
+  profile in an exit trap, also after a failure or Ctrl+C; both documents name it instead of the bare command.
+  ca. 25 Minuten
 - (proposal) **`PaChimesTest` fails when the rider moves input 1 during the countdown (CI run 50339110175,
   2026-12-18).** The test sets a rider on channel 1 (`ride`, target −24) and then expects the whole 8x8 state after
   the countdown to equal the state before; on the CI runner IN1 and its linked IN2 read gain 399 instead of 400, one
@@ -665,6 +773,14 @@ also postponed. Any additional form proven to need a connection belongs here.
   DCX outputs; its limiter rows (the 20 W resistors of its L-pad) before it runs as a center channel on DCX OUT5/OUT6.
   The horns act on drivers that play: the solo takes change with them.
   ca. 35 Minuten, estimate `f7187360`.
+  At Krampustek (2026-12-19), as centre top on DCX OUT5/OUT6 through the GISEN M60D, its horn way played nothing:
+  5 to 16 kHz read −35.9 dB against one Tecnare at the same drive, the noise floor, also in the retake after the
+  owner's check (`center`, `center-2`); the low way read +10.0 dB from 160 Hz to 1.6 kHz, probably the M60D gain.
+  It stayed muted for the show. To do first: the horn way's path (drivers, M60D channel, cable), then its level
+  −10 dB at the M60D or on the DCX with the stereo link off, then the centre alone measured again, its delay
+  included: its low way reached P1 0.26 ms after the first side top although it stood ca. 20 cm nearer, so its
+  path lagged by 0.8 to 0.9 ms (M60D or the box; venue log, 2026-12-22). The Krampustek
+  part ca. 25 Minuten, estimate `a1030630`.
 - (proposal) **Arrival cross-check: the rest (owner, 2026-12-18).** `tools/hall/arrivals.py` runs on every set
   with its saved DCX state; `arrivals-2026-12-19.md` lies beside the takes (0.045 ms RMS; the stack way sets of
   2026-12-19 01:05 fit within 0.07 ms, so no stand moved). Open: enter the fitted stand spots in the Hall rig
@@ -673,6 +789,14 @@ also postponed. Any additional form proven to need a connection belongs here.
   ca. 15 Minuten, estimate `bc8fa3ad`. Then a venue layout for the Krampustek takes, from the spots of
   `docs/event-mics.html` and its readings ① to ⑥, so the tool checks the taped distances there too
   (ca. 15 Minuten, estimate `fb101dc8`).
+  Hand check on 2026-12-22 with the stack as built (venue log, 22.12. 07:11): the left top's own response,
+  H(`tops-after`) − H(`top-l`) at the same drive, has the right top's polarity and level at P1 and P3 and led it by
+  0.375 ms at P1 and 0.23 ms at P3 (3-12 kHz peaks; the right top alone peaks twice at P1, 25.00 and 25.17 ms).
+  With the hall latency at 340 m/s the two tops place P1 at ca. 494, 22 left of the axis, P2 at 488 and 26° right
+  and P3 at 901, 23 left, or P1 9 left and P3 on the axis with the left top 8 ahead; the arrivals cannot separate
+  the two. The centre top's mic-to-mic differences then miss by 0.05 to 0.06 ms for the stack as built against
+  0.10 and 0.16 ms for the upright plan. Method for the venue layout: the second top of a pair from the difference
+  of the two transfer functions.
 - (proposal) **`tools/hall/sync-takes.sh` leaves files on the board (review, 2026-12-19).** It copies only the
   names a pattern matches, and a subdirectory breaks its sha256 check. On 2026-12-19 274 files (mostly 8x8 dumps,
   the DCX states of the stack way sets) and the 9 subdirectories `wizard`, `walkthrough`, `walkthrough-2` and
@@ -737,6 +861,10 @@ also postponed. Any additional form proven to need a connection belongs here.
   and `dcx restore` from fixture files, and checks every STOP and the order of the writes. ca. 30 Minuten.
   The repeat names, option guards and set agreement have `tools/hall/test-take-ways.sh` (2026-12-17), which CI does
   not run yet; to do: a step in `.github/workflows/ci.yml` that runs it. ca. 10 Minuten
+  The hall Python self-checks (`test-arrivals.py`, `test-hires.py`, `test-param-checks.py`, `test-plot-sets.py`)
+  do not run in CI either, because they need NumPy and SciPy; to do: a job that installs both and runs them, beside
+  `python-tools`, which runs `tools/event/test-band-levels.py` since 2026-12-22. ca. 10 Minuten, estimate
+  `b73e2f5e`.
 - (proposal) **`LaptopRig`'s docblock says a failed take is overwritten (F7).** Since 1.57.0 a failed take's files
   are set aside as `failed` (`src/Tuning/LaptopRig.php:132-133`, M2), but the docblock (`:41`) says its retry
   overwrites them. To do: one sentence. ca. 5 Minuten

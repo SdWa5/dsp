@@ -878,6 +878,12 @@ readings go into the session log beside the takes.
 since the venue room is not recorded: take 0 and P1 to P3 as at the hall stack, the rules for a room that is
 too short or blocked on one side, and the readings to tape on site.
 
+[Krampustek](krampustek-session.html) holds the session of 2026-12-19 at Gasthof Gut Staudham: the band levels
+of the takes against the hall's `stack-final` by spot, the applied filters and the measured phase of every speaker
+group, the settings the session ended with against the hall preset and why, and what was suggested but not
+applied. `tools/event/krampustek_page.py` writes it from the takes, the band levels come from
+`tools/event/band_levels.py` ([tools/event/README.md](../tools/event/README.md)).
+
 [Overview](overview.html) follows the event wizard in the order of the
 [event runbook](event-runbook.md#event-wizard): per step what it does, when it is skipped, and the one chart of
 its result in the hall, each linked to its full section. Its charts are the stack filters of the show base and

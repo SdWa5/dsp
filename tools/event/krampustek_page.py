@@ -1,0 +1,1068 @@
+#!/usr/bin/env python3
+"""Krampustek session tab: docs/krampustek-session.html with the band-level charts of the takes of 2026-12-19, the
+applied filters of every speaker group, the measured phase between the groups and the settings the session ended with.
+
+Usage, from the sdwa5-dsp checkout that holds the git-ignored takes of both folders below:
+  python3 -I tools/event/krampustek_page.py [<output html, default docs/krampustek-session.html>]
+
+Band levels come from tools/event/band_levels.py: power mean over the repeats of a set, the hall mic-match cal for
+IN2 and IN3 where a take has none, each mic relative to its own 1-4 kHz mean unless a chart says absolute. The applied
+filters come from applied-response-trim1.json and -trim2.json in the take folder, exported with the Stack model
+(StackCharts::load, StackPath::db and ::degrees) from 8x8-trim1.bin or 8x8-trim2.bin and dcx-center-muted-2.json.
+Measured phase between two sets comes from the WAVs through set_transfer of tools/hall/sum_check.py.
+"""
+
+import glob
+import html
+import json
+import math
+import os
+import re
+import sys
+
+import numpy as np
+from scipy import signal
+
+REPO = os.getcwd()
+sys.path.insert(0, os.path.join(REPO, 'tools', 'event'))
+sys.path.insert(0, os.path.join(REPO, 'tools', 'hall'))
+import band_levels  # noqa: E402
+import sum_check  # noqa: E402
+
+VENUE = 'files/measurements/2026-12-19-krampustek'
+HALL = 'files/measurements/2026-12-16-egitlweg-6-hall'
+CAL = {'2': 'files/calibration/match-r1-in2.txt', '3': 'files/calibration/match-r1-in3.txt'}
+#: The tweeter band of tools/hall/arrivals.py: 4th-order Butterworth band-pass, run forwards and backwards
+HF_BAND = signal.butter(4, [3000, 12000], btype='bandpass', fs=48000, output='sos')
+#: Stack geometry in cm (x right as seen from the mics, y ahead of the front line, z up) for the path lag of the
+#: tops behind the subs: the tops' low way at the joined LF mouth centre, 36 above the base, at the front face;
+#: the subs at their mouth centres. Venue as built (docs/event-mics.html), its mics where the two tops' own
+#: arrivals put them with the hall latency at 340 m/s (venue log, 2026-12-22); the hall stack of
+#: docs/hall-rig.html with the spots fitted in arrivals-2026-12-19.md.
+GEOMETRY = {
+    'venue': {
+        'mics': {'P1': (-21.5, 493.8, 160.0), 'P2': (214.3, 438.2, 130.0), 'P3': (-23.1, 900.5, 160.0)},
+        'tops': [(-155.4, -2.3, 213.3), (155.4, -2.3, 213.3)],
+        'subs': {'Flexy': [(-108.8, 0.0, 88.6), (108.8, 0.0, 88.6)], 'SKRAM': [(0.0, 0.0, 19.0), (0.0, 0.0, 110.4)]},
+    },
+    'hall': {
+        'mics': {'P1': (3.4, 519.4, 160.0), 'P2': (-282.3, 396.8, 160.0), 'P3': (0.0, 994.7, 160.0)},
+        'tops': [(-25.0, 0.0, 156.1), (25.0, 0.0, 156.1)],
+        'subs': {'Flexy': [(0.0, 0.0, 90.6)], 'SKRAM': [(0.0, 0.0, 30.5)]},
+    },
+}
+# Spot: (venue input, hall input). The hall had M3 at P2 and M2 at P3, so venue and hall pair by spot.
+SPOTS = {'P1': ('1', '1'), 'P2': ('2', '3'), 'P3': ('3', '2')}
+SPOT_NAMES = {
+    'P1': 'P1, 5 m on the axis',
+    'P2': 'P2, 5 m off axis to the right',
+    'P3': 'P3, 9 m on the axis',
+    'mean': 'Mean of the three spots',
+}
+STYLE = {
+    'P1': ('var(--s1)', 2, ''),
+    'P2': ('var(--s2)', 2, '7 5'),
+    'P3': ('var(--s3)', 2, '2 4'),
+    'mean': ('var(--ink)', 3.5, ''),
+    'skram': ('var(--s1)', 2.5, ''),
+    'flexy': ('var(--s2)', 2.5, '7 5'),
+    'tops': ('var(--s3)', 2.5, '2 4'),
+}
+GROUP_LEGEND = {'tops': 'Tops L and R, low and high way, split on the DCX'}
+TICKS = [(31.5, '31.5'), (63, '63'), (125, '125'), (250, '250'), (500, '500'), (1000, '1k'), (2000, '2k'),
+         (4000, '4k'), (8000, '8k'), (16000, '16k')]
+# Nominal third-octave names from 20 Hz; step k of the grid 1000 * 2 ** (k / 24) is band k / 8 + 17 when k % 8 == 0
+THIRD_OCTAVES = ['20', '25', '31.5', '40', '50', '63', '80', '100', '125', '160', '200', '250', '315', '400', '500',
+                 '630', '800', '1k', '1.25k', '1.6k', '2k', '2.5k', '3.15k', '4k', '5k', '6.3k', '8k', '10k', '12.5k',
+                 '16k', '20k']
+GRID_FIRST_STEP = -136
+PHASE_FLOOR_DB = -24
+CHART_IDS = iter(range(1, 1000))
+
+
+def options(absolute=False, skip=(), ref=(1000.0, 4000.0)):
+    return {
+        'cal': dict(CAL), 'skip': set(skip), 'pair': {}, 'compare': None, 'from': 20.0, 'to': 20000.0,
+        'ref_from': ref[0], 'ref_to': ref[1], 'ref_set': None, 'compare_ref_set': None, 'absolute': absolute,
+    }
+
+
+def levels(directory, set_name, absolute=False, ref_set=None, skip=(), ref=(1000.0, 4000.0)):
+    """Per input {hz: (label, dB)}: absolute dBFS, or relative to the mean over ref (1-4 kHz by default) of
+    ref_set (the set itself by default)."""
+    opts = options(absolute, skip, ref)
+    raw = band_levels.set_levels(directory, set_name, opts)[1]
+    reference = band_levels.set_levels(directory, ref_set, opts)[1] if ref_set else None
+    normalised = band_levels.normalise(raw, opts, reference)
+
+    return {channel: {hz: (label, level) for hz, (label, level, _, _) in bands.items()}
+            for channel, bands in normalised.items()}
+
+
+def by_spot(first, second, hall):
+    """{spot: {hz: (label, first - second)}} plus the mean of the spots; hall pairs the second set by spot."""
+    spots = {}
+    for spot, (venue_input, hall_input) in SPOTS.items():
+        a = first[venue_input]
+        b = second[hall_input if hall else venue_input]
+        spots[spot] = {hz: (a[hz][0], a[hz][1] - b[hz][1]) for hz in a if hz in b}
+    common = set.intersection(*(set(values) for values in spots.values()))
+    spots['mean'] = {hz: (spots['P1'][hz][0], sum(spots[s][hz][1] for s in SPOTS) / len(SPOTS)) for hz in common}
+
+    return spots
+
+
+def pair_gain(directory, pair_set, single_sets, inputs):
+    """{spot: dB} of a pair of tops over one top alone at the same drive: the mean over 1-4 kHz of the absolute band
+    levels, several single sets averaged; inputs maps each spot to its input in that take folder."""
+    pair = levels(directory, pair_set, absolute=True)
+    singles = [levels(directory, name, absolute=True) for name in single_sets]
+    result = {}
+    for spot in SPOTS:
+        channel = inputs[spot]
+        gains = []
+        for single in singles:
+            values = [pair[channel][hz][1] - single[channel][hz][1] for hz in pair[channel]
+                      if hz in single[channel] and band_levels.in_range(hz, 1000, 4000)]
+            gains.append(sum(values) / len(values))
+        result[spot] = sum(gains) / len(gains)
+
+    return result
+
+
+def direct_treble(directory, set_name, channel):
+    """{hz: dB} of the direct sound in third octaves 2-10 kHz, relative to its 2.5-4 kHz mean, with the mic match of
+    the input subtracted: the impulse (irfft of sum_check.set_transfer) from 1.0 ms before to 2.5 ms after its
+    3-12 kHz envelope peak, half-Hann edges of 0.3 ms. That keeps the floor bounce out at P1 (venue +3.4 ms, hall
+    +2.6 ms), not at P3 (+1.8 and +1.4 ms)."""
+    rate = 48000
+    _, response, _ = sum_check.set_transfer(sum_check.takes_of(directory, set_name), int(channel) - 1)
+    impulse = np.fft.irfft(response)[:rate // 10]
+    envelope = np.abs(signal.hilbert(signal.sosfiltfilt(HF_BAND, impulse)))
+    peak = int(np.argmax(envelope))
+    start = peak - rate // 1000
+    stop = peak + rate * 25 // 10000
+    edge = rate * 3 // 10000
+    window = np.ones(stop - start)
+    taper = np.hanning(2 * edge)
+    window[:edge] = taper[:edge]
+    window[-edge:] = taper[edge:]
+    direct = np.zeros_like(impulse)
+    direct[start:stop] = impulse[start:stop] * window
+    power = np.abs(np.fft.rfft(direct, n=1 << 16)) ** 2
+    frequencies = np.fft.rfftfreq(1 << 16, 1 / rate)
+    correction = band_levels.read_calibration(CAL[channel]) if channel in CAL else None
+    result = {}
+    for centre in (2000, 2500, 3150, 4000, 5000, 6300, 8000, 10000):
+        pick = (frequencies >= centre / 2 ** (1 / 6)) & (frequencies < centre * 2 ** (1 / 6))
+        level = 10 * math.log10(power[pick].mean())
+        result[centre] = level - (band_levels.interpolate(correction, centre) if correction else 0.0)
+    reference = (result[2500] + result[3150] + result[4000]) / 3
+
+    return {hz: db - reference for hz, db in result.items()}
+
+
+def stack_lag_ms(spot):
+    """(low, high) ms by which the venue stack puts the tops further behind the subs than the hall stack at a spot:
+    the mean path of the two tops minus the mean path of one sub group, Flexy or SKRAM, venue minus hall, at
+    340 m/s."""
+    lags = []
+    for group in ('Flexy', 'SKRAM'):
+        deltas = []
+        for place in ('venue', 'hall'):
+            rig = GEOMETRY[place]
+            mic = rig['mics'][spot]
+            tops = sum(math.dist(mic, top) for top in rig['tops']) / len(rig['tops'])
+            subs = sum(math.dist(mic, sub) for sub in rig['subs'][group]) / len(rig['subs'][group])
+            deltas.append(tops - subs)
+        lags.append((deltas[0] - deltas[1]) / 34.0)
+
+    return min(lags), max(lags)
+
+
+def pair_text(first, second):
+    """'a and b dB' of two levels, or 'a dB at both' when they round alike."""
+    if f'{first:.1f}' == f'{second:.1f}':
+        return f'{first:.1f} dB at both'
+
+    return f'{first:.1f} and {second:.1f} dB'
+
+
+def range_text(values, unit=''):
+    """'a to b' of a list of numbers, one value alone, or 'no consistent band'."""
+    if not values:
+        return 'no consistent band'
+    if max(values) - min(values) < 0.05:
+        return f'{sum(values) / len(values):.1f}{unit}'
+
+    return f'{min(values):.1f} to {max(values):.1f}{unit}'
+
+
+def minus(value):
+    return f'{value:+.1f}'.replace('-', '\u2212')
+
+
+def chart(series, low_hz, high_hz, y_low, y_high, y_step, reference=None, label='', unit='dB', clip=False,
+          wrap=False, gap=None):
+    """Inline SVG: one line per series over log frequency, a dashed reference line, hover titles on the points that
+    have a band label, and the series names at the line ends or centred above the point nearest a label frequency.
+    series: list of (key, name, {hz: (band label or None, value[, weak])}[, label hz]); every stretch of a line that
+    touches a weak point (low consistency) draws faint. clip cuts the lines at the plot edges
+    instead of pinning values there; wrap breaks a line where it jumps by more than 180 (wrapped phase); gap breaks it
+    where the next point lies more than that frequency ratio away (bands left out)."""
+    width, height = 960, 360
+    left, right, top, bottom = 52, 150, 28, 36
+    plot_w, plot_h = width - left - right, height - top - bottom
+    x_low, x_high = math.log10(low_hz / 1.12), math.log10(high_hz * 1.12)
+    chart_id = next(CHART_IDS)
+
+    def x(hz):
+        return left + (math.log10(hz) - x_low) / (x_high - x_low) * plot_w
+
+    def y(value):
+        return top + (y_high - (value if clip else min(max(value, y_low), y_high))) / (y_high - y_low) * plot_h
+
+    def inside(value):
+        return not clip or y_low <= value <= y_high
+
+    parts = [f'<svg viewBox="0 0 {width} {height}" role="img" aria-label="{html.escape(re.sub(r"<[^>]+>", "", label))}" '
+             f'font-size="13" font-family="Inter,system-ui,sans-serif">']
+    if clip:
+        parts.append(f'<clipPath id="plot-{chart_id}"><rect x="{left}" y="{top}" width="{plot_w}" height="{plot_h}"/>'
+                     f'</clipPath>')
+    for value in range(y_low, y_high + 1, y_step):
+        parts.append(f'<line x1="{left}" x2="{left + plot_w}" y1="{y(value):.1f}" y2="{y(value):.1f}" '
+                     f'style="stroke:var(--line)" stroke-width="1"/>')
+        text = '0' if value == 0 else minus(value).replace('.0', '')
+        parts.append(f'<text x="{left - 8}" y="{y(value) + 4:.1f}" text-anchor="end" style="fill:var(--mute)">'
+                     f'{text}</text>')
+    for hz, text in TICKS:
+        if low_hz <= hz <= high_hz:
+            parts.append(f'<line x1="{x(hz):.1f}" x2="{x(hz):.1f}" y1="{top}" y2="{top + plot_h}" '
+                         f'style="stroke:var(--line)" stroke-width="1"/>')
+            parts.append(f'<text x="{x(hz):.1f}" y="{top + plot_h + 18}" text-anchor="middle" '
+                         f'style="fill:var(--mute)">{text}</text>')
+    parts.append(f'<text x="{left + plot_w}" y="{top + plot_h + 34}" text-anchor="end" style="fill:var(--mute)">'
+                 f'Hz</text>')
+    parts.append(f'<text x="{left - 8}" y="{top - 14}" text-anchor="end" style="fill:var(--mute)">{unit}</text>')
+    if reference is not None:
+        value, text = reference
+        parts.append(f'<line x1="{left}" x2="{left + plot_w}" y1="{y(value):.1f}" y2="{y(value):.1f}" '
+                     f'style="stroke:var(--mute)" stroke-width="1.5" stroke-dasharray="4 4"/>')
+
+    labels = []
+    for entry in series:
+        key, name, values = entry[:3]
+        label_hz = entry[3] if len(entry) > 3 else None
+        colour, stroke, dash = STYLE[key]
+        points = [(hz, values[hz]) for hz in sorted(values) if band_levels.in_range(hz, low_hz, high_hz)]
+        if not points:
+            continue
+        # Runs split at wraps and gaps; inside a run, every stretch that touches a weak point draws faint
+        runs = []
+        previous = None
+        for hz, point in points:
+            value = point[1]
+            jump = previous is not None and (
+                (wrap and abs(value - previous[1]) > 180) or (gap is not None and hz / previous[0] > gap))
+            if previous is None or jump:
+                runs.append([])
+            runs[-1].append((x(hz), y(value), len(point) > 2 and point[2]))
+            previous = (hz, value)
+        strong, faint = [], []
+        for run in runs:
+            if len(run) == 1:
+                continue
+            kind, line = None, []
+            for first, second in zip(run, run[1:]):
+                weak = first[2] or second[2]
+                if weak != kind:
+                    if line:
+                        (faint if kind else strong).append(line)
+                    kind, line = weak, [first]
+                line.append(second)
+            (faint if kind else strong).append(line)
+        dash_attribute = f' stroke-dasharray="{dash}"' if dash else ''
+        clip_attribute = f' clip-path="url(#plot-{chart_id})"' if clip else ''
+        for lines, opacity in ((strong, ''), (faint, ' stroke-opacity="0.35"')):
+            if lines:
+                commands = ' '.join(f'{"M" if i == 0 else "L"}{px:.1f},{py:.1f}'
+                                    for line in lines for i, (px, py, _) in enumerate(line))
+                parts.append(f'<path d="{commands}" fill="none" style="stroke:{colour}" stroke-width="{stroke}" '
+                             f'stroke-linejoin="round" stroke-linecap="round"{dash_attribute}{clip_attribute}{opacity}/>')
+        # A point whose neighbours are left out draws no line, so it gets a dot
+        for run in runs:
+            if len(run) == 1 and (not clip or top <= run[0][1] <= top + plot_h):
+                opacity = ' fill-opacity="0.35"' if run[0][2] else ''
+                parts.append(f'<circle cx="{run[0][0]:.1f}" cy="{run[0][1]:.1f}" r="3.5" style="fill:{colour}"{opacity}/>')
+        for hz, point in points:
+            band, value = point[0], point[1]
+            note = ' (low consistency)' if len(point) > 2 and point[2] else ''
+            if band is not None and inside(value):
+                parts.append(f'<circle cx="{x(hz):.1f}" cy="{y(value):.1f}" r="7" style="fill:transparent">'
+                             f'<title>{html.escape(name)} · {html.escape(band)}: {minus(value)} {unit}{note}</title>'
+                             f'</circle>')
+        visible = [(hz, point[1]) for hz, point in points if inside(point[1])]
+        if not visible:
+            continue
+        text = name.split(',')[0]
+        if label_hz is None:
+            last_hz, last_value = visible[-1]
+            labels.append({'y': y(last_value) + 4, 'x': x(last_hz) + 10, 'text': text, 'anchor': 'start', 'kind': 'end'})
+            continue
+        # Beside the point nearest the label frequency: centred above where the line runs flat, otherwise on the
+        # side the line leaves free (upper right of a falling line, upper left of a rising one)
+        index = min(range(len(visible)), key=lambda i: abs(math.log(visible[i][0] / label_hz)))
+        near_hz, near_value = visible[index]
+        before, after = visible[max(index - 1, 0)], visible[min(index + 1, len(visible) - 1)]
+        slope = 0.0
+        if after[0] != before[0] and abs(after[1] - before[1]) <= 180:
+            slope = (y(after[1]) - y(before[1])) / (x(after[0]) - x(before[0]))
+        if abs(slope) < 0.3:
+            labels.append({'y': y(near_value) - 9, 'x': x(near_hz), 'text': text, 'anchor': 'middle', 'kind': 'point'})
+        elif slope > 0:
+            labels.append({'y': y(near_value) - 6, 'x': x(near_hz) + 8, 'text': text, 'anchor': 'start', 'kind': 'point'})
+        else:
+            labels.append({'y': y(near_value) - 6, 'x': x(near_hz) - 8, 'text': text, 'anchor': 'end', 'kind': 'point'})
+
+    def box(item):
+        """Horizontal extent of a label at 7.2 px per character of 13 px text."""
+        width = 7.2 * len(item['text'])
+        if item['anchor'] == 'middle':
+            return item['x'] - width / 2, item['x'] + width / 2
+        if item['anchor'] == 'start':
+            return item['x'], item['x'] + width
+        return item['x'] - width, item['x']
+
+    # Labels in the text ink, pushed apart so that none overlaps: end labels downwards in their column, point labels
+    # upwards wherever two would share a line of text
+    ends = sorted((item for item in labels if item['kind'] == 'end'), key=lambda item: item['y'])
+    for i in range(1, len(ends)):
+        ends[i]['y'] = max(ends[i]['y'], ends[i - 1]['y'] + 15)
+    beside = sorted((item for item in labels if item['kind'] == 'point'), key=lambda item: -item['y'])
+    for i, item in enumerate(beside):
+        for other in beside[:i]:
+            (a_low, a_high), (b_low, b_high) = box(item), box(other)
+            if a_low < b_high and b_low < a_high and item['y'] > other['y'] - 15:
+                item['y'] = other['y'] - 15
+    for item in ends + beside:
+        parts.append(f'<text x="{item["x"]:.1f}" y="{item["y"]:.1f}" text-anchor="{item["anchor"]}">'
+                     f'{html.escape(item["text"])}</text>')
+    parts.append('</svg>')
+
+    return '\n'.join(parts)
+
+
+def legend(series, reference=None, names=None):
+    """One entry per style key, so the two ways of the tops share one; names replaces an entry's text per key."""
+    items = []
+    seen = set()
+    for entry in series:
+        key, name = entry[0], entry[1]
+        if key in seen:
+            continue
+        seen.add(key)
+        name = (names or {}).get(key, name)
+        colour, _, dash = STYLE[key]
+        kind = ' dashed' if dash == '7 5' else (' dotted' if dash == '2 4' else '')
+        bold = ' bold' if key == 'mean' else ''
+        items.append(f'<li><span class="sw{kind}{bold}" style="--c:{colour}"></span>{html.escape(name)}</li>')
+    if reference is not None:
+        items.append(f'<li><span class="sw dash" style="--c:var(--mute)"></span>{html.escape(reference[1])}</li>')
+
+    return '<ul class="legend">' + ''.join(items) + '</ul>'
+
+
+def table_cell(point):
+    """A value with one decimal, in brackets when weak (low consistency); — when the series has no such band."""
+    if point is None:
+        return '—'
+    text = minus(point[1])
+
+    return f'({text})' if len(point) > 2 and point[2] else text
+
+
+def table(series, low_hz, high_hz, unit='dB'):
+    """Values per labelled band; points without a band label (the fine model grid between bands) stay out."""
+    bands = sorted({hz for entry in series for hz, point in entry[2].items()
+                    if point[0] is not None and band_levels.in_range(hz, low_hz, high_hz)})
+    head = ''.join(f'<th>{html.escape(entry[1].split(",")[0])}</th>' for entry in series)
+    rows = []
+    for hz in bands:
+        label = next(entry[2][hz][0] for entry in series if hz in entry[2])
+        cells = ''.join(f'<td>{table_cell(entry[2].get(hz))}</td>' for entry in series)
+        rows.append(f'<tr><td>{html.escape(label)}</td>{cells}</tr>')
+    summary = 'Values in dB' if unit == 'dB' else 'Values in degrees'
+
+    return (f'<details><summary>{summary}</summary><table><thead><tr><th>Band</th>{head}</tr></thead>'
+            f'<tbody>{"".join(rows)}</tbody></table></details>')
+
+
+def figure(series, low_hz, high_hz, y_low, y_high, y_step, caption, reference=None, unit='dB', names=None,
+           **options):
+    return (f'<figure>{legend(series, reference, names)}'
+            f'{chart(series, low_hz, high_hz, y_low, y_high, y_step, reference, caption, unit, **options)}'
+            f'<figcaption>{caption}</figcaption>{table(series, low_hz, high_hz, unit)}</figure>')
+
+
+def spots_series(spots, keys=('P1', 'P2', 'P3', 'mean')):
+    return [(key, SPOT_NAMES[key], spots[key]) for key in keys]
+
+
+def mean_in(values, low_hz, high_hz):
+    selected = [db for hz, (_, db) in values.items() if band_levels.in_range(hz, low_hz, high_hz)]
+
+    return sum(selected) / len(selected)
+
+
+def takes(set_name):
+    paths = sorted(glob.glob(os.path.join(VENUE, glob.escape(set_name) + '-r*.json')))
+    single = os.path.join(VENUE, set_name + '.json')
+    if not paths and os.path.exists(single):
+        paths = [single]
+    result = []
+    for path in paths:
+        with open(path, encoding='utf-8') as handle:
+            result.append(json.load(handle))
+
+    return result
+
+
+def rms(set_name, channel):
+    values = [take['channels'][channel]['levels']['rms'] for take in takes(set_name)]
+
+    return 10 * math.log10(sum(10 ** (value / 10) for value in values) / len(values))
+
+
+def delay(set_name, channel):
+    values = [take['channels'][channel]['transfer']['delay_ms'] for take in takes(set_name)]
+
+    return sum(values) / len(values)
+
+
+def set_row(set_name, played, note):
+    found = takes(set_name)
+    trims = sorted({gain['to'] for take in found for gain in (take.get('gains') or {}).values()})
+    trim = ', '.join(minus(value).replace('.0', '') for value in trims) or '—'
+    seconds = found[0].get('seconds', '—')
+
+    return (f'<tr><td><code>{set_name}</code></td><td>{played}</td><td>{trim}</td><td>{len(found)} × {seconds} s</td>'
+            f'<td>{note}</td></tr>')
+
+
+def band_name(step):
+    """Band name in the take files' style (31.5Hz, 1.25kHz) for step k of the grid 1000 * 2 ** (k / 24), None
+    between third-octave centres."""
+    if step % 8:
+        return None
+    name = THIRD_OCTAVES[step // 8 + 17]
+
+    return name[:-1] + 'kHz' if name.endswith('k') else name + 'Hz'
+
+
+def sixth_name(step):
+    """Name of the 1/6-octave band 1000 * 2 ** (step / 6): the nominal third-octave name on even steps."""
+    if step % 2 == 0:
+        return band_name(step * 4)
+
+    return f'{1000 * 2 ** (step / 6):.0f}Hz'
+
+
+def applied(state):
+    """Model export of one 8x8 state (trim1, trim2): the 1/24-octave grid in 'hz' and one entry per speaker path."""
+    with open(os.path.join(VENUE, f'applied-response-{state}.json'), encoding='utf-8') as handle:
+        return json.load(handle)
+
+
+def applied_groups(data):
+    """SKRAM, Flexy and the tops' low and high way, each way as (Top L, Top R); stops when L and R differ."""
+    paths = data['paths']
+    if [path['label'] for path in paths[:2]] != ['SKRAM', 'Flexy']:
+        sys.exit('STOP: the model export does not start with SKRAM and Flexy')
+    lows = [path for path in paths if path['label'].startswith('Top') and path['label'].endswith('Low')]
+    highs = [path for path in paths if path['label'].startswith('Top') and path['label'].endswith('Hi')]
+    for pair in (lows, highs):
+        if len(pair) != 2 or pair[0]['db'] != pair[1]['db'] or pair[0]['degrees'] != pair[1]['degrees']:
+            sys.exit('STOP: Top L and Top R differ in the model export')
+
+    return paths[0], paths[1], lows, highs
+
+
+def passband_centre(hz, db, within=1.0):
+    """Geometric mean of the frequencies within `within` dB of a path's maximum: where its chart label goes."""
+    peak = max(db)
+    picked = [math.log(f) for f, value in zip(hz, db) if value >= peak - within]
+
+    return math.exp(sum(picked) / len(picked))
+
+
+def response_series(data, field, floor=None):
+    """Chart series per group from a model export: field 'db' (magnitude with gains) or 'degrees' (phase without the
+    path's delay); floor drops the points where the path's magnitude lies below it."""
+    skram, flexy, lows, highs = applied_groups(data)
+    entries = [
+        ('skram', 'SKRAM, 8x8 Out3', skram),
+        ('flexy', 'Flexy, 8x8 Out4, inverted', flexy),
+        ('tops', 'Tops low way', lows[0]),
+        ('tops', 'Tops high way', highs[0]),
+    ]
+    series = []
+    for key, name, path in entries:
+        values = {}
+        for step, (hz, db, degrees) in enumerate(zip(data['hz'], path['db'], path['degrees']), start=GRID_FIRST_STEP):
+            if floor is None or db >= floor:
+                values[hz] = (band_name(step), db if field == 'db' else degrees)
+        series.append((key, name, values, passband_centre(data['hz'], path['db'])))
+
+    return series
+
+
+def filter_rows(data):
+    """Table rows of every filter stage per group as the Stack model reads them; the tops name both sides."""
+    skram, flexy, lows, highs = applied_groups(data)
+    rows = []
+    for group, path, partner in (('SKRAM', skram, None), ('Flexy', flexy, None), ('Tops low way', lows[0], lows[1]),
+                                 ('Tops high way', highs[0], highs[1])):
+        for index, row in enumerate(path['rows']):
+            trivial = all(row[field] == '—' for field in ('hpf', 'lpf', 'eq')) and row['gain'] == '0 dB'
+            if row['stage'].startswith('DCX input') and trivial:
+                continue
+            stage = row['stage']
+            if partner is not None and partner['rows'][index]['stage'] != stage:
+                stage = f'{stage} (L) and {partner["rows"][index]["stage"].split()[-1]} (R)'
+            cells = [group, stage, row['hpf'], row['lpf'], row['eq'], row['gain'], row['delay'], row['polarity']]
+            cells = [html.escape(re.sub(r'-(?=\d)', '\u2212', str(cell))) for cell in cells]
+            rows.append('<tr>' + ''.join(f'<td>{cell}</td>' for cell in cells) + '</tr>')
+
+    return ''.join(rows)
+
+
+def bell_effect(before, after, step):
+    """Model change of the SKRAM path between two exports at the 1/6-octave centre 1000 * 2 ** (step / 6): (dB,
+    degrees). Between trim1 and trim2 that is the 161 Hz bell of the ear trim alone."""
+    index = step * 4 - GRID_FIRST_STEP
+    db = after['paths'][0]['db'][index] - before['paths'][0]['db'][index]
+    degrees = after['paths'][0]['degrees'][index] - before['paths'][0]['degrees'][index]
+
+    return db, (degrees + 180) % 360 - 180
+
+
+def relative_phase(set_a, set_b, mic, steps, skip=(), directory=VENUE):
+    """Measured phase of set_a against set_b at one mic (0-2 for IN1-IN3) per 1/6-octave band 1000 * 2 ** (k / 6):
+    {k: (degrees, consistency, level dB)}. H of each set is the complex mean over its repeats against the reference
+    loopback (sum_check.set_transfer); the band phase is the angle of the summed cross term H_a * conj(H_b), the
+    consistency its length over the summed magnitudes (1 = one phase across the band), the level a minus b."""
+    paths_a = [path for path in sum_check.takes_of(directory, set_a) if os.path.basename(path) not in skip]
+    paths_b = [path for path in sum_check.takes_of(directory, set_b) if os.path.basename(path) not in skip]
+    frequencies, response_a, _ = sum_check.set_transfer(paths_a, mic)
+    _, response_b, _ = sum_check.set_transfer(paths_b, mic)
+    result = {}
+    for step in steps:
+        centre = 1000 * 2 ** (step / 6)
+        pick = (frequencies >= centre / 2 ** (1 / 12)) & (frequencies < centre * 2 ** (1 / 12))
+        cross = response_a[pick] * np.conj(response_b[pick])
+        total = cross.sum()
+        level = sum_check.band_db(response_a, pick) - sum_check.band_db(response_b, pick)
+        result[step] = (float(np.degrees(np.angle(total))), float(abs(total) / np.abs(cross).sum()), float(level))
+
+    return result
+
+
+def phase_spots(set_a, set_b, steps, skip=(), gate=0.7):
+    """{spot: {hz: (band name, degrees, weak)}} for every band, weak where the consistency stays below the gate; the
+    circular mean of the three spots under 'mean', weak where any spot is; the per-mic results of relative_phase
+    under 'raw'."""
+    raw = {spot: relative_phase(set_a, set_b, int(venue_input) - 1, steps, skip)
+           for spot, (venue_input, _) in SPOTS.items()}
+    spots = {}
+    for spot in SPOTS:
+        spots[spot] = {1000 * 2 ** (step / 6): (sixth_name(step), phase, consistency < gate)
+                       for step, (phase, consistency, _) in raw[spot].items()}
+    spots['mean'] = {}
+    for step in steps:
+        vector = sum(np.exp(1j * np.radians(raw[spot][step][0])) for spot in SPOTS)
+        weak = any(raw[spot][step][1] < gate for spot in SPOTS)
+        spots['mean'][1000 * 2 ** (step / 6)] = (sixth_name(step), float(np.degrees(np.angle(vector))), weak)
+    spots['raw'] = raw
+
+    return spots
+
+
+def equal_level_hz(raw_spot, steps, offset_db):
+    """Frequency where the level of a against b, plus offset_db, crosses 0 dB, log-interpolated between neighbouring
+    1/6-octave bands; None when it does not cross."""
+    for first, second in zip(steps, steps[1:]):
+        low = raw_spot[first][2] + offset_db
+        high = raw_spot[second][2] + offset_db
+        if (low < 0 <= high) or (low > 0 >= high):
+            fraction = low / (low - high)
+            return 1000 * 2 ** ((first + fraction * (second - first)) / 6)
+
+    return None
+
+
+def degrees_text(value):
+    return f'{value:+.0f}'.replace('-', '\u2212')
+
+
+def main():
+    out = sys.argv[1] if len(sys.argv) > 1 else 'docs/krampustek-session.html'
+
+    hall_stack = levels(HALL, 'stack-final')
+    stack_before = by_spot(levels(VENUE, 'stack-before'), hall_stack, hall=True)
+    stack_after = by_spot(levels(VENUE, 'stack-after'), hall_stack, hall=True)
+    stack_show = by_spot(levels(VENUE, 'stack-show'), hall_stack, hall=True)
+    stack_ear = by_spot(levels(VENUE, 'stack-ear'), hall_stack, hall=True)
+    ear_change = by_spot(levels(VENUE, 'stack-ear'), levels(VENUE, 'stack-show'), hall=False)
+    skram = by_spot(levels(VENUE, 'skram-before', ref_set='tops-before'),
+                    levels(HALL, 'skram-now-2', ref_set='tops-final'), hall=True)
+    flexy = by_spot(levels(VENUE, 'flexy-before', ref_set='tops-before', skip=['flexy-before-r2']),
+                    levels(HALL, 'flexy-now-3', ref_set='tops-final'), hall=True)
+    tops = by_spot(levels(VENUE, 'tops-after', absolute=True), levels(VENUE, 'tops-before', absolute=True), hall=False)
+    centre = by_spot(levels(VENUE, 'center-2', absolute=True), levels(VENUE, 'top-l', absolute=True), hall=False)
+
+    lead_before = mean_in(stack_before['mean'], 40, 125)
+    lead_after = mean_in(stack_after['mean'], 40, 125)
+    lead_show = mean_in(stack_show['mean'], 40, 125)
+    lead_ear = mean_in(stack_ear['mean'], 40, 125)
+    show_160 = mean_in(stack_show['mean'], 160, 160)
+    show_100_125 = mean_in(stack_show['mean'], 100, 125)
+    ear_low = [db for hz, (_, db) in ear_change['mean'].items() if band_levels.in_range(hz, 25, 80)]
+    ear_high = [db for hz, (_, db) in ear_change['mean'].items() if band_levels.in_range(hz, 125, 200)]
+    centre_low = mean_in(centre['mean'], 160, 1600)
+    centre_high = mean_in(centre['mean'], 5000, 16000)
+    tops_low = min(db for hz, (_, db) in tops['mean'].items() if band_levels.in_range(hz, 200, 20000))
+    tops_high = max(db for hz, (_, db) in tops['mean'].items() if band_levels.in_range(hz, 200, 20000))
+    sub_bands = [hz for hz in stack_ear['mean'] if band_levels.in_range(hz, 25, 200)]
+    spot_spread = max(max(stack_ear[s][hz][1] for s in SPOTS) - min(stack_ear[s][hz][1] for s in SPOTS) for hz in sub_bands)
+
+    balance = [
+        ('P1', 'Final: tops +3 dB, 161 Hz cut on the subs, mean of the three spots', stack_ear['mean']),
+        ('P2', 'After: tops +6 dB, mean of the three spots', stack_after['mean']),
+        ('P3', 'Before: hall preset, mean of the three spots', stack_before['mean']),
+    ]
+    groups = [
+        ('P1', 'SKRAM, 2 boxes in both rooms, mean of the spots', skram['mean']),
+        ('P2', 'Flexy, 12 boxes here against 2 in the hall, mean of the spots', flexy['mean']),
+    ]
+
+    # The venue's tops stood 3.1 m apart and reached P1 and P3 0.2 to 0.4 ms apart, so their pair adds less over
+    # one top there than the hall's pair 50 cm apart: the groups against one top instead of the pair
+    venue_pair_gain = pair_gain(VENUE, 'tops-after', ['top-l'], {spot: inputs[0] for spot, inputs in SPOTS.items()})
+    hall_pair_gain = pair_gain(HALL, 'tops-final', ['tec-1-solo', 'tec-2-solo'],
+                               {spot: inputs[1] for spot, inputs in SPOTS.items()})
+    reference_shift = sum(venue_pair_gain[spot] - hall_pair_gain[spot] for spot in SPOTS) / len(SPOTS)
+    skram_gain = mean_in(skram['mean'], 31.5, 125)
+    flexy_gain = mean_in(flexy['mean'], 40, 125)
+
+    # Applied filters of the final state, from the Stack model
+    now = applied('trim2')
+    trim1 = applied('trim1')
+    response = response_series(now, 'db')
+    phase = response_series(now, 'degrees', floor=PHASE_FLOOR_DB)
+    skram_path, flexy_path, low_paths, _ = applied_groups(now)
+    delays_text = (f'SKRAM {skram_path["delay_ms"]:.2f} ms, Flexy {flexy_path["delay_ms"]:.2f} ms, tops '
+                   f'{low_paths[0]["delay_ms"]:.2f} ms')
+    response_caption = ("Magnitude with the gains. The subs end at the 185 Hz low-pass of the 8x8, the tops split at "
+                        "184 and 2510 Hz on the DCX. Both subs carry the 161 Hz cut of the ear trim, Flexy also the "
+                        "hall's 104 Hz cut and its 35 Hz high-pass; the tops carry +3 dB and the hall's 397 Hz cut.")
+    phase_caption = (f"Phase with each group's own delay taken out ({delays_text}) and its polarity kept, drawn where "
+                     f"the group lies above {PHASE_FLOOR_DB} dB. The two ways of the tops overlap around 2510 Hz, "
+                     f"since Linkwitz-Riley ways stay in phase. How the groups meet with their delays in the room is "
+                     f"measured under Sub groups and Tops.").replace(' -', ' \u2212').replace('(-', '(\u2212')
+
+    # Measured phase of SKRAM against Flexy; the 161 Hz cut since sits on both, so the angle still holds
+    sub_steps = list(range(-30, -14))
+    sub_phase = phase_spots('skram-before', 'flexy-before', sub_steps, skip=('flexy-before-r2.wav',))
+    sub_angles = []
+    sub_possible = []
+    flexy_louder = []
+    for spot in SPOTS:
+        for step, (angle, consistency, level) in sub_phase['raw'][spot].items():
+            if consistency < 0.7 or not band_levels.in_range(1000 * 2 ** (step / 6), 50, 100):
+                continue
+            ratio = 10 ** (level / 20)
+            sub_angles.append(angle)
+            flexy_louder.append(-level)
+            sub_possible.append(20 * math.log10(1 + ratio)
+                                - 20 * math.log10(abs(1 + ratio * np.exp(1j * math.radians(angle)))))
+    if min(sub_angles) >= 0:
+        sub_angle_text = f'SKRAM is {min(sub_angles):.0f} to {max(sub_angles):.0f}° ahead of Flexy at all three spots'
+    else:
+        sub_angle_text = f'SKRAM lies between {degrees_text(min(sub_angles))} and {degrees_text(max(sub_angles))}° against Flexy'
+    sub_phase_caption = (f'SKRAM minus Flexy, measured (<code>skram-before</code>, <code>flexy-before</code>; the 161 Hz '
+                         f'cut since sits on both, so the angle still holds). Bands with a phase consistency below 0.7 '
+                         f'are drawn faint and bracketed in the table. From 50 to 100 Hz {sub_angle_text}. With the 12 Flexy {min(flexy_louder):.0f} '
+                         f'to {max(flexy_louder):.0f} dB louder, a perfect phase match would add at most '
+                         f'{max(sub_possible):.1f} dB there, and no delay gets near it (table).')
+
+    # Measured phase of the tops against the subs around the acoustic crossover (after block, before the ear trim)
+    cross_steps = list(range(-16, -8))
+    hall_cross = {spot: relative_phase('tops-final', 'subs-final', int(hall_input) - 1, cross_steps, directory=HALL)
+                  for spot, (_, hall_input) in SPOTS.items()}
+    cross = {spot: relative_phase('tops-after', 'subs-after', int(venue_input) - 1, cross_steps)
+             for spot, (venue_input, _) in SPOTS.items()}
+    # The takes ran the tops at -8 and the subs at -14 dB; the show runs them at +3 and 0 dB
+    show_offset = (3 - (-8)) - (0 - (-14))
+    equal = {spot: equal_level_hz(cross[spot], cross_steps, show_offset) for spot in SPOTS}
+    table_steps = [-14, -13, -12, -11]
+    names = [sixth_name(step)[:-2] for step in table_steps]
+    table_names = ', '.join(names[:-1]) + ' and ' + names[-1] + ' Hz'
+    consistent = [(spot, step, cross[spot][step][0]) for spot in SPOTS for step in table_steps[1:]
+                  if cross[spot][step][1] >= 0.5]
+    behind = [(spot, step, angle) for spot, step, angle in consistent if angle < 0]
+    ahead = [(spot, step, angle) for spot, step, angle in consistent if angle >= 0]
+    behind_ms = [-angle / 360 / (1000 * 2 ** (step / 6)) * 1000 for _, step, angle in behind]
+    behind_spots = sorted({spot for spot, _, _ in behind})
+    behind_text = (f'{" and ".join(behind_spots)} show the tops {min(-a for _, _, a in behind):.0f} to '
+                   f'{max(-a for _, _, a in behind):.0f}° behind the subs at {names[1]}–{names[-1]} Hz, about '
+                   f'{min(behind_ms):.1f} to {max(behind_ms):.1f} ms')
+    behind_text += ''.join(f'; {spot} shows {degrees_text(angle)}° at {sixth_name(step)[:-2]} Hz'
+                           for spot, step, angle in ahead)
+    bells = [bell_effect(trim1, now, step) for step in table_steps]
+    hall_p1 = [hall_cross['P1'][step][0] for step in table_steps[1:]]
+    venue_minus_hall = {
+        spot: [-((cross[spot][step][0] - hall_cross[spot][step][0] + 180) % 360 - 180) / 360
+               / (1000 * 2 ** (step / 6)) * 1000
+               for step in table_steps[1:]
+               if cross[spot][step][1] >= 0.5 and hall_cross[spot][step][1] >= 0.5]
+        for spot in SPOTS}
+    lag_p1 = stack_lag_ms('P1')
+    lag_p3 = stack_lag_ms('P3')
+    hall_text = (f'In the hall the same sets (<code>tops-final</code>, <code>subs-final</code>) read '
+                 f'{degrees_text(min(hall_p1))} to {degrees_text(max(hall_p1))}° at P1 there, so the venue puts the '
+                 f"tops {range_text(venue_minus_hall['P1'])} ms further behind at P1 and "
+                 f"{range_text(venue_minus_hall['P3'])} ms at P3, where both are consistent. The stack's layout accounts "
+                 f'for about {lag_p1[0]:.1f} to {lag_p1[1]:.1f} ms of it at P1 and {lag_p3[0]:.1f} to {lag_p3[1]:.1f} ms '
+                 f'at P3: the tops stood 1.55 m out from the axis and 57 cm higher than in the hall, the Flexy in two '
+                 f'blocks 1.09 m out (path lengths, against Flexy or SKRAM). P2 hears both tops and both Flexy blocks at '
+                 f'other spacings, so its band phase is no single delay.')
+    bell_text = (f'The ear trim lowers the tops by 3 dB and the subs there by {-max(db for db, _ in bells):.1f} to '
+                 f'{-min(db for db, _ in bells):.1f} dB, and shifts the phase of the subs by '
+                 f'{degrees_text(min(d for _, d in bells))} to {degrees_text(max(d for _, d in bells))}° (model); the '
+                 f'table is from before it.')
+
+    def cross_cells(spot):
+        cells = []
+        for step in table_steps:
+            angle, consistency, _ = cross[spot][step]
+            cells.append(degrees_text(angle) if consistency >= 0.5 else '—')
+        return ' / '.join(cells) + '°'
+
+    equal_values = [value for value in equal.values() if value is not None]
+
+    sections = []
+    sections.append(f'''<section class="band top">
+<h1>Krampustek, 19 December 2026</h1>
+<p>Gasthof Gut Staudham, rig of the hall preset <code>2026-12-18-hall-tuned</code> with 12 Flexy and 2 SKRAM instead of
+2 and 2. The subs stay at full, the tops follow them: +6 dB by measurement, then −3 dB and a 160 Hz cut on the subs by
+ear with music. The centre top Tecnare 3 stays muted, since its horn way plays nothing.</p>
+<table><thead><tr><th>Result</th><th>Value</th></tr></thead><tbody>
+<tr><td>Subs ahead of the hall balance, 40–125 Hz, mean of the spots, hall preset</td><td>{minus(lead_before)} dB</td></tr>
+<tr><td>The same with the tops +6 dB (<code>stack-after</code>, <code>stack-show</code>)</td><td>{minus(lead_after)} and {minus(lead_show)} dB</td></tr>
+<tr><td>The same after the ear trim, tops +3 dB and the 161 Hz cut on the subs (<code>stack-ear</code>)</td><td>{minus(lead_ear)} dB</td></tr>
+<tr><td>Tops at trim −14 against −20 plus 6 dB gain, 200 Hz–20 kHz (expected +12)</td><td>{minus(tops_low)} to {minus(tops_high)} dB</td></tr>
+<tr><td>Centre against one Tecnare at the same drive, 160 Hz–1.6 kHz and 5–16 kHz</td><td>{minus(centre_low)} and {minus(centre_high)} dB</td></tr>
+</tbody></table>
+</section>''')
+
+    sections.append(f'''<section class="band">
+<h2>Final settings against the hall preset</h2>
+<p>Everything not listed is as in <code>2026-12-18-hall-tuned</code>: sub gains 0 dB, SKRAM delay 302, tops delay 384,
+Flexy inverted, crossovers 185 Hz on the 8x8 and 184 Hz and 2510 Hz on the DCX, all limiters, no room EQ.</p>
+<table><thead><tr><th>Device</th><th>Setting</th><th>Hall preset</th><th>Now</th><th>Why</th><th>Decided by</th></tr></thead><tbody>
+<tr><td>8x8</td><td>Out5/Out6 Top L/R gain</td><td>0 dB (raw 280)</td><td>+3 dB (raw 310)</td><td>The subs at full led the hall balance by {lead_before:.1f} dB. +6 dB first brought that to {lead_after:.1f} to {lead_show:.1f} dB; with music the tops were a bit too loud, so −3 dB.</td><td>Owner, +6 dB measured, −3 dB by ear</td></tr>
+<tr><td>8x8</td><td>Out5/Out6 compressor</td><td>1:1.0, threshold 0 dB</td><td>Limit, threshold +20 dB</td><td>A gain other than 0 dB at 1:1.0 acts more strongly than set and adds a mirror image above 4 kHz; Limit at +20 dB never acts (<a href="measurements.html">Measurements</a>).</td><td>Rule</td></tr>
+<tr><td>8x8</td><td>Out3 SKRAM and Out4 Flexy PEQ 4</td><td>flat</td><td>161 Hz, −4 dB, Q 1.0</td><td>With music the bass above 100 Hz was too loud. Measured, 160 Hz led the hall balance by {show_160:.1f} dB against {show_100_125:.1f} dB at 100 and 125 Hz. The same cut on both keeps their phase.</td><td>Owner by ear, frequency by measurement</td></tr>
+<tr><td>8x8</td><td>In3/In4 mixer</td><td>muted</td><td>on</td><td>Music</td><td>Owner</td></tr>
+<tr><td>8x8</td><td>Boot slot</td><td>U02 "MARK show base" active</td><td>U03 "Krampustek" stored and active</td><td>The 8x8 boots its last slot; after a power cut it brings back the show, not the MARK state.</td><td>Plan</td></tr>
+<tr><td>DCX</td><td>Out1/Out2 and Out3/Out4 source</td><td>A and B</td><td>B and A</td><td>The tops stood mirrored: Out1/Out2 played the physically right top.</td><td>Owner</td></tr>
+<tr><td>DCX</td><td>Sum input, Out5/Out6</td><td>Sum off, Out5/Out6 from A, muted</td><td>Sum A+B at −6 dB each, Out5/Out6 from Sum, muted</td><td>Centre top prepared: mono reaches it at the level of one side, never above. It stays muted until its horn way works and its level is set.</td><td>Owner</td></tr>
+</tbody></table>
+</section>''')
+
+    sections.append(f'''<section class="band">
+<h2>Applied filters</h2>
+<p>What the 8x8 and the DCX apply to each speaker group in the final state (U03 "Krampustek", saved as
+<code>8x8-trim2.bin</code> with <code>dcx-center-muted-2.json</code>), computed with the model of the
+<a href="stack.html">Stack</a> tab: crossovers, EQ, gains and polarity, electrical, without speakers and room. Top L and
+Top R are identical, so each way of the tops is one line; the muted centre top is left out.</p>
+{figure(response, 20, 20000, -30, 6, 6, response_caption, None, 'dB', GROUP_LEGEND, clip=True)}
+{figure(phase, 20, 20000, -180, 180, 90, phase_caption, None, '°', GROUP_LEGEND, wrap=True)}
+<table><thead><tr><th>Group</th><th>Stage</th><th>High-pass</th><th>Low-pass</th><th>EQ</th><th>Gain</th><th>Delay</th><th>Polarity</th></tr></thead><tbody>
+{filter_rows(now)}
+</tbody></table>
+</section>''')
+
+    sections.append(f'''<section class="band">
+<h2>Balance against the hall</h2>
+<p>Each mic relative to its own 1–4 kHz mean, the venue minus the hall's <code>stack-final</code> spot by spot, so
+0 dB is the hall balance. Above 0 the venue has more than the hall in that band. The venue's tops stood 3.1 m apart
+and reached P1 and P3 0.2 to 0.4 ms apart, so their pair added only
+{pair_text(venue_pair_gain['P1'], venue_pair_gain['P3'])} over one top at 1–4 kHz there, against
+{pair_text(hall_pair_gain['P1'], hall_pair_gain['P3'])} in the hall: about {-reference_shift:.1f} dB of the lead in the mean of the spots is the
+tops adding less at these spots, not more subs.</p>
+{figure(balance, 25, 20000, -10, 20, 5, f'The +6 dB on the tops lowered the whole sub range against the 1–4 kHz reference by {lead_before - lead_after:.1f} dB, as predicted. The ear trim then raised 25–80 Hz by {min(ear_low):.1f} to {max(ear_low):.1f} dB and changed 125–200 Hz by {minus(min(ear_high))} to {minus(max(ear_high))} dB against <code>stack-show</code>: the tops −3 dB lift everything below against the reference, the 161 Hz cut takes it back above 100 Hz.', (0, 'hall balance'))}
+{figure(spots_series(stack_ear), 25, 20000, -15, 25, 5, f'Final measured state (<code>stack-ear</code>, after the ear trim), spot by spot. The spots differ by up to {spot_spread:.0f} dB in the sub range, which is the room; their mean steers.', (0, 'hall balance'))}
+</section>''')
+
+    sections.append(f'''<section class="band">
+<h2>Sub groups</h2>
+<p>Each group against the tops of its own session (venue <code>tops-before</code>, hall <code>tops-final</code>), venue
+minus hall. Against the pair SKRAM gains {skram_gain:.1f} dB at 31.5–125 Hz and the 12 Flexy {flexy_gain:.1f} dB at
+40–125 Hz. Against one top (<code>top-l</code>; <code>tec-1-solo</code> and <code>tec-2-solo</code>) both lie
+{-reference_shift:.1f} dB lower in the mean of the spots, since the venue's pair added less (Balance against the hall):
+SKRAM gains about {skram_gain + reference_shift:.1f} dB from room and stack (here upright with both mouths down, in the
+hall on their sides with the mouths together), and the 12 Flexy add about {flexy_gain + reference_shift:.1f} dB,
+between the 7.8 dB of a power sum and the 15.6 dB that six times the boxes give coherently.</p>
+{figure(groups, 25, 200, -10, 30, 5, "Both groups stay at full by the owner's choice. <code>flexy-before-r2</code> is left out (a thump at 20–25 Hz).", (0, 'hall'))}
+{figure(spots_series(sub_phase), 31.5, 180, -180, 180, 90, sub_phase_caption, (0, 'in phase'), '°', wrap=True)}
+<table><thead><tr><th>SKRAM against Flexy, 40–160 Hz (<code>pair_align.py</code>)</th><th>P1</th><th>P2</th><th>P3</th></tr></thead><tbody>
+<tr><td>Sum below the power sum now</td><td>0.84 dB</td><td>0.40 dB</td><td>0.48 dB</td></tr>
+<tr><td>Best SKRAM delay change, same polarity</td><td>+0.15 ms, 0.01 dB better</td><td>+0.15 ms, 0.00 dB</td><td>+0.75 ms, 0.13 dB</td></tr>
+<tr><td>Best with SKRAM inverted</td><td>−4.05 ms, 0.12 dB better</td><td>−4.45 ms, 0.24 dB better</td><td>−12.2 ms, worse</td></tr>
+</tbody></table>
+<p>The hall alignment stays: the best candidate gains 0.24 dB at one spot, and the spots disagree.</p>
+</section>''')
+
+    sections.append(f'''<section class="band">
+<h2>Tops</h2>
+{figure(spots_series(tops), 200, 20000, 4, 16, 2, f'Tops at trim −14 with +6 dB gain against trim −20 with 0 dB, absolute. The mean of the spots rises by {minus(tops_low)} to {minus(tops_high)} dB in every band, so no limiter acted. Below 200 Hz the tops roll off (DCX high-pass 184 Hz).', (12, 'expected +12 dB'))}
+<table><thead><tr><th>Crossover, after block (<code>sum_check.py stack-after subs-after tops-after</code>, band phase from the same WAVs)</th><th>P1</th><th>P2</th><th>P3</th></tr></thead><tbody>
+<tr><td>Largest gap measured against the complex sum</td><td>0.94 dB at 200 Hz</td><td>1.14 dB</td><td>1.28 dB at 80 Hz, 8 of 25 bins coherent</td></tr>
+<tr><td>160 Hz measured against the power sum</td><td>−0.7 dB</td><td>−1.2 dB</td><td>no coherent bins</td></tr>
+<tr><td>200 Hz measured against the power sum</td><td>+2.0 dB</td><td>+1.0 dB</td><td>+2.1 dB, 1 of 63 bins</td></tr>
+<tr><td>250 Hz measured against the power sum</td><td>−0.3 dB</td><td>−1.6 dB</td><td>+1.0 dB, 4 of 79 bins</td></tr>
+<tr><td>Tops and subs at equal level, show gains</td>{''.join(f'<td>{equal[spot]:.0f} Hz</td>' if equal[spot] else '<td>—</td>' for spot in SPOTS)}</tr>
+<tr><td>Phase of the tops against the subs at {table_names}; — where the band's phase consistency is below 0.5</td>{''.join(f'<td>{cross_cells(spot)}</td>' for spot in SPOTS)}</tr>
+</tbody></table>
+<p>Subs and tops add as modelled. With 12 Flexy they reach equal level at about {min(equal_values):.0f} to
+{max(equal_values):.0f} Hz instead of near the 185 Hz crossover. Where the phase is consistent, {behind_text}.
+{hall_text} The stack adds about like a power sum there instead of in phase, so a shorter tops delay could gain up to about 3 dB around
+250 Hz. Only a test take can tell: the broadband arrival times of the subs scatter by several ms between the spots in
+this room. {bell_text}</p>
+</section>''')
+
+    arrivals = ''.join(
+        f'<tr><td>{SPOT_NAMES[spot].split(",")[0]}</td><td>{delay("tops-after", channel):.2f} ms</td>'
+        f'<td>{delay("top-l", channel):.2f} ms</td><td>{delay("center-2", channel):.2f} ms</td>'
+        f'<td>{minus(rms("top-l", channel))[1:] if rms("top-l", channel) >= 0 else minus(rms("top-l", channel))}</td>'
+        f'<td>{minus(rms("center-2", channel))}</td></tr>'
+        for spot, (channel, _) in SPOTS.items()
+    )
+    sections.append(f'''<section class="band">
+<h2>Centre top</h2>
+<p>Tecnare 3 on DCX Out5/Out6 through the GISEN M60D, fed from the Sum of A and B at −6 dB each, so it gets the drive
+of one side for the mono test signal. Measured alone against one Tecnare alone (<code>top-l</code>, DCX Out1/Out2,
+which played the physically right top).</p>
+{figure(spots_series(centre), 125, 20000, -45, 15, 5, "Centre minus one Tecnare at the same drive, absolute. The low way is about 10 dB louder, probably the M60D gain; from 5 kHz up only the noise floor remains, so the horn way plays nothing. The retake after the owner's check (<code>center-2</code>) shows the same.", (0, 'one Tecnare'))}
+<table><thead><tr><th>Spot</th><th>Arrival, both tops</th><th>One Tecnare</th><th>Centre</th><th>RMS one Tecnare, dBFS</th><th>RMS centre, dBFS</th></tr></thead><tbody>
+{arrivals}
+</tbody></table>
+<p>Its low way reached P1 0.26 ms after the first side top, although the centre stood about 20 cm nearer to P1 than
+either side top, so its path lags by about 0.8 to 0.9 ms, cause open (the M60D or the self-build's low way); its
+delay is decided once the horn way plays. Its output gain, polarity and limiter
+are stereo-linked with Out1–Out4 on the DCX; only mute, name and source are free. Before it plays: the horn way must
+work, and its level must come down by about 10 dB, either at the M60D or on the DCX with the stereo link off and gain
+and limiter of Out5/Out6 lowered together.</p>
+</section>''')
+
+    rows = ''.join([
+        set_row('silence-before', '—', 'noise floor'),
+        set_row('skram-before', 'Out3', 'hall preset'),
+        set_row('flexy-before', 'Out4', 'r2 left out: thump'),
+        set_row('subs-before', 'Out3, Out4', ''),
+        set_row('tops-before', 'Out5, Out6', ''),
+        set_row('stack-before', 'all', 'hall preset'),
+        set_row('silence-after', '—', 'noise floor'),
+        set_row('subs-after', 'Out3, Out4', 'tops +6 dB from here on'),
+        set_row('tops-after', 'Out5, Out6', ''),
+        set_row('stack-after', 'all', ''),
+        set_row('top-l', 'Out5, Out6', 'DCX Out1/Out2 only'),
+        set_row('center', 'Out5, Out6', 'DCX Out5/Out6 only'),
+        set_row('center-2', 'Out5, Out6', 'retake after the owner\'s check'),
+        set_row('stack-show', 'all', 'L/R source swap, centre muted'),
+        set_row('stack-ear', 'all', 'after the ear trim: tops +3 dB, 161 Hz cut on the subs'),
+    ])
+    sections.append(f'''<section class="band">
+<h2>Takes and method</h2>
+<p>Pink noise from the 8x8 on the played outputs, Out7 as the reference into UMC input 6, three mics: M1 ECM8000 at P1
+(5 m, 1.60 m high), M2 ECM8000 at P2 (5 m, right of the axis, 1.30 m high), M3 Superlux ECM999 at P3 (9 m). By the two
+tops' own arrivals at 340 m/s P1 stood ca. 4.95 m out and 9 to 22 cm left of the axis, P2 ca. 4.9 m out at 26 to 27°
+right, P3 ca. 9.0 m out (venue log, 2026-12-22). IN2 and
+IN3 use the hall's mic match (<code>files/calibration/match-r1-in2.txt</code>, <code>-in3.txt</code>). The room's
+reverb kept the coherence at 0.6 to 0.8, so the transfer gates of <code>take-ways.sh</code> refused every set; the
+analysis uses third-octave band levels instead, which repeat within 1 dB except at 31.5 Hz and 20 kHz
+(<code>tools/event/band_levels.py</code>).</p>
+<table><thead><tr><th>Set</th><th>8x8 outputs played</th><th>Output gain while playing, dB</th><th>Takes</th><th>Note</th></tr></thead><tbody>
+{rows}
+</tbody></table>
+</section>''')
+
+    def band_text(hz):
+        return re.sub(r'(\d)(k?Hz)', r'\1 \2', stack_ear['P1'][hz][0])
+
+    eq_cut_pass, eq_near_cuts, eq_near_boosts = [], [], []
+    for hz in sorted(stack_ear['mean']):
+        if not band_levels.in_range(hz, 200, 20000):
+            continue
+        values = [stack_ear[spot][hz][1] for spot in SPOTS]
+        if all(value >= 2 for value in values):
+            eq_cut_pass.append(band_text(hz))
+        elif sum(value >= 2 for value in values) >= 2:
+            eq_near_cuts.append(band_text(hz))
+        if sum(value <= -2 for value in values) >= 2:
+            eq_near_boosts.append(band_text(hz))
+    sub_cut_pass = [band_text(hz) for hz in sorted(stack_ear['mean'])
+                    if band_levels.in_range(hz, 40, 160) and all(stack_ear[spot][hz][1] >= 2 for spot in SPOTS)]
+    eq_cut_text = (f'{", ".join(eq_cut_pass)} at all three spots' if eq_cut_pass else 'No band at all three spots')
+    if eq_near_cuts:
+        eq_cut_text += f'; two of three at {", ".join(eq_near_cuts)}'
+    eq_boost_text = f'Two of three spots ≤ −2 dB at {", ".join(eq_near_boosts)}' if eq_near_boosts else 'None'
+    sub_pass_text = f'; {", ".join(sub_cut_pass)} passes the cut gate at all three spots' if sub_cut_pass else ''
+    # Tecnare treble: one top alone against each hall top alone, and the pair against one top at the venue
+    treble_ref = (800.0, 2000.0)
+    single_top = levels(VENUE, 'top-l', ref=treble_ref)
+    treble_by_spot = {spot: [] for spot in SPOTS}
+    treble_mid = []
+    hall_rise_p1 = []
+    for hall_set in ('tec-1-solo', 'tec-2-solo'):
+        hall_top = levels(HALL, hall_set, ref=treble_ref)
+        hall_rise_p1 += [db for hz, (_, db) in hall_top[SPOTS['P1'][1]].items()
+                         if band_levels.in_range(hz, 6300, 8000)]
+        against = by_spot(single_top, hall_top, hall=True)
+        for spot in SPOTS:
+            for hz, (_, db) in against[spot].items():
+                if band_levels.in_range(hz, 6300, 8000):
+                    treble_by_spot[spot].append(db)
+                elif band_levels.in_range(hz, 2000, 5000):
+                    treble_mid.append(db)
+    treble_high = [db for values in treble_by_spot.values() for db in values]
+    venue_rise_p1 = [db for hz, (_, db) in single_top[SPOTS['P1'][0]].items()
+                     if band_levels.in_range(hz, 6300, 8000)]
+    pair_over_one = by_spot(levels(VENUE, 'tops-after', absolute=True), levels(VENUE, 'top-l', absolute=True),
+                            hall=False)
+    pair_treble = [db for spot in SPOTS for hz, (_, db) in pair_over_one[spot].items()
+                   if band_levels.in_range(hz, 6300, 8000)]
+    direct = {}
+    for spot, (venue_input, hall_input) in SPOTS.items():
+        venue_direct = direct_treble(VENUE, 'top-l', venue_input)
+        direct[spot] = []
+        for hall_set in ('tec-1-solo', 'tec-2-solo'):
+            hall_direct = direct_treble(HALL, hall_set, hall_input)
+            direct[spot].append({hz: venue_direct[hz] - hall_direct[hz] for hz in venue_direct})
+
+    def direct_range(spot, bands):
+        values = [difference[hz] for difference in direct[spot] for hz in bands]
+        return f'{minus(min(values))} to {minus(max(values))}'
+
+    not_applied = [
+        ('Tops delay −1 ms, 8x8 Out5/Out6 384 → 336 samples',
+         f'Band phase of the after block: {behind_text}; the hall read {degrees_text(min(hall_p1))} to '
+         f'{degrees_text(max(hall_p1))}° at P1 there, and the venue stack\'s layout accounts for about '
+         f'{lag_p1[0]:.1f} to {lag_p1[1]:.1f} ms of the lag at P1; the stack adds about like a power sum at 250 Hz (−1.6 to '
+         f'+1.0 dB)',
+         'Up to about 3 dB more around 250 Hz, if it holds',
+         'Unconfirmed: P2 hears both tops and both Flexy blocks at other spacings, the broadband arrivals scatter, and '
+         'the mics were away before a test take',
+         'Next event with this stack: one stack take before and after, kept if 200–315 Hz rises at all three spots; '
+         'the delay belongs to the stack layout, not to the preset pair'),
+        ('Centre top, horn way',
+         f'5–16 kHz {minus(centre_high)} dB against one Tecnare at the same drive, the noise floor; the retake shows '
+         f'the same',
+         'The centre plays its whole range',
+         'Hardware: drivers, M60D channel or cable',
+         'Check them, then measure the centre alone again'),
+        ('Centre top, level −10 dB',
+         f'Low way 160 Hz–1.6 kHz {minus(centre_low)} dB against one Tecnare at the same drive',
+         'The centre at the level of one side',
+         'Muted while its horn way is silent; DCX gain, polarity and limiter of Out5/Out6 are stereo-linked',
+         'M60D gain −10 dB, or DCX stereo link off and Out5/Out6 gain and limiter −10 dB'),
+        ('SKRAM delay or polarity',
+         f'<code>pair_align.py</code>: the best same-polarity change gains 0.00 to 0.13 dB, SKRAM inverted gains 0.12 '
+         f'and 0.24 dB at P1 and P2 and loses at P3; band phase: a perfect match would add at most '
+         f'{max(sub_possible):.1f} dB',
+         'At most 0.24 dB with a delay',
+         'The spots disagree, and the gain stays below the 1 dB repeatability',
+         '—'),
+        ('Room EQ cut above 200 Hz',
+         f'{eq_cut_text} (<code>stack-ear</code> against the hall balance, gate ≥ 2 dB)',
+         '—',
+         'Gate missed' if not eq_cut_pass else 'Not decided yet',
+         '—'),
+        ('Room EQ boost', eq_boost_text, '—',
+         'Gate missed; the session plan also allowed cuts only, while the Auto EQ allows up to 3 dB of boost', '—'),
+        ('Tecnare treble boost, 6.3–8 kHz',
+         f'One top alone (<code>top-l</code>) {minus(min(treble_high))} to {minus(max(treble_high))} dB against '
+         f'each hall top alone (<code>tec-1-solo</code>, <code>tec-2-solo</code>), least at P2 '
+         f'({minus(min(treble_by_spot["P2"]))} to {minus(max(treble_by_spot["P2"]))} dB); 2–5 kHz '
+         f'{minus(min(treble_mid))} to {minus(max(treble_mid))} dB (0.8–2 kHz reference); at equal drive the pair '
+         f'lies {minus(min(pair_treble))} to {minus(max(pair_treble))} dB above one top there, as two equal tops do',
+         f"About {-sum(treble_high) / len(treble_high):.1f} dB more at 6.3–8 kHz on average, the hall's treble",
+         f'Cause open: at P1 each hall top rose {minus(min(hall_rise_p1))} to {minus(max(hall_rise_p1))} dB at '
+         f'6.3–8 kHz over 0.8–2 kHz, the venue top {minus(min(venue_rise_p1))} to {minus(max(venue_rise_p1))} dB; '
+         'air cannot account for that over 5 m. The direct sound alone (1 ms before to 2.5 ms after the arrival, '
+         f"2.5–4 kHz reference) shows it too, so it is no room reverb: P1 {direct_range('P1', (6300,))} dB at 6.3 kHz "
+         f"and {direct_range('P1', (8000,))} dB at 8 kHz, P3 {direct_range('P3', (5000, 6300, 8000))} dB at 5–8 kHz, "
+         f"P2 {direct_range('P2', (6300, 8000))} dB. As built the right top stood 1.55 m right of the axis with its HF "
+         'plugs at about 199 and 228 cm, 3 to 11° above the mics; in the hall they stood around the mics\' height '
+         '(142 and 171 against 160). Two plugs 29 cm apart cancel near 6 kHz about 5° below them (P1 at 5.7°) and '
+         'add at 6.25 kHz at P2 (10.6°), which fits P1 and P2 but not P3 (hypothesis); tilt and capsule '
+         'directions were not logged',
+         'Next session: each top alone at 1 m on the horn axis at the height of its HF plugs and once about 5° '
+         'below, then aim, high-way level or a bell, checked by ear'),
+        ('Sub range back to the hall balance',
+         f'40–125 Hz {minus(lead_ear)} dB above the hall balance{sub_pass_text}',
+         'Hall balance',
+         "Owner's choice: subs at full, the tops by ear",
+         '—'),
+    ]
+    not_applied_rows = ''.join('<tr>' + ''.join(f'<td>{cell}</td>' for cell in row) + '</tr>' for row in not_applied)
+    sections.append(f'''<section class="band">
+<h2>Suggested, not applied</h2>
+<p>Corrections that the analysis after the ear trim suggests or checked, and why none was written. The open ones are
+filed in <code>TODO.md</code>. The room EQ gate of the session plan: a band gets a correction only where it lies at
+least 2 dB from the hall balance in the same direction at all three spots, since a deviation at one or two spots is
+the room at those spots, and an EQ would make the others worse; 2 dB stays above the 1 dB repeatability of the
+takes.</p>
+<table><thead><tr><th>Correction</th><th>Basis</th><th>Expected</th><th>Not applied because</th><th>Next step</th></tr></thead><tbody>
+{not_applied_rows}
+</tbody></table>
+</section>''')
+
+    sections.append(f'''<section class="band">
+<h2>Open points</h2>
+<ul>
+<li><strong>Show pair</strong>; <code>files/presets/2026-12-19-krampustek</code> after the trim, wiring page with the L/R swap and the centre</li>
+<li><strong>take-ways.sh</strong>; writes <code>dcx-before-&lt;set&gt;.json</code> without checking for an existing file, its header shows the default trim when a later <code>--trim</code> wins</li>
+</ul>
+</section>''')
+
+    page = f'''<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Krampustek session</title>
+<!-- Generated from the takes in {VENUE} and {HALL} by tools/event/krampustek_page.py; band levels via tools/event/band_levels.py. -->
+<link rel="stylesheet" href="docs.css">
+<style>
+:root{{--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888)}}
+.legend .sw.dashed{{border-top:3px dashed var(--c)}}.legend .sw.dotted{{border-top:3px dotted var(--c)}}
+.legend .sw.bold{{border-top-width:5px}}
+figure{{margin:16px 0 28px}}details{{margin-top:8px}}td,th{{vertical-align:top}}
+</style>
+</head>
+<body>
+<nav class="tabs"><a href="overview.html">Overview</a><a href="home-rig.html">Home rig</a><a href="hall-rig.html">Hall rig</a><a href="event-mics.html">Event mics</a><a href="routing.html">Routing</a><a href="wiring.html">Wiring</a><a href="home-sessions.html">Home sessions</a><a href="hall-sessions.html">Hall sessions</a><a href="krampustek-session.html" aria-current="page">Krampustek</a><a href="stack.html">Stack</a><a href="measurements.html">Measurements</a></nav>
+{chr(10).join(sections)}
+</body>
+</html>
+'''
+    with open(out, 'w', encoding='utf-8') as handle:
+        handle.write(page)
+    print(f'{out}: {page.count(chr(10))} lines')
+
+
+if __name__ == '__main__':
+    main()

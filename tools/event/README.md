@@ -1,0 +1,19 @@
+# Event scripts
+
+Scripts for an event with the rig, first Krampustek on 2026-12-19 ([event runbook](../../docs/event-runbook.md)).
+Takes live in the git-ignored `files/measurements/<date>-<venue>/` of the notebook checkout. Each script's header or
+docstring holds its full usage and options.
+
+| Script | Does |
+|---|---|
+| `pre-event-check.sh <user@board> <version> <8x8 preset> <dcx preset>` | On the notebook: lines 1–7 of the runbook's pre-event check, read only |
+| `band_levels.py <take dir> <set> [options]` | Third-octave band levels of a take set per mic: power mean over the takes, relative to each mic's mean over 1–4 kHz or in dBFS, optionally beside a second set paired by spot. For reverberant venues, where the transfer functions of `tools/hall/` lose coherence |
+| `test-band-levels.py` | Self-check of `band_levels.py` on synthetic take JSONs: options, take order, calibration, power mean, reference range and a compared run |
+| `krampustek_page.py [<out.html>]` | Writes `docs/krampustek-session.html` from the takes of 2026-12-19 and the hall takes of 2026-12-16/18 |
+
+`band_levels.py` and its self-check need only the Python standard library, `krampustek_page.py` needs NumPy and SciPy
+like the hall scripts. CI runs the self-check:
+
+```bash
+python3 -I tools/event/test-band-levels.py
+```
