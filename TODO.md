@@ -873,9 +873,9 @@ also postponed. Any additional form proven to need a connection belongs here.
   The repeat names, option guards and set agreement have `tools/hall/test-take-ways.sh` (2026-12-17), which CI does
   not run yet; to do: a step in `.github/workflows/ci.yml` that runs it. ca. 10 Minuten
   The hall Python self-checks (`test-arrivals.py`, `test-hires.py`, `test-param-checks.py`, `test-plot-sets.py`)
-  do not run in CI either, because they need NumPy and SciPy; to do: a job that installs both and runs them, beside
-  `python-tools`, which runs `tools/event/test-band-levels.py` since 2026-12-22. ca. 10 Minuten, estimate
-  `b73e2f5e`.
+  and `tools/event/test-krampustek-page.py` do not run in CI either, because they need NumPy and SciPy; to do: a
+  job that installs both and runs them, beside `python-tools`, which runs `tools/event/test-band-levels.py` since
+  2026-12-22. ca. 10 Minuten, estimate `b73e2f5e`.
 - (proposal) **`LaptopRig`'s docblock says a failed take is overwritten (F7).** Since 1.57.0 a failed take's files
   are set aside as `failed` (`src/Tuning/LaptopRig.php:132-133`, M2), but the docblock (`:41`) says its retry
   overwrites them. To do: one sentence. ca. 5 Minuten

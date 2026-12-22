@@ -11,6 +11,7 @@ IN2 and IN3 where a take has none, each mic relative to its own 1-4 kHz mean unl
 filters come from applied-response-trim1.json and -trim2.json in the take folder, exported with the Stack model
 (StackCharts::load, StackPath::db and ::degrees) from 8x8-trim1.bin or 8x8-trim2.bin and dcx-center-muted-2.json.
 Measured phase between two sets comes from the WAVs through set_transfer of tools/hall/sum_check.py.
+Self-check of the chart helpers: python3 -I tools/event/test-krampustek-page.py.
 """
 
 import glob

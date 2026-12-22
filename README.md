@@ -352,6 +352,7 @@ tools/event/pre-event-check.sh khadas@192.168.68.11 1.73.1 2026-12-18-hall-tuned
 python3 -I tools/event/band_levels.py <take dir> <set> --compare=<take dir>:<set> --pair=1:1,2:3,3:2   # band levels per mic for reverberant venues, beside a second set by spot, see tools/event/README.md
 python3 -I tools/event/test-band-levels.py  # Self-check of the band levels, run by CI
 python3 -I tools/event/krampustek_page.py   # the Krampustek tab from the takes of 2026-12-19 (NumPy and SciPy)
+python3 -I tools/event/test-krampustek-page.py  # Self-check of the Krampustek tab's chart helpers (NumPy and SciPy, not in CI yet)
 tools/deploy-vim3.sh                                               # deploy a clean main to the board with backup and checks, see docs/vim3.md#update
 php tools/bench-compute.php --jit frame:65536:3 delay transfer:6   # time the board's FFT workloads offline (JIT needs the CLI opcache), see docs/vim3.md#compute
 bin/console sdwa5-dsp:tune take out1 out2 --rig=laptop --playback=plughw:CARD=PCH,DEV=0   # home rig, simulated device; warns per shot below 10 dB SNR, exit 1 when no shot reaches 3 dB
