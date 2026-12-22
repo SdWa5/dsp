@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Krampustek sessions show the results first: final settings, band balance, sub groups, tops and centre top, then the
+  next steps, the applied filters and the takes. "Next steps" joins the suggested corrections and the open points.
+- Krampustek sessions: the mic spots have colours of their own, so blue, orange and green mean SKRAM, Flexy and tops
+  only, and every spot names its mic, such as "P1 (M1), 5 m on the axis".
+- Krampustek sessions: the rule for faint lines stands once at the top, a legend names the reason where a line is faint,
+  and the frequency axes are labelled at 20, 50, 100, 200, 500 Hz and so on.
+- Krampustek sessions: tables of five columns or more show each row as a card on a phone, where they were cut off.
+- Overview links the next steps after Krampustek.
+
 ## [1.83.0] - 2026-12-22
 
 ### Added

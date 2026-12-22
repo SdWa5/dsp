@@ -62,9 +62,48 @@ def check_roll_off_text():
           f'only the low side rolls off: {text(DATA, (184.0, 20000.0))!r}')
 
 
+def check_legend():
+    series = [
+        ('P1', 'P1 (M1), 5 m', {50.0: ('50Hz', 1.0, False), 63.0: ('63Hz', 2.0, True)}),
+        ('skram', 'SKRAM', {50.0: ('50Hz', 1.0, 'rolling off'), 63.0: ('63Hz', 2.0, 'rolling off')}),
+    ]
+    reasons = krampustek_page.weak_reasons(series, 20, 200)
+    check(reasons == ['low phase consistency', 'rolling off'], f'each reason for a faint line once: {reasons}')
+    reasons = krampustek_page.weak_reasons(series, 20, 50)
+    check(reasons == ['rolling off'], f'only reasons inside the plotted range: {reasons}')
+    text = krampustek_page.legend(series, 20, 200)
+    check(text.count('Faint: rolling off</li>') == 1, f'the legend names why a line is faint: {text}')
+    solid = krampustek_page.legend([('P1', 'P1 (M1), 5 m', {50.0: ('50Hz', 1.0, False)})], 20, 200)
+    check('Faint' not in solid, f'no key without a faint line: {solid}')
+
+
+def check_order():
+    sections = {section_id: section_id for section_id in reversed(krampustek_page.ORDER)}
+    check(krampustek_page.in_order(sections) == list(krampustek_page.ORDER), 'the sections come in ORDER')
+    try:
+        krampustek_page.in_order({**sections, 'new': 'new'})
+    except SystemExit as stop:
+        check("['new']" in str(stop), f'the stop names the section: {stop}')
+    else:
+        check(False, 'a section that is missing in ORDER stops the page')
+
+
+def check_stacked():
+    head = ''.join(f'<th>{name}</th>' for name in ('A', 'B <code>b</code>', 'C', 'D', 'E'))
+    wide = f'<table><thead><tr>{head}</tr></thead><tbody><tr><td>1</td><td>2</td><td>3</td><td>4</td><td>5</td></tr></tbody></table>'
+    narrow = '<table><thead><tr><th>A</th><th>B</th></tr></thead><tbody><tr><td>1</td><td>2</td></tr></tbody></table>'
+    page = krampustek_page.stacked(narrow + wide)
+    check(page.startswith(narrow), 'a narrow table stays as it is')
+    check('<table class="stack">' in page and '<td data-l="B b">2</td>' in page and '<td data-l="E">5</td>' in page,
+          f'every cell of a wide table names its column: {page}')
+
+
 def main():
     check_corner_span()
     check_roll_off_text()
+    check_legend()
+    check_order()
+    check_stacked()
     print('OK')
 
 

@@ -196,7 +196,7 @@ bench and PA items run there, and the Bose home rig (`sdwa5-dsp:tune --rig=lapto
   single delay (re-analysis, venue log 2026-12-22). The tops delay therefore belongs to the stack layout, not to
   the preset pair. To do at the next event with this stack:
   one stack take before and one after setting the tops delay from 384 to 336 samples (−1 ms, 8x8 OUT5 and OUT6);
-  keep it if 200 to 315 Hz rises at all three spots (`docs/krampustek-sessions.html`, Suggested, not applied).
+  keep it if 200 to 315 Hz rises at all three spots (`docs/krampustek-sessions.html`, Next steps).
   ca. 15 Minuten, estimate `f88956d5`.
 
 - (proposal) **Tecnare 1 and 2: treble at 6.3 to 8 kHz (Krampustek, 2026-12-19).** The right top alone (`top-l`,
@@ -234,7 +234,7 @@ bench and PA items run there, and the Bose home rig (`sdwa5-dsp:tune --rig=lapto
 - (proposal) **Listening test for the room EQ gate (owner, 2026-12-21).** At the Krampustek the session plan let a
   room EQ band through only as a cut and only where it lay at least 2 dB from the hall balance in the same direction
   at all three spots; above 200 Hz no band of the stack passed after the ear trim (`docs/krampustek-sessions.html`,
-  Suggested, not applied). Neither rule was checked by ear. To do at the next session: blind A/B with music at the
+  Next steps). Neither rule was checked by ear. To do at the next session: blind A/B with music at the
   spots between no EQ, a cut that passes at two of three spots (such as 3.15 kHz, +3.2/+2.1/+1.2 dB at the
   Krampustek) and one boost; keep, loosen or drop the gate by the result. ca. 25 Minuten, estimate `58913c16`.
 - (proposal) **Try the runbook's fallback for a failed three-mic run on the bench (review, 2026-12-22).**

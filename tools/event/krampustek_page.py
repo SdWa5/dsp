@@ -56,23 +56,29 @@ GEOMETRY = {
 # Spot: (venue input, hall input). The hall had M3 at P2 and M2 at P3, so venue and hall pair by spot.
 SPOTS = {'P1': ('1', '1'), 'P2': ('2', '3'), 'P3': ('3', '2')}
 SPOT_NAMES = {
-    'P1': 'P1, 5 m on the axis',
-    'P2': 'P2, 5 m off axis to the right',
-    'P3': 'P3, 9 m on the axis',
+    'P1': 'P1 (M1), 5 m on the axis',
+    'P2': 'P2 (M2), 5 m off axis to the right',
+    'P3': 'P3 (M3), 9 m on the axis',
     'mean': 'Mean of the three spots',
 }
+# Blue, orange and green mean SKRAM, Flexy and tops on every page; the spots have colours of their own
 STYLE = {
-    'P1': ('var(--s1)', 2, ''),
-    'P2': ('var(--s2)', 2, '7 5'),
-    'P3': ('var(--s3)', 2, '2 4'),
+    'P1': ('var(--p1)', 2, ''),
+    'P2': ('var(--p2)', 2, '7 5'),
+    'P3': ('var(--p3)', 2, '2 4'),
     'mean': ('var(--ink)', 3.5, ''),
+    'final': ('var(--ink)', 3.5, ''),
+    'after': ('var(--mute)', 2, '7 5'),
+    'before': ('var(--mute)', 2, '2 4'),
     'skram': ('var(--s1)', 2.5, ''),
     'flexy': ('var(--s2)', 2.5, '7 5'),
     'tops': ('var(--s3)', 2.5, '2 4'),
 }
 GROUP_LEGEND = {'tops': 'Tops L and R, low and high way, split on the DCX'}
-TICKS = [(31.5, '31.5'), (63, '63'), (125, '125'), (250, '250'), (500, '500'), (1000, '1k'), (2000, '2k'),
-         (4000, '4k'), (8000, '8k'), (16000, '16k')]
+TICKS = [(20, '20'), (50, '50'), (100, '100'), (200, '200'), (500, '500'), (1000, '1k'), (2000, '2k'), (5000, '5k'),
+         (10000, '10k'), (20000, '20k')]
+# The sections of the page in the order a reader needs them: results, then what to do next, then the method
+ORDER = ('top', 'final-settings', 'balance', 'sub-groups', 'tops', 'centre-top', 'next-steps', 'applied-filters', 'takes')
 # Nominal third-octave names from 20 Hz; step k of the grid 1000 * 2 ** (k / 24) is band k / 8 + 17 when k % 8 == 0
 THIRD_OCTAVES = ['20', '25', '31.5', '40', '50', '63', '80', '100', '125', '160', '200', '250', '315', '400', '500',
                  '630', '800', '1k', '1.25k', '1.6k', '2k', '2.5k', '3.15k', '4k', '5k', '6.3k', '8k', '10k', '12.5k',
@@ -236,7 +242,7 @@ def chart(series, low_hz, high_hz, y_low, y_high, y_step, reference=None, label=
     """Inline SVG: one line per series over log frequency, a dashed reference line, hover titles on the points that
     have a band label, and the series names at the line ends or centred above the point nearest a label frequency.
     series: list of (key, name, {hz: (band label or None, value[, weak[, s]])}[, label hz]); every stretch of a line
-    that touches a weak point draws faint, weak being True (low consistency) or the reason for the hover title, such
+    that touches a weak point draws faint, weak being True (low phase consistency) or the reason for the hover title, such
     as 'rolling off'. Points with s get a band value ± s behind all lines. clip cuts the lines at the plot edges
     instead of pinning values there; wrap breaks a line where it jumps by more than 180 (wrapped phase); gap breaks it
     where the next point lies more than that frequency ratio away (bands left out)."""
@@ -340,7 +346,7 @@ def chart(series, low_hz, high_hz, y_low, y_high, y_step, reference=None, label=
                 parts.append(f'<circle cx="{run[0][0]:.1f}" cy="{run[0][1]:.1f}" r="3.5" style="fill:{colour}"{opacity}/>')
         for hz, point in points:
             band, value = point[0], point[1]
-            reason = point[2] if len(point) > 2 and isinstance(point[2], str) else 'low consistency'
+            reason = point[2] if len(point) > 2 and isinstance(point[2], str) else 'low phase consistency'
             note = f' ({reason})' if len(point) > 2 and point[2] else ''
             scatter = f' ± {point[3]:.1f}' if len(point) > 3 else ''
             if band is not None and inside(value):
@@ -398,9 +404,20 @@ def chart(series, low_hz, high_hz, y_low, y_high, y_step, reference=None, label=
     return '\n'.join(parts)
 
 
-def legend(series, reference=None, names=None):
-    """One entry per style key, so the two ways of the tops share one, then the scatter band and the reference line
-    where the chart has them; names replaces an entry's text per key."""
+def weak_reasons(series, low_hz, high_hz):
+    """Why points of the series between both frequencies are weak, each reason once: 'low phase consistency' for True,
+    else the given one."""
+    reasons = {point[2] if isinstance(point[2], str) else 'low phase consistency'
+               for entry in series for hz, point in entry[2].items()
+               if len(point) > 2 and point[2] and band_levels.in_range(hz, low_hz, high_hz)}
+
+    return sorted(reasons)
+
+
+def legend(series, low_hz, high_hz, reference=None, names=None):
+    """One entry per style key, so the two ways of the tops share one, then the scatter band, the reason of
+    stretches that draw faint between both frequencies and the reference line where the chart has them; names
+    replaces an entry's text per key."""
     items = []
     seen = set()
     for entry in series:
@@ -411,10 +428,12 @@ def legend(series, reference=None, names=None):
         name = (names or {}).get(key, name)
         colour, _, dash = STYLE[key]
         kind = ' dashed' if dash == '7 5' else (' dotted' if dash == '2 4' else '')
-        bold = ' bold' if key == 'mean' else ''
+        bold = ' bold' if key in ('mean', 'final') else ''
         items.append(f'<li><span class="sw{kind}{bold}" style="--c:{colour}"></span>{html.escape(name)}</li>')
     if any(len(point) > 3 for entry in series for point in entry[2].values()):
         items.append('<li><span class="sw range" style="--c:var(--mute)"></span>Mean ± s over the takes</li>')
+    for reason in weak_reasons(series, low_hz, high_hz):
+        items.append(f'<li><span class="sw faint" style="--c:var(--ink)"></span>Faint: {html.escape(reason)}</li>')
     if reference is not None:
         items.append(f'<li><span class="sw dash" style="--c:var(--mute)"></span>{html.escape(reference[1])}</li>')
 
@@ -422,7 +441,7 @@ def legend(series, reference=None, names=None):
 
 
 def table_cell(point, unit):
-    """A value with one decimal, in brackets when weak (low consistency or rolling off); — when the series has no
+    """A value with one decimal, in brackets when weak (low phase consistency or rolling off); — when the series has no
     such band."""
     if point is None:
         return '—'
@@ -449,7 +468,7 @@ def table(series, low_hz, high_hz, unit='dB'):
 
 def figure(series, low_hz, high_hz, y_low, y_high, y_step, caption, reference=None, unit='dB', names=None,
            **options):
-    return (f'<figure>{legend(series, reference, names)}'
+    return (f'<figure>{legend(series, low_hz, high_hz, reference, names)}'
             f'{chart(series, low_hz, high_hz, y_low, y_high, y_step, reference, caption, unit, **options)}'
             f'<figcaption>{caption}</figcaption>{table(series, low_hz, high_hz, unit)}</figure>')
 
@@ -780,6 +799,33 @@ def degrees_text(value):
     return f'{value:+.0f}'.replace('-', '\u2212')
 
 
+def in_order(sections):
+    """The sections of {id: HTML} as a list in ORDER; stops when one of them is missing there or in the page."""
+    if set(sections) != set(ORDER):
+        sys.exit(f'STOP: sections and ORDER differ: {sorted(set(sections) ^ set(ORDER))}')
+
+    return [sections[section_id] for section_id in ORDER]
+
+
+def stacked(page):
+    """Every table of 5 columns or more with the class and the labels docs.css needs to show its rows as cards on a phone."""
+    def labelled(match):
+        table = match[0]
+        heads = [html.escape(html.unescape(re.sub('<[^>]+>', '', head)))
+                 for head in re.findall(r'<th>(.*?)</th>', table.split('</thead>')[0], re.S)]
+        if len(heads) < 5:
+            return table
+
+        def row(cells):
+            labels = iter(heads)
+
+            return re.sub('<td>', lambda cell: f'<td data-l="{next(labels)}">', cells[0])
+
+        return re.sub(r'<tr><td>.*?</tr>', row, table, flags=re.S).replace('<table>', '<table class="stack">', 1)
+
+    return re.sub(r'<table>.*?</table>', labelled, page, flags=re.S)
+
+
 def main():
     out = sys.argv[1] if len(sys.argv) > 1 else 'docs/krampustek-sessions.html'
 
@@ -812,13 +858,13 @@ def main():
     spot_spread = max(max(stack_ear[s][hz][1] for s in SPOTS) - min(stack_ear[s][hz][1] for s in SPOTS) for hz in sub_bands)
 
     balance = [
-        ('P1', 'Final: tops +3 dB, 161 Hz cut on the subs, mean of the three spots', stack_ear['mean']),
-        ('P2', 'After: tops +6 dB, mean of the three spots', stack_after['mean']),
-        ('P3', 'Before: hall preset, mean of the three spots', stack_before['mean']),
+        ('final', 'Final: tops +3 dB, 161 Hz cut on the subs, mean of the three spots', stack_ear['mean']),
+        ('after', 'After: tops +6 dB, mean of the three spots', stack_after['mean']),
+        ('before', 'Before: hall preset, mean of the three spots', stack_before['mean']),
     ]
     groups = [
-        ('P1', 'SKRAM, 2 boxes in both rooms, mean of the spots', skram['mean']),
-        ('P2', 'Flexy, 12 boxes here against 2 in the hall, mean of the spots', flexy['mean']),
+        ('skram', 'SKRAM, 2 boxes in both rooms, mean of the spots', skram['mean']),
+        ('flexy', 'Flexy, 12 boxes here against 2 in the hall, mean of the spots', flexy['mean']),
     ]
 
     # The venue's tops stood 3.1 m apart and reached P1 and P3 0.2 to 0.4 ms apart, so their pair adds less over
@@ -851,11 +897,9 @@ def main():
                    f'{low_paths[0]["delay_ms"]:.2f} ms')
     response_caption = ("Magnitude with the gains. The subs end at the 185 Hz low-pass of the 8x8, the tops split at "
                         "184 and 2510 Hz on the DCX. Both subs carry the 161 Hz cut of the ear trim, Flexy also the "
-                        "hall's 104 Hz cut and its 35 Hz high-pass; the tops carry +3 dB and the hall's 397 Hz cut. "
-                        "Faint where a group rolls off.")
+                        "hall's 104 Hz cut and its 35 Hz high-pass; the tops carry +3 dB and the hall's 397 Hz cut.")
     phase_caption = (f"Phase with each group's own delay taken out ({delays_text}) and its polarity kept, so the "
-                     f"lines show the filters alone, drawn down to {ROLL_OFF_DB} dB below each group's maximum and "
-                     f"faint where it rolls off. The two ways of "
+                     f"lines show the filters alone, drawn down to {ROLL_OFF_DB} dB below each group's maximum. The two ways of "
                      f"the tops overlap around 2510 Hz, since Linkwitz-Riley ways stay in phase. The next two charts "
                      f"add the delays, as group delay and as phase.").replace(' -', ' \u2212').replace('(-', '(\u2212')
     tops_delay = low_paths[0]['delay_ms']
@@ -865,7 +909,7 @@ def main():
                            f'they leave the processing together. Electrical only: the boxes\' own delays from horn path '
                            f'and driver position, which these settings make up for, are not in it, so a gap between '
                            f'the lines is not what the room hears. How the groups meet in the room is measured under '
-                           f'Sub groups and Tops. Faint where a group rolls off.')
+                           f'Sub groups and Tops.')
     phase_delayed_caption = ('Phase with the delays kept, 20–500 Hz, where the groups overlap; above that only the tops '
                              'play, both ways on the same delay.')
 
@@ -953,7 +997,7 @@ def main():
         'the tops against the subs here (<code>tops-after</code>, '
         '<code>subs-after</code>, before the ear trim like the table). Around 2510 Hz the high way of Tecnare 1 '
         "against its low way, from the hall's way takes in the stack (<code>tec-1-stack-hf</code>, "
-        '<code>tec-1-stack-lf</code>, 2026-12-19; P2 stood left of the axis there) with the same DCX crossover, '
+        '<code>tec-1-stack-lf</code>, 2026-12-19; P2 stood left of the axis there, with M3, and P3 had M2) with the same DCX crossover, '
         'since Krampustek has no takes of '
         f"single ways; at 2.5 kHz the high way reads {degrees_text(split['P1'])}° at P1 and "
         f"{degrees_text(split['P3'])}° at P3, on the axis. Faint where the band's phase consistency stays below "
@@ -970,12 +1014,15 @@ def main():
 
     equal_values = [value for value in equal.values() if value is not None]
 
-    sections = []
-    sections.append(f'''<section class="band top">
+    sections = {}
+    sections['top'] = f'''<section class="band top" id="top">
 <h1>Krampustek sessions</h1>
 <p>Krampustek on 19 December 2026 at Gasthof Gut Staudham: the rig of the hall preset <code>2026-12-18-hall-tuned</code> with 12 Flexy and 2 SKRAM instead of
 2 and 2. The subs stay at full, the tops follow them: +6 dB by measurement, then −3 dB and a 160 Hz cut on the subs by
 ear with music. The centre top Tecnare 3 stays muted, since its horn way plays nothing.</p>
+<p>In the charts a group plays between the corners of its high-pass and low-pass and draws faint outside them, where
+its filters roll it off; an EQ cut only shows as a dip. The phase between two groups is drawn only where both lie
+within {ROLL_OFF_DB} dB of their maxima.</p>
 <table><thead><tr><th>Result</th><th>Value</th></tr></thead><tbody>
 <tr><td>Subs ahead of the hall balance, 40–125 Hz, mean of the spots, hall preset</td><td>{minus(lead_before)} dB</td></tr>
 <tr><td>The same with the tops +6 dB (<code>stack-after</code>, <code>stack-show</code>)</td><td>{minus(lead_after)} and {minus(lead_show)} dB</td></tr>
@@ -983,9 +1030,9 @@ ear with music. The centre top Tecnare 3 stays muted, since its horn way plays n
 <tr><td>Tops at trim −14 against −20 plus 6 dB gain, 200 Hz–20 kHz (expected +12)</td><td>{minus(tops_low)} to {minus(tops_high)} dB</td></tr>
 <tr><td>Centre against one Tecnare at the same drive, 160 Hz–1.6 kHz and 5–16 kHz</td><td>{minus(centre_low)} and {minus(centre_high)} dB</td></tr>
 </tbody></table>
-</section>''')
+</section>'''
 
-    sections.append(f'''<section class="band">
+    sections['final-settings'] = f'''<section class="band" id="final-settings">
 <h2>Final settings against the hall preset</h2>
 <p>Everything not listed is as in <code>2026-12-18-hall-tuned</code>: sub gains 0 dB, SKRAM delay 302, tops delay 384,
 Flexy inverted, crossovers 185 Hz on the 8x8 and 184 Hz and 2510 Hz on the DCX, all limiters, no room EQ.</p>
@@ -998,9 +1045,9 @@ Flexy inverted, crossovers 185 Hz on the 8x8 and 184 Hz and 2510 Hz on the DCX, 
 <tr><td>DCX</td><td>Out1/Out2 and Out3/Out4 source</td><td>A and B</td><td>B and A</td><td>The tops stood mirrored: Out1/Out2 played the physically right top.</td><td>Owner</td></tr>
 <tr><td>DCX</td><td>Sum input, Out5/Out6</td><td>Sum off, Out5/Out6 from A, muted</td><td>Sum A+B at −6 dB each, Out5/Out6 from Sum, muted</td><td>Centre top prepared: mono reaches it at the level of one side, never above. It stays muted until its horn way works and its level is set.</td><td>Owner</td></tr>
 </tbody></table>
-</section>''')
+</section>'''
 
-    sections.append(f'''<section class="band">
+    sections['applied-filters'] = f'''<section class="band" id="applied-filters">
 <h2>Applied filters</h2>
 <p>What the 8x8 and the DCX apply to each speaker group in the final state (U03 "Krampustek", saved as
 <code>8x8-trim2.bin</code> with <code>dcx-center-muted-2.json</code>), computed with the model of the
@@ -1008,9 +1055,7 @@ Flexy inverted, crossovers 185 Hz on the 8x8 and 184 Hz and 2510 Hz on the DCX, 
 Top R are identical, so each way of the tops is one line; the muted centre top is left out. A group plays between
 the corners of its high-pass and low-pass, where these Linkwitz-Riley filters are 6 dB down: SKRAM up to
 {plays['skram'][1]:.0f} Hz, Flexy {plays['flexy'][0]:.0f}–{plays['flexy'][1]:.0f} Hz, the low way of the tops
-{plays['low'][0]:.0f}–{plays['low'][1]:.0f} Hz and their high way from {plays['high'][0]:.0f} Hz. An EQ cut inside that
-range shows as a dip in the line. The charts on this page draw a group faint outside it, where its filters roll it
-off, and the phase between two groups only where both lie within {ROLL_OFF_DB} dB of their maxima.</p>
+{plays['low'][0]:.0f}–{plays['low'][1]:.0f} Hz and their high way from {plays['high'][0]:.0f} Hz.</p>
 {figure(response, 20, 20000, -30, 6, 6, response_caption, None, 'dB', GROUP_LEGEND, clip=True)}
 {figure(phase, 20, 20000, -180, 180, 90, phase_caption, None, '°', GROUP_LEGEND, wrap=True)}
 {figure(group_delay, 20, 20000, 0, 35, 5, group_delay_caption, None, 'ms', GROUP_LEGEND)}
@@ -1018,9 +1063,9 @@ off, and the phase between two groups only where both lie within {ROLL_OFF_DB} d
 <table><thead><tr><th>Group</th><th>Stage</th><th>High-pass</th><th>Low-pass</th><th>EQ</th><th>Gain</th><th>Delay</th><th>Polarity</th></tr></thead><tbody>
 {filter_rows(now)}
 </tbody></table>
-</section>''')
+</section>'''
 
-    sections.append(f'''<section class="band">
+    sections['balance'] = f'''<section class="band" id="balance">
 <h2>Balance against the hall</h2>
 <p>Each mic relative to its own 1–4 kHz mean, the venue minus the hall's <code>stack-final</code> spot by spot, so
 0 dB is the hall balance. Above 0 the venue has more than the hall in that band. The venue's tops stood 3.1 m apart
@@ -1032,9 +1077,9 @@ set, s the sample standard deviation (n − 1), for the mean of the spots that o
 sets carries √(s₁² + s₂²).</p>
 {figure(balance, 25, 20000, -10, 20, 5, f'The +6 dB on the tops lowered the whole sub range against the 1–4 kHz reference by {lead_before - lead_after:.1f} dB, as predicted. The ear trim then raised 25–80 Hz by {min(ear_low):.1f} to {max(ear_low):.1f} dB and changed 125–200 Hz by {minus(min(ear_high))} to {minus(max(ear_high))} dB against <code>stack-show</code>: the tops −3 dB lift everything below against the reference, the 161 Hz cut takes it back above 100 Hz.', (0, 'hall balance'))}
 {figure(spots_series(stack_ear), 25, 20000, -15, 25, 5, f'Final measured state (<code>stack-ear</code>, after the ear trim), spot by spot. The spots differ by up to {spot_spread:.0f} dB in the sub range, which is the room; their mean steers.', (0, 'hall balance'))}
-</section>''')
+</section>'''
 
-    sections.append(f'''<section class="band">
+    sections['sub-groups'] = f'''<section class="band" id="sub-groups">
 <h2>Sub groups</h2>
 <p>Each group against the tops of its own session (venue <code>tops-before</code>, hall <code>tops-final</code>), venue
 minus hall. Against the pair SKRAM gains {skram_gain:.1f} dB at 31.5–125 Hz and the 12 Flexy {flexy_gain:.1f} dB at
@@ -1052,9 +1097,9 @@ f"Faint where a group rolls off: SKRAM {roll_off_text(now, plays['skram'])}, Fle
 <tr><td>Best with SKRAM inverted</td><td>−4.05 ms, 0.12 dB better</td><td>−4.45 ms, 0.24 dB better</td><td>−12.2 ms, worse</td></tr>
 </tbody></table>
 <p>The hall alignment stays: the best candidate gains 0.24 dB at one spot, and the spots disagree.</p>
-</section>''')
+</section>'''
 
-    sections.append(f'''<section class="band">
+    sections['tops'] = f'''<section class="band" id="tops">
 <h2>Tops</h2>
 {figure(roll_off_marks(spots_series(tops), plays['tops']), 200, 20000, 4, 16, 2, f'Tops at trim −14 with +6 dB gain against trim −20 with 0 dB, absolute. The mean of the spots rises by {minus(tops_low)} to {minus(tops_high)} dB in every band, so no limiter acted. Below 200 Hz the tops roll off (DCX high-pass 184 Hz).', (12, 'expected +12 dB'))}
 <table><thead><tr><th>Crossover, after block (<code>sum_check.py stack-after subs-after tops-after</code>, band phase from the same WAVs)</th><th>P1</th><th>P2</th><th>P3</th></tr></thead><tbody>
@@ -1071,7 +1116,7 @@ f"Faint where a group rolls off: SKRAM {roll_off_text(now, plays['skram'])}, Fle
 250 Hz. Only a test take can tell: the broadband arrival times of the subs scatter by several ms between the spots in
 this room. {bell_text}</p>
 {figure(spots_series(crossovers), 80, 6300, -180, 180, 90, crossover_caption, (0, 'in phase'), '°', wrap=True, gap=1.5)}
-</section>''')
+</section>'''
 
     arrivals = ''.join(
         f'<tr><td>{SPOT_NAMES[spot].split(",")[0]}</td><td>{delay("tops-after", channel):.2f} ms</td>'
@@ -1080,7 +1125,7 @@ this room. {bell_text}</p>
         f'<td>{minus(rms("center-2", channel))}</td></tr>'
         for spot, (channel, _) in SPOTS.items()
     )
-    sections.append(f'''<section class="band">
+    sections['centre-top'] = f'''<section class="band" id="centre-top">
 <h2>Centre top</h2>
 <p>Tecnare 3 on DCX Out5/Out6 through the GISEN M60D, fed from the Sum of A and B at −6 dB each, so it gets the drive
 of one side for the mono test signal. Measured alone against one Tecnare alone (<code>top-l</code>, DCX Out1/Out2,
@@ -1096,7 +1141,7 @@ delay is decided once the horn way plays. Its output gain, polarity and limiter
 are stereo-linked with Out1–Out4 on the DCX; only mute, name and source are free. Before it plays: the horn way must
 work, and its level must come down by about 10 dB, either at the M60D or on the DCX with the stereo link off and gain
 and limiter of Out5/Out6 lowered together.</p>
-</section>''')
+</section>'''
 
     rows = ''.join([
         set_row('silence-before', '—', 'noise floor'),
@@ -1115,7 +1160,7 @@ and limiter of Out5/Out6 lowered together.</p>
         set_row('stack-show', 'all', 'L/R source swap, centre muted'),
         set_row('stack-ear', 'all', 'after the ear trim: tops +3 dB, 161 Hz cut on the subs'),
     ])
-    sections.append(f'''<section class="band">
+    sections['takes'] = f'''<section class="band" id="takes">
 <h2>Takes and method</h2>
 <p>Pink noise from the 8x8 on the played outputs, Out7 as the reference into UMC input 6, three mics: M1 ECM8000 at P1
 (5 m, 1.60 m high), M2 ECM8000 at P2 (5 m, right of the axis, 1.30 m high), M3 Superlux ECM999 at P3 (9 m). By the two
@@ -1144,7 +1189,7 @@ rooms, and the comparisons with the hall stand.</p>
 <tr><td><code>revert</code> and <code>discard</code></td><td>16:57:52</td><td>16:57:55</td><td>0.1</td><td>then the pre-event check passed again</td></tr>
 <tr><td>Total</td><td>16:52</td><td>16:58</td><td>6</td><td>ca. 1.5 minutes of it played or wrote; mic check, matching and sub level come on top</td></tr>
 </tbody></table>
-</section>''')
+</section>'''
 
     def band_text(hz):
         return re.sub(r'(\d)(k?Hz)', r'\1 \2', stack_ear['P1'][hz][0])
@@ -1264,26 +1309,26 @@ rooms, and the comparisons with the hall stand.</p>
          "Owner's choice: subs at full, the tops by ear",
          '—'),
     ]
-    not_applied_rows = ''.join('<tr>' + ''.join(f'<td>{cell}</td>' for cell in row) + '</tr>' for row in not_applied)
-    sections.append(f'''<section class="band">
-<h2>Suggested, not applied</h2>
-<p>Corrections that the analysis after the ear trim suggests or checked, and why none was written. The open ones are
-filed in <code>TODO.md</code>. The room EQ gate of the session plan: a band gets a correction only where it lies at
-least 2 dB from the hall balance in the same direction at all three spots, since a deviation at one or two spots is
-the room at those spots, and an EQ would make the others worse; 2 dB stays above the 1 dB repeatability of the
-takes.</p>
-<table><thead><tr><th>Correction</th><th>Basis</th><th>Expected</th><th>Not applied because</th><th>Next step</th></tr></thead><tbody>
-{not_applied_rows}
+    next_rows = ''.join(f'<tr><td>{correction}</td><td>{expected}</td><td>{step}</td></tr>'
+                        for correction, _, expected, _, step in not_applied)
+    next_details = ''.join(f'<details><summary>{correction}</summary><p><strong>Basis.</strong> {basis}.</p>'
+                           f'<p><strong>Not applied because.</strong> {reason}.</p></details>'
+                           for correction, basis, _, reason, _ in not_applied)
+    sections['next-steps'] = f'''<section class="band" id="next-steps">
+<h2>Next steps</h2>
+<p>Corrections that the analysis after the ear trim suggests or checked; none was written. The open ones are filed in
+<code>TODO.md</code>.</p>
+<table><thead><tr><th>Correction</th><th>Expected</th><th>Next step</th></tr></thead><tbody>
+{next_rows}
 </tbody></table>
-</section>''')
-
-    sections.append(f'''<section class="band">
-<h2>Open points</h2>
-<ul>
-<li><strong>Show pair</strong>; <code>files/presets/2026-12-19-krampustek</code> after the trim, wiring page with the L/R swap and the centre</li>
-<li><strong>take-ways.sh</strong>; writes <code>dcx-before-&lt;set&gt;.json</code> without checking for an existing file, its header shows the default trim when a later <code>--trim</code> wins</li>
-</ul>
-</section>''')
+<p>One tool needs work too: <code>take-ways.sh</code> writes <code>dcx-before-&lt;set&gt;.json</code> without checking
+for an existing file, and its header shows the default trim when a later <code>--trim</code> wins.</p>
+<h3>Basis, and why not applied</h3>
+<p>The room EQ gate of the session plan: a band gets a correction only where it lies at least 2 dB from the hall
+balance in the same direction at all three spots, since a deviation at one or two spots is the room at those spots,
+and an EQ would make the others worse; 2 dB stays above the 1 dB repeatability of the takes.</p>
+{next_details}
+</section>'''
 
     page = f'''<!DOCTYPE html>
 <html lang="en">
@@ -1294,15 +1339,16 @@ takes.</p>
 <!-- Generated from the takes in {VENUE} and {HALL} by tools/event/krampustek_page.py; band levels via tools/event/band_levels.py. -->
 <link rel="stylesheet" href="docs.css">
 <style>
-:root{{--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888)}}
+:root{{--s1:light-dark(#257de0,#338ced);--s2:light-dark(#f47230,#e76624);--s3:light-dark(#00b894,#00a888);
+--p1:light-dark(#6a4ce2,#8f76ff);--p2:light-dark(#d63a7d,#e0568f);--p3:light-dark(#b87a00,#c98a14)}}
 .legend .sw.dashed{{border-top:3px dashed var(--c)}}.legend .sw.dotted{{border-top:3px dotted var(--c)}}
-.legend .sw.bold{{border-top-width:5px}}
+.legend .sw.bold{{border-top-width:5px}}.legend .sw.faint{{opacity:.35}}
 figure{{margin:16px 0 28px}}details{{margin-top:8px}}td,th{{vertical-align:top}}
 </style>
 </head>
 <body>
 <nav class="tabs"><span class="group"><span class="group-name">Start</span><a href="overview.html">Overview</a></span><span class="group"><span class="group-name">Before an event</span><a href="event-runbook.html">Runbook</a><a href="wiring.html">Wiring</a><a href="routing.html">Routing</a><a href="stack.html">Settings</a></span><span class="group"><span class="group-name">Krampustek</span><a href="krampustek-rig.html">Krampustek rig</a><a href="krampustek-sessions.html" aria-current="page">Krampustek sessions</a></span><span class="group"><span class="group-name">Hall</span><a href="hall-rig.html">Hall rig</a><a href="hall-sessions.html">Hall sessions</a></span><span class="group"><span class="group-name">Home and bench</span><a href="home-rig.html">Home rig</a><a href="home-sessions.html">Home sessions</a><a href="measurements.html">Measurements</a></span></nav>
-{chr(10).join(sections)}
+{stacked(chr(10).join(in_order(sections)))}
 </body>
 </html>
 '''

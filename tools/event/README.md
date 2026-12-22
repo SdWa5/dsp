@@ -10,7 +10,7 @@ docstring holds its full usage and options.
 | `band_levels.py <take dir> <set> [options]` | Third-octave band levels of a take set per mic: power mean over the takes, relative to each mic's mean over 1–4 kHz or in dBFS, optionally beside a second set paired by spot. For reverberant venues, where the transfer functions of `tools/hall/` lose coherence |
 | `test-band-levels.py` | Self-check of `band_levels.py` on synthetic take JSONs: options, take order, calibration, power mean, reference range and a compared run |
 | `krampustek_page.py [<out.html>]` | Writes `docs/krampustek-sessions.html` from the takes of 2026-12-19 and the hall takes of 2026-12-16/18, without section and figure numbers: `tools/render-docs.sh` runs it and adds them |
-| `test-krampustek-page.py` | Self-check of the chart helpers of `krampustek_page.py` on synthetic filter paths: the range a group plays between its crossover corners, and its text |
+| `test-krampustek-page.py` | Self-check of the chart helpers of `krampustek_page.py` on synthetic filter paths: the range a group plays between its crossover corners, its text, the legend's reasons for faint lines, the order of the sections and the wide tables on a phone |
 
 `band_levels.py` and its self-check need only the Python standard library; `krampustek_page.py` and its self-check
 need NumPy and SciPy like the hall scripts. CI runs the first self-check, the second waits for a CI job with NumPy
