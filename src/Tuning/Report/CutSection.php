@@ -27,7 +27,7 @@ final class CutSection implements ReportSection
     {
         $section = Sections::section(
             'cut',
-            'A3 planted cut',
+            'Planted cut (A3)',
             'Blue is the measured change, black the predicted one; a pass keeps the measured line inside the grey acceptance band. Faded parts lie outside 1 to 8 kHz.',
             'Change of Out1 between take a2-full-1 and take a3-cut, which adds a −6 dB PEQ at 2520 Hz: measured, 1/12-octave smoothed, against what Chain::output predicts. The blue band around the measured line is the ± √2 · s band, with s the sample standard deviation of the five full takes of A2, because the change is the difference of two takes; the grey band is the acceptance band, the prediction ± 1 dB. Zoom chart below: the evaluated range 1 to 8 kHz. Pass: every third-octave band from 1 to 8 kHz inside the acceptance band.',
         );

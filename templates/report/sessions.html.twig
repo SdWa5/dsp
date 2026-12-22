@@ -1,10 +1,9 @@
 {#- Home page by default; the hall page passes page, title, closing and fold, which folds every section into a
     closed <details> with its number, title and one-line description, adds Open all / Close all and opens the
-    section a #link names. It also passes chapters, which group the sections (HallReport::CHAPTERS), and the reading
-    guide of its charts. -#}
+    section a #link names. It also passes the reading guide of its charts. The chapters of both pages group the
+    sections by their key chapter (HallReport::CHAPTERS, SessionReport::CHAPTERS); one without sections or table is
+    left out. -#}
 {%- set fold = fold|default(false) -%}
-{%- set chapters = chapters|default({}) -%}
-{%- set level = chapters ? 3 : 2 -%}
 {%- set page = page|default('home-sessions.html') -%}
 {%- set title = title|default('Home sessions') -%}
 {%- set closing = closing|default('The full results table is under Measurements.') -%}
@@ -40,12 +39,10 @@
 {% endif %}
   </div>
 </section>
-{% set current = '' %}
-{% for section in sections %}
-{% if chapters and section.chapter != current %}
-{% set current = section.chapter %}
-{% set chapter = chapters[current] %}
-<section class="band chapter" id="{{ current }}">
+{% for id, chapter in chapters %}
+{% set held = sections|filter(section => section.chapter == id) %}
+{% if held or chapter.table %}
+<section class="band chapter" id="{{ id }}">
   <div class="wrap">
     <h2>{{ chapter.title }}</h2>
     <p>{{ chapter.text }}</p>
@@ -61,13 +58,14 @@
   </div>
 </section>
 {% endif %}
+{% for section in held %}
 <section class="band{% if fold %} fold{% endif %}" id="{{ section.id }}">
   <div class="wrap">
 {% if fold %}
     <details class="section">
-    <summary><h{{ level }}>{{ section.title }}</h{{ level }}>{% if section.about|default('') %}<span class="about">{{ section.about }}</span>{% endif %}</summary>
+    <summary><h3>{{ section.title }}</h3>{% if section.about|default('') %}<span class="about">{{ section.about }}</span>{% endif %}</summary>
 {% else %}
-    <h{{ level }}>{{ section.title }}</h{{ level }}>
+    <h3>{{ section.title }}</h3>
 {% endif %}
     {% if section.result %}
     <p class="result">{{ section.result }}</p>
@@ -93,7 +91,7 @@
       {% endif %}
       {{ section.svg|raw }}
       {% for panel in section.panels|default([]) %}
-      <h{{ level + 1 }}{% if panel.id is defined %} id="{{ panel.id }}"{% endif %}>{{ panel.title }}</h{{ level + 1 }}>
+      <h4{% if panel.id is defined %} id="{{ panel.id }}"{% endif %}>{{ panel.title }}</h4>
 {% if panel.legend is defined %}
       <ul class="legend">
         {% for key in panel.legend %}<li><span class="sw {{ key.kind }}" style="--c:{{ key.color }}"></span>{{ key.label }}</li>{% endfor %}
@@ -132,6 +130,7 @@
 {% endif %}
   </div>
 </section>
+{% endfor %}
 {% endfor %}
 <script src="charts.js"></script>
 {% if fold %}

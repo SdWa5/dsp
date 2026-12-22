@@ -50,13 +50,13 @@ final class RenderDocsCommandTest extends KernelTestCase
         self::assertStringContainsString('<a href="event-runbook.html" aria-current="page">Runbook</a>', $runbook);
         self::assertStringContainsString('id="event-wizard"', $runbook);
         self::assertStringContainsString('href="routing.html#krampustek-2026-12-19"', $runbook);
-        self::assertStringContainsString('href="event-runbook.html#event-wizard"', $measurements);
 
         $routing = $html['routing'];
         self::assertSame(0, substr_count($routing, '<code class="language-mermaid">'));
         self::assertStringNotContainsString('mermaid.min.js', $routing);
         self::assertStringContainsString('src="routing/krampustek-full.svg"', $routing);
         self::assertStringContainsString('href="measurements.html#setup"', $routing);
+        self::assertStringContainsString('<a href="event-runbook.html">event', $routing);
         self::assertStringContainsString('<title>Routing</title>', $routing);
         self::assertMatchesRegularExpression(
             '~<section class="band top"><div class="wrap md">\s*<h1 id="routing">Routing</h1>\s*<p>.*?</p>\s*</div></section>\s*<main class="band">~s',

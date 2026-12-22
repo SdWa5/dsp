@@ -27,7 +27,8 @@ use App\Tuning\Report\VerifySection;
  * the chart library has no log axis.
  *
  * Each chart section is a ReportSection in App\\Tuning\\Report, listed in SECTIONS in page order; a new
- * section is a new class there and one entry in that list.
+ * section is a new class there, one entry in that list and one in CHAPTERS. A section whose result runs over several
+ * lines adds a short verdict for the results table.
  */
 final class SessionReport
 {
@@ -56,6 +57,15 @@ final class SessionReport
         CrossoverSection::class,
     ];
 
+    /** The chapters in page order: id, title, text and the ids of their sections */
+    private const CHAPTERS = [
+        ['chapter-results', 'Results', 'What each test showed. A case that failed stays in the table.', []],
+        ['chapter-rig', 'Rig checks', 'Whether the rig repeats and which mic can judge.', ['repeatability', 'cut', 'mic-channels', 'noise']],
+        ['chapter-alignment', 'Alignment', 'When the two boxes arrive and whether a planted error is found and fixed.', ['arrivals', 'two-way', 'align', 'verify', 'crossover']],
+        ['chapter-speakers', 'Speakers and mics compared', 'The Bose pair, the notebook speakers and the two mics side by side.', ['notebook-speakers', 'speaker-mic-matrix', 'speaker-comparison']],
+        ['chapter-context', 'Take context', 'Fans, temperature and load during the takes.', ['context']],
+    ];
+
     private SessionTakes $takes;
 
     /**
@@ -69,7 +79,7 @@ final class SessionReport
     }
 
     /**
-     * @return list<array{id: string, title: string, result: string|null, read: string, method: string, svg: string|null, note: string|null, list: list<string>, legend: list<array{color: string, label: string, kind: string}>, panels?: list<array{title: string, svg: string}>}>
+     * @return list<array{id: string, title: string, result: string|null, read: string, method: string, svg: string|null, note: string|null, list: list<string>, legend: list<array{color: string, label: string, kind: string}>, panels?: list<array{title: string, svg: string}>, verdict?: string}>
      */
     public function sections(): array
     {
@@ -78,6 +88,50 @@ final class SessionReport
             SessionNoise::section($this->takes->takes),
             SessionContext::section($this->takes->contexts),
         ];
+    }
+
+    /**
+     * The sections as the page shows them: in the order of the chapters, each with its chapter, and without those
+     * whose takes the directories do not hold.
+     *
+     * @return list<array{id: string, chapter: string, title: string, result: string|null, read: string, method: string, svg: string|null, note: string|null, list: list<string>, legend: list<array{color: string, label: string, kind: string}>, panels?: list<array{title: string, svg: string}>, verdict?: string}>
+     */
+    public function pageSections(): array
+    {
+        $sections = array_column($this->sections(), null, 'id');
+        $page = [];
+        foreach (self::CHAPTERS as [$chapter, , , $ids]) {
+            foreach ($ids as $id) {
+                if (isset($sections[$id]) && 1 !== preg_match('/^No .+ takes in these directories\.$/', $sections[$id]['note'] ?? '')) {
+                    $page[] = ['chapter' => $chapter] + $sections[$id];
+                }
+            }
+        }
+
+        return $page;
+    }
+
+    /**
+     * The chapters by id, as their heading, one sentence and, for the results, a table with one row per section
+     * that has a result.
+     *
+     * @return array<string, array{title: string, text: string, table: array{head: list<string>, rows: list<array{id: string, cells: list<string>}>}|null}>
+     */
+    public function chapters(): array
+    {
+        $rows = [];
+        foreach ($this->pageSections() as $section) {
+            $result = $section['verdict'] ?? $section['result'];
+            if (null !== $result) {
+                $rows[] = ['id' => $section['id'], 'cells' => [$section['title'], $result]];
+            }
+        }
+        $chapters = [];
+        foreach (self::CHAPTERS as [$id, $title, $text]) {
+            $chapters[$id] = ['title' => $title, 'text' => $text, 'table' => 'chapter-results' === $id ? ['head' => ['Test', 'Result'], 'rows' => $rows] : null];
+        }
+
+        return $chapters;
     }
 
     /**

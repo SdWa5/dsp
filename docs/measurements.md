@@ -1,48 +1,45 @@
 # Measurements
 
-The first measurements with a Behringer UMC1820, two measurement mics and the 8x8's own test tone, taken on
-2026-09-28 and 2026-09-29 with `sdwa5-dsp:measure` ([automation.md](automation.md#measurements-sdwa5-dspmeasure)).
-This page lists the setup, the commands and the results. The facts about the 8x8 are also summarised in
-[protocol.md](protocol.md#signal-chain). The recordings and their JSON files stay in `var/measure/` on the
-measuring machine and are not part of the repository.
+What the 8x8, the speakers and the rigs measured, with the commands behind each result. The bench tests were taken with
+a Behringer UMC1820, two measurement mics and the 8x8's own test tone through `sdwa5-dsp:measure`
+([automation.md](automation.md#measurements-sdwa5-dspmeasure)).
 
-## Setup
+- [What it means for presets](#what-it-means-for-presets): the rules that follow from the bench tests.
+- [The 8x8 on the bench](#the-8x8-on-the-bench): loopbacks, gain, limiter, output ceiling, mirror image and meters;
+  [protocol.md](protocol.md#signal-chain) summarises the facts.
+- [Speakers and amplifiers](#speakers-and-amplifiers): one cabinet of every type indoors, and the transfer function.
+- [Auto EQ and gain rider on the device](#auto-eq-and-gain-rider-on-the-device): both functions tried on the rig.
+- [Field measurement 2026-11-27 and 28](#field-measurement-2026-11-27-and-28): the stack at MARK Salzburg.
+- [At home](#at-home): the devices, the mics compared and the sessions at the home rig.
+- [How it was measured](#how-it-was-measured): setup, measurement chain and take context.
 
-- The UMC1820 records at 48 kHz in `S32_LE` inside ddev, with `SDWA5_DSP_CAPTURE_DEVICE=plughw:CARD=UMC1820,DEV=0`.
-  Mic 1 is on IN1 and mic 2 on IN2, with +48V on for inputs 1 to 4.
-- The loopbacks go to the rear line inputs as XLR, with +48V off for inputs 5 to 8, PAD pressed and the gain
-  knobs at minimum. 8x8 OUT7 goes to IN5. 8x8 OUT6 goes to IN6 as the reference loopback, because the rack's
-  output panel had a broken connection on output 8 until 2026-12-16 (see B1).
-- The amplifiers were off for the bench tests B1 to B6 and the meter calibration. The speaker tests at the end
-  of the page ran with the amplifiers on and used Out7 as the reference.
-- The bridge in ddev holds the 8x8 on USB. Every session starts from a saved state and ends with a byte
-  comparison of the configuration against it.
-- The test tone enters before the input gain (B2). The preset in use keeps every input at gain raw 0, which the
-  editor shows as -60 dB and which mutes the input (see Meters). The input that feeds a played output was set to
-  0 dB for the tests and back to raw 0 afterwards.
-- For the meter calibration the bridge's event stream (`/api/events`) was recorded next to every run.
+The hall and Krampustek have pages of their own, [Hall sessions](hall-sessions.html) and
+[Krampustek sessions](krampustek-sessions.html). The recordings of the bench tests and their JSON files stay in
+`var/measure/` on the measuring machine and are not part of the repository.
 
-The runs below played Out7 against the reference. The compressor and gain settings of B3 to B6 were written
-through `/api/write` before each run and put back afterwards.
+## What it means for presets
 
-```bash
-ddev exec bin/sdwa5-dsp measure out7 -c 5,6 --relative=6 --reference-output=out6 --save=b1-out7-vs-out6
-ddev exec bin/sdwa5-dsp measure out7 -c 5,6 --relative=6 --reference-output=out6 --signal=sine:100 --save=b3-limit-40
-ddev exec bin/sdwa5-dsp measure out7 -c 5,6 --relative=6 --reference-output=out6 --trim=-6 --signal=sine:5k --save=img-5k-trim-6
-```
+- An output that needs a gain other than 0 dB needs its compressor switched off another way than with ratio
+  1:1.0. Limit or 1:1.1 with the threshold at +20 dB never compresses, keeps the gain exact and adds no image.
+  At 1:1.0 the gain acts more strongly than set, and the output carries the mirror image, which lands in the
+  audible range for every signal above 4 kHz.
+- Every compressor adds the same image while it works, whatever its ratio and its times. It lies 15 dB below
+  the signal at 3 dB of gain reduction and 10 dB below it at 6 dB. A limiter set as protection costs nothing
+  while it stays idle, but a threshold that the programme reaches all the time colours the top end all the
+  time.
+- The output gain comes before the limiter, so changing the gain does not move the limit.
+- The output ceiling is about +12.5 dB on the threshold scale at 100 Hz and about +14.8 dB at 1 kHz, so a
+  threshold above that never limits.
+- Gain raw 0, which the editor shows as -60 dB, mutes the channel.
+- A limiter holds a 1 kHz signal at its threshold as read on the output meter, and a 100 Hz signal about
+  2.2 dB above it. The meters show the level before the mute, so a muted channel keeps its reading.
 
-## Measurement chain
+## The 8x8 on the bench
 
-- The line inputs with PAD and minimum gain have a floor of -109 dBFS RMS.
-- The mics have a floor of about -71 dBFS in a quiet room, -71.2 dBFS on IN1 and -70.3 dBFS on IN2. The same
-  room sounds read 2 to 3 dB louder on IN2. Whether the gain knobs or the capsules differ is left to the mic
-  matching test, which needs a speaker playing.
-- The UMC1820 sometimes starts a capture with a click shorter than 5 ms, up to -16 dBFS on a line input that
-  is silent afterwards. It never showed on the mic inputs. With the click in the analysis, a muted input read
-  -75.5 instead of -108.7 dBFS, and the peak and the crest factor of quiet signals were wrong. Since 0.13.1
-  `sdwa5-dsp:measure` leaves the first 100 ms of every recording out of the analysis.
+The loopback tests of 2026-09-28 and 2026-09-29, with the amplifiers off. B1 adds the takes after the repair of OUT8
+on 2026-12-16.
 
-## B1: loopbacks
+### B1: loopbacks
 
 - OUT7 on IN5 reads 0.2 to 0.3 dB above OUT6 on IN6 in every third octave from 20 Hz to 20 kHz. The two
   inputs are matched well enough for a reference loopback.
@@ -80,7 +77,7 @@ sudo -u sdwa5-dsp php bin/sdwa5-dsp measure out8 \
     --save=b1-out8-vs-out7
 ```
 
-## B2: where the test tone enters
+### B2: where the test tone enters
 
 Pink noise on Out7, which takes In7 only unless the table says otherwise.
 
@@ -102,7 +99,7 @@ Pink noise on Out7, which takes In7 only unless the table says otherwise.
   up there after a fresh read. Before 0.13.1 the model did not read it, so the editor showed 1 kHz whatever the
   device held, and every restore of `sdwa5-dsp:measure` and the auto EQ wrote 1 kHz back.
 
-## Output gain at compressor ratio 1:1.0
+### Output gain at compressor ratio 1:1.0
 
 The output gain is exact at every compressor ratio except 1:1.0, which is the factory setting. At 1:1.0 every
 output gain other than 0 dB acts more strongly than set. The steps below start from 0 dB with pink noise on
@@ -153,7 +150,7 @@ the spectrum stays flat within 0.2 dB up to 24 kHz at -20 dB. Limit at +20 dB ke
 image as well (B6). Since 0.13.1 `sdwa5-dsp:measure` runs a trimmed output at 1:1.0 that way for the recording
 and puts its compressor back afterwards. It warns about a played output at 1:1.0 whose own gain is not 0 dB.
 
-## B3: limiter and threshold
+### B3: limiter and threshold
 
 A 100 Hz sine on Out7, which reads -54.2 dBFS peak on IN5 without limiting.
 
@@ -177,14 +174,14 @@ A 100 Hz sine on Out7, which reads -54.2 dBFS peak on IN5 without limiting.
   three read the same on the meters. A limiter holds the 1 kHz and the 5 kHz sine at -27.8 dB (limiter onset
   under Meters). A threshold therefore holds a 100 Hz signal about 2.2 dB higher than a 1 kHz signal.
 
-## B4: gain before the compressor
+### B4: gain before the compressor
 
 - With Limit at -40 dB and the gain lowered from 0 to -6 dB, the peak on IN5 stayed at -64.1 and -64.2 dBFS.
   The output gain comes before the compressor, so the threshold stays the real output limit whatever the gain.
 - With Limit at -30 dB the same step put the peak at -60.1 dBFS, 6 dB below the unlimited level, because the
   signal then stays below the threshold.
 
-## B5: output ceiling
+### B5: output ceiling
 
 Pink noise on Out7 at 1:1.1 from +20 dB, so every gain is exact.
 
@@ -206,7 +203,7 @@ Pink noise on Out7 at 1:1.1 from +20 dB, so every gain is exact.
 - Whether the ceiling is analog or digital is open. The sine cannot reach it, since its peak stays near
   -18 dBFS even with +12 dB on In7 and on Out7.
 
-## B6: the image of a working compressor
+### B6: the image of a working compressor
 
 A 5 kHz sine on Out7 at the rig's bus settings, which are Limit with an attack of 1 ms and a release of
 3000 ms. One run used B3's times instead. The others kept the rig's times and changed the frequency, the ratio
@@ -274,7 +271,7 @@ With Limit at +20 dB instead, gains of -6, +6 and -10 dB gave -6.00, +6.00 and -
 stayed at the noise floor, 70 dB or more below the tone. Limit or 1:1.1 at +20 dB is the way to switch the
 compressor off.
 
-## Meters
+### Meters
 
 The meter reply of `40` carries 17 triplets for In1 to In8, Out1 to Out8 and the Aux, followed by
 `00 ff ff 00`. Each triplet holds a 16-bit value, low byte first, and a third byte with 1/256 steps of it. The
@@ -319,7 +316,7 @@ tone, against 0 dB.
 - With the generator on Analog Input and no signal, In7 reads 13827.6 at 0 dB gain, which is -97.8 dB. The
   Out7 meter follows the Out7 gain with it at 21.5 steps per dB.
 
-### Limiter onset
+#### Limiter onset
 
 A sine on Out7 at unity, with Limit, an attack of 50 ms, a release of 200 ms and a hard knee, and the threshold
 walked down from +20 dB. The table gives the drop of the Out7 meter against the unlimited reading, which was
@@ -352,28 +349,11 @@ walked down from +20 dB. The table gives the drop of the Out7 meter against the 
   threshold (B3), and by that relation the sine at unity sits at -30.0 dB, 2.2 dB below its meter reading. A
   limiter therefore holds a 100 Hz signal about 2.2 dB above its threshold as read on the meter.
 
-## What it means for presets
-
-- An output that needs a gain other than 0 dB needs its compressor switched off another way than with ratio
-  1:1.0. Limit or 1:1.1 with the threshold at +20 dB never compresses, keeps the gain exact and adds no image.
-  At 1:1.0 the gain acts more strongly than set, and the output carries the mirror image, which lands in the
-  audible range for every signal above 4 kHz.
-- Every compressor adds the same image while it works, whatever its ratio and its times. It lies 15 dB below
-  the signal at 3 dB of gain reduction and 10 dB below it at 6 dB. A limiter set as protection costs nothing
-  while it stays idle, but a threshold that the programme reaches all the time colours the top end all the
-  time.
-- The output gain comes before the limiter, so changing the gain does not move the limit.
-- The output ceiling is about +12.5 dB on the threshold scale at 100 Hz and about +14.8 dB at 1 kHz, so a
-  threshold above that never limits.
-- Gain raw 0, which the editor shows as -60 dB, mutes the channel.
-- A limiter holds a 1 kHz signal at its threshold as read on the output meter, and a 100 Hz signal about
-  2.2 dB above it. The meters show the level before the mute, so a muted channel keeps its reading.
-
 ## Speakers and amplifiers
 
 One cabinet of every type, measured indoors on 2026-09-29 with the amplifiers on.
 
-### Setup
+### Setup of the speaker test
 
 - The DCX2496 was left out. The 8x8 split Tecnare L itself. Out1 took In5 for the woofer with a high-pass at
   185 Hz and a low-pass at 2520 Hz, both LK-24, and Limit at -10 dB. Out2 took In5 for the horn with a
@@ -529,6 +509,104 @@ mics and read on max. Mic 1's level was A-weighted from its third-octave bands.
 - The DCX2496's latency and the rig's crossover, which need the DCX2496 in the chain.
 - A meter with C or Z weighting and a slow RMS reading would pin the SPL offset more tightly.
 
+### Transfer function
+
+`sdwa5-dsp:measure --reference` ([automation.md](automation.md#transfer-function)) analysed recordings from
+the bench and from the speaker tests again on 2026-09-29, with no new measurements. The bench recording has Out6
+as the reference on IN6. The speaker recordings have Out7 as the reference on IN5. The mics stood about 1 m in
+front of each cabinet, somewhat farther for the later runs, and 1 m of air accounts for about 2.9 ms.
+
+```bash
+ddev exec bin/sdwa5-dsp measure -c 5,6 --reference=6 --wav=var/measure/b1-out7-vs-out6.wav
+ddev exec bin/sdwa5-dsp measure -c 1,2,5 --reference=5 --wav=var/measure/s4-s2-tecL-hf.wav
+```
+
+| Recording | Mic 1 delay | Mic 2 delay | Polarity | Coherent range |
+|---|---|---|---|---|
+| Out7 against Out6 on the bench | 0.00 samples | | normal | 20 Hz to 20 kHz |
+| Tecnare L woofer, Out1 | 4.33 ms | 4.33 ms | unclear | 100 Hz to 4 kHz |
+| Tecnare L horn, Out2 | 3.92 ms | 3.92 ms | inverted | 1 to 16 kHz |
+| Flexy, Out3 | 12.22 ms | 12.29 ms | inverted | 31.5 Hz to 2.5 kHz |
+| SKRAM, Out4 | 7.73 ms | 6.72 ms | inverted and unclear | 20 Hz to 2.5 kHz |
+| Achenbach 18, Out6 | 3.28 ms | 3.31 ms | normal | 31.5 Hz to 4 kHz |
+
+- The bench loopback reads 0 samples and 0° in every band, with γ² 1.00 from 20 Hz to 20 kHz. Its magnitude is
+  +0.2 to +0.3 dB, the preamp difference that B1 found as well. That is the flat case of T1.
+- The two mics agree within 0.07 ms on every cabinet except the SKRAM, where they differ by 1.0 ms. A sub's
+  impulse response has a broad peak, so its delay is weaker than that of a top.
+- The horn arrives 0.41 ms before the woofer. Both ways carry an LK-24 filter at 2520 Hz, and the filter's group
+  delay is part of each reading.
+- The horn reads inverted and the woofer unclear. The high-pass at 2520 Hz alone turns the horn's phase by 180°
+  at its corner, so the peak phase does not tell whether the horn is wired inverted. The phase of both ways in
+  the crossover region decides that (T4).
+- The subs played full range, so their delays include the group delay of the cabinet, which is long for a
+  horn-loaded sub. The Flexy arrives 9 ms after the Achenbach 18. The system tuning aligns
+  subs by their phase at the crossover rather than by the peak.
+- The table is not an alignment yet. Every delay includes any delay set on the output, and the rig's crossover
+  in the DCX2496 was not in the chain.
+
+## Auto EQ and gain rider on the device
+
+Taken on 2026-09-29 after the speaker tests, with Tecnare L on Out1 and Out2 at -20 dB and every other speaker
+output muted.
+
+### Auto EQ
+
+Mic 1 stood about 1 m in front of Tecnare L. The fit ran from 200 Hz to 16 kHz against the flat target with
+the default limits.
+
+```bash
+ddev exec bin/console sdwa5-dsp:autoeq out1,out2 -n --low=200 --high=16000
+```
+
+| | Deviation RMS | Deviation peak |
+|---|---|---|
+| Without the bands | 2.7 dB | 8.6 dB |
+| Predicted with the bands | 1.8 dB | 6.5 dB |
+| Measured with the bands | 1.8 dB | 5.5 dB |
+
+- The seven bands were written to both outputs through `/api/write`, recorded with `sdwa5-dsp:measure --trim=0`
+  and analysed with `sdwa5-dsp:autoeq --wav`. Measured and predicted deviation agree within 1.4 dB per third
+  octave and 1.0 dB RMS. Above 1.25 kHz every band reads about 1 dB below the prediction, which is the level
+  alignment of the fit rather than a band error. The largest difference lies at 400 and 500 Hz, where five bands
+  overlap.
+- The largest deviation is the hollow at 2.5 kHz between the two ways, 8.5 dB deep. The boost limit of 3 dB
+  leaves most of it, and the crossover rather than the EQ has to close it.
+- The fitter spent three of its seven bands at 388 to 397 Hz on boosts that lift the flank of its own 9 dB cut
+  at 477 Hz, so the dips at 5 and 8 kHz stayed uncorrected (fixed in 1.3.3, which exchanges and drops such
+  bands).
+- The Auto EQ page gave the same result through its own API, 2.7 against 1.78 dB RMS, and showed the session,
+  the plot and the band table correctly.
+- `--revert` put the backup back, and the bands of both outputs read flat afterwards.
+
+### Gain rider
+
+A UMC1820 line output fed In5 with pink noise in level steps. The rider ran with its defaults except for a gain
+window up to +6 dB.
+
+```bash
+ddev exec bin/console sdwa5-dsp:ride in5 --max=6 --allow-boost
+```
+
+| Time | Step | Rider gain | Average | Status |
+|---|---|---|---|---|
+| 0 to 60 s | start level | -6.2 dB | -17.3 dB | steady after 18 s |
+| 60 to 120 s | 10 dB quieter | +2.2 dB | -18.7 dB | steady after 17 s |
+| 120 to 180 s | 16 dB louder | -12.2 dB | -17.3 dB | steady after 30 s |
+| 180 to 210 s | silence | -12.2 dB | | silent |
+| 210 to 260 s | 10 dB quieter | +2.0 dB | -18.9 dB | steady after 29 s |
+
+- The rider holds the target within its deadband of 1 dB and stops at its edge, 0.7 dB off the target.
+- The gain never changed faster than 0.5 dB per second, so the step of 14.4 dB took 29 s.
+- The gain stayed frozen through the silence.
+- The UMC1820 passes its own inputs to its MAIN outputs. Fed from MAIN OUT, the mics went to In5 as well, which
+  raised the floor to -63 dB and closed a feedback loop over the Tecnare once the MAIN knob was turned up. The
+  line outputs carry only the playback.
+- In the rig the rider belongs on the console inputs IN3 and IN4, before the bus compressor on Out1 and Out2.
+  It works on the gain and the meter of the input it rides, so the loop back into IN1 and IN2 does not reach
+  it. On IN1 and IN2 it would undo the bus compression. With IN3 and IN4 linked, one rider rides both as a
+  stereo pair (since 0.40.0, [automation.md](automation.md#gain-rider)).
+
 ## Field measurement 2026-11-27 and 28
 
 Sepp measured two partially active SdWa5 Tecnare tops and six of Vite's bass-reflex subs at Fortnox.
@@ -646,105 +724,11 @@ The package also contains `00_LESEN.txt`, frequency and phase exports, impulse r
 the original analyses. The local `metadata.json` records source links, archive and photo hashes, and
 the locations of the final centre measurement and three-position delay analysis.
 
-## Auto EQ and gain rider on the device
+## At home
 
-Taken on 2026-09-29 after the speaker tests, with Tecnare L on Out1 and Out2 at -20 dB and every other speaker
-output muted.
+The takes at the [home rig](home-rig.html), from its devices to every session.
 
-### Auto EQ
-
-Mic 1 stood about 1 m in front of Tecnare L. The fit ran from 200 Hz to 16 kHz against the flat target with
-the default limits.
-
-```bash
-ddev exec bin/console sdwa5-dsp:autoeq out1,out2 -n --low=200 --high=16000
-```
-
-| | Deviation RMS | Deviation peak |
-|---|---|---|
-| Without the bands | 2.7 dB | 8.6 dB |
-| Predicted with the bands | 1.8 dB | 6.5 dB |
-| Measured with the bands | 1.8 dB | 5.5 dB |
-
-- The seven bands were written to both outputs through `/api/write`, recorded with `sdwa5-dsp:measure --trim=0`
-  and analysed with `sdwa5-dsp:autoeq --wav`. Measured and predicted deviation agree within 1.4 dB per third
-  octave and 1.0 dB RMS. Above 1.25 kHz every band reads about 1 dB below the prediction, which is the level
-  alignment of the fit rather than a band error. The largest difference lies at 400 and 500 Hz, where five bands
-  overlap.
-- The largest deviation is the hollow at 2.5 kHz between the two ways, 8.5 dB deep. The boost limit of 3 dB
-  leaves most of it, and the crossover rather than the EQ has to close it.
-- The fitter spent three of its seven bands at 388 to 397 Hz on boosts that lift the flank of its own 9 dB cut
-  at 477 Hz, so the dips at 5 and 8 kHz stayed uncorrected (fixed in 1.3.3, which exchanges and drops such
-  bands).
-- The Auto EQ page gave the same result through its own API, 2.7 against 1.78 dB RMS, and showed the session,
-  the plot and the band table correctly.
-- `--revert` put the backup back, and the bands of both outputs read flat afterwards.
-
-### Gain rider
-
-A UMC1820 line output fed In5 with pink noise in level steps. The rider ran with its defaults except for a gain
-window up to +6 dB.
-
-```bash
-ddev exec bin/console sdwa5-dsp:ride in5 --max=6 --allow-boost
-```
-
-| Time | Step | Rider gain | Average | Status |
-|---|---|---|---|---|
-| 0 to 60 s | start level | -6.2 dB | -17.3 dB | steady after 18 s |
-| 60 to 120 s | 10 dB quieter | +2.2 dB | -18.7 dB | steady after 17 s |
-| 120 to 180 s | 16 dB louder | -12.2 dB | -17.3 dB | steady after 30 s |
-| 180 to 210 s | silence | -12.2 dB | | silent |
-| 210 to 260 s | 10 dB quieter | +2.0 dB | -18.9 dB | steady after 29 s |
-
-- The rider holds the target within its deadband of 1 dB and stops at its edge, 0.7 dB off the target.
-- The gain never changed faster than 0.5 dB per second, so the step of 14.4 dB took 29 s.
-- The gain stayed frozen through the silence.
-- The UMC1820 passes its own inputs to its MAIN outputs. Fed from MAIN OUT, the mics went to In5 as well, which
-  raised the floor to -63 dB and closed a feedback loop over the Tecnare once the MAIN knob was turned up. The
-  line outputs carry only the playback.
-- In the rig the rider belongs on the console inputs IN3 and IN4, before the bus compressor on Out1 and Out2.
-  It works on the gain and the meter of the input it rides, so the loop back into IN1 and IN2 does not reach
-  it. On IN1 and IN2 it would undo the bus compression. With IN3 and IN4 linked, one rider rides both as a
-  stereo pair (since 0.40.0, [automation.md](automation.md#gain-rider)).
-
-## Transfer function
-
-`sdwa5-dsp:measure --reference` ([automation.md](automation.md#transfer-function)) analysed recordings from
-the bench and from the speaker tests again on 2026-09-29, with no new measurements. The bench recording has Out6
-as the reference on IN6. The speaker recordings have Out7 as the reference on IN5. The mics stood about 1 m in
-front of each cabinet, somewhat farther for the later runs, and 1 m of air accounts for about 2.9 ms.
-
-```bash
-ddev exec bin/sdwa5-dsp measure -c 5,6 --reference=6 --wav=var/measure/b1-out7-vs-out6.wav
-ddev exec bin/sdwa5-dsp measure -c 1,2,5 --reference=5 --wav=var/measure/s4-s2-tecL-hf.wav
-```
-
-| Recording | Mic 1 delay | Mic 2 delay | Polarity | Coherent range |
-|---|---|---|---|---|
-| Out7 against Out6 on the bench | 0.00 samples | | normal | 20 Hz to 20 kHz |
-| Tecnare L woofer, Out1 | 4.33 ms | 4.33 ms | unclear | 100 Hz to 4 kHz |
-| Tecnare L horn, Out2 | 3.92 ms | 3.92 ms | inverted | 1 to 16 kHz |
-| Flexy, Out3 | 12.22 ms | 12.29 ms | inverted | 31.5 Hz to 2.5 kHz |
-| SKRAM, Out4 | 7.73 ms | 6.72 ms | inverted and unclear | 20 Hz to 2.5 kHz |
-| Achenbach 18, Out6 | 3.28 ms | 3.31 ms | normal | 31.5 Hz to 4 kHz |
-
-- The bench loopback reads 0 samples and 0° in every band, with γ² 1.00 from 20 Hz to 20 kHz. Its magnitude is
-  +0.2 to +0.3 dB, the preamp difference that B1 found as well. That is the flat case of T1.
-- The two mics agree within 0.07 ms on every cabinet except the SKRAM, where they differ by 1.0 ms. A sub's
-  impulse response has a broad peak, so its delay is weaker than that of a top.
-- The horn arrives 0.41 ms before the woofer. Both ways carry an LK-24 filter at 2520 Hz, and the filter's group
-  delay is part of each reading.
-- The horn reads inverted and the woofer unclear. The high-pass at 2520 Hz alone turns the horn's phase by 180°
-  at its corner, so the peak phase does not tell whether the horn is wired inverted. The phase of both ways in
-  the crossover region decides that (T4).
-- The subs played full range, so their delays include the group delay of the cabinet, which is long for a
-  horn-loaded sub. The Flexy arrives 9 ms after the Achenbach 18. The system tuning aligns
-  subs by their phase at the crossover rather than by the peak.
-- The table is not an alignment yet. Every delay includes any delay set on the output, and the rig's crossover
-  in the DCX2496 was not in the chain.
-
-## Home rig devices
+### Home rig devices
 
 Published specs, gathered 2026-12-10. No manufacturer sheet was found for either model, so each value names its
 source; frequency response, S/N, input impedance, gain and sensitivity were not published in the sources found.
@@ -782,7 +766,7 @@ Headset mic, most likely a JBL Quantum 200 (owner's identification, 2026-12-10;
 
 The owner's guides may hold the missing values: [Bose 301 Series II](https://manualsnet.com/bose/301-series-ii-loudspeaker-system).
 
-### Mics compared
+#### Mics compared
 
 Four mics are at hand: the Behringer ECM8000 on the UMC1820, the headset mic, a phone (Redmi Note 11) through
 `scrcpy --audio-source=mic`, and the notebook's built-in mic. The notebook's webcam has no mic (`arecord -l`
@@ -834,126 +818,7 @@ ECM8000 sources: [Behringer sheet 2000](https://static.rapidonline.com/pdf/35-42
 [Thomann](https://www.thomann.de/be/behringer_ecm_8000.htm). No source found for the number of mics of the
 Redmi Note 11.
 
-## Home rig geometry
-
-The home rig of the tuning plan (two Bose 301 Series II on a table, the mic about 100 cm in front) is
-measured by tape. Every reading lives in [`tests/fixtures/home-bose/geometry.json`](../tests/fixtures/home-bose/geometry.json)
-with one standard deviation and its basis: `stated` by the owner, `assumed` from the tape, or `planned` and not
-yet measured. A missing reading has the value `null`. The file also lists the assumptions behind the derived
-values, such as boxes flush with the table edges.
-
-```bash
-bin/console sdwa5-dsp:rig-geometry                              # measured, derived with uncertainty, checks
-bin/console sdwa5-dsp:rig-geometry --json                       # the same for scripts
-bin/console sdwa5-dsp:rig-geometry --page=docs/home-rig.html    # the Values table of home-rig.html
-```
-
-`App\Tuning\RigGeometry` derives woofer spacing and height, mic distances and angle, the reflection delays of
-floor, ceiling and the four walls, and the first room modes. Uncertainty propagates to first order with
-independent readings. Checks compare two ways to the same length, such as table gap plus table depth against the
-box front, and fail beyond twice their combined uncertainty; the command then exits 1. The check caught a table
-depth read 30 cm off on 2026-12-08. Any reading that changes, such as a moved box or the mic readings after
-setup, is updated in the file first, and the derived values are taken from the command, not computed by hand.
-
-[Home rig](home-rig.html) draws the rig to scale as a top view and a side view, with the couch, the carpet,
-the mic zone and the readings still missing. It is drawn by hand from the fixture, so it is updated together with
-the fixture, and the command's values take precedence when the two disagree. The mic zone comes from a sweep of
-the first reflection over mic positions on the centre line. Between 70 and 110 cm in front of the box fronts and
-80 to 130 cm above the floor, the first reflection arrives 2.5 to 2.8 ms after the direct sound, because the bare
-wall behind the speakers sets the limit at every position. The planned point, 100 cm in front at woofer height,
-gives 2.76 ms. Further back, over the couch, the floor reflection arrives earlier unless the mic is raised to
-about 110 cm. Sideways the zone reaches as far as the direct sound of Out1 and Out2 differs by at most 1 dB,
-from distance alone at woofer height, so it widens from 16 cm at the front to 29 cm at the back. Session B
-compares every case with the gate at the same position, so the mic does not need the centre line, only to
-stay still; within the zone, closer to the boxes gives the weak headset mic more level.
-
-## Hall rig
-
-[Hall rig](hall-rig.html) draws the hall measurement at Egitlweg 6 from 2026-12-16: every box alone on one
-taped floor spot with three mics lying on the floor, the stack on a spot of its own with the mics on stands,
-the setup order, the outputs of the MARK cabling and the readings still to take. It shows the targets; the
-readings go into the session log beside the takes.
-
-[Krampustek rig](krampustek-rig.html) gives the mic spots for Krampustek at Gasthof Gut Staudham relative to the stack,
-since the venue room is not recorded: take 0 and P1 to P3 as at the hall stack, the rules for a room that is
-too short or blocked on one side, and the readings to tape on site.
-
-[Krampustek sessions](krampustek-sessions.html) holds the Krampustek session of 2026-12-19 at Gasthof Gut Staudham: the band levels
-of the takes against the hall's `stack-final` by spot, the applied filters and the measured phase of every speaker
-group, the settings the session ended with against the hall preset and why, and what was suggested but not
-applied. `tools/event/krampustek_page.py` writes it from the takes, the band levels come from
-`tools/event/band_levels.py` ([tools/event/README.md](../tools/event/README.md)).
-
-[Overview](overview.html) names the current state and which page answers which question, and follows the event wizard
-in the order of the [event runbook](event-runbook.md#event-wizard): per step what it does, when it is skipped, and the
-one chart of its result in the hall, each linked to its full section. Its charts are the stack filters of the show
-base and four panels of Hall sessions: the groups alone and the stack, the two sum-loss charts of Delays, and the
-stack before and after the wizard.
-
-[Hall sessions](hall-sessions.html) has four chapters, with the results first, then the single boxes, the take sets
-and the checks. It folds every section into a closed line with its number, title and one-line description; Open all opens them, and a link to a section or a chart in it opens that section.
-[Groups alone and the stack](hall-sessions.html#stack-parts) draws, per mic of 2026-12-18, SKRAM, Flexy and the
-tops each alone and the stack together, and the stack before and after the wizard, each the mean of a measured
-set. For the original third-octave transfers, dots use the calibration file each take names.
-`measure --cal` corrects the mic-level bands. The WAV lines use the M2/M3 match corrections from the hall analysis.
-
-[Resolution check](hall-sessions.html#resolution-check) compares measured WAV transfer power with the stored
-mic-level bands. `tools/hall/hires.py` uses 65,536-sample Welch segments and writes 241 points per set and mic
-at 1/24 octave. The plots use variable fractional-octave smoothing: 1/24 octave up to 100 Hz, 1/6 at 1 kHz
-and 1/3 at 10 kHz and above, with widths interpolated in log frequency. The dots show the original third-octave
-transfer bands. The table fits an offset and reports residuals over bands covered by every repeat's stored
-coherent range and with WAV coherence γ² ≥ 0.5. The Box against box F2 curves use this WAV transfer, which does
-not require a lag estimate from the original measurement. Regenerate the fixture and both pages with the
-README commands.
-
-[Parameter checks](hall-sessions.html#param-checks) draws five parameters of the show base, each measured at its
-show value and one or two variants, with the computed sweep thin and grey behind: the tops cut, the Flexy
-high-pass, the sub/top split, SKRAM and Flexy overlapping against separated, and the SKRAM vents. Per parameter
-it has one chart per mic, a table of the figures and the owner's decision of 2026-12-18. The show value takes the
-first categorical colour, the variants the next ones; the lines get the variable smoothing of the Resolution check.
-`tools/hall/param_checks.py` writes `param-checks-<date>.json` beside the takes, and its docstring defines every
-figure.
-
-[Hall sessions](hall-sessions.html#delays) shows under Delays what was set on 2026-12-18 and why: the 8x8 delays
-and polarities before and after, the sub arrivals per mic before and after (40–160 Hz impulse responses of SKRAM and
-Flexy), the sub pair's sum loss over the SKRAM delay with the candidates I, N and H, their measured levels, the
-envelopes of subs and tops at the crossover before and after the 8.0 ms tops delay, the sub/top sum loss over the
-tops delay (20 ms gate, 30 ms gate, full response) and the stack levels before and after. Each chart says which
-curves are measured sets and which are computed from them. `tools/hall/delays.py` computes it from the takes into
-`tests/fixtures/hall-2026-12-16/delays-2026-12-18.json`; after new takes run it and the `session-report` line of the
-README (`tools/hall/README.md` lists the scripts behind each number).
-
-[Settings](stack.html) lists the settings of every speaker group in the show base `2026-12-18-hall-tuned` and what
-Krampustek changed, and draws the electrical magnitude with gains and the phase with pure delay removed for each
-group on shared charts. The delays and the Flexy polarity align
-the boxes acoustically, so an electrical sum would show notches the room does not hear. On the board, save the
-venue states with `bin/console sdwa5-dsp:dump venue.bin` and
-`bin/console sdwa5-dsp:dcx state --save=venue.dcx.json`.
-Copy the two files to the report checkout and run `bin/console sdwa5-dsp:stack-report venue.bin venue.dcx.json`.
-A `<dump>.review.json` beside the dump adds the table Parameter certainty: per parameter its value, who or what set
-it, the measurement it rests on, and its certainty as high, medium or low (`files/presets/README.md`).
-
-## Take context
-
-Every `tune take` stores `<take>.context.json` beside the take: a snapshot before and after it (CPU package
-temperature from `coretemp`, 1-minute load), the ALSA mixer as `alsactl store` writes it, and what the flags give
-(`--amp="rotel=-10dB tv=25"`, `--position=<geometry key>`, `--note="two people in the room"`). The background level
-is the take's silent lead (`noise`). Fans and temperatures over the take come from the notebook's `thermal-log`
-journal, which the ddev container cannot read, so export it and merge it into every take of a directory, `measure`
-takes included:
-
-```bash
-journalctl -u thermal-log -o short-iso --no-pager > var/thermal-log.txt
-ddev exec bin/sdwa5-dsp tune context --dir=var/tuning --thermal=var/thermal-log.txt
-```
-
-A take's span ends at its JSON time stamp and lasts as long as its recording, or 60 s for a fixture without it;
-the samples 10 s around it count. All takes from the first home take of 2026-12-08 on, fixtures included, carry
-it. [Home sessions](home-sessions.html#context) list each take's fans, peak temperature, load and settings and
-mark a take whose fans ran more than 10 % off the median of that day's takes or that throttled. Takes of the tuning wizard
-get only the thermal part, through `tune context`.
-
-## Home laptop rig 2026-12-08
+### Home laptop rig 2026-12-08
 
 Home session A of the tuning plan proved the laptop rig on the simulated device (bridge on Demo) driving the two
 Bose 301 Series II through the Rotel. The measurement mic needs 48 V phantom power, so the headset mic stood in
@@ -1038,7 +903,7 @@ tools/take-fixture.sh tests/fixtures/home-bose var/reanalysed/c1-xo-3.json
   and finds onsets 5191 and 5107, next to the other shots of their takes; both fixtures hold the re-analysis.
   The crossover cases repeat with the measurement mic.
 
-### Session B (2026-12-09)
+#### Session B (2026-12-09)
 
 Session B tested `tune align` on the fake 2-way, with planted polarity and delay errors at one mic spot and a
 second spot for the geometry (A4 to A7 of the plan). The takes, the notes and `metadata.json` of both runs are in
@@ -1078,7 +943,7 @@ Run 2 (align 1.19.4, mode Q) at R1 (92/86/85) and R2 (88/92/84), night level:
   (0.91 dB at 4 kHz), A5 failed (1.34 dB at 1.6 kHz), and A4+A5 passed (0.85 dB at 2 kHz). The Mark column
   judges whether each case met its own test objective.
 
-### Notebook speakers (2026-12-10)
+#### Notebook speakers (2026-12-10)
 
 The notebook's built-in speakers played alone (Speaker 0 dB, Headphone muted, Master 0 dB, PipeWire profile off),
 first one take per mic, then three repeats per mic, with the Rotel and Bose silent. The left Bose box now stands right next to the right one, touching
@@ -1100,7 +965,7 @@ The three repeats of a mic agree within 0.7 dB in every shot at 1 to 4 kHz and l
   likely a reflection, as with the Bose boxes in session A.
 - The first headset take recorded −72 dBFS with the boom muted; with the boom on and the plug seated it worked.
 
-### Bose pair side by side (2026-12-10)
+#### Bose pair side by side (2026-12-10)
 
 Out1 moved beside Out2, touching it, with Out2 still in the right front corner; Out1's front is assumed flush
 with Out2's. The headset mic stood 66 cm from Out1 and 67 cm from Out2, 83 cm high. `geometry-d1.json` in
@@ -1124,7 +989,7 @@ with Out2's. The headset mic stood 66 cm from Out1 and 67 cm from Out2, 83 cm hi
   all shots share it.
 - Out1's polarity reads "unclear" in every take, Out2's "normal".
 
-### Speaker comparison
+#### Speaker comparison
 
 Compares speakers of one model and ranks them by how true each is to the model. Record one take per mic (and
 optionally per reference signal), one shot per speaker, named `cmp-<mic>-<n>` or `cmp-<mic>-<signal>-<n>`:
@@ -1145,7 +1010,7 @@ own response. A `speaker-spec.txt` in the take directory ("frequency dB" lines, 
 replaces it, shifted per condition to the speakers' mean level; it keeps the mic's own shape, so it is only true
 with a flat or calibrated mic.
 
-### Speaker and mic matrix (2026-12-10)
+#### Speaker and mic matrix (2026-12-10)
 
 Same layout as the Bose pair side by side, Master 0 dB, `--mic-channel=1`, archive
 `files/measurements/2026-12-10-home-matrix-noise/` (notebook rows: `2026-12-10-home-notebook-band/`). Values are
@@ -1172,7 +1037,7 @@ shot; SNR is the Out1+Out2 shot at 1 kHz.
 The twelve takes are fixtures in `tests/fixtures/home-matrix/`; [home sessions](home-sessions.html) plots the
 matrix with a ±1 SD band and a zoom per mic.
 
-### Crossover and alignment (2026-12-10)
+#### Crossover and alignment (2026-12-10)
 
 Bose pair at the headset mic, mixer as Bose × headset, archive `files/measurements/2026-12-10-home-matrix-noise/`,
 3 takes per set, fixtures in `tests/fixtures/home-crossover/`. The boxes stand 1 m apart, so this tests the filters
@@ -1196,7 +1061,7 @@ state indices: freq 200 is 2 kHz (`Scale::hzToIndex`), slope 10 is LK −24 (`La
 
 [Home sessions](home-sessions.html) plots crossover, polarity and delay with a ±1 SD band and a zoom.
 
-### Room level for the neighbours (2026-12-11)
+#### Room level for the neighbours (2026-12-11)
 
 The room level was measured with two phones before more sound was played at night. Both ran the same app, KTW Sound
 Meter (dB-A, AVG over each reading). The Redmi Note 11 was on USB as the reference at A2, and the Poco F7 was on
@@ -1228,7 +1093,7 @@ floor.
 - The raw data (screenshots, recordings, `context-thermal.txt`) is in
   `files/measurements/2026-12-11-home-all-devices/room-level/` of the main checkout, which git does not track.
 
-#### Rotel turned down 10 dB (2026-12-11)
+##### Rotel turned down 10 dB (2026-12-11)
 
 Instead of playing 10 dB less digitally, the owner turned the Rotel down by 10 dB, guided by a live meter
 (`level-meter.py` in the room-level folder). It loops the −20.5 dBFS pink and reads the headset every 0.5 s in
@@ -1247,7 +1112,7 @@ for both fans below 5200 RPM and the package below 80 °C.
 The new setting is 9.3 dB below the old one by the headset, and both phones match the old setting's −10 dB digital
 runs within 0.5 dB. Takes use the plan's digital levels again.
 
-#### Notebook fan noise at the headset (2026-12-11)
+##### Notebook fan noise at the headset (2026-12-11)
 
 With clevo-fan-guard stopped, both fans were held at fixed duties (`AcpiFan.set_raw` of
 `bestcodename/clevo-fan-control`) while the headset at A2 recorded without any test signal. Octave levels are dB
@@ -1269,7 +1134,7 @@ re full scale of the FFT band sum, the same scale for every row.
 - The 40 % step lasted 11 s, and the CPU reached 92 to 97 °C in short spikes during the 60 and 100 % steps.
 - Raw data: `fan-sweep.wav`, `fan-sweep.times`, `fan-sweep-thermal.txt` in the room-level folder above.
 
-### Flagged takes (2026-12-11)
+#### Flagged takes (2026-12-11)
 
 Archive `files/measurements/2026-12-11-home-all-devices/`. Flagged takes stay in the archive and are left out of
 comparisons; the causes are logged in its `context-device-takes.txt`.
@@ -1281,3 +1146,63 @@ comparisons; the causes are logged in its `context-device-takes.txt`.
 | `rotel-check-day/day-pink40-a3-{1,2,3}.INVALID-signal-ended` | invalid | `pink-40.wav` ended after 2 s, mostly silence |
 | `gate-bose-headset-a3-m20-fan40-{1,2,3}.INVALID-no-bridge` | invalid | Worktree without `var/bridge.sock`, nothing played |
 | all `gate-*` | disturbed | Bluetooth speaker of another person in the flat, in the room behind the door, and typing during the run; valid only as a test of the low-SNR gate |
+
+## How it was measured
+
+The setup of the bench tests, the noise floor of the interface and what is stored with a take.
+
+### Setup
+
+- The UMC1820 records at 48 kHz in `S32_LE` inside ddev, with `SDWA5_DSP_CAPTURE_DEVICE=plughw:CARD=UMC1820,DEV=0`.
+  Mic 1 is on IN1 and mic 2 on IN2, with +48V on for inputs 1 to 4.
+- The loopbacks go to the rear line inputs as XLR, with +48V off for inputs 5 to 8, PAD pressed and the gain
+  knobs at minimum. 8x8 OUT7 goes to IN5. 8x8 OUT6 goes to IN6 as the reference loopback, because the rack's
+  output panel had a broken connection on output 8 until 2026-12-16 (see B1).
+- The amplifiers were off for the bench tests B1 to B6 and the meter calibration. The tests under
+  [Speakers and amplifiers](#speakers-and-amplifiers) ran with the amplifiers on and used Out7 as the reference.
+- The bridge in ddev holds the 8x8 on USB. Every session starts from a saved state and ends with a byte
+  comparison of the configuration against it.
+- The test tone enters before the input gain (B2). The preset in use keeps every input at gain raw 0, which the
+  editor shows as -60 dB and which mutes the input (see Meters). The input that feeds a played output was set to
+  0 dB for the tests and back to raw 0 afterwards.
+- For the meter calibration the bridge's event stream (`/api/events`) was recorded next to every run.
+
+The bench runs played Out7 against the reference. The compressor and gain settings of B3 to B6 were written
+through `/api/write` before each run and put back afterwards.
+
+```bash
+ddev exec bin/sdwa5-dsp measure out7 -c 5,6 --relative=6 --reference-output=out6 --save=b1-out7-vs-out6
+ddev exec bin/sdwa5-dsp measure out7 -c 5,6 --relative=6 --reference-output=out6 --signal=sine:100 --save=b3-limit-40
+ddev exec bin/sdwa5-dsp measure out7 -c 5,6 --relative=6 --reference-output=out6 --trim=-6 --signal=sine:5k --save=img-5k-trim-6
+```
+
+### Measurement chain
+
+- The line inputs with PAD and minimum gain have a floor of -109 dBFS RMS.
+- The mics have a floor of about -71 dBFS in a quiet room, -71.2 dBFS on IN1 and -70.3 dBFS on IN2. The same
+  room sounds read 2 to 3 dB louder on IN2. Whether the gain knobs or the capsules differ is left to the mic
+  matching test, which needs a speaker playing.
+- The UMC1820 sometimes starts a capture with a click shorter than 5 ms, up to -16 dBFS on a line input that
+  is silent afterwards. It never showed on the mic inputs. With the click in the analysis, a muted input read
+  -75.5 instead of -108.7 dBFS, and the peak and the crest factor of quiet signals were wrong. Since 0.13.1
+  `sdwa5-dsp:measure` leaves the first 100 ms of every recording out of the analysis.
+
+### Take context
+
+Every `tune take` stores `<take>.context.json` beside the take: a snapshot before and after it (CPU package
+temperature from `coretemp`, 1-minute load), the ALSA mixer as `alsactl store` writes it, and what the flags give
+(`--amp="rotel=-10dB tv=25"`, `--position=<geometry key>`, `--note="two people in the room"`). The background level
+is the take's silent lead (`noise`). Fans and temperatures over the take come from the notebook's `thermal-log`
+journal, which the ddev container cannot read, so export it and merge it into every take of a directory, `measure`
+takes included:
+
+```bash
+journalctl -u thermal-log -o short-iso --no-pager > var/thermal-log.txt
+ddev exec bin/sdwa5-dsp tune context --dir=var/tuning --thermal=var/thermal-log.txt
+```
+
+A take's span ends at its JSON time stamp and lasts as long as its recording, or 60 s for a fixture without it;
+the samples 10 s around it count. All takes from the first home take of 2026-12-08 on, fixtures included, carry
+it. [Home sessions](home-sessions.html#context) list each take's fans, peak temperature, load and settings and
+mark a take whose fans ran more than 10 % off the median of that day's takes or that throttled. Takes of the tuning wizard
+get only the thermal part, through `tune context`.

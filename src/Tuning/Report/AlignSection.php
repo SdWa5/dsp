@@ -17,7 +17,7 @@ final class AlignSection implements ReportSection
     private const MIN_BAND_RUNS = 3;
 
     /**
-     * @return array{id: string, title: string, result: string|null, read: string, method: string, svg: string|null, note: string|null, list: list<string>, legend: list<array{color: string, label: string, kind: string}>}
+     * @return array{id: string, title: string, result: string|null, read: string, method: string, svg: string|null, note: string|null, list: list<string>, legend: list<array{color: string, label: string, kind: string}>, verdict?: string}
      */
     public function build(SessionTakes $takes): array
     {
@@ -50,7 +50,7 @@ final class AlignSection implements ReportSection
         if ([] === $names) {
             return [...$section, 'note' => $note ?? 'No align take with an onset on both ways.', 'list' => $refused];
         }
-        $bands = $results = [];
+        $bands = $results = $halves = [];
         foreach ($groups as $group => $delays) {
             $count = \count($delays);
             $half = Statistics::predictionHalfWidth(array_values($delays));
@@ -58,6 +58,7 @@ final class AlignSection implements ReportSection
                 $results[] = \sprintf('%s (%d %s): %s, too few takes for a band.', $group, $count, 1 === $count ? 'take' : 'takes', implode(' and ', $answers[$group]));
                 continue;
             }
+            $halves[] = \sprintf('± %.1f samples (%s)', $half, $group);
             [$mean] = Statistics::meanAndSigma(array_values($delays));
             $results[] = \sprintf('%s (%d takes): a further take lands within ± %.1f samples of the mean %s (95 %%).', $group, $count, $half, Sections::signed($mean));
             [$x0, $x1] = [min(array_keys($delays)) - 0.4, max(array_keys($delays)) + 0.4];
@@ -80,6 +81,8 @@ final class AlignSection implements ReportSection
             $results[] = 'No answer for '.implode('; ', $refused).'.';
         }
 
-        return [...$section, 'result' => implode(' ', $results), 'svg' => SessionCharts::takeChart($names, [$points], 'samples', $bands), 'note' => $note, 'list' => $refused, 'legend' => $legend];
+        $verdict = [] === $halves ? implode(' ', $results) : 'A further take lands within '.implode(', ', $halves).' of its group\'s mean (95 %).';
+
+        return [...$section, 'result' => implode(' ', $results), 'verdict' => $verdict, 'svg' => SessionCharts::takeChart($names, [$points], 'samples', $bands), 'note' => $note, 'list' => $refused, 'legend' => $legend];
     }
 }
