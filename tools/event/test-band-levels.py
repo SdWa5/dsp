@@ -139,17 +139,21 @@ def check_set_levels(directory):
     names, levels = band_levels.set_levels(directory, 'mix', options)
     check(names == ['mix-r1', 'mix-r2'], f'names {names}')
     check(sorted(levels) == ['1', '2'], f'inputs {sorted(levels)}: the reference input is left out')
-    label, level, spread, count = levels['1'][1000.0]
+    label, level, spread, count, values = levels['1'][1000.0]
     check(label == '1kHz' and close(level, 10 * math.log10((0.1 + 0.01) / 2)), f'power mean {level}')
     check(close(spread, 10.0) and count == 2, f'spread {spread}, count {count}')
-    _, level, spread, count = levels['1'][5011.9]
+    check(values == (-10.0, -20.0), f'values in take order: {values}')
+    _, level, spread, count, values = levels['1'][5011.9]
     check(close(level, -10.0) and spread == 0.0 and count == 1, f'a band without dB is left out: {level}, {count}')
+    check(values == (-10.0,), f'the value of the one take with the band: {values}')
+    check(close(band_levels.deviation((-12.0, -10.0, -5.0)), math.sqrt(13)), 'sample standard deviation, n - 1')
+    check(band_levels.deviation((-10.0,)) == 0.0, 'no deviation from one take')
     check(close(levels['2'][100.0][1], -16.0), f'calibration subtracted at 100 Hz: {levels["2"][100.0]}')
     check(close(levels['2'][1995.3][1], -15.0), f'calibration held flat above 1 kHz: {levels["2"][1995.3]}')
 
     _, applied = band_levels.set_levels(directory, 'applied', options)
     check(close(applied['2'][100.0][1], -14.0), 'no second calibration on a take that applied one')
-    print('set_levels: power mean, spread and count over the takes, the calibration only where a take had none')
+    print('set_levels: power mean, spread, count, values and deviation over the takes, the calibration only where a take had none')
     return levels
 
 
@@ -159,11 +163,12 @@ def check_normalise(levels):
     reference = (levels['1'][1000.0][1] + levels['1'][1995.3][1] + levels['1'][3981.1][1]) / 3
     check(close(normalised['1'][100.0][1], -10.0 - reference), 'offset from 1, 2 and 4 kHz')
     check(close(normalised['2'][3981.1][1], 0.0), 'flat input at 0 dB')
+    check(normalised['1'][1000.0][2:] == levels['1'][1000.0][2:], 'spread, count and values stay')
     check(band_levels.in_range(3981.1, 1000, 4000) and not band_levels.in_range(5011.9, 1000, 4000), '4 kHz in, 5 kHz out')
     check(band_levels.in_range(39.8, 40, 125) and not band_levels.in_range(158.5, 40, 125), 'nominal limits keep their band')
     check(not band_levels.in_range(794.3, 1000, 4000), '800 Hz out')
 
-    tops = {channel: {hz: (label, level + 6, spread, count) for hz, (label, level, spread, count) in bands.items()}
+    tops = {channel: {hz: (label, level + 6, *rest) for hz, (label, level, *rest) in bands.items()}
             for channel, bands in levels.items()}
     from_tops = band_levels.normalise(levels, options, tops)
     check(close(from_tops['1'][100.0][1], -10.0 - reference - 6), 'offset from the --ref-set levels')

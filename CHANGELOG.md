@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Krampustek sessions: a band of mean ± s over the takes on every measured level chart, s in the hover text.
+- `tools/event/band_levels.py`: `set_levels` also returns each take's level, `deviation` their standard deviation.
+
 ### Changed
 
 - Krampustek sessions: a group delay chart of the applied filters replaces their phase with the delays kept over the

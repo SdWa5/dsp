@@ -92,26 +92,41 @@ def options(absolute=False, skip=(), ref=(1000.0, 4000.0)):
 
 
 def levels(directory, set_name, absolute=False, ref_set=None, skip=(), ref=(1000.0, 4000.0)):
-    """Per input {hz: (label, dB)}: absolute dBFS, or relative to the mean over ref (1-4 kHz by default) of
-    ref_set (the set itself by default)."""
+    """Per input {hz: (label, dB, values)}: absolute dBFS, or relative to the mean over ref (1-4 kHz by default) of
+    ref_set (the set itself by default); values are the dBFS of each take, for the scatter."""
     opts = options(absolute, skip, ref)
     raw = band_levels.set_levels(directory, set_name, opts)[1]
     reference = band_levels.set_levels(directory, ref_set, opts)[1] if ref_set else None
     normalised = band_levels.normalise(raw, opts, reference)
 
-    return {channel: {hz: (label, level) for hz, (label, level, _, _) in bands.items()}
+    return {channel: {hz: (label, level, values) for hz, (label, level, _, _, values) in bands.items()}
             for channel, bands in normalised.items()}
 
 
+def mean_deviation(input_levels, side, hz):
+    """Scatter of the mean of the spots: the three mics averaged within each take, then the deviation over the takes;
+    side picks the inputs in SPOTS, 0 at the venue and 1 in the hall. Fails when a take lacks the band at one mic."""
+    by_input = [input_levels[inputs[side]][hz][2] for inputs in SPOTS.values()]
+
+    return band_levels.deviation([sum(take) / len(take) for take in zip(*by_input, strict=True)])
+
+
 def by_spot(first, second, hall):
-    """{spot: {hz: (label, first - second)}} plus the mean of the spots; hall pairs the second set by spot."""
+    """{spot: {hz: (label, first - second, False, s)}} plus the mean of the spots, as chart points; hall pairs the
+    second set by spot. s is the sample standard deviation over the takes, for the mean that of its value per take,
+    since a disturbed take shows at all three mics; a difference carries the root of the summed squares of both sets."""
     spots = {}
+    side = 1 if hall else 0
     for spot, (venue_input, hall_input) in SPOTS.items():
         a = first[venue_input]
         b = second[hall_input if hall else venue_input]
-        spots[spot] = {hz: (a[hz][0], a[hz][1] - b[hz][1]) for hz in a if hz in b}
+        spots[spot] = {hz: (a[hz][0], a[hz][1] - b[hz][1], False,
+                            math.hypot(band_levels.deviation(a[hz][2]), band_levels.deviation(b[hz][2])))
+                       for hz in a if hz in b}
     common = set.intersection(*(set(values) for values in spots.values()))
-    spots['mean'] = {hz: (spots['P1'][hz][0], sum(spots[s][hz][1] for s in SPOTS) / len(SPOTS)) for hz in common}
+    spots['mean'] = {hz: (spots['P1'][hz][0], sum(spots[s][hz][1] for s in SPOTS) / len(SPOTS), False,
+                          math.hypot(mean_deviation(first, 0, hz), mean_deviation(second, side, hz)))
+                     for hz in common}
 
     return spots
 
@@ -218,9 +233,9 @@ def chart(series, low_hz, high_hz, y_low, y_high, y_step, reference=None, label=
           wrap=False, gap=None):
     """Inline SVG: one line per series over log frequency, a dashed reference line, hover titles on the points that
     have a band label, and the series names at the line ends or centred above the point nearest a label frequency.
-    series: list of (key, name, {hz: (band label or None, value[, weak])}[, label hz]); every stretch of a line that
-    touches a weak point draws faint, weak being True (low consistency) or the reason for the hover title, such as
-    'rolling off'. clip cuts the lines at the plot edges
+    series: list of (key, name, {hz: (band label or None, value[, weak[, s]])}[, label hz]); every stretch of a line
+    that touches a weak point draws faint, weak being True (low consistency) or the reason for the hover title, such
+    as 'rolling off'. Points with s get a band value ± s behind all lines. clip cuts the lines at the plot edges
     instead of pinning values there; wrap breaks a line where it jumps by more than 180 (wrapped phase); gap breaks it
     where the next point lies more than that frequency ratio away (bands left out)."""
     width, height = 960, 360
@@ -264,6 +279,7 @@ def chart(series, low_hz, high_hz, y_low, y_high, y_step, reference=None, label=
                      f'style="stroke:var(--mute)" stroke-width="1.5" stroke-dasharray="4 4"/>')
 
     labels = []
+    areas_at = len(parts)
     for entry in series:
         key, name, values = entry[:3]
         label_hz = entry[3] if len(entry) > 3 else None
@@ -280,7 +296,8 @@ def chart(series, low_hz, high_hz, y_low, y_high, y_step, reference=None, label=
                 (wrap and abs(value - previous[1]) > 180) or (gap is not None and hz / previous[0] > gap))
             if previous is None or jump:
                 runs.append([])
-            runs[-1].append((x(hz), y(value), len(point) > 2 and point[2]))
+            edges = (y(value + point[3]), y(value - point[3])) if len(point) > 3 else None
+            runs[-1].append((x(hz), y(value), len(point) > 2 and point[2], edges))
             previous = (hz, value)
         strong, faint = [], []
         for run in runs:
@@ -297,10 +314,21 @@ def chart(series, low_hz, high_hz, y_low, y_high, y_step, reference=None, label=
             (faint if kind else strong).append(line)
         dash_attribute = f' stroke-dasharray="{dash}"' if dash else ''
         clip_attribute = f' clip-path="url(#plot-{chart_id})"' if clip else ''
+        # The scatter band of every stretch: its upper edge forwards, its lower edge back, behind the lines of all series
+        for lines, opacity in ((strong, '0.3'), (faint, '0.1')):
+            outlines = []
+            for line in lines:
+                if line[0][3] is not None:
+                    corners = [(px, edges[0]) for px, _, _, edges in line]
+                    corners += [(px, edges[1]) for px, _, _, edges in reversed(line)]
+                    outlines.append('M' + ' L'.join(f'{px:.1f},{py:.1f}' for px, py in corners) + ' Z')
+            if outlines:
+                parts.insert(areas_at, f'<path d="{" ".join(outlines)}" style="fill:{colour}" fill-opacity="{opacity}"'
+                                       f'{clip_attribute}/>')
         for lines, opacity in ((strong, ''), (faint, ' stroke-opacity="0.35"')):
             if lines:
                 commands = ' '.join(f'{"M" if i == 0 else "L"}{px:.1f},{py:.1f}'
-                                    for line in lines for i, (px, py, _) in enumerate(line))
+                                    for line in lines for i, (px, py, *_) in enumerate(line))
                 parts.append(f'<path d="{commands}" fill="none" style="stroke:{colour}" stroke-width="{stroke}" '
                              f'stroke-linejoin="round" stroke-linecap="round"{dash_attribute}{clip_attribute}{opacity}/>')
         # A point whose neighbours are left out draws no line, so it gets a dot
@@ -312,9 +340,10 @@ def chart(series, low_hz, high_hz, y_low, y_high, y_step, reference=None, label=
             band, value = point[0], point[1]
             reason = point[2] if len(point) > 2 and isinstance(point[2], str) else 'low consistency'
             note = f' ({reason})' if len(point) > 2 and point[2] else ''
+            scatter = f' ± {point[3]:.1f}' if len(point) > 3 else ''
             if band is not None and inside(value):
                 parts.append(f'<circle cx="{x(hz):.1f}" cy="{y(value):.1f}" r="7" style="fill:transparent">'
-                             f'<title>{html.escape(name)} · {html.escape(band)}: {minus(value, unit)} {unit}{note}</title>'
+                             f'<title>{html.escape(name)} · {html.escape(band)}: {minus(value, unit)}{scatter} {unit}{note}</title>'
                              f'</circle>')
         visible = [(hz, point[1]) for hz, point in points if inside(point[1])]
         if not visible:
@@ -368,7 +397,8 @@ def chart(series, low_hz, high_hz, y_low, y_high, y_step, reference=None, label=
 
 
 def legend(series, reference=None, names=None):
-    """One entry per style key, so the two ways of the tops share one; names replaces an entry's text per key."""
+    """One entry per style key, so the two ways of the tops share one, then the scatter band and the reference line
+    where the chart has them; names replaces an entry's text per key."""
     items = []
     seen = set()
     for entry in series:
@@ -381,6 +411,8 @@ def legend(series, reference=None, names=None):
         kind = ' dashed' if dash == '7 5' else (' dotted' if dash == '2 4' else '')
         bold = ' bold' if key == 'mean' else ''
         items.append(f'<li><span class="sw{kind}{bold}" style="--c:{colour}"></span>{html.escape(name)}</li>')
+    if any(len(point) > 3 for entry in series for point in entry[2].values()):
+        items.append('<li><span class="sw range" style="--c:var(--mute)"></span>Mean ± s over the takes</li>')
     if reference is not None:
         items.append(f'<li><span class="sw dash" style="--c:var(--mute)"></span>{html.escape(reference[1])}</li>')
 
@@ -448,7 +480,7 @@ def spots_series(spots, keys=('P1', 'P2', 'P3', 'mean')):
 
 
 def mean_in(values, low_hz, high_hz):
-    selected = [db for hz, (_, db) in values.items() if band_levels.in_range(hz, low_hz, high_hz)]
+    selected = [db for hz, (_, db, *_) in values.items() if band_levels.in_range(hz, low_hz, high_hz)]
 
     return sum(selected) / len(selected)
 
@@ -593,7 +625,7 @@ def roll_off_marks(series, span):
     marked = []
     for entry in series:
         values = {hz: point if (len(point) > 2 and point[2]) or low <= hz <= high
-                  else (point[0], point[1], 'rolling off')
+                  else (point[0], point[1], 'rolling off', *point[3:])
                   for hz, point in entry[2].items()}
         marked.append((entry[0], entry[1], values, *entry[3:]))
 
@@ -753,12 +785,12 @@ def main():
     lead_ear = mean_in(stack_ear['mean'], 40, 125)
     show_160 = mean_in(stack_show['mean'], 160, 160)
     show_100_125 = mean_in(stack_show['mean'], 100, 125)
-    ear_low = [db for hz, (_, db) in ear_change['mean'].items() if band_levels.in_range(hz, 25, 80)]
-    ear_high = [db for hz, (_, db) in ear_change['mean'].items() if band_levels.in_range(hz, 125, 200)]
+    ear_low = [db for hz, (_, db, *_) in ear_change['mean'].items() if band_levels.in_range(hz, 25, 80)]
+    ear_high = [db for hz, (_, db, *_) in ear_change['mean'].items() if band_levels.in_range(hz, 125, 200)]
     centre_low = mean_in(centre['mean'], 160, 1600)
     centre_high = mean_in(centre['mean'], 5000, 16000)
-    tops_low = min(db for hz, (_, db) in tops['mean'].items() if band_levels.in_range(hz, 200, 20000))
-    tops_high = max(db for hz, (_, db) in tops['mean'].items() if band_levels.in_range(hz, 200, 20000))
+    tops_low = min(db for hz, (_, db, *_) in tops['mean'].items() if band_levels.in_range(hz, 200, 20000))
+    tops_high = max(db for hz, (_, db, *_) in tops['mean'].items() if band_levels.in_range(hz, 200, 20000))
     sub_bands = [hz for hz in stack_ear['mean'] if band_levels.in_range(hz, 25, 200)]
     spot_spread = max(max(stack_ear[s][hz][1] for s in SPOTS) - min(stack_ear[s][hz][1] for s in SPOTS) for hz in sub_bands)
 
@@ -977,7 +1009,9 @@ beyond that, and the phase between two groups only where both lie within {ROLL_O
 and reached P1 and P3 0.2 to 0.4 ms apart, so their pair added only
 {pair_text(venue_pair_gain['P1'], venue_pair_gain['P3'])} over one top at 1–4 kHz there, against
 {pair_text(hall_pair_gain['P1'], hall_pair_gain['P3'])} in the hall: about {-reference_shift:.1f} dB of the lead in the mean of the spots is the
-tops adding less at these spots, not more subs.</p>
+tops adding less at these spots, not more subs. The bands on this page's level charts are mean ± s over the takes of a
+set, s the sample standard deviation (n − 1), for the mean of the spots that of its value per take; a difference of two
+sets carries √(s₁² + s₂²).</p>
 {figure(balance, 25, 20000, -10, 20, 5, f'The +6 dB on the tops lowered the whole sub range against the 1–4 kHz reference by {lead_before - lead_after:.1f} dB, as predicted. The ear trim then raised 25–80 Hz by {min(ear_low):.1f} to {max(ear_low):.1f} dB and changed 125–200 Hz by {minus(min(ear_high))} to {minus(max(ear_high))} dB against <code>stack-show</code>: the tops −3 dB lift everything below against the reference, the 161 Hz cut takes it back above 100 Hz.', (0, 'hall balance'))}
 {figure(spots_series(stack_ear), 25, 20000, -15, 25, 5, f'Final measured state (<code>stack-ear</code>, after the ear trim), spot by spot. The spots differ by up to {spot_spread:.0f} dB in the sub range, which is the room; their mean steers.', (0, 'hall balance'))}
 </section>''')
@@ -1110,21 +1144,21 @@ rooms, and the comparisons with the hall stand.</p>
     hall_rise_p1 = []
     for hall_set in ('tec-1-solo', 'tec-2-solo'):
         hall_top = levels(HALL, hall_set, ref=treble_ref)
-        hall_rise_p1 += [db for hz, (_, db) in hall_top[SPOTS['P1'][1]].items()
+        hall_rise_p1 += [db for hz, (_, db, *_) in hall_top[SPOTS['P1'][1]].items()
                          if band_levels.in_range(hz, 6300, 8000)]
         against = by_spot(single_top, hall_top, hall=True)
         for spot in SPOTS:
-            for hz, (_, db) in against[spot].items():
+            for hz, (_, db, *_) in against[spot].items():
                 if band_levels.in_range(hz, 6300, 8000):
                     treble_by_spot[spot].append(db)
                 elif band_levels.in_range(hz, 2000, 5000):
                     treble_mid.append(db)
     treble_high = [db for values in treble_by_spot.values() for db in values]
-    venue_rise_p1 = [db for hz, (_, db) in single_top[SPOTS['P1'][0]].items()
+    venue_rise_p1 = [db for hz, (_, db, *_) in single_top[SPOTS['P1'][0]].items()
                      if band_levels.in_range(hz, 6300, 8000)]
     pair_over_one = by_spot(levels(VENUE, 'tops-after', absolute=True), levels(VENUE, 'top-l', absolute=True),
                             hall=False)
-    pair_treble = [db for spot in SPOTS for hz, (_, db) in pair_over_one[spot].items()
+    pair_treble = [db for spot in SPOTS for hz, (_, db, *_) in pair_over_one[spot].items()
                    if band_levels.in_range(hz, 6300, 8000)]
     direct = {}
     for spot, (venue_input, hall_input) in SPOTS.items():

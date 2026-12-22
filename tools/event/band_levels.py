@@ -28,6 +28,7 @@ import json
 import math
 import os
 import re
+import statistics
 import sys
 
 
@@ -130,7 +131,8 @@ def interpolate(points, hz):
 
 
 def set_levels(directory, set_name, options):
-    """Per input: {hz: (label, power-mean dB, spread dB, takes)} over the takes of the set, and the take names."""
+    """The take names, and per input {hz: (label, power-mean dB, spread dB, takes, values)} over the takes of the set:
+    spread is max - min, values the dB of each take in take order."""
     paths = take_files(directory, set_name, options['skip'])
     takes = []
     for path in paths:
@@ -158,11 +160,17 @@ def set_levels(directory, set_name, options):
                 10 * math.log10(sum(10 ** (value / 10) for value in values) / len(values)),
                 max(values) - min(values),
                 len(values),
+                tuple(values),
             )
             for hz, (label, values) in values_by_band.items()
         }
 
     return [os.path.basename(path)[:-len('.json')] for path in paths], result
+
+
+def deviation(values):
+    """Sample standard deviation (n - 1) of the takes' values, 0.0 for one take."""
+    return statistics.stdev(values) if len(values) > 1 else 0.0
 
 
 def normalise(levels, options, reference_levels=None):
@@ -173,11 +181,11 @@ def normalise(levels, options, reference_levels=None):
     normalised = {}
     for channel, bands in levels.items():
         source = (reference_levels or levels).get(channel, {})
-        reference_bands = [level for hz, (_, level, _, _) in source.items() if in_range(hz, options['ref_from'], options['ref_to'])]
+        reference_bands = [level for hz, (_, level, *_) in source.items() if in_range(hz, options['ref_from'], options['ref_to'])]
         if not reference_bands:
             sys.exit(f'input {channel}: no band in the reference range')
         offset = sum(reference_bands) / len(reference_bands)
-        normalised[channel] = {hz: (label, level - offset, spread, count) for hz, (label, level, spread, count) in bands.items()}
+        normalised[channel] = {hz: (label, level - offset, *rest) for hz, (label, level, *rest) in bands.items()}
 
     return normalised
 
@@ -221,7 +229,7 @@ def main():
         label = levels[channels[0]][hz][0]
         row = f'{label:<9}'
         for channel in channels:
-            _, level, spread, _ = levels[channel].get(hz, ('', float('nan'), float('nan'), 0))
+            _, level, spread, *_ = levels[channel].get(hz, ('', float('nan'), float('nan')))
             row += f'  {level:+6.1f} ({spread:3.1f})'
         if compared is not None:
             differences = []
