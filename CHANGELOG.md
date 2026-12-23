@@ -24,6 +24,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `EventControllerTest`: the show pair test runs against a simulated bridge of its own
 
+## [1.96.0] - 2026-12-23
+
+### Added
+
+- `tools/deploy-vim3.sh`: `BOARD_PORT` and `BOARD_HOST_KEY_ALIAS` for a deploy through a tunnel, such as over the
+  USB-C cable (`docs/vim3.md#update`)
+
+### Changed
+
+- `tools/deploy-vim3.sh`: the login check opens `https://localhost/login` on the board, whatever address `BOARD` names
+
 ## [1.95.0] - 2026-12-22
 
 ### Added

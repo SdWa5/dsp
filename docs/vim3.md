@@ -108,6 +108,14 @@ clears the cache and compiles the assets. It installs `deploy/vim3/php-fpm-sdwa5
 it restarts `sdwa5-dsp-bridge` and `php8.4-fpm`. Afterwards the 8x8 and the DCX2496 must hold the settings they held
 before, and the login page must answer.
 
+Without a network path the deploy runs over the USB-C cable, through a tunnel to the board's SSH port:
+
+```bash
+adb forward tcp:2222 tcp:22
+BOARD=khadas@127.0.0.1 BOARD_PORT=2222 BOARD_HOST_KEY_ALIAS=10.42.0.69 tools/deploy-vim3.sh
+adb forward --remove tcp:2222
+```
+
 Rollback: extract the backup over `/srv/sdwa5-dsp` as `sdwa5-dsp`, copy
 `/var/backups/sdwa5-dsp-<old version>-<time>-sdwa5-dsp.conf` back to `/etc/php/8.4/fpm/pool.d/sdwa5-dsp.conf`, delete
 `/etc/php/8.4/fpm/conf.d/90-sdwa5-dsp-jit.ini` when the update installed it first, then clear the cache, compile the

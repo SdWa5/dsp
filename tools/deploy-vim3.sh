@@ -7,9 +7,11 @@
 # anything else is a STOP. Rollback: docs/vim3.md, section Update.
 #
 # Usage: tools/deploy-vim3.sh
-# Env:   BOARD      ssh target (default khadas@10.42.0.69)
-#        SSH_KEY    key for the board (default ~/.ssh/id_ed25519_vim3)
-#        BOARD_DIR  checkout on the board (default /srv/sdwa5-dsp)
+# Env:   BOARD                 ssh target (default khadas@10.42.0.69)
+#        BOARD_PORT            ssh port (default 22), such as the local end of an adb forward
+#        BOARD_HOST_KEY_ALIAS  name of the board in known_hosts when BOARD is a tunnel (default: BOARD's host)
+#        SSH_KEY               key for the board (default ~/.ssh/id_ed25519_vim3)
+#        BOARD_DIR             checkout on the board (default /srv/sdwa5-dsp)
 # Stops before any change when the checkout is not a clean main equal to origin/main, the release already exists
 # in var/release/, or a measurement, tune, Auto EQ or pop capture runs on the board, started on the console or in a
 # browser. A configuration file that php-fpm refuses is put back before anything restarts.
@@ -18,7 +20,10 @@ set -uo pipefail
 board=${BOARD:-khadas@10.42.0.69}
 ssh_key=${SSH_KEY:-$HOME/.ssh/id_ed25519_vim3}
 board_dir=${BOARD_DIR:-/srv/sdwa5-dsp}
-ssh_options=(-o BatchMode=yes -o ConnectTimeout=15 -i "$ssh_key")
+ssh_options=(-o BatchMode=yes -o ConnectTimeout=15 -o "Port=${BOARD_PORT:-22}" -i "$ssh_key")
+if [ -n "${BOARD_HOST_KEY_ALIAS:-}" ]; then
+    ssh_options+=(-o "HostKeyAlias=$BOARD_HOST_KEY_ALIAS")
+fi
 
 checkout=$(git -C "$(dirname "$0")" rev-parse --show-toplevel) || exit 1
 cd "$checkout" || exit 1
@@ -79,11 +84,10 @@ if ! scp -q "${ssh_options[@]}" "$archive" "$board:/tmp/sdwa5-dsp-$version-full.
     exit 1
 fi
 
-ssh -T "${ssh_options[@]}" "$board" "bash -s -- $version $sha $board_dir ${board#*@}" <<'REMOTE'
+ssh -T "${ssh_options[@]}" "$board" "bash -s -- $version $sha $board_dir" <<'REMOTE'
 version=$1
 sha=$2
 board_dir=$3
-host=$4
 archive=/tmp/sdwa5-dsp-$version-full.tgz
 console="sudo -u sdwa5-dsp php bin/sdwa5-dsp"
 cd "$board_dir" || exit 1
@@ -171,7 +175,7 @@ install_fpm_config deploy/vim3/php-fpm-sdwa5-dsp-jit.ini /etc/php/8.4/fpm/conf.d
 sudo systemctl restart sdwa5-dsp-bridge php8.4-fpm
 sleep 3
 echo "services $(systemctl is-active sdwa5-dsp-bridge php8.4-fpm caddy | paste -s -d' ' -)"
-login=$(curl -sk -o /dev/null -w '%{http_code}' "https://$host/login")
+login=$(curl -sk -o /dev/null -w '%{http_code}' https://localhost/login)
 echo "login page HTTP $login"
 
 $console dump /tmp/deploy-after-8x8.bin > /dev/null
