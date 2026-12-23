@@ -214,6 +214,53 @@ From 2026-12-14 to the event the bench and PA items run at the hall, and the Bos
   Next steps). Neither rule was checked by ear. To do at the next session: blind A/B with music at the
   spots between no EQ, a cut that passes at two of three spots (such as 3.15 kHz, +3.2/+2.1/+1.2 dB at the
   Krampustek) and one boost; keep, loosen or drop the gate by the result.
+- (proposal) **Bench run of the web wizard before the next event (owner, 2026-12-23: at the next rig setup).** Everything
+  runs in the browser, no line needs a console command, and the log holds a row for every write and set. The bench event
+  and its takes are kept. A line whose box or device is missing is skipped and noted.
+  - **Setup.** 8x8, DCX2496, UMC1820, three mics, an amp and the tops; the subs for lines 10 and 13. The board gets a
+    power supply of its own: on a notebook's USB-C port it held full load on one core for 3 minutes (measured
+    2026-12-22), longer was not tried, and take sets and tuning load it longer.
+  - **The run**, each line with what is expected:
+    1. Event page: open `<date>-bench`, add a log row, enter the taped distances and the temperature, reload. Expected:
+       row and values are there.
+    2. DCX2496 page: values `out6.mute=on`, Preview, Write; then choose the backup it names, Preview, Write. Expected:
+       one change; the question names ca. 5 s of mute; the sheet shows out6 muted; at the end the first sha256 again; two
+       rows in the log.
+    3. Card "Show base": `2026-12-18-hall-tuned` for both devices, Compare, Apply. Expected: no differences left.
+    4. Pre-event check. Expected: no ✗, and – only at the slot.
+    5. Mic check, tap M1, M2, M3. Expected: order right, IN6 quiet.
+    6. Take the matching set with the mics at one spot, Match. Expected: at most 1.0 dB, files named; a second Match is
+       refused.
+    7. Mics to their spots, take set `tops-before` on out5 and out6. Expected: accepted after ca. 2 minutes 5 seconds
+       plus the countdown, no error 500. Note the real time.
+    8. Arrivals of `tops-before`. Expected: every mic within 0.5 ms.
+    9. Tuning: "Event setup", start, check with expected sides, align with `runs` 2. Expected: calibration files filled
+       in, the check names the sides, two runs. It is the first wizard step with the JIT in PHP-FPM.
+    10. One apply and verify, both sub groups −1 dB, "End session, keep the changes", then one Auto EQ analysis.
+        Expected: both gains 1 dB lower, no session open, and the analysis ends without an error.
+    11. Take set `tops-after`. Expected: accepted.
+    12. Compare `tops-after` with `tops-before` (1:1, 2:2, 3:3), then with the hall's `stack-final` (1:1, 2:3, 3:2) and
+        "Use as target". Expected: tables per band; the target appears in the Tuning setup.
+    13. Fallback: start a session on mic 1 without calibration, apply one step, take set `fallback` on all outputs with
+        mics 1 to 3, then revert and end the session. Expected: the set is accepted while the session is open.
+    14. Save the show pair, download both files, store a free slot, switch the 8x8 off and on, pre-event check with the
+        new pair. Expected: both sha256 shown; the check names that slot and shows no ✗.
+  - **Most likely failure: the first take set.** Three causes, in this order:
+    1. PHP-FPM's memory limit: the answer is a 500 and the PHP log names `memory_limit`. Compare the installed pool file
+       with `deploy/vim3/php-fpm-sdwa5-dsp.conf`.
+    2. The wrong capture device: digital silence, which the mic check catches. Choose the UMC1820 in the card.
+    3. A set not accepted because of room noise. Take it again under a new name.
+
+    Until it works, `measure` with `--repeats=3` from the runbook's "Fallbacks" does the same.
+  - **Afterwards.**
+    - Line 13 passed: delete the item "Try the runbook's fallback for a failed three-mic run on the bench" below and the
+      sentence "This way was not tried on the bench yet (TODO)." in `docs/event-runbook.md`. Failed or skipped: the item
+      stays and names the result.
+    - Lines 9 and 10 passed: drop the try of `php-fpm-sdwa5-dsp-jit.ini` in "Use the VIM3's hardware fully" (VIM3), and
+      write the seconds per take of line 7 into `docs/vim3.md#compute` and the sub-item "Offload to an on-site notebook",
+      in place of its timing sentence.
+    - A set above 3 minutes without the countdown: ask the owner whether the analysis moves to a CLI worker.
+    - Anything else found becomes a TODO item.
 - (proposal) **Try the runbook's fallback for a failed three-mic run on the bench (review, 2026-12-22).**
   `docs/event-runbook.md` records M2 and M3 after each applied step with the card Take sets of the Event page. To do: run
   it once on the bench beside an open session.
@@ -351,11 +398,7 @@ The speaker side, meaning the cabinet models and their inputs, is SPEC-22 in sdw
   covers the `version` field, and the bumps since 1.77.0 changed it without refreshing the lock. CI installs from
   the lock and passes, so nothing else notices. Run `composer update --lock` with every bump, or check it in the
   `php` job.
-- (proposal) VIM3 rollout of the login, HTTPS and firewall before 2026-12-19, needs the board:
-  run `deploy/vim3/sdwa5-cert.sh init` and `install`, set `SDWA5_DSP_PASSWORD_HASH`, check `ss -tulpn`, apply
-  the firewall with rollback (docs/vim3.md#firewall), then on the crew wifi from a phone and a laptop: login,
-  editor, event stream, tuning wizard, analyzer, upload, logout, and `curl` without login gives 401. Check that
-  Firefox accepts the certificate without a common name.
+- (internal)
 - (proposal) Personal logins through SSO (Authentik or Vaultwarden SSO) once a second person needs own rights.
   Today one crew account
 - Browser editor: check every page and dialog against the device, with a harmless round trip per control

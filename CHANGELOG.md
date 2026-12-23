@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `TODO.md`: proposals for a live spectrum during take sets, a plot in the card Venue against reference, and tests that
   never reach a running bridge
 - `TODO.md`: proposal to hand analyses to an on-site notebook
+- `TODO.md`: bench run of the web wizard, with setup, expected results and follow-ups
 
 ### Changed
 
@@ -19,6 +20,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `tools/home-rig/quiet-takes.sh`: user, home and runtime directory come from the checkout's owner, and `FAN_CTL` is
   required
 - `TODO.md`, `docs/`: internal items are kept outside this repository, descriptions shortened
+- `TODO.md`: one item tracked internally
 
 ### Fixed
 
