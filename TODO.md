@@ -220,6 +220,9 @@ From 2026-12-14 to the event the bench and PA items run at the hall, and the Bos
   - **Setup.** 8x8, DCX2496, UMC1820, three mics, an amp and the tops; the subs for lines 10 and 13. The board gets a
     power supply of its own: on a notebook's USB-C port it held full load on one core for 3 minutes (measured
     2026-12-22), longer was not tried, and take sets and tuning load it longer.
+  - **The board's clock first.** Before line 1, run the pre-event check once for its clock line. If it names an offset,
+    set the clock over SSH, as long as the item "The board's clock runs wrong off-site" below is open: takes, backups
+    and DCX states carry the board's time, while the log rows carry the browser's.
   - **The run**, each line with what is expected:
     1. Event page: open `<date>-bench`, add a log row, enter the taped distances and the temperature, reload. Expected:
        row and values are there.
@@ -398,6 +401,8 @@ The speaker side, meaning the cabinet models and their inputs, is SPEC-22 in sdw
   covers the `version` field, and the bumps since 1.77.0 changed it without refreshing the lock. CI installs from
   the lock and passes, so nothing else notices. Run `composer update --lock` with every bump, or check it in the
   `php` job.
+- (proposal) Compact `TODO.md` (1178 lines on 2026-12-23): delete resolved items, superseded text and duplicate
+  sections; never split.
 - (internal)
 - (proposal) Personal logins through SSO (Authentik or Vaultwarden SSO) once a second person needs own rights.
   Today one crew account
