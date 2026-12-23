@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- `README.md`: link to the pages at docs.sdwa5.org
 - `TODO.md`: proposals for a live spectrum during take sets, a plot in the card Venue against reference, and tests that
   never reach a running bridge
 - `TODO.md`: proposal to hand analyses to an on-site notebook

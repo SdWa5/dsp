@@ -6,6 +6,9 @@ It talks to the device over **USB** (hidraw) or **LAN** (TCP 9761) with the prot
 Windows vendor software "the t.racks 8x8 Matrix Digital Processor Editor". The protocol is described in
 [docs/protocol.md](docs/protocol.md).
 
+How SdWa5's sound system is set, wired and measured is online at
+[docs.sdwa5.org/dsp](https://docs.sdwa5.org/dsp/), which shows the HTML pages in `docs/`.
+
 Until 1.0.0 the project was called trackdsp. The old settings, console names and `bin/trackdsp` still work, and
 [docs/vim3.md](docs/vim3.md#migrating-from-trackdsp) describes the migration of an installation.
 
