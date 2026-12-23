@@ -4,7 +4,8 @@
 # and the .env.local files); extracts the release over the checkout on the board, clears the cache, compiles the
 # assets, installs PHP-FPM's pool file and JIT ini when they differ, and restarts the bridge and PHP-FPM.
 # Afterwards the 8x8 and the DCX2496 must hold the settings they held before and the login page must answer;
-# anything else is a STOP. Rollback: docs/vim3.md, section Update.
+# anything else is a STOP. A device the board does not see before the deploy is named in a NOTE and not checked.
+# Rollback: docs/vim3.md, section Update.
 #
 # Usage: tools/deploy-vim3.sh
 # Env:   BOARD                 ssh target (default khadas@10.42.0.69)
@@ -106,12 +107,36 @@ if [ -e "$lock" ] && ! sudo -u sdwa5-dsp flock --nonblock "$lock" true; then
     echo 'STOP: a take holds the measurement lock'
     exit 1
 fi
+
+# Which devices the board sees, decided once: the 8x8 by its USB id, the DCX2496 by the port the console opens
+# (TtyPort::configured())
+if ! lsusb > /dev/null; then
+    echo 'STOP: lsusb failed'
+    exit 1
+fi
+has_8x8=0
+if lsusb -d 0168:0821 > /dev/null; then
+    has_8x8=1
+    echo '8x8 present'
+else
+    echo 'NOTE: the board sees no 8x8; its before and after check is skipped'
+fi
+dcx_port=$(sudo -u sdwa5-dsp printenv SDWA5_DSP_DCX_PORT)
+dcx_port=${dcx_port:-/dev/ttyUSB0}
+has_dcx=0
+if [ -c "$dcx_port" ]; then
+    has_dcx=1
+    echo "DCX2496 adapter present at $dcx_port"
+else
+    echo "NOTE: the board sees no DCX2496 adapter at $dcx_port; its before and after check is skipped"
+fi
+
 old=$(jq -r .version composer.json)
-if ! $console dump /tmp/deploy-before-8x8.bin > /dev/null; then
+if [ "$has_8x8" = 1 ] && ! $console dump /tmp/deploy-before-8x8.bin > /dev/null; then
     echo 'STOP: 8x8 dump failed'
     exit 1
 fi
-if ! $console dcx state --save=/tmp/deploy-before-dcx.json > /dev/null; then
+if [ "$has_dcx" = 1 ] && ! $console dcx state --save=/tmp/deploy-before-dcx.json > /dev/null; then
     echo 'STOP: DCX state failed'
     exit 1
 fi
@@ -178,20 +203,28 @@ echo "services $(systemctl is-active sdwa5-dsp-bridge php8.4-fpm caddy | paste -
 login=$(curl -sk -o /dev/null -w '%{http_code}' https://localhost/login)
 echo "login page HTTP $login"
 
-$console dump /tmp/deploy-after-8x8.bin > /dev/null
-$console dcx state --save=/tmp/deploy-after-dcx.json > /dev/null
 failed=0
-if cmp -s /tmp/deploy-before-8x8.bin /tmp/deploy-after-8x8.bin; then
-    echo '8x8 unchanged'
-else
-    echo 'STOP: 8x8 differs after the deploy'
-    failed=1
+if [ "$has_8x8" = 1 ]; then
+    if ! $console dump /tmp/deploy-after-8x8.bin > /dev/null; then
+        echo 'STOP: 8x8 dump failed after the deploy'
+        failed=1
+    elif cmp -s /tmp/deploy-before-8x8.bin /tmp/deploy-after-8x8.bin; then
+        echo '8x8 unchanged'
+    else
+        echo 'STOP: 8x8 differs after the deploy'
+        failed=1
+    fi
 fi
-if [ "$(jq -r .sha256 /tmp/deploy-before-dcx.json)" = "$(jq -r .sha256 /tmp/deploy-after-dcx.json)" ]; then
-    echo 'DCX unchanged'
-else
-    echo 'STOP: DCX differs after the deploy'
-    failed=1
+if [ "$has_dcx" = 1 ]; then
+    if ! $console dcx state --save=/tmp/deploy-after-dcx.json > /dev/null; then
+        echo 'STOP: DCX state failed after the deploy'
+        failed=1
+    elif [ "$(jq -r .sha256 /tmp/deploy-before-dcx.json)" = "$(jq -r .sha256 /tmp/deploy-after-dcx.json)" ]; then
+        echo 'DCX unchanged'
+    else
+        echo 'STOP: DCX differs after the deploy'
+        failed=1
+    fi
 fi
 if [ "$login" != 200 ]; then
     echo 'STOP: login page does not answer 200'

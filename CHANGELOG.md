@@ -24,6 +24,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `EventControllerTest`: the show pair test runs against a simulated bridge of its own
 
+## [1.96.1] - 2026-12-23
+
+### Fixed
+
+- `tools/deploy-vim3.sh`: deploys without the 8x8 or the DCX2496 connected; a device the board does not see is named in
+  a `NOTE` and its check before and after the deploy is skipped
+- `tools/deploy-vim3.sh`: a device that cannot be read after the deploy is reported as such
+
 ## [1.96.0] - 2026-12-23
 
 ### Added

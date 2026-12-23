@@ -106,7 +106,9 @@ clears the cache and compiles the assets. It installs `deploy/vim3/php-fpm-sdwa5
 `deploy/vim3/php-fpm-sdwa5-dsp-jit.ini` when they differ from the installed files, keeps the former ones as
 `/var/backups/sdwa5-dsp-<old version>-<time>-<file>`, and puts them back when `php-fpm8.4 -t` refuses the new ones. Then
 it restarts `sdwa5-dsp-bridge` and `php8.4-fpm`. Afterwards the 8x8 and the DCX2496 must hold the settings they held
-before, and the login page must answer.
+before, and the login page must answer. A device the board does not see before the deploy (no USB id `0168:0821`, no
+serial port at `$SDWA5_DSP_DCX_PORT` or `/dev/ttyUSB0`) is named in a `NOTE` and not checked. A device it sees but
+cannot read stops the deploy before any change.
 
 Without a network path the deploy runs over the USB-C cable, through a tunnel to the board's SSH port:
 
