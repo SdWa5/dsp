@@ -575,6 +575,17 @@ also postponed. Any additional form proven to need a connection belongs here.
 - (proposal) **Stack view in the editor.** Add a live page that derives the speaker paths from device state and
   can overlay a recorded stack response (overlay item under Realtime analyzer). The delays and the Flexy polarity
   align the boxes acoustically, so an electrical sum would show notches that the room does not hear.
+- (proposal) **Calculators and a crossover sum (owner, 2026-12-24).** At some later point the owner wants what
+  [STM-D](https://stm-d.com) and [Build Your Soundsystem](https://buildyoursoundsystem.com) can do. The builder and the
+  rest of that list are SCN-14 and WEB-1 in the TODO of sdwa5-3d. Analyzer, transfer function, test tone, wiring
+  diagrams and event log exist here. To do:
+  - calculators on a page of the editor, so that they work at an event without Internet. First those that can take
+    their values from the rig: limiter, amp gain, impedance per amp channel, cable loss, mains load, distance to
+    delay, sub spacing, end-fire, cardioid and sub arc. The limiter arithmetic is `LimiterSetting` in sdwa5-3d, the
+    speed of sound is `DcxState::speedOfSound()`
+  - the sum of the chosen curves in the EQ overview of the Gain page, which overlays the channels today.
+    `response()` in `assets/lib/eq.js` gives level and phase per channel. The sum also needs the delay and polarity
+    of each output and the arrival of each box, for the reason given under Stack view
 
 ## Several devices
 
