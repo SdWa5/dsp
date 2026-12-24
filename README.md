@@ -383,7 +383,7 @@ tools/take-fixture.sh tests/fixtures/hall-2026-12-16 files/measurements/2026-12-
 bin/console sdwa5-dsp:stack-report files/presets/2026-12-18-hall-tuned.bin files/presets/2026-12-18-hall-tuned.dcx.json --changes=files/presets/2026-12-19-krampustek  # settings per speaker group and filters of the show base (or any saved states), what a second pair changes, and the parameter certainty of <dump>.review.json beside it; writes docs/stack.html, the Settings tab
 bin/console sdwa5-dsp:render-routing                               # routing diagrams of docs/routing/*.yaml as SVG, one per collapse level; needs Graphviz, run before render-docs
 bin/console sdwa5-dsp:render-docs                                  # docs/event-runbook.md, docs/measurements.md and docs/routing.md as HTML with the tabs
-bin/console sdwa5-dsp:number-docs                                  # section and figure numbers of all docs/*.html, after a hand edit; --check only names the stale pages
+bin/console sdwa5-dsp:number-docs                                  # titles, descriptions, section and figure numbers of all docs/*.html, after a hand edit; --check only names the stale pages
 tools/render-docs.sh                                               # every generated docs page again, then number-docs; run after an edit of a page, its data or its generator, a test fails otherwise
 ```
 

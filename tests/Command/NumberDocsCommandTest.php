@@ -33,6 +33,24 @@ final class NumberDocsCommandTest extends KernelTestCase
         }
     }
 
+    public function testWritesTheTitleOfAKnownPage(): void
+    {
+        $dir = sys_get_temp_dir().'/number-docs-'.bin2hex(random_bytes(4));
+        mkdir($dir);
+        file_put_contents("$dir/wiring.html", '<title>Wiring</title><h2>A</h2>');
+        $tester = new CommandTester((new Application(self::bootKernel()))->find('sdwa5-dsp:number-docs'));
+
+        try {
+            self::assertSame(Command::SUCCESS, $tester->execute(['pages' => ["$dir/wiring.html"]]));
+            $html = (string) file_get_contents("$dir/wiring.html");
+            self::assertStringStartsWith('<title>Wiring of the SdWa5 sound system</title>', $html);
+            self::assertStringEndsWith('<h2><span class="num">1</span> A</h2>', $html);
+        } finally {
+            unlink("$dir/wiring.html");
+            rmdir($dir);
+        }
+    }
+
     public function testMissingPageFails(): void
     {
         $tester = new CommandTester((new Application(self::bootKernel()))->find('sdwa5-dsp:number-docs'));

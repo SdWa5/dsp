@@ -3,6 +3,7 @@
 namespace App\Tests\Command;
 
 use App\Docs\Numbering;
+use App\Docs\PageHead;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Console\Command\Command;
@@ -154,7 +155,7 @@ final class RenderDocsCommandTest extends KernelTestCase
 
         foreach ($html as $name => $fresh) {
             $hint = "docs/$name.html is stale; run tools/render-docs.sh";
-            self::assertSame((string) file_get_contents(self::docs("$name.html")), Numbering::number($fresh), $hint);
+            self::assertSame((string) file_get_contents(self::docs("$name.html")), PageHead::apply(Numbering::number($fresh), "$name.html"), $hint);
         }
     }
 
