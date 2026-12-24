@@ -1077,6 +1077,11 @@ also postponed. Any additional form proven to need a connection belongs here.
 - (proposal) **Settings calls the muted centre top "Top L · Full-range" (2026-12-22).** The line under "Settings at a
   glance" joins the 8x8 label with the DCX name of outputs 5 and 6, which feed Tecnare 3 in the centre. To do: a label
   for these outputs in `stack-report`.
+- (proposal) **The docs pages in the colours of sdwa5.org (2026-12-24).** The Hardware page of sdwa5.org and the menu of
+  docs.sdwa5.org lead straight to these pages, which have a green and fonts of their own. Tried on six pages, light and
+  dark: the values of `:root` in `docs/docs.css` and the two fonts that docs.sdwa5.org serves below `/fonts/` are enough.
+  The accent becomes the green of sdwa5.org, because red means "still to check" here. To do: the values, from the
+  theme's tokens in `SdWa5/vps`, the `@font-face` rules and a link colour for light and dark.
 - (proposal) The collapsed Krampustek view `docs/routing/krampustek-level-1.svg` (2244 pt) is wider than the full
   view (2106 pt), probably one long label in `docs/routing/krampustek.yaml`; cosmetic, since diagrams now fit
   the window.

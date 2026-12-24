@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `TODO.md`: proposal to hand analyses to an on-site notebook
 - `TODO.md`: bench run of the web wizard, with setup, clock check, expected results and follow-ups
 - `TODO.md`: proposal to compact the file
+- `TODO.md`: proposal for the docs pages in the colours of sdwa5.org
 
 ### Changed
 
