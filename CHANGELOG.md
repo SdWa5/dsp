@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `TODO.md`: proposals for a live spectrum during take sets, a plot in the card Venue against reference, and tests that
   never reach a running bridge
 - `TODO.md`: proposal to hand analyses to an on-site notebook
+- `TODO.md`: proposal to measure the Eighteen Sound 15″ 2-way top
 - `TODO.md`: proposal for calculators and a crossover sum in the editor
 - `TODO.md`: proposal for `tools/deploy-vim3.sh` to name changed systemd units
 - `TODO.md`: bench run of the web wizard, with setup, clock check, expected results and follow-ups

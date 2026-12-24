@@ -799,6 +799,10 @@ also postponed. Any additional form proven to need a connection belongs here.
   −10 dB at the M60D or on the DCX with the stereo link off, then the centre alone measured again, its delay
   included: its low way reached P1 0.26 ms after the first side top although it stood ca. 20 cm nearer, so its
   path lagged by 0.8 to 0.9 ms (M60D or the box; venue log, 2026-12-22).
+- (proposal) **Measure the Eighteen Sound 15″ 2-way top (docs, 2026-12-24).** The build plan pages of the Flexy, the
+  Achenbach 18 and the SdWa5 2×12″ top on docs.sdwa5.org name and link their measurements. This top has such a page
+  too, but no take exists here. Measure one box alone as in "Hall measurement of a stack and of every box alone", then
+  add a section "Measurements" to `published/eighteensound-2way-15/README.md` in SdWa5/3d.
 - (proposal) **Arrival cross-check: the rest (owner, 2026-12-18).** `tools/hall/arrivals.py` runs on every set
   with its saved DCX state; `arrivals-2026-12-19.md` lies beside the takes (0.045 ms RMS; the stack way sets of
   2026-12-19 01:05 fit within 0.07 ms, so no stand moved). Open: M1's spot after 19:37 (ca. 20 cm farther than P1)
