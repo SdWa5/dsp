@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Command;
 
 use App\Docs\Numbering;
+use App\Docs\PageHead;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
@@ -14,10 +15,11 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
- * Numbers the sections and figures of the docs pages in place (Numbering). It runs after every edit by hand and
- * after every page generator, which write their pages without numbers; NumberingTest fails when it was forgotten.
+ * Numbers the sections and figures of the docs pages in place (Numbering) and writes their titles and descriptions
+ * for search engines (PageHead). It runs after every edit by hand and after every page generator, which write their
+ * pages without both; NumberingTest and PageHeadTest fail when it was forgotten.
  */
-#[AsCommand('sdwa5-dsp:number-docs', 'Number the sections and figures of the docs pages')]
+#[AsCommand('sdwa5-dsp:number-docs', 'Number the sections and figures of the docs pages and write their titles')]
 final class NumberDocsCommand extends Command
 {
     public function __construct(
@@ -46,7 +48,7 @@ final class NumberDocsCommand extends Command
                 return Command::FAILURE;
             }
             $html = (string) file_get_contents($page);
-            $numbered = Numbering::number($html);
+            $numbered = PageHead::apply(Numbering::number($html), basename($page));
             if ($numbered === $html) {
                 continue;
             }

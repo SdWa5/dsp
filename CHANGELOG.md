@@ -28,6 +28,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `EventControllerTest`: the show pair test runs against a simulated bridge of its own
 
+## [1.97.0] - 2026-12-24
+
+### Added
+
+- `sdwa5-dsp:number-docs`: also writes the title and the description of every docs page for search engines (`PageHead`),
+  which do not list the hall and home pages
+- Docs pages: tab "All docs" to docs.sdwa5.org
+
 ## [1.96.1] - 2026-12-23
 
 ### Fixed
