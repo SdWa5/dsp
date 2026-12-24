@@ -2,15 +2,20 @@
 /* VOICE: clinical, an engineer's measured sketch
    IDEA: a dimensioned workshop drawing, plan above elevation, sharing the depth axis
    PICTURE: top view and side view to scale in centimetres, mic and woofers marked, missing values numbered in red
-   COLOUR and TYPE: black and white plus one mint field, missing values in a strong accent; Space Grotesk + Inter
+   COLOUR and TYPE: those of sdwa5.org, missing values in a strong accent; Space Grotesk + DM Sans
    LAYOUT: finding band, the two stacked views, then the missing list and the command for derived values */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d0f0e);--ink:light-dark(#111,#eaeaea);--mute:light-dark(#666,#9a9a9a);--mint:light-dark(#b8f5d0,#1f4a33);--acc:light-dark(#0a7a45,#7fe3aa);--miss:light-dark(#c0392b,#ff8a7a);--line:light-dark(#d8d8d8,#2c2f2d);--text:1400px}
+/* The values are the tokens of SdWa5Theme (SdWa5/vps, _tokens.scss). Links stay green, because red means "still to check"
+   here. docs.sdwa5.org serves the fonts; opened from a checkout the pages take the font of the system. */
+@font-face{font-family:"DM Sans";src:url(/fonts/dm-sans.woff2) format("woff2");font-weight:100 1000;font-display:swap}
+@font-face{font-family:"Space Grotesk";src:url(/fonts/space-grotesk.woff2) format("woff2");font-weight:300 700;font-display:swap}
+:root{color-scheme:light dark;--bg:light-dark(#f5f5f8,#0a0a0f);--surface:light-dark(#fcfcfd,#12121b);--ink:light-dark(#101018,#e8e8f0);--mute:light-dark(#55556a,#9d9db0);--line:light-dark(#e1e1e9,#252532);--acc:light-dark(#0a7d0a,#1fe51f);--link:light-dark(#0a7a45,#7fe3aa);--miss:light-dark(#c0392b,#ff8a7a);--text:1400px}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--link)}a:hover{color:var(--acc)}
 .band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
-.top{background:var(--mint)}
-h1,h2{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.05;text-wrap:balance;margin:0 0 .4em}
+.top{background:var(--surface)}
+h1,h2{font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.05;text-wrap:balance;margin:0 0 .4em}
 h1{font-size:clamp(30px,4.5vw,46px)}h2{font-size:22px;margin-top:0}
 .wrap{max-width:var(--text);margin:0 auto}
 .views{display:grid;gap:24px}
@@ -25,6 +30,7 @@ figcaption{color:var(--mute);font-size:14px;margin-top:8px}
 #verify svg path[stroke="#7a7a7a"],#verify svg path[stroke="#7a7a7a40"]{stroke-dasharray:6 3}
 .views svg .t-name{font-size:10px;font-weight:600}.views svg .t-dim{font-size:9px}.views svg .t-note{font-size:7px;opacity:.75}
 @media(min-width:1000px){.views figure{display:grid;grid-template-columns:minmax(0,800px) minmax(240px,1fr);gap:0 24px;align-items:start}.views figcaption{margin-top:0}}
+/* The labels keep the font their positions are calculated for, DM Sans is wider and lets them overlap */
 svg text{font-family:Inter,sans-serif;fill:currentColor}
 svg .m{fill:var(--miss);font-weight:600}
 table{border-collapse:collapse;width:100%;font-size:15px}
@@ -52,12 +58,12 @@ html{scroll-padding-top:120px}
 @media(min-width:1650px){html{scroll-padding-top:68px}}
 @media(max-width:960px){html{scroll-padding-top:172px}}
 @media(max-width:600px){html{scroll-padding-top:8px}}
-.tabs{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:4px 16px;padding:10px max(5vw,16px) 0;background:var(--mint);font:600 15px/1 "Space Grotesk",Inter,sans-serif}
+.tabs{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:4px 16px;padding:10px max(5vw,16px) 0;background:var(--surface);font:600 15px/1 "Space Grotesk",system-ui,sans-serif}
 .tabs .group{display:flex;flex-wrap:wrap;gap:4px;position:relative;padding-top:14px}
-.tabs .group-name{position:absolute;top:0;left:16px;font:500 11px/1 Inter,sans-serif;color:var(--mute);white-space:nowrap}
+.tabs .group-name{position:absolute;top:0;left:16px;font:500 11px/1 "DM Sans",system-ui,sans-serif;color:var(--mute);white-space:nowrap}
 .tabs a{padding:10px 16px;border-radius:8px 8px 0 0;color:var(--ink);text-decoration:none;opacity:.7}
-.tabs a:hover{opacity:1}
-.tabs a[aria-current=page]{background:var(--bg);opacity:1}
+.tabs a:hover{color:var(--acc);opacity:1}
+.tabs a[aria-current=page]{background:var(--bg);box-shadow:inset 0 -2px var(--acc);opacity:1}
 @media(max-width:600px){.tabs{position:static}}
 .md pre{overflow-x:auto;padding:10px;background:var(--line)}
 .md > details.diagram{margin-top:24px;padding-top:14px;border-top:1px solid var(--line)}
