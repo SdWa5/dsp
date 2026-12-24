@@ -595,6 +595,11 @@ also postponed. Any additional form proven to need a connection belongs here.
   calibration or preset file made on the board under a name the repo also holds would be replaced silently
   (only the backup keeps it). To do: before the extraction, compare the sha256 of every tracked `files/` path
   with the board's copy and stop on a difference.
+- (proposal) **`tools/deploy-vim3.sh` says nothing about changed systemd units (2026-12-24).** It installs only
+  PHP-FPM's pool file and JIT ini when they differ (`install_fpm_config`). The two units, the php-fpm drop-in and
+  the other files of `deploy/vim3/` reach the board by hand (`docs/vim3.md`, section Installation), so after a
+  change there the deploy reports success and the board keeps the old file. To do: after the extraction, compare
+  each of them with its installed copy and name every difference in a `NOTE`.
 - (proposal) **The editor's device lists say nothing when the web server sees no device.** Since 1.66.1 the
   php-fpm drop-in shows ALSA and the RS-232 adapter (`docs/vim3.md`). Without it the Analyzer, Auto EQ and Tuning
   pages offered only "Default device"; let them say "no capture device visible to the web server" instead.
