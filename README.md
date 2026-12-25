@@ -112,8 +112,7 @@ input and output with the EQ curve, live meters and the File, Edit, Device, Chan
 also holds the Aux compressor, after the outputs, and Sub Control on the Gain page and in its dialog holds the Aux
 gain, mute and separate input/output routing selectors between its input and output strip. An input's tab also carries its gate, and an
 output's tab its compressor and delay, with the same controls as on the Gate, Comp and Delay pages. The editor
-talks to the bridge through the JSON API below. A ddev with another `project_tld` needs its host names in
-`SDWA5_DSP_TRUSTED_HOSTS` in `.env.local`, or the app answers 400 "Untrusted Host".
+talks to the bridge through the JSON API below.
 
 - Help > Language chooses English, Deutsch or Automatic. A choice is remembered for this browser. Automatic
   uses `SDWA5_DSP_LOCALE=en` or `de` from `.env.local`, then the browser language, then English. The CLI and
