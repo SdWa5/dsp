@@ -421,11 +421,6 @@ The speaker side, meaning the cabinet models and their inputs, is SPEC-22 in sdw
   ceiling. For programme with a crest factor of 12 to 15 dB that is about where its peaks reach the ceiling,
   while a sine or a limited signal lights it that much too early. Decide where the red top belongs. The
   decision waits for a session with the DSP (2026-10-04)
-- (proposal) **ddev's primary URL is an untrusted host on a workstation with another `project_tld` (2026-12-21).**
-  The global ddev config of stefan-notebook sets another TLD, so `ddev describe` and `ddev launch` give
-  `https://sdwa5-dsp.<that TLD>`, which `SDWA5_DSP_TRUSTED_HOSTS` (`.env`, `*.ddev.site` only) answers with 400
-  Untrusted Host; `additional_fqdns` keeps `https://sdwa5-dsp.ddev.site` working. Fix: `project_tld: ddev.site` in
-  `.ddev/config.yaml`, then drop the additional FQDN.
 
 ## Vendor parity evidence
 

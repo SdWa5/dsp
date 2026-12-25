@@ -22,6 +22,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- `.ddev/config.yaml`: `project_tld: ddev.site`, so the address does not depend on the global ddev configuration
 - `docs/docs.css`: the pages of `docs/` have the colours and fonts of sdwa5.org, light and dark, and a green line marks
   the current tab
 - `docs/event-runbook.md`: every step names its control in the browser, and the commands stand under "Fallbacks" only
