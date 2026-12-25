@@ -7,7 +7,7 @@ namespace App\Docs;
 /**
  * Writes the title, the description and the mark for search engines into the head of a docs page.
  *
- * The pages are published at docs.sdwa5.org/dsp/ next to other docs, so their titles name the sound system. The
+ * The pages are published at sdwa5.org/docs/dsp/ next to other docs, so their titles name the sound system. The
  * templates and the pages drawn by hand keep their short titles, and this class replaces them.
  */
 final class PageHead

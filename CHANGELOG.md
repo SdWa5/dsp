@@ -34,6 +34,16 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `EventControllerTest`: the show pair test runs against a simulated bridge of its own
 
+## [1.98.0] - 2026-12-25
+
+### Changed
+
+- Docs pages: the body has the class `sdwa5-rig` and a language, and every rule of `docs/docs.css` stands below that
+  class, so the pages can stand in the frame of sdwa5.org
+- Docs pages: the tab "All docs" leads to the page above, wherever the docs are served
+- `docs/docs.css`: the fonts come with the frame of sdwa5.org
+- `README.md`: the docs are at sdwa5.org/docs
+
 ## [1.97.0] - 2026-12-24
 
 ### Added

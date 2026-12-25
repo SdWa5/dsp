@@ -7,7 +7,7 @@ Windows vendor software "the t.racks 8x8 Matrix Digital Processor Editor". The p
 [docs/protocol.md](docs/protocol.md).
 
 How SdWa5's sound system is set, wired and measured is online at
-[docs.sdwa5.org/dsp](https://docs.sdwa5.org/dsp/), which shows the HTML pages in `docs/`.
+[sdwa5.org/docs/dsp](https://sdwa5.org/docs/dsp/overview.html), which shows the HTML pages in `docs/`.
 
 Until 1.0.0 the project was called trackdsp. The old settings, console names and `bin/trackdsp` still work, and
 [docs/vim3.md](docs/vim3.md#migrating-from-trackdsp) describes the migration of an installation.
