@@ -294,6 +294,10 @@ From 2026-12-14 to the event the bench and PA items run at the hall, and the Bos
   writes `docs/krampustek-sessions.html` with the set names, spots, geometry and prose of 2026-12-19 in its code.
   To do: a generator that reads them from a JSON in the take folder, the prose split from the computations, and a
   self-check on a small fixture.
+- **Railing and room dimensions on the Krampustek pages (owner, 2026-12-25).** Add the railing (Geländer) and the size
+  of the room to `docs/krampustek-rig.html`, `docs/krampustek-sessions.html` and their drawings. The top view says "the
+  room is not recorded" today, so the numbers come first: length, width and height of the room, where the stack stood
+  in it, and position, length and height of the railing.
 
 ## Realtime analyzer
 
