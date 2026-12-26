@@ -2,17 +2,15 @@
 
 namespace App\Tests\Command;
 
-use App\Docs\Numbering;
-use App\Docs\PageHead;
+use App\Command\NumberDocsCommand;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 
 /**
- * sdwa5-dsp:render-docs on copies of docs/event-runbook.md, docs/measurements.md and docs/routing.md, the tab bar shared with the hand
- * drawn docs/home-rig.html, docs/hall-rig.html and docs/wiring.html, and the generated pages committed in docs/ against a fresh
- * rendering.
+ * sdwa5-dsp:render-docs on copies of docs/event-runbook.md, docs/measurements.md and docs/routing.md, and the generated pages
+ * committed in docs/ against a fresh rendering.
  */
 final class RenderDocsCommandTest extends KernelTestCase
 {
@@ -44,11 +42,9 @@ final class RenderDocsCommandTest extends KernelTestCase
         self::assertStringNotContainsString('href="measurements.md"', $measurements);
         self::assertStringContainsString('<pre><code class="language-bash">', $measurements);
         self::assertStringNotContainsString('mermaid.min.js', $measurements);
-        self::assertStringContainsString('<a href="measurements.html" aria-current="page">', $measurements);
 
         $runbook = $html['event-runbook'];
         self::assertStringContainsString('<title>Event runbook</title>', $runbook);
-        self::assertStringContainsString('<a href="event-runbook.html" aria-current="page">Runbook</a>', $runbook);
         self::assertStringContainsString('id="event-wizard"', $runbook);
         self::assertStringContainsString('href="routing.html#krampustek-2026-12-19"', $runbook);
 
@@ -124,17 +120,6 @@ final class RenderDocsCommandTest extends KernelTestCase
         self::assertStringContainsString('No such page', $tester->getDisplay());
     }
 
-    public function testHandDrawnPagesCarryTheSharedTabs(): void
-    {
-        $twig = self::getContainer()->get('twig');
-        self::assertInstanceOf(\Twig\Environment::class, $twig);
-
-        foreach (['home-rig.html', 'hall-rig.html', 'krampustek-rig.html', 'krampustek-sessions.html', 'wiring.html'] as $page) {
-            $tabs = $twig->render('report/_tabs.html.twig', ['current' => $page]);
-            self::assertStringContainsString($tabs, (string) file_get_contents(self::docs($page)), $page);
-        }
-    }
-
     /**
      * A commit that edits a source or a template without regenerating the pages fails here.
      */
@@ -155,7 +140,7 @@ final class RenderDocsCommandTest extends KernelTestCase
 
         foreach ($html as $name => $fresh) {
             $hint = "docs/$name.html is stale; run tools/render-docs.sh";
-            self::assertSame((string) file_get_contents(self::docs("$name.html")), PageHead::apply(Numbering::number($fresh), "$name.html"), $hint);
+            self::assertSame((string) file_get_contents(self::docs("$name.html")), NumberDocsCommand::finish($fresh, "$name.html"), $hint);
         }
     }
 
@@ -184,7 +169,7 @@ final class RenderDocsCommandTest extends KernelTestCase
         return \dirname(__DIR__, 2).'/docs/'.$file;
     }
 
-    public function testTabLinksCarryTabTitles(): void
+    public function testPageLinksCarryPageNames(): void
     {
         foreach (glob(\dirname(__DIR__, 2).'/docs/*.md') ?: [] as $file) {
             preg_match_all('/\[([^\]]+)\]\(/', (string) file_get_contents($file), $links);
@@ -192,7 +177,7 @@ final class RenderDocsCommandTest extends KernelTestCase
                 self::assertDoesNotMatchRegularExpression(
                     '/^`?(overview|event-runbook|home-rig|hall-rig|krampustek-rig|wiring|home-sessions|hall-sessions|krampustek-sessions|stack|routing|measurements)\.(html|md)`?$/',
                     $text,
-                    basename($file).': a link to a tab page carries the tab title, such as [Home rig](home-rig.html)',
+                    basename($file).': a link to a page carries its name, such as [Home rig](home-rig.html)',
                 );
             }
         }

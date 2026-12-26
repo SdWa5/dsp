@@ -6,6 +6,7 @@ namespace App\Command;
 
 use App\Docs\Numbering;
 use App\Docs\PageHead;
+use App\Docs\PageMenu;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Input\InputArgument;
@@ -15,11 +16,11 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\DependencyInjection\Attribute\Autowire;
 
 /**
- * Numbers the sections and figures of the docs pages in place (Numbering) and writes their titles and descriptions
- * for search engines (PageHead). It runs after every edit by hand and after every page generator, which write their
- * pages without both; NumberingTest and PageHeadTest fail when it was forgotten.
+ * Numbers the sections and figures of the docs pages in place (Numbering), writes their titles and descriptions for
+ * search engines (PageHead) and the menu beside them (PageMenu). It runs after every edit by hand and after every page
+ * generator, which write their pages without all three; the tests of the three fail when it was forgotten.
  */
-#[AsCommand('sdwa5-dsp:number-docs', 'Number the sections and figures of the docs pages and write their titles')]
+#[AsCommand('sdwa5-dsp:number-docs', 'Number the sections and figures of the docs pages and write their titles and menu')]
 final class NumberDocsCommand extends Command
 {
     public function __construct(
@@ -48,7 +49,7 @@ final class NumberDocsCommand extends Command
                 return Command::FAILURE;
             }
             $html = (string) file_get_contents($page);
-            $numbered = PageHead::apply(Numbering::number($html), basename($page));
+            $numbered = self::finish($html, basename($page));
             if ($numbered === $html) {
                 continue;
             }
@@ -60,6 +61,16 @@ final class NumberDocsCommand extends Command
         }
 
         return $check && 0 < $stale ? Command::FAILURE : Command::SUCCESS;
+    }
+
+    /**
+     * The page with its numbers, its head and its menu.
+     *
+     * @param string $page file name, such as "wiring.html"
+     */
+    public static function finish(string $html, string $page): string
+    {
+        return PageMenu::apply(PageHead::apply(Numbering::number($html), $page), $page);
     }
 
     private function path(string $path): string

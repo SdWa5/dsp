@@ -9,7 +9,6 @@
 <link rel="stylesheet" href="docs.css">
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
 <style>
-.red{color:var(--miss);font-weight:600}
 #chain-view svg .t-name,#nl4-view svg .t-name,#board-view svg .t-name{font-size:22px;font-weight:600}
 #chain-view svg .t-dim,#nl4-view svg .t-dim,#board-view svg .t-dim{font-size:19px}
 #chain-view svg .t-note,#nl4-view svg .t-note,#board-view svg .t-note{font-size:15px}
@@ -24,11 +23,41 @@ svg text.g{fill:var(--mute)}
 </style>
 </head>
 <body class="sdwa5-rig" lang="en">
-<nav class="tabs"><span class="group"><span class="group-name">Start</span><a href="../">All docs</a><a href="overview.html">Overview</a></span><span class="group"><span class="group-name">Before an event</span><a href="event-runbook.html">Runbook</a><a href="wiring.html" aria-current="page">Wiring</a><a href="routing.html">Routing</a><a href="stack.html">Settings</a></span><span class="group"><span class="group-name">Krampustek</span><a href="krampustek-rig.html">Krampustek rig</a><a href="krampustek-sessions.html">Krampustek sessions</a></span><span class="group"><span class="group-name">Hall</span><a href="hall-rig.html">Hall rig</a><a href="hall-sessions.html">Hall sessions</a></span><span class="group"><span class="group-name">Home and bench</span><a href="home-rig.html">Home rig</a><a href="home-sessions.html">Home sessions</a><a href="measurements.html">Measurements</a></span></nav>
-
+<nav class="side" aria-label="Our sound system">
+<details>
+<summary>Our sound system</summary>
+<ul>
+<li><a href="overview.html">Overview</a></li>
+<li><span class="group">Before an event</span>
+<ul>
+<li><a href="event-runbook.html">Runbook</a></li>
+<li><a href="wiring.html" aria-current="page">Wiring</a></li>
+<li><a href="routing.html">Routing</a></li>
+<li><a href="stack.html">Settings</a></li>
+</ul></li>
+<li><span class="group">Krampustek</span>
+<ul>
+<li><a href="krampustek-rig.html">Rig</a></li>
+<li><a href="krampustek-sessions.html">Sessions</a></li>
+</ul></li>
+<li><span class="group">Hall</span>
+<ul>
+<li><a href="hall-rig.html">Rig</a></li>
+<li><a href="hall-sessions.html">Sessions</a></li>
+</ul></li>
+<li><span class="group">Home and bench</span>
+<ul>
+<li><a href="home-rig.html">Home rig</a></li>
+<li><a href="home-sessions.html">Home sessions</a></li>
+<li><a href="measurements.html">Measurements</a></li>
+</ul></li>
+</ul>
+</details>
+</nav>
+<nav class="trail" aria-label="You are here"><a href="../">Docs</a> › <a href="overview.html">Our sound system</a></nav>
 <section class="band top"><div class="wrap md">
   <h1>Wiring</h1>
-  <p>Every cable from the mixer to the boxes, mainly at the processors and amplifiers. The filters, delays, gains, EQ and limiters behind them are on the <a href="stack.html">Settings</a> tab, and the <a href="routing.html">Routing</a> tab draws the same chain as diagrams. Red marks what is still to check or to set.</p>
+  <p>Every cable from the mixer to the boxes, mainly at the processors and amplifiers. The filters, delays, gains, EQ and limiters behind them are on the <a href="stack.html">Settings</a> page, and the <a href="routing.html">Routing</a> page draws the same chain as diagrams. A red box marks what is still to check or to set.</p>
 </div></section>
 
 <section class="band" id="chain"><div class="wrap md">
@@ -92,12 +121,14 @@ svg text.g{fill:var(--mute)}
       <text class="t-note g" x="506" y="166" text-anchor="end">from IN4</text>
       <circle cx="140" cy="200" r="5" fill="var(--bg)" stroke="currentColor" stroke-width="1.4"/>
       <circle cx="520" cy="200" r="5" fill="var(--bg)" stroke="currentColor" stroke-width="1.4"/>
-      <text class="t-dim m" x="154" y="206">IN3 Mix L</text>
+      <rect x="154" y="193" width="12" height="12" rx="1.5" fill="none" stroke="var(--miss)" stroke-width="2"/>
+      <text class="t-dim m" x="172" y="206">IN3 Mix L</text>
       <text class="t-dim" x="506" y="206" text-anchor="end">OUT3 SKRAM</text>
       <text class="t-note g" x="506" y="226" text-anchor="end">from IN1 + IN2</text>
       <circle cx="140" cy="260" r="5" fill="var(--bg)" stroke="currentColor" stroke-width="1.4"/>
       <circle cx="520" cy="260" r="5" fill="var(--bg)" stroke="currentColor" stroke-width="1.4"/>
-      <text class="t-dim m" x="154" y="266">IN4 Mix R</text>
+      <rect x="154" y="253" width="12" height="12" rx="1.5" fill="none" stroke="var(--miss)" stroke-width="2"/>
+      <text class="t-dim m" x="172" y="266">IN4 Mix R</text>
       <text class="t-dim" x="506" y="266" text-anchor="end">OUT4 Flexy</text>
       <text class="t-note g" x="506" y="286" text-anchor="end">from IN1 + IN2</text>
       <circle cx="140" cy="320" r="5" fill="var(--bg)" stroke="currentColor" stroke-width="1.4"/>
@@ -245,9 +276,10 @@ svg text.g{fill:var(--mute)}
       <rect x="1340" y="520" width="230" height="80" rx="6" fill="var(--bg)" stroke="currentColor" stroke-width="1.4"/>
       <text class="t-dim" x="1356" y="546">Centre, Tecnare 3</text>
       <text class="t-note g" x="1356" y="568">1 low way, 2 horn way</text>
-      <text class="t-note m" x="1356" y="588">muted: horn way silent</text>
+      <rect x="1356" y="578" width="9" height="9" rx="1.5" fill="none" stroke="var(--miss)" stroke-width="2"/>
+      <text class="t-note m" x="1370" y="588">muted: horn way silent</text>
     </svg>
-    <figcaption><span class="num">Fig. 1</span> The chain with every socket and cable, as a schematic. In each processor the dotted line parts the inputs (left) from the outputs (right). Red: IN3 and IN4 are muted in the show base and unmuted for the show. For the takes of the single tops in the hall only 8x8 OUT5 ran to DCX input A, and Tecnare 1 to 3 played one at a time from Speakon A+B. At Krampustek DCX Out5 and Out6 fed Tecnare 3 in the centre through the GISEN M60D, muted, and Out1 and Out2 were heard on the top standing right, which the DCX sources made up for (Behringer DCX2496 below).</figcaption>
+    <figcaption><span class="num">Fig. 1</span> The chain with every socket and cable, as a schematic. In each processor the dotted line parts the inputs (left) from the outputs (right). Red box: IN3 and IN4 are muted in the show base and unmuted for the show. For the takes of the single tops in the hall only 8x8 OUT5 ran to DCX input A, and Tecnare 1 to 3 played one at a time from Speakon A+B. At Krampustek DCX Out5 and Out6 fed Tecnare 3 in the centre through the GISEN M60D, muted, and Out1 and Out2 were heard on the top standing right, which the DCX sources made up for (Behringer DCX2496 below).</figcaption>
   </figure>
 </div></section>
 
@@ -271,13 +303,13 @@ svg text.g{fill:var(--mute)}
       <tr><td>OUT8</td><td>Loop</td><td>—</td><td>UMC1820 IN5, bench only</td></tr>
     </tbody>
   </table>
-  <p class="note"><span class="red">IN3 and IN4 are muted in the show base and unmuted for the show.</span> IN5 to IN8 and OUT8 stay muted. IN1 and IN2 are the return of the bus loop, and OUT7 is the reference of every take. The filters, delays and limiters are on the <a href="stack.html">Settings</a> tab.</p>
+  <p class="note"><span class="miss">IN3 and IN4 are muted in the show base and unmuted for the show.</span> IN5 to IN8 and OUT8 stay muted. IN1 and IN2 are the return of the bus loop, and OUT7 is the reference of every take. The filters, delays and limiters are on the <a href="stack.html">Settings</a> page.</p>
   <p class="note">Names hold at most eight characters. The outputs are not linked, because linked outputs follow each other's mute inside the device, so a take on OUT5 would also play OUT6.</p>
 </div></section>
 
 <section class="band" id="dcx"><div class="wrap md">
   <h2><span class="num">3</span> Behringer DCX2496</h2>
-  <p>Output configuration <code>lhlhlh</code>: three 2-way systems on Out1 and Out2, Out3 and Out4, Out5 and Out6. The crossover link is on, so moving the crossover of one way moves its partner by the same ratio. The stereo link A+B is on, so an edit to one way goes to the same way of the other systems. The inputs are analog and the delay correction is off. The input sum is off in the show base; at Krampustek it was A+B at −6 dB each, for the centre. The filters, gains and limiters are on the <a href="stack.html">Settings</a> tab.</p>
+  <p>Output configuration <code>lhlhlh</code>: three 2-way systems on Out1 and Out2, Out3 and Out4, Out5 and Out6. The crossover link is on, so moving the crossover of one way moves its partner by the same ratio. The stereo link A+B is on, so an edit to one way goes to the same way of the other systems. The inputs are analog and the delay correction is off. The input sum is off in the show base; at Krampustek it was A+B at −6 dB each, for the centre. The filters, gains and limiters are on the <a href="stack.html">Settings</a> page.</p>
   <table class="stack">
     <thead><tr><th>Socket</th><th>Name</th><th>Source</th><th>Goes to</th></tr></thead>
     <tbody>
@@ -291,7 +323,7 @@ svg text.g{fill:var(--mute)}
       <tr><td>Out5, Out6</td><td>Full-range</td><td>Sum, muted</td><td>GISEN M60D inputs 1 and 2, Tecnare 3 in the centre</td></tr>
     </tbody>
   </table>
-  <p class="note"><span class="red">Out5 and Out6 stay muted until the horn way of Tecnare 3 plays. Before unmuting, the M60D goes ca. 10 dB down, or gain and limiter of Out5 and Out6 are lowered with the stereo link off.</span> Out5 and Out6 hold copies of the settings of Out1 and Out2.</p>
+  <p class="note"><span class="miss">Out5 and Out6 stay muted until the horn way of Tecnare 3 plays. Before unmuting, the M60D goes ca. 10 dB down, or gain and limiter of Out5 and Out6 are lowered with the stereo link off.</span> Out5 and Out6 hold copies of the settings of Out1 and Out2.</p>
   <p class="note">EQ band 1 of Out2 and Out4 holds 3850 Hz, −3 dB, Q 1, but the EQ is switched off.</p>
   <p class="note">Measured on 2026-12-17: switching the stereo link on copied filters, gain, EQ and limiter of the first system to Out5 and Out6, but no mute, source or name. A crossover frequency turned at the front panel moves its partner too. Writes of <code>sdwa5-dsp:dcx</code> mute the outputs for ca. 5 s, switch the links off meanwhile and check the whole state (<code>docs/automation.md</code>).</p>
   <p class="note">At Krampustek DCX Out1 and Out2 were heard on the top standing right and Out3 and Out4 on the left one; where the sides crossed is not recorded. So the pair <code>2026-12-19-krampustek</code> takes Out1 and Out2 from input B and Out3 and Out4 from input A. With the tops cabled as drawn, Out1 and Out2 take A again, as in <code>2026-12-18-hall-tuned</code>.</p>
@@ -315,7 +347,7 @@ svg text.g{fill:var(--mute)}
       <tr><td>Speakon C+D</td><td>channel C on 1±, channel D on 2±</td><td>Top R</td></tr>
     </tbody>
   </table>
-  <p class="red">Gain 26 dB on the DIP switches, as planned in sdwa5-3d <code>docs/signal-chain.md</code>, not read off the unit yet.</p>
+  <p class="miss">Gain 26 dB on the DIP switches, as planned in sdwa5-3d <code>docs/signal-chain.md</code>, not read off the unit yet.</p>
 
   <h3><span class="num">4.2</span> GISEN MM14K, four units</h3>
   <table class="stack">
@@ -331,7 +363,7 @@ svg text.g{fill:var(--mute)}
       <tr><td>#3 B</td><td>#3 channel A out</td><td>Flexy 11 and 12, 4 Ω</td></tr>
     </tbody>
   </table>
-  <p>In the hall the Flexy play from MM14K #1 and the SKRAM from MM14K #4. Gain 32 dB on the DIP switches, as planned in the signal chain and read on #1 and #4 in the hall. <span class="red">The DIP switches of #2 and #3 are not read yet.</span></p>
+  <p>In the hall the Flexy play from MM14K #1 and the SKRAM from MM14K #4. Gain 32 dB on the DIP switches, as planned in the signal chain and read on #1 and #4 in the hall. <span class="miss">The DIP switches of #2 and #3 are not read yet.</span></p>
 </div></section>
 
 <section class="band" id="speakers"><div class="wrap md">
@@ -402,7 +434,8 @@ svg text.g{fill:var(--mute)}
       <text class="t-note" x="248" y="377" text-anchor="end">Ethernet</text>
       <text class="t-note g" x="350" y="190" text-anchor="middle">USB</text>
       <rect x="320" y="250" width="80" height="40" rx="4" fill="var(--bg)" stroke="var(--miss)" stroke-width="1.4" stroke-dasharray="5 3"/>
-      <text class="t-note m" x="360" y="275" text-anchor="middle">hub</text>
+      <rect x="340" y="265" width="9" height="9" rx="1.5" fill="none" stroke="var(--miss)" stroke-width="2"/>
+      <text class="t-note m" x="367" y="275" text-anchor="middle">hub</text>
       <rect x="440" y="180" width="200" height="40" rx="4" fill="var(--bg)" stroke="currentColor" stroke-width="1.4"/>
       <text class="t-dim" x="456" y="206">DSP 8x8</text>
       <rect x="440" y="240" width="200" height="40" rx="4" fill="var(--bg)" stroke="currentColor" stroke-width="1.4"/>
@@ -447,8 +480,10 @@ svg text.g{fill:var(--mute)}
       </g>
       <text class="t-dim" x="184" y="147">IN1 Bus L</text>
       <text class="t-dim" x="184" y="207">IN2 Bus R</text>
-      <text class="t-dim m" x="184" y="267">IN3 Mix L</text>
-      <text class="t-dim m" x="184" y="327">IN4 Mix R</text>
+      <rect x="184" y="252" width="14" height="14" rx="1.5" fill="none" stroke="var(--miss)" stroke-width="2"/>
+      <text class="t-dim m" x="205" y="267">IN3 Mix L</text>
+      <rect x="184" y="312" width="14" height="14" rx="1.5" fill="none" stroke="var(--miss)" stroke-width="2"/>
+      <text class="t-dim m" x="205" y="327">IN4 Mix R</text>
       <text class="t-note g" x="184" y="386">IN5 to IN8</text>
       <text class="t-note g" x="184" y="408">muted</text>
       <text class="t-dim" x="596" y="147" text-anchor="end">OUT1 Bus L</text>

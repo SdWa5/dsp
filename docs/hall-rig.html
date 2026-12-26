@@ -21,8 +21,38 @@
 </style>
 </head>
 <body class="sdwa5-rig" lang="en">
-<nav class="tabs"><span class="group"><span class="group-name">Start</span><a href="../">All docs</a><a href="overview.html">Overview</a></span><span class="group"><span class="group-name">Before an event</span><a href="event-runbook.html">Runbook</a><a href="wiring.html">Wiring</a><a href="routing.html">Routing</a><a href="stack.html">Settings</a></span><span class="group"><span class="group-name">Krampustek</span><a href="krampustek-rig.html">Krampustek rig</a><a href="krampustek-sessions.html">Krampustek sessions</a></span><span class="group"><span class="group-name">Hall</span><a href="hall-rig.html" aria-current="page">Hall rig</a><a href="hall-sessions.html">Hall sessions</a></span><span class="group"><span class="group-name">Home and bench</span><a href="home-rig.html">Home rig</a><a href="home-sessions.html">Home sessions</a><a href="measurements.html">Measurements</a></span></nav>
-
+<nav class="side" aria-label="Our sound system">
+<details>
+<summary>Our sound system</summary>
+<ul>
+<li><a href="overview.html">Overview</a></li>
+<li><span class="group">Before an event</span>
+<ul>
+<li><a href="event-runbook.html">Runbook</a></li>
+<li><a href="wiring.html">Wiring</a></li>
+<li><a href="routing.html">Routing</a></li>
+<li><a href="stack.html">Settings</a></li>
+</ul></li>
+<li><span class="group">Krampustek</span>
+<ul>
+<li><a href="krampustek-rig.html">Rig</a></li>
+<li><a href="krampustek-sessions.html">Sessions</a></li>
+</ul></li>
+<li><span class="group">Hall</span>
+<ul>
+<li><a href="hall-rig.html" aria-current="page">Rig</a></li>
+<li><a href="hall-sessions.html">Sessions</a></li>
+</ul></li>
+<li><span class="group">Home and bench</span>
+<ul>
+<li><a href="home-rig.html">Home rig</a></li>
+<li><a href="home-sessions.html">Home sessions</a></li>
+<li><a href="measurements.html">Measurements</a></li>
+</ul></li>
+</ul>
+</details>
+</nav>
+<nav class="trail" aria-label="You are here"><a href="../">Docs</a> › <a href="overview.html">Our sound system</a></nav>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <defs>
     <marker id="a" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="4" markerHeight="4" orient="auto-start-reverse"><path d="M0 0L6 3L0 6z" fill="currentColor"/></marker>
@@ -527,7 +557,7 @@
       <tr><td>11 to 13</td><td>Tecnare 3, self-build</td><td><code>out5</code>, same Speakon and cable, after its DC check and first sound</td><td><code>tec-3-nohorn</code>, <code>tec-3-nohorn-lf</code>, <code>tec-3-nohorn-hf</code></td><td>F2, F3</td></tr>
     </tbody>
   </table>
-  <p>Before the first take the 8x8 was back in its state from before the bench takes (<code>8x8-state-before-b1.json</code> in the results directory). Takes 1 to 4 ran in the MARK cabling (<code>docs/routing/mark.yaml</code>), with SKRAM on <code>out4</code> and Flexy on <code>out3</code>. From the tops on, the outputs followed the <a href="wiring.html">Wiring</a> tab, with SKRAM on <code>out3</code> and Flexy on <code>out4</code>. OUT7 stayed on UMC1820 IN6 as the reference.</p>
+  <p>Before the first take the 8x8 was back in its state from before the bench takes (<code>8x8-state-before-b1.json</code> in the results directory). Takes 1 to 4 ran in the MARK cabling (<code>docs/routing/mark.yaml</code>), with SKRAM on <code>out4</code> and Flexy on <code>out3</code>. From the tops on, the outputs followed the <a href="wiring.html">Wiring</a> page, with SKRAM on <code>out3</code> and Flexy on <code>out4</code>. OUT7 stayed on UMC1820 IN6 as the reference.</p>
   <p>The three Tecnare are numbered 1 to 3, with no left or right on S, and all played from <code>out5</code> on the A+B Speakon, so the amplifier chain was the same for each. The subs bypass the DCX, so they went first. Each HF way first played alone at <code>--trim=-30</code>: the horn has to answer and the woofer stay silent, because a woofer that answers means LF and HF are swapped. For <code>-lf</code> and <code>-hf</code> the DCX muted the other way, Out2 or Out1. The HF horns of the self-build were still missing, so its takes are a baseline marked <code>-nohorn</code>; the horns followed on the evening of 2026-12-18.</p>
   <p>One take, run on the board:</p>
   <pre><code>cd /srv/sdwa5-dsp

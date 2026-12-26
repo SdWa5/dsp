@@ -7,6 +7,24 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.100.0] - 2026-12-26
+
+### Added
+
+- `docs/`: every page has a menu beside it, above it in a window below 1440 px, and a way back to all docs, like the
+  other pages at sdwa5.org/docs/
+- `App\Docs\PageMenu`: the pages in the menu and their groups; `sdwa5-dsp:number-docs` writes it into every page
+- `docs/wiring.html`: a red box in front of what is still to check or to set, in the text and in the drawings
+
+### Changed
+
+- `docs/docs.css`: links are red as on the rest of sdwa5.org, and every page keeps to 1400 px
+- `docs/`, `README.md`, `TODO.md`: the pages are called pages, they were tabs
+
+### Removed
+
+- `templates/report/_tabs.html.twig`, the tab bar and its copies in the pages drawn by hand
+
 ## [1.99.0] - 2026-12-26
 
 ### Added

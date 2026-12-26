@@ -75,7 +75,7 @@ desktop stream uses it, so hand the interface to ALSA before measuring with `pac
 
 The appliance setup on a Khadas VIM3 (bridge, PHP-FPM, Caddy with HTTPS, login, firewall, systemd units) is described in
 [docs/vim3.md](docs/vim3.md), the configuration files are in [deploy/vim3/](deploy/vim3/). Setup, restore and
-pre-event check of the rig at an event are in [docs/event-runbook.md](docs/event-runbook.md), the Runbook tab.
+pre-event check of the rig at an event are in [docs/event-runbook.md](docs/event-runbook.md), the Runbook page.
 
 ## Usage
 
@@ -357,8 +357,8 @@ python3 -I tools/hall/delays.py files/measurements/2026-12-16-egitlweg-6-hall   
 bin/console sdwa5-dsp:pre-event 2026-12-18-hall-tuned 2026-12-18-hall-tuned --expect-version=1.87.0  # read-only pre-event check of both devices and the board, see docs/event-runbook.md
 python3 -I tools/event/band_levels.py <take dir> <set> --compare=<take dir>:<set> --pair=1:1,2:3,3:2   # band levels per mic for reverberant venues, beside a second set by spot, see tools/event/README.md
 python3 -I tools/event/test-band-levels.py  # Self-check of the band levels, run by CI
-python3 -I tools/event/krampustek_page.py   # the Krampustek tab from the takes of 2026-12-19 (NumPy and SciPy)
-python3 -I tools/event/test-krampustek-page.py  # Self-check of the Krampustek tab's chart helpers (NumPy and SciPy, not in CI yet)
+python3 -I tools/event/krampustek_page.py   # the Krampustek sessions page from the takes of 2026-12-19 (NumPy and SciPy)
+python3 -I tools/event/test-krampustek-page.py  # Self-check of the Krampustek page's chart helpers (NumPy and SciPy, not in CI yet)
 tools/deploy-vim3.sh                                               # deploy a clean main to the board with backup and checks, see docs/vim3.md#update
 php tools/bench-compute.php --jit frame:65536:3 delay transfer:6   # time the board's FFT workloads offline (JIT needs the CLI opcache), see docs/vim3.md#compute
 bin/console sdwa5-dsp:tune take out1 out2 --rig=laptop --playback=plughw:CARD=PCH,DEV=0   # home rig, simulated device; warns per shot below 10 dB SNR, exit 1 when no shot reaches 3 dB
@@ -367,7 +367,7 @@ bin/console sdwa5-dsp:tune start --group=low:out1 --group=high:out2  # --mic-cha
 bin/console sdwa5-dsp:apply files/presets/2026-12-18-hall-tuned.bin  # write a dump to the 8x8 through the bridge, with backup, undo and readback
 bin/console sdwa5-dsp:dcx state --save=var/dcx/now.json           # DCX2496 over RS-232: search, ping, state, set out2.gain=-3, restore <file>
 bin/console sdwa5-dsp:rig-geometry                                  # home rig geometry, derived values with uncertainty, checks
-bin/console sdwa5-dsp:rig-geometry --page=docs/home-rig.html        # the same values as the table of the Home rig tab
+bin/console sdwa5-dsp:rig-geometry --page=docs/home-rig.html        # the same values as the table of the Home rig page
 bin/console sdwa5-dsp:session-report tests/fixtures/home-bose tests/fixtures/home-bose-b tests/fixtures/home-laptop-speakers tests/fixtures/home-bose-c tests/fixtures/home-matrix tests/fixtures/home-crossover  # Home sessions, including verification
 python3 -I tools/hall/hires.py files/measurements/2026-12-16-egitlweg-6-hall tests/fixtures/hall-2026-12-16  # Recompute the 1/24-octave WAV fixture and resolution comparison (NumPy and SciPy)
 python3 -I tools/hall/param_checks.py files/measurements/2026-12-16-egitlweg-6-hall crossover --json=tests/fixtures/hall-2026-12-16/param-checks-2026-12-18.json  # Parameter checks: tops-eq, flexy-hpf, crossover, sub-split, skram-tuning
@@ -377,12 +377,12 @@ python3 -I tools/hall/arrivals.py files/measurements/2026-12-16-egitlweg-6-hall 
 python3 -I tools/hall/test-arrivals.py  # Self-check of the arrival cross-check
 python3 -I tools/library/low_end.py /media/$USER/VENTOY/Contents <output dir> --jobs=3   # which tracks of the DJ library carry content at 16–25 Hz against 50 Hz, see tools/library/README.md
 python3 -I tools/library/quality.py /media/$USER/VENTOY/Contents <output dir> --jobs=3   # loudness, true peak, clipping and lossy sources per track of the DJ library, with flags
-bin/console sdwa5-dsp:session-report tests/fixtures/hall-2026-12-16 --show-base=files/presets/2026-12-18-hall-tuned  # Hall sessions, folded per section: every measure take of the hall, repeats -r1 … -rN as mean ± 1 SD, zoom of the evaluated range, groups alone and the stack, the Delays section from delays-*.json, the Parameter checks from param-checks-*.json; writes docs/hall-sessions.html and, from the show base, the Overview tab docs/overview.html
+bin/console sdwa5-dsp:session-report tests/fixtures/hall-2026-12-16 --show-base=files/presets/2026-12-18-hall-tuned  # Hall sessions, folded per section: every measure take of the hall, repeats -r1 … -rN as mean ± 1 SD, zoom of the evaluated range, groups alone and the stack, the Delays section from delays-*.json, the Parameter checks from param-checks-*.json; writes docs/hall-sessions.html and, from the show base, the Overview page docs/overview.html
 tools/take-fixture.sh tests/fixtures/hall-2026-12-16 files/measurements/2026-12-16-egitlweg-6-hall/{b1,flexy,silence,skram,tec,mic,stack,tops,match,subs}*.json   # refresh its fixtures and take log after new takes, then the line above
-bin/console sdwa5-dsp:stack-report files/presets/2026-12-18-hall-tuned.bin files/presets/2026-12-18-hall-tuned.dcx.json --changes=files/presets/2026-12-19-krampustek  # settings per speaker group and filters of the show base (or any saved states), what a second pair changes, and the parameter certainty of <dump>.review.json beside it; writes docs/stack.html, the Settings tab
+bin/console sdwa5-dsp:stack-report files/presets/2026-12-18-hall-tuned.bin files/presets/2026-12-18-hall-tuned.dcx.json --changes=files/presets/2026-12-19-krampustek  # settings per speaker group and filters of the show base (or any saved states), what a second pair changes, and the parameter certainty of <dump>.review.json beside it; writes docs/stack.html, the Settings page
 bin/console sdwa5-dsp:render-routing                               # routing diagrams of docs/routing/*.yaml as SVG, one per collapse level; needs Graphviz, run before render-docs
-bin/console sdwa5-dsp:render-docs                                  # docs/event-runbook.md, docs/measurements.md and docs/routing.md as HTML with the tabs
-bin/console sdwa5-dsp:number-docs                                  # titles, descriptions, section and figure numbers of all docs/*.html, after a hand edit; --check only names the stale pages
+bin/console sdwa5-dsp:render-docs                                  # docs/event-runbook.md, docs/measurements.md and docs/routing.md as HTML, run number-docs after it
+bin/console sdwa5-dsp:number-docs                                  # menu, titles, descriptions, section and figure numbers of all docs/*.html, after a hand edit; --check only names the stale pages
 tools/render-docs.sh                                               # every generated docs page again, then number-docs; run after an edit of a page, its data or its generator, a test fails otherwise
 ```
 
@@ -398,19 +398,19 @@ afterwards, also after Ctrl+C or a device that drops off. What a crash leaves be
 group EQ, level, delay and polarity, allpass and system EQ changes with their predicted effect, writes them after
 confirmation and reverts them; the Tuning page of the editor runs the same session. Every option, the fitting rules and the solo rules are in [docs/automation.md](docs/automation.md).
 The first measurements of the chain and of the 8x8 itself, with their commands and results, are in
-[docs/measurements.md](docs/measurements.md). The Overview tab ([docs/overview.html](docs/overview.html)) is the
+[docs/measurements.md](docs/measurements.md). The Overview page ([docs/overview.html](docs/overview.html)) is the
 start page: the current state, which page answers which question, and the event wizard with the one hall chart per
-step; the full charts are under Hall sessions and Settings. The tabs stand in five groups:
+step; the full charts are under Hall sessions and Settings. The menu beside every page has the Overview and
+these groups, and a new page joins it in [src/Docs/PageMenu.php](src/Docs/PageMenu.php):
 
-| Group | Tabs |
+| Group | Pages |
 |---|---|
-| Start | Overview |
 | Before an event | Runbook, Wiring, Routing, Settings |
-| Krampustek | Krampustek rig, Krampustek sessions |
-| Hall | Hall rig, Hall sessions |
+| Krampustek | Rig, Sessions |
+| Hall | Rig, Sessions |
 | Home and bench | Home rig, Home sessions, Measurements |
 
-The Settings tab ([docs/stack.html](docs/stack.html)) comes from two saved states. On the board, save the state of a
+The Settings page ([docs/stack.html](docs/stack.html)) comes from two saved states. On the board, save the state of a
 venue, copy both files to the report checkout and draw them; a `<dump>.review.json` beside the dump adds the table
 Parameter certainty ([files/presets/README.md](files/presets/README.md)):
 
@@ -420,7 +420,7 @@ bin/console sdwa5-dsp:dcx state --save=venue.dcx.json               # the DCX249
 bin/console sdwa5-dsp:stack-report venue.bin venue.dcx.json         # in the report checkout
 ```
 
-The Home rig tab ([docs/home-rig.html](docs/home-rig.html)) is drawn by hand from
+The Home rig page ([docs/home-rig.html](docs/home-rig.html)) is drawn by hand from
 `tests/fixtures/home-bose/geometry.json`. A reading that changes, such as a moved box, goes into that file first. The
 derived values come from `sdwa5-dsp:rig-geometry`, which takes precedence when it and the drawing disagree.
 How much of the owner's DJ library reaches down to 20 Hz, per track and in classes, is in

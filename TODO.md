@@ -122,7 +122,7 @@ gets the notice "Put the device back" (S6, 1.56.0), and the bridge switches no t
   spot. Log them under
   `files/measurements/<date>-egitlweg-6-hall/` like MARK, with the mic distances, heights and angles, the stack
   layout and the hall dimensions, since the simulations of sdwa5-3d SPEC-22 get compared against these takes.
-  The layout and the readings still to take are drawn on the Hall rig tab (`docs/hall-rig.html`). The
+  The layout and the readings still to take are drawn on the Hall rig page (`docs/hall-rig.html`). The
   self-build's takes against the factory boxes decide whether it goes to Krampustek, which needs a further
   amplifier pair and DCX OUT5/OUT6.
 
@@ -758,7 +758,7 @@ also postponed. Any additional form proven to need a connection belongs here.
   one stack take and a listen with and without the 104 Hz cut.
 - (proposal) **Show base parameters that were inherited or set without a measured comparison (review of
   `2026-12-18-hall-tuned`, owner 2026-12-18).** The sub pair, the tops delay, the Flexy and tops cuts, the Flexy
-  high-pass and the sub/top split rest on hall takes (Parameter certainty on the Settings tab); these do not: (1) the
+  high-pass and the sub/top split rest on hall takes (Parameter certainty on the Settings page); these do not: (1) the
   horn way's −3.2 dB and the 2510 Hz LR24 split of the Tecnares, both from the MARK DCX state, measured as a sum
   in the stack on 2026-12-19 (`tec-1-stack`, `tec-2-stack` with their `-lf` and `-hf` sets, each top alone, mics
   on P1 to P3): the full set equals low way plus horn way within 0.03 dB; at 2.5 kHz the horn way lies 1 to 3 dB
@@ -974,7 +974,7 @@ also postponed. Any additional form proven to need a connection belongs here.
   which is 22 at the event (owner, 2026-12-09), and the column headers above each diagram instead of under it,
   where Graphviz 2.42 puts the header band whichever way it is chained (measured 2026-12-09). In the bench view
   the label of the arecord USB link sits on the 8x8 frame title
-- (proposal) Frames that collapse and open by click on the Routing tab: Cytoscape.js, cytoscape-elk and
+- (proposal) Frames that collapse and open by click on the Routing page: Cytoscape.js, cytoscape-elk and
   cytoscape-expand-collapse from the CDN, fed from `docs/routing/*.yaml`; the static views stay for GitHub
 - (proposal, owner to decide) Generate the routing diagrams from a shared SdWa5 PHP library rather than by hand
   (owner, 2026-12-09: the hardware, music math and logic are the same across all SdWa5 projects). It would
@@ -1007,7 +1007,7 @@ also postponed. Any additional form proven to need a connection belongs here.
     such as rig devices, take and measurement records, positions and geometry, events and inventory items
   - **Same sweep for structure**: redundant data or code, needless complexity, candidates for inheritance or
     composition, and code to reuse or extract into the shared library
-- (proposal) A Markdown version of every docs tab, so GitHub and agents read the same pages as the browser
+- (proposal) A Markdown version of every docs page, so GitHub and agents read the same pages as the browser
   (owner, 2026-12-08). `routing.md` and `measurements.md` exist; `home-rig.html` is hand-written and
   `home-sessions.html` comes from `sdwa5-dsp:session-report` without a Markdown twin. Move the two rig SVGs into
   `docs/img/` and write `home-rig.md` around them for `render-docs`; let `session-report` also write

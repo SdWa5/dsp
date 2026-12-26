@@ -12,7 +12,7 @@ use App\Tuning\Report\Hall\StackPartsSection;
  *
  * It draws nothing itself: the measured charts are panels of the built Hall sessions sections, found by their id,
  * and the filter chart is the stack view's magnitude of the show base (StackCharts). Each chart links to the
- * section or tab it comes from; a panel that is missing leaves its step without a chart and says so.
+ * section or page it comes from; a panel that is missing leaves its step without a chart and says so.
  */
 final class HallOverview
 {
@@ -92,7 +92,7 @@ final class HallOverview
         return [
             'title' => 'Filters of every output, '.$this->base,
             'svg' => $this->stack['magnitude'],
-            'read' => 'Computed from the preset pair\'s settings (8x8 dump and DCX state) with the gains: no box, driver, room or limiter. The phase and the settings of each group are on the Settings tab.',
+            'read' => 'Computed from the preset pair\'s settings (8x8 dump and DCX state) with the gains: no box, driver, room or limiter. The phase and the settings of each group are on the Settings page.',
             'legend' => $this->stack['legend'],
             'href' => 'stack.html',
             'link' => 'Settings',

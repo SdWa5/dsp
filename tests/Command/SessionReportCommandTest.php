@@ -200,7 +200,6 @@ final class SessionReportCommandTest extends KernelTestCase
         self::assertSame(Command::SUCCESS, $status);
         self::assertStringContainsString('<title>Hall sessions</title>', $html);
         self::assertStringContainsString('<h1>Hall sessions</h1>', $html);
-        self::assertStringContainsString('<a href="hall-sessions.html" aria-current="page">Hall sessions</a>', $html);
         self::assertDoesNotMatchRegularExpression('/\b(NAN|INF)\b/', $html);
         // the take log may quote −0.0; the numbers the page computes never show it
         preg_match_all('/<p class="result">(.*?)<\/p>|<li>(?!\d\d:\d\d: )(.*?)<\/li>/s', $html, $computed);
@@ -295,7 +294,6 @@ final class SessionReportCommandTest extends KernelTestCase
         self::assertSame(Command::SUCCESS, $status);
         self::assertStringContainsString('overview.html.', $tester->getDisplay());
         self::assertStringContainsString('<title>Overview</title>', $html);
-        self::assertStringContainsString('<a href="overview.html" aria-current="page">Overview</a>', $html);
         self::assertSame(10, substr_count($html, '<section class="band step">'));
         preg_match_all('~<h2>(.*?)</h2>~', $html, $chapters);
         self::assertSame(['Current state', 'Where to find what', 'Tuning steps'], $chapters[1]);
