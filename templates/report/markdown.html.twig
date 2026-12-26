@@ -15,6 +15,9 @@
 {% endif %}
 <main class="band"><div class="wrap md">
 {{ body|raw }}</div></main>
+{% if charts %}
+<script src="charts.js"></script>
+{% endif %}
 {% if mermaid %}
 <script src="https://cdn.jsdelivr.net/npm/mermaid@12.3.0/dist/mermaid.min.js" integrity="sha384-HHW54r639fK42Ip0coGF3mz8oSiGn0eEoWNTLs75X7H63pLSDBa0Tqs0RwGmLlXE" crossorigin="anonymous"></script>
 <script>mermaid.initialize({startOnLoad: false, theme: matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'neutral'}); mermaid.run({querySelector: 'code.language-mermaid'});</script>

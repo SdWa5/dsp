@@ -1,26 +1,54 @@
 // Keeps chart text at its drawn pixel size while a chart's SVG scales with the page, and gives every chart an
 // export toolbar: SVG download, PNG download and PNG copy, each in the light or dark theme.
 // Strokes keep their size through `vector-effect: non-scaling-stroke` in docs.css; text has no CSS equivalent.
+// On a phone that text outgrows the margins of the drawing. The title of the x axis then moves down, clear of the
+// numbers, and the title of the y axis into the upper left corner of the plot.
 (() => {
     const charts = document.querySelectorAll('figure svg[viewBox]');
-    const sizes = new Map();
+    const labels = new Map();
+
+    // maantje/charts sets the title of the x axis 15 px below the numbers, and turns the title of the y axis.
+    const at = (text, name) => parseFloat(text.getAttribute(name));
+    const anchored = (texts, anchor) => texts.filter((text) => anchor === text.getAttribute('text-anchor') && !text.hasAttribute('transform'));
+    const describe = (text, plot) => {
+        const label = {text, size: parseFloat(text.getAttribute('font-size') || getComputedStyle(text).fontSize), drop: 0};
+        if (text.getAttribute('transform')?.startsWith('rotate(270')) {
+            const numbers = anchored(plot, 'end');
+            label.corner = {
+                x: Math.max(...numbers.map((number) => at(number, 'x'))) + 16 - at(text, 'x'),
+                y: Math.min(...numbers.map((number) => at(number, 'y'))) - at(text, 'y'),
+            };
+        } else if (anchored(plot, 'middle').some((number) => 15 === Math.round(at(text, 'y') - at(number, 'y')))) {
+            label.drop = 1.25;
+        } else if ('middle' === text.getAttribute('text-anchor')) {
+            label.drop = .3;
+        }
+
+        return label;
+    };
 
     for (const svg of charts) {
-        const texts = [...svg.querySelectorAll('text')].map((text) => [
-            text,
-            parseFloat(text.getAttribute('font-size') || getComputedStyle(text).fontSize),
-        ]);
-        sizes.set(svg, texts);
+        const texts = [...svg.querySelectorAll('text')];
+        labels.set(svg, texts.map((text) => describe(text, texts.filter((other) => other.parentNode === text.parentNode))));
     }
+
+    const draw = (svg, scale) => {
+        const outgrown = Math.max(0, scale - 1);
+        for (const {text, size, drop, corner} of labels.get(svg)) {
+            const moved = corner && outgrown > .25;
+            text.style.fontSize = `${size * scale}px`;
+            text.style.transform = moved ? 'none' : '';
+            text.style.textAnchor = moved ? 'start' : '';
+            text.style.translate = moved
+                ? `${corner.x}px ${corner.y + size * outgrown}px`
+                : `0 ${drop * size * outgrown}px`;
+        }
+    };
 
     const fit = (svg) => {
         const rendered = svg.getBoundingClientRect().width;
-        if (0 === rendered) {
-            return;
-        }
-        const scale = svg.viewBox.baseVal.width / rendered;
-        for (const [text, size] of sizes.get(svg)) {
-            text.style.fontSize = `${size * scale}px`;
+        if (0 !== rendered) {
+            draw(svg, svg.viewBox.baseVal.width / rendered);
         }
     };
 
@@ -45,11 +73,11 @@
         const root = document.documentElement;
         const previous = root.dataset.theme;
         root.dataset.theme = theme;
+        draw(svg, 1);
         try {
             const clone = svg.cloneNode(true);
             const originals = [svg, ...svg.querySelectorAll('*')];
             const copies = [clone, ...clone.querySelectorAll('*')];
-            const copyOf = new Map(originals.map((element, index) => [element, copies[index]]));
 
             originals.forEach((element, index) => {
                 const computed = getComputedStyle(element);
@@ -58,9 +86,6 @@
                     copies[index].style.setProperty(name, computed.getPropertyValue(name));
                 }
             });
-            for (const [text, size] of sizes.get(svg)) {
-                copyOf.get(text).style.fontSize = `${size}px`;
-            }
 
             const box = svg.viewBox.baseVal;
             clone.setAttribute('width', box.width);
@@ -81,6 +106,7 @@
                 height: box.height,
             };
         } finally {
+            fit(svg);
             if (undefined === previous) {
                 delete root.dataset.theme;
             } else {

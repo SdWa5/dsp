@@ -14,8 +14,8 @@ a Behringer UMC1820, two measurement mics and the 8x8's own test tone through `s
 - [How it was measured](#how-it-was-measured): setup, measurement chain and take context.
 
 The hall and Krampustek have pages of their own, [Hall sessions](hall-sessions.html) and
-[Krampustek sessions](krampustek-sessions.html). The recordings of the bench tests and their JSON files stay in
-`var/measure/` on the measuring machine and are not part of the repository.
+[Krampustek sessions](krampustek-sessions.html). Each graph shows the numbers of the table below it. The recordings of
+the bench tests and their JSON files stay in `var/measure/` on the measuring machine and are not part of the repository.
 
 ## What it means for presets
 
@@ -239,7 +239,7 @@ or the signal. The depth is the drop of the RMS level on IN5 against the same si
 | Gain reduction | RMS drop | Image below the tone |
 |---|---|---|
 | 1 dB | 1.5 dB | 24.8 dB |
-| 3 dB | 4.3 dB | 15.3 dB |
+| 3 dB | 4.2 dB | 15.3 dB |
 | 6 dB | 8.0 dB | 9.6 dB |
 | 10 dB | 12.6 dB | 5.7 dB |
 
