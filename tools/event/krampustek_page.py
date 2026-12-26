@@ -22,6 +22,8 @@ import math
 import os
 import re
 import sys
+from collections.abc import Callable
+from typing import NamedTuple
 
 import numpy as np
 from scipy import signal
@@ -75,6 +77,7 @@ STYLE = {
     'skram': ('var(--s1)', 2.5, ''),
     'flexy': ('var(--s2)', 2.5, '7 5'),
     'tops': ('var(--s3)', 2.5, '2 4'),
+    'hall': ('var(--mute)', 2.5, '7 5'),
 }
 GROUP_LEGEND = {'tops': 'Tops L and R, low and high way, split on the DCX'}
 TICKS = [(20, '20'), (50, '50'), (100, '100'), (200, '200'), (500, '500'), (1000, '1k'), (2000, '2k'), (5000, '5k'),
@@ -92,6 +95,27 @@ ROLL_OFF_DB = 24
 # A filter cell of the Stack model that has a corner, such as 'LK -24 at 185.1 Hz' or 'lr24 at 184 Hz'
 CORNER = re.compile(r'\bat ([0-9.]+) Hz')
 CHART_IDS = iter(range(1, 1000))
+#: Changes of the tops delay in the graph of the level lost, in ms: down to the cycle before the set one
+DELAY_CHANGES = np.round(np.arange(-7.0, 3.0001, 0.05), 2)
+
+
+class Axis(NamedTuple):
+    """The x axis of a chart: the position of a value, both edges of the plot for a range, whether a value lies in
+    the range, the ticks, the unit, and the head of the first column in the table of values."""
+
+    position: Callable
+    edges: Callable
+    holds: Callable
+    ticks: list
+    unit: str
+    head: str
+
+
+FREQUENCY = Axis(math.log10, lambda low, high: (math.log10(low / 1.12), math.log10(high * 1.12)), band_levels.in_range,
+                 TICKS, 'Hz', 'Band')
+#: A change of a delay, linear
+DELAY = Axis(float, lambda low, high: (low, high), lambda value, low, high: low <= value <= high,
+             [(ms, f'{ms:+d}'.replace('-', '\u2212') if ms else '0') for ms in range(-10, 11)], 'ms', 'Change')
 
 
 def options(absolute=False, skip=(), ref=(1000.0, 4000.0)):
@@ -235,27 +259,30 @@ def spread_text(values):
 
 
 def minus(value, unit=''):
-    """One decimal with a real minus sign, and a plus sign except on milliseconds, which are no difference here."""
-    return f'{value:{"" if unit == "ms" else "+"}.1f}'.replace('-', '\u2212')
+    """One decimal with a real minus sign, and a plus sign except on milliseconds and on a loss, which are no
+    difference here."""
+    return f'{value:{"" if unit in ("ms", "dB loss") else "+"}.1f}'.replace('-', '\u2212')
 
 
 def chart(series, low_hz, high_hz, y_low, y_high, y_step, reference=None, label='', unit='dB', clip=False,
-          wrap=False, gap=None):
-    """Inline SVG: one line per series over log frequency, a dashed reference line, hover titles on the points that
-    have a band label, and the series names at the line ends or centred above the point nearest a label frequency.
+          wrap=False, gap=None, axis=FREQUENCY, marks=()):
+    """Inline SVG: one line per series over log frequency or another axis, a dashed reference line, hover titles on
+    the points that have a band label, and the series names at the line ends or centred above the point nearest a
+    label frequency.
     series: list of (key, name, {hz: (band label or None, value[, weak[, s]])}[, label hz]); every stretch of a line
     that touches a weak point draws faint, weak being True (low phase consistency) or the reason for the hover title, such
     as 'rolling off'. Points with s get a band value ± s behind all lines. clip cuts the lines at the plot edges
     instead of pinning values there; wrap breaks a line where it jumps by more than 180 (wrapped phase); gap breaks it
-    where the next point lies more than that frequency ratio away (bands left out)."""
+    where the next point lies more than that frequency ratio away (bands left out). marks: (x, text, text-anchor),
+    each a dashed upright line with its text above."""
     width, height = 960, 360
     left, right, top, bottom = 52, 150, 28, 36
     plot_w, plot_h = width - left - right, height - top - bottom
-    x_low, x_high = math.log10(low_hz / 1.12), math.log10(high_hz * 1.12)
+    x_low, x_high = axis.edges(low_hz, high_hz)
     chart_id = next(CHART_IDS)
 
     def x(hz):
-        return left + (math.log10(hz) - x_low) / (x_high - x_low) * plot_w
+        return left + (axis.position(hz) - x_low) / (x_high - x_low) * plot_w
 
     def y(value):
         return top + (y_high - (value if clip else min(max(value, y_low), y_high))) / (y_high - y_low) * plot_h
@@ -274,15 +301,21 @@ def chart(series, low_hz, high_hz, y_low, y_high, y_step, reference=None, label=
         text = '0' if value == 0 else minus(value, unit).replace('.0', '')
         parts.append(f'<text x="{left - 8}" y="{y(value) + 4:.1f}" text-anchor="end" style="fill:var(--mute)">'
                      f'{text}</text>')
-    for hz, text in TICKS:
+    for hz, text in axis.ticks:
         if low_hz <= hz <= high_hz:
             parts.append(f'<line x1="{x(hz):.1f}" x2="{x(hz):.1f}" y1="{top}" y2="{top + plot_h}" '
                          f'style="stroke:var(--fill)" stroke-width="1"/>')
             parts.append(f'<text x="{x(hz):.1f}" y="{top + plot_h + 18}" text-anchor="middle" '
                          f'style="fill:var(--mute)">{text}</text>')
     parts.append(f'<text x="{left + plot_w}" y="{top + plot_h + 34}" text-anchor="end" style="fill:var(--mute)">'
-                 f'Hz</text>')
-    parts.append(f'<text x="{left - 8}" y="{top - 14}" text-anchor="end" style="fill:var(--mute)">{unit}</text>')
+                 f'{axis.unit}</text>')
+    parts.append(f'<text x="{left - 8}" y="{top - 14}" text-anchor="end" style="fill:var(--mute)">'
+                 f'{unit.split()[0]}</text>')
+    for value, text, anchor in marks:
+        beside = {'start': 5, 'end': -5}.get(anchor, 0)
+        parts.append(f'<line x1="{x(value):.1f}" x2="{x(value):.1f}" y1="{top - 14}" y2="{top + plot_h}" '
+                     f'style="stroke:var(--ink)" stroke-width="1.5" stroke-dasharray="4 4"/>')
+        parts.append(f'<text x="{x(value) + beside:.1f}" y="{top - 8}" text-anchor="{anchor}">{html.escape(text)}</text>')
     if reference is not None:
         value, text = reference
         parts.append(f'<line x1="{left}" x2="{left + plot_w}" y1="{y(value):.1f}" y2="{y(value):.1f}" '
@@ -294,7 +327,7 @@ def chart(series, low_hz, high_hz, y_low, y_high, y_step, reference=None, label=
         key, name, values = entry[:3]
         label_hz = entry[3] if len(entry) > 3 else None
         colour, stroke, dash = STYLE[key]
-        points = [(hz, values[hz]) for hz in sorted(values) if band_levels.in_range(hz, low_hz, high_hz)]
+        points = [(hz, values[hz]) for hz in sorted(values) if axis.holds(hz, low_hz, high_hz)]
         if not points:
             continue
         # Runs split at wraps and gaps; inside a run, every stretch that touches a weak point draws faint
@@ -365,7 +398,7 @@ def chart(series, low_hz, high_hz, y_low, y_high, y_step, reference=None, label=
             continue
         # Beside the point nearest the label frequency: centred above where the line runs flat, otherwise on the
         # side the line leaves free (upper right of a falling line, upper left of a rising one)
-        index = min(range(len(visible)), key=lambda i: abs(math.log(visible[i][0] / label_hz)))
+        index = min(range(len(visible)), key=lambda i: abs(axis.position(visible[i][0]) - axis.position(label_hz)))
         near_hz, near_value = visible[index]
         before, after = visible[max(index - 1, 0)], visible[min(index + 1, len(visible) - 1)]
         slope = 0.0
@@ -452,10 +485,10 @@ def table_cell(point, unit):
     return f'({text})' if len(point) > 2 and point[2] else text
 
 
-def table(series, low_hz, high_hz, unit='dB'):
+def table(series, low_hz, high_hz, unit='dB', axis=FREQUENCY):
     """Values per labelled band; points without a band label (the fine model grid between bands) stay out."""
     bands = sorted({hz for entry in series for hz, point in entry[2].items()
-                    if point[0] is not None and band_levels.in_range(hz, low_hz, high_hz)})
+                    if point[0] is not None and axis.holds(hz, low_hz, high_hz)})
     head = ''.join(f'<th>{html.escape(entry[1].split(",")[0])}</th>' for entry in series)
     rows = []
     for hz in bands:
@@ -464,15 +497,15 @@ def table(series, low_hz, high_hz, unit='dB'):
         rows.append(f'<tr><td>{html.escape(label)}</td>{cells}</tr>')
     summary = 'Values in ' + {'°': 'degrees'}.get(unit, unit)
 
-    return (f'<details><summary>{summary}</summary><table><thead><tr><th>Band</th>{head}</tr></thead>'
+    return (f'<details><summary>{summary}</summary><table><thead><tr><th>{axis.head}</th>{head}</tr></thead>'
             f'<tbody>{"".join(rows)}</tbody></table></details>')
 
 
 def figure(series, low_hz, high_hz, y_low, y_high, y_step, caption, reference=None, unit='dB', names=None,
-           **options):
+           axis=FREQUENCY, **options):
     return (f'<figure>{legend(series, low_hz, high_hz, reference, names)}'
-            f'{chart(series, low_hz, high_hz, y_low, y_high, y_step, reference, caption, unit, **options)}'
-            f'<figcaption>{caption}</figcaption>{table(series, low_hz, high_hz, unit)}</figure>')
+            f'{chart(series, low_hz, high_hz, y_low, y_high, y_step, reference, caption, unit, axis=axis, **options)}'
+            f'<figcaption>{caption}</figcaption>{table(series, low_hz, high_hz, unit, axis)}</figure>')
 
 
 def drive_db(directory, set_name, output):
@@ -797,6 +830,34 @@ def equal_level_hz(raw_spot, steps, offset_db):
     return None
 
 
+def delay_result(directory, subs_set, tops_set):
+    """The check of the tops delay two sets were recorded with (sub_top_gated.py): 'rows' as best_delays() gives them
+    per input and last for their mean, 'repeats' the best change for the mean from every take alone in ms, 'curves'
+    the loss over DELAY_CHANGES in the order of rows, and 'scatter' its standard deviation over the takes."""
+    subs, tops = (sub_top_gated.al.set_paths(directory, name) for name in (subs_set, tops_set))
+    curves = sub_top_gated.loss_curves(subs, tops, DELAY_CHANGES)
+    alone = [sub_top_gated.loss_curves([one], [other], DELAY_CHANGES) for one, other in zip(subs, tops)]
+
+    return {'rows': sub_top_gated.best_delays(curves, DELAY_CHANGES), 'curves': curves,
+            'repeats': [sub_top_gated.best_delays(take, DELAY_CHANGES)[-1][0] for take in alone],
+            'scatter': np.std(alone, axis=0, ddof=1)}
+
+
+def change_text(ms):
+    """A change of a delay with two decimals and a real minus sign."""
+    return f'{ms:+.2f}'.replace('-', '\u2212') if ms else '0'
+
+
+def loss_series(key, name, result, row):
+    """One row of a delay_result() as a series over the change of the delay, with a label every half ms."""
+    points = {}
+    for ms, loss, scatter in zip(DELAY_CHANGES, result['curves'][row], result['scatter'][row]):
+        label = f'{change_text(ms)} ms' if abs(ms * 2 - round(ms * 2)) < 0.001 else None
+        points[float(ms)] = (label, float(loss), False, float(scatter))
+
+    return key, name, points
+
+
 def degrees_text(value):
     return f'{value:+.0f}'.replace('-', '\u2212')
 
@@ -963,29 +1024,61 @@ def main():
                    f'{min(behind_ms):.1f} to {max(behind_ms):.1f} ms')
     behind_text += ''.join(f'; {spot} shows {degrees_text(angle)}° at {sixth_name(step)[:-2]} Hz'
                            for spot, step, angle in ahead)
-    # The tops delay that would have summed best, from the parts of both blocks, and its change at 250 Hz
+    # The tops delay that would have summed best, from the parts of both blocks, with the hall as the control, whose
+    # delay was set there, and the change of the stack at 250 Hz
+    delays = {'before': delay_result(VENUE, 'subs-before', 'tops-before'),
+              'after': delay_result(VENUE, 'subs-after', 'tops-after'),
+              'hall': delay_result(HALL, 'subs-now', 'tops-now')}
     venue_takes = sub_top_gated.al.Takes(VENUE)
-    delay_rows, delay_gains = {}, {spot: [] for spot in SPOTS}
+    delay_gains = {spot: [] for spot in SPOTS}
     for block in ('before', 'after'):
-        parts = (f'subs-{block}', f'tops-{block}')
-        delay_rows[block] = sub_top_gated.delay_check(*(sub_top_gated.al.set_paths(VENUE, name) for name in parts))
         for spot, (venue_input, _) in SPOTS.items():
-            change = sub_top_gated.stack_change(venue_takes, *parts, int(venue_input) - 1, delay_rows[block][-1][0])
+            change = sub_top_gated.stack_change(venue_takes, f'subs-{block}', f'tops-{block}', int(venue_input) - 1,
+                                                delays[block]['rows'][-1][0])
             delay_gains[spot].append(dict(change)[250.0])
-    early_ms = sorted(-rows[-1][0] for rows in delay_rows.values())
+    early_ms = sorted(-delays[block]['rows'][-1][0] for block in ('before', 'after'))
     early_samples = [384 - round(ms * 48) for ms in early_ms]
-
-    def early_at(*mics):
-        delays = [-rows[mic][0] for rows in delay_rows.values() for mic in mics]
-        return f'{min(delays):.2f} to {max(delays):.2f} ms'
-
+    # The best delay of the cycle before the set one
+    cycle = np.flatnonzero(DELAY_CHANGES < -4)
+    cycle_at = {block: cycle[np.argmin(delays[block]['curves'][-1][cycle])] for block in ('before', 'after')}
+    cycle_ms = sorted({f'{-DELAY_CHANGES[at]:.1f}' for at in cycle_at.values()})
     delay_text = (
-        'The direct sound of the takes says by how much (<code>sub_top_gated.py</code>, sum loss over 100–350 Hz): '
-        + ' and '.join(f'with the tops {-rows[-1][0]:.2f} ms earlier it falls from {rows[-1][1]:.2f} to '
-                       f'{rows[-1][2]:.2f} dB on the {block} block' for block, rows in delay_rows.items())
-        + f'. P1 and P3 ask for {early_at(0, 2)}, P2 for {early_at(1)}. One cycle earlier, about 5.5 ms, sums as '
-        'well (0.54 and 0.71 dB), so the loss cannot choose between the two, and a stack take has to confirm the new '
-        'delay.')
+        'How much earlier the tops should have played follows from the direct sound of the takes '
+        f'(<code>sub_top_gated.py</code>, table and graph below): {early_ms[0]:.2f} to {early_ms[1]:.2f} ms earlier, the '
+        'crossover loses least. The hall is the control: its delay was set there, and the same check keeps it. One cycle '
+        f'earlier, about {" to ".join(cycle_ms)} ms, subs and tops add up as well ('
+        + ' and '.join(f"{delays[block]['curves'][-1][at]:.2f}" for block, at in cycle_at.items())
+        + ' dB lost), so the takes cannot choose between the two, and a stack take has to confirm the new delay.')
+
+    def delay_row(name, block, side):
+        rows = delays[block]['rows']
+        mean = rows[-1]
+        worth = '' if mean[1] - mean[2] >= sub_top_gated.WORTH_SETTING else ', too little for a change'
+        cells = [change_text(rows[int(inputs[side]) - 1][0]) for inputs in SPOTS.values()]
+        cells += [change_text(mean[0]), ', '.join(change_text(ms) for ms in delays[block]['repeats']),
+                  f'{mean[1]:.2f} dB', f'{mean[2]:.2f} dB{worth}']
+        return f'<tr><td>{name}</td>{"".join(f"<td>{cell}</td>" for cell in cells)}</tr>'
+
+    delay_table = (
+        '<table><thead><tr><th>Change of the tops\' 8.00 ms with the least loss, in ms</th><th>P1</th><th>P2</th>'
+        '<th>P3</th><th>Mean of the spots</th><th>Each repeat alone</th><th>Loss as played</th><th>Loss then</th></tr>'
+        '</thead><tbody>'
+        + delay_row('Before block (<code>subs-before</code>, <code>tops-before</code>)', 'before', 0)
+        + delay_row('After block (<code>subs-after</code>, <code>tops-after</code>)', 'after', 0)
+        + delay_row('Hall as the control (<code>subs-now</code>, <code>tops-now</code>)', 'hall', 1)
+        + '</tbody></table>')
+    # The lines run up to the edge of the plot, where the full name of the mean does not fit
+    loss_lines = [loss_series(key, 'Mean' if key == 'mean' else SPOT_NAMES[key], delays['after'], row)
+                  for row, key in enumerate(('P1', 'P2', 'P3', 'mean'))]
+    loss_lines.append(loss_series('hall', 'Hall, mean of its three spots (control)', delays['hall'], -1))
+    hall_mean = delays['hall']['rows'][-1]
+    loss_caption = (
+        f'Level lost at the crossover because subs and tops do not arrive in step, over a change of the tops\' delay: '
+        f'computed from both recorded alone (after block), direct sound, 100–350 Hz. Lower is better. All three spots '
+        f'want the tops earlier, while the hall lies within {round(hall_mean[1], 2) - round(hall_mean[2], 2):.2f} dB of '
+        f'its best. The dips left of −4 ms are the cycle before.')
+    best_after = delays['after']['rows'][-1][0]
+    loss_marks = [(best_after, f'best, {8 + best_after:.2f} ms', 'end'), (0.0, 'as played, 8.00 ms', 'start')]
     bells = [bell_effect(trim1, now, step) for step in table_steps]
     hall_p1 = [hall_cross['P1'][step][0] for step in table_steps[1:]]
     venue_minus_hall = {
@@ -1137,7 +1230,10 @@ f"Faint where a group rolls off: SKRAM {roll_off_text(now, plays['skram'])}, Fle
 </tbody></table>
 <p>Subs and tops add as modelled. With 12 Flexy they reach equal level at about {min(equal_values):.0f} to
 {max(equal_values):.0f} Hz instead of near the 185 Hz crossover. Where the phase is consistent, {behind_text}.
-{hall_text} The stack adds about like a power sum there instead of in phase. {delay_text} {bell_text}</p>
+{hall_text} The stack adds about like a power sum there instead of in phase. {bell_text}</p>
+<p>{delay_text}</p>
+{delay_table}
+{figure(loss_lines, -7, 3, 0, 4, 1, loss_caption, unit='dB loss', names={'mean': SPOT_NAMES['mean']}, axis=DELAY, clip=True, marks=loss_marks)}
 {figure(spots_series(crossovers), 80, 6300, -180, 180, 90, crossover_caption, (0, 'in phase'), '°', wrap=True, gap=1.5)}
 </section>'''
 

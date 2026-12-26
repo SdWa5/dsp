@@ -7,10 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.103.0] - 2026-12-26
+
+### Added
+
+- `docs/method.md`, `docs/method.html`: page Scientific method, from the question to the setting, with the rules for
+  every take, the limits a result has to pass, the tests of the method, an example and what is still open; linked
+  from the menu, the overview and the runbook
+- `docs/krampustek-sessions.html`: table and graph of the level lost at the crossover over a change of the tops'
+  delay, with every repeat and the hall as the control
+- `tools/hall/sub_top_gated.py`: `loss_curves()` and `best_delays()`, the parts of the delay check, for other delays
+- `tools/event/krampustek_page.py`: charts over a delay in ms, with upright marks
+
 ### Changed
 
 - `docs/event-runbook.md`, `docs/overview.html`: at Krampustek only the check of the tops' delay came too late, the one
   of the subs ran in time
+- `TODO.md`: the item on `AGENTS.md` names the page that holds the rules for takes now
 
 ## [1.102.0] - 2026-12-26
 

@@ -4,6 +4,8 @@ the checkout's root. Needs NumPy and SciPy, like krampustek_page.py itself."""
 import sys
 from pathlib import Path
 
+import numpy as np
+
 sys.path.insert(0, str(Path(__file__).parent))
 import krampustek_page  # noqa: E402
 
@@ -77,6 +79,28 @@ def check_legend():
     check('Faint' not in solid, f'no key without a faint line: {solid}')
 
 
+def check_delay_chart():
+    """A loss with its minimum at a change of -1.3 ms, on the axis of a delay"""
+    page = krampustek_page
+    changes = page.DELAY_CHANGES
+    result = {'curves': [np.abs(changes + 1.3)], 'scatter': [np.full(len(changes), 0.1)]}
+    series = page.loss_series('P1', 'P1 (M1), 5 m', result, 0)
+    labels = {ms: point[0] for ms, point in series[2].items() if point[0] is not None}
+    check(list(labels) == [half / 2 for half in range(-14, 7)], f'a label every half ms: {list(labels)}')
+    check(labels[-1.5] == '\u22121.50 ms' and labels[0.0] == '0 ms', f'a change carries its sign: {labels}')
+
+    marks = [(-1.3, 'best', 'end'), (0.0, 'as played', 'start')]
+    picture = page.figure([series], -7, 3, 0, 4, 1, 'Loss', unit='dB loss', axis=page.DELAY, marks=marks)
+    ticks = ['\u22127', '\u22121', '0', '+3']
+    check(all(f'>{tick}</text>' in picture for tick in ticks), f'the axis counts whole ms with their sign: {ticks}')
+    check('>ms</text>' in picture and '>Hz</text>' not in picture, 'the axis names its unit')
+    check('<th>Change</th>' in picture and '<td>\u22121.50 ms</td><td>0.2</td>' in picture, 'the table lists a loss without a plus')
+    left, plot_width = 52, 758
+    for value, text, _ in marks:
+        place = f'<line x1="{left + (value + 7) / 10 * plot_width:.1f}"'
+        check(place in picture and f'>{text}</text>' in picture, f'the mark {text!r} stands at its change')
+
+
 def check_order():
     sections = {section_id: section_id for section_id in reversed(krampustek_page.ORDER)}
     check(krampustek_page.in_order(sections) == list(krampustek_page.ORDER), 'the sections come in ORDER')
@@ -102,6 +126,7 @@ def main():
     check_corner_span()
     check_roll_off_text()
     check_legend()
+    check_delay_chart()
     check_order()
     check_stacked()
     print('OK')

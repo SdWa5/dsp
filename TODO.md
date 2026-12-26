@@ -868,10 +868,10 @@ also postponed. Any additional form proven to need a connection belongs here.
   - re-analysis of kept device-rig and `measure` recordings with other windows, as `tools/reanalyse-take.php`
     does for laptop-rig takes, so the hall takes get the new windows without new sound
   Check the analysis time on the VIM3 for each.
-- (proposal) **`AGENTS.md` with the project rules (hall session, 2026-12-17).** Three repeats per take, capture
-  all context, never discard data, `/usr/sbin` paths and the pro-grade goal live only in Claude's project memory,
-  which a session started in another folder and Codex never load. To do: an `AGENTS.md` with them and a
-  `CLAUDE.md` that imports it.
+- (proposal) **`AGENTS.md` with the project rules (hall session, 2026-12-17).** The rules for takes and decisions
+  are on the page Scientific method (`docs/method.md`, 2026-12-26), but nothing leads an agent there. `/usr/sbin`
+  paths and the pro-grade goal live only in Claude's project memory, which a session started in another folder and
+  Codex never load. To do: an `AGENTS.md` that links the page and holds these two, and a `CLAUDE.md` that imports it.
 - (proposal) **A test for `tools/hall/take-ways.sh` (hall tools takeover, 2026-12-17).** Only `bash -n`, shellcheck
   and the argument guards were run; the guards against the board and the DCX writes were never run off the board.
   To do: a test with a fake `sudo` and `php` on `PATH` that answers `dump`, `tune status`, `dcx state`, `dcx set`
@@ -883,6 +883,10 @@ also postponed. Any additional form proven to need a connection belongs here.
   and `tools/event/test-krampustek-page.py` and `test-krampustek-room.py` do not run in CI either, because they need
   NumPy and SciPy; to do: a job that installs both and runs them, beside `python-tools`, which runs
   `tools/event/test-band-levels.py` since 2026-12-22.
+- (proposal) **Self-check for `tools/hall/pair_align.py` (2026-12-26).** The runbook's delay check decides on SKRAM's
+  delay with it, but nothing tests it on signals whose answer is known. To do: `test-pair-align.py` on synthetic takes
+  like those of `test-sub-top-gated.py`, with two groups that fit, two that are late by a known time, and a gain that
+  only one mic shows; then drop the last sentence of "Computed signals" in `docs/method.md`.
 - (proposal) **`LaptopRig`'s docblock says a failed take is overwritten (F7).** Since 1.57.0 a failed take's files
   are set aside as `failed` (`src/Tuning/LaptopRig.php:132-133`, M2), but the docblock (`:41`) says its retry
   overwrites them. To do: one sentence.
@@ -1094,7 +1098,9 @@ also postponed. Any additional form proven to need a connection belongs here.
 - (proposal) **`tools/check.sh`: every check of CI in one run (2026-12-22).** Two plans for the docs pages used a
   scratch script that runs coding standard, lint, PHPStan, PHPUnit and the Python self-checks side by side in ca. 35 s,
   and a second one that takes headless screenshots at 1280 and 390 px; the narrow ones showed three tables cut off or
-  without column names. To do: both into `tools/`, named in the README.
+  without column names. On 2026-12-26 both were written by hand again for 1.102.0 and 1.103.0. PHPUnit parts that run
+  side by side need a `var/` of their own, because with a shared one `AutoEqControllerTest` failed once. To do: both
+  into `tools/`, named in the README.
 - (proposal) **Settings calls the muted centre top "Top L · Full-range" (2026-12-22).** The line under "Settings at a
   glance" joins the 8x8 label with the DCX name of outputs 5 and 6, which feed Tecnare 3 in the centre. To do: a label
   for these outputs in `stack-report`.
