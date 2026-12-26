@@ -20,7 +20,7 @@ use Twig\Environment;
 /**
  * Writes the session report page for one or more fixture directories as standalone HTML, which links docs.css next
  * to it: the home page (see SessionReport) from `tune take` JSON, the hall page (see HallReport) when the first
- * directory holds `measure` takes. With --show-base the hall page also writes the Overview tab (see HallOverview)
+ * directory holds `measure` takes. With --show-base the hall page also writes the Overview page (see HallOverview)
  * next to it, its filter chart from that preset pair's <base>.bin and <base>.dcx.json.
  */
 #[AsCommand('sdwa5-dsp:session-report', 'Write the plots of the home tuning sessions or of the hall takes as an HTML page')]

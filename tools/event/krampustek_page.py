@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
-"""Krampustek session tab: docs/krampustek-sessions.html with the band-level charts of the takes of 2026-12-19, the
+"""Krampustek sessions: docs/krampustek-sessions.html with the band-level charts of the takes of 2026-12-19, the
 applied filters of every speaker group, the measured phase between the groups and the settings the session ended with.
 
 Usage, from the sdwa5-dsp checkout that holds the git-ignored takes of both folders below:
   python3 -I tools/event/krampustek_page.py [<output html, default docs/krampustek-sessions.html>]
-The page comes without section and figure numbers; tools/render-docs.sh runs this script and adds them.
+The page comes without menu, section and figure numbers; tools/render-docs.sh runs this script and adds them.
 
 Band levels come from tools/event/band_levels.py: power mean over the repeats of a set, the hall mic-match cal for
 IN2 and IN3 where a take has none, each mic relative to its own 1-4 kHz mean unless a chart says absolute. The applied
@@ -1051,7 +1051,7 @@ Flexy inverted, crossovers 185 Hz on the 8x8 and 184 Hz and 2510 Hz on the DCX, 
 <h2>Applied filters</h2>
 <p>What the 8x8 and the DCX apply to each speaker group in the final state (U03 "Krampustek", saved as
 <code>8x8-trim2.bin</code> with <code>dcx-center-muted-2.json</code>), computed with the model of the
-<a href="stack.html">Settings</a> tab: crossovers, EQ, gains and polarity, electrical, without speakers and room. Top L and
+<a href="stack.html">Settings</a> page: crossovers, EQ, gains and polarity, electrical, without speakers and room. Top L and
 Top R are identical, so each way of the tops is one line; the muted centre top is left out. A group plays between
 the corners of its high-pass and low-pass, where these Linkwitz-Riley filters are 6 dB down: SKRAM up to
 {plays['skram'][1]:.0f} Hz, Flexy {plays['flexy'][0]:.0f}–{plays['flexy'][1]:.0f} Hz, the low way of the tops
@@ -1350,7 +1350,6 @@ figure{{margin:16px 0 28px}}details{{margin-top:8px}}td,th{{vertical-align:top}}
 </style>
 </head>
 <body class="sdwa5-rig" lang="en">
-<nav class="tabs"><span class="group"><span class="group-name">Start</span><a href="../">All docs</a><a href="overview.html">Overview</a></span><span class="group"><span class="group-name">Before an event</span><a href="event-runbook.html">Runbook</a><a href="wiring.html">Wiring</a><a href="routing.html">Routing</a><a href="stack.html">Settings</a></span><span class="group"><span class="group-name">Krampustek</span><a href="krampustek-rig.html">Krampustek rig</a><a href="krampustek-sessions.html" aria-current="page">Krampustek sessions</a></span><span class="group"><span class="group-name">Hall</span><a href="hall-rig.html">Hall rig</a><a href="hall-sessions.html">Hall sessions</a></span><span class="group"><span class="group-name">Home and bench</span><a href="home-rig.html">Home rig</a><a href="home-sessions.html">Home sessions</a><a href="measurements.html">Measurements</a></span></nav>
 {stacked(chr(10).join(in_order(sections)))}
 </body>
 </html>

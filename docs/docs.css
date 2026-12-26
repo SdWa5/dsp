@@ -1,18 +1,20 @@
-/* Shared by home-rig.html and the generated home-sessions.html */
+/* Shared by every page of docs/ */
 /* VOICE: clinical, an engineer's measured sketch
    IDEA: a dimensioned workshop drawing, plan above elevation, sharing the depth axis
-   PICTURE: top view and side view to scale in centimetres, mic and woofers marked, missing values numbered in red
+   PICTURE: top view and side view to scale in centimetres, mic and woofers marked, missing values in red
    COLOUR and TYPE: those of sdwa5.org, missing values in a strong accent; Space Grotesk + DM Sans
    LAYOUT: finding band, the two stacked views, then the missing list and the command for derived values */
-/* The values are the tokens of SdWa5Theme (SdWa5/vps, _tokens.scss). Links stay green, because red means "still to check"
-   here. The fonts come with the frame of sdwa5.org; without it the pages take the font of the system. */
+/* The values are the tokens of SdWa5Theme (SdWa5/vps, _tokens.scss). The fonts come with the frame of sdwa5.org; without
+   it the pages take the font of the system. */
 .sdwa5-rig{
-&{--bg:light-dark(#f5f5f8,#0a0a0f);--surface:light-dark(#fcfcfd,#12121b);--ink:light-dark(#101018,#e8e8f0);--mute:light-dark(#55556a,#9d9db0);--line:light-dark(#e1e1e9,#252532);--acc:light-dark(#0a7d0a,#1fe51f);--link:light-dark(#0a7a45,#7fe3aa);--miss:light-dark(#c0392b,#ff8a7a);--text:1400px}
+&{--bg:light-dark(#f5f5f8,#0a0a0f);--surface:light-dark(#fcfcfd,#12121b);--ink:light-dark(#101018,#e8e8f0);--mute:light-dark(#55556a,#9d9db0);--line:light-dark(#e1e1e9,#252532);--acc:light-dark(#0a7d0a,#1fe51f);--link:light-dark(#c41c18,#ff4f4a);--miss:light-dark(#c0392b,#ff8a7a);--text:1400px}
 *{box-sizing:border-box;min-width:0}
 &{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip}
 a{color:var(--link)}a:hover{color:var(--acc)}
-.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}
-.top{background:var(--surface)}
+.band{padding-block:clamp(24px,4vw,56px)}
+.band,.trail{padding-inline:max(2rem,(100% - var(--text))/2)}
+.top{padding-block:0}
+.top h1{margin-top:.4em}
 h1,h2{font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.05;text-wrap:balance;margin:0 0 .4em}
 h1{font-size:clamp(30px,4.5vw,46px)}h2{font-size:22px;margin-top:0}
 .wrap{max-width:var(--text);margin:0 auto}
@@ -34,7 +36,9 @@ svg .m{fill:var(--miss);font-weight:600}
 table{border-collapse:collapse;width:100%;font-size:15px}
 th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}
 th{font-weight:600;color:var(--mute);font-size:14px}
+/* Links are red too, so an empty box stands in front of what is still to check. A drawing has the same box as a rect */
 .miss{color:var(--miss);font-weight:600}
+.miss::before{content:"";display:inline-block;width:.62em;height:.62em;margin-right:.4em;border:.12em solid;border-radius:.1em}
 .note{color:var(--mute);font-size:14px}
 .result{font-size:16px;margin:0 0 12px}
 details.method{color:var(--mute);font-size:14px;margin-top:8px}
@@ -50,15 +54,31 @@ details.section[open]>summary .about{display:none}
 .step .more{font-size:14px;margin:8px 0 0}
 code{font-size:14px}
 @media(max-width:600px){table{font-size:13px}.stack thead,.stack colgroup{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute)}.stack td:empty{display:none}}
-/* Tabs between the pages of docs/, in groups */
-/* The bar takes two rows, one on a wide screen and three on a narrow one; on a phone it scrolls away */
-.tabs{position:sticky;top:0;z-index:2;display:flex;flex-wrap:wrap;gap:4px 16px;padding:10px max(5vw,16px) 0;background:var(--surface);font:600 15px/1 "Space Grotesk",system-ui,sans-serif}
-.tabs .group{display:flex;flex-wrap:wrap;gap:4px;position:relative;padding-top:14px}
-.tabs .group-name{position:absolute;top:0;left:16px;font:500 11px/1 "DM Sans",system-ui,sans-serif;color:var(--mute);white-space:nowrap}
-.tabs a{padding:10px 16px;border-radius:8px 8px 0 0;color:var(--ink);text-decoration:none;opacity:.7}
-.tabs a:hover{color:var(--acc);opacity:1}
-.tabs a[aria-current=page]{background:var(--bg);box-shadow:inset 0 -2px var(--acc);opacity:1}
-@media(max-width:600px){.tabs{position:static}}
+/* The menu beside a page and the way back, as in the other docs (scripts/site/site.css of SdWa5/docs) */
+.side{padding:.8rem 1rem;border-bottom:1px solid var(--line);background:var(--surface);font-size:.95rem}
+.side details{margin:0}
+.side summary{font:700 1rem "Space Grotesk",system-ui,sans-serif;cursor:pointer}
+.side ul{margin:.5rem 0 0;padding:0;list-style:none;line-height:1.4}
+.side li{margin:.45rem 0}
+.side ul ul{padding-left:1rem;border-left:1px solid var(--mute);font-size:.92em}
+.side .group{color:var(--mute);font-size:.85em}
+.side a{color:var(--mute);text-decoration:none}
+.side a:hover{color:var(--acc)}
+.side a[aria-current]{color:var(--ink);font-weight:600}
+.trail{padding-top:1rem;color:var(--mute);font-size:.9rem}
+.trail a{color:inherit}
+@media(max-width:600px){.band,.trail{padding-inline:1rem}}
+/* The shop keeps the right edge free for its share bar, so the ground of the menu would end before it */
+@media(min-width:62rem) and (max-width:89.99rem){.side{background:none}}
+/* The drawings need the width, so the menu stands beside them only from 1440 px on. It spans more rows than a page has
+   sections, and the empty ones have no height */
+@media(min-width:90rem){
+&:has(>.side){display:grid;grid-template-columns:19rem minmax(0,1fr)}
+&>*{grid-column:2}
+.side{position:sticky;top:var(--sdwa5-nav-h,0px);grid-area:1/1/span 99;height:calc(100vh - var(--sdwa5-nav-h,0px));overflow-y:auto;border-width:0 1px 0 0}
+.side summary{list-style:none;cursor:default}
+.side details::details-content{content-visibility:visible}
+}
 .md pre{overflow-x:auto;padding:10px;background:var(--line)}
 .md > details.diagram{margin-top:24px;padding-top:14px;border-top:1px solid var(--line)}
 .md details.diagram summary{font-size:17px;font-weight:600;cursor:pointer}
@@ -71,12 +91,7 @@ h2,h3{text-transform:none;letter-spacing:normal;color:inherit}
 h3{font-family:inherit;font-size:1.17em;line-height:inherit;margin-block:1em}
 p,ul,ol{margin-block:1em}code{color:inherit}
 [id]{scroll-margin-top:calc(var(--sdwa5-nav-h,0px) + 8px)}
-.export{display:flex;gap:6px;margin:6px 0 12px;font-size:13px}.export button,.export select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:2px 8px;cursor:pointer}.export button:hover{border-color:var(--acc)}@media print{.export{display:none}}
+.export{display:flex;gap:6px;margin:6px 0 12px;font-size:13px}.export button,.export select{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:2px 8px;cursor:pointer}.export button:hover{border-color:var(--acc)}@media print{.export,.side,.trail{display:none}}
 }
-/* Only a page of its own follows the system and keeps its tabs in view, in the shop's frame the shop's header does both */
+/* Only a page of its own follows the system, in the shop's frame the shop's switch does it */
 body.sdwa5-rig{color-scheme:light dark}
-div.sdwa5-rig .tabs{position:static}
-html:has(>body.sdwa5-rig){scroll-padding-top:120px}
-@media(min-width:1650px){html:has(>body.sdwa5-rig){scroll-padding-top:68px}}
-@media(max-width:960px){html:has(>body.sdwa5-rig){scroll-padding-top:172px}}
-@media(max-width:600px){html:has(>body.sdwa5-rig){scroll-padding-top:8px}}

@@ -18,11 +18,11 @@ use Symfony\Component\DependencyInjection\Attribute\Autowire;
 use Twig\Environment;
 
 /**
- * Renders Markdown pages of docs/ as standalone HTML next to their source, with the docs tab bar and GitHub's
- * heading ids. A link to another page rendered in the same run points at its HTML; Mermaid fences are drawn in
- * the browser by Mermaid from a CDN. Routing diagrams fold, see collapseDiagrams().
+ * Renders Markdown pages of docs/ as standalone HTML next to their source, with GitHub's heading ids;
+ * sdwa5-dsp:number-docs adds the menu. A link to another page rendered in the same run points at its HTML; Mermaid
+ * fences are drawn in the browser by Mermaid from a CDN. Routing diagrams fold, see collapseDiagrams().
  */
-#[AsCommand('sdwa5-dsp:render-docs', 'Render Markdown pages of docs/ as HTML with the docs tabs')]
+#[AsCommand('sdwa5-dsp:render-docs', 'Render Markdown pages of docs/ as HTML')]
 final class RenderDocsCommand extends Command
 {
     public const DEFAULT_PAGES = ['docs/event-runbook.md', 'docs/measurements.md', 'docs/routing.md'];
