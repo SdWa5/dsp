@@ -31,14 +31,14 @@
 <section class="band" id="stack"><div class="wrap views">
   <h2><span class="num">1</span> The stack as built</h2>
   <figure id="stack-front">
-    <svg viewBox="-390 -432 680 507" role="img" aria-label="The stack front to scale in cm, as seen from the mics: on each side a block of six Flexy turned 90 degrees, three rows of two on their sides, 76.3 wide and 59.1 high each, mouth to mouth in the middle of the block, 152.6 wide and 177.3 high; in the middle a column of two SKRAM, 61 wide and 91.4 high each, both with the mouth down, 2 from each block and 370.2 wide in all; Top L and Top R stand on the outer Flexy at 177.3, toed in 8.8 degrees, their mid horns at ca. 256; Tecnare 3 stands as centre top on the SKRAM column at 182.8, its top at 278.8 and its mid horn at ca. 262; the capsules of P1 and P3 sit 160 high, the one of P2 130; the ceiling is a band from 350 to 400, its probable least height.">
+    <svg viewBox="-390 -432 680 507" role="img" aria-label="The stack front to scale in cm, as seen from the mics: on each side a block of six Flexy turned 90 degrees, three rows of two on their sides, 76.3 wide and 59.1 high each, mouth to mouth in the middle of the block, 152.6 wide and 177.3 high; in the middle a column of two SKRAM, 61 wide and 91.4 high each, both with the mouth down, 2 from each block and 370.2 wide in all; Top L and Top R stand on the outer Flexy at 177.3, toed in 8.8 degrees, their mid horns at ca. 256; Tecnare 3 stands as centre top on the SKRAM column at 182.8, its top at 278.8 and its mid horn at ca. 262; the capsules of P1 and P3 sit 160 high, the one of P2 130; the ceiling is at ca. 390.">
       <!-- front view, as seen from the mics; cm, y up is negative; the stack as built with both Flexy blocks turned 90° (owner, 2026-12-22), as the sdwa5-3d compiler solves it. The outer tops are drawn as their front faces, 49.4 wide when toed in 8.81° -->
       <line x1="-220" y1="0" x2="220" y2="0" stroke="currentColor" stroke-width="2"/>
       <text class="t-name" x="-220" y="-412">front, as seen from the mics</text>
 
-      <!-- the ceiling: "probably at least 3,5 or 4 meters" (owner, 2026-12-26, from memory) -->
-      <rect x="-220" y="-400" width="440" height="50" fill="currentColor" fill-opacity=".12"/>
-      <text class="t-note" x="0" y="-371" text-anchor="middle">ceiling, probably at least 350 to 400 ⑨</text>
+      <!-- the ceiling: 388 by its echo in the takes (tools/event/krampustek_room.py) -->
+      <line x1="-220" y1="-390" x2="220" y2="-390" stroke="currentColor" stroke-width="2"/>
+      <text class="t-note" x="0" y="-374" text-anchor="middle">ceiling, ca. 390 ⑨</text>
 
       <!-- per side three rows of two Flexy on their sides (76.3 × 59.1), mouth to mouth; two SKRAM (61 × 91.4) in the middle, 2 from each block, both mouth down -->
       <g fill="currentColor" fill-opacity=".06" stroke="currentColor" stroke-width="1.5">
@@ -125,7 +125,7 @@
       <line x1="-185.1" y1="48" x2="185.1" y2="48" stroke="currentColor" stroke-width="1" marker-start="url(#a2)" marker-end="url(#a2)"/>
       <text class="t-dim" x="0" y="65" text-anchor="middle">370.2</text>
     </svg>
-    <figcaption><span class="num">Fig. 1</span> The stack front to scale in cm, as seen from the mics, solved in sdwa5-3d from the owner's scene <code>fav-ours-flipped-turned-ours</code> without its risers and 2-way. The mouths are shaded, and both SKRAM stood mouth down so that nothing dropped into their horns, which have no grill yet, gets near the driver. The dots are the mid horns, 79 above each base by the box, which is ca. 256 at the sides and 262 in the middle, not a reading. The labels in the tops name their DCX outputs. The ceiling is the owner's from memory.</figcaption>
+    <figcaption><span class="num">Fig. 1</span> The stack front to scale in cm, as seen from the mics, solved in sdwa5-3d from the owner's scene <code>fav-ours-flipped-turned-ours</code> without its risers and 2-way. The mouths are shaded, and both SKRAM stood mouth down so that nothing dropped into their horns, which have no grill yet, gets near the driver. The dots are the mid horns, 79 above each base by the box, which is ca. 256 at the sides and 262 in the middle, not a reading. The labels in the tops name their DCX outputs. The ceiling is measured by its echo in the takes.</figcaption>
   </figure>
   <div class="md">
   <ul>
@@ -142,12 +142,12 @@
 <section class="band" id="room"><div class="wrap views">
   <h2><span class="num">2</span> The room</h2>
   <figure id="room-view">
-    <svg viewBox="-360 -350 1480 1590" role="img" aria-label="The room from above to scale in cm, left and right as seen from the mics: ca. 1300 wide, the wall ahead ca. 1100 to 1200 from the stack fronts; along the top the three stacks side by side with their fronts on one line, SdWa5 ca. 60 from the left wall, PSL in the middle and Innschleife on the right, 1242 in all, which reaches the right wall; a railing across the middle of the room, parallel to the stacks, ca. 550 to 600 ahead of them; P1 and P2 between the stacks and the railing, P3 beyond it, ca. 200 to 300 before the wall ahead. The wall behind the stacks is not recorded.">
-      <!-- The owner's room from memory (2026-12-26): 2 to 3 m longer than the far mic stood at, so 11 to 12 m; as wide as the render scene with all three stacks; SdWa5 at the left wall with a gap of about 60 cm; the railing through the middle, parallel to the systems. That scene is scenes/_solo/fav-ours-flipped-turned.yaml of sdwa5-3d: SdWa5 370.2, PSL 358 and Innschleife 466 wide, 24 apart, which is 1242.2; the room of its event file is 1300 wide, which leaves 57.8 beside the stacks. 0 is the middle of the SdWa5 front as in #event-view, so the stacks reach from -185.1 to 1057.1, the left wall stands at -245 and the right one at 1057. The wall ahead is a band, because its distance is a range; the railing is drawn halfway to the middle of that band. -->
-      <text class="t-note" x="406" y="-216" text-anchor="middle">wall behind the stacks not recorded</text>
-      <path d="M-247 -250V1200M1059 -250V1200" fill="none" stroke="currentColor" stroke-width="4"/>
-      <rect x="-247" y="1100" width="1306" height="100" fill="currentColor" fill-opacity=".12"/>
-      <text class="t-note" x="406" y="1158" text-anchor="middle">wall ahead, somewhere in this band ⑤</text>
+    <svg viewBox="-360 -250 1480 1555" role="img" aria-label="The room from above to scale in cm, left and right as seen from the mics: ca. 1335 wide, the wall ahead ca. 1285 from the stack fronts; along the top, before the edge of the stage, the three stacks side by side with their fronts on one line, SdWa5 370 wide and ca. 60 from the left wall, PSL 358 wide in the middle and Innschleife 466 wide on the right; the railing across the middle of the room, parallel to the stacks, its front ca. 620 ahead of them and ca. 80 deep: from the left wall a low wall of 190, a lattice box of 130, a passage of 170, a low counter of 340, a passage of 180, a lattice box of 135 and a low wall of 190 up to the right wall; P1 and P2 between the stacks and the railing, P1 ca. 120 before the left lattice box; P3 beyond the railing, ca. 385 before the wall ahead.">
+      <!-- 0 is the middle of the SdWa5 front as in #event-view. The wall ahead: 1284 and 1286 by the echoes of the centre top and of the two outer tops in the takes of the evening (tools/event/krampustek_room.py), 380 to 390 beyond P3; the owner remembered 2 to 3 m (2026-12-26). The left wall: a gap of about 60 beside the SdWa5 stack (owner, 2026-12-26). The railing, the width and the edge of the stage: from a photo of the room taken from the stage at another event, whose camera was solved from the edges of the room, at first with the 1300 of the event file as the width. The ceiling then comes out at 384 instead of the 388 of its echo, the chairs at 0.88 to 0.91 m instead of ca. 0.94, and a stage of 90 to 110 has to leave room for the 92 of the PSL stack, so the photo is scaled by 1.028. That puts the right wall at 1090, and its weak echo says 1092. The stacks are 370.2, 358 and 466 wide and 24 apart as in scenes/_solo/fav-ours-flipped-turned.yaml of sdwa5-3d, so they reach from -185.1 to 1057.1. -->
+      <path d="M-247 -165V1287H1092V-165" fill="none" stroke="currentColor" stroke-width="4"/>
+      <text class="t-note" x="422" y="1268" text-anchor="middle">wall ahead ⑤</text>
+      <path d="M287 -110Q428 -86 565 -114" fill="none" stroke="currentColor" stroke-width="3"/>
+      <text class="t-note" x="426" y="-130" text-anchor="middle">edge of the stage ⑤</text>
 
       <!-- the stacks: SdWa5 as built, the others as planned -->
       <rect x="-185.1" y="-96.4" width="370.2" height="96.4" fill="currentColor" fill-opacity=".12" stroke="currentColor" stroke-width="2"/>
@@ -155,24 +155,20 @@
         <rect x="209.1" y="-91.5" width="358" height="91.5"/>
         <rect x="591.1" y="-90" width="466" height="90"/>
       </g>
-      <text class="t-name" x="0" y="-38" text-anchor="middle">SdWa5</text>
-      <text class="t-name" x="388.1" y="-36" text-anchor="middle">PSL</text>
-      <text class="t-name" x="824.1" y="-36" text-anchor="middle">Innschleife</text>
-      <line x1="-185.1" y1="-125" x2="1057.1" y2="-125" stroke="currentColor" stroke-width="2" marker-start="url(#a2)" marker-end="url(#a2)"/>
-      <text class="t-dim" x="436" y="-141" text-anchor="middle">1242, the three stacks side by side</text>
+      <g text-anchor="middle">
+        <text class="t-name" x="0" y="-52">SdWa5</text>
+        <text class="t-dim" x="0" y="-19">370</text>
+        <text class="t-name" x="388.1" y="-52">PSL</text>
+        <text class="t-dim" x="388.1" y="-19">358</text>
+        <text class="t-name" x="824.1" y="-52">Innschleife</text>
+        <text class="t-dim" x="824.1" y="-19">466</text>
+      </g>
       <line x1="-185.1" y1="0" x2="-185.1" y2="56" stroke="currentColor" stroke-width="1"/>
       <line x1="-245" y1="40" x2="-185.1" y2="40" stroke="currentColor" stroke-width="2"/>
       <text class="t-dim" x="-172" y="49">ca. 60 ⑤</text>
 
-      <!-- the railing, with ticks as posts -->
-      <line x1="-247" y1="575" x2="1059" y2="575" stroke="currentColor" stroke-width="3"/>
-      <line x1="-247" y1="575" x2="1059" y2="575" stroke="currentColor" stroke-width="13" stroke-dasharray="3 37"/>
-      <text class="t-name" x="1040" y="622" text-anchor="end">railing (Geländer) ⑩</text>
-      <line x1="960" y1="0" x2="960" y2="575" stroke="currentColor" stroke-width="2" marker-start="url(#a2)" marker-end="url(#a2)"/>
-      <text class="t-dim" x="944" y="310" text-anchor="middle" transform="rotate(-90 944 310)">ca. 550 to 600</text>
-
       <!-- the mic spots and the axis of #event-view -->
-      <line x1="0" y1="0" x2="0" y2="1100" stroke="currentColor" stroke-width="1.5" stroke-dasharray="12 6" opacity=".6"/>
+      <line x1="0" y1="0" x2="0" y2="1285" stroke="currentColor" stroke-width="1.5" stroke-dasharray="12 6" opacity=".6"/>
       <g fill="var(--bg)" stroke="var(--acc)" stroke-width="5">
         <circle cx="0" cy="500" r="14"/>
         <circle cx="250" cy="433" r="14"/>
@@ -182,17 +178,37 @@
       <text class="t-name" x="280" y="443">P2</text>
       <text class="t-name" x="30" y="910">P3</text>
 
+      <!-- the railing: low walls at both ends, a low counter in the middle and two lattice boxes, with a passage on each side of the counter -->
+      <path d="M-245 620H75V700H-245zM245 620H585V700H245zM765 620H1090V700H765z" fill="var(--bg)"/>
+      <g fill="currentColor" stroke="currentColor" stroke-width="2">
+        <path d="M-245 620H-55V700H-245zM245 620H585V700H245zM900 620H1090V700H900z" fill-opacity=".12"/>
+        <path d="M-55 620H75V700H-55zM765 620H900V700H765z" fill-opacity=".35"/>
+      </g>
+      <g text-anchor="middle">
+        <text class="t-dim" x="-150" y="669">190</text>
+        <text class="t-dim" x="10" y="669">130</text>
+        <text class="t-dim" x="160" y="669">170</text>
+        <text class="t-dim" x="415" y="669">340</text>
+        <text class="t-dim" x="675" y="669">180</text>
+        <text class="t-dim" x="832" y="669">135</text>
+        <text class="t-dim" x="995" y="669">190</text>
+      </g>
+      <text class="t-name" x="1075" y="742" text-anchor="end">railing (Geländer) ⑩</text>
+      <text class="t-note" x="1075" y="774" text-anchor="end">ca. 85 high, the two shaded boxes ca. 115</text>
+      <line x1="960" y1="0" x2="960" y2="620" stroke="currentColor" stroke-width="2" marker-start="url(#a2)" marker-end="url(#a2)"/>
+      <text class="t-dim" x="944" y="310" text-anchor="middle" transform="rotate(-90 944 310)">ca. 620 ⑩</text>
+
       <!-- length and width -->
       <line x1="-195" y1="0" x2="-327" y2="0" stroke="currentColor" stroke-width="1"/>
-      <line x1="-247" y1="1150" x2="-327" y2="1150" stroke="currentColor" stroke-width="1"/>
-      <line x1="-312" y1="0" x2="-312" y2="1150" stroke="currentColor" stroke-width="2" marker-start="url(#a2)" marker-end="url(#a2)"/>
-      <text class="t-dim" x="-328" y="575" text-anchor="middle" transform="rotate(-90 -328 575)">ca. 1100 to 1200 ⑤</text>
-      <line x1="-245" y1="-285" x2="1057" y2="-285" stroke="currentColor" stroke-width="2" marker-start="url(#a2)" marker-end="url(#a2)"/>
-      <text class="t-dim" x="406" y="-301" text-anchor="middle">ca. 1300 ⑤</text>
-      <line x1="110" y1="900" x2="110" y2="1150" stroke="currentColor" stroke-width="2" marker-start="url(#a2)" marker-end="url(#a2)"/>
-      <text class="t-dim" x="150" y="1035">ca. 200 to 300</text>
+      <line x1="-247" y1="1285" x2="-327" y2="1285" stroke="currentColor" stroke-width="1"/>
+      <line x1="-312" y1="0" x2="-312" y2="1285" stroke="currentColor" stroke-width="2" marker-start="url(#a2)" marker-end="url(#a2)"/>
+      <text class="t-dim" x="-328" y="642" text-anchor="middle" transform="rotate(-90 -328 642)">ca. 1285 ⑤</text>
+      <line x1="-245" y1="-205" x2="1090" y2="-205" stroke="currentColor" stroke-width="2" marker-start="url(#a2)" marker-end="url(#a2)"/>
+      <text class="t-dim" x="422" y="-221" text-anchor="middle">ca. 1335 ⑤</text>
+      <line x1="110" y1="900" x2="110" y2="1285" stroke="currentColor" stroke-width="2" marker-start="url(#a2)" marker-end="url(#a2)"/>
+      <text class="t-dim" x="150" y="1100">ca. 385</text>
     </svg>
-    <figcaption><span class="num">Fig. 2</span> The room from above to scale in cm, left and right as seen from the mics. Nothing in it was taped. The sizes, the gap beside the SdWa5 stack and the railing are the owner's from memory, a week after the event. How far the railing reached is not recorded, so it is drawn from wall to wall. PSL and Innschleife are drawn as planned in the scene <code>fav-ours-flipped-turned</code> of sdwa5-3d, 24 apart, and reach the right wall that way. The numbers in circles lead to the <a href="#readings">readings</a>.</figcaption>
+    <figcaption><span class="num">Fig. 2</span> The room from above to scale in cm, left and right as seen from the mics. Nothing in it was taped. The wall ahead is measured by its echo in the takes, the gap beside the SdWa5 stack is the owner's from memory, and the railing, the width and the edge of the stage are read from a photo of the room at another event, good to ca. 20. The edge of the stage is drawn as far as the photo shows it. PSL and Innschleife are drawn as planned in the scene <code>fav-ours-flipped-turned</code> of sdwa5-3d, 24 apart, which makes 1242 for the three stacks. The numbers in circles lead to the <a href="#readings">readings</a>.</figcaption>
   </figure>
 </div></section>
 
@@ -203,7 +219,7 @@
     <li><span class="sw dash" style="--c:currentColor"></span>axis, arcs and the spot of the hall</li>
   </ul>
   <figure id="event-view">
-    <svg viewBox="-640 -250 1280 1560" role="img" aria-label="Top view to scale in cm, relative to the stack: the stack as built, fronts on one line: on each side a block of Flexy turned 90 degrees, two across, and the SKRAM column in the middle, 370.2 wide; Top L and Top R on the outer Flexy, toed in 8.8 degrees towards 1000 ahead on the axis, and Tecnare 3 as centre top in the middle; the axis straight ahead from the middle of the stack front; P1 with M1 ca. 500 ahead on the axis; P2 with M2 ca. 500 from the middle of the stack front to the right, drawn at the planned 30 degrees, which is 433 ahead and 250 to the right, mirrored from the hall's left spot, which is drawn faded; P3 with M3 ca. 900 ahead on the axis, ca. 200 to 300 before the wall ahead; a railing crosses the room between P1 and P3, ca. 550 to 600 ahead.">
+    <svg viewBox="-640 -250 1280 1560" role="img" aria-label="Top view to scale in cm, relative to the stack: the stack as built, fronts on one line: on each side a block of Flexy turned 90 degrees, two across, and the SKRAM column in the middle, 370.2 wide; Top L and Top R on the outer Flexy, toed in 8.8 degrees towards 1000 ahead on the axis, and Tecnare 3 as centre top in the middle; the axis straight ahead from the middle of the stack front; P1 with M1 ca. 500 ahead on the axis; P2 with M2 ca. 500 from the middle of the stack front to the right, drawn at the planned 30 degrees, which is 433 ahead and 250 to the right, mirrored from the hall's left spot, which is drawn faded; P3 with M3 ca. 900 ahead on the axis, ca. 385 before the wall ahead; the railing crosses the room between P1 and P3, its front ca. 620 ahead, with a lattice box ca. 120 behind P1 and a passage to the right of it.">
       <text class="t-name" x="-600" y="-200">from above, without the side walls</text>
 
       <!-- the stack as built, fronts on one line: per side the top row of a Flexy block turned 90° (owner, 2026-12-22), two Flexy on their sides, 76.3 wide and 96.4 deep; SKRAM 61 wide and 81.3 deep, 2 from each block; the tops drawn over them, Tecnare 50 wide at the front, 34.5 at the back and 52 deep, the outer two toed in, drawn at the solved 8.81° towards 1000 ahead on the axis -->
@@ -232,8 +248,8 @@
       <text class="t-note" x="-125" y="324" text-anchor="end">aimed at 1000 on the axis</text>
 
       <!-- the axis: square to the stack front, through its middle -->
-      <line x1="0" y1="0" x2="0" y2="1200" stroke="currentColor" stroke-width="1.5" stroke-dasharray="12 6" opacity=".6"/>
-      <text class="t-note" x="12" y="1230">axis, square to the stack front</text>
+      <line x1="0" y1="0" x2="0" y2="1285" stroke="currentColor" stroke-width="1.5" stroke-dasharray="12 6" opacity=".6"/>
+      <text class="t-note" x="12" y="810">axis, square to the stack front</text>
 
       <!-- P1 ca. 500 ahead; P2 ca. 500 from the middle of the stack front to the right, drawn at the planned 30°, mirrored from the hall's left spot (faded); P3 ca. 900 ahead (owner, 2026-12-19) -->
       <path d="M0 500A500 500 0 0 0 250 433" fill="none" stroke="currentColor" stroke-width="2" stroke-dasharray="3 6"/>
@@ -269,24 +285,27 @@
       <text class="t-dim" x="-574" y="650" text-anchor="middle" transform="rotate(-90 -574 650)">ca. 900 ④</text>
 
       <!-- P2 to the side and ahead, at the planned 30°; the side distance is reading ③ -->
-      <line x1="250" y1="447" x2="250" y2="640" stroke="currentColor" stroke-width="1"/>
-      <line x1="0" y1="625" x2="250" y2="625" stroke="currentColor" stroke-width="2" marker-start="url(#a2)" marker-end="url(#a2)"/>
-      <text class="t-dim" x="125" y="612" text-anchor="middle">250 ③</text>
+      <line x1="250" y1="447" x2="250" y2="600" stroke="currentColor" stroke-width="1"/>
+      <line x1="0" y1="585" x2="250" y2="585" stroke="currentColor" stroke-width="2" marker-start="url(#a2)" marker-end="url(#a2)"/>
+      <text class="t-dim" x="125" y="572" text-anchor="middle">250 ③</text>
       <line x1="264" y1="433" x2="420" y2="433" stroke="currentColor" stroke-width="1"/>
       <line x1="400" y1="0" x2="400" y2="433" stroke="currentColor" stroke-width="2" marker-start="url(#a2)" marker-end="url(#a2)"/>
       <text class="t-dim" x="386" y="216" text-anchor="middle" transform="rotate(-90 386 216)">433 ③</text>
       <line x1="196" y1="0" x2="420" y2="0" stroke="currentColor" stroke-width="1"/>
 
       <!-- the wall ahead and the railing as in #room-view -->
-      <rect x="-600" y="1100" width="1200" height="100" fill="currentColor" fill-opacity=".12"/>
-      <text class="t-note" x="-590" y="1156">wall ahead, somewhere in this band ⑤</text>
-      <line x1="160" y1="900" x2="160" y2="1150" stroke="currentColor" stroke-width="2" marker-start="url(#a2)" marker-end="url(#a2)"/>
-      <text class="t-dim" x="176" y="1032">ca. 200 to 300</text>
-      <line x1="-600" y1="575" x2="600" y2="575" stroke="currentColor" stroke-width="3"/>
-      <line x1="-600" y1="575" x2="600" y2="575" stroke="currentColor" stroke-width="13" stroke-dasharray="3 37"/>
-      <text class="t-note" x="600" y="612" text-anchor="end">railing, ca. 550 to 600 ahead ⑩</text>
+      <line x1="-600" y1="1287" x2="600" y2="1287" stroke="currentColor" stroke-width="4"/>
+      <text class="t-note" x="-590" y="1268">wall ahead, ca. 1285 ⑤</text>
+      <line x1="160" y1="900" x2="160" y2="1285" stroke="currentColor" stroke-width="2" marker-start="url(#a2)" marker-end="url(#a2)"/>
+      <text class="t-dim" x="176" y="1100">ca. 385</text>
+      <path d="M-245 620H75V700H-245zM245 620H585V700H245z" fill="var(--bg)"/>
+      <g fill="currentColor" stroke="currentColor" stroke-width="2">
+        <path d="M-245 620H-55V700H-245zM245 620H585V700H245z" fill-opacity=".12"/>
+        <path d="M-55 620H75V700H-55z" fill-opacity=".35"/>
+      </g>
+      <text class="t-note" x="585" y="732" text-anchor="end">railing, front ca. 620 ahead ⑩</text>
     </svg>
-    <figcaption><span class="num">Fig. 3</span> The stack and the mic spots to scale in cm. Every distance runs from the middle of the stack front, and the axis runs square to the stack front through that middle. P2 is drawn at the planned 30°, 433 ahead and 250 to the side, and mirrors the hall's left spot, which is drawn faded. The dashed arrows are the solved aim of the tops, 1000 ahead on the axis. The wall ahead and the railing are the owner's from memory. The rule for every stand was at least 150 from a wall, pillar or bar, and the left wall stood ca. 245 from the axis.</figcaption>
+    <figcaption><span class="num">Fig. 3</span> The stack and the mic spots to scale in cm. Every distance runs from the middle of the stack front, and the axis runs square to the stack front through that middle. P2 is drawn at the planned 30°, 433 ahead and 250 to the side, and mirrors the hall's left spot, which is drawn faded. The dashed arrows are the solved aim of the tops, 1000 ahead on the axis. The wall ahead and the railing are those of the <a href="#room-view">plan of the room</a>. The rule for every stand was at least 150 from a wall, pillar or bar. The left wall stood ca. 245 from the axis, and a lattice box of the railing stood ca. 120 behind P1.</figcaption>
   </figure>
   <div class="md">
   <table class="stack">
@@ -314,7 +333,7 @@
 
 <section class="band" id="readings"><div class="wrap md">
   <h2><span class="num">4</span> Readings</h2>
-  <p>The values as the owner read them on site, and ⑤, ⑨ and ⑩ from memory on 2026-12-26. The log is <code>files/measurements/2026-12-19-krampustek/context.md</code>.</p>
+  <p>The values as the owner read them on site. ⑤, ⑨ and ⑩ were not read there: the wall ahead and the ceiling are measured by their echoes in the takes (<code>tools/event/krampustek_room.py</code>), the gap to the left wall is the owner's from memory, and the rest is read from a photo of the room at another event, good to ca. 20. The log is <code>files/measurements/2026-12-19-krampustek/context.md</code>.</p>
   <table class="stack">
     <thead><tr><th>No.</th><th>Reading</th><th>On site, 2026-12-19</th></tr></thead>
     <tbody>
@@ -322,12 +341,12 @@
       <tr><td>②</td><td>To the P1 capsule</td><td>ca. 500</td></tr>
       <tr><td>③</td><td>To the P2 capsule, its distance from the axis and its side</td><td>ca. 500, right; distance from the axis not read (planned 250)</td></tr>
       <tr><td>④</td><td>To the P3 capsule</td><td>ca. 900</td></tr>
-      <tr><td>⑤</td><td>Stack front to the wall ahead, on the axis; stack front to the wall behind it; room width at P1; left wall to the stack</td><td>ca. 1100 to 1200, which is 200 to 300 beyond P3; behind not read; ca. 1300 wide; ca. 60 to the left wall</td></tr>
+      <tr><td>⑤</td><td>Stack front to the wall ahead, on the axis; stack front to the edge of the stage behind it; room width; left wall to the stack</td><td>ca. 1285, which is 385 beyond P3; ca. 100 in the middle of the room; ca. 1335 wide; ca. 60 to the left wall</td></tr>
       <tr><td>⑥</td><td>Capsule heights</td><td>P1 and P3 ca. 160, P2 ca. 130</td></tr>
       <tr><td>⑦</td><td>Air temperature and humidity at mic height, at the first and the last take</td><td>not read</td></tr>
       <tr><td>⑧</td><td>Where Tecnare 3 stood as centre top: its front relative to the stack front, its distance from the axis and the height of its mid horn</td><td>not read; planned on the stack front line, on the axis, mid horn ca. 262</td></tr>
-      <tr><td>⑨</td><td>Room height</td><td>probably at least 350 to 400</td></tr>
-      <tr><td>⑩</td><td>Railing (Geländer): its distance from the stack front, its length and height</td><td>through the middle of the room and parallel to the stacks, so ca. 550 to 600 from the stack front; length and height not read</td></tr>
+      <tr><td>⑨</td><td>Room height</td><td>ca. 390 above the mics, ca. 380 beyond the railing</td></tr>
+      <tr><td>⑩</td><td>Railing (Geländer): its distance from the stack front, its length and height</td><td>front ca. 620 from the stack front, parallel to it and ca. 80 deep; from the left wall to the right one a low wall of 190, a lattice box of 130, a passage of 170, a low counter of 340, a passage of 180, a lattice box of 135 and a low wall of 190; the low parts ca. 85 high, the lattice boxes ca. 115</td></tr>
     </tbody>
   </table>
 </div></section>

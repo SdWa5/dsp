@@ -7,11 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.99.0] - 2026-12-26
+
 ### Added
 
-- Krampustek rig: the room from above with its railing, the gap to the left wall and the stacks of PSL and Innschleife,
-  the ceiling in the front view, the wall ahead and the railing among the mic spots, and readings of all of them
+- Krampustek rig: the room from above with its railing, the gap to the left wall, the edge of the stage and the stacks
+  of PSL and Innschleife, the ceiling in the front view, the wall ahead and the railing among the mic spots, and
+  readings of all of them
 - Krampustek sessions: the size of the room
+- `tools/event/krampustek_room.py`: walls and ceiling of the room from their echoes in the takes, with a self-check
 - `README.md`: link to the pages at docs.sdwa5.org
 - `TODO.md`: proposals for a live spectrum during take sets, a plot in the card Venue against reference, and tests that
   never reach a running bridge
@@ -21,6 +25,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `TODO.md`: proposal for `tools/deploy-vim3.sh` to name changed systemd units
 - `TODO.md`: bench run of the web wizard, with setup, clock check, expected results and follow-ups
 - `TODO.md`: proposal to compact the file
+- `TODO.md`: proposal to read the room of any venue from its takes
 - `TODO.md`: proposal for `docs/measurements.html` on a phone
 
 ### Changed
