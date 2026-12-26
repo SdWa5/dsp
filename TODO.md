@@ -683,8 +683,8 @@ also postponed. Any additional form proven to need a connection belongs here.
   neither sound nor a microphone until 2026-12-22. `README.md` and `docs/automation.md` name the `off` command without its
   way back. To do: a wrapper that notes the active profile, switches the card off, runs the take and restores the
   profile in an exit trap, also after a failure or Ctrl+C; both documents name it instead of the bare command.
-- (proposal) **`PaChimesTest` fails when the rider moves input 1 during the countdown (CI run 50339110175,
-  2026-12-18).** The test sets a rider on channel 1 (`ride`, target −24) and then expects the whole 8x8 state after
+- (proposal) **`PaChimesTest` fails when the rider moves input 1 during the countdown (twice: CI runs 50339110175,
+  2026-12-18, and 51965170379, 2026-12-26, a change of `TODO.md` alone).** The test sets a rider on channel 1 (`ride`, target −24) and then expects the whole 8x8 state after
   the countdown to equal the state before; on the CI runner IN1 and its linked IN2 read gain 399 instead of 400, one
   rider step, while the same code passed locally and on `main`. To do: compare the state without the ridden inputs'
   gains, or stop the rider's steps during the test (fixed input level), and run the test in a loop to confirm.
