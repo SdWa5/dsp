@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- `TODO.md`: the item on the tops delay names the gap in the rule that skips the step
+
 ## [1.100.0] - 2026-12-26
 
 ### Added
