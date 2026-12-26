@@ -80,7 +80,7 @@ final class MeasurementCharts
             static fn (array $point): array => [$point[0], $point[1] - $point[0]],
             self::points($rows, 0, $column),
         );
-        $law = array_map(static fn (int $db): array => [$db, self::levelOfDoubledGain($db) - $db], range(-40, 12));
+        $law = array_map(static fn (int $db): array => [(float) $db, self::levelOfDoubledGain($db) - $db], range(-40, 12));
 
         return self::figure(
             SessionCharts::linearPlot([
