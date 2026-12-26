@@ -24,7 +24,8 @@ docstring holds its full usage, options and environment.
 | `pair_verify.py <take dir>` | The measured candidate sets `subs-cand-{i,n,h}` against their prediction from the parts |
 | `group_response.py <take dir> <set> <from> <to> [ref from] [ref to]` | Calibrated third-octave response of one set per mic, relative to a reference range |
 | `sub_top.py <take dir>` | Tops cut against its model, sub/top levels, best tops delay and polarity at the crossover (full response) |
-| `sub_top_gated.py <take dir>` | The same alignment on gated responses (15, 20, 30 ms): the direct sound only |
+| `sub_top_gated.py <take dir> [<subs set> <tops set>]` | The same alignment on gated responses (15, 20, 30 ms): the direct sound only. Named sets end with the check of the tops delay they were recorded with: keep or change it, and what a stack take must show then ([Delay check](../../docs/event-runbook.md#delay-check)) |
+| `test-sub-top-gated.py` | Self-check of that check on synthetic takes of an LR24 crossover: late tops, tops in time, every repeat alone, the predicted change |
 | `sub_top_bands.py <take dir> <delay ms>` | Third-octave levels of subs + tops at tops delay 0 and the given delay, full and 15 ms gate |
 | `sub_top_robust.py <take dir> <delay ms>...` | Sub/top sum loss at chosen tops delays per mic, gated and full |
 | `stack_verify.py <take dir>` | The measured `stack-wiz-aligned` against subs + tops delayed 8.0 ms from the parts |
@@ -41,7 +42,7 @@ docstring holds its full usage, options and environment.
 The Python scripts run with `python3 -I tools/hall/<script>.py …` and need NumPy and SciPy (not
 `ceiling_reflection.py`). The delay scripts read the sets of 2026-12-18 by name (`skram-both-wiz`, `flexy-both-wiz`,
 `subs-both-wiz`, `subs-cand-{i,n,h}`, `tops-again`, `tops-eq-wiz`, `stack-wiz-aligned`) and import `alignment.py` from
-their own folder.
+their own folder; `pair_align.py` and `sub_top_gated.py` take the names of other sets.
 
 Regenerate the resolution comparison and run its self-check:
 

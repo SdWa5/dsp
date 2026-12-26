@@ -43,7 +43,7 @@
 <section class="band" id="tuning-steps">
   <div class="wrap">
     <h2>Tuning steps</h2>
-    <p>The event wizard in the order of the <a href="event-runbook.html#event-wizard">Runbook</a>: per step what it does, when it is skipped, and the one chart that shows its result in the measurement hall{% if date %} on {{ date }}{% endif %}, not at the venue, from the takes in {{ dirs|map(d => '<code>' ~ d|e ~ '</code>')|join(', ')|raw }}. Each chart links to its full section.</p>
+    <p>Mic matching, delay check and event wizard in the order of the <a href="event-runbook.html#mic-matching">Runbook</a>: per step what it does, when it is skipped, and the one chart that shows its result in the measurement hall{% if date %} on {{ date }}{% endif %}, not at the venue, from the takes in {{ dirs|map(d => '<code>' ~ d|e ~ '</code>')|join(', ')|raw }}. Each chart links to its full section.</p>
   </div>
 </section>
 {% for step in steps %}

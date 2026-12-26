@@ -1,7 +1,7 @@
 # Event runbook
 
-What to do with the rig at an event, in this order: setup, restore of the show base, pre-event check, mics and event
-wizard. The last event was Krampustek on 2026-12-19, whose takes, results and decisions are under
+What to do with the rig at an event, in this order: setup, restore of the show base, pre-event check, mics, delay check
+and event wizard. The last event was Krampustek on 2026-12-19, whose takes, results and decisions are under
 [Krampustek sessions](krampustek-sessions.html).
 
 The cabling is on the [Wiring](wiring.html) page, the signal flow on [Routing](routing.md#krampustek-2026-12-19), and
@@ -38,9 +38,11 @@ amplifiers are switched on last and off first.
 5. Mute the DJ mixer inputs IN3 and IN4 in the editor. The show base stores them muted.
 6. Mic placement and mic check.
 7. Amplifiers on, one after the other, gain knobs fully up: the levels of `2026-12-19-krampustek` were set that way.
-8. Event wizard.
-9. DJ mixer connected: unmute IN3 and IN4 in the editor.
-10. Once the levels are final, [save the show pair](#save-the-show-pair).
+8. Mic matching, then every mic at its spot.
+9. [Delay check](#delay-check).
+10. Event wizard.
+11. DJ mixer connected: unmute IN3 and IN4 in the editor.
+12. Once the levels are final, [save the show pair](#save-the-show-pair).
 
 At the end the amplifiers go off first, then the rest.
 
@@ -131,9 +133,9 @@ taped distances. ✗ means that a mic stands elsewhere or two cables are swapped
 The Analyzer tab shows a single mic live, with Mic 1 and Reference 6. A mic that stays silent is checked for its cable,
 its input and the 48 V of its group before the wizard.
 
-## Event wizard
+## Mic matching
 
-Mic matching first, with the capsules of M1–M3 side by side, on the Event page, card Mics:
+With the capsules of M1–M3 side by side, on the Event page, card Mics:
 
 1. Take the matching set. It plays every output as set at trim −20, three takes of 20 s named `match`.
 2. Match. When the takes agree within 1.0 dB per band, it writes the calibration files and names the two to use,
@@ -146,8 +148,44 @@ Mic matching first, with the capsules of M1–M3 side by side, on the Event page
 The files are read only and are never rewritten.
 
 Then M1 goes to P1, M2 to P2 and M3 to P3 ([Mic placement](#mic-placement-and-mic-check)), with the distances taped and
-logged, the 8x8 and the DCX2496 get the preset pair `2026-12-18-hall-tuned`
-([files/presets/README.md](../files/presets/README.md)), and the wizard starts on the Tuning page:
+logged, and the 8x8 and the DCX2496 get the preset pair `2026-12-18-hall-tuned`
+([files/presets/README.md](../files/presets/README.md)).
+
+## Delay check
+
+The delays of the show base were measured with the stack of the hall: 2 SKRAM, 2 Flexy and both tops side by side in the
+middle. Other boxes and places change them, so they are checked at every event, also when the stack looks the same. At
+Krampustek the check came only after the tuning, too late for a test take, and its takes ask for the tops 1.30 to
+1.45 ms earlier ([Krampustek sessions](krampustek-sessions.html#tops)).
+
+1. Before anything is tuned, take the [sets](#take-sets) `skram-before`, `flexy-before`, `subs-before`, `tops-before` and
+   `stack-before`.
+2. On the notebook, copy them from the board and compare them. `BOARD` names the board when it is not on the notebook
+   cable.
+
+   ```bash
+   TAKE_DIR=files/measurements/<event> tools/hall/sync-takes.sh '-before-r'
+   python3 -I tools/hall/sub_top_gated.py files/measurements/<event> subs-before tops-before
+   python3 -I tools/hall/pair_align.py files/measurements/<event> skram-before flexy-before subs-before
+   ```
+
+3. Tops: the last lines of `sub_top_gated.py` say whether the delay stays. If not, set it on Out5 and Out6 in the editor
+   as they say and take `stack-delay`. Where they expect a rise of 1.5 dB or more, it must lie above `stack-before` by
+   at least half of that, otherwise the old delay goes back. Smaller changes prove nothing, because two sets of the same
+   state differed by up to 2.0 dB at Krampustek.
+
+   ```bash
+   python3 -I tools/event/band_levels.py files/measurements/<event> stack-delay \
+       --compare=files/measurements/<event>:stack-before --absolute --from=160 --to=400
+   ```
+
+4. Subs: SKRAM's delay stays, unless `pair_align.py` finds one that lowers the sum loss by at least 0.2 dB at all three
+   mics.
+5. Log the numbers and the decision, also when nothing changes.
+
+## Event wizard
+
+The wizard runs on the Tuning page:
 
 1. Event setup. It fills the device rig, the mics 1 to 3, the reference OUT7 on input 6, trim −20, the groups skram, flexy
    and tops, and the calibration files of the matching set.
@@ -164,10 +202,10 @@ logged, the 8x8 and the DCX2496 get the preset pair `2026-12-18-hall-tuned`
   A sub take misses its lag on one mic now and then (7.4 % of the sub mic-takes in the hall on 2026-12-18), which
   reads as "dead" or a flipped polarity at that mic only. Repeat such a single-mic reading once before changing
   anything.
-- The hall-tuned pair already holds what belongs to the boxes and the stack, measured in the hall on 2026-12-18:
-  Flexy −6 dB at 104 Hz and inverted, SKRAM delayed by 302 samples, both tops −6 dB at 397 Hz and delayed by
-  384 samples. With the stack built as in the hall, skip `eq` per group, `align` and `phase`. With the printed HF
-  horns on the tops, measure the tops alone first. An `eq tops` proposal starts at ca. 70 Hz,
+- The hall-tuned pair already holds what was measured in the hall on 2026-12-18: Flexy −6 dB at 104 Hz and inverted,
+  SKRAM delayed by 302 samples, both tops −6 dB at 397 Hz and delayed by 384 samples. The [Delay check](#delay-check)
+  takes the place of `align` and `phase`. With the boxes and places of the hall, skip `eq` per group too. With the
+  printed HF horns on the tops, measure the tops alone first. An `eq tops` proposal starts at ca. 70 Hz,
   because the tops' 184 Hz high-pass sits in the DCX2496, which the wizard does not read (TODO), so its bands
   below 200 Hz are set to 0 dB in the column To before "Apply".
 - The sub level is set with the row "Level", not with step 4, which moves only its second group, while SKRAM and Flexy
@@ -178,8 +216,8 @@ logged, the 8x8 and the DCX2496 get the preset pair `2026-12-18-hall-tuned`
   2.8 and 2.4 dB in two runs (limit 1 dB, cause open, TODO) while its other bands held.
 - Keep room EQ centres at the built-in 40 Hz floor or higher, since `system` read 8.74 dB low at 29.11 Hz on M2.
 - `align` between the two sub groups refused in the hall: its transfer windows of 0.34 s are shorter than the
-  room's reverberation, so the mic at 10 m read the subs as incoherent (TODO). Run it only when the stack
-  changes, and read every mic's polarity before "Apply".
+  room's reverberation, so the mic at 10 m read the subs as incoherent (TODO). Run it only when the delay check leaves
+  a question, and read every mic's polarity before "Apply".
 - Groups hold 8x8 outputs only (out3, out4, out5 with out6), never DCX outputs directly.
 - "Apply" only right after a fresh proposal that ran without an error or refusal; otherwise "Measure and propose" again.
   Then "Measure again" compares the result with the prediction. It counts only with real levels on all three mics.

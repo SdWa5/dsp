@@ -18,19 +18,19 @@ final class HallOverviewTest extends TestCase
         $steps = (new HallOverview(self::sections(), self::stack(), StackPartsSection::SHOW_BASE))->steps();
 
         self::assertSame(
-            ['Mic match', 'Preset pair', 'tune start and tune check', 'EQ per group: skipped with the stack as in the hall', 'align and phase of the subs: skipped with the stack as in the hall', 'Tops delay: skipped with the stack as in the hall', 'Sub level by hand', 'Room EQ (system)', 'verify', 'Store'],
+            ['Mic match', 'Preset pair', 'Delay of the subs: checked at every event', 'Tops delay: checked at every event', 'tune start and tune check', 'EQ per group: from the show base', 'Sub level by hand', 'Room EQ (system)', 'verify', 'Store'],
             array_column($steps, 'title'),
         );
         $charts = array_values(array_filter(array_column($steps, 'chart')));
         self::assertCount(5, $charts);
         self::assertSame(
-            ['stack.html', 'hall-sessions.html#'.StackPartsSection::GROUPS, 'hall-sessions.html#'.DelaysSection::PAIR_LOSS, 'hall-sessions.html#'.DelaysSection::TOP_LOSS, 'hall-sessions.html#'.StackPartsSection::WIZARD],
+            ['stack.html', 'hall-sessions.html#'.DelaysSection::PAIR_LOSS, 'hall-sessions.html#'.DelaysSection::TOP_LOSS, 'hall-sessions.html#'.StackPartsSection::GROUPS, 'hall-sessions.html#'.StackPartsSection::WIZARD],
             array_column($charts, 'href'),
         );
         self::assertSame('<svg>magnitude</svg>', $charts[0]['svg']);
-        self::assertSame('Hall sessions: Groups alone and the stack, measured', $charts[1]['link']);
+        self::assertSame('Hall sessions: Groups alone and the stack, measured', $charts[3]['link']);
         self::assertSame('Hall sessions: Delays', $charts[2]['link']);
-        self::assertSame('read groups', $charts[1]['read']);
+        self::assertSame('read groups', $charts[3]['read']);
         self::assertStringContainsString('2026-12-18-hall-tuned', $steps[1]['text']);
         // the sub level step points at the step that shows the groups
         self::assertStringContainsString('in the chart of the step EQ per group.', $steps[6]['text']);

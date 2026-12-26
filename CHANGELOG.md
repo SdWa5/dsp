@@ -7,9 +7,23 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.102.0] - 2026-12-26
+
+### Added
+
+- `tools/hall/sub_top_gated.py`: takes the names of the subs and tops sets and checks the tops delay they were recorded
+  with: keep or change it, the result of every repeat, and the change to expect in a stack take; self-check
+  `tools/hall/test-sub-top-gated.py`
+- `docs/event-runbook.md`: section Delay check, on the take sets before the wizard
+
 ### Changed
 
-- `TODO.md`: the item on the tops delay names the gap in the rule that skips the step
+- `docs/event-runbook.md`, `docs/overview.html`: the delays of subs and tops are checked at every event; they were
+  skipped "with the stack as in the hall", and both texts name that stack now
+- `docs/event-runbook.md`: Mic matching is a section of its own
+- `docs/krampustek-sessions.html`: the tops delay to try next comes from the takes, 1.30 to 1.45 ms earlier instead of
+  1 ms
+- `TODO.md`: the item on the tops delay holds the computed delay and what a take has to confirm
 
 ## [1.101.0] - 2026-12-26
 
