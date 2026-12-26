@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `TODO.md`: a small microphone array as a direction finder, as a proposal
+
 ## [1.103.0] - 2026-12-26
 
 ### Added

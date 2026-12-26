@@ -1045,6 +1045,14 @@ also postponed. Any additional form proven to need a connection belongs here.
   plausibility check only: RSSI errs by metres, WiFi RTT (802.11mc, on supported Android phones and routers)
   by ca. 1 to 2 m, Bluetooth 6.0 channel sounding by decimetres where the hardware has it. Feeds
   `RigGeometry`, the delay search and the home rig drawing
+- (proposal) A small microphone array as a direction finder for the spatial self-calibration above: capture with many
+  channels, the array's shape as a file, the direction from the arrival time differences (GCC-PHAT, parts of a sample),
+  and a position from the directions of two or more known spots. Two arrays with separate channels at 16 kHz: a rooted
+  Amazon Echo of the 2nd generation (six mics in a ring of 72 mm and one in the centre,
+  [measured by TECHO5](https://github.com/HuskerMinion/techo5-dot/blob/main/docs/hardware-radar.md)) and a PlayStation Eye
+  over USB (four in a line, front and back look the same). Calculated for the ring: 1 to 3 degrees with clear direct
+  sound, distance from a single spot only up to ca. 30 cm. Nothing above 8 kHz, so it does not replace the measurement
+  mics. First step: a recording with a soft tap at each mic, which shows that the channels are separate
 - (proposal) Develop the system tuning, crossover linking and multi-way EQ on a home testbed before the PA. One
   Bose 301 Series II gets its woofer and its forward tweeter wired out past the passive crossover, reversibly,
   and plays active from Out1 and Out2 through the two channels of the Rotel RA-820AX. That gives two real ways
