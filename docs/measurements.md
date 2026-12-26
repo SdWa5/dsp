@@ -14,8 +14,9 @@ a Behringer UMC1820, two measurement mics and the 8x8's own test tone through `s
 - [How it was measured](#how-it-was-measured): setup, measurement chain and take context.
 
 The hall and Krampustek have pages of their own, [Hall sessions](hall-sessions.html) and
-[Krampustek sessions](krampustek-sessions.html). Each graph shows the numbers of the table below it. The recordings of
-the bench tests and their JSON files stay in `var/measure/` on the measuring machine and are not part of the repository.
+[Krampustek sessions](krampustek-sessions.html). Each graph shows the numbers of the table below it, and those of the
+field measurement show the takes it names. The recordings of the bench tests and their JSON files stay in `var/measure/`
+on the measuring machine and are not part of the repository.
 
 ## What it means for presets
 
@@ -639,11 +640,22 @@ The identity and equivalence of the left and right MF/HF compression drivers rem
   about 3.8 dB lower from 8–16 kHz. These in-room comparisons establish an asymmetry. Identifying its
   cause requires checking the cabinet hardware, gain, placement and response under matched conditions.
 
+The final state at the centre mic, each part alone and all together. Added up with their phase, the parts give the
+whole within 0.6 dB from 31.5 Hz to 16 kHz, 1/3-octave smoothed, so the four takes show one state.
+
+| Playing | Take |
+|---|---|
+| Subs | 36 |
+| Left top | 45 |
+| Right top | 44 |
+| All together | 46 |
+
 ### Top delay at three mic positions
 
 The 6.5 ms delay raised the 70–115 Hz band average at all three positions. At each position the level
-fell at 17–19% of the sampled frequencies. The pairs below isolate the delay. Comparing 42 with 46 instead
-includes the two extra EQ filters and gives +2.03 dB at centre.
+fell at 17–19% of the sampled frequencies. About two thirds of the added energy come from one gap near 107 Hz, which
+fills up by 6 to 7 dB, 1/6-octave smoothed. The pairs below isolate the delay. Comparing 42 with 46 instead includes the
+two extra EQ filters and gives +2.03 dB at centre.
 
 | Mic | Take at 0 ms | Take at 6.5 ms | Band change | 10th percentile | Points with a loss |
 |---|---|---|---|---|---|
@@ -722,7 +734,8 @@ Git-ignored `files/` directory. It contains the original ZIP, setup photo, and t
 package. The 53 REW files comprise 50 numbered measurements and three earlier baseline files.
 The package also contains `00_LESEN.txt`, frequency and phase exports, impulse response exports, and
 the original analyses. The local `metadata.json` records source links, archive and photo hashes, and
-the locations of the final centre measurement and three-position delay analysis.
+the locations of the final centre measurement and three-position delay analysis. The points of both graphs are in
+`src/Docs/FieldCurves.php`, and `tests/Tuning/RewValidationTest.php` computes them again from the dataset.
 
 ## At home
 

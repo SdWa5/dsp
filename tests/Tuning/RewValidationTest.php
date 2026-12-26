@@ -2,6 +2,7 @@
 
 namespace App\Tests\Tuning;
 
+use App\Docs\FieldCurves;
 use App\Tests\Support\RewExport;
 use App\Tuning\ComplexResponse;
 use PHPUnit\Framework\Attributes\Group;
@@ -108,5 +109,36 @@ final class RewValidationTest extends TestCase
         // The solos sum about 4.7 dB below the system takes (another level or EQ state), so only the change counts
         self::assertGreaterThan(0.5, $predicted);
         self::assertEqualsWithDelta($measured, $predicted, 1.0);
+    }
+
+    public function testThePartsOfTheFinalStateAddUpToIt(): void
+    {
+        $parts = self::load('FP14000_36_C0_SUB')->plus(self::load('45_EQ_L'))->plus(self::load('44_EQ_R'));
+        $off = $parts->smoothed(1 / 3)->minus(self::load('46_SYS_FINAL')->smoothed(1 / 3));
+        foreach ($off->freqs as $i => $hz) {
+            if ($hz >= 31.5 && $hz <= 16000) {
+                self::assertEqualsWithDelta(0.0, $off->db[$i], .6, "$hz Hz");
+            }
+        }
+    }
+
+    public function testTheDrawnCurvesComeFromTheTakes(): void
+    {
+        $final = self::load('46_SYS_FINAL')->smoothed(1 / 3);
+        $names = [36 => 'FP14000_36_C0_SUB', 45 => '45_EQ_L', 44 => '44_EQ_R', 46 => '46_SYS_FINAL'];
+        foreach (FieldCurves::LEVELS as $take => $points) {
+            $levels = self::load($names[$take])->smoothed(1 / 3);
+            foreach ($points as [$hz, $db]) {
+                self::assertEqualsWithDelta($levels->at($hz) - $final->mean(200, 10000), $db, .051, "take $take at $hz Hz");
+            }
+        }
+
+        $pairs = [50 => ['50_M30_D00', '49_M30_D65'], 42 => ['42_SYS_0MS', '43_SYS_6P5MS'], 48 => ['48_P30_D00', '47_P30_D65']];
+        foreach (FieldCurves::DELAY as $take => $points) {
+            [$without, $with] = array_map(static fn (string $name) => self::load($name)->smoothed(1 / 6), $pairs[$take]);
+            foreach ($points as [$hz, $db]) {
+                self::assertEqualsWithDelta($with->at($hz) - $without->at($hz), $db, .051, "take $take at $hz Hz");
+            }
+        }
     }
 }

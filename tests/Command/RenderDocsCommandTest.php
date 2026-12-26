@@ -43,7 +43,7 @@ final class RenderDocsCommandTest extends KernelTestCase
         self::assertStringNotContainsString('href="measurements.md"', $measurements);
         self::assertStringContainsString('<pre><code class="language-bash">', $measurements);
         self::assertStringNotContainsString('mermaid.min.js', $measurements);
-        self::assertSame(9, substr_count($measurements, '<figure>'));
+        self::assertSame(11, substr_count($measurements, '<figure>'));
         self::assertStringContainsString('<script src="charts.js"></script>', $measurements);
 
         $runbook = $html['event-runbook'];

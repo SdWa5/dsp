@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.107.0] - 2026-12-26
+
+### Added
+
+- `docs/measurements.html`: two graphs of the field measurement: each part and the whole system at the centre mic, and
+  what the 6.5 ms on the tops change at three mic positions (`src/Docs/FieldCurves.php` holds the points)
+- `tests/Tuning/RewValidationTest.php`: the drawn curves come from the takes, and the parts of the final state add up to
+  the whole
+
 ### Changed
 
 - `TODO.md`: second failed CI run of `PaChimesTest`
