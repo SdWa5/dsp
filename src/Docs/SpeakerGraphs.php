@@ -48,7 +48,7 @@ final class SpeakerGraphs
     private const STEP = 10;
 
     /** Column of the table with the subs at 1 m, by speaker page */
-    private const SUBS = ['achenbach-18' => 'Achenbach 18', 'flexy-folded-horn-hybrid' => 'Flexy'];
+    private const SUBS = ['achenbach-18' => 'Achenbach 18', 'flexy-folded-horn-hybrid' => 'Flexy', 'skram' => 'SKRAM'];
 
     /**
      * @param string $measurements docs/measurements.html, whose table holds the subs at 1 m
@@ -103,6 +103,10 @@ final class SpeakerGraphs
                 ['label' => 'Flexy', 'color' => MeasurementCharts::FLEXY, 'parts' => $subs['flexy-5-raw']],
                 ['label' => 'SKRAM', 'color' => null, 'parts' => $subs['skram-2-raw']],
             ]],
+            'skram-hall' => [2500, [
+                ['label' => 'SKRAM', 'color' => MeasurementCharts::SKRAM, 'parts' => $subs['skram-2-raw']],
+                ['label' => 'Flexy', 'color' => null, 'parts' => $subs['flexy-5-raw']],
+            ]],
             'self-built-top-2x12-hall' => [SessionReport::PLOT_TO_HZ, [
                 ['label' => 'SdWa5 2×12″ without HF horns', 'color' => MeasurementCharts::TOP, 'parts' => $tops['tec-3-nohorn']],
                 ['label' => 'two Tecnare M2122', 'color' => null, 'parts' => [...$tops['tec-1'], ...$tops['tec-2']]],
@@ -127,6 +131,10 @@ final class SpeakerGraphs
             'flexy-folded-horn-hybrid-filters' => [SessionReport::PLOT_TO_HZ, [
                 ['label' => 'Flexy', 'color' => MeasurementCharts::FLEXY, 'parts' => $curves['Flexy']],
                 ['label' => 'SKRAM and tops', 'color' => null, 'parts' => [...$curves['SKRAM'], ...$curves['tops']]],
+            ]],
+            'skram-filters' => [SessionReport::PLOT_TO_HZ, [
+                ['label' => 'SKRAM', 'color' => MeasurementCharts::SKRAM, 'parts' => $curves['SKRAM']],
+                ['label' => 'Flexy and tops', 'color' => null, 'parts' => [...$curves['Flexy'], ...$curves['tops']]],
             ]],
             'self-built-top-2x12-filters' => [SessionReport::PLOT_TO_HZ, [
                 ['label' => 'tops, low and high way', 'color' => MeasurementCharts::TOP, 'parts' => $curves['tops']],

@@ -7,8 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.106.0] - 2026-12-26
+
 ### Added
 
+- `docs/speakers/`: three graphs for the page of the SKRAM in SdWa5/3d, each for a dark and a light ground: a single
+  cabinet at 1 m, one cabinet in the hall and its filters in our system (`src/Docs/SpeakerGraphs.php`)
 - `docs/krampustek-rig.html`: the DJ place in the plan of the room, behind the right end of the railing, as reading ⑪
 
 ## [1.105.0] - 2026-12-26

@@ -17,6 +17,7 @@ use PHPUnit\Framework\TestCase;
 final class SpeakerGraphsTest extends TestCase
 {
     private const FLEXY = '#f47230';
+    private const SKRAM = '#257de0';
     private const TOP = '#00b894';
     private const ACHENBACH = '#e24d8b';
 
@@ -59,6 +60,8 @@ final class SpeakerGraphsTest extends TestCase
         yield 'Achenbach 18 at 1 m' => ['achenbach-18-level', self::ACHENBACH, 2500, [20 => -26, 40 => -1, 100 => 2, 2500 => -11]];
         yield 'Flexy at 1 m' => ['flexy-folded-horn-hybrid-level', self::FLEXY, 2500, [20 => -24, 40 => -3, 100 => 1, 1000 => -13]];
         yield 'Flexy in the hall' => ['flexy-folded-horn-hybrid-hall', self::FLEXY, 2500, [50 => -1.1, 100 => 5.0, 316 => -8.6, 2512 => -15.5]];
+        yield 'SKRAM at 1 m' => ['skram-level', self::SKRAM, 2500, [20 => -20, 40 => 0, 100 => 1, 2500 => -27]];
+        yield 'SKRAM in the hall' => ['skram-hall', self::SKRAM, 2500, [50 => -5.2, 100 => -1.8, 316 => -4.4, 2512 => -27.1]];
         yield '2×12″ in the hall' => ['self-built-top-2x12-hall', self::TOP, 20000, [200 => -0.1, 501 => 4.7, 3162 => -8.6, 10000 => -11.1]];
     }
 
@@ -74,6 +77,9 @@ final class SpeakerGraphsTest extends TestCase
             'flexy-folded-horn-hybrid-level' => [self::FLEXY, 1, 2],
             'flexy-folded-horn-hybrid-hall' => [self::FLEXY, 1, 1],
             'flexy-folded-horn-hybrid-filters' => [self::FLEXY, 1, 3],
+            'skram-level' => [self::SKRAM, 1, 2],
+            'skram-hall' => [self::SKRAM, 1, 1],
+            'skram-filters' => [self::SKRAM, 1, 3],
             'self-built-top-2x12-hall' => [self::TOP, 1, 2],
             'self-built-top-2x12-filters' => [self::TOP, 2, 2],
         ] as $graph => [$color, $own, $others]) {
