@@ -11,6 +11,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `TODO.md`: the item on the tops delay names the gap in the rule that skips the step
 
+## [1.101.0] - 2026-12-26
+
+### Changed
+
+- `docs/docs.css`: the pages take their colours from the frame of sdwa5.org, light and dark. Without it the dark ones are
+  the darker colours that sdwa5.org gets
+- `docs/krampustek-sessions.html`: the grid of the charts stays quiet beside brighter lines
+
 ## [1.100.0] - 2026-12-26
 
 ### Added

@@ -4,10 +4,14 @@
    PICTURE: top view and side view to scale in centimetres, mic and woofers marked, missing values in red
    COLOUR and TYPE: those of sdwa5.org, missing values in a strong accent; Space Grotesk + DM Sans
    LAYOUT: finding band, the two stacked views, then the missing list and the command for derived values */
-/* The values are the tokens of SdWa5Theme (SdWa5/vps, _tokens.scss). The fonts come with the frame of sdwa5.org; without
-   it the pages take the font of the system. */
+/* Colours and fonts come with the frame of sdwa5.org, the colours as tokens of SdWa5Theme (SdWa5/vps, _tokens.scss).
+   Without the frame a page has the same colours from here and the font of the system. */
 .sdwa5-rig{
-&{--bg:light-dark(#f5f5f8,#0a0a0f);--surface:light-dark(#fcfcfd,#12121b);--ink:light-dark(#101018,#e8e8f0);--mute:light-dark(#55556a,#9d9db0);--line:light-dark(#e1e1e9,#252532);--acc:light-dark(#0a7d0a,#1fe51f);--link:light-dark(#c41c18,#ff4f4a);--miss:light-dark(#c0392b,#ff8a7a);--text:1400px}
+&{--bg:var(--sdwa5-bg-immutable,light-dark(#f5f5f8,#08080c));--surface:var(--sdwa5-surface-immutable,light-dark(#fcfcfd,#0e0e16));
+--ink:var(--sdwa5-text-immutable,light-dark(#101018,#e8e8f0));--mute:var(--sdwa5-muted-immutable,light-dark(#55556a,#9d9db0));
+--line:var(--sdwa5-border-immutable,light-dark(#e1e1e9,#7e7567));--fill:var(--sdwa5-fill-immutable,light-dark(#e1e1e9,#1e1e28));
+--acc:var(--sdwa5-green-text-immutable,light-dark(#0a7d0a,#1fe51f));--link:var(--sdwa5-red-text-immutable,light-dark(#c41c18,#ff4f4a));
+--miss:light-dark(#c0392b,#ff8a7a);--text:1400px}
 *{box-sizing:border-box;min-width:0}
 &{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "DM Sans",system-ui,sans-serif;overflow-x:clip}
 a{color:var(--link)}a:hover{color:var(--acc)}
@@ -79,7 +83,7 @@ code{font-size:14px}
 .side summary{list-style:none;cursor:default}
 .side details::details-content{content-visibility:visible}
 }
-.md pre{overflow-x:auto;padding:10px;background:var(--line)}
+.md pre{overflow-x:auto;padding:10px;background:var(--fill)}
 .md > details.diagram{margin-top:24px;padding-top:14px;border-top:1px solid var(--line)}
 .md details.diagram summary{font-size:17px;font-weight:600;cursor:pointer}
 .md details.diagram img{max-width:100%;height:auto;display:block;margin:10px auto 0}
