@@ -177,6 +177,12 @@ From 2026-12-14 to the event the bench and PA items run at the hall, and the Bos
   the preset pair. To do at the next event with this stack:
   one stack take before and one after setting the tops delay from 384 to 336 samples (−1 ms, 8x8 OUT5 and OUT6);
   keep it if 200 to 315 Hz rises at all three spots (`docs/krampustek-sessions.html`, Next steps).
+  The rule that skips the step has a gap (owner's question, 2026-12-26). `docs/event-runbook.md` and steps 3.4 to
+  3.6 of the overview (`src/Tuning/HallOverview.php`) skip it "with the stack as in the hall" and do not say what
+  that is. The hall had 2 Flexy and both tops side by side in the middle, the event 12 Flexy and the tops at the
+  outer edges, so the step was due there. The check of the arrival gap ran only after the takes. Also to do: name
+  the boxes and places of the hall stack in both texts, put the check of the delay right after the first takes when
+  the stack differs, and reword the headings, because "Tops delay: skipped" reads as if the delay were missing.
 
 - (proposal) **Tecnare 1 and 2: treble at 6.3 to 8 kHz (Krampustek, 2026-12-19).** The right top alone (`top-l`,
   DCX Out1/Out2) lies 1.5 to 6.5 dB below each hall top alone (`tec-1-solo`, `tec-2-solo`) at 6.3 and 8 kHz, least
