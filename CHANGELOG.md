@@ -7,9 +7,20 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.104.0] - 2026-12-26
+
 ### Added
 
+- `docs/measurements.html`: nine graphs, drawn from the tables below them (`src/Docs/MeasurementCharts.php`): output
+  gain, output ceiling, mirror image of a compressor (two), limiter onset, the three subs, the ways of the top, gain
+  rider and fan noise
 - `TODO.md`: a small microphone array as a direction finder, as a proposal
+
+### Fixed
+
+- `docs/charts.js`: on a phone the axis titles of a chart no longer lie on its numbers
+- `docs/docs.css`: Event runbook and Measurements have no gap below their introduction
+- `docs/measurements.md`: RMS drop of 4.2 dB at 3 dB of gain reduction
 
 ## [1.103.0] - 2026-12-26
 

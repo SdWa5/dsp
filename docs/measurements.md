@@ -14,8 +14,8 @@ a Behringer UMC1820, two measurement mics and the 8x8's own test tone through `s
 - [How it was measured](#how-it-was-measured): setup, measurement chain and take context.
 
 The hall and Krampustek have pages of their own, [Hall sessions](hall-sessions.html) and
-[Krampustek sessions](krampustek-sessions.html). The recordings of the bench tests and their JSON files stay in
-`var/measure/` on the measuring machine and are not part of the repository.
+[Krampustek sessions](krampustek-sessions.html). Each graph shows the numbers of the table below it. The recordings of
+the bench tests and their JSON files stay in `var/measure/` on the measuring machine and are not part of the repository.
 
 ## What it means for presets
 

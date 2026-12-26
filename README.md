@@ -383,7 +383,7 @@ bin/console sdwa5-dsp:session-report tests/fixtures/hall-2026-12-16 --show-base=
 tools/take-fixture.sh tests/fixtures/hall-2026-12-16 files/measurements/2026-12-16-egitlweg-6-hall/{b1,flexy,silence,skram,tec,mic,stack,tops,match,subs}*.json   # refresh its fixtures and take log after new takes, then the line above
 bin/console sdwa5-dsp:stack-report files/presets/2026-12-18-hall-tuned.bin files/presets/2026-12-18-hall-tuned.dcx.json --changes=files/presets/2026-12-19-krampustek  # settings per speaker group and filters of the show base (or any saved states), what a second pair changes, and the parameter certainty of <dump>.review.json beside it; writes docs/stack.html, the Settings page
 bin/console sdwa5-dsp:render-routing                               # routing diagrams of docs/routing/*.yaml as SVG, one per collapse level; needs Graphviz, run before render-docs
-bin/console sdwa5-dsp:render-docs                                  # docs/event-runbook.md, docs/measurements.md, docs/method.md and docs/routing.md as HTML, run number-docs after it
+bin/console sdwa5-dsp:render-docs                                  # docs/event-runbook.md, docs/measurements.md, docs/method.md and docs/routing.md as HTML, the graphs of the measurements drawn from the tables of the page; run number-docs after it
 bin/console sdwa5-dsp:number-docs                                  # menu, titles, descriptions, section and figure numbers of all docs/*.html, after a hand edit; --check only names the stale pages
 tools/render-docs.sh                                               # every generated docs page again, then number-docs; run after an edit of a page, its data or its generator, a test fails otherwise
 ```
