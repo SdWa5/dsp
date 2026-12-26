@@ -34,8 +34,8 @@ CHECK_LENGTH = 20.0
 WORTH_SETTING = 0.2
 
 
-def delay_check(subs_paths, tops_paths):
-    """The best extra tops delay as (ms, loss as set, loss there), for every mic and last for their mean loss."""
+def loss_curves(subs_paths, tops_paths, delays_ms):
+    """Sum loss of the direct sound in dB over extra tops delays: a row for every mic, and last their mean."""
     curves = []
     for mic in al.MICS:
         freqs, subs, _ = al.set_transfer(subs_paths, mic)
@@ -43,10 +43,21 @@ def delay_check(subs_paths, tops_paths):
         start = al.gate_start(np.fft.irfft(tops))
         region = (freqs >= 100) & (freqs <= 350)
         s, t = (al.gated(part, start, CHECK_LENGTH)[region] for part in (subs, tops))
-        curves.append(al.loss_curve(t, s, freqs[region], 1 / freqs[region], EXTRA_DELAYS))
-    curves.append(np.mean(curves, axis=0))
-    zero = int(np.where(EXTRA_DELAYS == 0)[0][0])
-    return [(float(EXTRA_DELAYS[np.argmin(curve)]), float(curve[zero]), float(np.min(curve))) for curve in curves]
+        curves.append(al.loss_curve(t, s, freqs[region], 1 / freqs[region], delays_ms))
+    return np.array([*curves, np.mean(curves, axis=0)])
+
+
+def best_delays(curves, delays_ms):
+    """The best extra delay within the cycle of the set one as (ms, loss as set, loss there), per row of curves."""
+    zero = int(np.where(delays_ms == 0)[0][0])
+    near = np.flatnonzero((delays_ms >= EXTRA_DELAYS[0]) & (delays_ms <= EXTRA_DELAYS[-1]))
+    best = [near[np.argmin(curve[near])] for curve in curves]
+    return [(float(delays_ms[at]), float(curve[zero]), float(curve[at])) for at, curve in zip(best, curves)]
+
+
+def delay_check(subs_paths, tops_paths):
+    """best_delays() of two sets, for every mic and last for the mean loss of the mics."""
+    return best_delays(loss_curves(subs_paths, tops_paths, EXTRA_DELAYS), EXTRA_DELAYS)
 
 
 def stack_change(takes, subs_set, tops_set, mic, delay_ms):

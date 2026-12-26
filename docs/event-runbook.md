@@ -7,7 +7,7 @@ and event wizard. The last event was Krampustek on 2026-12-19, whose takes, resu
 The cabling is on the [Wiring](wiring.html) page, the signal flow on [Routing](routing.md#krampustek-2026-12-19), and
 how a preset is loaded in [files/presets/README.md](../files/presets/README.md). Placeholders in angle brackets are
 chosen per event: `<event>` is its full name on the Event page, such as `2026-12-19-krampustek`, `<date>` its day,
-`<version>` the version on the board.
+`<version>` the version on the board. Why the steps measure the way they do is under [Scientific method](method.md).
 
 The show base is the preset pair `2026-12-18-hall-tuned.bin` and `2026-12-18-hall-tuned.dcx.json` in
 `files/presets/`, stored by the hall wizard on 2026-12-18 ([states](../files/presets/README.md#states)). The board
