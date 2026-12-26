@@ -43,8 +43,8 @@
 <nav class="trail" aria-label="You are here"><a href="../">Docs</a> › <a href="overview.html">Our sound system</a></nav>
 <section class="band top"><div class="wrap md">
 <h1 id="event-runbook">Event runbook</h1>
-<p>What to do with the rig at an event, in this order: setup, restore of the show base, pre-event check, mics and event
-wizard. The last event was Krampustek on 2026-12-19, whose takes, results and decisions are under
+<p>What to do with the rig at an event, in this order: setup, restore of the show base, pre-event check, mics, delay check
+and event wizard. The last event was Krampustek on 2026-12-19, whose takes, results and decisions are under
 <a href="krampustek-sessions.html">Krampustek sessions</a>.</p>
 </div></section>
 <main class="band"><div class="wrap md">
@@ -90,6 +90,8 @@ amplifiers are switched on last and off first.</p>
 <li>Mute the DJ mixer inputs IN3 and IN4 in the editor. The show base stores them muted.</li>
 <li>Mic placement and mic check.</li>
 <li>Amplifiers on, one after the other, gain knobs fully up: the levels of <code>2026-12-19-krampustek</code> were set that way.</li>
+<li>Mic matching, then every mic at its spot.</li>
+<li><a href="#delay-check">Delay check</a>.</li>
 <li>Event wizard.</li>
 <li>DJ mixer connected: unmute IN3 and IN4 in the editor.</li>
 <li>Once the levels are final, <a href="#save-the-show-pair">save the show pair</a>.</li>
@@ -239,8 +241,8 @@ off for the group 5–8.</p>
 taped distances. ✗ means that a mic stands elsewhere or two cables are swapped. Correct it and take the set again.</p>
 <p>The Analyzer tab shows a single mic live, with Mic 1 and Reference 6. A mic that stays silent is checked for its cable,
 its input and the 48 V of its group before the wizard.</p>
-<h2 id="event-wizard"><span class="num">6</span> Event wizard</h2>
-<p>Mic matching first, with the capsules of M1–M3 side by side, on the Event page, card Mics:</p>
+<h2 id="mic-matching"><span class="num">6</span> Mic matching</h2>
+<p>With the capsules of M1–M3 side by side, on the Event page, card Mics:</p>
 <ol>
 <li>Take the matching set. It plays every output as set at trim −20, three takes of 20 s named <code>match</code>.</li>
 <li>Match. When the takes agree within 1.0 dB per band, it writes the calibration files and names the two to use,
@@ -252,8 +254,45 @@ file's range.</li>
 </ol>
 <p>The files are read only and are never rewritten.</p>
 <p>Then M1 goes to P1, M2 to P2 and M3 to P3 (<a href="#mic-placement-and-mic-check">Mic placement</a>), with the distances taped and
-logged, the 8x8 and the DCX2496 get the preset pair <code>2026-12-18-hall-tuned</code>
-(<a href="../files/presets/README.md">files/presets/README.md</a>), and the wizard starts on the Tuning page:</p>
+logged, and the 8x8 and the DCX2496 get the preset pair <code>2026-12-18-hall-tuned</code>
+(<a href="../files/presets/README.md">files/presets/README.md</a>).</p>
+<h2 id="delay-check"><span class="num">7</span> Delay check</h2>
+<p>The delays of the show base were measured with the stack of the hall: 2 SKRAM, 2 Flexy and both tops side by side in the
+middle. Other boxes and places change them, so they are checked at every event, also when the stack looks the same. At
+Krampustek the check came only after the tuning, too late for a test take, and its takes ask for the tops 1.30 to
+1.45 ms earlier (<a href="krampustek-sessions.html#tops">Krampustek sessions</a>).</p>
+<ol>
+<li>
+<p>Before anything is tuned, take the <a href="#take-sets">sets</a> <code>skram-before</code>, <code>flexy-before</code>, <code>subs-before</code>, <code>tops-before</code> and
+<code>stack-before</code>.</p>
+</li>
+<li>
+<p>On the notebook, copy them from the board and compare them. <code>BOARD</code> names the board when it is not on the notebook
+cable.</p>
+<pre><code class="language-bash">TAKE_DIR=files/measurements/&lt;event&gt; tools/hall/sync-takes.sh '-before-r'
+python3 -I tools/hall/sub_top_gated.py files/measurements/&lt;event&gt; subs-before tops-before
+python3 -I tools/hall/pair_align.py files/measurements/&lt;event&gt; skram-before flexy-before subs-before
+</code></pre>
+</li>
+<li>
+<p>Tops: the last lines of <code>sub_top_gated.py</code> say whether the delay stays. If not, set it on Out5 and Out6 in the editor
+as they say and take <code>stack-delay</code>. Where they expect a rise of 1.5 dB or more, it must lie above <code>stack-before</code> by
+at least half of that, otherwise the old delay goes back. Smaller changes prove nothing, because two sets of the same
+state differed by up to 2.0 dB at Krampustek.</p>
+<pre><code class="language-bash">python3 -I tools/event/band_levels.py files/measurements/&lt;event&gt; stack-delay \
+    --compare=files/measurements/&lt;event&gt;:stack-before --absolute --from=160 --to=400
+</code></pre>
+</li>
+<li>
+<p>Subs: SKRAM's delay stays, unless <code>pair_align.py</code> finds one that lowers the sum loss by at least 0.2 dB at all three
+mics.</p>
+</li>
+<li>
+<p>Log the numbers and the decision, also when nothing changes.</p>
+</li>
+</ol>
+<h2 id="event-wizard"><span class="num">8</span> Event wizard</h2>
+<p>The wizard runs on the Tuning page:</p>
 <ol>
 <li>Event setup. It fills the device rig, the mics 1 to 3, the reference OUT7 on input 6, trim −20, the groups skram, flexy
 and tops, and the calibration files of the matching set.</li>
@@ -271,10 +310,10 @@ more or go on, because the later steps do not need it.
 A sub take misses its lag on one mic now and then (7.4 % of the sub mic-takes in the hall on 2026-12-18), which
 reads as &quot;dead&quot; or a flipped polarity at that mic only. Repeat such a single-mic reading once before changing
 anything.</li>
-<li>The hall-tuned pair already holds what belongs to the boxes and the stack, measured in the hall on 2026-12-18:
-Flexy −6 dB at 104 Hz and inverted, SKRAM delayed by 302 samples, both tops −6 dB at 397 Hz and delayed by
-384 samples. With the stack built as in the hall, skip <code>eq</code> per group, <code>align</code> and <code>phase</code>. With the printed HF
-horns on the tops, measure the tops alone first. An <code>eq tops</code> proposal starts at ca. 70 Hz,
+<li>The hall-tuned pair already holds what was measured in the hall on 2026-12-18: Flexy −6 dB at 104 Hz and inverted,
+SKRAM delayed by 302 samples, both tops −6 dB at 397 Hz and delayed by 384 samples. The <a href="#delay-check">Delay check</a>
+takes the place of <code>align</code> and <code>phase</code>. With the boxes and places of the hall, skip <code>eq</code> per group too. With the
+printed HF horns on the tops, measure the tops alone first. An <code>eq tops</code> proposal starts at ca. 70 Hz,
 because the tops' 184 Hz high-pass sits in the DCX2496, which the wizard does not read (TODO), so its bands
 below 200 Hz are set to 0 dB in the column To before &quot;Apply&quot;.</li>
 <li>The sub level is set with the row &quot;Level&quot;, not with step 4, which moves only its second group, while SKRAM and Flexy
@@ -285,8 +324,8 @@ hall rehearsal (−9.0 dB at 67 Hz on every output, beside +3.0 dB at 281 Hz), a
 2.8 and 2.4 dB in two runs (limit 1 dB, cause open, TODO) while its other bands held.</li>
 <li>Keep room EQ centres at the built-in 40 Hz floor or higher, since <code>system</code> read 8.74 dB low at 29.11 Hz on M2.</li>
 <li><code>align</code> between the two sub groups refused in the hall: its transfer windows of 0.34 s are shorter than the
-room's reverberation, so the mic at 10 m read the subs as incoherent (TODO). Run it only when the stack
-changes, and read every mic's polarity before &quot;Apply&quot;.</li>
+room's reverberation, so the mic at 10 m read the subs as incoherent (TODO). Run it only when the delay check leaves
+a question, and read every mic's polarity before &quot;Apply&quot;.</li>
 <li>Groups hold 8x8 outputs only (out3, out4, out5 with out6), never DCX outputs directly.</li>
 <li>&quot;Apply&quot; only right after a fresh proposal that ran without an error or refusal; otherwise &quot;Measure and propose&quot; again.
 Then &quot;Measure again&quot; compares the result with the prediction. It counts only with real levels on all three mics.</li>
@@ -306,7 +345,7 @@ session on.</li>
 <li>&quot;End session, keep the changes&quot; ends the wizard. &quot;End session&quot; refuses while something is changed, and &quot;Revert all
 changes&quot; would undo the tuning.</li>
 </ul>
-<h2 id="save-the-show-pair"><span class="num">7</span> Save the show pair</h2>
+<h2 id="save-the-show-pair"><span class="num">9</span> Save the show pair</h2>
 <p>Once the levels are final, on the Event page:</p>
 <ol>
 <li>Final take sets of every box and of all outputs, such as <code>stack-after</code>.</li>
@@ -318,7 +357,7 @@ slot it last used after a power cut. The question before the store names what th
 <p>After the event copy the pair, the new calibration files and the event's directory from the board into the repository
 checkout. The sha256 of the log is the one of the <code>.bin</code> file, and for the DCX2496 the value <code>sha256</code> inside its file. Then
 add the pair to the table of states in <a href="../files/presets/README.md">files/presets/README.md</a>.</p>
-<h2 id="take-sets"><span class="num">8</span> Take sets</h2>
+<h2 id="take-sets"><span class="num">10</span> Take sets</h2>
 <p>The Event page's card Take sets measures every box before and after a change:</p>
 <ul>
 <li>Names: <code>&lt;box&gt;-before</code> and <code>&lt;box&gt;-after</code>, such as <code>tops-before</code>. A name is used once.</li>
@@ -330,14 +369,14 @@ the 8x8 ends the set.</li>
 <code>tops-before-2</code>, and the first one stays.</li>
 <li>A set that something disturbed is flagged as bad with the reason. Nothing is deleted.</li>
 </ul>
-<h2 id="logging"><span class="num">9</span> Logging</h2>
+<h2 id="logging"><span class="num">11</span> Logging</h2>
 <p>Open the event on the editor's <strong>Event</strong> page before the first step. The page adds rows with the browser's time, logs the
 mic distances, and every DCX2496 write logs itself. The log is <code>files/measurements/&lt;event&gt;/context.md</code>, laid out like the one of Krampustek,
 <code>files/measurements/2026-12-19-krampustek/context.md</code> (both git-ignored): Host and versions, Rig, then a table
 Time | Step | Note. Every take notes its context: notebook fans and temperature
 (<code>journalctl -u thermal-log</code>), load, mixer and amplifier levels, mic positions and the room noise. A bad take is
 marked in the log, never deleted or overwritten.</p>
-<h2 id="fallbacks"><span class="num">10</span> Fallbacks</h2>
+<h2 id="fallbacks"><span class="num">12</span> Fallbacks</h2>
 <p>On the board, after <code>ssh -i ~/.ssh/id_ed25519_vim3 &lt;board address&gt;</code>:</p>
 <pre><code class="language-bash">cd /srv/sdwa5-dsp
 console=&quot;sudo -u sdwa5-dsp php bin/sdwa5-dsp&quot;

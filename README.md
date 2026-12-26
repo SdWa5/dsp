@@ -353,6 +353,8 @@ bin/console sdwa5-dsp:countdown set lead=30 end=on               # countdown and
 tools/hall/countdown.sh start                                      # 30 s of chimes to leave the hall before a take; end: two chimes after it
 tools/hall/take-ways.sh tec-4 out5 --probe-only                    # hall take scripts on the board and the notebook, see tools/hall/README.md
 python3 -I tools/hall/pair_align.py <take dir> skram-both-wiz flexy-both-wiz subs-both-wiz   # sub pair and sub/top delay analysis from the parts (pair_*, sub_top*, stack_verify), see tools/hall/README.md
+python3 -I tools/hall/sub_top_gated.py <take dir> subs-before tops-before   # does the tops delay fit the stack of an event, from its take sets, see docs/event-runbook.md#delay-check
+python3 -I tools/hall/test-sub-top-gated.py   # Self-check of that check (NumPy and SciPy, not in CI yet)
 python3 -I tools/hall/delays.py files/measurements/2026-12-16-egitlweg-6-hall   # the delays JSON of 2026-12-18 for the Delays section of Hall sessions
 bin/console sdwa5-dsp:pre-event 2026-12-18-hall-tuned 2026-12-18-hall-tuned --expect-version=1.87.0  # read-only pre-event check of both devices and the board, see docs/event-runbook.md
 python3 -I tools/event/band_levels.py <take dir> <set> --compare=<take dir>:<set> --pair=1:1,2:3,3:2   # band levels per mic for reverberant venues, beside a second set by spot, see tools/event/README.md

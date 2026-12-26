@@ -164,25 +164,19 @@ From 2026-12-14 to the event the bench and PA items run at the hall, and the Bos
   build a `Fade` from the played outputs' gains in the state and pass it to `run()`. Until then no Auto EQ run on
   the event rig.
 
-- (proposal) **Tops delay at the sub/top crossover with 12 Flexy (Krampustek, 2026-12-19).** With 12 Flexy and 2
-  SKRAM the subs reach the level of the tops at 236 to 264 Hz instead of near the 185 Hz crossover (`tops-after`
-  against `subs-after`, show gains). Where the band phase is consistent (at least 0.5, 1/6 octave), the tops trail
-  the subs by 84 to 150° at 223 to 281 Hz at P1 and P3, about 1.0 to 1.5 ms; P2 shows +162° at 281 Hz. The stack
-  adds about like a power sum at 250 Hz (−0.3, −1.6 and +1.0 dB against it, `sum_check.py`). The broadband arrivals
-  of the subs scatter by several ms between the spots and decide nothing. In the hall the same sets (`tops-final`,
-  `subs-final`) read −38 to +2° at P1 there, so the venue put the tops 0.6 to 1.5 ms further behind at P1 and
-  1.0 ms at P3; the stack's layout accounts for ca. 0.5 to 1.0 ms of it at P1 and 0.3 to 0.6 ms at P3 (tops 1.55 m
-  out and 57 cm higher, Flexy in two blocks 1.09 m out), while P2 hears both tops and both blocks and shows no
-  single delay (re-analysis, venue log 2026-12-22). The tops delay therefore belongs to the stack layout, not to
-  the preset pair. To do at the next event with this stack:
-  one stack take before and one after setting the tops delay from 384 to 336 samples (−1 ms, 8x8 OUT5 and OUT6);
-  keep it if 200 to 315 Hz rises at all three spots (`docs/krampustek-sessions.html`, Next steps).
-  The rule that skips the step has a gap (owner's question, 2026-12-26). `docs/event-runbook.md` and steps 3.4 to
-  3.6 of the overview (`src/Tuning/HallOverview.php`) skip it "with the stack as in the hall" and do not say what
-  that is. The hall had 2 Flexy and both tops side by side in the middle, the event 12 Flexy and the tops at the
-  outer edges, so the step was due there. The check of the arrival gap ran only after the takes. Also to do: name
-  the boxes and places of the hall stack in both texts, put the check of the delay right after the first takes when
-  the stack differs, and reword the headings, because "Tops delay: skipped" reads as if the delay were missing.
+- (proposal) **Tops 1.30 to 1.45 ms earlier with 12 Flexy: confirm it with a take (Krampustek, 2026-12-19).** Computed on
+  2026-12-26 from the takes of the evening (`tools/hall/sub_top_gated.py`): `subs-before` and `tops-before` ask for
+  −1.45 ms (single repeats −1.40 to −1.55), the after block for −1.30 ms (all three repeats), so 314 to 322 samples
+  instead of 384. Every spot wants them earlier, P1 and P3 by 1.00 to 1.35 ms, P2 by 1.70 to 1.95 ms, and the sum
+  loss falls from 1.29 to 0.77 dB and from 1.37 to 0.82 dB. P2 is the least sure: a 30 ms gate on the before block
+  puts it at +1.00 ms. The final settings (tops +3 dB, 161 Hz cut) give −1.45 ms too. The control on the hall's
+  `subs-now` and `tops-now` keeps the 8.00 ms, as decided there (−0.45 ms gains 0.15 dB). Phase and layout behind
+  it: `docs/krampustek-sessions.html`, section Tops. To do at the next event with this stack:
+  - the delay check of `docs/event-runbook.md`, then a stack take at the new delay. Expected at 250 Hz: +2.0 to +2.4 dB
+    at P1, +1.3 to +2.6 dB at P2, less than 1 dB at P3
+  - the cycle by ear with a kick drum: the tops ca. 5.5 ms earlier (120 samples) sum as well (0.54 and 0.71 dB), as
+    one cycle earlier did in the hall, so no level decides it. The arrival does not either: around the crossover the
+    energy of the tops comes 2 to 6 ms after the subs' on the axis and 4 to 6 ms before it at P2
 
 - (proposal) **Tecnare 1 and 2: treble at 6.3 to 8 kHz (Krampustek, 2026-12-19).** The right top alone (`top-l`,
   DCX Out1/Out2) lies 1.5 to 6.5 dB below each hall top alone (`tec-1-solo`, `tec-2-solo`) at 6.3 and 8 kHz, least
@@ -884,7 +878,8 @@ also postponed. Any additional form proven to need a connection belongs here.
   and `dcx restore` from fixture files, and checks every STOP and the order of the writes.
   The repeat names, option guards and set agreement have `tools/hall/test-take-ways.sh` (2026-12-17), which CI does
   not run yet; to do: a step in `.github/workflows/ci.yml` that runs it.
-  The hall Python self-checks (`test-arrivals.py`, `test-hires.py`, `test-param-checks.py`, `test-plot-sets.py`)
+  The hall Python self-checks (`test-arrivals.py`, `test-hires.py`, `test-param-checks.py`, `test-plot-sets.py`,
+  `test-sub-top-gated.py`)
   and `tools/event/test-krampustek-page.py` and `test-krampustek-room.py` do not run in CI either, because they need
   NumPy and SciPy; to do: a job that installs both and runs them, beside `python-tools`, which runs
   `tools/event/test-band-levels.py` since 2026-12-22.

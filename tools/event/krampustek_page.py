@@ -10,7 +10,8 @@ Band levels come from tools/event/band_levels.py: power mean over the repeats of
 IN2 and IN3 where a take has none, each mic relative to its own 1-4 kHz mean unless a chart says absolute. The applied
 filters come from applied-response-trim1.json and -trim2.json in the take folder, exported with the Stack model
 (StackCharts::load, StackPath::db and ::degrees) from 8x8-trim1.bin or 8x8-trim2.bin and dcx-center-muted-2.json.
-Measured phase between two sets comes from the WAVs through set_transfer of tools/hall/sum_check.py.
+Measured phase between two sets comes from the WAVs through set_transfer of tools/hall/sum_check.py, and the tops
+delay that would have summed best from tools/hall/sub_top_gated.py.
 Self-check of the chart helpers: python3 -I tools/event/test-krampustek-page.py.
 """
 
@@ -29,6 +30,7 @@ REPO = os.getcwd()
 sys.path.insert(0, os.path.join(REPO, 'tools', 'event'))
 sys.path.insert(0, os.path.join(REPO, 'tools', 'hall'))
 import band_levels  # noqa: E402
+import sub_top_gated  # noqa: E402
 import sum_check  # noqa: E402
 
 VENUE = 'files/measurements/2026-12-19-krampustek'
@@ -961,6 +963,29 @@ def main():
                    f'{min(behind_ms):.1f} to {max(behind_ms):.1f} ms')
     behind_text += ''.join(f'; {spot} shows {degrees_text(angle)}° at {sixth_name(step)[:-2]} Hz'
                            for spot, step, angle in ahead)
+    # The tops delay that would have summed best, from the parts of both blocks, and its change at 250 Hz
+    venue_takes = sub_top_gated.al.Takes(VENUE)
+    delay_rows, delay_gains = {}, {spot: [] for spot in SPOTS}
+    for block in ('before', 'after'):
+        parts = (f'subs-{block}', f'tops-{block}')
+        delay_rows[block] = sub_top_gated.delay_check(*(sub_top_gated.al.set_paths(VENUE, name) for name in parts))
+        for spot, (venue_input, _) in SPOTS.items():
+            change = sub_top_gated.stack_change(venue_takes, *parts, int(venue_input) - 1, delay_rows[block][-1][0])
+            delay_gains[spot].append(dict(change)[250.0])
+    early_ms = sorted(-rows[-1][0] for rows in delay_rows.values())
+    early_samples = [384 - round(ms * 48) for ms in early_ms]
+
+    def early_at(*mics):
+        delays = [-rows[mic][0] for rows in delay_rows.values() for mic in mics]
+        return f'{min(delays):.2f} to {max(delays):.2f} ms'
+
+    delay_text = (
+        'The direct sound of the takes says by how much (<code>sub_top_gated.py</code>, sum loss over 100–350 Hz): '
+        + ' and '.join(f'with the tops {-rows[-1][0]:.2f} ms earlier it falls from {rows[-1][1]:.2f} to '
+                       f'{rows[-1][2]:.2f} dB on the {block} block' for block, rows in delay_rows.items())
+        + f'. P1 and P3 ask for {early_at(0, 2)}, P2 for {early_at(1)}. One cycle earlier, about 5.5 ms, sums as '
+        'well (0.54 and 0.71 dB), so the loss cannot choose between the two, and a stack take has to confirm the new '
+        'delay.')
     bells = [bell_effect(trim1, now, step) for step in table_steps]
     hall_p1 = [hall_cross['P1'][step][0] for step in table_steps[1:]]
     venue_minus_hall = {
@@ -1112,9 +1137,7 @@ f"Faint where a group rolls off: SKRAM {roll_off_text(now, plays['skram'])}, Fle
 </tbody></table>
 <p>Subs and tops add as modelled. With 12 Flexy they reach equal level at about {min(equal_values):.0f} to
 {max(equal_values):.0f} Hz instead of near the 185 Hz crossover. Where the phase is consistent, {behind_text}.
-{hall_text} The stack adds about like a power sum there instead of in phase, so a shorter tops delay could gain up to about 3 dB around
-250 Hz. Only a test take can tell: the broadband arrival times of the subs scatter by several ms between the spots in
-this room. {bell_text}</p>
+{hall_text} The stack adds about like a power sum there instead of in phase. {delay_text} {bell_text}</p>
 {figure(spots_series(crossovers), 80, 6300, -180, 180, 90, crossover_caption, (0, 'in phase'), '°', wrap=True, gap=1.5)}
 </section>'''
 
@@ -1252,16 +1275,17 @@ rooms, and the comparisons with the hall stand.</p>
         return f'{minus(min(values))} to {minus(max(values))}'
 
     not_applied = [
-        ('Tops delay −1 ms, 8x8 Out5/Out6 384 → 336 samples',
+        (f'Tops {early_ms[0]:.2f} to {early_ms[1]:.2f} ms earlier, 8x8 Out5/Out6 384 → {early_samples[0]} to '
+         f'{early_samples[1]} samples',
          f'Band phase of the after block: {behind_text}; the hall read {degrees_text(min(hall_p1))} to '
          f'{degrees_text(max(hall_p1))}° at P1 there, and the venue stack\'s layout accounts for about '
          f'{lag_p1[0]:.1f} to {lag_p1[1]:.1f} ms of the lag at P1; the stack adds about like a power sum at 250 Hz (−1.6 to '
-         f'+1.0 dB)',
-         'Up to about 3 dB more around 250 Hz, if it holds',
-         'Unconfirmed: P2 hears both tops and both Flexy blocks at other spacings, the broadband arrivals scatter, and '
-         'the mics were away before a test take',
-         'Next event with this stack: one stack take before and after, kept if 200–315 Hz rises at all three spots; '
-         'the delay belongs to the stack layout, not to the preset pair'),
+         f'+1.0 dB); the sum loss of the direct sound is lowest there on both blocks',
+         'At 250 Hz ' + ', '.join(f'{minus(min(gains))} to {minus(max(gains))} dB at {spot}'
+                                  for spot, gains in delay_gains.items()),
+         'The evening\'s analysis reached the delay only after the tuning, and the mics were away before a test take',
+         'Next event: the <a href="event-runbook.html#delay-check">delay check</a> before the wizard, then a stack take '
+         'at the new delay; the delay belongs to the stack layout, not to the preset pair'),
         ('Centre top, horn way',
          f'5–16 kHz {minus(centre_high)} dB against one Tecnare at the same drive, the noise floor; the retake shows '
          f'the same',
