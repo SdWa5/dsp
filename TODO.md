@@ -1057,6 +1057,16 @@ also postponed. Any additional form proven to need a connection belongs here.
   over USB (four in a line, front and back look the same). Calculated for the ring: 1 to 3 degrees with clear direct
   sound, distance from a single spot only up to ca. 30 cm. Nothing above 8 kHz, so it does not replace the measurement
   mics. First step: a recording with a soft tap at each mic, which shows that the channels are separate
+- (owner, 2026-12-26) Close the gap to `sdwa5-3d` and to the simulation of the speakers at about the time the
+  trigonometry starts here, read as the spatial self-calibration above. Each of the three has its own items today:
+  positions in `geometry.json` and `RigGeometry` here, scene files and the builder in `sdwa5-3d` (VIS-1), and
+  the simulation under Simulation baseline here and SPEC-22 there. (proposal) The steps:
+  1. `RigGeometry` reads a scene file of `sdwa5-3d`, and the positions the calibration finds are saved as a new scene
+  2. the simulated response of each speaker type is kept by angle as data beside its spec, once SPEC-22 delivers one
+  3. the patch (SIG-1) assigns delay, gain, polarity and filters of a preset to the cabinets of the scene
+  4. the sum of all cabinets is shown as a map in the room of the builder and checked against the takes at the mics
+
+  What both projects need goes into the shared library of the routing item above
 - (proposal) Develop the system tuning, crossover linking and multi-way EQ on a home testbed before the PA. One
   Bose 301 Series II gets its woofer and its forward tweeter wired out past the passive crossover, reversibly,
   and plays active from Out1 and Out2 through the two channels of the Rotel RA-820AX. That gives two real ways
