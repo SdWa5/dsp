@@ -15,6 +15,7 @@ use Maantje\Charts\Line\Point;
 /**
  * Draws the graphs of docs/measurements.html from the page's own tables, so every number stands only in the Markdown.
  * A graph comes right before its table. A missing heading or table, or a cell without a number, fails the rendering.
+ * The tables of the field measurement name takes instead, whose points are in FieldCurves.
  */
 final class MeasurementCharts
 {
@@ -44,6 +45,8 @@ final class MeasurementCharts
             [self::SUBS, 1, self::subs(...)],
             ['s2-tecnare-l', 1, self::tecnare(...)],
             ['gain-rider', 1, self::gainRider(...)],
+            ['measurement-conditions-and-results', 1, self::finalState(...)],
+            ['top-delay-at-three-mic-positions', 1, self::topDelay(...)],
             ['notebook-fan-noise-at-the-headset-2026-12-11', 1, self::fanNoise(...)],
         ];
         foreach ($graphs as [$heading, $number, $draw]) {
@@ -280,6 +283,57 @@ final class MeasurementCharts
             'The level that comes in jumps, the level that goes out returns to its place. Between the steady values the'
                 .' way of the gain is drawn straight and dashed.',
         );
+    }
+
+    /**
+     * @param list<list<string>> $rows
+     */
+    private static function finalState(array $rows): string
+    {
+        [$lines, $keys] = self::takes($rows, FieldCurves::LEVELS, [HallCharts::SERIES[6], self::TOP, HallCharts::SERIES[3], SessionCharts::MARK]);
+
+        return self::figure(
+            SessionCharts::frequencyPlot($lines, 'dB'),
+            $keys,
+            'Third octaves at the centre mic, against the mean of all together from 200 Hz to 10 kHz. Subs and tops meet'
+                .' near 130 Hz. From 40 to 125 Hz the level is about 10 dB higher than above.',
+        );
+    }
+
+    /**
+     * @param list<list<string>> $rows
+     */
+    private static function topDelay(array $rows): string
+    {
+        [$lines, $keys] = self::takes($rows, FieldCurves::DELAY, \array_slice(HallCharts::SERIES, 0, 3));
+
+        return self::figure(
+            SessionCharts::frequencyPlot($lines, 'dB', fromHz: 40, toHz: 200),
+            $keys,
+            'Change of the level through the 6.5 ms, 1/6-octave smoothed. One gap near 107 Hz fills up at every position,'
+                .' below 60 Hz and above 150 Hz hardly anything changes.',
+        );
+    }
+
+    /**
+     * The takes in the second column of a table, with the names of the first.
+     *
+     * @param list<list<string>>                        $rows
+     * @param array<int, list<array{int|float, float}>> $curves by the number of the take, points as [Hz, dB]
+     * @param list<string>                              $colors
+     *
+     * @return array{list<Line>, list<array{color: string, label: string, kind: string}>} the lines and their legend
+     */
+    private static function takes(array $rows, array $curves, array $colors): array
+    {
+        $lines = $keys = [];
+        foreach (\array_slice($rows, 1) as $i => [$name, $take]) {
+            $curve = $curves[(int) $take] ?? throw new \UnexpectedValueException(\sprintf('There is no curve of take %s.', $take));
+            $lines[] = self::dotted(array_map(static fn (array $point): array => [log10($point[0]), $point[1]], $curve), $colors[$i]);
+            $keys[] = Sections::key($colors[$i], $name);
+        }
+
+        return [$lines, $keys];
     }
 
     /**
