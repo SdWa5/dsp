@@ -9,7 +9,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- `TODO.md`: railing and room dimensions for the Krampustek pages
+- Krampustek rig: the room from above with its railing and the stacks of PSL and Innschleife, the ceiling in the front
+  view, the wall ahead and the railing among the mic spots, and readings of all of them
+- Krampustek sessions: the size of the room
 - `README.md`: link to the pages at docs.sdwa5.org
 - `TODO.md`: proposals for a live spectrum during take sets, a plot in the card Venue against reference, and tests that
   never reach a running bridge

@@ -48,7 +48,7 @@ final class PageHead
         ],
         'krampustek-rig.html' => [
             'The rig at Krampustek 2026',
-            'The speaker stack at Krampustek on 2026-12-19, drawn to scale, and where the three microphones stood.',
+            'The speaker stack and the room at Krampustek on 2026-12-19, drawn to scale, and where the three microphones stood.',
             true,
         ],
         'krampustek-sessions.html' => [
