@@ -13,11 +13,13 @@ namespace App\Docs;
 final class PageMenu
 {
     /**
-     * Name of a group: file names of its pages with the names the menu shows. The overview belongs to no group.
+     * Name of a group: file names of its pages with the names the menu shows. The pages about the whole system belong
+     * to no group.
      */
     private const GROUPS = [
         '' => [
             'overview.html' => 'Overview',
+            'method.html' => 'Scientific method',
         ],
         'Before an event' => [
             'event-runbook.html' => 'Runbook',

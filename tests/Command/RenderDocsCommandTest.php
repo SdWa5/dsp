@@ -3,14 +3,15 @@
 namespace App\Tests\Command;
 
 use App\Command\NumberDocsCommand;
+use App\Command\RenderDocsCommand;
 use Symfony\Bundle\FrameworkBundle\Console\Application;
 use Symfony\Bundle\FrameworkBundle\Test\KernelTestCase;
 use Symfony\Component\Console\Command\Command;
 use Symfony\Component\Console\Tester\CommandTester;
 
 /**
- * sdwa5-dsp:render-docs on copies of docs/event-runbook.md, docs/measurements.md and docs/routing.md, and the generated pages
- * committed in docs/ against a fresh rendering.
+ * sdwa5-dsp:render-docs on copies of its default pages, and the generated pages committed in docs/ against a fresh
+ * rendering.
  */
 final class RenderDocsCommandTest extends KernelTestCase
 {
@@ -47,6 +48,11 @@ final class RenderDocsCommandTest extends KernelTestCase
         self::assertStringContainsString('<title>Event runbook</title>', $runbook);
         self::assertStringContainsString('id="event-wizard"', $runbook);
         self::assertStringContainsString('href="routing.html#krampustek-2026-12-19"', $runbook);
+
+        $method = $html['method'];
+        self::assertStringContainsString('<title>Our scientific method</title>', $method);
+        self::assertStringContainsString('href="event-runbook.html#delay-check"', $method);
+        self::assertStringContainsString('href="measurements.html#session-b-2026-12-09"', $method);
 
         $routing = $html['routing'];
         self::assertSame(0, substr_count($routing, '<code class="language-mermaid">'));
@@ -145,23 +151,24 @@ final class RenderDocsCommandTest extends KernelTestCase
     }
 
     /**
-     * @return array{event-runbook: string, measurements: string, routing: string}
+     * @return array<string, string> HTML of every default page by its name
      */
     private function render(): array
     {
-        $pages = [];
-        foreach (['event-runbook', 'measurements', 'routing'] as $name) {
+        $names = array_map(static fn (string $page): string => basename($page, '.md'), RenderDocsCommand::DEFAULT_PAGES);
+        foreach ($names as $name) {
             copy(self::docs("$name.md"), "$this->dir/$name.md");
-            $pages[] = "$this->dir/$name.md";
         }
+        $pages = array_map(fn (string $name): string => "$this->dir/$name.md", $names);
 
         self::assertSame(Command::SUCCESS, $this->tester('sdwa5-dsp:render-docs')->execute(['pages' => $pages]));
 
-        return [
-            'event-runbook' => (string) file_get_contents("$this->dir/event-runbook.html"),
-            'measurements' => (string) file_get_contents("$this->dir/measurements.html"),
-            'routing' => (string) file_get_contents("$this->dir/routing.html"),
-        ];
+        $html = [];
+        foreach ($names as $name) {
+            $html[$name] = (string) file_get_contents("$this->dir/$name.html");
+        }
+
+        return $html;
     }
 
     private static function docs(string $file): string
@@ -175,7 +182,7 @@ final class RenderDocsCommandTest extends KernelTestCase
             preg_match_all('/\[([^\]]+)\]\(/', (string) file_get_contents($file), $links);
             foreach ($links[1] as $text) {
                 self::assertDoesNotMatchRegularExpression(
-                    '/^`?(overview|event-runbook|home-rig|hall-rig|krampustek-rig|wiring|home-sessions|hall-sessions|krampustek-sessions|stack|routing|measurements)\.(html|md)`?$/',
+                    '/^`?(overview|event-runbook|home-rig|hall-rig|krampustek-rig|wiring|home-sessions|hall-sessions|krampustek-sessions|stack|routing|measurements|method)\.(html|md)`?$/',
                     $text,
                     basename($file).': a link to a page carries its name, such as [Home rig](home-rig.html)',
                 );

@@ -21,6 +21,11 @@ final class PageHead
             'SdWa5\'s sound system and its two processors, the t.racks DSP 8x8 and the Behringer DCX2496: how they are set, wired and tuned, and what was measured.',
             true,
         ],
+        'method.html' => [
+            'How SdWa5 measures: our scientific method',
+            'How a question about our sound system becomes a setting: limits set first, three takes, a prediction, a control, and what we cannot show yet.',
+            true,
+        ],
         'event-runbook.html' => [
             'Event runbook of the SdWa5 sound system',
             'What to do with the rig at an event, in order: setup, restore of the show base, pre-event check, mics and event wizard.',

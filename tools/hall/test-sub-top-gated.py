@@ -55,7 +55,15 @@ def printed(directory, *sets):
     return output.getvalue()
 
 
+def check_cycle():
+    """Losses with a deeper dip one cycle before the set delay, as in the graph of the Krampustek page"""
+    delays = np.round(np.arange(-7.0, 3.0001, 0.05), 2)
+    losses = np.minimum(1 + np.abs(delays + 1), np.abs(delays + 5.5))
+    check(tool.best_delays([losses], delays) == [(-1.0, 2.0, 1.0)], "the best delay stays within the cycle of the set one")
+
+
 def main():
+    check_cycle()
     with tempfile.TemporaryDirectory() as directory:
         write_set(directory, "subs", lr24_lowpass, (0.0, 0.0, 0.0))
         write_set(directory, "tops-late", al.lr24_highpass, (1.0, 2.0, 1.5))
