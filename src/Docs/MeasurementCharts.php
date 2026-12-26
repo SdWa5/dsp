@@ -19,12 +19,16 @@ use Maantje\Charts\Line\Point;
 final class MeasurementCharts
 {
     /** One colour per speaker, the same as on the other pages */
-    private const SKRAM = HallCharts::SERIES[0];
-    private const FLEXY = HallCharts::SERIES[1];
-    private const ACHENBACH = HallCharts::SERIES[4];
-    private const TOP = HallCharts::SERIES[2];
+    public const SKRAM = HallCharts::SERIES[0];
+    public const FLEXY = HallCharts::SERIES[1];
+    public const ACHENBACH = HallCharts::SERIES[4];
+    public const TOP = HallCharts::SERIES[2];
     private const WOOFER = HallCharts::SERIES[6];
     private const HORN = HallCharts::SERIES[3];
+
+    /** Heading of the table with one cabinet of each sub, and the colours of its columns */
+    private const SUBS = 's2-subs';
+    private const SUB_COLORS = [self::SKRAM, self::FLEXY, self::ACHENBACH];
 
     /**
      * The rendered page with its graphs.
@@ -37,7 +41,7 @@ final class MeasurementCharts
             ['b6-the-image-of-a-working-compressor', 1, self::compressorImage(...)],
             ['b6-the-image-of-a-working-compressor', 3, self::imageInNoise(...)],
             ['limiter-onset', 1, self::limiterOnset(...)],
-            ['s2-subs', 1, self::subs(...)],
+            [self::SUBS, 1, self::subs(...)],
             ['s2-tecnare-l', 1, self::tecnare(...)],
             ['gain-rider', 1, self::gainRider(...)],
             ['notebook-fan-noise-at-the-headset-2026-12-11', 1, self::fanNoise(...)],
@@ -48,6 +52,22 @@ final class MeasurementCharts
         }
 
         return $html;
+    }
+
+    /**
+     * One cabinet of each sub at about 1 m, from the table of the rendered page.
+     *
+     * @return array<string, array{color: string, points: list<array{float, float}>}> by the name in its head, points as [log10(Hz), dB]
+     */
+    public static function subLevels(string $html): array
+    {
+        [, $rows] = self::table($html, self::SUBS, 1);
+        $levels = [];
+        foreach (self::SUB_COLORS as $column => $color) {
+            $levels[$rows[0][$column + 1]] = ['color' => $color, 'points' => self::overFrequency($rows, $column + 1)];
+        }
+
+        return $levels;
     }
 
     /**
@@ -198,11 +218,9 @@ final class MeasurementCharts
      */
     private static function subs(array $rows): string
     {
-        $colors = [self::SKRAM, self::FLEXY, self::ACHENBACH];
-
         return self::figure(
-            SessionCharts::frequencyPlot(self::curves($rows, $colors), 'dB', fromHz: 20, toHz: 2500),
-            self::keys($rows, $colors),
+            SessionCharts::frequencyPlot(self::curves($rows, self::SUB_COLORS), 'dB', fromHz: 20, toHz: 2500),
+            self::keys($rows, self::SUB_COLORS),
             'One cabinet of each type at about 1 m, each against its own mean from 40 to 125 Hz. Below about 300 Hz'
                 .' the room is part of every curve.',
         );
@@ -296,10 +314,19 @@ final class MeasurementCharts
      */
     private static function curves(array $rows, array $colors): array
     {
-        return array_map(static fn (int $i, string $color): Line => self::dotted(
-            array_map(static fn (array $point): array => [log10($point[0]), $point[1]], self::points($rows, 0, $i + 1)),
-            $color,
-        ), array_keys($colors), $colors);
+        return array_map(static fn (int $i, string $color): Line => self::dotted(self::overFrequency($rows, $i + 1), $color), array_keys($colors), $colors);
+    }
+
+    /**
+     * One column over the band of the first.
+     *
+     * @param list<list<string>> $rows
+     *
+     * @return list<array{float, float}> points as [log10(Hz), value]
+     */
+    private static function overFrequency(array $rows, int $column): array
+    {
+        return array_map(static fn (array $point): array => [log10($point[0]), $point[1]], self::points($rows, 0, $column));
     }
 
     /**

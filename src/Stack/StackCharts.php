@@ -68,18 +68,7 @@ final class StackCharts
      */
     public static function charts(Stack $stack): array
     {
-        $curves = [];
-        foreach ($stack->paths() as $path) {
-            [$name, $way] = [...explode(' · ', $path->label, 2), ''];
-            $side = 1 === preg_match('/^Top ([LR])$/', $name, $match) ? $match[1] : null;
-            // The DCX names its outputs by side and way ("Left Low"), so the last word pairs the two tops
-            $way = substr((string) strrchr(' '.$way, ' '), 1);
-            $points = self::points($path);
-            if ('R' === $side && $points === ($curves['Top L'][$way] ?? null)) {
-                continue;
-            }
-            $curves[$name][$way] = $points;
-        }
+        $curves = self::curves($stack);
 
         $legend = $magnitude = $phase = $groups = [];
         foreach ($curves as $name => $ways) {
@@ -110,6 +99,29 @@ final class StackCharts
     }
 
     /**
+     * Every labelled speaker path by speaker and way, points as [log10(Hz), value]; Top R only where it differs from Top L.
+     *
+     * @return array<string, array<string, array{db: list<array{float, float}>, degrees: list<array{float, float}>}>>
+     */
+    public static function curves(Stack $stack): array
+    {
+        $curves = [];
+        foreach ($stack->paths() as $path) {
+            [$name, $way] = [...explode(' · ', $path->label, 2), ''];
+            $side = 1 === preg_match('/^Top ([LR])$/', $name, $match) ? $match[1] : null;
+            // The DCX names its outputs by side and way ("Left Low"), so the last word pairs the two tops
+            $way = substr((string) strrchr(' '.$way, ' '), 1);
+            $points = self::points($path);
+            if ('R' === $side && $points === ($curves['Top L'][$way] ?? null)) {
+                continue;
+            }
+            $curves[$name][$way] = $points;
+        }
+
+        return $curves;
+    }
+
+    /**
      * @return array{db: list<array{float, float}>, degrees: list<array{float, float}>} points as [log10(Hz), value]
      */
     private static function points(StackPath $path): array
@@ -135,7 +147,7 @@ final class StackCharts
      *
      * @return list<list<array{float, float}>>
      */
-    private static function above(array $points, float $floor): array
+    public static function above(array $points, float $floor): array
     {
         $parts = $part = [];
         $previous = null;

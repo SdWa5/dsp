@@ -1,0 +1,92 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Docs;
+
+use App\Docs\SpeakerGraphs;
+use App\Stack\StackCharts;
+use App\Tuning\Report\Hall\HallTakes;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+
+/**
+ * The curves are read back from the drawing, whose plot reaches from 20 Hz at x 42 to the highest frequency at x 492
+ * and from +10 dB at y 44 to −30 dB at y 284.
+ */
+final class SpeakerGraphsTest extends TestCase
+{
+    private const FLEXY = '#f47230';
+    private const TOP = '#00b894';
+    private const ACHENBACH = '#e24d8b';
+
+    /** @var array<string, string> */
+    private static array $graphs = [];
+
+    public static function setUpBeforeClass(): void
+    {
+        $root = \dirname(__DIR__, 2);
+        self::$graphs = SpeakerGraphs::draw(
+            (string) file_get_contents($root.'/docs/measurements.html'),
+            new HallTakes([$root.'/tests/fixtures/hall-2026-12-16']),
+            StackCharts::load($root.'/files/presets/2026-12-18-hall-tuned.bin', $root.'/files/presets/2026-12-18-hall-tuned.dcx.json'),
+        );
+    }
+
+    /**
+     * @param array<int, float> $levels dB by Hz: of the table with the subs, and of the takes, calculated apart from
+     *                                  this code as the mean power of the three microphones
+     */
+    #[DataProvider('curves')]
+    public function testACurveHasTheMeasuredLevels(string $graph, string $color, int $toHz, array $levels): void
+    {
+        preg_match('/<path d="M ([^"]+)" fill="none" stroke="'.$color.'"/', self::$graphs[$graph], $path);
+        $points = array_map(static fn (string $point): array => array_map('floatval', explode(',', $point)), explode(' L ', $path[1]));
+
+        foreach ($levels as $hz => $db) {
+            $x = 42 + 450 * log($hz / 20) / log($toHz / 20);
+            $nearest = array_reduce($points, static fn (array $best, array $point): array => abs($point[0] - $x) < abs($best[0] - $x) ? $point : $best, $points[0]);
+            self::assertEqualsWithDelta($x, $nearest[0], 1, "$graph has a point at $hz Hz");
+            self::assertEqualsWithDelta($db, 10 - ($nearest[1] - 44) / 6, 0.06, "$graph at $hz Hz");
+        }
+    }
+
+    /**
+     * @return iterable<string, array{string, string, int, array<int, float>}>
+     */
+    public static function curves(): iterable
+    {
+        yield 'Achenbach 18 at 1 m' => ['achenbach-18-level', self::ACHENBACH, 2500, [20 => -26, 40 => -1, 100 => 2, 2500 => -11]];
+        yield 'Flexy at 1 m' => ['flexy-folded-horn-hybrid-level', self::FLEXY, 2500, [20 => -24, 40 => -3, 100 => 1, 1000 => -13]];
+        yield 'Flexy in the hall' => ['flexy-folded-horn-hybrid-hall', self::FLEXY, 2500, [50 => -1.1, 100 => 5.0, 316 => -8.6, 2512 => -15.5]];
+        yield '2×12″ in the hall' => ['self-built-top-2x12-hall', self::TOP, 20000, [200 => -0.1, 501 => 4.7, 3162 => -8.6, 10000 => -11.1]];
+    }
+
+    /**
+     * The speaker of the page is the only one in colour.
+     */
+    public function testOnlyTheSpeakerOfThePageHasAColour(): void
+    {
+        $lines = static fn (string $graph, string $color): int => (int) preg_match_all('/<path[^>]* d="M [^>]*stroke="'.$color.'"/', self::$graphs[$graph]);
+
+        foreach ([
+            'achenbach-18-level' => [self::ACHENBACH, 1, 2],
+            'flexy-folded-horn-hybrid-level' => [self::FLEXY, 1, 2],
+            'flexy-folded-horn-hybrid-hall' => [self::FLEXY, 1, 1],
+            'flexy-folded-horn-hybrid-filters' => [self::FLEXY, 1, 3],
+            'self-built-top-2x12-hall' => [self::TOP, 1, 2],
+            'self-built-top-2x12-filters' => [self::TOP, 2, 2],
+        ] as $graph => [$color, $own, $others]) {
+            self::assertSame($own, $lines($graph, $color), "$graph: lines of the speaker");
+            self::assertSame($others, $lines($graph, '#9d9db0'), "$graph: grey lines");
+        }
+    }
+
+    public function testTheTwinForALightGroundDiffersOnlyInItsColours(): void
+    {
+        $light = ['#08080c' => '#f5f5f8', '#e8e8f0' => '#101018', '#9d9db0' => '#77778a'];
+        foreach (array_filter(array_keys(self::$graphs), static fn (string $name): bool => !str_ends_with($name, '-light')) as $name) {
+            self::assertSame(self::$graphs[$name.'-light'], strtr(self::$graphs[$name], $light), $name);
+        }
+    }
+}

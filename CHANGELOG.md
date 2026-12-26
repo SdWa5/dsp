@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.105.0] - 2026-12-26
+
+### Added
+
+- `docs/speakers/`: six graphs for the build plan pages in SdWa5/3d, each for a dark and a light ground: the Flexy and
+  the Achenbach 18 at 1 m, the Flexy and the self-built 2×12″ top alone in the hall, and the filters both have in our
+  system
+- `sdwa5-dsp:speaker-graphs`: draws them (`src/Docs/SpeakerGraphs.php`); `tools/render-docs.sh` runs it
+
+### Changed
+
+- `TODO.md`: the build plan pages show their measurements
+
 ## [1.104.0] - 2026-12-26
 
 ### Added
