@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- `docs/event-runbook.md`, `docs/overview.html`: at Krampustek only the check of the tops' delay came too late, the one
+  of the subs ran in time
+
 ## [1.102.0] - 2026-12-26
 
 ### Added

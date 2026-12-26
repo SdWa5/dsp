@@ -155,8 +155,8 @@ logged, and the 8x8 and the DCX2496 get the preset pair `2026-12-18-hall-tuned`
 
 The delays of the show base were measured with the stack of the hall: 2 SKRAM, 2 Flexy and both tops side by side in the
 middle. Other boxes and places change them, so they are checked at every event, also when the stack looks the same. At
-Krampustek the check came only after the tuning, too late for a test take, and its takes ask for the tops 1.30 to
-1.45 ms earlier ([Krampustek sessions](krampustek-sessions.html#tops)).
+Krampustek SKRAM's delay was checked in time and stayed. The tops' delay came only after the tuning, too late for a
+test take, and the takes ask for the tops 1.30 to 1.45 ms earlier ([Krampustek sessions](krampustek-sessions.html#tops)).
 
 1. Before anything is tuned, take the [sets](#take-sets) `skram-before`, `flexy-before`, `subs-before`, `tops-before` and
    `stack-before`.
