@@ -812,6 +812,11 @@ also postponed. Any additional form proven to need a connection belongs here.
   the two. The centre top's mic-to-mic differences then miss by 0.05 to 0.06 ms for the stack as built against
   0.10 and 0.16 ms for the upright plan. Method for the venue layout: the second top of a pair from the difference
   of the two transfer functions.
+- (proposal) **The room of any venue from its takes (Krampustek, 2026-12-26).** `tools/event/krampustek_room.py`
+  finds the wall ahead and the ceiling from the echoes of single tops, to ca. 10 cm and without a tape: 1286 from both
+  outer tops and 1284 from the centre top, ceiling 388. It holds the spots of this one event. To do: take tops, mics
+  and set names from the venue layout of the item above, so the next event only needs one set per top. The side walls
+  stayed below 10 dB, so a set with the mics off the axis may be needed for them.
 - (proposal) **`tools/hall/sync-takes.sh` leaves files on the board (review, 2026-12-19).** It copies only the
   names a pattern matches, and a subdirectory breaks its sha256 check. On 2026-12-19 274 files (mostly 8x8 dumps,
   the DCX states of the stack way sets) and the 9 subdirectories `wizard`, `walkthrough`, `walkthrough-2` and
@@ -874,9 +879,9 @@ also postponed. Any additional form proven to need a connection belongs here.
   The repeat names, option guards and set agreement have `tools/hall/test-take-ways.sh` (2026-12-17), which CI does
   not run yet; to do: a step in `.github/workflows/ci.yml` that runs it.
   The hall Python self-checks (`test-arrivals.py`, `test-hires.py`, `test-param-checks.py`, `test-plot-sets.py`)
-  and `tools/event/test-krampustek-page.py` do not run in CI either, because they need NumPy and SciPy; to do: a
-  job that installs both and runs them, beside `python-tools`, which runs `tools/event/test-band-levels.py` since
-  2026-12-22.
+  and `tools/event/test-krampustek-page.py` and `test-krampustek-room.py` do not run in CI either, because they need
+  NumPy and SciPy; to do: a job that installs both and runs them, beside `python-tools`, which runs
+  `tools/event/test-band-levels.py` since 2026-12-22.
 - (proposal) **`LaptopRig`'s docblock says a failed take is overwritten (F7).** Since 1.57.0 a failed take's files
   are set aside as `failed` (`src/Tuning/LaptopRig.php:132-133`, M2), but the docblock (`:41`) says its retry
   overwrites them. To do: one sentence.
