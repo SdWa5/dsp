@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - TODO: a picture of the editor on its pages (proposal)
+- TODO: closing the gap to `sdwa5-3d` and to the simulation of the speakers (owner, 2026-12-26)
 
 ## [1.107.0] - 2026-12-26
 
