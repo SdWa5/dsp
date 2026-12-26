@@ -2,6 +2,7 @@
 
 namespace App\Command;
 
+use App\Docs\MeasurementCharts;
 use League\CommonMark\Environment\Environment as MarkdownEnvironment;
 use League\CommonMark\Event\DocumentParsedEvent;
 use League\CommonMark\Extension\CommonMark\CommonMarkCoreExtension;
@@ -20,7 +21,8 @@ use Twig\Environment;
 /**
  * Renders Markdown pages of docs/ as standalone HTML next to their source, with GitHub's heading ids;
  * sdwa5-dsp:number-docs adds the menu. A link to another page rendered in the same run points at its HTML; Mermaid
- * fences are drawn in the browser by Mermaid from a CDN. Routing diagrams fold, see collapseDiagrams().
+ * fences are drawn in the browser by Mermaid from a CDN. Routing diagrams fold, see collapseDiagrams(), and the
+ * measurements get their graphs from MeasurementCharts.
  */
 #[AsCommand('sdwa5-dsp:render-docs', 'Render Markdown pages of docs/ as HTML')]
 final class RenderDocsCommand extends Command
@@ -60,12 +62,16 @@ final class RenderDocsCommand extends Command
             $markdown = (string) file_get_contents($source);
             $name = basename($source, '.md');
             $body = self::collapseDiagrams($converter->convert($markdown)->getContent());
+            if ('measurements' === $name) {
+                $body = MeasurementCharts::insert($body);
+            }
             [$lead, $rest] = self::lead($body);
             $html = $this->twig->render('report/markdown.html.twig', [
                 'name' => $name,
                 'title' => preg_match('/^# (.+)$/m', $markdown, $match) ? $match[1] : $name,
                 'lead' => $lead,
                 'body' => $rest,
+                'charts' => str_contains($body, '<figure>'),
                 'mermaid' => str_contains($body, 'class="language-mermaid"'),
             ]);
             $out = \dirname($source).'/'.$name.'.html';

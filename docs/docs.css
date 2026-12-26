@@ -23,7 +23,7 @@ h1,h2{font-family:"Space Grotesk",system-ui,sans-serif;line-height:1.05;text-wra
 h1{font-size:clamp(30px,4.5vw,46px)}h2{font-size:22px;margin-top:0}
 .wrap{max-width:var(--text);margin:0 auto}
 .views{display:grid;gap:24px}
-figure{margin:0}figure svg{width:100%;height:auto;display:block;color:var(--ink)}figure svg *{vector-effect:non-scaling-stroke}
+figure{margin:0}figure svg{width:100%;height:auto;display:block;overflow:visible;clip-path:inset(0 0 -8px);color:var(--ink)}figure svg *{vector-effect:non-scaling-stroke}
 figcaption{color:var(--mute);font-size:14px;margin-top:8px}
 .num{color:var(--mute);font-variant-numeric:tabular-nums}figcaption .num{font-weight:600}
 .legend{display:flex;flex-wrap:wrap;gap:4px 20px;list-style:none;margin:0 0 8px;padding:0;font-size:14px}
@@ -89,6 +89,8 @@ code{font-size:14px}
 .md details.diagram img{max-width:100%;height:auto;display:block;margin:10px auto 0}
 .md pre:has(> code.language-mermaid){background:none}
 .md h2{margin-top:1.6em}.md > h2:first-child{margin-top:0}
+.md figure{max-width:860px;margin-block:1.5em}
+main:has(>.md>:is(p,ul):first-child){padding-top:0}
 img{max-width:100%;height:auto}
 /* What the shop sets for its own texts; headings with units such as dB and kHz keep their case */
 h2,h3{text-transform:none;letter-spacing:normal;color:inherit}

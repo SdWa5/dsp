@@ -42,6 +42,8 @@ final class RenderDocsCommandTest extends KernelTestCase
         self::assertStringNotContainsString('href="measurements.md"', $measurements);
         self::assertStringContainsString('<pre><code class="language-bash">', $measurements);
         self::assertStringNotContainsString('mermaid.min.js', $measurements);
+        self::assertSame(9, substr_count($measurements, '<figure>'));
+        self::assertStringContainsString('<script src="charts.js"></script>', $measurements);
 
         $runbook = $html['event-runbook'];
         self::assertStringContainsString('<title>Event runbook</title>', $runbook);
@@ -60,6 +62,7 @@ final class RenderDocsCommandTest extends KernelTestCase
             $routing,
         );
         self::assertSame(1, substr_count($routing, '<h1'));
+        self::assertStringNotContainsString('charts.js', $routing);
     }
 
     public function testRoutingDiagramsFoldWithTheFirstViewPerRigOpen(): void

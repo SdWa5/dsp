@@ -239,7 +239,7 @@ or the signal. The depth is the drop of the RMS level on IN5 against the same si
 | Gain reduction | RMS drop | Image below the tone |
 |---|---|---|
 | 1 dB | 1.5 dB | 24.8 dB |
-| 3 dB | 4.3 dB | 15.3 dB |
+| 3 dB | 4.2 dB | 15.3 dB |
 | 6 dB | 8.0 dB | 9.6 dB |
 | 10 dB | 12.6 dB | 5.7 dB |
 
