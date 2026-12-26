@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `docs/krampustek-rig.html`: the DJ place in the plan of the room, behind the right end of the railing, as reading ⑪
+
 ## [1.105.0] - 2026-12-26
 
 ### Added
