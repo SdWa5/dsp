@@ -581,6 +581,10 @@ also postponed. Any additional form proven to need a connection belongs here.
   - the sum of the chosen curves in the EQ overview of the Gain page, which overlays the channels today.
     `response()` in `assets/lib/eq.js` gives level and phase per channel. The sum also needs the delay and polarity
     of each output and the arrival of each box, for the reason given under Stack view
+- (proposal) **A picture of the editor on its pages.** `README.md` and `docs/editor.md` are the pages "DSP editor for
+  the t.racks 8x8" and "Browser editor" of sdwa5.org/docs, and neither shows the editor. A picture before the first
+  `##` also stands on the card and in the preview of a link, and `NAME-light.png` beside `NAME.png` is the one for
+  light pages. A script takes both from the simulated device (`demo`), so they stay current
 
 ## Several devices
 
