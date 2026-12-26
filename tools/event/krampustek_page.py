@@ -268,14 +268,14 @@ def chart(series, low_hz, high_hz, y_low, y_high, y_step, reference=None, label=
                      f'</clipPath>')
     for value in range(y_low, y_high + 1, y_step):
         parts.append(f'<line x1="{left}" x2="{left + plot_w}" y1="{y(value):.1f}" y2="{y(value):.1f}" '
-                     f'style="stroke:var(--line)" stroke-width="1"/>')
+                     f'style="stroke:var(--fill)" stroke-width="1"/>')
         text = '0' if value == 0 else minus(value, unit).replace('.0', '')
         parts.append(f'<text x="{left - 8}" y="{y(value) + 4:.1f}" text-anchor="end" style="fill:var(--mute)">'
                      f'{text}</text>')
     for hz, text in TICKS:
         if low_hz <= hz <= high_hz:
             parts.append(f'<line x1="{x(hz):.1f}" x2="{x(hz):.1f}" y1="{top}" y2="{top + plot_h}" '
-                         f'style="stroke:var(--line)" stroke-width="1"/>')
+                         f'style="stroke:var(--fill)" stroke-width="1"/>')
             parts.append(f'<text x="{x(hz):.1f}" y="{top + plot_h + 18}" text-anchor="middle" '
                          f'style="fill:var(--mute)">{text}</text>')
     parts.append(f'<text x="{left + plot_w}" y="{top + plot_h + 34}" text-anchor="end" style="fill:var(--mute)">'
