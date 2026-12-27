@@ -6,6 +6,7 @@ namespace App\Tests\Docs;
 
 use App\Docs\SpeakerGraphs;
 use App\Stack\StackCharts;
+use App\Tuning\Report\Hall\HallParamChecks;
 use App\Tuning\Report\Hall\HallTakes;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -27,9 +28,12 @@ final class SpeakerGraphsTest extends TestCase
     public static function setUpBeforeClass(): void
     {
         $root = \dirname(__DIR__, 2);
+        $checks = HallParamChecks::find([$root.'/tests/fixtures/hall-2026-12-16']);
+        self::assertNotNull($checks);
         self::$graphs = SpeakerGraphs::draw(
             (string) file_get_contents($root.'/docs/measurements.html'),
             new HallTakes([$root.'/tests/fixtures/hall-2026-12-16']),
+            $checks,
             StackCharts::load($root.'/files/presets/2026-12-18-hall-tuned.bin', $root.'/files/presets/2026-12-18-hall-tuned.dcx.json'),
         );
     }
@@ -42,14 +46,7 @@ final class SpeakerGraphsTest extends TestCase
     public function testACurveHasTheMeasuredLevels(string $graph, string $color, int $toHz, array $levels): void
     {
         preg_match('/<path d="M ([^"]+)" fill="none" stroke="'.$color.'"/', self::$graphs[$graph], $path);
-        $points = array_map(static fn (string $point): array => array_map('floatval', explode(',', $point)), explode(' L ', $path[1]));
-
-        foreach ($levels as $hz => $db) {
-            $x = 42 + 450 * log($hz / 20) / log($toHz / 20);
-            $nearest = array_reduce($points, static fn (array $best, array $point): array => abs($point[0] - $x) < abs($best[0] - $x) ? $point : $best, $points[0]);
-            self::assertEqualsWithDelta($x, $nearest[0], 1, "$graph has a point at $hz Hz");
-            self::assertEqualsWithDelta($db, 10 - ($nearest[1] - 44) / 6, 0.06, "$graph at $hz Hz");
-        }
+        self::assertLevels($levels, $path[1], $toHz, $graph);
     }
 
     /**
@@ -63,6 +60,20 @@ final class SpeakerGraphsTest extends TestCase
         yield 'SKRAM at 1 m' => ['skram-level', self::SKRAM, 2500, [20 => -20, 40 => 0, 100 => 1, 2500 => -27]];
         yield 'SKRAM in the hall' => ['skram-hall', self::SKRAM, 2500, [50 => -5.2, 100 => -1.8, 316 => -4.4, 2512 => -27.1]];
         yield '2×12″ in the hall' => ['self-built-top-2x12-hall', self::TOP, 20000, [200 => -0.1, 501 => 4.7, 3162 => -8.6, 10000 => -11.1]];
+    }
+
+    /**
+     * Two of four vents closed: louder below 25 Hz, quieter above. The levels are calculated apart from this code.
+     */
+    public function testTheVentsOfTheSkramAreSolidOpenAndDashedClosed(): void
+    {
+        $graph = self::$graphs['skram-vents'];
+        preg_match_all('/<path([^>]*) d="M ([^"]+)" fill="none" stroke="'.self::SKRAM.'"/', $graph, $lines);
+
+        self::assertSame([' stroke-dasharray="6 4"', ''], $lines[1]);
+        self::assertLevels(['20' => -16.5, '25.2' => -14.8, '31.75' => -10.8, '63.5' => 1.6, '160' => -4.1], $lines[2][0], 200, 'two vents closed');
+        self::assertLevels(['20' => -24.1, '25.2' => -10.5, '31.75' => -5.9, '63.5' => 1.5, '160' => -7.9], $lines[2][1], 200, 'four vents open');
+        self::assertStringContainsString('>200 Hz</text>', $graph);
     }
 
     /**
@@ -93,6 +104,21 @@ final class SpeakerGraphsTest extends TestCase
         $light = ['#08080c' => '#f5f5f8', '#e8e8f0' => '#101018', '#9d9db0' => '#77778a'];
         foreach (array_filter(array_keys(self::$graphs), static fn (string $name): bool => !str_ends_with($name, '-light')) as $name) {
             self::assertSame(self::$graphs[$name.'-light'], strtr(self::$graphs[$name], $light), $name);
+        }
+    }
+
+    /**
+     * @param array<int|string, float> $levels dB by Hz
+     */
+    private static function assertLevels(array $levels, string $path, int $toHz, string $graph): void
+    {
+        $points = array_map(static fn (string $point): array => array_map('floatval', explode(',', $point)), explode(' L ', $path));
+
+        foreach ($levels as $hz => $db) {
+            $x = 42 + 450 * log((float) $hz / 20) / log($toHz / 20);
+            $nearest = array_reduce($points, static fn (array $best, array $point): array => abs($point[0] - $x) < abs($best[0] - $x) ? $point : $best, $points[0]);
+            self::assertEqualsWithDelta($x, $nearest[0], 1, "$graph has a point at $hz Hz");
+            self::assertEqualsWithDelta($db, 10 - ($nearest[1] - 44) / 6, 0.06, "$graph at $hz Hz");
         }
     }
 }

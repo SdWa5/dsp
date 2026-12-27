@@ -6,6 +6,7 @@ namespace App\Command;
 
 use App\Docs\SpeakerGraphs;
 use App\Stack\StackCharts;
+use App\Tuning\Report\Hall\HallParamChecks;
 use App\Tuning\Report\Hall\HallTakes;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Command\Command;
@@ -33,7 +34,7 @@ final class SpeakerGraphsCommand extends Command
     {
         $this
             ->addArgument('base', InputArgument::REQUIRED, 'Preset pair without extension')
-            ->addArgument('takes', InputArgument::REQUIRED, 'Folder with the takes of the hall')
+            ->addArgument('takes', InputArgument::REQUIRED, 'Folder with the takes and the parameter checks of the hall')
             ->addOption('measurements', null, InputOption::VALUE_REQUIRED, 'Page with the table of the subs', 'docs/measurements.html')
             ->addOption('out', null, InputOption::VALUE_REQUIRED, 'Folder to write into', 'docs/speakers');
     }
@@ -41,9 +42,17 @@ final class SpeakerGraphsCommand extends Command
     protected function execute(InputInterface $input, OutputInterface $output): int
     {
         $base = $this->path((string) $input->getArgument('base'));
+        $takes = $this->path((string) $input->getArgument('takes'));
+        $checks = HallParamChecks::find([$takes]);
+        if (null === $checks) {
+            $output->writeln("No param-checks-*.json in $takes.");
+
+            return Command::FAILURE;
+        }
         $graphs = SpeakerGraphs::draw(
             (string) file_get_contents($this->path((string) $input->getOption('measurements'))),
-            new HallTakes([$this->path((string) $input->getArgument('takes'))]),
+            new HallTakes([$takes]),
+            $checks,
             StackCharts::load($base.'.bin', $base.'.dcx.json'),
         );
         $out = $this->path((string) $input->getOption('out'));

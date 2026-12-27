@@ -45,6 +45,14 @@ final class SpeakerGraphsCommandTest extends KernelTestCase
         self::assertStringContainsString('Cannot write', $tester->getDisplay());
     }
 
+    public function testAFolderWithoutParameterChecksFails(): void
+    {
+        $tester = $this->draw($this->dir, 'tests/fixtures');
+
+        self::assertSame(Command::FAILURE, $tester->getStatusCode());
+        self::assertStringContainsString('No param-checks-*.json', $tester->getDisplay());
+    }
+
     /**
      * @return array<string, string> content by name
      */
@@ -58,10 +66,10 @@ final class SpeakerGraphsCommandTest extends KernelTestCase
         return $files;
     }
 
-    private function draw(string $out): CommandTester
+    private function draw(string $out, string $takes = 'tests/fixtures/hall-2026-12-16'): CommandTester
     {
         $tester = new CommandTester((new Application(self::bootKernel()))->find('sdwa5-dsp:speaker-graphs'));
-        $tester->execute(['base' => 'files/presets/2026-12-18-hall-tuned', 'takes' => 'tests/fixtures/hall-2026-12-16', '--out' => $out]);
+        $tester->execute(['base' => 'files/presets/2026-12-18-hall-tuned', 'takes' => $takes, '--out' => $out]);
 
         return $tester;
     }
