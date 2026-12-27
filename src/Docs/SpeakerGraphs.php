@@ -8,6 +8,7 @@ use App\Measurement\Response;
 use App\Stack\DashedLine;
 use App\Stack\Stack;
 use App\Stack\StackCharts;
+use App\Tuning\Report\Hall\HallParamChecks;
 use App\Tuning\Report\Hall\HallTakes;
 use App\Tuning\SessionCharts;
 use App\Tuning\SessionReport;
@@ -55,10 +56,10 @@ final class SpeakerGraphs
      *
      * @return array<string, string> SVG by file name without extension
      */
-    public static function draw(string $measurements, HallTakes $hall, Stack $stack): array
+    public static function draw(string $measurements, HallTakes $hall, HallParamChecks $checks, Stack $stack): array
     {
         $graphs = [];
-        foreach ([...self::levels($measurements), ...self::hall($hall), ...self::filters($stack)] as $name => [$toHz, $curves]) {
+        foreach ([...self::levels($measurements), ...self::hall($hall), ...self::vents($checks), ...self::filters($stack)] as $name => [$toHz, $curves]) {
             foreach (self::THEMES as $end => $theme) {
                 $graphs[$name.$end] = self::svg($curves, $toHz, $theme);
             }
@@ -112,6 +113,31 @@ final class SpeakerGraphs
                 ['label' => 'two Tecnare M2122', 'color' => null, 'parts' => [...$tops['tec-1'], ...$tops['tec-2']]],
             ]],
         ];
+    }
+
+    /**
+     * The SKRAM alone in the hall with its four vents open, as it plays, and with two of them closed. Both went through
+     * the filters of the show. A curve is the mean power of the three microphones, smoothed over a third of an octave.
+     *
+     * @return array<string, array{float, list<Curve>}>
+     */
+    private static function vents(HallParamChecks $checks): array
+    {
+        $zero = null;
+        $curves = [];
+        foreach (['four vents open' => 'measured SKRAM open (skram-now)', 'two of them closed' => 'measured SKRAM blocked (skram-blocked)'] as $name => $label) {
+            $spots = array_map(static function (string $mic) use ($checks, $label): Response {
+                $curve = $checks->curve('skram-tuning', $mic, $label);
+
+                return new Response(array_column($curve, 0), array_column($curve, 1));
+            }, ['M1', 'M2', 'M3']);
+            $mean = Response::average($spots)->smooth(1 / 3);
+            $zero ??= $mean->mean(40, 125);
+            $points = array_map(static fn (float $hz, float $db): array => [log10($hz), $db - $zero], $mean->freqs, $mean->db);
+            $curves[] = ['label' => $name, 'color' => MeasurementCharts::SKRAM, 'parts' => [$points], 'dashed' => [] !== $curves];
+        }
+
+        return ['skram-vents' => [200, $curves]];
     }
 
     /**
@@ -199,7 +225,14 @@ final class SpeakerGraphs
         }
         $ticks = array_values(array_filter([20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000], static fn (int $hz): bool => $hz <= $toHz));
         // The highest one carries the unit
-        $label = fn (float $logHz): string => str_replace('k', $logHz > log10($toHz / 1.9) ? ' kHz' : 'k', SessionReport::hz($logHz));
+        $label = function (float $logHz) use ($toHz): string {
+            $hz = SessionReport::hz($logHz);
+            if ($logHz <= log10($toHz / 1.9)) {
+                return $hz;
+            }
+
+            return str_ends_with($hz, 'k') ? substr($hz, 0, -1).' kHz' : $hz.' Hz';
+        };
         $chart = new Chart(
             width: self::WIDTH,
             height: self::HEIGHT,
