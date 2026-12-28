@@ -10,6 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - TODO: measure the single cabinets again at a higher SPL (owner, 2026-12-28)
+- TODO: a choice of themes for the editor, with the look and the faders of sdwa5.org (proposal)
 
 ## [1.108.0] - 2026-12-27
 
