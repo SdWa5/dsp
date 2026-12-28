@@ -376,6 +376,10 @@ The speaker side, meaning the cabinet models and their inputs, is SPEC-22 in sdw
 6. The reconciled model of each cabinet becomes the reference that the Auto EQ target and steps 5 and 6 of the
    system tuning predict with, next to the measured PEQ shapes under Automation.
 
+- **Measure the single cabinets again at a higher SPL (owner, 2026-12-28).** At some point, no date set. By the
+  owner's account the Flexy, for example, gets more efficient close to its maximum excursion, which the takes so far
+  would not show. Not checked against them yet. To do: note the drive of the existing takes, then repeat each
+  cabinet alone in rising steps with the same mic position, and compare the gain per step with the added drive.
 - (proposal) Pilot steps 1 to 5 on a home rig before the PA cabinets, whose Thiele/Small parameters and horn
   paths SPEC-22 still lacks. The rig is the 8x8, the UMC1820, a Rotel RA-820AX (30 W into 8 Ω) and a mirrored
   pair of Bose 301 Series II (8 Ω, one 8" woofer, two 3" tweeters, ported, owner's photos of 2026-11-18). Bose
