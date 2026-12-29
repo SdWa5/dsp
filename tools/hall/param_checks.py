@@ -32,8 +32,11 @@ input 6, calibrated with the match-r1 files:
             subs-blocked, stack-blocked (2 open, 20.5 Hz, show 8x8 and DCX). Figures per mic: SKRAM alone and the
             pair at 20 … 160 Hz in third octaves, blocked minus open, and the pair computed from skram-blocked and
             flexy-now at the extra SKRAM delay with the lowest mean loss over 31.5–125 Hz (±5 ms, weight 1/f).
+  hf-horns  the self-built top (Tecnare 3) alone with and without its printed HF horns, tec-3-horns-solo and
+            tec-3-nohorn-solo: the level in the room, and the direct sound from 3 ms before the peak to 3 ms after it.
+            No parameter of the show base. The build plan page of that top draws it, the hall page does not.
 
-Usage: python3 -I tools/hall/param_checks.py <take dir> tops-eq|flexy-hpf|crossover|sub-split|skram-tuning [--json=<file>]
+Usage: python3 -I tools/hall/param_checks.py <take dir> <check> [--json=<file>]
 Prints one table per mic; --json writes the curves at 1/24 octave (the Hall sessions charts smooth them) with the
 figures. A set that is not on disk yet is left out, so the script runs after every block of takes.
 """
@@ -340,7 +343,29 @@ def skram_tuning(takes, calibration):
     return result
 
 
-CHECKS = {"tops-eq": tops_eq, "flexy-hpf": flexy_hpf, "crossover": crossover, "sub-split": sub_split, "skram-tuning": skram_tuning}
+def hf_horns(takes, calibration):
+    """Curves of the self-built top with and without its printed HF horns, in the room and as direct sound, per mic."""
+    result = {}
+    for mic in alignment.MICS:
+        freqs, horns, _ = takes.transfer("tec-3-horns-solo", mic)
+        _, bare, _ = takes.transfer("tec-3-nohorn-solo", mic)
+        start = alignment.gate_start(np.fft.irfft(horns))
+        result[mic] = {}
+        for label, values in (("with HF horns", horns), ("without HF horns", bare)):
+            direct = alignment.gated(values, start, 6.0)
+            result[mic][f"room, {label}"] = {"curve": fine(freqs, values, mic, calibration, low=125.0, high=20000.0)}
+            result[mic][f"direct sound, {label}"] = {"curve": fine(freqs, direct, mic, calibration, low=1000.0, high=20000.0)}
+    return result
+
+
+CHECKS = {
+    "tops-eq": tops_eq,
+    "flexy-hpf": flexy_hpf,
+    "crossover": crossover,
+    "sub-split": sub_split,
+    "skram-tuning": skram_tuning,
+    "hf-horns": hf_horns,
+}
 
 
 def main():

@@ -8,6 +8,7 @@ use App\Measurement\Response;
 use App\Stack\DashedLine;
 use App\Stack\Stack;
 use App\Stack\StackCharts;
+use App\Tuning\Report\Hall\HallHires;
 use App\Tuning\Report\Hall\HallParamChecks;
 use App\Tuning\Report\Hall\HallTakes;
 use App\Tuning\SessionCharts;
@@ -27,6 +28,7 @@ use Maantje\Charts\YAxis;
  *
  * @phpstan-type Points list<array{float, float}>
  * @phpstan-type Curve array{label: string, color: string|null, parts: list<Points>, dashed?: bool, dots?: bool}
+ * @phpstan-type Frame array{float|int, int, int, int}
  */
 final class SpeakerGraphs
 {
@@ -43,10 +45,9 @@ final class SpeakerGraphs
         '-light' => ['ground' => '#f5f5f8', 'ink' => '#101018', 'others' => '#77778a'],
     ];
 
-    /** Range of every graph in dB, so that two of them compare by eye */
-    private const FLOOR = -30;
-    private const CEILING = 10;
-    private const STEP = 10;
+    /** Frames: lowest frequency, lowest and highest dB, step of the grid. Levels share one, so two of them compare by eye */
+    private const LEVEL = [SessionReport::PLOT_FROM_HZ, -30, 10, 10];
+    private const CHANGE = [1000, -6, 6, 2];
 
     /** Column of the table with the subs at 1 m, by speaker page */
     private const SUBS = ['achenbach-18' => 'Achenbach 18', 'flexy-folded-horn-hybrid' => 'Flexy', 'skram' => 'SKRAM'];
@@ -59,9 +60,9 @@ final class SpeakerGraphs
     public static function draw(string $measurements, HallTakes $hall, HallParamChecks $checks, Stack $stack): array
     {
         $graphs = [];
-        foreach ([...self::levels($measurements), ...self::hall($hall), ...self::vents($checks), ...self::filters($stack)] as $name => [$toHz, $curves]) {
+        foreach ([...self::levels($measurements), ...self::hall($hall), ...self::vents($checks), ...self::horns($checks), ...self::filters($stack)] as $name => $graph) {
             foreach (self::THEMES as $end => $theme) {
-                $graphs[$name.$end] = self::svg($curves, $toHz, $theme);
+                $graphs[$name.$end] = self::svg($graph[1], $graph[0], $graph[2] ?? self::LEVEL, $theme);
             }
         }
 
@@ -133,11 +134,43 @@ final class SpeakerGraphs
             }, ['M1', 'M2', 'M3']);
             $mean = Response::average($spots)->smooth(1 / 3);
             $zero ??= $mean->mean(40, 125);
-            $points = array_map(static fn (float $hz, float $db): array => [log10($hz), $db - $zero], $mean->freqs, $mean->db);
-            $curves[] = ['label' => $name, 'color' => MeasurementCharts::SKRAM, 'parts' => [$points], 'dashed' => [] !== $curves];
+            $curves[] = ['label' => $name, 'color' => MeasurementCharts::SKRAM, 'parts' => [self::points($mean->shift(-$zero))], 'dashed' => [] !== $curves];
         }
 
         return ['skram-vents' => [200, $curves]];
+    }
+
+    /**
+     * Our own top alone in the hall with and without its printed HF horns: its level with the sound of the room, the
+     * mean power of the three microphones, and what the horns change in the direct sound. It stood left of the stack,
+     * so M1 and M2 were near its axis and M3 to its side.
+     *
+     * @return array<string, array{0: float, 1: list<Curve>, 2?: Frame}>
+     */
+    private static function horns(HallParamChecks $checks): array
+    {
+        $curve = static function (string $label, string $mic) use ($checks): Response {
+            $curve = $checks->curve('hf-horns', $mic, $label);
+            $hz = array_column($curve, 0);
+
+            return new Response($hz, HallHires::smooth($hz, array_column($curve, 1)));
+        };
+        $room = static fn (string $horns): Response => Response::average(array_map(static fn (string $mic): Response => $curve("room, $horns", $mic), ['M1', 'M2', 'M3']));
+        $change = static fn (string $mic): Response => $curve('direct sound, with HF horns', $mic)->minus($curve('direct sound, without HF horns', $mic));
+        $with = $room('with HF horns');
+        $zero = $with->mean(250, 2500);
+
+        return [
+            'self-built-top-2x12-horns' => [SessionReport::PLOT_TO_HZ, [
+                ['label' => 'with HF horns', 'color' => MeasurementCharts::TOP, 'parts' => [self::points($with->shift(-$zero))]],
+                ['label' => 'without', 'color' => MeasurementCharts::TOP, 'parts' => [self::points($room('without HF horns')->shift(-$zero))], 'dashed' => true],
+            ]],
+            'self-built-top-2x12-horns-direct' => [SessionReport::PLOT_TO_HZ, [
+                ['label' => 'near the axis', 'color' => MeasurementCharts::TOP, 'parts' => [self::points(Response::average([$change('M1'), $change('M2')]))]],
+                ['label' => 'to the side', 'color' => MeasurementCharts::TOP, 'parts' => [self::points($change('M3'))], 'dashed' => true],
+                ['label' => 'without HF horns', 'color' => null, 'parts' => [self::points(new Response([1000, SessionReport::PLOT_TO_HZ], [0, 0]))]],
+            ], self::CHANGE],
+        ];
     }
 
     /**
@@ -203,18 +236,28 @@ final class SpeakerGraphs
     }
 
     /**
+     * @return Points
+     */
+    private static function points(Response $response): array
+    {
+        return array_map(static fn (float $hz, float $db): array => [log10($hz), $db], $response->freqs, $response->db);
+    }
+
+    /**
      * @param list<Curve>                                        $curves the first one lies on top
+     * @param Frame                                              $frame
      * @param array{ground: string, ink: string, others: string} $theme
      */
-    private static function svg(array $curves, float $toHz, array $theme): string
+    private static function svg(array $curves, float $toHz, array $frame, array $theme): string
     {
+        [$fromHz, $floor, $ceiling, $step] = $frame;
         $lines = [];
         foreach (array_reverse($curves) as $curve) {
             $color = $curve['color'] ?? $theme['others'];
             foreach ($curve['parts'] as $part) {
                 // The band of 2.5 kHz lies at 2511.9 Hz
                 $part = array_values(array_filter($part, static fn (array $point): bool => $point[0] <= log10($toHz * 1.01)));
-                foreach (StackCharts::above($part, self::FLOOR) as $points) {
+                foreach (StackCharts::above($part, $floor) as $points) {
                     if ($curve['dots'] ?? false) {
                         $points = array_map(static fn (array $point): Point => new Point($point[0], $point[1], color: $color, size: SessionCharts::DOT), $points);
                     }
@@ -223,7 +266,7 @@ final class SpeakerGraphs
                 }
             }
         }
-        $ticks = array_values(array_filter([20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000], static fn (int $hz): bool => $hz <= $toHz));
+        $ticks = array_values(array_filter([20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000], static fn (int $hz): bool => $hz >= $fromHz && $hz <= $toHz));
         // The highest one carries the unit
         $label = function (float $logHz) use ($toHz): string {
             $hz = SessionReport::hz($logHz);
@@ -240,9 +283,9 @@ final class SpeakerGraphs
             color: $theme['ink'],
             fontSize: self::FONT_SIZE,
             fontFamily: self::FONT,
-            grid: new Grid(lines: intdiv(self::CEILING - self::FLOOR, self::STEP)),
-            yAxis: new YAxis(minValue: self::FLOOR, maxValue: self::CEILING, fontSize: self::FONT_SIZE, characterSize: 9, labelMargin: 9, formatter: fn (float $db): string => SessionReport::number($db)),
-            xAxis: new XAxis(data: array_map('log10', $ticks), minValue: log10(SessionReport::PLOT_FROM_HZ), maxValue: log10($toHz), fontSize: self::FONT_SIZE, formatter: $label),
+            grid: new Grid(lines: intdiv($ceiling - $floor, $step)),
+            yAxis: new YAxis(minValue: $floor, maxValue: $ceiling, fontSize: self::FONT_SIZE, characterSize: 9, labelMargin: 9, formatter: fn (float $db): string => SessionReport::number($db)),
+            xAxis: new XAxis(data: array_map('log10', $ticks), minValue: log10($fromHz), maxValue: log10($toHz), fontSize: self::FONT_SIZE, formatter: $label),
             series: [new Lines($lines)],
             leftMargin: -20,
             rightMargin: 28,

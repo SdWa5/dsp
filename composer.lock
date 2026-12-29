@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "90669c7a3b4d3e107f744f37a0d4d002",
+    "content-hash": "e6e25f02f00e2436180c8b70bfa63fd1",
     "packages": [
         {
             "name": "composer/semver",

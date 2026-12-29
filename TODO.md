@@ -827,7 +827,10 @@ also postponed. Any additional form proven to need a connection belongs here.
   to 6.3 kHz (the mid driver's band, yet all three carry the same PRV D4400Ti-Nd (owner, 2026-12-18), so its own
   passive network or its mid horn) and 3.6 to 7.7 dB lower at 8 to 16 kHz (the band of the HF drivers behind the −5 dB
   L-pad), with a notch of up to 12 dB at 8 kHz just above the 6.5 kHz MF/HF split, probably from how the ways sum
-  there with the D280Ti-B in reversed polarity; the DCX was identical for all three. To do: the board checked against
+  there with the D280Ti-B in reversed polarity; the DCX was identical for all three. By the design the L-pad moves
+  the point where both branches get the same voltage from 6.5 to 7.9 kHz
+  ([its parts](https://sdwa5.org/docs/build-plans/self-built-top-2x12/#crossover), 2026-12-29). A notch at 8 kHz and the
+  missing level above it would both fit a pad that these HF drivers do not need. To do: the board checked against
   its design; a near-field take at the mid horn mouth of Tecnare 3 and of a factory box (same driver, so the
   difference is network plus horn); then a smaller L-pad or none (sdwa5-3d TODO, the self-built Tecnare) and the
   polarity at 6.5 kHz checked with a near-field take of the horn way with each polarity; meanwhile a shelf on its own

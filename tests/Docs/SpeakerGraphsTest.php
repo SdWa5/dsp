@@ -13,7 +13,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * The curves are read back from the drawing, whose plot reaches from 20 Hz at x 42 to the highest frequency at x 492
- * and from +10 dB at y 44 to −30 dB at y 284.
+ * and from +10 dB at y 44 to −30 dB at y 284. The one with changes has a frame of its own.
  */
 final class SpeakerGraphsTest extends TestCase
 {
@@ -21,6 +21,10 @@ final class SpeakerGraphsTest extends TestCase
     private const SKRAM = '#257de0';
     private const TOP = '#00b894';
     private const ACHENBACH = '#e24d8b';
+
+    /** Left edge and lowest frequency, highest dB and pixels per dB */
+    private const LEVEL = [42, 20, 10, 6];
+    private const CHANGE = [33, 1000, 6, 20];
 
     /** @var array<string, string> */
     private static array $graphs = [];
@@ -77,6 +81,21 @@ final class SpeakerGraphsTest extends TestCase
     }
 
     /**
+     * The level of our own top in the hall hardly changes with its printed HF horns. Its direct sound does, from 8 to
+     * 13 kHz near the axis. The levels are calculated apart from this code.
+     */
+    public function testTheHornsOfTheTopAreSolidAndTheTopWithoutThemDashed(): void
+    {
+        [$without, $with] = self::pair('self-built-top-2x12-horns');
+        self::assertLevels(['396.9' => 4.4, '1000' => -2.2, '5040' => 4.0, '8980' => -5.9, '16000' => -6.8], $with, 20000, 'with HF horns');
+        self::assertLevels(['396.9' => 4.3, '1000' => -2.9, '5040' => 4.4, '8980' => -7.6, '16000' => -5.6], $without, 20000, 'without HF horns');
+
+        [$side, $near] = self::pair('self-built-top-2x12-horns-direct');
+        self::assertLevels(['1498' => -0.7, '5040' => -0.8, '9243' => 4.5, '12338' => 3.2, '16000' => -0.6], $near, 20000, 'near the axis', self::CHANGE);
+        self::assertLevels(['1498' => -2.3, '5040' => -0.8, '6924' => 2.4, '9243' => 0.7, '16000' => -1.2], $side, 20000, 'to the side', self::CHANGE);
+    }
+
+    /**
      * The speaker of the page is the only one in colour.
      */
     public function testOnlyTheSpeakerOfThePageHasAColour(): void
@@ -92,6 +111,8 @@ final class SpeakerGraphsTest extends TestCase
             'skram-hall' => [self::SKRAM, 1, 1],
             'skram-filters' => [self::SKRAM, 1, 3],
             'self-built-top-2x12-hall' => [self::TOP, 1, 2],
+            'self-built-top-2x12-horns' => [self::TOP, 2, 0],
+            'self-built-top-2x12-horns-direct' => [self::TOP, 2, 1],
             'self-built-top-2x12-filters' => [self::TOP, 2, 2],
         ] as $graph => [$color, $own, $others]) {
             self::assertSame($own, $lines($graph, $color), "$graph: lines of the speaker");
@@ -108,17 +129,32 @@ final class SpeakerGraphsTest extends TestCase
     }
 
     /**
-     * @param array<int|string, float> $levels dB by Hz
+     * The dashed line of our own top in a graph and the solid one above it.
+     *
+     * @return array{string, string}
      */
-    private static function assertLevels(array $levels, string $path, int $toHz, string $graph): void
+    private static function pair(string $graph): array
     {
+        preg_match_all('/<path([^>]*) d="M ([^"]+)" fill="none" stroke="'.self::TOP.'"/', self::$graphs[$graph], $lines);
+        self::assertSame([' stroke-dasharray="6 4"', ''], $lines[1], $graph);
+
+        return [$lines[2][0], $lines[2][1]];
+    }
+
+    /**
+     * @param array<int|string, float>  $levels dB by Hz
+     * @param array{int, int, int, int} $frame
+     */
+    private static function assertLevels(array $levels, string $path, int $toHz, string $graph, array $frame = self::LEVEL): void
+    {
+        [$left, $fromHz, $ceiling, $pixels] = $frame;
         $points = array_map(static fn (string $point): array => array_map('floatval', explode(',', $point)), explode(' L ', $path));
 
         foreach ($levels as $hz => $db) {
-            $x = 42 + 450 * log((float) $hz / 20) / log($toHz / 20);
+            $x = $left + (492 - $left) * log((float) $hz / $fromHz) / log($toHz / $fromHz);
             $nearest = array_reduce($points, static fn (array $best, array $point): array => abs($point[0] - $x) < abs($best[0] - $x) ? $point : $best, $points[0]);
             self::assertEqualsWithDelta($x, $nearest[0], 1, "$graph has a point at $hz Hz");
-            self::assertEqualsWithDelta($db, 10 - ($nearest[1] - 44) / 6, 0.06, "$graph at $hz Hz");
+            self::assertEqualsWithDelta($db, $ceiling - ($nearest[1] - 44) / $pixels, 0.06, "$graph at $hz Hz");
         }
     }
 }

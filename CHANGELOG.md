@@ -7,8 +7,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.109.0] - 2026-12-30
+
 ### Added
 
+- `docs/speakers/self-built-top-2x12-horns.svg`, `docs/speakers/self-built-top-2x12-horns-direct.svg`: our own top in
+  the hall with and without its printed HF horns: the level in the room, and what the horns change in the direct sound
+- `tools/hall/param_checks.py`: the check `hf-horns` writes the curves behind them
 - TODO: the editor as an installable app (proposal)
 - TODO: the editor on the VPS of sdwa5.org, first as a demo, then with the analyzer on the microphone of the
   visitor (proposal)
@@ -18,6 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Changed
 
+- TODO: the notch of Tecnare 3 at 8 kHz lies where both branches of its crossover meet by the design
 - TODO: the faders for that look are in SdWa5Theme
 
 ## [1.108.0] - 2026-12-27
