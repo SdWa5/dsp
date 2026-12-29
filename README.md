@@ -372,7 +372,7 @@ bin/console sdwa5-dsp:rig-geometry                                  # home rig g
 bin/console sdwa5-dsp:rig-geometry --page=docs/home-rig.html        # the same values as the table of the Home rig page
 bin/console sdwa5-dsp:session-report tests/fixtures/home-bose tests/fixtures/home-bose-b tests/fixtures/home-laptop-speakers tests/fixtures/home-bose-c tests/fixtures/home-matrix tests/fixtures/home-crossover  # Home sessions, including verification
 python3 -I tools/hall/hires.py files/measurements/2026-12-16-egitlweg-6-hall tests/fixtures/hall-2026-12-16  # Recompute the 1/24-octave WAV fixture and resolution comparison (NumPy and SciPy)
-python3 -I tools/hall/param_checks.py files/measurements/2026-12-16-egitlweg-6-hall crossover --json=tests/fixtures/hall-2026-12-16/param-checks-2026-12-18.json  # Parameter checks: tops-eq, flexy-hpf, crossover, sub-split, skram-tuning
+python3 -I tools/hall/param_checks.py files/measurements/2026-12-16-egitlweg-6-hall crossover --json=tests/fixtures/hall-2026-12-16/param-checks-2026-12-18.json  # Parameter checks: tops-eq, flexy-hpf, crossover, sub-split, skram-tuning, hf-horns
 python3 -I tools/hall/test-param-checks.py  # Self-check of the parameter check maths
 python3 -I tools/hall/test-plot-sets.py  # Self-check of the set plot (tools/hall/README.md shows a plot call)
 python3 -I tools/hall/arrivals.py files/measurements/2026-12-16-egitlweg-6-hall --md <out.md> --json <out.json>  # Arrival of every hall set per mic against box and mic positions: fitted latency, c and stand spots, flagged residuals and linked sets
