@@ -546,6 +546,12 @@ also postponed. Any additional form proven to need a connection belongs here.
     (`sdwa5-fader-cap` in `_kick.scss` of SdWa5Theme). The round knob also shows a state, red while its channel is
     muted or its function is off, and a red ring for a gain at the lowest step. A cap has to show the same, and the
     fill of the track, which ends at the middle of the 18 px knob, has to follow its size
+- (low, proposal) **The editor as an installable app (owner, 2026-12-29, "maybe").** For later, together with the same wish
+  for the 3D builder and the step sequencer of sdwa5.org: an Android APK, a PWA and an application for Linux, Windows
+  and Apple. The editor needs its PHP server, which holds the connection to the device over USB or LAN. So first decide
+  for each target whether the app is only a window to the server of the appliance or brings the server along. A PWA is
+  the likely first step, because the browser installs it on most of these systems. It needs HTTPS with a certificate
+  that the device trusts
 - (proposal) Semantic zoom for the routing graph (`templates/editor/page/_matrix.html.twig`, custom SVG) and the
   rig drawing (`docs/home-rig.html`): one graph whose detail level follows the zoom instead of separate detail
   levels, touching mic markers stacked into one badge until zoomed far enough apart, and lines that keep their
