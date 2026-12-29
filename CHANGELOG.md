@@ -10,7 +10,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Added
 
 - TODO: the editor as an installable app (proposal)
-- TODO: the editor on the VPS of sdwa5.org (proposal)
+- TODO: the editor on the VPS of sdwa5.org, first as a demo, then with the analyzer (proposal)
 - TODO: measure the single cabinets again at a higher SPL (owner, 2026-12-28)
 - TODO: a choice of themes for the editor, with the look and the faders of sdwa5.org (proposal)
 
