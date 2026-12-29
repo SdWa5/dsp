@@ -380,6 +380,19 @@ The speaker side, meaning the cabinet models and their inputs, is SPEC-22 in sdw
   owner's account the Flexy, for example, gets more efficient close to its maximum excursion, which the takes so far
   would not show. Not checked against them yet. To do: note the drive of the existing takes, then repeat each
   cabinet alone in rising steps with the same mic position, and compare the gain per step with the added drive.
+- **How many SKRAM for 30 Hz, and how many more for 20 Hz (owner, 2026-12-29).** At some point, no date set. Calculate,
+  and measure where data is missing, how many SKRAM play 30 Hz as loud as the rig plays 100 to 120 Hz, and how many
+  SKRAM tuned to 20 Hz it takes on top so that 20 Hz is as loud too. To do:
+  - the highest clean level of one SKRAM at 30 Hz with all vents open and at 20 Hz with two of four closed, and the
+    level of the rig from 100 to 120 Hz. The takes so far give the response, not the limit, so this belongs to the
+    measurement in rising steps above. The tunings and what closing two vents did in the hall are in `TODO.md` of
+    [`SdWa5/3d`](https://github.com/SdWa5/3d) under the SKRAM's selectable tuning
+  - the number from that: at these wavelengths twice as many cabinets close together add up to 6 dB at the same drive
+    of each. Check with one against two SKRAM how much of it arrives
+  - whether open and half closed SKRAM work against each other where both play, because their phase differs around the
+    tuning
+  - (decision) as loud on the meter or as loud to the ear. The ear needs far more level at 20 and 30 Hz than at 100 Hz,
+    so the second takes many more cabinets
 - (proposal) Pilot steps 1 to 5 on a home rig before the PA cabinets, whose Thiele/Small parameters and horn
   paths SPEC-22 still lacks. The rig is the 8x8, the UMC1820, a Rotel RA-820AX (30 W into 8 Ω) and a mirrored
   pair of Bose 301 Series II (8 Ω, one 8" woofer, two 3" tweeters, ported, owner's photos of 2026-11-18). Bose
