@@ -380,6 +380,19 @@ The speaker side, meaning the cabinet models and their inputs, is SPEC-22 in sdw
   owner's account the Flexy, for example, gets more efficient close to its maximum excursion, which the takes so far
   would not show. Not checked against them yet. To do: note the drive of the existing takes, then repeat each
   cabinet alone in rising steps with the same mic position, and compare the gain per step with the added drive.
+- **Sigma of the measurements (owner, 2026-12-30).** Compute how certain each measured curve is, and show it. The data
+  is there: the hall takes of 2026-12-16 hold 71 sets with three takes each. `tools/hall/alignment.py` averages the
+  takes of a set and keeps the smallest coherence, but not their spread. To do:
+  - per set, mic and band the standard deviation of level and phase over the takes, and from it the interval of the
+    mean. Three takes give a wide one (95 %: ± 2.5 standard deviations), so pool the spread over similar sets
+  - as a cross-check, and for a single take, the random error from the coherence γ² and the number of averages n:
+    relative error of the magnitude √((1 − γ²) / (2 γ² n)). If the takes spread more than that, something changed
+    between them
+  - keep the systematic part apart, because repeats do not show it: mic position, calibration of the mics, room,
+    temperature, drive. Estimate it from the mic matching and from takes at moved positions
+  - for a comparison such as with and without horns the sigma of the difference, so that a graph tells a real
+    difference from chance
+  - a shaded band around the curves in the graphs of `docs/speakers/`, and the same numbers for steps 4 and 5 above
 - **How many SKRAM for 30 Hz, and how many more for 20 Hz (owner, 2026-12-29).** At some point, no date set. Calculate,
   and measure where data is missing, how many SKRAM play 30 Hz as loud as the rig plays 100 to 120 Hz, and how many
   SKRAM tuned to 20 Hz it takes on top so that 20 Hz is as loud too. To do:
