@@ -542,10 +542,10 @@ also postponed. Any additional form proven to need a connection belongs here.
   - a display setting that picks the theme, kept per browser like the others. Each theme has a light and a dark
     palette, so auto, light and dark stay as they are
   - the look of sdwa5.org as the second theme. Its colours are in `_tokens.scss` of SdWa5Theme in `SdWa5/vps`
-  - flat fader caps with a line in that theme, as drafted for the kick box in the header of sdwa5.org (item 23 of
-    `docs/shopware/TODO.md` in `SdWa5/vps`). The round knob also shows a state, red while its channel is muted or its
-    function is off, and a red ring for a gain at the lowest step. A cap has to show the same, and the fill of the
-    track, which ends at the middle of the 18 px knob, has to follow its size
+  - flat fader caps with a line in that theme, like those of the kick box in the header of sdwa5.org
+    (`sdwa5-fader-cap` in `_kick.scss` of SdWa5Theme). The round knob also shows a state, red while its channel is
+    muted or its function is off, and a red ring for a gain at the lowest step. A cap has to show the same, and the
+    fill of the track, which ends at the middle of the 18 px knob, has to follow its size
 - (proposal) Semantic zoom for the routing graph (`templates/editor/page/_matrix.html.twig`, custom SVG) and the
   rig drawing (`docs/home-rig.html`): one graph whose detail level follows the zoom instead of separate detail
   levels, touching mic markers stacked into one badge until zoomed far enough apart, and lines that keep their
