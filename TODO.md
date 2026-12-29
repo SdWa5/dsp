@@ -552,12 +552,16 @@ also postponed. Any additional form proven to need a connection belongs here.
   for each target whether the app is only a window to the server of the appliance or brings the server along. A PWA is
   the likely first step, because the browser installs it on most of these systems. It needs HTTPS with a certificate
   that the device trusts
-- (low, proposal) **The editor on the VPS of sdwa5.org (owner, 2026-12-29, "maybe").** Open is what it should do there:
-  - a demo that everybody can try, with the simulated device (`demo`). Each visitor needs a state of their own, and no
-    visitor may reach the real device or stored files of others
-  - or the control of the real device from outside. That needs a login and a tunnel from the appliance to the VPS, and
-    the appliance has to keep working on its own, because an event may have no internet
-  - the demo is the smaller step, and an app that is only a window to a server could show it as well
+- (low, proposal) **The editor on the VPS of sdwa5.org (owner, 2026-12-29).** In the order the owner named:
+  1. first a demo that everybody can try, with the simulated device (`demo`). Each visitor needs a state of their own,
+     and no visitor may reach the real device or stored files of others. An app that is only a window to a server could
+     show it as well
+  2. or also the analyzer working there. It reads a recording that grows on the machine of the server
+     (`WavTail::newest()`), and the VPS has no microphone. So it needs the microphone of the visitor through the
+     browser (`getUserMedia`, after a click and only over HTTPS), or a recording that the demo plays. To decide then:
+     whether the sound goes to the server at all or is analyzed in the browser
+  3. at some point maybe the control of the real device from outside. That needs a login and a tunnel from the
+     appliance to the VPS, and the appliance has to keep working on its own, because an event may have no internet
 - (proposal) Semantic zoom for the routing graph (`templates/editor/page/_matrix.html.twig`, custom SVG) and the
   rig drawing (`docs/home-rig.html`): one graph whose detail level follows the zoom instead of separate detail
   levels, touching mic markers stacked into one badge until zoomed far enough apart, and lines that keep their
