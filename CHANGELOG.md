@@ -12,6 +12,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - TODO: the editor as an installable app (proposal)
 - TODO: the editor on the VPS of sdwa5.org, first as a demo, then with the analyzer on the microphone of the
   visitor (proposal)
+- TODO: how many SKRAM play 30 Hz and 20 Hz as loud as 100 to 120 Hz (owner, 2026-12-29)
 - TODO: measure the single cabinets again at a higher SPL (owner, 2026-12-28)
 - TODO: a choice of themes for the editor, with the look and the faders of sdwa5.org (proposal)
 
