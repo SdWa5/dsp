@@ -9,7 +9,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- TODO: the sigma of the measurements, from the repeated takes and the coherence (owner, 2026-12-30)
+- TODO: the sigma of the measurements, from the repeated takes and the coherence, and of the simulations, from the
+  tolerances of their inputs (owner, 2026-12-30)
 
 ## [1.109.0] - 2026-12-30
 
