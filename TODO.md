@@ -556,10 +556,10 @@ also postponed. Any additional form proven to need a connection belongs here.
   1. first a demo that everybody can try, with the simulated device (`demo`). Each visitor needs a state of their own,
      and no visitor may reach the real device or stored files of others. An app that is only a window to a server could
      show it as well
-  2. or also the analyzer working there. It reads a recording that grows on the machine of the server
-     (`WavTail::newest()`), and the VPS has no microphone. So it needs the microphone of the visitor through the
-     browser (`getUserMedia`, after a click and only over HTTPS), or a recording that the demo plays. To decide then:
-     whether the sound goes to the server at all or is analyzed in the browser
+  2. or also the analyzer working there, with the microphone of the visitor (owner, 2026-12-29). Today it reads a
+     recording that grows on the machine of the server (`WavTail::newest()`), and the VPS has no microphone. The
+     browser gives the sound through `getUserMedia`, after a click and only over HTTPS. To decide then: whether the
+     sound goes to the server at all or is analyzed in the browser
   3. at some point maybe the control of the real device from outside. That needs a login and a tunnel from the
      appliance to the VPS, and the appliance has to keep working on its own, because an event may have no internet
 - (proposal) Semantic zoom for the routing graph (`templates/editor/page/_matrix.html.twig`, custom SVG) and the
