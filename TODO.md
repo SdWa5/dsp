@@ -849,7 +849,11 @@ also postponed. Any additional form proven to need a connection belongs here.
   there with the D280Ti-B in reversed polarity; the DCX was identical for all three. By the design the L-pad moves
   the point where both branches get the same voltage from 6.5 to 7.9 kHz
   ([its parts](https://sdwa5.org/docs/build-plans/self-built-top-2x12/#crossover), 2026-12-29). A notch at 8 kHz and the
-  missing level above it would both fit a pad that these HF drivers do not need. To do: the board checked against
+  missing level above it would both fit a pad that these HF drivers do not need. Calculated without it (2026-12-30),
+  the full take of 2026-12-17 comes from 4 to 7 dB below the factory pair to between 3 dB below and 1 dB above it, from
+  6.3 to 16 kHz and with both ways equally loud at the same voltage. The 2 to 3 dB missing from 3.15 to 5 kHz stay. Pad
+  and drivers together are 4 Ω like the drivers alone, so only the 1.75 Ω gets bridged and the 5.14 Ω taken out. Then
+  25 V give each HF driver the 80 W it is rated for, so its limiter row comes first. To do: the board checked against
   its design; a near-field take at the mid horn mouth of Tecnare 3 and of a factory box (same driver, so the
   difference is network plus horn); then a smaller L-pad or none (sdwa5-3d TODO, the self-built Tecnare) and the
   polarity at 6.5 kHz checked with a near-field take of the horn way with each polarity; meanwhile a shelf on its own
