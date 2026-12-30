@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - TODO: Tecnare 3 gets tried without its L-pad, with the limiter that needs
 - TODO: measure the Flexy with one and two of its three vents closed
 - TODO: the silent horn way of the centre top at Krampustek gets its Speakon socket checked first
+- TODO: bug in the event procedure, boxes, ways and changes of Krampustek stayed without a take
 
 ## [1.110.0] - 2026-12-30
 
