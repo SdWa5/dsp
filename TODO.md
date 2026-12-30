@@ -871,7 +871,11 @@ also postponed. Any additional form proven to need a connection belongs here.
   5 to 16 kHz read −35.9 dB against one Tecnare at the same drive, the noise floor, also in the retake after the
   owner's check (`center`, `center-2`); the low way read +10.0 dB from 160 Hz to 1.6 kHz, probably the higher gain
   of the M60D, since every amplifier's knobs stood fully up (owner, 2026-12-22).
-  It stayed muted for the show. To do first: the horn way's path (drivers, M60D channel, cable), then its level
+  It stayed muted for the show. The owner suspects that its Speakon sat in the wrong socket of the M60D, probably
+  the right one, not certain (2026-12-30). That explains the silent horn way if this socket has nothing on pins 2±;
+  as the low way played its own band, 1± there must have carried the low way's signal. To do first: read which
+  channel sits on which pins of both M60D sockets, then a short quiet noise take of Tecnare 3 at the other socket.
+  Only if the horn way stays silent there, the rest of its path (drivers, M60D channel, cable). Then its level
   −10 dB at the M60D or on the DCX with the stereo link off, then the centre alone measured again, its delay
   included: its low way reached P1 0.26 ms after the first side top although it stood ca. 20 cm nearer, so its
   path lagged by 0.8 to 0.9 ms (M60D or the box; venue log, 2026-12-22).
