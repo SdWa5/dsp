@@ -15,6 +15,25 @@ the whole state after each step, and only the look at the DCX display for LR24 a
 gets the notice "Put the device back" (S6, 1.56.0), and the bridge switches no tone off at its start. Decisions 4
 (`dcx set --allow-boost`, `bench --yes`) and 5 (Auto EQ level) wait until after the event.
 
+- (very high priority, owner 2026-12-30) **Bug in the event procedure: changes and boxes stay without a take.** The
+  runbook asks for final sets of every box before the pair is saved, but nothing checks it, and it names neither
+  single ways nor each top.
+  Missing at Krampustek (2026-12-19, `docs/krampustek-sessions.html`, Takes and method):
+  - no way of a top alone, although the hall had both ways of every Tecnare; so the silent horn way of the centre top
+    could not be traced to a way, a channel or a socket
+  - only one side top alone (`top-l`, the physically right one), never the other
+  - SKRAM and Flexy alone only before the tuning; after the 161 Hz cut and the last −3 dB on the tops only the whole
+    stack (`stack-ear`), no group
+  - the tops' delay, whose check came after the mics were packed ("Tops 1.30 to 1.45 ms earlier" below)
+
+  To do:
+  - runbook: one list of sets per event. Every box alone, each top on its own, both ways of a bi-amped box alone and
+    first at −30 dB as in the hall; after a change the group it touches and the stack; the mics stay up until the list
+    is complete
+  - single ways need the DCX mutes of `tools/hall/take-ways.sh`, whose gate refused every set at the venue (item below),
+    so that gate comes first
+  - Event page: "Save the pair" names every set that is missing or older than the last change of its outputs, and goes
+    on only with a reason, which it logs
 - (proposal) **Merge or drop the parked branches of 2026-12-11, after the event.** 18 branches on `origin` were never
   merged, because 1Password was locked that night: the stack from `feature/tune-compare` (1.50.0) to
   `feature/crossover-pairs` (1.65.0), each on top of the one before, with the analyzer, the wizard analyzer and the take
@@ -164,24 +183,6 @@ From 2026-12-14 to the event the bench and PA items run at the hall, and the Bos
   build a `Fade` from the played outputs' gains in the state and pass it to `run()`. Until then no Auto EQ run on
   the event rig.
 
-- **Bug in the event procedure: changes and boxes stay without a take (owner, 2026-12-30).** The runbook asks for final
-  sets of every box before the pair is saved, but nothing checks it, and it names neither single ways nor each top.
-  Missing at Krampustek (2026-12-19, `docs/krampustek-sessions.html`, Takes and method):
-  - no way of a top alone, although the hall had both ways of every Tecnare; so the silent horn way of the centre top
-    could not be traced to a way, a channel or a socket
-  - only one side top alone (`top-l`, the physically right one), never the other
-  - SKRAM and Flexy alone only before the tuning; after the 161 Hz cut and the last −3 dB on the tops only the whole
-    stack (`stack-ear`), no group
-  - the tops' delay, whose check came after the mics were packed (next item)
-
-  To do:
-  - runbook: one list of sets per event. Every box alone, each top on its own, both ways of a bi-amped box alone and
-    first at −30 dB as in the hall; after a change the group it touches and the stack; the mics stay up until the list
-    is complete
-  - single ways need the DCX mutes of `tools/hall/take-ways.sh`, whose gate refused every set at the venue (item below),
-    so that gate comes first
-  - Event page: "Save the pair" names every set that is missing or older than the last change of its outputs, and goes
-    on only with a reason, which it logs
 - (proposal) **Tops 1.30 to 1.45 ms earlier with 12 Flexy: confirm it with a take (Krampustek, 2026-12-19).** Computed on
   2026-12-26 from the takes of the evening (`tools/hall/sub_top_gated.py`): `subs-before` and `tops-before` ask for
   −1.45 ms (single repeats −1.40 to −1.55), the after block for −1.30 ms (all three repeats), so 314 to 322 samples
