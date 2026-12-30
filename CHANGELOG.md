@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- TODO: the treble deficit of Tecnare 3 names what leaving out its L-pad would change
+
 ## [1.110.0] - 2026-12-30
 
 ### Added
