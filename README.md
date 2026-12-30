@@ -371,7 +371,7 @@ bin/console sdwa5-dsp:dcx state --save=var/dcx/now.json           # DCX2496 over
 bin/console sdwa5-dsp:rig-geometry                                  # home rig geometry, derived values with uncertainty, checks
 bin/console sdwa5-dsp:rig-geometry --page=docs/home-rig.html        # the same values as the table of the Home rig page
 bin/console sdwa5-dsp:session-report tests/fixtures/home-bose tests/fixtures/home-bose-b tests/fixtures/home-laptop-speakers tests/fixtures/home-bose-c tests/fixtures/home-matrix tests/fixtures/home-crossover  # Home sessions, including verification
-python3 -I tools/hall/hires.py files/measurements/2026-12-16-egitlweg-6-hall tests/fixtures/hall-2026-12-16  # Recompute the 1/24-octave WAV fixture and resolution comparison (NumPy and SciPy)
+python3 -I tools/hall/hires.py files/measurements/2026-12-16-egitlweg-6-hall tests/fixtures/hall-2026-12-16  # Recompute the 1/24-octave WAV fixture and resolution comparison (NumPy and SciPy), the same for files/measurements/2026-12-19-krampustek and tests/fixtures/krampustek-2026-12-19
 python3 -I tools/hall/param_checks.py files/measurements/2026-12-16-egitlweg-6-hall crossover --json=tests/fixtures/hall-2026-12-16/param-checks-2026-12-18.json  # Parameter checks: tops-eq, flexy-hpf, crossover, sub-split, skram-tuning, hf-horns
 python3 -I tools/hall/test-param-checks.py  # Self-check of the parameter check maths
 python3 -I tools/hall/test-plot-sets.py  # Self-check of the set plot (tools/hall/README.md shows a plot call)
@@ -384,7 +384,7 @@ tools/take-fixture.sh tests/fixtures/hall-2026-12-16 files/measurements/2026-12-
 bin/console sdwa5-dsp:stack-report files/presets/2026-12-18-hall-tuned.bin files/presets/2026-12-18-hall-tuned.dcx.json --changes=files/presets/2026-12-19-krampustek  # settings per speaker group and filters of the show base (or any saved states), what a second pair changes, and the parameter certainty of <dump>.review.json beside it; writes docs/stack.html, the Settings page
 bin/console sdwa5-dsp:render-routing                               # routing diagrams of docs/routing/*.yaml as SVG, one per collapse level; needs Graphviz, run before render-docs
 bin/console sdwa5-dsp:render-docs                                  # docs/event-runbook.md, docs/measurements.md, docs/method.md and docs/routing.md as HTML, the graphs of the measurements drawn from the tables of the page; run number-docs after it
-bin/console sdwa5-dsp:speaker-graphs files/presets/2026-12-18-hall-tuned tests/fixtures/hall-2026-12-16  # docs/speakers/*.svg, the graphs of the build plan pages in SdWa5/3d, for a dark and a light ground: single cabinets from the table of docs/measurements.html and the takes of the hall, and the filters of a preset pair
+bin/console sdwa5-dsp:speaker-graphs files/presets/2026-12-18-hall-tuned tests/fixtures/hall-2026-12-16 tests/fixtures/krampustek-2026-12-19  # docs/speakers/*.svg, the graphs of the build plan pages in SdWa5/3d, for a dark and a light ground: single cabinets from the table of docs/measurements.html and the takes of the hall, the groups of the stack in the hall and at Krampustek, and the filters of a preset pair
 bin/console sdwa5-dsp:number-docs                                  # menu, titles, descriptions, section and figure numbers of all docs/*.html, after a hand edit; --check only names the stale pages
 tools/render-docs.sh                                               # every generated docs page again, then number-docs; run after an edit of a page, its data or its generator, a test fails otherwise
 ```

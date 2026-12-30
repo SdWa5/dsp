@@ -7,10 +7,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.110.0] - 2026-12-30
+
 ### Added
 
+- `docs/speakers/flexy-folded-horn-hybrid-stack.svg`, `docs/speakers/flexy-folded-horn-hybrid-krampustek.svg`,
+  `docs/speakers/skram-stack.svg`, `docs/speakers/skram-krampustek.svg`: the subs and the tops of our stack, each group
+  alone through the same filters, in the hall and at Krampustek
+- `docs/speakers/self-built-top-2x12-krampustek.svg`: our own top as the centre at Krampustek beside one of the factory
+- `tests/fixtures/krampustek-2026-12-19/`: the takes behind them, with their curves in 1/24 octaves
 - TODO: the sigma of the measurements, from the repeated takes and the coherence, and of the simulations, from the
   tolerances of their inputs (owner, 2026-12-30)
+
+### Changed
+
+- `sdwa5-dsp:speaker-graphs` needs the folder with the curves of Krampustek as its third argument
+- `tools/hall/hires.py` names its file by the day of the last take
 
 ## [1.109.0] - 2026-12-30
 

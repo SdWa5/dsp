@@ -6,6 +6,7 @@ namespace App\Tests\Docs;
 
 use App\Docs\SpeakerGraphs;
 use App\Stack\StackCharts;
+use App\Tuning\Report\Hall\HallHires;
 use App\Tuning\Report\Hall\HallParamChecks;
 use App\Tuning\Report\Hall\HallTakes;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -13,7 +14,7 @@ use PHPUnit\Framework\TestCase;
 
 /**
  * The curves are read back from the drawing, whose plot reaches from 20 Hz at x 42 to the highest frequency at x 492
- * and from +10 dB at y 44 to −30 dB at y 284. The one with changes has a frame of its own.
+ * and from +10 dB at y 44 to −30 dB at y 284. The groups of the stack and the one with changes have frames of their own.
  */
 final class SpeakerGraphsTest extends TestCase
 {
@@ -24,6 +25,7 @@ final class SpeakerGraphsTest extends TestCase
 
     /** Left edge and lowest frequency, highest dB and pixels per dB */
     private const LEVEL = [42, 20, 10, 6];
+    private const GROUPS = [42, 20, 30, 4.8];
     private const CHANGE = [33, 1000, 6, 20];
 
     /** @var array<string, string> */
@@ -33,28 +35,35 @@ final class SpeakerGraphsTest extends TestCase
     {
         $root = \dirname(__DIR__, 2);
         $checks = HallParamChecks::find([$root.'/tests/fixtures/hall-2026-12-16']);
+        $stands = HallHires::find([$root.'/tests/fixtures/hall-2026-12-16']);
+        $krampustek = HallHires::find([$root.'/tests/fixtures/krampustek-2026-12-19']);
         self::assertNotNull($checks);
+        self::assertNotNull($stands);
+        self::assertNotNull($krampustek);
         self::$graphs = SpeakerGraphs::draw(
             (string) file_get_contents($root.'/docs/measurements.html'),
             new HallTakes([$root.'/tests/fixtures/hall-2026-12-16']),
+            $stands,
+            $krampustek,
             $checks,
             StackCharts::load($root.'/files/presets/2026-12-18-hall-tuned.bin', $root.'/files/presets/2026-12-18-hall-tuned.dcx.json'),
         );
     }
 
     /**
-     * @param array<int, float> $levels dB by Hz: of the table with the subs, and of the takes, calculated apart from
-     *                                  this code as the mean power of the three microphones
+     * @param array<int|string, float>        $levels dB by Hz: of the table with the subs, and of the takes, calculated
+     *                                                apart from this code as the mean power of the three microphones
+     * @param array{int, int, int, float|int} $frame
      */
     #[DataProvider('curves')]
-    public function testACurveHasTheMeasuredLevels(string $graph, string $color, int $toHz, array $levels): void
+    public function testACurveHasTheMeasuredLevels(string $graph, string $color, int $toHz, array $levels, array $frame = self::LEVEL): void
     {
         preg_match('/<path d="M ([^"]+)" fill="none" stroke="'.$color.'"/', self::$graphs[$graph], $path);
-        self::assertLevels($levels, $path[1], $toHz, $graph);
+        self::assertLevels($levels, $path[1], $toHz, $graph, $frame);
     }
 
     /**
-     * @return iterable<string, array{string, string, int, array<int, float>}>
+     * @return iterable<string, array{0: string, 1: string, 2: int, 3: array<int|string, float>, 4?: array{int, int, int, float|int}}>
      */
     public static function curves(): iterable
     {
@@ -64,6 +73,12 @@ final class SpeakerGraphsTest extends TestCase
         yield 'SKRAM at 1 m' => ['skram-level', self::SKRAM, 2500, [20 => -20, 40 => 0, 100 => 1, 2500 => -27]];
         yield 'SKRAM in the hall' => ['skram-hall', self::SKRAM, 2500, [50 => -5.2, 100 => -1.8, 316 => -4.4, 2512 => -27.1]];
         yield '2×12″ in the hall' => ['self-built-top-2x12-hall', self::TOP, 20000, [200 => -0.1, 501 => 4.7, 3162 => -8.6, 10000 => -11.1]];
+        yield '2 Flexy in the stack' => ['flexy-folded-horn-hybrid-stack', self::FLEXY, 20000, ['31.62' => -18.9, '50.12' => 5.8, '100' => 9.2, '199.5' => 6.2], self::GROUPS];
+        yield '2 SKRAM in the stack' => ['skram-stack', self::SKRAM, 20000, ['31.62' => 2.1, '50.12' => 4.0, '125.9' => 10.8, '316.2' => -12.7], self::GROUPS];
+        yield '12 Flexy at Krampustek' => ['flexy-folded-horn-hybrid-krampustek', self::FLEXY, 20000, ['31.62' => -1.3, '50.12' => 22.0, '100' => 18.6, '316.2' => -11.0], self::GROUPS];
+        yield '2 SKRAM at Krampustek' => ['skram-krampustek', self::SKRAM, 20000, ['31.62' => 8.3, '50.12' => 6.6, '125.9' => 11.4, '316.2' => -11.3], self::GROUPS];
+        yield '2×12″ at Krampustek' => ['self-built-top-2x12-krampustek', self::TOP, 20000, ['199.5' => -1.8, '501.2' => 2.7, '2512' => -10.6, '3548' => -20.8]];
+        yield 'one of the factory beside it' => ['self-built-top-2x12-krampustek', '#9d9db0', 20000, ['199.5' => -2.0, '1000' => -2.0, '5012' => 2.3, '10000' => -3.0]];
     }
 
     /**
@@ -96,7 +111,18 @@ final class SpeakerGraphsTest extends TestCase
     }
 
     /**
-     * The speaker of the page is the only one in colour.
+     * The tops are the zero of both rooms, so the subs of the two compare.
+     */
+    public function testTheTopsOfTheStackAreDashed(): void
+    {
+        foreach (['stack' => [-5.7, 5.1], 'krampustek' => [-0.2, 5.2]] as $place => [$low, $high]) {
+            self::assertSame(1, preg_match('/<path stroke-dasharray="6 4" d="M ([^"]+)"/', self::$graphs["skram-$place"], $tops));
+            self::assertLevels(['199.5' => $low, '5012' => $high], $tops[1], 20000, "tops, $place", self::GROUPS);
+        }
+    }
+
+    /**
+     * The speaker of the page is the only one in colour. The noise of the room draws no line of its own.
      */
     public function testOnlyTheSpeakerOfThePageHasAColour(): void
     {
@@ -106,11 +132,16 @@ final class SpeakerGraphsTest extends TestCase
             'achenbach-18-level' => [self::ACHENBACH, 1, 2],
             'flexy-folded-horn-hybrid-level' => [self::FLEXY, 1, 2],
             'flexy-folded-horn-hybrid-hall' => [self::FLEXY, 1, 1],
+            'flexy-folded-horn-hybrid-stack' => [self::FLEXY, 1, 2],
+            'flexy-folded-horn-hybrid-krampustek' => [self::FLEXY, 1, 2],
             'flexy-folded-horn-hybrid-filters' => [self::FLEXY, 1, 3],
             'skram-level' => [self::SKRAM, 1, 2],
             'skram-hall' => [self::SKRAM, 1, 1],
+            'skram-stack' => [self::SKRAM, 1, 2],
+            'skram-krampustek' => [self::SKRAM, 1, 2],
             'skram-filters' => [self::SKRAM, 1, 3],
             'self-built-top-2x12-hall' => [self::TOP, 1, 2],
+            'self-built-top-2x12-krampustek' => [self::TOP, 1, 1],
             'self-built-top-2x12-horns' => [self::TOP, 2, 0],
             'self-built-top-2x12-horns-direct' => [self::TOP, 2, 1],
             'self-built-top-2x12-filters' => [self::TOP, 2, 2],
@@ -142,8 +173,8 @@ final class SpeakerGraphsTest extends TestCase
     }
 
     /**
-     * @param array<int|string, float>  $levels dB by Hz
-     * @param array{int, int, int, int} $frame
+     * @param array<int|string, float>        $levels dB by Hz
+     * @param array{int, int, int, float|int} $frame
      */
     private static function assertLevels(array $levels, string $path, int $toHz, string $graph, array $frame = self::LEVEL): void
     {

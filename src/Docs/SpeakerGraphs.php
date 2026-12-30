@@ -22,9 +22,9 @@ use Maantje\Charts\XAxis;
 use Maantje\Charts\YAxis;
 
 /**
- * The graphs of the speaker pages in SdWa5/3d: what one cabinet measured, and the filters it gets in our system. The
- * speaker of the page has its colour from the rig pages, the others are grey. A page loads a graph as a picture, which
- * takes no colours from the page, so each has a twin for a light ground, `<name>-light`.
+ * The graphs of the speaker pages in SdWa5/3d: what one cabinet and its group in our stack measured, and the filters it
+ * gets there. The speaker of the page has its colour from the rig pages, the others are grey. A page loads a graph as a
+ * picture, which takes no colours from the page, so each has a twin for a light ground, `<name>-light`.
  *
  * @phpstan-type Points list<array{float, float}>
  * @phpstan-type Curve array{label: string, color: string|null, parts: list<Points>, dashed?: bool, dots?: bool}
@@ -45,22 +45,25 @@ final class SpeakerGraphs
         '-light' => ['ground' => '#f5f5f8', 'ink' => '#101018', 'others' => '#77778a'],
     ];
 
-    /** Frames: lowest frequency, lowest and highest dB, step of the grid. Levels share one, so two of them compare by eye */
+    /** Frames: lowest frequency, lowest and highest dB, step of the grid. Levels share one, and the groups in two rooms
+     *  another, so that two of them compare by eye */
     private const LEVEL = [SessionReport::PLOT_FROM_HZ, -30, 10, 10];
+    private const GROUPS = [SessionReport::PLOT_FROM_HZ, -20, 30, 10];
     private const CHANGE = [1000, -6, 6, 2];
 
     /** Column of the table with the subs at 1 m, by speaker page */
     private const SUBS = ['achenbach-18' => 'Achenbach 18', 'flexy-folded-horn-hybrid' => 'Flexy', 'skram' => 'SKRAM'];
 
     /**
-     * @param string $measurements docs/measurements.html, whose table holds the subs at 1 m
+     * @param string    $measurements docs/measurements.html, whose table holds the subs at 1 m
+     * @param HallHires $stands       the hall with the microphones on stands
      *
      * @return array<string, string> SVG by file name without extension
      */
-    public static function draw(string $measurements, HallTakes $hall, HallParamChecks $checks, Stack $stack): array
+    public static function draw(string $measurements, HallTakes $hall, HallHires $stands, HallHires $krampustek, HallParamChecks $checks, Stack $stack): array
     {
         $graphs = [];
-        foreach ([...self::levels($measurements), ...self::hall($hall), ...self::vents($checks), ...self::horns($checks), ...self::filters($stack)] as $name => $graph) {
+        foreach ([...self::levels($measurements), ...self::hall($hall), ...self::groups($stands, $krampustek), ...self::centre($krampustek), ...self::vents($checks), ...self::horns($checks), ...self::filters($stack)] as $name => $graph) {
             foreach (self::THEMES as $end => $theme) {
                 $graphs[$name.$end] = self::svg($graph[1], $graph[0], $graph[2] ?? self::LEVEL, $theme);
             }
@@ -114,6 +117,78 @@ final class SpeakerGraphs
                 ['label' => 'two Tecnare M2122', 'color' => null, 'parts' => [...$tops['tec-1'], ...$tops['tec-2']]],
             ]],
         ];
+    }
+
+    /**
+     * What stood in our stack in the hall and at Krampustek, each group playing alone through the same filters. Every
+     * microphone counts against the tops at its own spot from 1 to 4 kHz, so the two rooms compare.
+     *
+     * @return array<string, array{float, list<Curve>, Frame}>
+     */
+    private static function groups(HallHires $stands, HallHires $krampustek): array
+    {
+        $graphs = [];
+        foreach ([
+            'stack' => [$stands, ['2 SKRAM' => 'skram-both-wiz', '2 Flexy' => 'flexy-both-wiz', '2 tops' => 'tops-eq-wiz']],
+            'krampustek' => [$krampustek, ['2 SKRAM' => 'skram-before', '12 Flexy' => 'flexy-before', '2 tops' => 'tops-before']],
+        ] as $place => [$takes, $sets]) {
+            $zero = $sets['2 tops'];
+            $curves = [];
+            foreach ($sets as $label => $set) {
+                $level = self::spots(static fn (int $input): Response => $takes->curve($set, $input)->shift(-$takes->curve($zero, $input)->mean(1000, 4000)));
+                $curves[] = ['label' => $label, 'color' => null, 'parts' => self::piece($level, self::GROUPS[1])];
+            }
+            [$skram, $flexy, $tops] = $curves;
+            $tops['dashed'] = true;
+            $graphs["flexy-folded-horn-hybrid-$place"] = [SessionReport::PLOT_TO_HZ, [['color' => MeasurementCharts::FLEXY] + $flexy, $skram, $tops], self::GROUPS];
+            $graphs["skram-$place"] = [SessionReport::PLOT_TO_HZ, [['color' => MeasurementCharts::SKRAM] + $skram, $flexy, $tops], self::GROUPS];
+        }
+
+        return $graphs;
+    }
+
+    /**
+     * Our own top alone as the centre at Krampustek, where its high way stayed silent, beside one of the factory. It
+     * played about 10 dB louder, probably by the gain of its amplifier, so each counts against the mean of its low way.
+     *
+     * @return array<string, array{float, list<Curve>}>
+     */
+    private static function centre(HallHires $krampustek): array
+    {
+        $level = static function (string $set) use ($krampustek): array {
+            $mean = self::spots(static fn (int $input): Response => $krampustek->curve($set, $input));
+
+            return self::piece($mean->shift(-$mean->mean(250, 1600)), self::LEVEL[1]);
+        };
+
+        return ['self-built-top-2x12-krampustek' => [SessionReport::PLOT_TO_HZ, [
+            ['label' => 'SdWa5 2×12″ as centre', 'color' => MeasurementCharts::TOP, 'parts' => $level('center-2')],
+            ['label' => 'one Tecnare M2122', 'color' => null, 'parts' => $level('top-l')],
+        ]]];
+    }
+
+    /**
+     * The mean power of the three microphones, smoothed over a third of an octave.
+     *
+     * @param callable(int): Response $curve of one input
+     */
+    private static function spots(callable $curve): Response
+    {
+        return Response::average(array_map($curve, array_keys(HallTakes::MICS)))->smooth(1 / 3);
+    }
+
+    /**
+     * The piece of a curve above $floor that holds its highest level. What lies apart from it is the noise of the room.
+     *
+     * @return list<Points>
+     */
+    private static function piece(Response $response, int $floor): array
+    {
+        $pieces = StackCharts::above(self::points($response), $floor);
+        $highest = static fn (array $points): float => max($floor, ...array_column($points, 1));
+        usort($pieces, static fn (array $a, array $b): int => $highest($b) <=> $highest($a));
+
+        return \array_slice($pieces, 0, 1);
     }
 
     /**
