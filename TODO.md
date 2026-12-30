@@ -399,6 +399,12 @@ The speaker side, meaning the cabinet models and their inputs, is SPEC-22 in sdw
   - both together per band: the gap between measurement and prediction, divided by √(σ measured² + σ predicted²).
     Above ca. 2 the model or an input is presumably wrong there, below it the gap says nothing
   - a shaded band around the curves in the graphs of `docs/speakers/`, and the same numbers for steps 4 and 5 above
+- (proposal) **The Flexy with one and two of its three vents closed (question of the owner, 2026-12-30).** Two boards
+  split its port into three vents of almost the same width. The calculation tunes it to 41 Hz with all open, 34 Hz with
+  one closed and 24 Hz with two closed. With one closed it gains 9 dB at 30 Hz at the same voltage and loses 2 dB from
+  45 to 50 Hz. The same calculation fits the takes of 2026-12-17 within 3 dB on average from 24 to 125 Hz. To do: one
+  Flexy without filters at a low level, with all, two and one vent open, mics on the same spot. The high-pass at 35.1 Hz
+  has to move down with the tuning, or most of the gain is filtered away
 - **How many SKRAM for 30 Hz, and how many more for 20 Hz (owner, 2026-12-29).** At some point, no date set. Calculate,
   and measure where data is missing, how many SKRAM play 30 Hz as loud as the rig plays 100 to 120 Hz, and how many
   SKRAM tuned to 20 Hz it takes on top so that 20 Hz is as loud too. To do:
