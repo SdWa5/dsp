@@ -2,6 +2,8 @@
 
 namespace App\Tuning\Report\Hall;
 
+use App\Measurement\Response;
+
 /**
  * @phpstan-type Spectrum array{hz: list<float>, db: list<float>, coherence: list<float>}
  * @phpstan-type Comparison array{offset_db: float|null, max_db: float|null, rms_db: float|null, max_band: string|null, bands: int, finding: bool}
@@ -38,6 +40,18 @@ final class HallHires
         }
 
         return new self($data['sets'], $data['comparison']);
+    }
+
+    /**
+     * The set's WAV transfer of one input as it was measured, 1/24 octave apart.
+     *
+     * @throws \InvalidArgumentException when the set or its input is missing
+     */
+    public function curve(string $set, int $input): Response
+    {
+        $spectrum = $this->sets[$set]['M'.$input] ?? throw new \InvalidArgumentException(\sprintf('No curve of M%d in %s.', $input, $set));
+
+        return new Response($spectrum['hz'], $spectrum['db']);
     }
 
     /**

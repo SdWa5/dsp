@@ -31,6 +31,7 @@ def main():
             wavfile.write(root / f"{name}.wav", rate, data)
             take = {
                 "wav": f"{name}.wav",
+                "time": "2026-12-18T23:10:00+00:00" if name == "single" else "2026-12-17T10:00:00+00:00",
                 "signal": "Pink Noise",
                 "reference_input": 6,
                 "channels": channels,
@@ -51,7 +52,7 @@ def main():
             [sys.executable, "-I", str(Path(hires.__file__)), str(root), str(root)],
             check=True,
         )
-        result = json.loads((root / hires.OUTPUT).read_text())
+        result = json.loads((root / "hires-2026-12-18.json").read_text())
 
     assert set(result["sets"]) == {"speaker", "single"}
     assert set(result["skipped"]) == {"floor", "muted-nosignal", "bench"}

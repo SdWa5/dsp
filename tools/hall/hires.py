@@ -1,4 +1,4 @@
-"""Generate hires-2026-12-18.json from paired hall WAVs and measure fixtures.
+"""Generate hires-<day>.json, named by the day of the last take, from paired WAVs and measure fixtures.
 
 Usage: python3 -I tools/hall/hires.py <measurement dir> <fixture dir>
 
@@ -17,7 +17,6 @@ import numpy as np
 sys.path.insert(0, str(Path(__file__).parent))
 import alignment as al  # noqa: E402
 
-OUTPUT = "hires-2026-12-18.json"
 THIRDS = 1000 * 10 ** (np.arange(-17, 14) / 10)
 NARROW = 1000 * 10 ** (np.arange(-136, 105) / 80)
 COMPARISON = slice(2, -1)  # nominal centres 31.5 Hz through 16 kHz
@@ -26,8 +25,8 @@ MAX_DIFFERENCE_DB = 1.5
 
 
 def take_sets(measurements, fixtures):
-    """Group available speaker takes by repeat suffix and collect skip reasons."""
-    sets, skipped = {}, {}
+    """Group available speaker takes by repeat suffix, collect skip reasons and name the day of the last take."""
+    sets, skipped, day = {}, {}, ""
     for path in sorted(fixtures.glob("*.json")):
         take = json.loads(path.read_text())
         if "wav" not in take:
@@ -44,7 +43,8 @@ def take_sets(measurements, fixtures):
         else:
             name = re.sub(r"-r[1-9][0-9]*$", "", path.stem)
             sets.setdefault(name, []).append((wav, take["channels"]))
-    return sets, skipped
+            day = max(day, take["time"][:10])
+    return sets, skipped, day
 
 
 def band_levels(freqs, power, coherence, centres, divisions):
@@ -137,7 +137,7 @@ def main():
     measurements, fixtures = map(Path, sys.argv[1:])
     if not measurements.is_dir() or not fixtures.is_dir():
         raise SystemExit("Both the measurement directory and fixture directory must exist.")
-    sets, skipped = take_sets(measurements, fixtures)
+    sets, skipped, day = take_sets(measurements, fixtures)
     for name, reason in skipped.items():
         print(f"Skip {name}: {reason}")
     if not sets:
@@ -147,7 +147,7 @@ def main():
     payload = json.dumps(data, ensure_ascii=False, allow_nan=False, separators=(",", ":")) + "\n"
     if len(payload.encode()) >= 3_000_000:
         raise SystemExit("Hi-res fixture must be smaller than 3 MB.")
-    out = fixtures / OUTPUT
+    out = fixtures / f"hires-{day}.json"
     out.write_text(payload)
     findings = sum(any(mic["finding"] for mic in row.values()) for row in comparison.values())
     print(f"{out}: {out.stat().st_size} bytes, {findings}/{len(sets)} sets with findings")

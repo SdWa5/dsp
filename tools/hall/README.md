@@ -32,7 +32,7 @@ docstring holds its full usage, options and environment.
 | `delays.py <take dir> [out.json]` | The JSON of the Delays section of the hall page, default `tests/fixtures/hall-2026-12-16/delays-2026-12-18.json` |
 | `param_checks.py <take dir> <check> --json=<out.json>` | The JSON of the Parameter checks of the hall page; its docstring defines every figure |
 | `test-param-checks.py` | Synthetic self-check of the parameter check maths |
-| `hires.py <take dir> <fixture dir>` | 1/24-octave transfers and a third-octave comparison of hall WAVs with stored mic levels |
+| `hires.py <take dir> <fixture dir>` | 1/24-octave transfers and a third-octave comparison of the WAVs of the hall or of Krampustek with stored mic levels |
 | `test-hires.py` | Synthetic WAV self-check for the hi-res generator, including repeat averaging and comparison findings |
 | `plot_sets.py <out.png> --title … --row '<row>\|<M1>\|<M2>\|<M3>' '<label>=<set>[~<set>][@dashed][@gate<ms>]' …` | PNG of sets against each other, one panel per mic and row, calibrated and with the Resolution check's variable smoothing; `a~b` draws set a minus set b, `@gate<ms>` only the direct sound up to <ms> after the peak |
 | `test-plot-sets.py` | Synthetic WAV self-check of the set plot: smoothing, colours per label, gain read-back, differences, gate, PNG |
@@ -82,10 +82,10 @@ python3 -I tools/hall/arrivals.py files/measurements/2026-12-16-egitlweg-6-hall 
 python3 -I tools/hall/test-arrivals.py
 ```
 
-The generator writes `hires-2026-12-18.json` in the fixture directory. It computes the complex mean transfer
-against IN6 across each set's repeats, averages power into 241 bands with FFT-bin overlap weights, and subtracts
-the M2/M3 match corrections. Welch uses 65,536-sample segments across the full range. Coherence is the minimum
-over contributing bins and repeats.
+The generator writes `hires-<day>.json` in the fixture directory, named by the day of the last take, for the hall and
+for Krampustek. It computes the complex mean transfer against IN6 across each set's repeats, averages power into 241
+bands with FFT-bin overlap weights, and subtracts the M2/M3 match corrections. Welch uses 65,536-sample segments
+across the full range. Coherence is the minimum over contributing bins and repeats.
 
 The comparison integrates transfer power over each nominal third octave from 31.5 Hz through 16 kHz.
 It averages the original mic levels in dB across repeats. Only bands inside every repeat's stored coherent range

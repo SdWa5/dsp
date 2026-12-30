@@ -6,6 +6,7 @@ namespace App\Command;
 
 use App\Docs\SpeakerGraphs;
 use App\Stack\StackCharts;
+use App\Tuning\Report\Hall\HallHires;
 use App\Tuning\Report\Hall\HallParamChecks;
 use App\Tuning\Report\Hall\HallTakes;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -34,7 +35,8 @@ final class SpeakerGraphsCommand extends Command
     {
         $this
             ->addArgument('base', InputArgument::REQUIRED, 'Preset pair without extension')
-            ->addArgument('takes', InputArgument::REQUIRED, 'Folder with the takes and the parameter checks of the hall')
+            ->addArgument('takes', InputArgument::REQUIRED, 'Folder with the takes, the fine curves and the parameter checks of the hall')
+            ->addArgument('krampustek', InputArgument::REQUIRED, 'Folder with the fine curves of Krampustek')
             ->addOption('measurements', null, InputOption::VALUE_REQUIRED, 'Page with the table of the subs', 'docs/measurements.html')
             ->addOption('out', null, InputOption::VALUE_REQUIRED, 'Folder to write into', 'docs/speakers');
     }
@@ -43,15 +45,28 @@ final class SpeakerGraphsCommand extends Command
     {
         $base = $this->path((string) $input->getArgument('base'));
         $takes = $this->path((string) $input->getArgument('takes'));
+        $krampustek = $this->path((string) $input->getArgument('krampustek'));
         $checks = HallParamChecks::find([$takes]);
         if (null === $checks) {
             $output->writeln("No param-checks-*.json in $takes.");
 
             return Command::FAILURE;
         }
+        $curves = [];
+        foreach ([$takes, $krampustek] as $folder) {
+            $found = HallHires::find([$folder]);
+            if (null === $found) {
+                $output->writeln("No hires-*.json in $folder.");
+
+                return Command::FAILURE;
+            }
+            $curves[] = $found;
+        }
         $graphs = SpeakerGraphs::draw(
             (string) file_get_contents($this->path((string) $input->getOption('measurements'))),
             new HallTakes([$takes]),
+            $curves[0],
+            $curves[1],
             $checks,
             StackCharts::load($base.'.bin', $base.'.dcx.json'),
         );
