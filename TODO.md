@@ -853,7 +853,9 @@ also postponed. Any additional form proven to need a connection belongs here.
   the full take of 2026-12-17 comes from 4 to 7 dB below the factory pair to between 3 dB below and 1 dB above it, from
   6.3 to 16 kHz and with both ways equally loud at the same voltage. The 2 to 3 dB missing from 3.15 to 5 kHz stay. Pad
   and drivers together are 4 Ω like the drivers alone, so only the 1.75 Ω gets bridged and the 5.14 Ω taken out. Then
-  25 V give each HF driver the 80 W it is rated for, so its limiter row comes first. To do: the board checked against
+  25 V give each HF driver the 80 W it is rated for, so its limiter row comes first. Decided by the owner on
+  2026-12-30: it gets tried. On an amplifier at 26 dB its DCX output then limits at −17.7 dB instead of −10.3 dB,
+  which also holds the mid driver at 80 W. The gain of the M60D is measured before that. To do: the board checked against
   its design; a near-field take at the mid horn mouth of Tecnare 3 and of a factory box (same driver, so the
   difference is network plus horn); then a smaller L-pad or none (sdwa5-3d TODO, the self-built Tecnare) and the
   polarity at 6.5 kHz checked with a near-field take of the horn way with each polarity; meanwhile a shelf on its own
