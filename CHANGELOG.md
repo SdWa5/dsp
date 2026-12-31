@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - TODO: the silent horn way of the centre top at Krampustek gets its Speakon socket checked first
 - TODO: bug in the event procedure, boxes, ways and changes of Krampustek stayed without a take; first item, very high
   priority
+- TODO: one routing page for every DSP with the DCX2496 and the cabling between them, high priority
 
 ## [1.110.0] - 2026-12-30
 

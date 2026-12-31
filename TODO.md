@@ -34,6 +34,22 @@ gets the notice "Put the device back" (S6, 1.56.0), and the bridge switches no t
     so that gate comes first
   - Event page: "Save the pair" names every set that is missing or older than the last change of its outputs, and goes
     on only with a reason, which it logs
+- (high priority, owner 2026-12-31) **One routing page for every DSP, the DCX2496 included.** Today the Matrix page
+  (`templates/editor/page/_matrix.html.twig`) routes inside one 8x8, and the DCX2496 has a page and a command of its own
+  (`_dcx.html.twig`, `sdwa5-dsp:dcx`), so a source that has to reach a top behind the DCX is set in two places.
+
+  To do:
+  - the Matrix page becomes the Routing page and shows every connected DSP
+  - the owner states the cabling once: which output of which DSP is plugged into which input of which other DSP. It is
+    saved with the rig, and a cabling that leads back into itself is refused
+  - a DSP that gets a signal from another one adds its outputs to the main matrix, so a stereo source is routed directly
+    to an output of the last DSP, and the software sets every matrix on the way (transitive, over any number of DSPs)
+  - Preview names every device and value a connection changes before anything is written; when one device fails, the
+    others go back. An output in between that also feeds something else gets a warning
+  - the DCX controls (sources, crossover, delay, polarity, mute) sit at its outputs on the same page
+  - the command line gets the same model: state the cabling, route from source to output, list the paths
+  - the bench test of the DCX2496 (item 8) and of several DSPs (item 9) come first for writing to a device; model, page
+    and preview need neither
 - (proposal) **Merge or drop the parked branches of 2026-12-11, after the event.** 18 branches on `origin` were never
   merged, because 1Password was locked that night: the stack from `feature/tune-compare` (1.50.0) to
   `feature/crossover-pairs` (1.65.0), each on top of the one before, with the analyzer, the wizard analyzer and the take
