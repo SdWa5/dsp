@@ -91,7 +91,7 @@ gets the notice "Put the device back" (S6, 1.56.0), and the bridge switches no t
   with the amplifiers turned low, run the show configuration idle for ca. 10 minutes with IN3/IN4 open, then with
   the DJ mixer connected, then muted, watch `sdwa5-dsp:meters` and record the outputs, then repeat with the DCX
   alone. A pop can destroy a compression driver, so the cause is found or ruled out before the event.
-- (proposal) **The wizard's transfers and align loss fail on sub takes in a reverberant hall (hall sessions,
+- (proposal) **The wizard's transfers and align loss fail on sub takes in a reverberant hall (hall measurements,
   2026-12-16 and 2026-12-18).** The
   first pass of `TransferFunction::analyse()` (`src/Measurement/TransferFunction.php:81-84`) finds the lag in a
   SCOT-weighted cross spectrum of two segments (`LAG_SEGMENTS`), so every bin counts alike, and the bins above a
@@ -332,11 +332,28 @@ From 2026-12-14 to the event the bench and PA items run at the hall, and the Bos
 
 ## Realtime analyzer
 
-Very high priority, set by the owner on 2026-12-10, second only to the event items above. The MVP of 1.31.0 has
+**First priority for the next measurement session (2026-12-30).** Prepare the single-cabinet measurement before
+the rig is packed. Give the other items in [Professional baseline](docs/automation.md#professional-baseline) and
+their documentation the same priority as the event workflow. Check each feature with a repeatable recording and
+document the reference, units and acceptance test alongside it.
+
+- **Single-cabinet sensitivity.** Record the absolute mic calibration for the actual preamp setting before and after
+  the session. Record RMS voltage at the speaker terminals under load, the reference signal, distance, axis, band,
+  gate, boundary conditions, nominal impedance, filters and limiter state. Repeat each setup three times. Report
+  dB SPL at 2.83 V and 1 m only where the reference is valid. Label the nominal 1 W conversion separately.
+  Keep relative results when either reference is missing. Measure the installed ways separately with their
+  protection in place, then the whole cabinet. Keep both HF horn states and both crossover revisions distinct.
+- **Single-speaker wizard.** Store the calibration and traces with the take. Use the transfer function of
+  `check` and `align` for magnitude, phase, group delay, excess phase and impulse arrival. Show coherence and
+  distortion against frequency. Reuse the results for the simulation baseline.
+
+The MVP of 1.31.0 has
 the RTA and the live transfer magnitude, phase, coherence, delay finder and polarity on the Analyzer tab
 ([docs/automation.md](docs/automation.md#realtime-analyzer)). Goal, set by the owner on 2026-12-10 and a top
 priority next to the scientific approach: the practice of professional tools such as Smaart and SysTune; the gap
-table is [Professional baseline](docs/automation.md#professional-baseline). Still open:
+table is [Professional baseline](docs/automation.md#professional-baseline).
+
+### Professional analyzer features and documentation (first priority)
 
 - (proposal) **The analyzer worker starts in the caller's directory.** On 2026-12-16 `measure` over
   `ssh khadas@… 'sudo -u sdwa5-dsp php /srv/sdwa5-dsp/bin/sdwa5-dsp measure …'` stopped before its recording with
@@ -895,12 +912,16 @@ also postponed. Any additional form proven to need a connection belongs here.
   6.3 to 16 kHz and with both ways equally loud at the same voltage. The 2 to 3 dB missing from 3.15 to 5 kHz stay. Pad
   and drivers together are 4 Ω like the drivers alone, so only the 1.75 Ω gets bridged and the 5.14 Ω taken out. Then
   25 V give each HF driver the 80 W it is rated for, so its limiter row comes first. Decided by the owner on
-  2026-12-30: it gets tried. On an amplifier at 26 dB its DCX output then limits at −17.7 dB instead of −10.3 dB,
+  2026-12-30: the design omits the L-pad. `sdwa5-dsp:passive-split` agrees (2026-12-31): from 3.15 to 16 kHz the
+  design with the HF horns follows the mean of the factory pair within 0.6 to 0.7 dB (standard deviation), the best
+  of all splits from 3 to 12 kHz and pads up to 10 dB within 0.5 dB, and the pair differs by 1.0 dB from each
+  other. The horn way then needs 1.4 to 2.4 dB more gain on its DCX output. The rebuilt board still needs a
+  measurement. On an amplifier at 26 dB its DCX output then limits at −17.7 dB instead of −10.3 dB,
   which also holds the mid driver at 80 W. The gain of the M60D is measured before that. To do: the board checked against
   its design; a near-field take at the mid horn mouth of Tecnare 3 and of a factory box (same driver, so the
-  difference is network plus horn); then a smaller L-pad or none (sdwa5-3d TODO, the self-built Tecnare) and the
+  difference is network plus horn); then the same take without the L-pad, which the owner dropped on 2026-12-30, and the
   polarity at 6.5 kHz checked with a near-field take of the horn way with each polarity; meanwhile a shelf on its own
-  DCX outputs; its limiter rows (the 20 W resistors of its L-pad) before it runs as a center channel on DCX OUT5/OUT6.
+  DCX outputs; its limiter rows before it runs as a center channel on DCX OUT5/OUT6.
   The horns act on drivers that play: the solo takes change with them.
   At Krampustek (2026-12-19), as centre top on DCX OUT5/OUT6 through the GISEN M60D, its horn way played nothing:
   5 to 16 kHz read −35.9 dB against one Tecnare at the same drive, the noise floor, also in the retake after the
@@ -1219,13 +1240,6 @@ also postponed. Any additional form proven to need a connection belongs here.
   clock with variable Wi-Fi latency, so level and EQ only, with drift in ppm per take; check whether the phone
   applies AGC or noise suppression. `scrcpy` 3.3.4 is in trixie-backports, not installed (2026-12-10). The
   home built-in mic is useless at night levels (SNR 0–6 dB at 1 kHz, `dev-bose-a2-internal-*`)
-- (proposal) A wizard step that characterises one speaker on its own: magnitude and phase response, group delay
-  and excess phase, the impulse response with its arrival, sensitivity in dB SPL at 1 W and 1 m, and distortion
-  over frequency, with the coherence that limits each. Sensitivity needs a mic calibrated for absolute level
-  (calibrator or calibration file with its sensitivity) and the voltage at the speaker terminals, 2.83 V for
-  8 Ω, measured with a multimeter or derived from the measured amplifier gain, with the level referred from the
-  mic distance to 1 m. It reuses the transfer function of `check` and `align` and
-  stores the result with the take, so the Simulation baseline measurements above use it as well
 - (proposal) Generate the home rig drawing from the geometry fixture. `docs/home-rig.html` is drawn by hand on
   2026-12-08 and drifts whenever a reading changes. `sdwa5-dsp:rig-geometry --svg` renders the top and side view
   from `tests/fixtures/home-bose/geometry.json`, and `--sweep` reports the first reflection over a grid of mic

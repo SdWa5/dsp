@@ -19,7 +19,7 @@ use App\Tuning\Report\TwoWaySection;
 use App\Tuning\Report\VerifySection;
 
 /**
- * Charts for the home sessions, from the take fixtures and verification cases of one or more directories.
+ * Charts for the home measurements, from the take fixtures and verification cases of one or more directories.
  *
  * Each section is a chart as SVG with a caption naming its pass mark, or null with a note when its takes are
  * missing, and a legend of its marks (kind line, faded, dash, dot or range) that the page draws above the chart. The

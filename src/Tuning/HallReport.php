@@ -22,7 +22,7 @@ use App\Tuning\Report\Hall\WaySection;
 use App\Tuning\Report\Sections;
 
 /**
- * Charts of the hall sessions, from the `measure` takes of one or more directories and the log of their
+ * Charts of the hall measurements, from the `measure` takes of one or more directories and the log of their
  * context.md.
  *
  * Every take lands in a section: the bench loopbacks, the noise floors, one section per box (SKRAM, Flexy, each
@@ -39,7 +39,7 @@ use App\Tuning\Report\Sections;
  */
 final class HallReport
 {
-    public const TITLE = 'Hall sessions';
+    public const TITLE = 'Hall measurements';
     public const PAGE = 'hall-sessions.html';
 
     /** The chapters in page order: id, title, text, and the sections they hold; the rest goes to the checks */

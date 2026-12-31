@@ -24,7 +24,7 @@ SdWa5, PSL, Innschleife and Sepp each have a frame. SdWa5's part is drawn as bui
   swapped: Out1 and Out2 took input B, Out3 and Out4 input A. Where the sides crossed is not recorded, so this page
   and [Wiring](wiring.html#dcx) draw the tops as cabled to plan.
 - **Centre top:** Tecnare 3 hung on DCX Out5 and Out6 through the GISEN M60D, fed from the sum of both inputs. It was
-  muted, because its horn way played nothing ([Krampustek sessions](krampustek-sessions.html#centre-top)).
+  muted, because its horn way played nothing ([Krampustek measurements](krampustek-sessions.html#centre-top)).
 - **Amplifiers:** the gain knobs of every amplifier stood fully up (owner, 2026-12-22). The gains are those of the
   hall: 26 dB on the TIP10000q, and 32 dB on the MM14K, read on #1 and #4 only. The gain of the M60D is not recorded.
 - **Mics:** M1 to M3 stood on the stands P1 to P3 ([Krampustek rig](krampustek-rig.html#mic-key)).

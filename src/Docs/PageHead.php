@@ -67,7 +67,7 @@ final class PageHead
             false,
         ],
         'hall-sessions.html' => [
-            'Hall sessions of SdWa5',
+            'Hall measurements of SdWa5',
             'Plots of the measurements in the hall in December 2026.',
             false,
         ],
@@ -77,7 +77,7 @@ final class PageHead
             false,
         ],
         'home-sessions.html' => [
-            'Home sessions of SdWa5',
+            'Home measurements of SdWa5',
             'Plots of the bench tests with the two speakers at home.',
             false,
         ],

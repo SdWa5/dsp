@@ -8,6 +8,7 @@ use App\Measurement\Response;
 use App\Stack\DashedLine;
 use App\Stack\Stack;
 use App\Stack\StackCharts;
+use App\Tuning\Band;
 use App\Tuning\Report\Hall\HallHires;
 use App\Tuning\Report\Hall\HallParamChecks;
 use App\Tuning\Report\Hall\HallTakes;
@@ -24,10 +25,11 @@ use Maantje\Charts\YAxis;
 /**
  * The graphs of the speaker pages in SdWa5/3d: what one cabinet and its group in our stack measured, and the filters it
  * gets there. The speaker of the page has its colour from the rig pages, the others are grey. A page loads a graph as a
- * picture, which takes no colours from the page, so each has a twin for a light ground, `<name>-light`.
+ * picture, which takes no colours from the page, so each has a twin for a light ground, `<name>-light`. Below the whole
+ * range most graphs show the part that matters once more and larger.
  *
  * @phpstan-type Points list<array{float, float}>
- * @phpstan-type Curve array{label: string, color: string|null, parts: list<Points>, dashed?: bool, dots?: bool}
+ * @phpstan-type Curve array{label: string, color: string|null, parts: list<Points>, dashed?: bool, dots?: bool, band?: list<array{float, float, float}>}
  * @phpstan-type Frame array{float|int, int, int, int}
  */
 final class SpeakerGraphs
@@ -49,7 +51,35 @@ final class SpeakerGraphs
      *  another, so that two of them compare by eye */
     private const LEVEL = [SessionReport::PLOT_FROM_HZ, -30, 10, 10];
     private const GROUPS = [SessionReport::PLOT_FROM_HZ, -20, 30, 10];
-    private const CHANGE = [1000, -6, 6, 2];
+    private const CHANGE = [SessionReport::PLOT_FROM_HZ, -6, 6, 2];
+
+    /** The part of a graph below it, larger: lowest and highest frequency, lowest and highest dB, step of the grid */
+    private const TREBLE = [2000, 20000, -20, 10, 5];
+    private const ZOOMS = [
+        'achenbach-18-level' => self::SUB_LEVEL,
+        'flexy-folded-horn-hybrid-level' => self::SUB_LEVEL,
+        'flexy-folded-horn-hybrid-hall' => self::SUB_LEVEL,
+        'flexy-folded-horn-hybrid-stack' => self::SUB_GROUPS,
+        'flexy-folded-horn-hybrid-krampustek' => self::SUB_GROUPS,
+        'flexy-folded-horn-hybrid-filters' => self::SUB_LEVEL,
+        'skram-level' => self::SUB_LEVEL,
+        'skram-hall' => self::SUB_LEVEL,
+        'skram-stack' => self::SUB_GROUPS,
+        'skram-krampustek' => self::SUB_GROUPS,
+        'skram-filters' => self::SUB_LEVEL,
+        'self-built-top-2x12-hall' => self::TREBLE,
+        'self-built-top-2x12-horns' => self::TREBLE,
+        'self-built-top-2x12-horns-direct' => [self::TREBLE[0], self::TREBLE[1], -6, 6, 2],
+        'self-built-top-2x12-filters' => [1250, 5000, -30, 10, 10],
+    ];
+    private const SUB_LEVEL = [20, 200, -30, 10, 10];
+    private const SUB_GROUPS = [20, 200, -20, 30, 10];
+
+    /** The direct sound is a piece of 3 ms, which says little about lower notes, and its curves begin here */
+    private const DIRECT_FROM_HZ = 1000;
+
+    /** Nobody measured how loud the two kinds of drivers play at the same voltage, so the prediction covers this many dB */
+    private const UNKNOWN = 5;
 
     /** Column of the table with the subs at 1 m, by speaker page */
     private const SUBS = ['achenbach-18' => 'Achenbach 18', 'flexy-folded-horn-hybrid' => 'Flexy', 'skram' => 'SKRAM'];
@@ -63,13 +93,46 @@ final class SpeakerGraphs
     public static function draw(string $measurements, HallTakes $hall, HallHires $stands, HallHires $krampustek, HallParamChecks $checks, Stack $stack): array
     {
         $graphs = [];
-        foreach ([...self::levels($measurements), ...self::hall($hall), ...self::groups($stands, $krampustek), ...self::centre($krampustek), ...self::vents($checks), ...self::horns($checks), ...self::filters($stack)] as $name => $graph) {
+        foreach ([...self::levels($measurements), ...self::hall($hall, $checks), ...self::groups($stands, $krampustek), ...self::centre($krampustek), ...self::vents($checks), ...self::horns($checks), ...self::filters($stack)] as $name => $graph) {
             foreach (self::THEMES as $end => $theme) {
-                $graphs[$name.$end] = self::svg($graph[1], $graph[0], $graph[2] ?? self::LEVEL, $theme);
+                $svg = self::svg($graph[1], $graph[0], $graph[2] ?? self::LEVEL, self::ZOOMS[$name] ?? null, $theme);
+                $graphs[$name.$end] = 'self-built-top-2x12-krampustek' === $name ? self::withHallWays($svg, $hall, $theme) : $svg;
             }
         }
 
         return $graphs;
+    }
+
+    /**
+     * The tops of the hall above the crossover to LF, in third octaves that every one of them has: both factory tops,
+     * their mean, and our own without its HF horns and with what they changed in the room on the stands.
+     *
+     * @return array{first: array<int, float>, second: array<int, float>, originals: array<int, float>, bare: array<int, float>, horns: array<int, float>}
+     */
+    public static function treble(HallTakes $hall, HallParamChecks $checks): array
+    {
+        $tops = array_map(static function (array $parts): array {
+            $levels = [];
+            foreach (array_merge(...$parts) as [$logHz, $db]) {
+                $levels[(int) round(10 ** $logHz)] = $db;
+            }
+
+            return $levels;
+        }, self::takes($hall, ['tec-1', 'tec-2', 'tec-3-nohorn'], 250, 2500));
+        $delta = self::hornRoom($checks, 'with')->minus(self::hornRoom($checks, 'without'));
+        $shared = array_filter(
+            array_intersect_key($tops['tec-1'], $tops['tec-2'], $tops['tec-3-nohorn']),
+            static fn (int $hz): bool => $hz > 3000 && $hz <= max([0, ...$delta->freqs]),
+            \ARRAY_FILTER_USE_KEY,
+        );
+        [$first, $second, $bare] = array_map(static fn (array $levels): array => array_intersect_key($levels, $shared), array_values($tops));
+        $originals = $horns = [];
+        foreach ($bare as $hz => $db) {
+            $originals[$hz] = ($first[$hz] + $second[$hz]) / 2;
+            $horns[$hz] = $db + $delta->at($hz);
+        }
+
+        return ['first' => $first, 'second' => $second, 'originals' => $originals, 'bare' => $bare, 'horns' => $horns];
     }
 
     /**
@@ -98,10 +161,12 @@ final class SpeakerGraphs
      *
      * @return array<string, array{float, list<Curve>}>
      */
-    private static function hall(HallTakes $hall): array
+    private static function hall(HallTakes $hall, HallParamChecks $checks): array
     {
         $subs = self::takes($hall, ['flexy-5-raw', 'skram-2-raw'], 40, 125);
         $tops = self::takes($hall, ['tec-1', 'tec-2', 'tec-3-nohorn'], 250, 2500);
+        // Transfer only the paired room difference, never an absolute level or the gated direct sound.
+        $delta = self::hornRoom($checks, 'with')->minus(self::hornRoom($checks, 'without'));
 
         return [
             'flexy-folded-horn-hybrid-hall' => [2500, [
@@ -113,10 +178,50 @@ final class SpeakerGraphs
                 ['label' => 'Flexy', 'color' => null, 'parts' => $subs['flexy-5-raw']],
             ]],
             'self-built-top-2x12-hall' => [SessionReport::PLOT_TO_HZ, [
-                ['label' => 'SdWa5 2×12″ without HF horns', 'color' => MeasurementCharts::TOP, 'parts' => $tops['tec-3-nohorn']],
-                ['label' => 'two Tecnare M2122', 'color' => null, 'parts' => [...$tops['tec-1'], ...$tops['tec-2']]],
+                ['label' => 'Old, bare', 'color' => MeasurementCharts::TOP, 'parts' => $tops['tec-3-nohorn']],
+                ['label' => 'Est. bare', 'color' => MeasurementCharts::TOP, 'dashed' => true, ...self::prediction($tops['tec-3-nohorn'])],
+                ['label' => 'Est. horns', 'color' => MeasurementCharts::FLEXY, 'dashed' => true, ...self::prediction($tops['tec-3-nohorn'], $delta)],
+                ['label' => 'Originals', 'color' => null, 'parts' => [...$tops['tec-1'], ...$tops['tec-2']]],
             ]],
         ];
+    }
+
+    /**
+     * What the present crossover of our own top adds to its takes above 2.5 kHz. The band covers treble drivers that are
+     * UNKNOWN dB quieter to UNKNOWN dB louder than the mid driver at the same voltage. Both ways add up as powers, so how
+     * they cancel near the crossover is not in it. The optional horn correction assumes the room difference measured
+     * on the stands applies on the floor too. Its uncertainty is separate from the shaded range.
+     *
+     * @param list<Points> $parts
+     *
+     * @return array{parts: list<Points>, band: list<array{float, float, float}>}
+     */
+    private static function prediction(array $parts, ?Response $hornDelta = null): array
+    {
+        $gain = static fn (float $logHz, float $louder): float => PassiveSplit::change(10 ** $logHz, $louder);
+        $lines = $band = [];
+        foreach ($parts as $part) {
+            $line = [];
+            foreach ($part as [$logHz, $db]) {
+                if ($logHz <= log10(2500)) {
+                    continue;
+                }
+                if (null !== $hornDelta) {
+                    $hz = 10 ** $logHz;
+                    if ($hz < $hornDelta->freqs[0] || $hz > $hornDelta->freqs[array_key_last($hornDelta->freqs)]) {
+                        continue;
+                    }
+                    $db += $hornDelta->at($hz);
+                }
+                $line[] = [$logHz, $db + $gain($logHz, 0)];
+                $band[] = [$logHz, $db + $gain($logHz, -self::UNKNOWN), $db + $gain($logHz, self::UNKNOWN)];
+            }
+            if ([] !== $line) {
+                $lines[] = $line;
+            }
+        }
+
+        return ['parts' => $lines, 'band' => $band];
     }
 
     /**
@@ -162,9 +267,39 @@ final class SpeakerGraphs
         };
 
         return ['self-built-top-2x12-krampustek' => [SessionReport::PLOT_TO_HZ, [
-            ['label' => 'SdWa5 2×12″ as centre', 'color' => MeasurementCharts::TOP, 'parts' => $level('center-2')],
-            ['label' => 'one Tecnare M2122', 'color' => null, 'parts' => $level('top-l')],
+            ['label' => 'Krampustek · centre LF', 'color' => MeasurementCharts::TOP, 'parts' => $level('center-2')],
+            ['label' => 'Original LF + HF', 'color' => null, 'parts' => $level('top-l')],
         ]]];
+    }
+
+    /**
+     * Keep the hall's isolated ways in a separate panel. All four use the same zero as the hall comparison.
+     *
+     * @param array{ground: string, ink: string, others: string} $theme
+     */
+    private static function withHallWays(string $event, HallTakes $hall, array $theme): string
+    {
+        $ways = self::takes($hall, ['tec-1', 'tec-1-lf', 'tec-1-hf', 'tec-2-lf', 'tec-2-hf'], 250, 2500);
+        $curves = [];
+        foreach ([1, 2] as $box) {
+            foreach (['lf' => MeasurementCharts::SKRAM, 'hf' => MeasurementCharts::FLEXY] as $way => $color) {
+                $curves[] = ['label' => $box.' '.strtoupper($way), 'color' => $color, 'dashed' => 2 === $box, 'parts' => $ways["tec-$box-$way"]];
+            }
+        }
+        $panel = self::svg($curves, SessionReport::PLOT_TO_HZ, self::LEVEL, null, $theme);
+        $down = self::HEIGHT + 36;
+        $height = $down + self::HEIGHT;
+        $event = str_replace(
+            [\sprintf('height="%d"', self::HEIGHT), \sprintf('viewBox="0 0 %d %d"', self::WIDTH, self::HEIGHT)],
+            [\sprintf('height="%d"', $height), \sprintf('viewBox="0 0 %d %d"', self::WIDTH, $height)],
+            $event,
+        );
+        $heading = \sprintf(
+            '<text x="%d" y="%d" text-anchor="middle" fill="%s" font-family="%s" font-size="%d">Hall · 17 Dec · original 1 and 2, each way alone</text>',
+            intdiv(self::WIDTH, 2), $down - 10, $theme['ink'], self::FONT, self::FONT_SIZE,
+        );
+
+        return str_replace('</svg>', $heading.str_replace('<svg ', \sprintf('<svg y="%d" ', $down), $panel).'</svg>', $event);
     }
 
     /**
@@ -215,6 +350,20 @@ final class SpeakerGraphs
         return ['skram-vents' => [200, $curves]];
     }
 
+    private static function hornCurve(HallParamChecks $checks, string $label, string $mic): Response
+    {
+        $curve = $checks->curve('hf-horns', $mic, $label);
+        $hz = array_column($curve, 0);
+
+        return new Response($hz, HallHires::smooth($hz, array_column($curve, 1)));
+    }
+
+    /** Power mean across the three stands for one of the two solo configurations. */
+    private static function hornRoom(HallParamChecks $checks, string $state): Response
+    {
+        return Response::average(array_map(static fn (string $mic): Response => self::hornCurve($checks, "room, $state HF horns", $mic), ['M1', 'M2', 'M3']));
+    }
+
     /**
      * Our own top alone in the hall with and without its printed HF horns: its level with the sound of the room, the
      * mean power of the three microphones, and what the horns change in the direct sound. It stood left of the stack,
@@ -224,26 +373,24 @@ final class SpeakerGraphs
      */
     private static function horns(HallParamChecks $checks): array
     {
-        $curve = static function (string $label, string $mic) use ($checks): Response {
-            $curve = $checks->curve('hf-horns', $mic, $label);
-            $hz = array_column($curve, 0);
-
-            return new Response($hz, HallHires::smooth($hz, array_column($curve, 1)));
-        };
-        $room = static fn (string $horns): Response => Response::average(array_map(static fn (string $mic): Response => $curve("room, $horns", $mic), ['M1', 'M2', 'M3']));
-        $change = static fn (string $mic): Response => $curve('direct sound, with HF horns', $mic)->minus($curve('direct sound, without HF horns', $mic));
-        $with = $room('with HF horns');
+        $change = static fn (string $mic): Response => self::hornCurve($checks, 'direct sound, with HF horns', $mic)->minus(self::hornCurve($checks, 'direct sound, without HF horns', $mic));
+        $with = self::hornRoom($checks, 'with');
         $zero = $with->mean(250, 2500);
+        // Keep one reference for both solo takes and their estimates. Neither uses the factory comparison.
+        $horns = [self::points($with->shift(-$zero))];
+        $bare = [self::points(self::hornRoom($checks, 'without')->shift(-$zero))];
 
         return [
             'self-built-top-2x12-horns' => [SessionReport::PLOT_TO_HZ, [
-                ['label' => 'with HF horns', 'color' => MeasurementCharts::TOP, 'parts' => [self::points($with->shift(-$zero))]],
-                ['label' => 'without', 'color' => MeasurementCharts::TOP, 'parts' => [self::points($room('without HF horns')->shift(-$zero))], 'dashed' => true],
+                ['label' => 'HF horns', 'color' => MeasurementCharts::TOP, 'parts' => $horns],
+                ['label' => 'Without', 'color' => null, 'parts' => $bare],
+                ['label' => 'Est. with', 'color' => MeasurementCharts::TOP, 'dashed' => true, ...self::prediction($horns)],
+                ['label' => 'Est. without', 'color' => null, 'dashed' => true, ...self::prediction($bare)],
             ]],
             'self-built-top-2x12-horns-direct' => [SessionReport::PLOT_TO_HZ, [
                 ['label' => 'near the axis', 'color' => MeasurementCharts::TOP, 'parts' => [self::points(Response::average([$change('M1'), $change('M2')]))]],
                 ['label' => 'to the side', 'color' => MeasurementCharts::TOP, 'parts' => [self::points($change('M3'))], 'dashed' => true],
-                ['label' => 'without HF horns', 'color' => null, 'parts' => [self::points(new Response([1000, SessionReport::PLOT_TO_HZ], [0, 0]))]],
+                ['label' => 'without HF horns', 'color' => null, 'parts' => [self::points(new Response([self::DIRECT_FROM_HZ, SessionReport::PLOT_TO_HZ], [0, 0]))]],
             ], self::CHANGE],
         ];
     }
@@ -319,54 +466,16 @@ final class SpeakerGraphs
     }
 
     /**
+     * The whole range with its legend, and below it the zoom if there is one. Dotted lines show which part that is.
+     *
      * @param list<Curve>                                        $curves the first one lies on top
      * @param Frame                                              $frame
+     * @param array{int, int, int, int, int}|null                $zoom
      * @param array{ground: string, ink: string, others: string} $theme
      */
-    private static function svg(array $curves, float $toHz, array $frame, array $theme): string
+    private static function svg(array $curves, float $toHz, array $frame, ?array $zoom, array $theme): string
     {
-        [$fromHz, $floor, $ceiling, $step] = $frame;
-        $lines = [];
-        foreach (array_reverse($curves) as $curve) {
-            $color = $curve['color'] ?? $theme['others'];
-            foreach ($curve['parts'] as $part) {
-                // The band of 2.5 kHz lies at 2511.9 Hz
-                $part = array_values(array_filter($part, static fn (array $point): bool => $point[0] <= log10($toHz * 1.01)));
-                foreach (StackCharts::above($part, $floor) as $points) {
-                    if ($curve['dots'] ?? false) {
-                        $points = array_map(static fn (array $point): Point => new Point($point[0], $point[1], color: $color, size: SessionCharts::DOT), $points);
-                    }
-                    $size = null === $curve['color'] ? SessionCharts::THIN : SessionCharts::THICK;
-                    $lines[] = $curve['dashed'] ?? false ? new DashedLine($points, size: $size, color: $color) : new Line($points, size: $size, color: $color);
-                }
-            }
-        }
-        $ticks = array_values(array_filter([20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000], static fn (int $hz): bool => $hz >= $fromHz && $hz <= $toHz));
-        // The highest one carries the unit
-        $label = function (float $logHz) use ($toHz): string {
-            $hz = SessionReport::hz($logHz);
-            if ($logHz <= log10($toHz / 1.9)) {
-                return $hz;
-            }
-
-            return str_ends_with($hz, 'k') ? substr($hz, 0, -1).' kHz' : $hz.' Hz';
-        };
-        $chart = new Chart(
-            width: self::WIDTH,
-            height: self::HEIGHT,
-            background: $theme['ground'],
-            color: $theme['ink'],
-            fontSize: self::FONT_SIZE,
-            fontFamily: self::FONT,
-            grid: new Grid(lines: intdiv($ceiling - $floor, $step)),
-            yAxis: new YAxis(minValue: $floor, maxValue: $ceiling, fontSize: self::FONT_SIZE, characterSize: 9, labelMargin: 9, formatter: fn (float $db): string => SessionReport::number($db)),
-            xAxis: new XAxis(data: array_map('log10', $ticks), minValue: log10($fromHz), maxValue: log10($toHz), fontSize: self::FONT_SIZE, formatter: $label),
-            series: [new Lines($lines)],
-            leftMargin: -20,
-            rightMargin: 28,
-            bottomMargin: 36,
-            topMargin: 44,
-        );
+        $chart = self::chart($curves, $toHz, $frame, $theme, 44);
         $svg = $chart->render();
         $x = $chart->left();
         $legend = \sprintf('<text x="%d" y="22" text-anchor="end">dB</text>', $x - 10);
@@ -383,8 +492,101 @@ final class SpeakerGraphs
             $x += 52 + self::textWidth($curve['label']);
         }
         $legend = \sprintf('<g fill="%s" font-family="%s" font-size="%d">%s</g>', $theme['ink'], self::FONT, self::FONT_SIZE, $legend);
+        if (null === $zoom) {
+            return self::tidy(str_replace('</svg>', $legend."\n</svg>\n", $svg));
+        }
 
-        return self::tidy(str_replace('</svg>', $legend."\n</svg>\n", $svg));
+        [$fromHz, $upToHz, $floor, $ceiling, $step] = $zoom;
+        $lower = self::chart($curves, $upToHz, [$fromHz, $floor, $ceiling, $step], $theme, 14);
+        $larger = $lower->render();
+        $down = self::HEIGHT + 24;
+        $links = '';
+        foreach ([[$fromHz, $lower->left()], [$upToHz, $lower->right()]] as [$hz, $to]) {
+            $links .= \sprintf('<path d="M%.1f %.1fL%.1f %.1f" stroke="%s" stroke-dasharray="2 4"/>', $chart->xFor(log10($hz)), $chart->bottom() + 32, $to, $down + $lower->top(), $theme['ink']);
+        }
+        $focus = match ($fromHz) {
+            20 => 'Sub band · 20–200 Hz',
+            1250 => 'Active split · 2.51 kHz',
+            2000 => 'Passive split · 6.5 kHz',
+            default => throw new \LogicException('Name the frequency range of this zoom.'),
+        };
+        $centre = intdiv(self::WIDTH, 2);
+        $links .= \sprintf(
+            '<g font-family="%s" font-size="%d" text-anchor="middle" fill="%s"><text x="%d" y="%d" stroke="%s" stroke-width="6" paint-order="stroke">%s</text></g>',
+            self::FONT, self::FONT_SIZE, $theme['ink'], $centre, $down - 2, $theme['ground'], $focus,
+        );
+        $whole = $down + self::HEIGHT - 30;
+        $svg = str_replace(
+            [\sprintf('height="%d"', self::HEIGHT), \sprintf('viewBox="0 0 %d %d"', self::WIDTH, self::HEIGHT)],
+            [\sprintf('height="%d"', $whole), \sprintf('viewBox="0 0 %d %d"', self::WIDTH, $whole)],
+            $svg,
+        );
+        $larger = str_replace('<svg ', \sprintf('<svg y="%d" ', $down), $larger);
+
+        return self::tidy(str_replace('</svg>', "$legend\n$larger\n$links\n</svg>\n", $svg));
+    }
+
+    /**
+     * @param list<Curve>                                        $curves the first one lies on top
+     * @param Frame                                              $frame
+     * @param array{ground: string, ink: string, others: string} $theme
+     * @param int                                                $above  room above the plot, which has the same height with any
+     */
+    private static function chart(array $curves, float $toHz, array $frame, array $theme, int $above): Chart
+    {
+        [$fromHz, $floor, $ceiling, $step] = $frame;
+        $lines = $bands = [];
+        // The band of 2.5 kHz lies at 2511.9 Hz
+        $shown = static fn (array $point): bool => $point[0] >= log10($fromHz / 1.01) && $point[0] <= log10($toHz * 1.01);
+        foreach (array_reverse($curves) as $curve) {
+            $color = $curve['color'] ?? $theme['others'];
+            $band = array_values(array_filter($curve['band'] ?? [], $shown));
+            if ([] !== $band) {
+                $bands[] = new Band($band, $color.SessionCharts::BAND_FILL, 'none');
+            }
+            foreach ($curve['parts'] as $part) {
+                foreach (StackCharts::above(array_values(array_filter($part, $shown)), $floor) as $points) {
+                    if ($curve['dots'] ?? false) {
+                        $points = array_map(static fn (array $point): Point => new Point($point[0], $point[1], color: $color, size: SessionCharts::DOT), $points);
+                    }
+                    $size = null === $curve['color'] ? SessionCharts::THIN : SessionCharts::THICK;
+                    $lines[] = $curve['dashed'] ?? false ? new DashedLine($points, size: $size, color: $color) : new Line($points, size: $size, color: $color);
+                }
+            }
+        }
+        $marks = $toHz / $fromHz > 10
+            ? [20, 50, 100, 200, 500, 1000, 2000, 5000, 10000, 20000]
+            : [20, 30, 50, 70, 100, 150, 200, 1500, 2000, 3000, 5000, 7000, 10000, 15000, 20000];
+        if (1250 === $fromHz) {
+            $marks = [1250, 2000, 2500, 3000, 4000, 5000];
+        }
+        $ticks = array_values(array_filter($marks, static fn (int $hz): bool => $hz >= $fromHz && $hz <= $toHz));
+        // The highest one carries the unit
+        $label = function (float $logHz) use ($ticks): string {
+            $hz = 1250 === (int) round(10 ** $logHz) ? '1.25k' : SessionReport::hz($logHz);
+            if ($logHz < log10((float) end($ticks)) - 1e-6) {
+                return $hz;
+            }
+
+            return str_ends_with($hz, 'k') ? substr($hz, 0, -1).' kHz' : $hz.' Hz';
+        };
+
+        return new Chart(
+            width: self::WIDTH,
+            height: self::HEIGHT - 44 + $above,
+            background: $theme['ground'],
+            color: $theme['ink'],
+            fontSize: self::FONT_SIZE,
+            fontFamily: self::FONT,
+            grid: new Grid(lines: intdiv($ceiling - $floor, $step)),
+            yAxis: new YAxis(minValue: $floor, maxValue: $ceiling, fontSize: self::FONT_SIZE, characterSize: 9, labelMargin: 9, formatter: fn (float $db): string => SessionReport::number($db)),
+            xAxis: new XAxis(data: array_map('log10', $ticks), minValue: log10($fromHz), maxValue: log10($toHz), fontSize: self::FONT_SIZE, formatter: $label),
+            series: [...$bands, new Lines($lines)],
+            leftMargin: -20,
+            rightMargin: 28,
+            bottomMargin: 36,
+            topMargin: $above,
+        );
     }
 
     /**
@@ -399,11 +601,11 @@ final class SpeakerGraphs
     }
 
     /**
-     * Numbers to a tenth of a pixel, which halves the file and is the same on every machine, and no indentation.
+     * Round geometry only, leaving the frequency labels intact. Numbers to a tenth of a pixel, which halves the file and is the same on every machine, and no indentation.
      */
     private static function tidy(string $svg): string
     {
-        $svg = (string) preg_replace_callback('/-?\d+\.\d{2,}/', static fn (array $match): string => (string) round((float) $match[0], 1), $svg);
+        $svg = (string) preg_replace_callback('/>[^<]+<(*SKIP)(*F)|-?\d+\.\d{2,}/', static fn (array $match): string => (string) round((float) $match[0], 1), $svg);
 
         return ltrim((string) preg_replace('/\s*\n\s*/', "\n", $svg));
     }

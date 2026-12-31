@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Krampustek sessions: docs/krampustek-sessions.html with the band-level charts of the takes of 2026-12-19, the
+"""Krampustek measurements: docs/krampustek-sessions.html with the band-level charts of the takes of 2026-12-19, the
 applied filters of every speaker group, the measured phase between the groups and the settings the session ended with.
 
 Usage, from the sdwa5-dsp checkout that holds the git-ignored takes of both folders below:
@@ -1134,7 +1134,7 @@ def main():
 
     sections = {}
     sections['top'] = f'''<section class="band top" id="top">
-<h1>Krampustek sessions</h1>
+<h1>Krampustek measurements</h1>
 <p>Krampustek on 19 December 2026 at Gasthof Gut Staudham: the rig of the hall preset <code>2026-12-18-hall-tuned</code> with 12 Flexy and 2 SKRAM instead of
 2 and 2. The subs stay at full, the tops follow them: +6 dB by measurement, then −3 dB and a 160 Hz cut on the subs by
 ear with music. The centre top Tecnare 3 stays muted, since its horn way plays nothing.</p>
@@ -1458,7 +1458,7 @@ and an EQ would make the others worse; 2 dB stays above the 1 dB repeatability o
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Krampustek sessions</title>
+<title>Krampustek measurements</title>
 <!-- Generated from the takes in {VENUE} and {HALL} by tools/event/krampustek_page.py; band levels via tools/event/band_levels.py. -->
 <link rel="stylesheet" href="docs.css">
 <style>

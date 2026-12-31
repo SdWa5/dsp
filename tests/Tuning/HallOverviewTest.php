@@ -28,8 +28,8 @@ final class HallOverviewTest extends TestCase
             array_column($charts, 'href'),
         );
         self::assertSame('<svg>magnitude</svg>', $charts[0]['svg']);
-        self::assertSame('Hall sessions: Groups alone and the stack, measured', $charts[3]['link']);
-        self::assertSame('Hall sessions: Delays', $charts[2]['link']);
+        self::assertSame('Hall measurements: Groups alone and the stack, measured', $charts[3]['link']);
+        self::assertSame('Hall measurements: Delays', $charts[2]['link']);
         self::assertSame('read groups', $charts[3]['read']);
         self::assertStringContainsString('2026-12-18-hall-tuned', $steps[1]['text']);
         // the sub level step points at the step that shows the groups

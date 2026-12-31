@@ -10,7 +10,7 @@ use App\Tuning\Report\Hall\StackPartsSection;
  * step what it does and when it is skipped, and at most the one chart that shows its result in the hall. The current
  * state and the table of pages above them stand in the template.
  *
- * It draws nothing itself: the measured charts are panels of the built Hall sessions sections, found by their id,
+ * It draws nothing itself: the measured charts are panels of the built Hall measurements sections, found by their id,
  * and the filter chart is the stack view's magnitude of the show base (StackCharts). Each chart links to the
  * section or page it comes from; a panel that is missing leaves its step without a chart and says so.
  */
@@ -20,7 +20,7 @@ final class HallOverview
     public const PAGE = 'overview.html';
 
     /**
-     * The steps in runbook order: title, text, and the chart as a panel id of Hall sessions, 'stack' for the stack
+     * The steps in runbook order: title, text, and the chart as a panel id of Hall measurements, 'stack' for the stack
      * view, or null for none.
      */
     private const STEPS = [
@@ -37,7 +37,7 @@ final class HallOverview
     ];
 
     /**
-     * @param list<array{id: string, title: string, panels?: list<array{id?: string, title: string, svg: string, read?: string, legend?: list<array{color: string, label: string, kind: string}>, table?: array{head: list<string>, rows: list<list<string>>}}>}> $sections the built Hall sessions sections, in page order
+     * @param list<array{id: string, title: string, panels?: list<array{id?: string, title: string, svg: string, read?: string, legend?: list<array{color: string, label: string, kind: string}>, table?: array{head: list<string>, rows: list<list<string>>}}>}> $sections the built Hall measurements sections, in page order
      * @param array{legend: list<array{color: string, label: string, kind: string}>, magnitude: string, phase: string}|null                                                                                                                                       $stack    StackCharts::charts() of the show base, null without it
      * @param string                                                                                                                                                                                                                                              $base     name of the show base preset pair
      */
@@ -100,7 +100,7 @@ final class HallOverview
     }
 
     /**
-     * A panel of Hall sessions by id, with the link to it.
+     * A panel of Hall measurements by id, with the link to it.
      *
      * @return array{title: string, svg: string, read: string, legend: list<array{color: string, label: string, kind: string}>, href: string, link: string}|null
      */

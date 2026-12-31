@@ -2,7 +2,7 @@
 
 What to do with the rig at an event, in this order: setup, restore of the show base, pre-event check, mics, delay check
 and event wizard. The last event was Krampustek on 2026-12-19, whose takes, results and decisions are under
-[Krampustek sessions](krampustek-sessions.html).
+[Krampustek measurements](krampustek-sessions.html).
 
 The cabling is on the [Wiring](wiring.html) page, the signal flow on [Routing](routing.md#krampustek-2026-12-19), and
 how a preset is loaded in [files/presets/README.md](../files/presets/README.md). Placeholders in angle brackets are
@@ -156,7 +156,7 @@ logged, and the 8x8 and the DCX2496 get the preset pair `2026-12-18-hall-tuned`
 The delays of the show base were measured with the stack of the hall: 2 SKRAM, 2 Flexy and both tops side by side in the
 middle. Other boxes and places change them, so they are checked at every event, also when the stack looks the same. At
 Krampustek SKRAM's delay was checked in time and stayed. The tops' delay came only after the tuning, too late for a
-test take, and the takes ask for the tops 1.30 to 1.45 ms earlier ([Krampustek sessions](krampustek-sessions.html#tops)).
+test take, and the takes ask for the tops 1.30 to 1.45 ms earlier ([Krampustek measurements](krampustek-sessions.html#tops)).
 
 1. Before anything is tuned, take the [sets](#take-sets) `skram-before`, `flexy-before`, `subs-before`, `tops-before` and
    `stack-before`.

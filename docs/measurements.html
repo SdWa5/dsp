@@ -25,18 +25,18 @@
 <li><span class="group">Krampustek</span>
 <ul>
 <li><a href="krampustek-rig.html">Rig</a></li>
-<li><a href="krampustek-sessions.html">Sessions</a></li>
+<li><a href="krampustek-sessions.html">Measurements</a></li>
 </ul></li>
 <li><span class="group">Hall</span>
 <ul>
 <li><a href="hall-rig.html">Rig</a></li>
-<li><a href="hall-sessions.html">Sessions</a></li>
+<li><a href="hall-sessions.html">Measurements</a></li>
 </ul></li>
 <li><span class="group">Home and bench</span>
 <ul>
 <li><a href="home-rig.html">Home rig</a></li>
-<li><a href="home-sessions.html">Home sessions</a></li>
-<li><a href="measurements.html" aria-current="page">Measurements</a></li>
+<li><a href="home-sessions.html">Home measurements</a></li>
+<li><a href="measurements.html" aria-current="page">Bench measurements</a></li>
 </ul></li>
 </ul>
 </details>
@@ -59,8 +59,8 @@ a Behringer UMC1820, two measurement mics and the 8x8's own test tone through <c
 <li><a href="#at-home">At home</a>: the devices, the mics compared and the sessions at the home rig.</li>
 <li><a href="#how-it-was-measured">How it was measured</a>: setup, measurement chain and take context.</li>
 </ul>
-<p>The hall and Krampustek have pages of their own, <a href="hall-sessions.html">Hall sessions</a> and
-<a href="krampustek-sessions.html">Krampustek sessions</a>. Each graph shows the numbers of the table below it, and those of the
+<p>The hall and Krampustek have pages of their own, <a href="hall-sessions.html">Hall measurements</a> and
+<a href="krampustek-sessions.html">Krampustek measurements</a>. Each graph shows the numbers of the table below it, and those of the
 field measurement show the takes it names. The recordings of the bench tests and their JSON files stay in <code>var/measure/</code>
 on the measuring machine and are not part of the repository.</p>
 <h2 id="what-it-means-for-presets"><span class="num">1</span> What it means for presets</h2>
@@ -2246,7 +2246,7 @@ Every take played periodic pink noise from <code>Excitation::pinkPeriod</code> (
 the right box, a high-pass, both LK-24 at frequency index 210 (2520 Hz). Only around the crossover do both boxes
 play, so only there do their delay and polarity decide whether the sum stays flat. The crossover lies inside the
 1 to 8 kHz the headset mic hears.</p>
-<p>The <a href="home-sessions.html#two-way">Fake 2-way chart</a> on Home sessions shows both filters and their flat sum, and
+<p>The <a href="home-sessions.html#two-way">Fake 2-way chart</a> on Home measurements shows both filters and their flat sum, and
 each filter and the sum as measured: the mean c1-xo take minus the mean a2-full take, with a ±1 SD band. The
 measured sum compares the c1-xo shot with both outputs to the complex mean of the a2-full solo shots; at 2520 Hz
 it reads +0.1 dB against 0.0 in theory. A zoom chart shows the evaluated range 1 to 8 kHz.</p>
@@ -2258,7 +2258,7 @@ ddev exec vendor/bin/phpunit tests/Tuning/HomeBoseTest.php
 tools/take-fixture.sh tests/fixtures/home-bose var/tuning/a3-cut.json
 </code></pre>
 <p>The derived JSON of all 17 takes is in <code>tests/fixtures/home-bose/</code>, and <code>HomeBoseTest</code> checks it.
-<a href="home-sessions.html">Home sessions</a> shows repeatability, the planted cut, arrivals, the fake 2-way filter
+<a href="home-sessions.html">Home measurements</a> shows repeatability, the planted cut, arrivals, the fake 2-way filter
 responses, align solutions, verification by case, microphone coherence and the SNR per octave of every take
 that stores its lead noise (laptop rig from 1.30.0). Align uses the solution computed
 from all FFT bins when the take was recorded or re-analysed. Groups of three or more takes get a 95 % prediction
@@ -2462,7 +2462,7 @@ it, and the headset mic is 83 cm high and 66 cm from either woofer. At Master �
 5 dB over the noise, so every kept take runs at Master 0 dB. The first takes are in
 <code>files/measurements/2026-12-10-home-laptop-speakers/</code>, the repeats <code>notebook-headset-1</code> to <code>3</code> and
 <code>notebook-internal-1</code> to <code>3</code> in <code>files/measurements/2026-12-10-home-notebook-band/</code> and as fixtures in
-<code>tests/fixtures/home-laptop-speakers/</code>; <a href="home-sessions.html">home sessions</a> plots their mean and ±1 SD band per mic.
+<code>tests/fixtures/home-laptop-speakers/</code>; <a href="home-sessions.html">home measurements</a> plots their mean and ±1 SD band per mic.
 The three repeats of a mic agree within 0.7 dB in every shot at 1 to 4 kHz and lie within 1 dB of the first takes.</p>
 <table>
 <thead>
@@ -2661,7 +2661,7 @@ room, so the built-in mic is no reference for the Bose. Its takes spread 1.4 dB,
 <li>The Bose at the headset has the lowest SNR, 8 dB at 1 kHz.</li>
 <li>One mic per take and shared playback channels keep single speakers inseparable in the together takes.</li>
 </ul>
-<p>The twelve takes are fixtures in <code>tests/fixtures/home-matrix/</code>; <a href="home-sessions.html">home sessions</a> plots the
+<p>The twelve takes are fixtures in <code>tests/fixtures/home-matrix/</code>; <a href="home-sessions.html">home measurements</a> plots the
 matrix with a ±1 SD band and a zoom per mic.</p>
 <h4 id="crossover-and-alignment-2026-12-10"><span class="num">6.2.6</span> Crossover and alignment (2026-12-10)</h4>
 <p>Bose pair at the headset mic, mixer as Bose × headset, archive <code>files/measurements/2026-12-10-home-matrix-noise/</code>,
@@ -2718,7 +2718,7 @@ out over 1–4 kHz, so only the plot shows its comb.</li>
 hand and the state compared equal to the session backup. Since 1.43.0 revert restores them too.</li>
 <li>A crossover over 4 channels with 3 bands needs more than the ALC256's one stereo pair (TODO).</li>
 </ul>
-<p><a href="home-sessions.html">Home sessions</a> plots crossover, polarity and delay with a ±1 SD band and a zoom.</p>
+<p><a href="home-sessions.html">Home measurements</a> plots crossover, polarity and delay with a ±1 SD band and a zoom.</p>
 <h4 id="room-level-for-the-neighbours-2026-12-11"><span class="num">6.2.7</span> Room level for the neighbours (2026-12-11)</h4>
 <p>The room level was measured with two phones before more sound was played at night. Both ran the same app, KTW Sound
 Meter (dB-A, AVG over each reading). The Redmi Note 11 was on USB as the reference at A2, and the Poco F7 was on
@@ -3044,7 +3044,7 @@ ddev exec bin/sdwa5-dsp tune context --dir=var/tuning --thermal=var/thermal-log.
 </code></pre>
 <p>A take's span ends at its JSON time stamp and lasts as long as its recording, or 60 s for a fixture without it;
 the samples 10 s around it count. All takes from the first home take of 2026-12-08 on, fixtures included, carry
-it. <a href="home-sessions.html#context">Home sessions</a> list each take's fans, peak temperature, load and settings and
+it. <a href="home-sessions.html#context">Home measurements</a> list each take's fans, peak temperature, load and settings and
 mark a take whose fans ran more than 10 % off the median of that day's takes or that throttled. Takes of the tuning wizard
 get only the thermal part, through <code>tune context</code>.</p>
 </div></main>

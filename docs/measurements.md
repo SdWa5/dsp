@@ -13,8 +13,8 @@ a Behringer UMC1820, two measurement mics and the 8x8's own test tone through `s
 - [At home](#at-home): the devices, the mics compared and the sessions at the home rig.
 - [How it was measured](#how-it-was-measured): setup, measurement chain and take context.
 
-The hall and Krampustek have pages of their own, [Hall sessions](hall-sessions.html) and
-[Krampustek sessions](krampustek-sessions.html). Each graph shows the numbers of the table below it, and those of the
+The hall and Krampustek have pages of their own, [Hall measurements](hall-sessions.html) and
+[Krampustek measurements](krampustek-sessions.html). Each graph shows the numbers of the table below it, and those of the
 field measurement show the takes it names. The recordings of the bench tests and their JSON files stay in `var/measure/`
 on the measuring machine and are not part of the repository.
 
@@ -846,7 +846,7 @@ the right box, a high-pass, both LK-24 at frequency index 210 (2520 Hz). Only ar
 play, so only there do their delay and polarity decide whether the sum stays flat. The crossover lies inside the
 1 to 8 kHz the headset mic hears.
 
-The [Fake 2-way chart](home-sessions.html#two-way) on Home sessions shows both filters and their flat sum, and
+The [Fake 2-way chart](home-sessions.html#two-way) on Home measurements shows both filters and their flat sum, and
 each filter and the sum as measured: the mean c1-xo take minus the mean a2-full take, with a ±1 SD band. The
 measured sum compares the c1-xo shot with both outputs to the complex mean of the a2-full solo shots; at 2520 Hz
 it reads +0.1 dB against 0.0 in theory. A zoom chart shows the evaluated range 1 to 8 kHz.
@@ -861,7 +861,7 @@ tools/take-fixture.sh tests/fixtures/home-bose var/tuning/a3-cut.json
 ```
 
 The derived JSON of all 17 takes is in `tests/fixtures/home-bose/`, and `HomeBoseTest` checks it.
-[Home sessions](home-sessions.html) shows repeatability, the planted cut, arrivals, the fake 2-way filter
+[Home measurements](home-sessions.html) shows repeatability, the planted cut, arrivals, the fake 2-way filter
 responses, align solutions, verification by case, microphone coherence and the SNR per octave of every take
 that stores its lead noise (laptop rig from 1.30.0). Align uses the solution computed
 from all FFT bins when the take was recorded or re-analysed. Groups of three or more takes get a 95 % prediction
@@ -964,7 +964,7 @@ it, and the headset mic is 83 cm high and 66 cm from either woofer. At Master �
 5 dB over the noise, so every kept take runs at Master 0 dB. The first takes are in
 `files/measurements/2026-12-10-home-laptop-speakers/`, the repeats `notebook-headset-1` to `3` and
 `notebook-internal-1` to `3` in `files/measurements/2026-12-10-home-notebook-band/` and as fixtures in
-`tests/fixtures/home-laptop-speakers/`; [home sessions](home-sessions.html) plots their mean and ±1 SD band per mic.
+`tests/fixtures/home-laptop-speakers/`; [home measurements](home-sessions.html) plots their mean and ±1 SD band per mic.
 The three repeats of a mic agree within 0.7 dB in every shot at 1 to 4 kHz and lie within 1 dB of the first takes.
 
 | Take | Mic | Out1 coherent | Out2 coherent | Both | Out1 RMS |
@@ -1047,7 +1047,7 @@ shot; SNR is the Out1+Out2 shot at 1 kHz.
 - The Bose at the headset has the lowest SNR, 8 dB at 1 kHz.
 - One mic per take and shared playback channels keep single speakers inseparable in the together takes.
 
-The twelve takes are fixtures in `tests/fixtures/home-matrix/`; [home sessions](home-sessions.html) plots the
+The twelve takes are fixtures in `tests/fixtures/home-matrix/`; [home measurements](home-sessions.html) plots the
 matrix with a ±1 SD band and a zoom per mic.
 
 #### Crossover and alignment (2026-12-10)
@@ -1072,7 +1072,7 @@ state indices: freq 200 is 2 kHz (`Scale::hzToIndex`), slope 10 is LK −24 (`La
   hand and the state compared equal to the session backup. Since 1.43.0 revert restores them too.
 - A crossover over 4 channels with 3 bands needs more than the ALC256's one stereo pair (TODO).
 
-[Home sessions](home-sessions.html) plots crossover, polarity and delay with a ±1 SD band and a zoom.
+[Home measurements](home-sessions.html) plots crossover, polarity and delay with a ±1 SD band and a zoom.
 
 #### Room level for the neighbours (2026-12-11)
 
@@ -1216,6 +1216,6 @@ ddev exec bin/sdwa5-dsp tune context --dir=var/tuning --thermal=var/thermal-log.
 
 A take's span ends at its JSON time stamp and lasts as long as its recording, or 60 s for a fixture without it;
 the samples 10 s around it count. All takes from the first home take of 2026-12-08 on, fixtures included, carry
-it. [Home sessions](home-sessions.html#context) list each take's fans, peak temperature, load and settings and
+it. [Home measurements](home-sessions.html#context) list each take's fans, peak temperature, load and settings and
 mark a take whose fans ran more than 10 % off the median of that day's takes or that throttled. Takes of the tuning wizard
 get only the thermal part, through `tune context`.
