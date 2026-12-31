@@ -93,7 +93,7 @@ with measured minimum coherence of at least 0.5 enter the offset fit and residua
 the maximum residual and its band, the RMS residual, and whether the maximum exceeds 1.5 dB. A mic with no
 eligible bands has no residual or offset. The fixture also records skipped takes and their reasons.
 
-[Hall sessions](../../docs/hall-sessions.html) draws what these scripts write, through the `session-report` line of the
+[Hall measurements](../../docs/hall-sessions.html) draws what these scripts write, through the `session-report` line of the
 [README](../../README.md); run it after new takes or a new JSON:
 
 - Groups alone and the stack: the lines come from the WAV transfers with the M2/M3 match corrections, the dots are the

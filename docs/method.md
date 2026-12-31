@@ -89,7 +89,21 @@ edges.
 - **What we changed.** The [Runbook](event-runbook.md#delay-check) checks the delays at every event before anything is
   tuned, and it names the stack a stored delay belongs to.
 
-Every repeat and the graph are under [Krampustek sessions](krampustek-sessions.html#tops).
+Every repeat and the graph are under [Krampustek measurements](krampustek-sessions.html#tops).
+
+## Relative level and sensitivity
+
+The hall measurements compare microphones against the electrical reference from Out7 at IN6. Matching M2 and M3
+to M1 puts all three on the same relative scale. The reference leaves the processor before the power amplifier.
+The home tests check repeatability, delay and changes in EQ. Their microphone levels also use a relative scale.
+The [September meter check](measurements.md#c3-spl-offset) relates an A-weighted maximum to one input gain setting.
+It cannot calibrate a frequency response from another session.
+
+Sensitivity needs two references for the same take. The first is sound pressure from a calibrated microphone
+and input chain. The second is the RMS voltage across the loudspeaker terminals under load. Record the axis,
+distance, frequency band, gate, boundary conditions and filters with each result. A reading at 2.83 V and 1 m
+corresponds to 1 W into an 8 Ω resistor or 2 W into 4 Ω. A real driver's impedance varies with frequency.
+A catalogue rating for one driver and the response of the complete cabinet answer different questions.
 
 ## What we cannot show yet
 

@@ -61,7 +61,7 @@
     <p>No group differs.</p>
     {% endif %}
     {% if changed == '2026-12-19-krampustek' %}
-    <p class="note">The compressor, the mutes of the mixer inputs and the centre routing are under Final settings in <a href="krampustek-sessions.html">Krampustek sessions</a>, with the reason for every change.</p>
+    <p class="note">The compressor, the mutes of the mixer inputs and the centre routing are under Final settings in <a href="krampustek-sessions.html">Krampustek measurements</a>, with the reason for every change.</p>
     {% endif %}
   </div>
 </section>
@@ -72,7 +72,7 @@
       </ul>
 {% endmacro %}
 {% for chart in legend ? [
-    {id: 'magnitude', title: 'Magnitude with gains', svg: magnitude, read: 'Electrical response of the DSP settings only: no box, driver, room or limiter. Lines end at −30 dB. No sums: the delays and the Flexy polarity line the boxes up acoustically, so an electrical sum would show notches the room does not hear. The measured stack is on Hall sessions.'},
+    {id: 'magnitude', title: 'Magnitude with gains', svg: magnitude, read: 'Electrical response of the DSP settings only: no box, driver, room or limiter. Lines end at −30 dB. No sums: the delays and the Flexy polarity line the boxes up acoustically, so an electrical sum would show notches the room does not hear. The measured stack is on Hall measurements.'},
     {id: 'phase', title: 'Phase without pure delay', svg: phase, read: 'Phase of the same settings without each group\'s pure delay; the delays are under Settings at a glance.'},
 ] : [] %}
 <section class="band" id="{{ chart.id }}">
@@ -81,7 +81,7 @@
     <figure>
       {{- _self.legend(legend) }}
       {{ chart.svg|raw }}
-      <figcaption>{{ chart.read|replace({'Hall sessions': '<a href="hall-sessions.html">Hall sessions</a>'})|raw }}</figcaption>
+      <figcaption>{{ chart.read|replace({'Hall measurements': '<a href="hall-sessions.html">Hall measurements</a>'})|raw }}</figcaption>
     </figure>
   </div>
 </section>

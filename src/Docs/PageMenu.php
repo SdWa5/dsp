@@ -29,16 +29,16 @@ final class PageMenu
         ],
         'Krampustek' => [
             'krampustek-rig.html' => 'Rig',
-            'krampustek-sessions.html' => 'Sessions',
+            'krampustek-sessions.html' => 'Measurements',
         ],
         'Hall' => [
             'hall-rig.html' => 'Rig',
-            'hall-sessions.html' => 'Sessions',
+            'hall-sessions.html' => 'Measurements',
         ],
         'Home and bench' => [
             'home-rig.html' => 'Home rig',
-            'home-sessions.html' => 'Home sessions',
-            'measurements.html' => 'Measurements',
+            'home-sessions.html' => 'Home measurements',
+            'measurements.html' => 'Bench measurements',
         ],
     ];
 

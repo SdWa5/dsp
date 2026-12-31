@@ -7,8 +7,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.111.0] - 2026-12-31
+
+### Added
+
+- The speaker graphs show the sub band and the active and passive crossover regions in detail. Both HF horn
+  configurations have their own crossover estimate from the solo takes. The comparison with the originals
+  transfers the measured room difference between those configurations to the floor measurement.
+- The centre comparison shows the isolated ways of both factory tops in a separate hall panel.
+- The measurement method explains the pressure and voltage references for sensitivity.
+- `sdwa5-dsp:passive-split`: searches the passive crossover frequency and the L-pad of our own top from the takes of
+  the hall, against the factory tops and against a flat line
+
 ### Changed
 
+- The professional analyzer features, documentation and single-cabinet measurements have first priority.
 - TODO: the treble deficit of Tecnare 3 names what leaving out its L-pad would change
 - TODO: Tecnare 3 gets tried without its L-pad, with the limiter that needs
 - TODO: measure the Flexy with one and two of its three vents closed

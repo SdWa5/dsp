@@ -37,7 +37,7 @@ input 6, calibrated with the match-r1 files:
             No parameter of the show base. The build plan page of that top draws it, the hall page does not.
 
 Usage: python3 -I tools/hall/param_checks.py <take dir> <check> [--json=<file>]
-Prints one table per mic; --json writes the curves at 1/24 octave (the Hall sessions charts smooth them) with the
+Prints one table per mic; --json writes the curves at 1/24 octave (the Hall measurements charts smooth them) with the
 figures. A set that is not on disk yet is left out, so the script runs after every block of takes.
 """
 

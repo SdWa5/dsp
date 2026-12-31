@@ -25,18 +25,18 @@
 <li><span class="group">Krampustek</span>
 <ul>
 <li><a href="krampustek-rig.html">Rig</a></li>
-<li><a href="krampustek-sessions.html">Sessions</a></li>
+<li><a href="krampustek-sessions.html">Measurements</a></li>
 </ul></li>
 <li><span class="group">Hall</span>
 <ul>
 <li><a href="hall-rig.html">Rig</a></li>
-<li><a href="hall-sessions.html">Sessions</a></li>
+<li><a href="hall-sessions.html">Measurements</a></li>
 </ul></li>
 <li><span class="group">Home and bench</span>
 <ul>
 <li><a href="home-rig.html">Home rig</a></li>
-<li><a href="home-sessions.html">Home sessions</a></li>
-<li><a href="measurements.html">Measurements</a></li>
+<li><a href="home-sessions.html">Home measurements</a></li>
+<li><a href="measurements.html">Bench measurements</a></li>
 </ul></li>
 </ul>
 </details>
@@ -51,7 +51,7 @@
 <section class="band" id="current-state">
   <div class="wrap">
     <h2><span class="num">1</span> Current state</h2>
-    <p>The next event starts from the preset pair <code>2026-12-18-hall-tuned</code>, tuned in the measurement hall on 18 December 2026. Its values per speaker group, and what Krampustek changed, are under <a href="stack.html">Settings</a>. What to test and measure next is under <a href="krampustek-sessions.html#next-steps">Krampustek sessions</a>.</p>
+    <p>The next event starts from the preset pair <code>2026-12-18-hall-tuned</code>, tuned in the measurement hall on 18 December 2026. Its values per speaker group, and what Krampustek changed, are under <a href="stack.html">Settings</a>. What to test and measure next is under <a href="krampustek-sessions.html#next-steps">Krampustek measurements</a>.</p>
   </div>
 </section>
 <section class="band" id="where-to-find">
@@ -64,9 +64,9 @@
         <tr><td>What do I do before an event?</td><td><a href="event-runbook.html">Runbook</a></td></tr>
         <tr><td>Which cable goes where?</td><td><a href="wiring.html">Wiring</a></td></tr>
         <tr><td>How does the signal flow?</td><td><a href="routing.html">Routing</a></td></tr>
-        <tr><td>How did Krampustek sound against the hall, and what is next?</td><td><a href="krampustek-sessions.html">Krampustek sessions</a>, <a href="krampustek-sessions.html#next-steps">Next steps</a></td></tr>
+        <tr><td>How did Krampustek sound against the hall, and what is next?</td><td><a href="krampustek-sessions.html">Krampustek measurements</a>, <a href="krampustek-sessions.html#next-steps">Next steps</a></td></tr>
         <tr><td>Where did the mics stand?</td><td><a href="krampustek-rig.html">Krampustek rig</a>, <a href="hall-rig.html">Hall rig</a>, <a href="home-rig.html">Home rig</a></td></tr>
-        <tr><td>How does each box measure alone?</td><td><a href="hall-sessions.html#chapter-boxes">Hall sessions, Single boxes</a></td></tr>
+        <tr><td>How does each box measure alone?</td><td><a href="hall-sessions.html#chapter-boxes">Hall measurements, Single boxes</a></td></tr>
         <tr><td>What does the 8x8 really do?</td><td><a href="measurements.html">Measurements</a></td></tr>
         <tr><td>How does a measurement become a setting, and how sure is it?</td><td><a href="method.html">Scientific method</a></td></tr>
       </tbody>
@@ -222,7 +222,7 @@
 </g></svg>
       <figcaption><span class="num">Fig. 2</span> Computed from SKRAM and Flexy measured alone (before): the loss if SKRAM were delayed by x ms more, per polarity. Lower is better. Dots: now (0 ms, normal), I (+110 samples, inverted, set), N (−106 samples, normal), H (−72 samples with Flexy&#039;s 35.1 Hz high-pass on SKRAM).</figcaption>
     </figure>
-    <p class="more"><a href="hall-sessions.html#delays-pair-loss">Full chart: Hall sessions: Delays</a></p>
+    <p class="more"><a href="hall-sessions.html#delays-pair-loss">Full chart: Hall measurements: Delays</a></p>
   </div>
 </section>
 <section class="band step">
@@ -348,7 +348,7 @@
 </g></svg>
       <figcaption><span class="num">Fig. 3</span> Computed from the subs (state I) and the tops measured alone: the loss if the tops were delayed by x ms. The gated lines hold the direct sound only, the full line the hall as well. Best of the mean over the mics: 20 ms gate +8.15 ms, 30 ms gate +7.95 ms, full +1.05 ms; each mic&#039;s own minima are listed under Method. Dots: the loss at 0 and 8.0 ms.</figcaption>
     </figure>
-    <p class="more"><a href="hall-sessions.html#delays-top-loss">Full chart: Hall sessions: Delays</a></p>
+    <p class="more"><a href="hall-sessions.html#delays-top-loss">Full chart: Hall measurements: Delays</a></p>
   </div>
 </section>
 <section class="band step">
@@ -785,7 +785,7 @@
 </g></svg>
       <figcaption><span class="num">Fig. 4</span> All four curves measured: skram-both-wiz Out3, flexy-both-wiz Out4, tops-eq-wiz Out5+Out6, stack-wiz-aligned Out3–Out6, pink noise at −20 dB, 3 × 20 s each. Calibrated: M2 minus files/calibration/match-r1-in2.txt, M3 minus files/calibration/match-r1-in3.txt. stack-wiz-aligned was taken in the show base 2026-12-18-hall-tuned. The other sets differ from it only in a delay or a polarity: skram-both-wiz: OUT3 delay 192 samples (show base 302); flexy-both-wiz: OUT4 polarity normal (show base inverted); tops-eq-wiz: OUT5/OUT6 delay 0 samples (show base 384). A delay or a polarity changes how the groups add, not the level of a group alone, so the alone curves hold for the show base too. Mics: P1 (M1), 5 m on the stack axis; P3 (M2), 10 m on the axis; P2 (M3), 5 m at 30° on the F3 side.</figcaption>
     </figure>
-    <p class="more"><a href="hall-sessions.html#stack-parts-groups">Full chart: Hall sessions: Groups alone and the stack, measured</a></p>
+    <p class="more"><a href="hall-sessions.html#stack-parts-groups">Full chart: Hall measurements: Groups alone and the stack, measured</a></p>
   </div>
 </section>
 <section class="band step">
@@ -1148,7 +1148,7 @@
 </g></svg>
       <figcaption><span class="num">Fig. 5</span> Both curves measured on the same stands: stack-raw-again Out1–Out6, stack-wiz-aligned Out3–Out6, pink noise at −20 dB, 3 × 20 s each. Before: the 8x8 show state from before the wizard. After: the show base 2026-12-18-hall-tuned. Calibrated: M2 minus files/calibration/match-r1-in2.txt, M3 minus files/calibration/match-r1-in3.txt.</figcaption>
     </figure>
-    <p class="more"><a href="hall-sessions.html#stack-parts-wizard">Full chart: Hall sessions: Groups alone and the stack, measured</a></p>
+    <p class="more"><a href="hall-sessions.html#stack-parts-wizard">Full chart: Hall measurements: Groups alone and the stack, measured</a></p>
   </div>
 </section>
 <section class="band step">

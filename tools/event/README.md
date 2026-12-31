@@ -13,7 +13,7 @@ docstring holds its full usage and options.
 | `krampustek_room.py [<take dir>]` | Walls and ceiling of the room at Krampustek from their echoes in the takes: moves a plane through the room and shows where an echo arrives on every path from a top to a mic at once |
 | `test-krampustek-room.py` | Self-check of `krampustek_room.py` in a made-up room: finds its four surfaces and no wall where none stands |
 
-[Krampustek sessions](../../docs/krampustek-sessions.html) compares the takes with the hall's `stack-final` by spot,
+[Krampustek measurements](../../docs/krampustek-sessions.html) compares the takes with the hall's `stack-final` by spot,
 measures the phase of every speaker group and holds the settings the session ended with. Its band levels come from
 `band_levels.py`, everything else from `krampustek_page.py`.
 

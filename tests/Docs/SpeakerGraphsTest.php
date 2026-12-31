@@ -26,7 +26,7 @@ final class SpeakerGraphsTest extends TestCase
     /** Left edge and lowest frequency, highest dB and pixels per dB */
     private const LEVEL = [42, 20, 10, 6];
     private const GROUPS = [42, 20, 30, 4.8];
-    private const CHANGE = [33, 1000, 6, 20];
+    private const CHANGE = [33, 20, 6, 20];
 
     /** @var array<string, string> */
     private static array $graphs = [];
@@ -58,7 +58,7 @@ final class SpeakerGraphsTest extends TestCase
     #[DataProvider('curves')]
     public function testACurveHasTheMeasuredLevels(string $graph, string $color, int $toHz, array $levels, array $frame = self::LEVEL): void
     {
-        preg_match('/<path d="M ([^"]+)" fill="none" stroke="'.$color.'"/', self::$graphs[$graph], $path);
+        preg_match('/<path d="M ([^"]+)" fill="none" stroke="'.$color.'"/', self::plots($graph)[0], $path);
         self::assertLevels($levels, $path[1], $toHz, $graph, $frame);
     }
 
@@ -99,9 +99,17 @@ final class SpeakerGraphsTest extends TestCase
      * The level of our own top in the hall hardly changes with its printed HF horns. Its direct sound does, from 8 to
      * 13 kHz near the axis. The levels are calculated apart from this code.
      */
-    public function testTheHornsOfTheTopAreSolidAndTheTopWithoutThemDashed(): void
+    public function testBothSoloTakesHaveTheirOwnCrossoverPrediction(): void
     {
-        [$without, $with] = self::pair('self-built-top-2x12-horns');
+        $graph = 'self-built-top-2x12-horns';
+        [$estimateWith, $with] = self::pair($graph);
+        [$estimateWithout, $without] = self::pair($graph, '#9d9db0');
+        self::assertLevels(['5040' => 4.6, '8980' => -1.93, '16000' => -1.8], $estimateWith, 20000, 'estimated with horns');
+        self::assertLevels(['5040' => 5.0, '8980' => -3.60, '16000' => -0.6], $estimateWithout, 20000, 'estimated without horns');
+        foreach (self::plots($graph) as $plot) {
+            self::assertStringContainsString('fill="'.self::TOP.'4d"', $plot);
+            self::assertStringContainsString('fill="#9d9db04d"', $plot);
+        }
         self::assertLevels(['396.9' => 4.4, '1000' => -2.2, '5040' => 4.0, '8980' => -5.9, '16000' => -6.8], $with, 20000, 'with HF horns');
         self::assertLevels(['396.9' => 4.3, '1000' => -2.9, '5040' => 4.4, '8980' => -7.6, '16000' => -5.6], $without, 20000, 'without HF horns');
 
@@ -126,7 +134,7 @@ final class SpeakerGraphsTest extends TestCase
      */
     public function testOnlyTheSpeakerOfThePageHasAColour(): void
     {
-        $lines = static fn (string $graph, string $color): int => (int) preg_match_all('/<path[^>]* d="M [^>]*stroke="'.$color.'"/', self::$graphs[$graph]);
+        $lines = static fn (string $graph, string $color): int => (int) preg_match_all('/<path[^>]* d="M [^>]*stroke="'.$color.'"/', self::plots($graph)[0]);
 
         foreach ([
             'achenbach-18-level' => [self::ACHENBACH, 1, 2],
@@ -140,15 +148,75 @@ final class SpeakerGraphsTest extends TestCase
             'skram-stack' => [self::SKRAM, 1, 2],
             'skram-krampustek' => [self::SKRAM, 1, 2],
             'skram-filters' => [self::SKRAM, 1, 3],
-            'self-built-top-2x12-hall' => [self::TOP, 1, 2],
+            'self-built-top-2x12-hall' => [self::TOP, 2, 2],
             'self-built-top-2x12-krampustek' => [self::TOP, 1, 1],
-            'self-built-top-2x12-horns' => [self::TOP, 2, 0],
+            'self-built-top-2x12-horns' => [self::TOP, 2, 2],
             'self-built-top-2x12-horns-direct' => [self::TOP, 2, 1],
             'self-built-top-2x12-filters' => [self::TOP, 2, 2],
         ] as $graph => [$color, $own, $others]) {
             self::assertSame($own, $lines($graph, $color), "$graph: lines of the speaker");
             self::assertSame($others, $lines($graph, '#9d9db0'), "$graph: grey lines");
         }
+    }
+
+    /**
+     * The present crossover lifts the treble by up to 5 dB. The levels are calculated apart from this code.
+     */
+    public function testTheTopIsPredictedWithItsPresentCrossover(): void
+    {
+        $graph = self::$graphs['self-built-top-2x12-hall'];
+        self::assertStringContainsString('Est. bare', $graph);
+        self::assertStringContainsString('Est. horns', $graph);
+        self::assertSame(1, preg_match('/<path stroke-dasharray="6 4" d="M ([^"]+)" fill="none" stroke="'.self::FLEXY.'"/', self::plots('self-built-top-2x12-hall')[0], $horns));
+        self::assertLevels([6310 => -5.07, 7943 => -4.13, 10000 => -5.58, 12589 => -6.62, 15849 => -10.44], $horns[1], 20000, 'projected with horns');
+        self::assertLessThan(480, (float) explode(',', array_slice(explode(' L ', $horns[1]), -1)[0])[0], 'do not extrapolate to 20 kHz');
+        [$then, $now] = self::pair('self-built-top-2x12-hall');
+        self::assertLevels(['3162' => -8.6, '7943' => -7.7, '12589' => -11.0], $now, 20000, 'measured');
+        self::assertLevels(['3162' => -8.6, '7943' => -4.4, '12589' => -6.2], $then, 20000, 'predicted');
+        foreach (self::plots('self-built-top-2x12-hall') as $plot) {
+            self::assertSame(1, substr_count($plot, 'fill="'.self::TOP.'4d"'), 'the band of the unknown');
+        }
+    }
+
+    /**
+     * The same curve, larger: 100 Hz lies at half the width of 20 Hz to 2 kHz, and at 70 % of that of 20 to 200 Hz.
+     */
+    public function testTheZoomShowsAPartOfTheSameCurves(): void
+    {
+        $plots = self::plots('skram-hall');
+        self::assertCount(2, $plots);
+        preg_match_all('/<path d="M ([^"]+)" fill="none" stroke="'.self::SKRAM.'"/', implode('', $plots), $lines);
+        self::assertCount(2, $lines[1]);
+        self::assertLevels([50 => -5.2, 100 => -1.8], $lines[1][1], 200, 'zoom', [42, 20, 10, 6, 14]);
+        self::assertStringContainsString('>200 Hz</text>', $plots[1]);
+        self::assertCount(1, self::plots('skram-vents'), 'ends at 200 Hz without a zoom');
+    }
+
+    public function testTheFactoryWaysHaveTheirOwnHallPanelBelowTheEvent(): void
+    {
+        [$event, $hall] = self::plots('self-built-top-2x12-krampustek');
+        self::assertStringContainsString('Krampustek · centre LF', $event);
+        self::assertStringContainsString('Hall · 17 Dec', $event);
+        foreach ([self::SKRAM => [[501 => 4.41, 2512 => -12.48], [501 => 3.81, 2512 => -14.22]], self::FLEXY => [[2512 => -8.52, 10000 => -4.05], [2512 => -9.05, 10000 => -3.34]]] as $color => [$one, $two]) {
+            preg_match_all('/<path([^>]*) d="M ([^"]+)" fill="none" stroke="'.$color.'"/', $hall, $lines);
+            self::assertSame([' stroke-dasharray="6 4"', ''], $lines[1]);
+            self::assertLevels($one, $lines[2][1], 20000, 'first original');
+            self::assertLevels($two, $lines[2][0], 20000, 'second original');
+        }
+    }
+
+    public function testTheDetailViewsNameTheirFrequencyBandAndShareTheTrebleScale(): void
+    {
+        foreach (['hall', 'horns', 'horns-direct'] as $name) {
+            $plots = self::plots("self-built-top-2x12-$name");
+            self::assertStringContainsString('>2k</text>', $plots[1]);
+            self::assertStringContainsString('>20 kHz</text>', $plots[1]);
+            self::assertStringContainsString('Passive split · 6.5 kHz', $plots[1]);
+        }
+        $active = self::plots('self-built-top-2x12-filters')[1];
+        self::assertStringContainsString('>1.25k</text>', $active);
+        self::assertStringContainsString('Active split · 2.51 kHz', $active);
+        self::assertStringContainsString('Sub band · 20–200 Hz', self::$graphs['skram-hall']);
     }
 
     public function testTheTwinForALightGroundDiffersOnlyInItsColours(): void
@@ -160,32 +228,43 @@ final class SpeakerGraphsTest extends TestCase
     }
 
     /**
+     * The whole range of a graph, and its zoom if it has one.
+     *
+     * @return non-empty-list<string>
+     */
+    private static function plots(string $graph): array
+    {
+        return explode('<svg y=', self::$graphs[$graph]);
+    }
+
+    /**
      * The dashed line of our own top in a graph and the solid one above it.
      *
      * @return array{string, string}
      */
-    private static function pair(string $graph): array
+    private static function pair(string $graph, string $color = self::TOP): array
     {
-        preg_match_all('/<path([^>]*) d="M ([^"]+)" fill="none" stroke="'.self::TOP.'"/', self::$graphs[$graph], $lines);
+        preg_match_all('/<path([^>]*) d="M ([^"]+)" fill="none" stroke="'.$color.'"/', self::plots($graph)[0], $lines);
         self::assertSame([' stroke-dasharray="6 4"', ''], $lines[1], $graph);
 
         return [$lines[2][0], $lines[2][1]];
     }
 
     /**
-     * @param array<int|string, float>        $levels dB by Hz
-     * @param array{int, int, int, float|int} $frame
+     * @param array<int|string, float>                             $levels dB by Hz
+     * @param array{0: int, 1: int, 2: int, 3: float|int, 4?: int} $frame  left edge, lowest Hz, highest dB, pixels per dB, upper edge
      */
     private static function assertLevels(array $levels, string $path, int $toHz, string $graph, array $frame = self::LEVEL): void
     {
         [$left, $fromHz, $ceiling, $pixels] = $frame;
+        $top = $frame[4] ?? 44;
         $points = array_map(static fn (string $point): array => array_map('floatval', explode(',', $point)), explode(' L ', $path));
 
         foreach ($levels as $hz => $db) {
             $x = $left + (492 - $left) * log((float) $hz / $fromHz) / log($toHz / $fromHz);
             $nearest = array_reduce($points, static fn (array $best, array $point): array => abs($point[0] - $x) < abs($best[0] - $x) ? $point : $best, $points[0]);
             self::assertEqualsWithDelta($x, $nearest[0], 1, "$graph has a point at $hz Hz");
-            self::assertEqualsWithDelta($db, $ceiling - ($nearest[1] - 44) / $pixels, 0.06, "$graph at $hz Hz");
+            self::assertEqualsWithDelta($db, $ceiling - ($nearest[1] - $top) / $pixels, 0.06, "$graph at $hz Hz");
         }
     }
 }

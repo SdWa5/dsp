@@ -589,6 +589,10 @@ average.
 
 ### Professional baseline
 
+The analyzer features in this section and their documentation have first priority alongside the event workflow.
+Each procedure should identify its reference, units and a reproducible check. For level comparisons, see
+[Relative level and sensitivity](method.md#relative-level-and-sensitivity).
+
 The analyzer aims at the practice of professional dual-channel tools such as Smaart and SysTune. The pro column
 follows their published feature sets and is not measured here. Open rows are TODOs under "Realtime analyzer".
 
